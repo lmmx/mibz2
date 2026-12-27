@@ -1,0 +1,72 @@
+53 apart []   1400.1 k cycles   3190.5 k slots  5968 misp   8996 l1  13941 l2   39 clears   463.0 k wrong slots | stall k [16, 361, 2, 1547, 17, 1] | 1:15.2 2:696.0 6:679.3 7:9.6
+53 e16x12 []   1106.8 k cycles   3192.2 k slots  6194 misp  25360 l1  11517 l2   48 clears   500.0 k wrong slots | stall k [26, 375, 43, 278, 10, 1] | 1:15.2 2:1081.2 6:0.9 7:9.6
+93 apart []    822.5 k cycles   1899.8 k slots  3375 misp   5697 l1   8163 l2   26 clears   253.2 k wrong slots | stall k [11, 204, 2, 907, 11, 0] | 1:10.9 2:398.8 6:402.6 7:10.2
+93 e16x12 []    659.5 k cycles   1902.1 k slots  3531 misp  16210 l1   7355 l2   32 clears   278.6 k wrong slots | stall k [19, 214, 23, 191, 7, 0] | 1:10.9 2:637.7 6:0.6 7:10.2
+97 apart []    818.5 k cycles   1910.6 k slots  3078 misp   5287 l1   7827 l2   23 clears   227.1 k wrong slots | stall k [10, 186, 2, 924, 11, 0] | 1:10.1 2:400.8 6:397.0 7:10.6
+97 e16x12 []    650.6 k cycles   1913.0 k slots  3211 misp  15043 l1   7244 l2   36 clears   247.5 k wrong slots | stall k [19, 195, 21, 197, 7, 0] | 1:10.1 2:629.4 6:0.5 7:10.6
+171 apart []   1585.5 k cycles   3518.6 k slots  7476 misp  10524 l1  17060 l2   34 clears   580.7 k wrong slots | stall k [20, 451, 3, 1746, 20, 1] | 1:20.4 2:771.9 6:783.5 7:9.8
+171 e16x12 []   1254.3 k cycles   3518.0 k slots  7727 misp  32678 l1  14215 l2   65 clears   615.2 k wrong slots | stall k [32, 469, 53, 315, 12, 1] | 1:20.4 2:1223.1 6:1.1 7:9.8
+269 apart []   1568.9 k cycles   3540.6 k slots  7098 misp   9990 l1  15058 l2   28 clears   555.1 k wrong slots | stall k [19, 428, 2, 1710, 18, 1] | 1:17.3 2:783.0 6:758.9 7:9.7
+269 e16x12 []   1240.0 k cycles   3540.6 k slots  7354 misp  29248 l1  12471 l2   51 clears   595.1 k wrong slots | stall k [30, 445, 43, 293, 11, 1] | 1:17.3 2:1212.0 6:1.0 7:9.7
+385 apart []   1263.4 k cycles   2787.7 k slots  6020 misp   8717 l1  12829 l2   28 clears   472.2 k wrong slots | stall k [16, 363, 3, 1393, 16, 1] | 1:16.1 2:617.1 6:619.9 7:10.3
+385 e16x12 []   1007.6 k cycles   2788.6 k slots  6285 misp  25278 l1  10777 l2   51 clears   498.3 k wrong slots | stall k [25, 381, 36, 288, 10, 1] | 1:16.1 2:980.4 6:0.8 7:10.3
+53 apart [pick=1]   1498.8 k cycles   3190.5 k slots  5968 misp   9084 l1  13948 l2  366 clears   524.2 k wrong slots | stall k [16, 388, 26, 1817, 28, 3] | 1:15.2 2:748.2 6:725.1 7:10.2
+53 e16x12 [pick=1]   1188.2 k cycles   3192.2 k slots  6194 misp  25509 l1  11513 l2  164 clears   569.6 k wrong slots | stall k [24, 385, 80, 480, 17, 3] | 1:15.2 2:1161.8 6:0.9 7:10.3
+93 apart [pick=1]    878.7 k cycles   1899.8 k slots  3375 misp   5739 l1   8167 l2  213 clears   284.5 k wrong slots | stall k [10, 220, 15, 1062, 19, 2] | 1:11.0 2:427.4 6:429.4 7:11.0
+93 e16x12 [pick=1]    705.5 k cycles   1902.1 k slots  3531 misp  16317 l1   7353 l2  102 clears   314.4 k wrong slots | stall k [17, 220, 45, 306, 13, 2] | 1:11.0 2:682.9 6:0.7 7:11.0
+97 apart [pick=1]    873.1 k cycles   1910.6 k slots  3078 misp   5340 l1   7832 l2  184 clears   256.2 k wrong slots | stall k [10, 199, 16, 1078, 18, 2] | 1:10.2 2:428.2 6:423.4 7:11.2
+97 e16x12 [pick=1]    696.9 k cycles   1913.0 k slots  3211 misp  15154 l1   7244 l2  101 clears   273.9 k wrong slots | stall k [17, 200, 41, 324, 13, 2] | 1:10.2 2:674.9 6:0.6 7:11.2
+171 apart [pick=1]   1696.2 k cycles   3518.6 k slots  7476 misp  10570 l1  17057 l2  399 clears   656.3 k wrong slots | stall k [19, 481, 29, 2043, 31, 4] | 1:20.5 2:829.6 6:835.7 7:10.4
+171 e16x12 [pick=1]   1338.7 k cycles   3518.0 k slots  7727 misp  32865 l1  14215 l2  191 clears   689.1 k wrong slots | stall k [29, 479, 94, 520, 20, 3] | 1:20.5 2:1306.6 6:1.1 7:10.5
+269 apart [pick=1]   1677.0 k cycles   3540.6 k slots  7098 misp  10031 l1  15061 l2  345 clears   626.3 k wrong slots | stall k [18, 454, 27, 2006, 29, 4] | 1:17.4 2:839.6 6:809.6 7:10.3
+269 e16x12 [pick=1]   1327.4 k cycles   3540.6 k slots  7354 misp  29464 l1  12474 l2  187 clears   677.3 k wrong slots | stall k [27, 456, 83, 501, 20, 3] | 1:17.5 2:1298.6 6:1.1 7:10.3
+385 apart [pick=1]   1348.1 k cycles   2787.7 k slots  6020 misp   8799 l1  12831 l2  287 clears   530.8 k wrong slots | stall k [16, 384, 23, 1620, 25, 3] | 1:16.1 2:660.9 6:660.2 7:10.9
+385 e16x12 [pick=1]   1072.7 k cycles   2788.6 k slots  6285 misp  25470 l1  10783 l2  148 clears   549.5 k wrong slots | stall k [23, 389, 66, 454, 16, 3] | 1:16.1 2:1044.8 6:0.8 7:10.9
+53 apart [pick=1 memrs=39 plru=1 l1=6 jcc=1 alias=7 restart=20]   1635.0 k cycles   3190.5 k slots  5968 misp  10121 l1  13889 l2  285 clears   473.9 k wrong slots | stall k [36, 503, 5, 2310, 19, 0] | 1:16.6 2:790.7 6:816.3 7:11.4
+53 e16x12 [pick=1 memrs=39 plru=1 l1=6 jcc=1 alias=7 restart=20]   1315.8 k cycles   3192.2 k slots  6194 misp  26814 l1  11435 l2  145 clears   517.4 k wrong slots | stall k [43, 522, 4, 973, 7, 1] | 1:16.7 2:1286.8 6:0.9 7:11.4
+93 apart [pick=1 memrs=39 plru=1 l1=6 jcc=1 alias=7 restart=20]    958.2 k cycles   1899.8 k slots  3375 misp   6386 l1   8149 l2  168 clears   252.9 k wrong slots | stall k [22, 285, 3, 1354, 13, 0] | 1:12.1 2:449.3 6:484.7 7:12.1
+93 e16x12 [pick=1 memrs=39 plru=1 l1=6 jcc=1 alias=7 restart=20]    780.0 k cycles   1902.1 k slots  3531 misp  17072 l1   7310 l2   76 clears   282.4 k wrong slots | stall k [28, 297, 3, 599, 6, 0] | 1:12.2 2:755.0 6:0.7 7:12.2
+97 apart [pick=1 memrs=39 plru=1 l1=6 jcc=1 alias=7 restart=20]    950.7 k cycles   1910.6 k slots  3078 misp   6056 l1   7822 l2  180 clears   230.2 k wrong slots | stall k [22, 262, 4, 1359, 12, 0] | 1:11.2 2:450.2 6:476.8 7:12.5
+97 e16x12 [pick=1 memrs=39 plru=1 l1=6 jcc=1 alias=7 restart=20]    769.7 k cycles   1913.0 k slots  3211 misp  15771 l1   7212 l2   90 clears   250.5 k wrong slots | stall k [29, 272, 4, 602, 6, 0] | 1:11.2 2:745.4 6:0.6 7:12.6
+171 apart [pick=1 memrs=39 plru=1 l1=6 jcc=1 alias=7 restart=20]   1860.2 k cycles   3518.6 k slots  7476 misp  11888 l1  16998 l2  354 clears   595.6 k wrong slots | stall k [41, 630, 5, 2626, 22, 0] | 1:22.5 2:881.4 6:944.9 7:11.4
+171 e16x12 [pick=1 memrs=39 plru=1 l1=6 jcc=1 alias=7 restart=20]   1487.3 k cycles   3518.0 k slots  7727 misp  34320 l1  14132 l2  163 clears   626.1 k wrong slots | stall k [55, 652, 5, 1081, 9, 0] | 1:22.5 2:1452.2 6:1.1 7:11.4
+269 apart [pick=1 memrs=39 plru=1 l1=6 jcc=1 alias=7 restart=20]   1836.0 k cycles   3540.6 k slots  7098 misp  11317 l1  14988 l2  331 clears   571.1 k wrong slots | stall k [39, 598, 5, 2567, 21, 0] | 1:19.2 2:890.9 6:914.5 7:11.3
+269 e16x12 [pick=1 memrs=39 plru=1 l1=6 jcc=1 alias=7 restart=20]   1473.7 k cycles   3540.6 k slots  7354 misp  30985 l1  12390 l2  172 clears   618.7 k wrong slots | stall k [49, 622, 4, 1049, 9, 0] | 1:19.1 2:1442.0 6:1.1 7:11.4
+385 apart [pick=1 memrs=39 plru=1 l1=6 jcc=1 alias=7 restart=20]   1475.4 k cycles   2787.7 k slots  6020 misp   9849 l1  12781 l2  250 clears   485.8 k wrong slots | stall k [35, 504, 4, 2065, 16, 0] | 1:17.9 2:700.9 6:744.5 7:12.2
+385 e16x12 [pick=1 memrs=39 plru=1 l1=6 jcc=1 alias=7 restart=20]   1190.5 k cycles   2788.6 k slots  6285 misp  26427 l1  10690 l2  128 clears   504.8 k wrong slots | stall k [47, 530, 4, 877, 8, 1] | 1:17.9 2:1159.5 6:0.9 7:12.2
+53 apart [l3=90]   1443.1 k cycles   3190.5 k slots  5968 misp   8996 l1  13941 l2   35 clears   461.5 k wrong slots | stall k [16, 361, 5, 1665, 69, 2] | 1:16.1 2:734.8 6:681.7 7:10.4
+53 e16x12 [l3=90]   1122.2 k cycles   3192.2 k slots  6194 misp  25352 l1  11518 l2   43 clears   495.0 k wrong slots | stall k [26, 375, 66, 280, 50, 2] | 1:16.1 2:1094.8 6:0.9 7:10.4
+93 apart [l3=90]    842.3 k cycles   1899.8 k slots  3375 misp   5697 l1   8163 l2   23 clears   252.3 k wrong slots | stall k [10, 204, 4, 953, 43, 1] | 1:11.8 2:416.2 6:403.4 7:11.0
+93 e16x12 [l3=90]    667.8 k cycles   1902.1 k slots  3531 misp  16220 l1   7355 l2   34 clears   275.4 k wrong slots | stall k [19, 214, 33, 193, 31, 1] | 1:11.8 2:644.3 6:0.7 7:11.0
+97 apart [l3=90]    838.6 k cycles   1910.6 k slots  3078 misp   5286 l1   7826 l2   25 clears   225.8 k wrong slots | stall k [10, 186, 4, 972, 42, 0] | 1:11.2 2:418.3 6:397.9 7:11.3
+97 e16x12 [l3=90]    660.0 k cycles   1913.0 k slots  3211 misp  15043 l1   7243 l2   32 clears   244.1 k wrong slots | stall k [19, 195, 33, 199, 34, 1] | 1:11.2 2:636.9 6:0.6 7:11.3
+171 apart [l3=90]   1636.5 k cycles   3518.6 k slots  7476 misp  10526 l1  17057 l2   35 clears   578.5 k wrong slots | stall k [20, 451, 8, 1888, 78, 1] | 1:21.6 2:817.9 6:786.3 7:10.6
+171 e16x12 [l3=90]   1270.9 k cycles   3518.0 k slots  7727 misp  32670 l1  14212 l2   63 clears   608.7 k wrong slots | stall k [31, 468, 82, 315, 55, 2] | 1:21.6 2:1237.6 6:1.1 7:10.6
+269 apart [l3=90]   1616.3 k cycles   3540.6 k slots  7098 misp   9994 l1  15056 l2   31 clears   554.0 k wrong slots | stall k [19, 428, 5, 1842, 73, 2] | 1:18.2 2:825.9 6:761.7 7:10.4
+269 e16x12 [l3=90]   1255.6 k cycles   3540.6 k slots  7354 misp  29253 l1  12473 l2   53 clears   589.4 k wrong slots | stall k [29, 445, 67, 295, 52, 2] | 1:18.2 2:1225.9 6:1.1 7:10.4
+385 apart [l3=90]   1301.0 k cycles   2787.7 k slots  6020 misp   8712 l1  12828 l2   28 clears   470.4 k wrong slots | stall k [16, 363, 7, 1495, 61, 2] | 1:17.2 2:650.1 6:622.4 7:11.2
+385 e16x12 [l3=90]   1021.5 k cycles   2788.6 k slots  6285 misp  25278 l1  10781 l2   49 clears   493.8 k wrong slots | stall k [24, 381, 57, 291, 45, 3] | 1:17.2 2:992.2 6:0.8 7:11.2
+53 apart [oracle=1]   1269.0 k cycles   3190.5 k slots     0 misp   9008 l1  13944 l2  523 clears    13.4 k wrong slots | stall k [4, 43, 4, 1783, 34, 1] | 1:12.4 2:610.0 6:638.6 7:8.0
+53 e16x12 [oracle=1]    952.8 k cycles   3192.2 k slots     0 misp  25442 l1  11523 l2  210 clears     6.5 k wrong slots | stall k [16, 17, 96, 447, 31, 1] | 1:12.4 2:931.6 6:0.8 7:8.0
+93 apart [oracle=1]    752.4 k cycles   1899.8 k slots     0 misp   5699 l1   8164 l2  231 clears     6.1 k wrong slots | stall k [3, 19, 4, 1052, 23, 0] | 1:9.1 2:357.7 6:377.2 7:8.4
+93 e16x12 [oracle=1]    574.9 k cycles   1902.1 k slots     0 misp  16266 l1   7361 l2   52 clears     2.1 k wrong slots | stall k [12, 4, 54, 301, 21, 1] | 1:9.1 2:556.8 6:0.6 7:8.4
+97 apart [oracle=1]    755.1 k cycles   1910.6 k slots     0 misp   5295 l1   7821 l2  223 clears     5.7 k wrong slots | stall k [3, 18, 4, 1053, 23, 0] | 1:8.6 2:362.3 6:375.6 7:8.6
+97 e16x12 [oracle=1]    576.2 k cycles   1913.0 k slots     0 misp  15082 l1   7249 l2   57 clears     2.3 k wrong slots | stall k [12, 4, 53, 295, 22, 1] | 1:8.6 2:558.5 6:0.5 7:8.6
+171 apart [oracle=1]   1422.7 k cycles   3518.6 k slots     0 misp  10544 l1  17058 l2  689 clears    18.1 k wrong slots | stall k [6, 57, 6, 2042, 39, 1] | 1:15.7 2:666.1 6:732.5 7:8.3
+171 e16x12 [oracle=1]   1062.3 k cycles   3518.0 k slots     0 misp  32724 l1  14217 l2  102 clears     4.7 k wrong slots | stall k [21, 8, 132, 524, 37, 2] | 1:15.7 2:1037.1 6:1.0 7:8.3
+269 apart [oracle=1]   1413.7 k cycles   3540.6 k slots     0 misp  10008 l1  15057 l2  699 clears    19.2 k wrong slots | stall k [5, 58, 5, 1987, 36, 1] | 1:14.1 2:679.9 6:711.7 7:8.0
+269 e16x12 [oracle=1]   1055.2 k cycles   3540.6 k slots     0 misp  29333 l1  12469 l2  201 clears     6.3 k wrong slots | stall k [19, 16, 111, 487, 37, 1] | 1:14.1 2:1032.1 6:1.0 7:8.0
+385 apart [oracle=1]   1130.8 k cycles   2787.7 k slots     0 misp   8747 l1  12831 l2  612 clears    16.4 k wrong slots | stall k [4, 51, 4, 1625, 31, 1] | 1:12.2 2:529.3 6:580.5 7:8.7
+385 e16x12 [oracle=1]    851.8 k cycles   2788.6 k slots     0 misp  25337 l1  10774 l2   96 clears     3.9 k wrong slots | stall k [16, 7, 99, 457, 30, 2] | 1:12.2 2:830.1 6:0.8 7:8.7
+53 apart [flat=1]   1369.5 k cycles   3190.5 k slots  5968 misp      0 l1      0 l2   36 clears   464.0 k wrong slots | stall k [17, 361, 1, 1443, 0, 0] | 1:13.8 2:686.3 6:659.9 7:9.4
+53 e16x12 [flat=1]   1026.8 k cycles   3192.2 k slots  6194 misp      0 l1      0 l2   37 clears   423.7 k wrong slots | stall k [28, 374, 1, 86, 0, 0] | 1:13.8 2:1002.7 6:0.9 7:9.4
+93 apart [flat=1]    805.0 k cycles   1899.8 k slots  3375 misp      0 l1      0 l2   25 clears   253.5 k wrong slots | stall k [11, 204, 1, 849, 0, 0] | 1:9.7 2:393.4 6:392.1 7:9.9
+93 e16x12 [flat=1]    608.7 k cycles   1902.1 k slots  3531 misp      0 l1      0 l2   26 clears   230.3 k wrong slots | stall k [19, 213, 1, 67, 0, 0] | 1:9.7 2:588.5 6:0.6 7:9.9
+97 apart [flat=1]    800.5 k cycles   1910.6 k slots  3078 misp      0 l1      0 l2   21 clears   227.2 k wrong slots | stall k [10, 186, 1, 865, 0, 0] | 1:8.8 2:395.3 6:386.1 7:10.2
+97 e16x12 [flat=1]    605.5 k cycles   1913.0 k slots  3211 misp      0 l1      0 l2   24 clears   206.6 k wrong slots | stall k [20, 194, 1, 85, 0, 0] | 1:8.8 2:586.0 6:0.5 7:10.2
+171 apart [flat=1]   1550.6 k cycles   3518.6 k slots  7476 misp      0 l1      0 l2   41 clears   581.3 k wrong slots | stall k [21, 451, 1, 1627, 0, 0] | 1:18.6 2:761.0 6:761.6 7:9.4
+171 e16x12 [flat=1]   1156.4 k cycles   3518.0 k slots  7727 misp      0 l1      0 l2   40 clears   514.4 k wrong slots | stall k [34, 466, 0, 90, 0, 0] | 1:18.6 2:1127.3 6:1.1 7:9.4
+269 apart [flat=1]   1535.3 k cycles   3540.6 k slots  7098 misp      0 l1      0 l2   28 clears   556.0 k wrong slots | stall k [20, 428, 1, 1594, 0, 0] | 1:16.1 2:772.3 6:737.5 7:9.5
+269 e16x12 [flat=1]   1152.7 k cycles   3540.6 k slots  7354 misp      0 l1      0 l2   39 clears   503.9 k wrong slots | stall k [31, 444, 0, 88, 0, 0] | 1:16.1 2:1126.2 6:1.0 7:9.5
+385 apart [flat=1]   1233.8 k cycles   2787.7 k slots  6020 misp      0 l1      0 l2   24 clears   470.9 k wrong slots | stall k [17, 363, 1, 1293, 0, 0] | 1:14.2 2:608.2 6:601.4 7:10.0
+385 e16x12 [flat=1]    935.1 k cycles   2788.6 k slots  6285 misp      0 l1      0 l2   29 clears   420.4 k wrong slots | stall k [26, 379, 1, 123, 0, 0] | 1:14.2 2:910.1 6:0.8 7:10.0

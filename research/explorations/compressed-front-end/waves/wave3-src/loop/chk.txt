@@ -1,0 +1,7 @@
+/home/user/mibz2/corpora/wikidata.bz2 g16x12 logs 57732208: 79 4 first at None
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+/home/user/mibz2/target/cfe-join/in/h06.bz2 2556 readings the same, 136 blocks taken
+/home/user/mibz2/corpora/other/rustc.bz2 396 readings the same, 21 blocks taken
+/home/user/mibz2/corpora/other/cargo.bz2 90 readings the same, 3 blocks taken
+/home/user/mibz2/corpora/other/text.bz2 936 readings the same, 0 blocks taken
+done

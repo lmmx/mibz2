@@ -1,0 +1,133 @@
+== 9
+symbols 94983 lookups 45628 literals 53216 (with the ends of turns) batches 47; alone 0 lookups; lookups wanted for 16 literals: NaN +- NaN, 99.0 to 0.0
+apart                                749.6 k | looks  385.0 beside    0.0   0.0   0.0 structure  53.0 append  265.0 strips  41.6 rest  5.0 | slots  1682.7 misp  3.29 l1  5.21 l2  6.91 alias   0.0 | end 745 odd 761 lane 332 carry 1188 turn 50 front 533
+symbols 94983 lookups 45628 literals 53216 (with the ends of turns) batches 47; alone 4964 lookups; lookups wanted for 16 literals: 12.63 +- 5.53, 0.0 to 24.7
+f12                                  608.2 k | looks   59.5 beside  450.2   0.0   0.0 structure  49.8 append    1.5 strips  42.0 rest  5.3 | slots  1692.3 misp  3.36 l1 16.00 l2  6.45 alias   0.0 | end 751 odd 765 lane 324 carry 1192 turn 48 front 590
+of12,24                              605.4 k | looks   33.3 beside  473.7   0.0   0.0 structure  49.9 append    1.5 strips  41.8 rest  5.2 | slots  1692.0 misp  3.46 l1 16.00 l2  6.46 alias   0.0 | end 737 odd 874 lane 325 carry 1207 turn 50 front 585
+b.of8,12sp4                          571.0 k | looks   16.0 beside  393.7  74.1  71.6 structure   1.5 append    6.3 strips   2.2 rest  5.5 | slots  1718.0 misp  3.42 l1 16.19 l2  6.45 alias   0.0 | end 739 odd 822 lane 327 carry 1191 turn 50 front 601
+== 29
+symbols 83386 lookups 40704 literals 51896 (with the ends of turns) batches 41; alone 0 lookups; lookups wanted for 16 literals: NaN +- NaN, 99.0 to 0.0
+apart                                671.9 k | looks  342.8 beside    0.0   0.0   0.0 structure  45.9 append  256.4 strips  22.3 rest  4.5 | slots  1508.9 misp  2.97 l1  4.73 l2  5.74 alias   0.0 | end 752 odd 550 lane 221 carry 1125 turn 42 front 489
+symbols 83386 lookups 40704 literals 51896 (with the ends of turns) batches 41; alone 1028 lookups; lookups wanted for 16 literals: 7.17 +- 5.07, 0.0 to 21.3
+f12                                  532.3 k | looks   22.5 beside  434.4   0.0   0.0 structure  43.9 append    4.2 strips  22.7 rest  4.6 | slots  1517.0 misp  3.01 l1 14.58 l2  5.60 alias   0.0 | end 739 odd 547 lane 224 carry 1108 turn 42 front 544
+of12,24                              533.7 k | looks   17.9 beside  440.3   0.0   0.0 structure  44.0 append    4.3 strips  22.6 rest  4.6 | slots  1517.0 misp  3.05 l1 14.72 l2  5.60 alias   0.0 | end 744 odd 595 lane 211 carry 1120 turn 42 front 536
+b.of8,12sp4                          517.3 k | looks   26.5 beside  377.7  64.5  36.7 structure   0.8 append    4.1 strips   2.1 rest  4.9 | slots  1535.7 misp  3.11 l1 14.49 l2  5.58 alias   0.0 | end 745 odd 623 lane 213 carry 1109 turn 42 front 575
+== 51
+symbols 164875 lookups 84236 literals 113442 (with the ends of turns) batches 81; alone 0 lookups; lookups wanted for 16 literals: NaN +- NaN, 99.0 to 0.0
+apart                               1411.9 k | looks  707.7 beside    0.0   0.0   0.0 structure  92.4 append  573.7 strips  31.2 rest  6.9 | slots  3144.1 misp  6.44 l1  9.10 l2 13.21 alias   0.0 | end 1524 odd 1031 lane 362 carry 2674 turn 84 front 1111
+symbols 164875 lookups 84236 literals 113442 (with the ends of turns) batches 81; alone 164 lookups; lookups wanted for 16 literals: 1.07 +- 2.85, 0.0 to 13.1
+f12                                 1106.7 k | looks   15.7 beside  948.5   0.0   0.0 structure  87.1 append   16.7 strips  31.8 rest  6.9 | slots  3163.9 misp  6.51 l1 30.06 l2 10.81 alias   0.0 | end 1511 odd 1037 lane 369 carry 2691 turn 83 front 1161
+of12,24                             1105.3 k | looks   16.1 beside  947.0   0.0   0.0 structure  87.2 append   16.4 strips  31.7 rest  6.9 | slots  3163.9 misp  6.46 l1 30.06 l2 10.81 alias   0.0 | end 1484 odd 1092 lane 356 carry 2674 turn 83 front 1114
+b.of8,12sp4                         1085.2 k | looks   45.6 beside  838.5 128.8  54.5 structure   1.7 append    7.3 strips   1.5 rest  7.4 | slots  3197.8 misp  6.57 l1 30.59 l2 10.84 alias   0.0 | end 1492 odd 1149 lane 362 carry 2679 turn 85 front 1155
+== 71
+symbols 100467 lookups 48120 literals 58252 (with the ends of turns) batches 50; alone 0 lookups; lookups wanted for 16 literals: NaN +- NaN, 99.0 to 0.0
+apart                                785.7 k | looks  399.1 beside    0.0   0.0   0.0 structure  55.9 append  281.9 strips  43.5 rest  5.3 | slots  1793.1 misp  3.07 l1  5.38 l2  7.59 alias   0.0 | end 708 odd 558 lane 244 carry 1141 turn 53 front 591
+symbols 100467 lookups 48120 literals 58252 (with the ends of turns) batches 50; alone 3740 lookups; lookups wanted for 16 literals: 10.75 +- 6.25, 0.0 to 26.2
+f12                                  624.5 k | looks   48.0 beside  470.7   0.0   0.0 structure  52.6 append    3.6 strips  44.2 rest  5.4 | slots  1802.0 misp  3.14 l1 16.46 l2  6.83 alias   0.0 | end 700 odd 610 lane 261 carry 1145 turn 51 front 607
+of12,24                              622.9 k | looks   24.2 beside  492.7   0.0   0.0 structure  52.7 append    3.7 strips  44.1 rest  5.4 | slots  1801.8 misp  3.18 l1 16.49 l2  6.84 alias   0.0 | end 700 odd 666 lane 243 carry 1157 turn 52 front 592
+b.of8,12sp4                          592.1 k | looks   15.0 beside  411.1  78.2  72.4 structure   1.2 append    3.7 strips   4.7 rest  5.7 | slots  1829.4 misp  3.18 l1 16.45 l2  6.84 alias   0.0 | end 698 odd 641 lane 240 carry 1140 turn 53 front 634
+== 95
+symbols 103984 lookups 49840 literals 65297 (with the ends of turns) batches 51; alone 0 lookups; lookups wanted for 16 literals: NaN +- NaN, 99.0 to 0.0
+apart                                823.5 k | looks  415.8 beside    0.0   0.0   0.0 structure  57.6 append  301.2 strips  43.4 rest  5.5 | slots  1921.1 misp  3.08 l1  5.23 l2  7.67 alias   0.0 | end 814 odd 648 lane 334 carry 1014 turn 53 front 534
+symbols 103984 lookups 49840 literals 65297 (with the ends of turns) batches 51; alone 304 lookups; lookups wanted for 16 literals: 2.18 +- 3.44, 0.0 to 16.8
+f12                                  642.2 k | looks   14.5 beside  520.5   0.0   0.0 structure  54.9 append    2.6 strips  44.1 rest  5.5 | slots  1928.7 misp  3.13 l1 16.10 l2  6.90 alias   0.0 | end 803 odd 673 lane 346 carry 1005 turn 52 front 567
+of12,24                              642.2 k | looks   14.9 beside  520.1   0.0   0.0 structure  54.9 append    2.7 strips  44.0 rest  5.6 | slots  1928.7 misp  3.16 l1 16.10 l2  6.90 alias   0.0 | end 800 odd 713 lane 329 carry 994 turn 52 front 582
+b.of8,12sp4                          619.4 k | looks   17.0 beside  434.8  80.3  74.4 structure   0.9 append    2.7 strips   3.5 rest  5.9 | slots  1957.5 misp  3.16 l1 16.32 l2  6.87 alias   0.0 | end 788 odd 727 lane 327 carry 1003 turn 52 front 576
+== 120
+symbols 90919 lookups 43640 literals 53303 (with the ends of turns) batches 45; alone 0 lookups; lookups wanted for 16 literals: NaN +- NaN, 99.0 to 0.0
+apart                                726.8 k | looks  368.2 beside    0.0   0.0   0.0 structure  50.2 append  266.7 strips  37.1 rest  4.6 | slots  1637.3 misp  3.20 l1  5.10 l2  6.47 alias   0.0 | end 733 odd 682 lane 227 carry 1236 turn 46 front 495
+symbols 90919 lookups 43640 literals 53303 (with the ends of turns) batches 45; alone 2940 lookups; lookups wanted for 16 literals: 11.28 +- 5.56, 0.0 to 22.9
+f12                                  582.5 k | looks   40.9 beside  450.1   0.0   0.0 structure  47.7 append    1.5 strips  37.4 rest  4.8 | slots  1646.6 misp  3.21 l1 15.60 l2  6.06 alias   0.0 | end 719 odd 666 lane 249 carry 1219 turn 46 front 532
+of12,24                              579.4 k | looks   19.1 beside  468.8   0.0   0.0 structure  47.8 append    1.4 strips  37.5 rest  4.9 | slots  1646.4 misp  3.24 l1 15.64 l2  6.07 alias   0.0 | end 724 odd 745 lane 229 carry 1218 turn 46 front 499
+b.of8,12sp4                          557.0 k | looks   16.8 beside  388.1  71.4  66.5 structure   0.5 append    6.0 strips   2.3 rest  5.4 | slots  1670.9 misp  3.28 l1 15.67 l2  6.06 alias   0.0 | end 722 odd 736 lane 234 carry 1206 turn 46 front 561
+== 143
+symbols 93176 lookups 45484 literals 55332 (with the ends of turns) batches 46; alone 0 lookups; lookups wanted for 16 literals: NaN +- NaN, 99.0 to 0.0
+apart                                759.1 k | looks  383.7 beside    0.0   0.0   0.0 structure  51.7 append  279.9 strips  38.8 rest  4.8 | slots  1703.5 misp  3.38 l1  5.33 l2  6.42 alias   0.0 | end 699 odd 775 lane 239 carry 1331 turn 52 front 517
+symbols 93176 lookups 45484 literals 55332 (with the ends of turns) batches 46; alone 3256 lookups; lookups wanted for 16 literals: 11.17 +- 5.52, 0.0 to 22.7
+f12                                  610.1 k | looks   45.7 beside  469.2   0.0   0.0 structure  48.9 append    1.9 strips  39.5 rest  5.0 | slots  1713.9 misp  3.46 l1 16.04 l2  6.18 alias   0.0 | end 689 odd 768 lane 264 carry 1358 turn 48 front 572
+of12,24                              606.5 k | looks   26.2 beside  485.1   0.0   0.0 structure  48.9 append    2.0 strips  39.3 rest  5.0 | slots  1713.7 misp  3.49 l1 16.02 l2  6.18 alias   0.0 | end 694 odd 819 lane 237 carry 1349 turn 49 front 569
+b.of8,12sp4                          582.0 k | looks   18.3 beside  405.4  73.0  69.6 structure   0.6 append    7.5 strips   2.3 rest  5.4 | slots  1738.8 misp  3.50 l1 16.04 l2  6.15 alias   0.0 | end 697 odd 824 lane 236 carry 1352 turn 47 front 569
+== 164
+symbols 153529 lookups 76964 literals 98886 (with the ends of turns) batches 75; alone 0 lookups; lookups wanted for 16 literals: NaN +- NaN, 99.0 to 0.0
+apart                               1278.4 k | looks  640.4 beside    0.0   0.0   0.0 structure  86.0 append  519.0 strips  26.5 rest  6.5 | slots  2807.1 misp  5.99 l1  8.66 l2 12.89 alias   0.0 | end 1234 odd 938 lane 338 carry 2712 turn 77 front 1007
+symbols 153529 lookups 76964 literals 98886 (with the ends of turns) batches 75; alone 2004 lookups; lookups wanted for 16 literals: 6.03 +- 4.89, 0.0 to 18.6
+f12                                  998.1 k | looks   32.8 beside  845.8   0.0   0.0 structure  80.8 append    4.5 strips  27.5 rest  6.8 | slots  2828.2 misp  6.07 l1 25.83 l2 10.78 alias   0.0 | end 1214 odd 934 lane 342 carry 2739 turn 79 front 1069
+of12,24                              994.1 k | looks   19.4 beside  855.5   0.0   0.0 structure  80.9 append    4.3 strips  27.2 rest  6.8 | slots  2828.0 misp  6.07 l1 25.82 l2 10.78 alias   0.0 | end 1226 odd 972 lane 334 carry 2728 turn 79 front 1039
+b.of8,12sp4                          979.3 k | looks   42.2 beside  758.4 120.0  43.8 structure   1.1 append    4.4 strips   2.3 rest  7.2 | slots  2857.9 misp  6.18 l1 25.80 l2 10.80 alias   0.0 | end 1230 odd 1048 lane 342 carry 2733 turn 78 front 1071
+== 186
+symbols 97667 lookups 48076 literals 61579 (with the ends of turns) batches 48; alone 0 lookups; lookups wanted for 16 literals: NaN +- NaN, 99.0 to 0.0
+apart                                785.9 k | looks  398.6 beside    0.0   0.0   0.0 structure  54.2 append  293.6 strips  34.5 rest  4.9 | slots  1802.2 misp  3.06 l1  5.36 l2  7.01 alias   0.0 | end 730 odd 582 lane 312 carry 1136 turn 50 front 549
+symbols 97667 lookups 48076 literals 61579 (with the ends of turns) batches 48; alone 1124 lookups; lookups wanted for 16 literals: 7.25 +- 5.01, 0.0 to 25.6
+f12                                  614.1 k | looks   24.1 beside  495.0   0.0   0.0 structure  51.8 append    3.0 strips  35.1 rest  5.1 | slots  1810.8 misp  3.12 l1 16.04 l2  6.58 alias   0.0 | end 715 odd 598 lane 335 carry 1157 turn 51 front 578
+of12,24                              613.8 k | looks   16.8 beside  502.0   0.0   0.0 structure  51.9 append    3.0 strips  35.0 rest  5.0 | slots  1810.7 misp  3.14 l1 16.05 l2  6.57 alias   0.0 | end 729 odd 629 lane 316 carry 1141 turn 49 front 578
+b.of8,12sp4                          592.1 k | looks   18.5 beside  424.9  76.5  56.3 structure   0.8 append    6.3 strips   3.3 rest  5.4 | slots  1835.2 misp  3.15 l1 15.84 l2  6.57 alias   0.0 | end 724 odd 626 lane 319 carry 1131 turn 50 front 603
+== 210
+symbols 95551 lookups 46572 literals 59058 (with the ends of turns) batches 47; alone 0 lookups; lookups wanted for 16 literals: NaN +- NaN, 99.0 to 0.0
+apart                                762.8 k | looks  385.1 beside    0.0   0.0   0.0 structure  52.8 append  282.0 strips  37.9 rest  5.1 | slots  1755.4 misp  2.92 l1  5.31 l2  6.52 alias   0.0 | end 695 odd 530 lane 236 carry 1108 turn 48 front 520
+symbols 95551 lookups 46572 literals 59058 (with the ends of turns) batches 47; alone 1496 lookups; lookups wanted for 16 literals: 8.90 +- 5.69, 0.0 to 26.3
+f12                                  598.6 k | looks   26.4 beside  475.9   0.0   0.0 structure  50.2 append    2.4 strips  38.3 rest  5.3 | slots  1763.6 misp  2.99 l1 15.83 l2  6.27 alias   0.0 | end 703 odd 544 lane 250 carry 1094 turn 50 front 569
+of12,24                              596.7 k | looks   18.7 beside  481.9   0.0   0.0 structure  50.2 append    2.4 strips  38.2 rest  5.3 | slots  1763.6 misp  2.99 l1 15.82 l2  6.26 alias   0.0 | end 693 odd 596 lane 231 carry 1074 turn 48 front 567
+b.of8,12sp4                          574.6 k | looks   16.2 beside  406.9  75.8  60.4 structure   0.7 append    5.6 strips   3.4 rest  5.6 | slots  1788.8 misp  3.02 l1 15.75 l2  6.25 alias   0.0 | end 702 odd 574 lane 228 carry 1098 turn 48 front 587
+== 235
+symbols 85389 lookups 41676 literals 52315 (with the ends of turns) batches 42; alone 0 lookups; lookups wanted for 16 literals: NaN +- NaN, 99.0 to 0.0
+apart                                681.6 k | looks  347.3 beside    0.0   0.0   0.0 structure  47.0 append  256.4 strips  26.3 rest  4.5 | slots  1539.6 misp  2.91 l1  4.65 l2  5.76 alias   0.0 | end 596 odd 651 lane 233 carry 1089 turn 44 front 518
+symbols 85389 lookups 41676 literals 52315 (with the ends of turns) batches 42; alone 1652 lookups; lookups wanted for 16 literals: 9.64 +- 5.22, 0.0 to 23.6
+f12                                  537.6 k | looks   29.1 beside  428.0   0.0   0.0 structure  45.0 append    4.0 strips  26.8 rest  4.7 | slots  1547.5 misp  2.97 l1 13.91 l2  5.59 alias   0.0 | end 591 odd 672 lane 241 carry 1089 turn 43 front 560
+of12,24                              535.4 k | looks   19.3 beside  435.7   0.0   0.0 structure  45.0 append    4.0 strips  26.7 rest  4.7 | slots  1547.4 misp  2.99 l1 13.89 l2  5.58 alias   0.0 | end 598 odd 712 lane 231 carry 1073 turn 45 front 553
+b.of8,12sp4                          518.3 k | looks   20.4 beside  375.8  65.3  45.0 structure   0.8 append    3.9 strips   2.3 rest  4.8 | slots  1567.8 misp  3.03 l1 13.93 l2  5.58 alias   0.0 | end 604 odd 720 lane 229 carry 1080 turn 44 front 572
+== 255
+symbols 87949 lookups 42824 literals 51408 (with the ends of turns) batches 43; alone 0 lookups; lookups wanted for 16 literals: NaN +- NaN, 99.0 to 0.0
+apart                                706.8 k | looks  362.1 beside    0.0   0.0   0.0 structure  48.5 append  255.8 strips  35.6 rest  4.8 | slots  1587.7 misp  3.12 l1  4.86 l2  5.99 alias   0.0 | end 717 odd 705 lane 229 carry 1143 turn 44 front 498
+symbols 87949 lookups 42824 literals 51408 (with the ends of turns) batches 43; alone 3572 lookups; lookups wanted for 16 literals: 11.73 +- 5.80, 0.0 to 24.5
+f12                                  567.7 k | looks   46.3 beside  429.4   0.0   0.0 structure  46.0 append    4.6 strips  36.3 rest  5.0 | slots  1596.4 misp  3.15 l1 15.00 l2  5.69 alias   0.0 | end 691 odd 709 lane 239 carry 1141 turn 44 front 544
+of12,24                              563.8 k | looks   24.4 beside  447.7   0.0   0.0 structure  46.2 append    4.6 strips  36.0 rest  4.9 | slots  1596.2 misp  3.16 l1 15.02 l2  5.69 alias   0.0 | end 690 odd 722 lane 228 carry 1147 turn 46 front 542
+b.of8,12sp4                          538.4 k | looks   15.3 beside  380.3  69.0  61.5 structure   1.1 append    4.6 strips   1.6 rest  5.2 | slots  1619.8 misp  3.18 l1 15.12 l2  5.70 alias   0.0 | end 692 odd 724 lane 236 carry 1149 turn 44 front 555
+== 278
+symbols 185361 lookups 93676 literals 132800 (with the ends of turns) batches 91; alone 0 lookups; lookups wanted for 16 literals: NaN +- NaN, 99.0 to 0.0
+apart                               1564.1 k | looks  778.4 beside    0.0   0.0   0.0 structure 104.1 append  647.2 strips  27.0 rest  7.4 | slots  3552.7 misp  6.48 l1  9.34 l2 15.14 alias   0.0 | end 1538 odd 1058 lane 383 carry 2700 turn 95 front 1068
+symbols 185361 lookups 93676 literals 132800 (with the ends of turns) batches 91; alone 304 lookups; lookups wanted for 16 literals: 0.75 +- 2.71, 0.0 to 14.3
+f12                                 1214.1 k | looks   14.1 beside  995.9   0.0   0.0 structure  98.2 append   70.6 strips  27.8 rest  7.4 | slots  3568.9 misp  6.66 l1 27.50 l2 12.28 alias   0.0 | end 1525 odd 1066 lane 391 carry 2747 turn 94 front 1193
+of12,24                             1212.7 k | looks   14.3 beside  996.0   0.0   0.0 structure  98.2 append   69.0 strips  27.7 rest  7.5 | slots  3568.9 misp  6.62 l1 27.50 l2 12.28 alias   0.0 | end 1514 odd 1102 lane 381 carry 2701 turn 96 front 1183
+b.of8,12sp4                         1190.7 k | looks   61.6 beside  927.9 145.3  43.5 structure   0.6 append    1.8 strips   1.8 rest  8.2 | slots  3608.9 misp  6.80 l1 29.02 l2 12.28 alias   0.0 | end 1514 odd 1220 lane 384 carry 2727 turn 97 front 1224
+== 301
+symbols 104242 lookups 50552 literals 60568 (with the ends of turns) batches 51; alone 0 lookups; lookups wanted for 16 literals: NaN +- NaN, 99.0 to 0.0
+apart                                836.6 k | looks  426.3 beside    0.0   0.0   0.0 structure  58.0 append  309.6 strips  37.1 rest  5.6 | slots  1856.6 misp  3.89 l1  5.84 l2  8.23 alias   0.0 | end 774 odd 896 lane 304 carry 1523 turn 52 front 629
+symbols 104242 lookups 50552 literals 60568 (with the ends of turns) batches 51; alone 4272 lookups; lookups wanted for 16 literals: 11.22 +- 5.78, 0.0 to 24.4
+f12                                  671.5 k | looks   54.5 beside  515.2   0.0   0.0 structure  54.5 append    3.6 strips  37.9 rest  5.8 | slots  1868.4 misp  3.98 l1 17.39 l2  7.42 alias   0.0 | end 785 odd 909 lane 307 carry 1538 turn 52 front 687
+of12,24                              665.7 k | looks   29.5 beside  534.5   0.0   0.0 structure  54.8 append    3.6 strips  37.6 rest  5.7 | slots  1868.2 misp  3.99 l1 17.43 l2  7.43 alias   0.0 | end 783 odd 939 lane 320 carry 1526 turn 53 front 672
+b.of8,12sp4                          638.9 k | looks   16.7 beside  464.1  80.3  65.9 structure   1.0 append    3.5 strips   1.4 rest  5.9 | slots  1894.7 misp  4.00 l1 17.45 l2  7.45 alias   0.0 | end 786 odd 936 lane 305 carry 1526 turn 55 front 683
+== 325
+symbols 97142 lookups 47132 literals 54468 (with the ends of turns) batches 48; alone 0 lookups; lookups wanted for 16 literals: NaN +- NaN, 99.0 to 0.0
+apart                                768.5 k | looks  394.2 beside    0.0   0.0   0.0 structure  54.1 append  282.9 strips  32.1 rest  5.2 | slots  1689.3 misp  3.53 l1  5.72 l2  7.44 alias   0.0 | end 633 odd 788 lane 257 carry 1432 turn 51 front 604
+symbols 97142 lookups 47132 literals 54468 (with the ends of turns) batches 48; alone 5392 lookups; lookups wanted for 16 literals: 12.76 +- 5.66, 0.0 to 27.3
+f12                                  621.1 k | looks   64.6 beside  466.2   0.0   0.0 structure  50.8 append    1.5 strips  32.6 rest  5.5 | slots  1700.7 misp  3.60 l1 16.82 l2  6.84 alias   0.0 | end 626 odd 797 lane 257 carry 1450 turn 50 front 649
+of12,24                              614.7 k | looks   33.1 beside  491.4   0.0   0.0 structure  51.0 append    1.5 strips  32.3 rest  5.4 | slots  1700.4 misp  3.64 l1 16.86 l2  6.84 alias   0.0 | end 628 odd 869 lane 248 carry 1437 turn 49 front 642
+b.of8,12sp4                          589.2 k | looks   23.6 beside  425.9  75.7  54.4 structure   0.5 append    1.5 strips   2.1 rest  5.6 | slots  1724.4 misp  3.68 l1 16.82 l2  6.86 alias   0.0 | end 632 odd 879 lane 252 carry 1415 turn 50 front 686
+== 348
+symbols 93864 lookups 44868 literals 53523 (with the ends of turns) batches 46; alone 0 lookups; lookups wanted for 16 literals: NaN +- NaN, 99.0 to 0.0
+apart                                747.4 k | looks  378.2 beside    0.0   0.0   0.0 structure  52.0 append  272.5 strips  39.9 rest  4.8 | slots  1676.8 misp  3.34 l1  5.28 l2  6.84 alias   0.0 | end 773 odd 661 lane 333 carry 1304 turn 46 front 544
+symbols 93864 lookups 44868 literals 53523 (with the ends of turns) batches 46; alone 4036 lookups; lookups wanted for 16 literals: 11.84 +- 5.36, 0.0 to 22.2
+f12                                  605.9 k | looks   51.0 beside  455.9   0.0   0.0 structure  49.1 append    4.4 strips  40.6 rest  5.0 | slots  1687.2 misp  3.43 l1 16.33 l2  6.34 alias   0.0 | end 769 odd 688 lane 334 carry 1310 turn 46 front 608
+of12,24                              602.2 k | looks   26.3 beside  477.0   0.0   0.0 structure  49.2 append    4.3 strips  40.3 rest  4.9 | slots  1686.9 misp  3.46 l1 16.30 l2  6.34 alias   0.0 | end 755 odd 758 lane 328 carry 1313 turn 46 front 577
+b.of8,12sp4                          571.9 k | looks   14.9 beside  400.2  73.4  69.9 structure   0.9 append    4.3 strips   2.9 rest  5.3 | slots  1712.9 misp  3.46 l1 16.14 l2  6.35 alias   0.0 | end 757 odd 743 lane 333 carry 1316 turn 46 front 588
+== 371
+symbols 96809 lookups 46976 literals 55002 (with the ends of turns) batches 48; alone 0 lookups; lookups wanted for 16 literals: NaN +- NaN, 99.0 to 0.0
+apart                                783.2 k | looks  397.7 beside    0.0   0.0   0.0 structure  53.9 append  284.8 strips  41.5 rest  5.2 | slots  1738.6 misp  3.66 l1  5.56 l2  7.29 alias   0.0 | end 746 odd 848 lane 315 carry 1444 turn 50 front 559
+symbols 96809 lookups 46976 literals 55002 (with the ends of turns) batches 48; alone 4952 lookups; lookups wanted for 16 literals: 12.10 +- 5.83, 0.0 to 23.2
+f12                                  636.6 k | looks   60.4 beside  476.8   0.0   0.0 structure  50.7 append    1.1 strips  42.1 rest  5.5 | slots  1750.1 misp  3.82 l1 16.50 l2  6.54 alias   0.0 | end 733 odd 902 lane 320 carry 1446 turn 50 front 662
+of12,24                              630.7 k | looks   32.1 beside  493.9   0.0   0.0 structure  51.0 append    6.5 strips  41.9 rest  5.4 | slots  1749.4 misp  3.76 l1 16.56 l2  6.54 alias   0.0 | end 732 odd 924 lane 304 carry 1442 turn 50 front 606
+b.of8,12sp4                          601.3 k | looks   18.4 beside  418.8  73.8  74.8 structure   1.4 append    6.4 strips   2.0 rest  5.7 | slots  1776.2 misp  3.76 l1 16.52 l2  6.52 alias   0.0 | end 728 odd 903 lane 308 carry 1448 turn 49 front 625
+== 387
+symbols 185182 lookups 92968 literals 129456 (with the ends of turns) batches 91; alone 0 lookups; lookups wanted for 16 literals: NaN +- NaN, 99.0 to 0.0
+apart                               1568.6 k | looks  781.6 beside    0.0   0.0   0.0 structure 103.9 append  642.1 strips  33.6 rest  7.3 | slots  3534.3 misp  6.88 l1  9.79 l2 15.26 alias   0.0 | end 1590 odd 1228 lane 389 carry 2839 turn 96 front 1111
+symbols 185182 lookups 92968 literals 129456 (with the ends of turns) batches 91; alone 308 lookups; lookups wanted for 16 literals: 1.16 +- 3.16, 0.0 to 14.4
+f12                                 1221.8 k | looks   14.6 beside 1008.7   0.0   0.0 structure  98.0 append   58.7 strips  34.4 rest  7.5 | slots  3552.3 misp  7.07 l1 28.27 l2 12.39 alias   0.0 | end 1594 odd 1230 lane 405 carry 2889 turn 94 front 1237
+of12,24                             1221.5 k | looks   14.7 beside 1010.0   0.0   0.0 structure  98.0 append   56.9 strips  34.3 rest  7.5 | slots  3552.3 misp  7.07 l1 28.27 l2 12.39 alias   0.0 | end 1605 odd 1295 lane 387 carry 2865 turn 94 front 1191
+b.of8,12sp4                         1194.4 k | looks   52.6 beside  927.8 144.9  57.2 structure   0.5 append    1.5 strips   1.8 rest  8.1 | slots  3593.6 misp  7.19 l1 29.63 l2 12.33 alias   0.0 | end 1582 odd 1395 lane 392 carry 2855 turn 97 front 1246
+== 409
+symbols 125153 lookups 62224 literals 70559 (with the ends of turns) batches 62; alone 0 lookups; lookups wanted for 16 literals: NaN +- NaN, 99.0 to 0.0
+apart                               1027.2 k | looks  525.5 beside    0.0   0.0   0.0 structure  70.0 append  383.7 strips  41.8 rest  6.2 | slots  2220.4 misp  5.09 l1  7.19 l2 10.13 alias   0.0 | end 817 odd 1198 lane 347 carry 2178 turn 65 front 803
+symbols 125153 lookups 62224 literals 70559 (with the ends of turns) batches 62; alone 8624 lookups; lookups wanted for 16 literals: 12.90 +- 5.73, 0.0 to 24.3
+f12                                  834.2 k | looks   93.5 beside  625.3   0.0   0.0 structure  65.4 append    0.5 strips  42.9 rest  6.6 | slots  2237.8 misp  5.18 l1 21.53 l2  8.86 alias   0.0 | end 800 odd 1224 lane 361 carry 2170 turn 66 front 887
+of12,24                              827.1 k | looks   55.6 beside  652.1   0.0   0.0 structure  65.5 append    4.8 strips  42.5 rest  6.6 | slots  2237.1 misp  5.19 l1 21.51 l2  8.88 alias   0.0 | end 804 odd 1298 lane 340 carry 2161 turn 65 front 842
+b.of8,12sp4                          791.2 k | looks   30.3 beside  573.7  96.3  76.0 structure   1.3 append    4.8 strips   1.6 rest  7.2 | slots  2268.2 misp  5.25 l1 21.61 l2  8.85 alias   0.0 | end 812 odd 1299 lane 339 carry 2172 turn 66 front 876

@@ -1,0 +1,15 @@
+[package]
+name = "cfe-sim"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+iced-x86 = { version = "1.21", default-features = false, features = ["std", "decoder", "instr_info", "intel"] }
+
+[profile.release]
+opt-level = 3
+debug = 1
+panic = "abort"
+
+[workspace]

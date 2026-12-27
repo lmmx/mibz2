@@ -1,0 +1,20 @@
+[package]
+name = "cfe-loop"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+mibz2 = { path = "../../cfe-shipped/head" }
+cfe-tables = { path = "../../../research/explorations/compressed-front-end/tables" }
+
+[features]
+parts = []
+
+[profile.release]
+opt-level = 3
+codegen-units = 1
+debug = 1
+panic = "abort"
+
+[workspace]
