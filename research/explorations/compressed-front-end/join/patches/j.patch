@@ -1,5 +1,5 @@
 diff --git a/Cargo.toml b/Cargo.toml
-index 20f0a698f2d884f11932f825601f5ef65122ae6d..823352ee50da3502ef5e480c22dd007a6eccbbb2 100644
+index 20f0a698f2d884f11932f825601f5ef65122ae6d..c325705f860fe874b6f26521fbd7b32f89c837cf 100644
 --- a/Cargo.toml
 +++ b/Cargo.toml
 @@ -329,7 +329,7 @@ overflow-checks = true
@@ -7,7 +7,7 @@ index 20f0a698f2d884f11932f825601f5ef65122ae6d..823352ee50da3502ef5e480c22dd007a
  # examples/ab.rs's arms built by bench/alternatives only (its build.rs sets the cfg)
  [lints.rust]
 -unexpected_cfgs = { check-cfg = ["cfg(mibz2_alternatives)"], level = "warn" }
-+unexpected_cfgs = { check-cfg = ["cfg(join_census)", "cfg(mibz2_alternatives)"], level = "warn" }
++unexpected_cfgs = { check-cfg = ["cfg(join_census)", "cfg(join_pairs)", "cfg(mibz2_alternatives)"], level = "warn" }
  
  # The block census needs its recorder
  [[example]]
@@ -2690,7 +2690,7 @@ index 0000000000000000000000000000000000000000..a9963499140d13a41e0ea27869cd42ea
 +}
 diff --git b/src/joined/front.rs b/src/joined/front.rs
 new file mode 100644
-index 0000000000000000000000000000000000000000..81f3e7c25996b41c4615fbd0558ea95008b7b8c6
+index 0000000000000000000000000000000000000000..79e4f619a291dab996099066bd0d4e1b6bea8381
 --- /dev/null
 +++ b/src/joined/front.rs
 @@ -0,0 +1,155 @@
@@ -2747,14 +2747,14 @@ index 0000000000000000000000000000000000000000..81f3e7c25996b41c4615fbd0558ea950
 +        let mut of = [0; LANES];
 +        for (j, job) in jobs.iter().enumerate() {
 +            let mut room = self.rooms.pop().expect("a room a job");
-+            let (list, trees) = (&mut room.list[..], &mut room.trees[..]);
++            let (list, trees) = (&mut room.list, &mut room.trees[..]);
 +            // SAFETY: the features `read` is compiled for were found when `self` was made
 +            let head = unsafe {
 +                head::read(
 +                    job.data,
 +                    job.bit,
 +                    job.level,
-+                    list.try_into().expect("a list's length"),
++                    list,
 +                    trees.try_into().expect("a room's tables"),
 +                    &mut self.quick,
 +                )
@@ -2851,10 +2851,10 @@ index 0000000000000000000000000000000000000000..81f3e7c25996b41c4615fbd0558ea950
 +}
 diff --git b/src/joined/head.rs b/src/joined/head.rs
 new file mode 100644
-index 0000000000000000000000000000000000000000..a68164b848a6607bc9fb87bc5c5ca92b9855509f
+index 0000000000000000000000000000000000000000..46e5797b4d7d13fe35357f7e634ddfac9db6e936
 --- /dev/null
 +++ b/src/joined/head.rs
-@@ -0,0 +1,454 @@
+@@ -0,0 +1,458 @@
 +//! A block's header: its fields, the selectors as runs, the code lengths. Anything irregular is `None`, and the
 +//! shipped reader is asked instead, which finds the same thing and names it.
 +use super::tree::{Build, Tree, MAX_ALPHA, TREE, USED_AT};
@@ -2863,8 +2863,6 @@ index 0000000000000000000000000000000000000000..a68164b848a6607bc9fb87bc5c5ca92b
 +pub const GROUP: usize = 50;
 +pub const MAX_SELECTORS: usize = 18002;
 +pub const TABLES: usize = 6;
-+/// Entries of a run list: the runs and an end mark
-+pub const RUNS: usize = MAX_SELECTORS + 1;
 +
 +/// A selector run for the lanes: the table's offset in bytes, and above it the run's symbols
 +pub fn run(table: usize, groups: usize) -> u64 {
@@ -2971,7 +2969,7 @@ index 0000000000000000000000000000000000000000..a68164b848a6607bc9fb87bc5c5ca92b
 +    d: &[u8],
 +    bit: u64,
 +    level: u32,
-+    list: &mut [u64; RUNS],
++    list: &mut Vec<u64>,
 +    trees: &mut [Tree; TABLES + 1],
 +    b: &mut B,
 +) -> Option<Head> {
@@ -3010,6 +3008,12 @@ index 0000000000000000000000000000000000000000..a68164b848a6607bc9fb87bc5c5ca92b
 +    }
 +    let alpha = n + 2;
 +    trees.iter_mut().for_each(|t| t.used = 0);
++    // (as many entries as this block may need and not as the largest may: 16 KB for 144 at level 1)
++    let need = sels.min(MAX_SELECTORS) + 1;
++    if list.len() < need {
++        list.reserve_exact(need - list.len());
++        list.resize(need, 0);
++    }
 +    let runs = if sels <= MAX_SELECTORS && r.pos + sels + 16 <= d.len() {
 +        let at = r.bit();
 +        let (runs, at) = selectors(d, at, tables, sels, list, trees)?;
@@ -3071,10 +3075,10 @@ index 0000000000000000000000000000000000000000..a68164b848a6607bc9fb87bc5c5ca92b
 +    mut at: u64,
 +    tables: usize,
 +    sels: usize,
-+    list: &mut [u64; RUNS],
++    list: &mut [u64],
 +    trees: &mut [Tree; TABLES + 1],
 +) -> Option<(usize, u64)> {
-+    assert!((at / 8) as usize + sels + 16 <= d.len() && sels <= MAX_SELECTORS);
++    assert!((at / 8) as usize + sels + 16 <= d.len() && sels < list.len());
 +    let trees = trees.as_mut_ptr().cast::<u8>();
 +    let first = list.as_mut_ptr().cast::<[u32; 2]>();
 +    let mut to = first;
@@ -3131,7 +3135,7 @@ index 0000000000000000000000000000000000000000..a68164b848a6607bc9fb87bc5c5ca92b
 +            );
 +            starts &= starts - 1;
 +            ends &= ends - 1;
-+            // SAFETY: every run holds a selector of its own, so there are at most `sels <= RUNS - 1` with the last one; `now` is an
++            // SAFETY: every run holds a selector of its own, so there are at most `sels < list.len()` with the last one, and a place is left for the mark; `now` is an
 +            // offset of one of the first six trees (`order` holds only those in its first six places, and `j < tables` by `far`)
 +            unsafe {
 +                *to = [now, (s - began) as u32 * GROUP as u32];
@@ -3166,7 +3170,7 @@ index 0000000000000000000000000000000000000000..a68164b848a6607bc9fb87bc5c5ca92b
 +    r: &mut Rd,
 +    tables: usize,
 +    sels: usize,
-+    list: &mut [u64; RUNS],
++    list: &mut [u64],
 +    trees: &mut [Tree; TABLES + 1],
 +) -> Option<usize> {
 +    let mut order = [0usize, 1, 2, 3, 4, 5];
@@ -3311,7 +3315,7 @@ index 0000000000000000000000000000000000000000..a68164b848a6607bc9fb87bc5c5ca92b
 +}
 diff --git b/src/joined/lanes.rs b/src/joined/lanes.rs
 new file mode 100644
-index 0000000000000000000000000000000000000000..6de8f85a458a3231d23725088fed68ef6f9e6646
+index 0000000000000000000000000000000000000000..4f950566dcb9f777eec74d510e020b0736f481b1
 --- /dev/null
 +++ b/src/joined/lanes.rs
 @@ -0,0 +1,380 @@
@@ -3332,7 +3336,7 @@ index 0000000000000000000000000000000000000000..6de8f85a458a3231d23725088fed68ef
 +//!
 +//! After `new`, only the assembly, `go`, `step`, `put` and `meet` change the registers. The buffers do not move while a lane lives: it has the input borrowed
 +//! and owns the rest, all of it in vectors whose length and capacity nobody changes until the block has ended.
-+use super::head::{Head, GROUP, RUNS, TABLES};
++use super::head::{Head, GROUP, TABLES};
 +use super::tree::{Tree, LEN_AT, ROOT, SUB_AT, TREE};
 +
 +/// What leaves ten bits of a word; the table registers carry it in their low six bits
@@ -3442,7 +3446,7 @@ index 0000000000000000000000000000000000000000..6de8f85a458a3231d23725088fed68ef
 +    fn default() -> Room {
 +        Room {
 +            trees: (0..=TABLES).map(|_| Tree::default()).collect(),
-+            list: vec![0; RUNS],
++            list: Vec::new(),
 +        }
 +    }
 +}
@@ -5546,10 +5550,10 @@ index c9056cfa9b73233cfac4ba15d0d202abf6e6502b..1c750f883553c237650bf0f169f06ed0
  #[cfg(feature = "induction-trace")]
 diff --git b/src/placed/contiguous/claim.rs b/src/placed/contiguous/claim.rs
 new file mode 100644
-index 0000000000000000000000000000000000000000..b02c985b2e681f57f7f6deb494dab032d1a603d5
+index 0000000000000000000000000000000000000000..f74ab304dbcecfc47a2ed81476f0cd2ff7c51a62
 --- /dev/null
 +++ b/src/placed/contiguous/claim.rs
-@@ -0,0 +1,122 @@
+@@ -0,0 +1,180 @@
 +//! Which candidates a worker plans in one go: a full block and the next full one, whose Huffman symbols it then reads in one
 +//! loop (`crate::joined`), with the tiny block that may lie between them. Everything else is claimed one at a time.
 +//!
@@ -5566,6 +5570,33 @@ index 0000000000000000000000000000000000000000..b02c985b2e681f57f7f6deb494dab032
 +/// they held under 2,000 in every run that was counted, with one worker to ten. A block of a few hundred bits can hold three million.
 +pub(super) const FREE: usize = 256 << 10;
 +
++/// What the full blocks planned so far have shown of what such a block writes
++#[derive(Clone, Copy, Default)]
++pub(super) struct Seen {
++    blocks: u64,
++    writes: u64,
++}
++
++impl Seen {
++    pub(super) fn add(&mut self, writes: usize) {
++        self.blocks += 1;
++        self.writes += writes as u64;
++    }
++}
++
++/// What the pool has in hand when a worker asks for something to plan
++#[derive(Clone, Copy, Debug, Default)]
++pub(super) struct Hand {
++    /// the first candidate that nobody has begun to write
++    pub(super) front: usize,
++    /// second blocks of pairs that are claimed and not yet written
++    pub(super) seconds: usize,
++    /// the bytes a worker that `small` blocks hold which are planned and wait
++    pub(super) held: usize,
++    /// `Claims::extra`
++    pub(super) extra: usize,
++}
++
 +/// Blocks `first..=last`. Two lanes read `first` and `last` if they differ.
 +#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 +pub(super) struct Claim {
@@ -5581,11 +5612,20 @@ index 0000000000000000000000000000000000000000..b02c985b2e681f57f7f6deb494dab032
 +    before: Vec<u32>,
 +    /// whether a lane reads it, full or not
 +    lane: Vec<bool>,
++    /// the lowest level of any candidate's stream, and the highest
++    levels: (u32, u32),
 +}
 +
 +impl Claims {
-+    /// `eof`: the input's bits; `on`: whether the lanes can run here; `odd`: whether a block is not for them
-+    pub(super) fn new(bits: &[u64], eof: u64, on: bool, odd: impl Fn(u64) -> bool) -> Self {
++    /// `levels`: of each candidate's stream; `eof`: the input's bits; `on`: whether the lanes can run here; `odd`: whether a block is
++    /// not for them
++    pub(super) fn new(
++        bits: &[u64],
++        levels: &[u32],
++        eof: u64,
++        on: bool,
++        odd: impl Fn(u64) -> bool,
++    ) -> Self {
 +        let mut left = vec![0; bits.len() + 1];
 +        let long = |i: usize| bits.get(i + 1).unwrap_or(&eof).saturating_sub(bits[i]) >= FULL;
 +        let mut lane: Vec<bool> = bits.iter().map(|&bit| on && !odd(bit)).collect();
@@ -5600,11 +5640,14 @@ index 0000000000000000000000000000000000000000..b02c985b2e681f57f7f6deb494dab032
 +            left,
 +            before: Vec::with_capacity(bits.len() + 1),
 +            lane,
++            levels: levels
++                .iter()
++                .fold((9, 1), |(low, high), &l| (low.min(l), high.max(l))),
 +        };
 +        // Where a writer flushes there is a tiny block after most full ones, and four candidates a worker are then no more than a
-+        // pair a worker: whoever is done first would wait until the first in the queue is planned. So a tiny block behind a full one
-+        // does not count, and the window is as many full blocks as it is where nobody flushes, as long as such blocks hold little
-+        // (`FREE`). Everything else counts as ever, for few bits can hold many bytes.
++        // pair a worker: whoever is done first would wait until the first in the queue is planned. So some blocks are claimed from
++        // beyond the window (`open`), and a tiny one behind a full one is not one of those that count there, as long as such blocks hold
++        // little (`FREE`). Everything else counts, for few bits can hold many bytes.
 +        let mut n = 0;
 +        for i in 0..=bits.len() {
 +            claims.before.push(n);
@@ -5612,6 +5655,35 @@ index 0000000000000000000000000000000000000000..b02c985b2e681f57f7f6deb494dab032
 +            n += u32::from(!free);
 +        }
 +        claims
++    }
++
++    /// How many blocks more may be in hand than there would be without pairs: second blocks of pairs, and as many beyond the window.
++    ///
++    /// They are what pairs cost in memory, and that is to be a twentieth of what the decoder holds without at the most: at the least the output, and
++    /// 6 bytes a worker for each that the smallest block may hold. An extra block is charged with 2.5 bytes for each that the largest may
++    /// hold. That is a little more than it cost at the most over sixteen kinds of block with 1 to 20 workers; a block by itself can hold more.
++    /// What a block writes is known when one has been planned, and until then there are no pairs.
++    ///
++    /// The tests are of small files, and so are those that `--cfg join_pairs` is for: there a whole window more is given.
++    pub(super) fn extra(&self, seen: &Seen, workers: usize) -> usize {
++        if LANES < 2 {
++            0
++        } else if cfg!(any(test, join_pairs)) {
++            super::WINDOW_PER_WORKER * workers
++        } else {
++            self.budget(seen, workers)
++        }
++    }
++
++    /// `extra` where nothing is being tested
++    pub(super) fn budget(&self, seen: &Seen, workers: usize) -> usize {
++        if seen.blocks == 0 {
++            return 0;
++        }
++        let (low, high) = (u64::from(self.levels.0), u64::from(self.levels.1));
++        let writes = (seen.writes / seen.blocks).min(low * 100_000);
++        let holds = u64::from(self.left[0]) * writes + workers as u64 * 600_000 * low;
++        (holds / 20 / (250_000 * high)) as usize
 +    }
 +
 +    /// Whether a lane reads candidate `i`: a full block, or a tiny one in a file with full ones. Else the shipped reader does
@@ -5624,48 +5696,38 @@ index 0000000000000000000000000000000000000000..b02c985b2e681f57f7f6deb494dab032
 +        self.left[i] != self.left[i + 1]
 +    }
 +
-+    /// Whether candidate `i` is one of the tiny blocks that the window does not count. Those have buffers of their own: from one heap all
++    /// Whether candidate `i` is one of the tiny blocks that do not count beyond the window. Those have buffers of their own: from one heap all
 +    /// of them would grow to a full block's size
 +    pub(super) fn small(&self, i: usize) -> bool {
 +        self.before[i] == self.before[i + 1]
 +    }
 +
-+    /// How far candidate `i` is past candidate `front`, as the window counts it: at most `i - front`. `held`: the bytes a worker that `small`
-+    /// blocks hold which are planned and wait. While they are few those blocks do not count; else every block does
-+    pub(super) fn ahead(&self, front: usize, i: usize, held: usize) -> usize {
-+        if held <= FREE {
-+            (self.before[i] - self.before[front]) as usize
-+        } else {
-+            i - front
-+        }
++    /// Whether candidate `i` may be planned now: one of `window` from the front on, or beyond that one of the next `extra`. Among those a
++    /// `small` block does not count while such blocks hold little; when they hold more, nothing is planned beyond the window
++    pub(super) fn open(&self, hand: &Hand, window: usize, i: usize) -> bool {
++        let edge = hand.front + window;
++        i < edge
++            || hand.held <= FREE && ((self.before[i] - self.before[edge]) as usize) < hand.extra
 +    }
 +
-+    /// The claim that starts at candidate `next`, all of it less than `window` ahead of `front`, for one of `workers` workers; `held` as
-+    /// for `ahead`
++    /// The claim that starts at candidate `next`, which is `open` as all of it then is, for one of `workers` workers
 +    ///
 +    /// Two blocks on one worker keep the others from the second for as long as the first's construction takes, which costs nothing while
 +    /// there is other work. So a pair is claimed only while more than a pair a worker is left; one worker waits for nobody. For the same reason
 +    /// nothing but a `small` block may lie between the two: a full-size block that no lane reads, or a row of tiny ones, which may have
 +    /// as many rows as full ones, is work for the others.
-+    pub(super) fn claim(
-+        &self,
-+        front: usize,
-+        next: usize,
-+        window: usize,
-+        workers: usize,
-+        held: usize,
-+    ) -> Claim {
++    pub(super) fn claim(&self, hand: &Hand, next: usize, window: usize, workers: usize) -> Claim {
 +        let alone = Claim {
 +            first: next,
 +            last: next,
 +        };
 +        let left = self.left[next] as usize;
-+        if LANES < 2 || !self.full(next) || left < 2 || (workers > 1 && left <= 2 * workers) {
++        let few = left < 2 || workers > 1 && left <= 2 * workers;
++        if LANES < 2 || hand.seconds >= hand.extra || !self.full(next) || few {
 +            return alone;
 +        }
-+        let mut near = (next + 1..self.left.len() - 1).take_while(|&i| {
-+            self.ahead(front, i, held) < window && (self.full(i) || self.small(i))
-+        });
++        let mut near = (next + 1..self.left.len() - 1)
++            .take_while(|&i| self.open(hand, window, i) && (self.full(i) || self.small(i)));
 +        match near.find(|&i| self.full(i)) {
 +            Some(last) => Claim { first: next, last },
 +            None => alone,
@@ -5674,10 +5736,10 @@ index 0000000000000000000000000000000000000000..b02c985b2e681f57f7f6deb494dab032
 +}
 diff --git b/src/placed/contiguous/claim_tests.rs b/src/placed/contiguous/claim_tests.rs
 new file mode 100644
-index 0000000000000000000000000000000000000000..b2ea34620b748ed5ea4bf7114286decf244caefb
+index 0000000000000000000000000000000000000000..c8d03e5d1d8a480a32e21eb22bb91423c363f789
 --- /dev/null
 +++ b/src/placed/contiguous/claim_tests.rs
-@@ -0,0 +1,487 @@
+@@ -0,0 +1,579 @@
 +//! The claiming rule, and what the pool makes of blocks planned two at a time.
 +use super::*;
 +use crate::placed::tests::bzip2;
@@ -5706,12 +5768,22 @@ index 0000000000000000000000000000000000000000..b2ea34620b748ed5ea4bf7114286decf
 +
 +const BIG: u64 = 2_000_000;
 +const TINY: u64 = 400;
-+/// Held by tiny blocks that wait: too much for them to stay uncounted
++/// Held by tiny blocks that wait: too much for anything beyond the window
 +const MUCH: usize = claim::FREE + 1;
++
++/// With pairs as many as anyone asks for, and `extra` blocks beyond the window
++fn hand(front: usize, held: usize, extra: usize) -> Hand {
++    Hand {
++        front,
++        seconds: 0,
++        held,
++        extra,
++    }
++}
 +
 +fn claims(sizes: &[u64]) -> Claims {
 +    let (bits, eof) = at(sizes);
-+    Claims::new(&bits, eof, true, |_| false)
++    Claims::new(&bits, &vec![9; bits.len()], eof, true, |_| false)
 +}
 +
 +#[test]
@@ -5722,61 +5794,123 @@ index 0000000000000000000000000000000000000000..b2ea34620b748ed5ea4bf7114286decf
 +    // the last one up to the input's end
 +    assert!(claims(&[TINY, BIG]).full(1));
 +    // bits given twice, or out of order, are nobody's length
-+    let c = Claims::new(&[500, 100, 100], 9_000_000, true, |_| false);
++    let c = Claims::new(&[500, 100, 100], &[9; 3], 9_000_000, true, |_| false);
 +    assert_eq!([c.full(0), c.full(1), c.full(2)], [false, false, true]);
 +    // nor is one that is not for the lanes
 +    let (bits, eof) = at(&[BIG; 3]);
-+    let c = Claims::new(&bits, eof, true, |bit| bit == bits[1]);
++    let c = Claims::new(&bits, &vec![9; bits.len()], eof, true, |bit| bit == bits[1]);
 +    assert_eq!([c.full(0), c.full(1), c.full(2)], [true, false, true]);
 +    assert_eq!([c.lane(0), c.lane(1), c.lane(2)], [true, false, true]);
 +    // and it counts for the window as the full block that it is
 +    assert_eq!([c.small(1), c.small(2)], [false; 2]);
-+    assert_eq!(c.ahead(0, 2, 0), 2);
++    assert!(c.open(&hand(0, 0, 1), 1, 1) && !c.open(&hand(0, 0, 1), 1, 2));
 +    // a tiny block goes by a lane only where there is a full one to make a lane for
 +    let (bits, eof) = at(&[TINY, BIG, TINY]);
-+    let c = Claims::new(&bits, eof, true, |_| false);
++    let c = Claims::new(&bits, &vec![9; bits.len()], eof, true, |_| false);
 +    assert_eq!(
 +        [0, 1, 2].map(|i| (c.full(i), c.lane(i))),
 +        [(false, true), (true, true), (false, true)]
 +    );
 +    let (bits, eof) = at(&[TINY; 3]);
-+    let c = Claims::new(&bits, eof, true, |_| false);
++    let c = Claims::new(&bits, &vec![9; bits.len()], eof, true, |_| false);
 +    assert!((0..3).all(|i| !c.full(i) && !c.lane(i)));
 +    // nothing is full where the lanes cannot run, so every claim is one block
 +    let (bits, eof) = at(&[BIG; 20]);
-+    let off = Claims::new(&bits, eof, false, |_| false);
-+    assert!(
-+        (0..20).all(|i| !off.full(i) && off.claim(0, i, 20, 1, 0) == Claim { first: i, last: i })
-+    );
++    let off = Claims::new(&bits, &vec![9; bits.len()], eof, false, |_| false);
++    assert!((0..20).all(
++        |i| !off.full(i) && off.claim(&hand(0, 0, 9), i, 20, 1) == Claim { first: i, last: i }
++    ));
 +    // and the window counts every candidate
-+    assert!((0..=20).all(|i| off.ahead(0, i, 0) == i));
++    assert!((0..20).all(|i| off.open(&hand(0, 0, 3), 5, i) == (i < 8)));
 +}
 +
 +#[test]
 +fn pairs_go_over_a_tiny_block_and_stay_in_the_window() {
 +    let c = claims(&[BIG, TINY, BIG, TINY, BIG, BIG]);
-+    let of = |next, window, workers, held| {
-+        let c = c.claim(0, next, window, workers, held);
++    let of = |next, window, workers, held, extra| {
++        let c = c.claim(&hand(0, held, extra), next, window, workers);
 +        (c.first, c.last)
 +    };
 +    if LANES < 2 {
-+        assert!((0..6).all(|i| of(i, 6, 1, 0) == (i, i)));
++        assert!((0..6).all(|i| of(i, 6, 1, 0, 9) == (i, i)));
 +        return;
 +    }
-+    assert_eq!(of(0, 6, 1, 0), (0, 2));
-+    assert_eq!(of(0, 70, 1, 0), (0, 2));
-+    assert_eq!(of(0, 2, 1, 0), (0, 2));
-+    // the second full block is outside, or it is once the tiny one counts
-+    assert_eq!(of(0, 1, 1, 0), (0, 0));
-+    assert_eq!(of(0, 2, 1, MUCH), (0, 0));
-+    assert_eq!(of(0, 3, 1, MUCH), (0, 2));
++    assert_eq!(of(0, 6, 1, 0, 1), (0, 2));
++    assert_eq!(of(0, 70, 1, 0, 1), (0, 2));
++    assert_eq!(of(0, 3, 1, 0, 1), (0, 2));
++    // the second full block is beyond the window: one more is given, and the tiny one before it is not it
++    assert_eq!(of(0, 2, 1, 0, 1), (0, 2));
++    assert_eq!(of(0, 1, 1, 0, 1), (0, 2));
++    // but none when tiny ones hold much
++    assert_eq!(of(0, 2, 1, MUCH, 1), (0, 0));
++    assert_eq!(of(0, 3, 1, MUCH, 1), (0, 2));
 +    // a tiny one first is planned alone
-+    assert_eq!(of(1, 6, 1, 0), (1, 1));
-+    assert_eq!(of(3, 6, 1, 0), (3, 3));
-+    assert_eq!(of(4, 6, 1, 0), (4, 5));
-+    assert_eq!(of(5, 6, 1, 0), (5, 5));
++    assert_eq!(of(1, 6, 1, 0, 1), (1, 1));
++    assert_eq!(of(3, 6, 1, 0, 1), (3, 3));
++    assert_eq!(of(4, 6, 1, 0, 1), (4, 5));
++    assert_eq!(of(5, 6, 1, 0, 1), (5, 5));
 +    // four full blocks are not more than a pair a worker for two of them
-+    assert_eq!(of(0, 6, 2, 0), (0, 0));
++    assert_eq!(of(0, 6, 2, 0, 1), (0, 0));
++    // as many second blocks as may be, or none
++    let with = |seconds, extra| {
++        let h = Hand {
++            seconds,
++            ..hand(0, 0, extra)
++        };
++        c.claim(&h, 0, 6, 1).last
++    };
++    assert_eq!(
++        [with(0, 0), with(1, 1), with(2, 3), with(3, 3)],
++        [0, 0, 2, 0]
++    );
++}
++
++/// What pairs may hold beside is a share of what the decoder holds without
++#[test]
++fn a_small_file_has_no_blocks_to_spare() {
++    // F full blocks at level 9 that write so much, and so many workers
++    let extra = |full: usize, workers, writes| {
++        let c = claims(&vec![BIG; full]);
++        assert_eq!(c.budget(&Seen::default(), workers), 0);
++        let mut seen = Seen::default();
++        seen.add(writes);
++        c.budget(&seen, workers)
++    };
++    // Wikidata four times, and once, and h06
++    assert_eq!(
++        [(932, 10), (233, 10), (233, 4), (233, 1), (136, 10)].map(|(f, w)| extra(f, w, 899_900)),
++        [19, 5, 5, 4, 3]
++    );
++    assert_eq!(
++        [(44, 1), (45, 1), (24, 10)].map(|(f, w)| extra(f, w, 899_900)),
++        [0, 1, 1]
++    );
++    assert_eq!(
++        [
++            extra(43, 1, 899_900),
++            extra(20, 4, 899_900),
++            extra(400, 1, 10_000)
++        ],
++        [0, 0, 0]
++    );
++    // a run of a million bytes is no promise that the next block writes as much
++    assert_eq!(extra(100, 1, 45_000_000), extra(100, 1, 900_000));
++    // the mean of what was seen, by the lowest level and the highest
++    let mut seen = Seen::default();
++    seen.add(100_000);
++    seen.add(0);
++    let (bits, eof) = at(&[BIG; 100]);
++    let of = |levels: [u32; 2]| {
++        Claims::new(&bits, &levels.repeat(50), eof, true, |_| false).budget(&seen, 1)
++    };
++    let full = if LANES == 0 { 0 } else { 5_000_000 };
++    assert_eq!(
++        [of([1, 1]), of([1, 9])],
++        [
++            (full + 600_000) / 20 / 250_000,
++            (full + 600_000) / 20 / 2_250_000
++        ]
++    );
 +}
 +
 +/// Work that others could do is not left inside a claim: one worker had up to a whole window of large blocks, and the others waited
@@ -5785,12 +5919,12 @@ index 0000000000000000000000000000000000000000..b2ea34620b748ed5ea4bf7114286decf
 +    // full-size blocks for the shipped reader (the second and those to the last but one), one or many
 +    for many in [1, 2, 14, 30] {
 +        let (bits, eof) = at(&vec![BIG; many + 2]);
-+        let c = Claims::new(&bits, eof, true, |bit| {
++        let c = Claims::new(&bits, &vec![9; bits.len()], eof, true, |bit| {
 +            bit != bits[0] && bit != bits[many + 1]
 +        });
 +        assert!(c.full(0) && c.full(many + 1) && !c.full(1));
 +        assert_eq!(
-+            c.claim(0, 0, 40, 1, 0),
++            c.claim(&hand(0, 0, 9), 0, 40, 1),
 +            Claim { first: 0, last: 0 },
 +            "{many}"
 +        );
@@ -5798,36 +5932,47 @@ index 0000000000000000000000000000000000000000..b2ea34620b748ed5ea4bf7114286decf
 +        let sizes: Vec<_> = [vec![BIG], vec![TINY; many], vec![BIG]].concat();
 +        let last = if LANES == 2 && many == 1 { 2 } else { 0 };
 +        assert_eq!(
-+            claims(&sizes).claim(0, 0, 40, 1, 0),
++            claims(&sizes).claim(&hand(0, 0, 9), 0, 40, 1),
 +            Claim { first: 0, last },
 +            "{many}"
 +        );
 +    }
 +}
 +
-+/// Only a tiny block right behind a full one is free, and only where blocks are paired
++/// Every candidate counts within the window. Beyond it a tiny block right behind a full one does not, where there are pairs
 +#[test]
-+fn the_window_counts_full_blocks_and_tiny_ones_among_themselves() {
++fn beyond_the_window_full_blocks_count_and_tiny_ones_among_themselves() {
 +    let c = claims(&[TINY, TINY, BIG, TINY, BIG, TINY, TINY, TINY, BIG]);
-+    let ahead: Vec<_> = (0..=9).map(|i| c.ahead(0, i, claim::FREE)).collect();
++    let small: Vec<_> = (0..9).filter(|&i| c.small(i)).collect();
++    let open = |front, window, held, extra| {
++        (0..9)
++            .filter(|&i| c.open(&hand(front, held, extra), window, i))
++            .count()
++    };
++    // by how many are given: a tiny one goes with what comes behind it
++    let by = |held| [0, 1, 2, 3, 4, 5].map(|extra| open(0, 2, held, extra));
 +    if LANES == 2 {
-+        assert_eq!(ahead, [0, 1, 2, 3, 3, 4, 4, 5, 6, 7]);
-+        assert_eq!(c.ahead(3, 4, 0), 0);
-+        assert_eq!(c.ahead(4, 9, 0), 4);
-+        let small: Vec<_> = (0..9).filter(|&i| c.small(i)).collect();
 +        assert_eq!(small, [3, 5]);
++        assert_eq!(by(claim::FREE), [2, 3, 5, 7, 8, 9]);
++        // (the window ends before a tiny one: that and the full one behind it)
++        assert_eq!(open(1, 2, 0, 1), 5);
 +    } else {
-+        assert_eq!(ahead, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
++        assert_eq!((small.len(), by(0)), (0, [2, 3, 4, 5, 6, 7]));
 +    }
-+    // never more than the candidates, nor less than half of them
++    // and nothing when those that do not count hold too much
++    assert_eq!(by(MUCH), [2; 6]);
++    // never more than twice what is given and one, wherever the window ends
 +    let mut rng = Rng(5);
 +    let sizes: Vec<_> = (0..400).map(|_| [BIG, TINY][rng.below(2)]).collect();
 +    let c = claims(&sizes);
-+    for i in 0..400 {
-+        for j in i..400 {
-+            assert!(c.ahead(i, j, 0) <= j - i && 2 * c.ahead(i, j, 0) + 1 >= j - i);
-+            // and every one, when those that do not count hold too much
-+            assert_eq!(c.ahead(i, j, MUCH), j - i);
++    for front in 0..400 {
++        for (window, extra) in [(4, 0), (4, 1), (4, 7), (40, 19), (400, 9)] {
++            let n = (front..400)
++                .filter(|&i| c.open(&hand(front, 0, extra), window, i))
++                .count();
++            assert!(n >= (window + extra).min(400 - front) && n <= window + 2 * extra + 1);
++            // no hole
++            assert!((front..front + n).all(|i| c.open(&hand(front, 0, extra), window, i)));
 +        }
 +    }
 +}
@@ -5840,7 +5985,7 @@ index 0000000000000000000000000000000000000000..b2ea34620b748ed5ea4bf7114286decf
 +    for workers in 2..=MAX_WORKERS {
 +        let c = claims(&vec![BIG; 60]);
 +        for next in 0..60 {
-+            let pair = c.claim(next, next, 60, workers, 0).last != next;
++            let pair = c.claim(&hand(next, 0, 9), next, 60, workers).last != next;
 +            assert_eq!(pair, 60 - next > 2 * workers, "{workers} workers at {next}");
 +        }
 +    }
@@ -5858,20 +6003,26 @@ index 0000000000000000000000000000000000000000..b2ea34620b748ed5ea4bf7114286decf
 +            .collect();
 +        let (bits, eof) = at(&sizes);
 +        let odd: Vec<_> = bits.iter().copied().filter(|_| rng.below(6) == 0).collect();
-+        let c = Claims::new(&bits, eof, true, |bit| odd.contains(&bit));
++        let c = Claims::new(&bits, &vec![9; bits.len()], eof, true, |bit| {
++            odd.contains(&bit)
++        });
 +        let workers = 1 + rng.below(MAX_WORKERS);
 +        let window = workers * WINDOW_PER_WORKER;
 +        let (mut front, mut next) = (0, 0);
 +        while next < n {
-+            let held = [0, claim::FREE, MUCH][rng.below(3)];
-+            if c.ahead(front, next, held) >= window || rng.below(3) == 0 && front < next {
++            let h = Hand {
++                seconds: rng.below(6),
++                ..hand(front, [0, claim::FREE, MUCH][rng.below(3)], rng.below(8))
++            };
++            if !c.open(&h, window, next) || rng.below(3) == 0 && front < next {
 +                front += 1;
 +                continue;
 +            }
-+            let got = c.claim(front, next, window, workers, held);
++            let got = c.claim(&h, next, window, workers);
 +            assert!(got.first == next && got.last >= next && got.last < n);
-+            assert!(c.ahead(front, got.last, held) < window && got.last - front < 2 * window);
-+            assert!(held <= claim::FREE || got.last - front < window);
++            assert!(c.open(&h, window, got.last) && got.last - front <= window + 2 * h.extra);
++            assert!(h.held <= claim::FREE || got.last - front < window);
++            assert!(got.last == next || h.seconds < h.extra);
 +            if got.last != next {
 +                assert!(LANES == 2 && c.full(next) && c.full(got.last) && got.last - next <= 2);
 +                assert!((next + 1..got.last).all(|i| c.small(i)));
@@ -5944,7 +6095,7 @@ index 0000000000000000000000000000000000000000..b2ea34620b748ed5ea4bf7114286decf
 +    let mut next = 0;
 +    let mut got = Vec::new();
 +    while next < bits.len() {
-+        let c = decode.claims.claim(next, next, 40, 1, 0);
++        let c = decode.claims.claim(&hand(next, 0, 9), next, 40, 1);
 +        got.push(&kinds[c.first..=c.last]);
 +        next = c.last + 1;
 +    }
@@ -5967,7 +6118,7 @@ index 0000000000000000000000000000000000000000..b2ea34620b748ed5ea4bf7114286decf
 +    }
 +}
 +
-+/// A tiny block that waits keeps no more than it holds, and what it holds is told to the pool: past `FREE` it takes a place in the window
++/// A tiny block that waits keeps no more than it holds, and what it holds is told to the pool: past `FREE` nothing is planned beyond the window
 +#[test]
 +fn tiny_blocks_that_wait_count_by_what_they_hold() {
 +    if !joined::able(Kernels::detect()) || LANES < 2 {
@@ -5998,7 +6149,7 @@ index 0000000000000000000000000000000000000000..b2ea34620b748ed5ea4bf7114286decf
 +            "{} bytes for a block of 23",
 +            st.held
 +        );
-+        // a place for the next claim, with a window of three and the first block still being planned: only if the second does not count
++        // a place for the next claim, beyond a window of three, the first block still being planned: only while the second holds little
 +        let first = st.pending[0].take();
 +        st.need = 0;
 +        let sizes = [BIG, TINY, BIG, BIG];
@@ -6016,7 +6167,7 @@ index 0000000000000000000000000000000000000000..b2ea34620b748ed5ea4bf7114286decf
 +            let asks = s.spawn(|| {
 +                matches!(
 +                    pool.take(),
-+                    Some(Work::Plan(Claim { first: 3, last: 3 }, _))
++                    Some(Work::Plan(Claim { first: 3, last: 3 }, ..))
 +                )
 +            });
 +            // (whoever finds no place waits until this)
@@ -6032,7 +6183,10 @@ index 0000000000000000000000000000000000000000..b2ea34620b748ed5ea4bf7114286decf
 +        (st.pending[0], st.failed, st.next) = (first, false, 3);
 +        let mut dst = vec![0; raw.len()];
 +        let st = decode.epoch(st.rebind(&mut dst)).unwrap();
-+        assert_eq!((st.need, st.front, st.held), (0, 3, 0));
++        assert_eq!(
++            (st.need, st.front, st.held, st.seconds.len(), st.spare.len()),
++            (0, 3, 0, 0, 1)
++        );
 +        assert!(dst == raw);
 +    }
 +}
@@ -6130,7 +6284,7 @@ index 0000000000000000000000000000000000000000..b2ea34620b748ed5ea4bf7114286decf
 +    let enc = bzip2(&raw, "-1");
 +    let bits = block_magics(&enc, 1);
 +    let levels = vec![1; bits.len()];
-+    let claims = Claims::new(&bits, enc.len() as u64 * 8, true, |_| false);
++    let claims = Claims::new(&bits, &levels, enc.len() as u64 * 8, true, |_| false);
 +    let mut decoder = Decoder::default();
 +    for (first, last) in [(0, 1), (1, 2), (0, 2)] {
 +        for dropped in 0..4 {
@@ -6166,7 +6320,7 @@ index 0000000000000000000000000000000000000000..b2ea34620b748ed5ea4bf7114286decf
 +    }
 +}
 diff --git a/src/placed/contiguous.rs b/src/placed/contiguous.rs
-index cefdb6ad57cc01610e1ac970442b05785958887e..7737358e916d8bc9ee471c6f699ddcf6ae698853 100644
+index cefdb6ad57cc01610e1ac970442b05785958887e..2607d1948e96e4094d569b75e8321dedbc661820 100644
 --- a/src/placed/contiguous.rs
 +++ b/src/placed/contiguous.rs
 @@ -12,6 +12,7 @@ use super::{header_level, read48, PAGE, WINDOW_PER_WORKER};
@@ -6182,7 +6336,7 @@ index cefdb6ad57cc01610e1ac970442b05785958887e..7737358e916d8bc9ee471c6f699ddcf6
  use std::sync::{Condvar, Mutex};
  
 +mod claim;
-+use claim::{Claim, Claims};
++use claim::{Claim, Claims, Hand, Seen};
 +
  /// Use the ten physical cores of the target at most, including the
  /// calling thread. Doubling pool workers on SMT lost in #3296.
@@ -6199,7 +6353,7 @@ index cefdb6ad57cc01610e1ac970442b05785958887e..7737358e916d8bc9ee471c6f699ddcf6
      /// what `front-ranks` writes. Here and not in `Scratch`, whose layout every other route shares.
      #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
      ranks: runs::ranks::Ranks,
-@@ -112,6 +119,55 @@ fn item_window(data: &[u8], bit: u64) -> &[u8] {
+@@ -112,6 +119,64 @@ fn item_window(data: &[u8], bit: u64) -> &[u8] {
  }
  
  impl Decoder {
@@ -6207,6 +6361,15 @@ index cefdb6ad57cc01610e1ac970442b05785958887e..7737358e916d8bc9ee471c6f699ddcf6
 +    fn largest(&mut self) -> SymBuf {
 +        let i = (0..self.syms.len()).max_by_key(|&i| self.syms[i].bytes.capacity());
 +        i.map_or_else(SymBuf::default, |i| self.syms.swap_remove(i))
++    }
++
++    /// The smaller of two buffers for symbols, once a pair is planned: a worker keeps one
++    fn spare(&mut self) -> Option<SymBuf> {
++        if self.syms.len() < 2 {
++            return None;
++        }
++        let i = (0..self.syms.len()).min_by_key(|&i| self.syms[i].bytes.capacity());
++        i.map(|i| self.syms.swap_remove(i))
 +    }
 +
 +    /// A small block's bytes into a buffer of about their size. A block of few runs is written in the worker's own room, which is for the largest there may be,
@@ -6255,7 +6418,7 @@ index cefdb6ad57cc01610e1ac970442b05785958887e..7737358e916d8bc9ee471c6f699ddcf6
      /// The compact pool's scan and inversion, followed by #2835's RLE1 plan (or directly
      /// settled into `buf.pre` with its verified CRC when `invert_and_unrle_runs` succeeds).
      /// The column path transfers its scratch allocation to the same buffer.
-@@ -120,23 +176,35 @@ impl Decoder {
+@@ -120,23 +185,35 @@ impl Decoder {
          data: &[u8],
          bit: u64,
          level: u32,
@@ -6304,7 +6467,7 @@ index cefdb6ad57cc01610e1ac970442b05785958887e..7737358e916d8bc9ee471c6f699ddcf6
          let s = &mut self.scratch;
          #[cfg(feature = "out-scratch-flat")]
          if let Some(prog) = buf.program.as_mut() {
-@@ -147,7 +215,13 @@ impl Decoder {
+@@ -147,7 +224,13 @@ impl Decoder {
          let len = if s.inverse.reads_runs() && runs::takes_runs_compact(&b) {
              #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
              if b.max_len >= 65_536 {
@@ -6319,7 +6482,7 @@ index cefdb6ad57cc01610e1ac970442b05785958887e..7737358e916d8bc9ee471c6f699ddcf6
                      if n >= 65_536 {
                          let program = buf.program.get_or_insert_with(Box::default);
                          if let Some(len) = s.inverse.try_program_ranks(
-@@ -158,14 +232,18 @@ impl Decoder {
+@@ -158,14 +241,18 @@ impl Decoder {
                              program,
                              k,
                          ) {
@@ -6340,7 +6503,7 @@ index cefdb6ad57cc01610e1ac970442b05785958887e..7737358e916d8bc9ee471c6f699ddcf6
                      }
                  }
              }
-@@ -180,9 +258,9 @@ impl Decoder {
+@@ -180,9 +267,9 @@ impl Decoder {
                      s.inverse
                          .try_program(&s.runs, n, ptr, &mut s.rle, &mut buf.pre, program, k)
                  {
@@ -6352,7 +6515,7 @@ index cefdb6ad57cc01610e1ac970442b05785958887e..7737358e916d8bc9ee471c6f699ddcf6
                          level,
                          len,
                          crc: b.crc,
-@@ -232,9 +310,9 @@ impl Decoder {
+@@ -232,9 +319,9 @@ impl Decoder {
              }
              rle::plan(&buf.pre, &mut buf.runs, k).ok()?
          };
@@ -6364,7 +6527,7 @@ index cefdb6ad57cc01610e1ac970442b05785958887e..7737358e916d8bc9ee471c6f699ddcf6
              level,
              len,
              crc: b.crc,
-@@ -246,6 +324,15 @@ impl Decoder {
+@@ -246,6 +333,15 @@ impl Decoder {
  const SHORT: usize = 32;
  
  impl Buffer {
@@ -6380,13 +6543,14 @@ index cefdb6ad57cc01610e1ac970442b05785958887e..7737358e916d8bc9ee471c6f699ddcf6
      fn finish(&self, dst: &mut [u8], k: Kernels) -> Option<u32> {
          if let Some(sum) = self.settled_crc {
              if self.pre.len() != dst.len() {
-@@ -315,12 +402,13 @@ impl Buffer {
+@@ -315,12 +411,14 @@ impl Buffer {
  }
  
  enum Work<'a> {
 -    Plan(usize, Buffer),
 -    Finish(Buffer, &'a mut [u8], u32),
-+    Plan(Claim, Buffer),
++    /// with the claim's first buffer and, for two lanes, what there is of a second one for symbols
++    Plan(Claim, Buffer, Option<SymBuf>),
 +    Finish(usize, Buffer, &'a mut [u8], u32),
  }
  
@@ -6397,7 +6561,7 @@ index cefdb6ad57cc01610e1ac970442b05785958887e..7737358e916d8bc9ee471c6f699ddcf6
      next: usize,
      /// Every earlier candidate has a unique, gapless destination from the
      /// start of the output. The finish jobs may run in any order.
-@@ -329,23 +417,42 @@ struct State<'a> {
+@@ -329,23 +427,47 @@ struct State<'a> {
      plans: Vec<Option<Plan>>,
      pending: Vec<Option<Buffer>>,
      free: Vec<Buffer>,
@@ -6405,6 +6569,11 @@ index cefdb6ad57cc01610e1ac970442b05785958887e..7737358e916d8bc9ee471c6f699ddcf6
 +    small: Vec<Buffer>,
 +    /// what the buffers of such blocks hold which are planned and wait
 +    held: usize,
++    /// the last blocks of the pairs that are claimed, until they are written
++    seconds: Vec<usize>,
++    /// for the symbols of such blocks: no more than are read at once
++    spare: Vec<SymBuf>,
++    seen: Seen,
      failed: bool,
      /// Whole length required by the next unassigned block. Zero while running.
      need: usize,
@@ -6442,7 +6611,7 @@ index cefdb6ad57cc01610e1ac970442b05785958887e..7737358e916d8bc9ee471c6f699ddcf6
      /// A ready finish takes precedence. When a long inversion holds the
      /// prefix, other workers can still plan up to a fixed window ahead.
      fn take(&self) -> Option<Work<'a>> {
-@@ -367,12 +474,22 @@ impl<'a> Pool<'a> {
+@@ -367,12 +489,30 @@ impl<'a> Pool<'a> {
                  st.tail = tail;
                  st.front += 1;
                  self.moved.notify_all();
@@ -6456,21 +6625,29 @@ index cefdb6ad57cc01610e1ac970442b05785958887e..7737358e916d8bc9ee471c6f699ddcf6
 -                let n = st.next;
 -                st.next += 1;
 -                return Some(Work::Plan(n, st.free.pop().unwrap_or_default()));
-+            let held = st.held / self.workers;
-+            if st.next < st.pending.len() && self.claims.ahead(i, st.next, held) < self.window {
++            let hand = Hand {
++                front: i,
++                seconds: st.seconds.len(),
++                held: st.held / self.workers,
++                extra: self.claims.extra(&st.seen, self.workers),
++            };
++            if st.next < st.pending.len() && self.claims.open(&hand, self.window, st.next) {
 +                #[cfg(join_census)]
-+                if held > claim::FREE {
++                if hand.held > claim::FREE {
 +                    tally!(Held);
 +                }
-+                let claim = self
-+                    .claims
-+                    .claim(i, st.next, self.window, self.workers, held);
++                let claim = self.claims.claim(&hand, st.next, self.window, self.workers);
 +                st.next = claim.last + 1;
-+                return Some(Work::Plan(claim, self.buffer(&mut st, claim.first)));
++                let mut spare = None;
++                if claim.first < claim.last {
++                    st.seconds.push(claim.last);
++                    spare = st.spare.pop();
++                }
++                return Some(Work::Plan(claim, self.buffer(&mut st, claim.first), spare));
              }
              st = self.moved.wait(st).unwrap();
          }
-@@ -388,20 +505,57 @@ impl<'a> Pool<'a> {
+@@ -388,20 +528,69 @@ impl<'a> Pool<'a> {
      ) -> Option<()> {
          while let Some(job) = self.take() {
              match job {
@@ -6481,7 +6658,8 @@ index cefdb6ad57cc01610e1ac970442b05785958887e..7737358e916d8bc9ee471c6f699ddcf6
 -                    st.pending[i] = Some(buf);
 -                    if i == st.front {
 -                        self.moved.notify_all();
-+                Work::Plan(claim, mut buf) => {
++                Work::Plan(claim, mut buf, spare) => {
++                    decoder.syms.extend(spare);
 +                    #[cfg(join_census)]
 +                    if !self.claims.full(claim.first) {
 +                        tally!(Tiny);
@@ -6508,7 +6686,16 @@ index cefdb6ad57cc01610e1ac970442b05785958887e..7737358e916d8bc9ee471c6f699ddcf6
 +                        if small {
 +                            decoder.fit(&mut buf);
 +                        }
++                        let spare = if i == claim.last {
++                            decoder.spare()
++                        } else {
++                            None
++                        };
 +                        let mut st = self.state.lock().unwrap();
++                        st.spare.extend(spare);
++                        if full {
++                            st.seen.add(plan.len);
++                        }
 +                        if small {
 +                            st.held += buf.bytes();
 +                            #[cfg(join_census)]
@@ -6533,29 +6720,37 @@ index cefdb6ad57cc01610e1ac970442b05785958887e..7737358e916d8bc9ee471c6f699ddcf6
                          return None;
                      }
 -                    self.state.lock().unwrap().free.push(buf);
-+                    self.free(&mut self.state.lock().unwrap(), i).push(buf);
++                    let mut st = self.state.lock().unwrap();
++                    st.seconds.retain(|&s| s != i);
++                    self.free(&mut st, i).push(buf);
                  }
              }
          }
-@@ -466,6 +620,8 @@ impl State<'static> {
+@@ -466,6 +655,11 @@ impl State<'static> {
              plans: vec![None; count],
              pending: (0..count).map(|_| None).collect(),
              free: Vec::new(),
 +            small: Vec::new(),
 +            held: 0,
++            seconds: Vec::new(),
++            spare: Vec::new(),
++            seen: Seen::default(),
              failed: false,
              need: 0,
          }
-@@ -483,6 +639,8 @@ impl State<'_> {
+@@ -483,6 +677,11 @@ impl State<'_> {
              plans: self.plans,
              pending: self.pending,
              free: self.free,
 +            small: self.small,
 +            held: self.held,
++            seconds: self.seconds,
++            spare: self.spare,
++            seen: self.seen,
              failed: self.failed,
              need: 0,
          }
-@@ -493,6 +651,7 @@ struct Decode<'a> {
+@@ -493,6 +692,7 @@ struct Decode<'a> {
      data: &'a [u8],
      bits: &'a [u64],
      levels: Vec<u32>,
@@ -6563,7 +6758,16 @@ index cefdb6ad57cc01610e1ac970442b05785958887e..7737358e916d8bc9ee471c6f699ddcf6
      decoders: Vec<Decoder>,
      k: Kernels,
  }
-@@ -513,12 +672,22 @@ impl<'a> Decode<'a> {
+@@ -504,7 +704,7 @@ impl<'a> Decode<'a> {
+         }
+         let workers = workers.clamp(1, MAX_WORKERS).min(bits.len().max(1));
+         let mut level = 9;
+-        let levels = bits
++        let levels: Vec<u32> = bits
+             .iter()
+             .map(|&bit| {
+                 if let Some(l) = header_level(data, bit) {
+@@ -513,12 +713,22 @@ impl<'a> Decode<'a> {
                  level
              })
              .collect();
@@ -6573,21 +6777,21 @@ index cefdb6ad57cc01610e1ac970442b05785958887e..7737358e916d8bc9ee471c6f699ddcf6
          Some(Decode {
              data,
              bits,
-             levels,
-+            claims: Claims::new(bits, eof, joined::able(k), |bit| {
++            claims: Claims::new(bits, &levels, eof, joined::able(k), |bit| {
 +                let odd = joined::all_bytes(data, bit);
 +                if odd {
 +                    tally!(Wide);
 +                }
 +                odd
 +            }),
+             levels,
              decoders: (0..workers).map(|_| Decoder::default()).collect(),
 -            k: Kernels::detect(),
 +            k,
          })
      }
  
-@@ -527,6 +696,8 @@ impl<'a> Decode<'a> {
+@@ -527,6 +737,8 @@ impl<'a> Decode<'a> {
              state: Mutex::new(state),
              moved: Condvar::new(),
              window: self.decoders.len() * WINDOW_PER_WORKER,
@@ -6596,7 +6800,7 @@ index cefdb6ad57cc01610e1ac970442b05785958887e..7737358e916d8bc9ee471c6f699ddcf6
          };
          let run = |decoder: &mut Decoder| {
              // Wake every waiter even when a speculative parse panics. No
-@@ -1012,6 +1183,9 @@ mod pooled_contiguous_tests {
+@@ -1012,6 +1224,9 @@ mod pooled_contiguous_tests {
      }
  }
  

@@ -3,8 +3,8 @@
  "stock": "c5e194c234dcd6c8fc5bcd3bb8795e424551d97367f2bc86e0c193a7fafbeb7d",
  "kernels": {
   "kern/src/dense.rs": "3fee9fa20e71d6ddd3b592f929f3a5dd09cfc81f58403a75c7915cb779bf7d36",
-  "lanes/src/head.rs": "cd13c1dfb2677636e15d553fed6b6ac9098d7f9d9fa808ee9c927f61bb69ec0e",
-  "lanes/src/lanes.rs": "78b595e57260925666663bbc5ee15e32308bfe3017c9bc5177b7caf2ca4abd4b",
+  "lanes/src/head.rs": "ccabc38ceb679ffa2fdd99435cc6a9d09874968979ec0bc9c237077a5211e57a",
+  "lanes/src/lanes.rs": "779677ff13f971317c274ae2ba209580f3a7f91c45a292c870cf3d4cf3324570",
   "lanes/src/lanes.s": "ef688132de699146f127095e310aca63c8c2ad085df833081313fc296b1f5579",
   "lanes/src/tree.rs": "2540ad34d6a18b3520cb3ff69a7621e556d3d2c26eb4b542ff1fb1a04a260b48",
   "tables/src/lib.rs": "c5fed687c3cf0f1c126e62b73d6f4ec7300274e760ff11cee7a0a92e3ae9b5f2",
@@ -12,20 +12,20 @@
   "tables/with-lanes/src/lib.rs": "656d6bb189fe28e5779ade28b72733a683a3ced6052c412d003aefa476767baa"
  },
  "glue": {
-  "claim.rs": "3bc49da7669da08e5cafff6bcc28873ef968bf4a7c24d3f03ec4332285566e5d",
+  "claim.rs": "8806c5320292cd9040d0911d3ba5c2ce72e9954e0ea4bb4a9bf41bd0e3cd8902",
   "joined.rs": "77b21ac91f5576cb519730b21a978de62c6047ec3fe3980dfc924953f9f3c8b1",
-  "joined/front.rs": "f5b5d4cbfbc23da3d44c37d09b295fcaca2a55157da59e8766e35cb1f11832d7",
+  "joined/front.rs": "457aaaa24bdca249418df8edf459364a6084a0fde0126558367f35ba6bece33e",
   "joined/made.rs": "34e95339e08411a5ba591996dfa8ebfb33cee8359c5a5991ddbcc70b6e459dea",
   "joined/tests.rs": "25ffff75171a7fbd4549b334c2a6230c66e91c79bdf5cdb05c1ba03b29700bc7"
  },
  "arms": {
   "j": {
-   "tree": "d2d9c1122e59c5aa21a8280c863f94c494f273c78d207840d6982cb5e39d1ceb",
-   "patch": "903783b31111db375db50fd783d040190bdca59aa0440f762e663995c25c57f6"
+   "tree": "4bcf255a55cde1ebe88f53c68e583c3de2fa63a923588fb1e30437e3f9a821a0",
+   "patch": "517cd7fef0c430bc0a809c9257df6151cf55828923b58f80036288ed0ac0da48"
   },
   "j1": {
-   "tree": "a7224439067d28fcb90cd1d5463d4f103b054f9f4ddb0c9838bdbc0d1e832854",
-   "patch": "a35791265cac2e43ee71bc03c05c9d4ad03c4c0fd98dda3f42e765f6b0bd9fd3"
+   "tree": "0bc288f004e69a46518e4809f1826fa430c0fd858b2fa978472ef7c58e179f9f",
+   "patch": "0e80936ddd2dc4c0f25a40b7d56ed042a2e42df8aeb7dc726188bc96e7104093"
   }
  }
 }
