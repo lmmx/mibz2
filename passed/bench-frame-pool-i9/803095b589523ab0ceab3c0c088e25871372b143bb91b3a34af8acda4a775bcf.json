@@ -1,0 +1,48 @@
+{
+ "at": "2026-12-27T12:54:31Z",
+ "commit": "58b4ce5b0990e3d17aed8c3bc81a726a1a11ec99",
+ "components": {
+  "bench": "befdfe689ccd8f84a73a51f76d01833cc2e3427285fbbcfc375b6c399b026885",
+  "build": {
+   "Cargo.lock": "48200199f6dbdefd6ac50848fb9d34ea27512f70",
+   "Cargo.toml": "20f0a698f2d884f11932f825601f5ef65122ae6d",
+   "benches": "a22d2879f0cfe3f20918740caca569929a016947",
+   "build.rs": "absent",
+   "examples": "f183f85231dd184c19f67151360e8286931a7c99",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7",
+   "src": "d5dde8bbe19f628e9aa7d9756bcc86975d3fe31b",
+   "tests": "0eba696d163a1c90ce1ec7b238318e60db943fe8"
+  },
+  "definition": "f81ccc197011e93a8d13b67a36d6ef2f9c89dea81849d3f218f6df0c59c1f57f",
+  "entry": "35990c7e016f0a557d73715e12bf598a6963e3620c21190dd6e042fd58fcd284",
+  "listed": {
+   "frontier/tools": "fe4015fd5172fb3f516c0a4aabbcc16fd3b938ae1cc036638c0e989760dc7271"
+  },
+  "paths": {
+   "corpora/wikidata.bz2": "absent",
+   "research/composition-probes/a6b-aos6fp-ship-i9/corpora": "97730a390473362943c1c1c2f7167816e2b960af",
+   "research/composition-probes/frame-pool-i9": "dfe7a5e4f3e399a480e88e7c615bfdeb79f387b4",
+   "research/composition-probes/middle-workers-open/onebyte.bz2": "edb040ef1ce370c9963f14fcc2750c6c4e541235",
+   "research/composition-probes/strip-constructor-lb64-i9/i9": "5bb9f855ff97b12747dbd43c53475cfb54f35da4",
+   "research/pooled-division/corpora": "6039680a6bfea312b859b63d31c6cc2a6beb6b9e"
+  },
+  "plan": "absent",
+  "preamble": "4de6430bf9257b5eae50f9d32ccd0312ce78898b51b654c755d0194b6f2863b2",
+  "queue_rows": "3f458a4924e91ad14beedfcce717a449c847ac6ce8aa4a7d6a9c9fd7c248f5c6",
+  "shared": {
+   ".github/workflows/ab-recipe-validation.yml": "f67df270ed8727d4b770df0734b7c709553edac6",
+   "Cargo.lock": "48200199f6dbdefd6ac50848fb9d34ea27512f70",
+   "Cargo.toml": "20f0a698f2d884f11932f825601f5ef65122ae6d",
+   "bench/ab_recipe_ci.py": "0edd737e5a8bb76fb0b427737dd98ea7efc63707",
+   "examples/ab.rs": "b0a09e0fe2ddb9c8dc432e3ff5f86df714cd6c18",
+   "frontier/tools/experiment_lifecycle.py": "fab9a8ce231b235e899cedf3b3032c8429b08f42",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7"
+  },
+  "version": 1
+ },
+ "full": false,
+ "key": "803095b589523ab0ceab3c0c088e25871372b143bb91b3a34af8acda4a775bcf",
+ "recipe": "bench-frame-pool-i9",
+ "run_id": "52110459588",
+ "run_url": "https://github.com/lmmx/mibz2/actions/runs/52110459588"
+}
