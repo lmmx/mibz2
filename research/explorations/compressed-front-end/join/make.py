@@ -401,7 +401,7 @@ def decoder(tree, count):
     edit("src/lib.rs", ("mod huff;\n", "mod huff;\n// the direct placement's front end for full blocks: two blocks' Huffman symbols in one loop, and the dense literal front\nmod joined;\n#[cfg(join_census)]\n#[doc(hidden)]\npub use joined::census as join_census;\n"))
     edit("src/placed/contiguous.rs",
          ("use crate::bwt::{InverseBwt, OpenCells};\n", "use crate::bwt::{InverseBwt, OpenCells};\nuse crate::joined::{self, tally, Front, Job, LANES};\n"),
-         ("use std::sync::{Condvar, Mutex};\n", "use std::sync::{Condvar, Mutex};\n\nmod claim;\nuse claim::{Claim, Claims, Seen, ALONE};\n"),
+         ("use std::sync::{Condvar, Mutex};\n", "use std::sync::{Condvar, Mutex};\n\nmod claim;\nuse claim::{Claim, Claims, Hand, Seen};\n"),
          ("    scan: ScanScratch,\n    syms: SymBuf,\n",
           "    scan: ScanScratch,\n    /// for symbols, whoever reads them: as many as blocks are read at once, and each as large as those blocks were\n    syms: Vec<SymBuf>,\n    /// made for the first full block, where the lanes can run\n    joined: Option<Box<Front>>,\n"),
          ("impl Decoder {\n", READ),
@@ -430,23 +430,23 @@ def decoder(tree, count):
          ("self.syms = b.syms;", "self.syms.push(b.syms);", 3),
          ("end: br.bit_pos(),", "end,", 3),
          ("impl Buffer {\n", BYTES),
-         ("    Plan(usize, Buffer),\n", "    Plan(Claim, Buffer),\n"),
+         ("    Plan(usize, Buffer),\n", "    /// with the claim's first buffer and, for two lanes, what there is of a second one for symbols\n    Plan(Claim, Buffer, Option<SymBuf>),\n"),
          ("    /// Candidate i is planned at most once, and exactly once on success.\n", "    /// Candidate i is planned at most once, and exactly once on success. Those before `next` are\n    /// planned or claimed by a worker that will plan them before it waits for anything.\n"),
          ("    moved: Condvar,\n    window: usize,\n", "    moved: Condvar,\n    window: usize,\n    workers: usize,\n    claims: &'c Claims,\n"),
          ("struct Pool<'a> {", "struct Pool<'a, 'c> {"),
          ("impl<'a> Pool<'a> {", "impl<'a> Pool<'a, '_> {"),
          ("            if st.next < st.pending.len() && st.next - i < self.window {\n",
-          "            let held = if self.claims.worth(&st.seen, self.workers) {\n                st.held / self.workers\n            } else {\n                ALONE\n            };\n            if st.next < st.pending.len() && self.claims.ahead(i, st.next, held) < self.window {\n                #[cfg(join_census)]\n                if held > claim::FREE && held != ALONE {\n                    tally!(Held);\n                }\n"),
+          "            let hand = Hand {\n                front: i,\n                seconds: st.seconds.len(),\n                held: st.held / self.workers,\n                extra: self.claims.extra(&st.seen, self.workers),\n            };\n            if st.next < st.pending.len() && self.claims.open(&hand, self.window, st.next) {\n                #[cfg(join_census)]\n                if hand.held > claim::FREE {\n                    tally!(Held);\n                }\n"),
          ("                let n = st.next;\n                st.next += 1;\n                return Some(Work::Plan(n, st.free.pop().unwrap_or_default()));\n",
-          "                let claim = self.claims.claim(i, st.next, self.window, self.workers, held);\n                st.next = claim.last + 1;\n                return Some(Work::Plan(claim, self.buffer(&mut st, claim.first)));\n"),
+          "                let claim = self.claims.claim(&hand, st.next, self.window, self.workers);\n                st.next = claim.last + 1;\n                let mut spare = None;\n                if claim.first < claim.last {\n                    st.seconds.push(claim.last);\n                    spare = st.spare.pop();\n                }\n                return Some(Work::Plan(claim, self.buffer(&mut st, claim.first), spare));\n"),
          ("    Finish(Buffer, &'a mut [u8], u32),\n", "    Finish(usize, Buffer, &'a mut [u8], u32),\n"),
          ("                return Some(Work::Finish(buf, dst, plan.crc));\n",
           "                if self.claims.small(i) {\n                    st.held -= buf.bytes();\n                }\n                return Some(Work::Finish(i, buf, dst, plan.crc));\n"),
          ("                Work::Finish(buf, dst, stored) => {\n", "                Work::Finish(i, buf, dst, stored) => {\n"),
-         ("                    self.state.lock().unwrap().free.push(buf);\n", "                    self.free(&mut self.state.lock().unwrap(), i).push(buf);\n"),
-         ("    free: Vec<Buffer>,\n", "    free: Vec<Buffer>,\n    /// the same for `Claims::small`\n    small: Vec<Buffer>,\n    /// what the buffers of such blocks hold which are planned and wait\n    held: usize,\n    seen: Seen,\n"),
-         ("            free: Vec::new(),\n", "            free: Vec::new(),\n            small: Vec::new(),\n            held: 0,\n            seen: Seen::default(),\n"),
-         ("            free: self.free,\n", "            free: self.free,\n            small: self.small,\n            held: self.held,\n            seen: self.seen,\n"),
+         ("                    self.state.lock().unwrap().free.push(buf);\n", "                    let mut st = self.state.lock().unwrap();\n                    st.seconds.retain(|&s| s != i);\n                    self.free(&mut st, i).push(buf);\n"),
+         ("    free: Vec<Buffer>,\n", "    free: Vec<Buffer>,\n    /// the same for `Claims::small`\n    small: Vec<Buffer>,\n    /// what the buffers of such blocks hold which are planned and wait\n    held: usize,\n    /// the last blocks of the pairs that are claimed, until they are written\n    seconds: Vec<usize>,\n    /// for the symbols of such blocks: no more than are read at once\n    spare: Vec<SymBuf>,\n    seen: Seen,\n"),
+         ("            free: Vec::new(),\n", "            free: Vec::new(),\n            small: Vec::new(),\n            held: 0,\n            seconds: Vec::new(),\n            spare: Vec::new(),\n            seen: Seen::default(),\n"),
+         ("            free: self.free,\n", "            free: self.free,\n            small: self.small,\n            held: self.held,\n            seconds: self.seconds,\n            spare: self.spare,\n            seen: self.seen,\n"),
          ("    /// A ready finish takes precedence.", "    /// Where a buffer for candidate `i` comes from and goes to\n    fn free<'s>(&self, st: &'s mut State<'_>, i: usize) -> &'s mut Vec<Buffer> {\n        if self.claims.small(i) {\n            &mut st.small\n        } else {\n            &mut st.free\n        }\n    }\n\n"
           "    fn buffer(&self, st: &mut State<'_>, i: usize) -> Buffer {\n        self.free(st, i).pop().unwrap_or_default()\n    }\n\n    /// A ready finish takes precedence."),
          ('''                Work::Plan(i, mut buf) => {
@@ -483,6 +483,15 @@ READ = '''impl Decoder {
     fn largest(&mut self) -> SymBuf {
         let i = (0..self.syms.len()).max_by_key(|&i| self.syms[i].bytes.capacity());
         i.map_or_else(SymBuf::default, |i| self.syms.swap_remove(i))
+    }
+
+    /// The smaller of two buffers for symbols, once a pair is planned: a worker keeps one
+    fn spare(&mut self) -> Option<SymBuf> {
+        if self.syms.len() < 2 {
+            return None;
+        }
+        let i = (0..self.syms.len()).min_by_key(|&i| self.syms[i].bytes.capacity());
+        i.map(|i| self.syms.swap_remove(i))
     }
 
     /// A small block's bytes into a buffer of about their size. A block of few runs is written in the worker's own room, which is for the largest there may be,
@@ -574,7 +583,8 @@ PLAN = '''        level: u32,
         };
 '''
 
-WORK = '''                Work::Plan(claim, mut buf) => {
+WORK = '''                Work::Plan(claim, mut buf, spare) => {
+                    decoder.syms.extend(spare);
                     #[cfg(join_census)]
                     if !self.claims.full(claim.first) {
                         tally!(Tiny);
@@ -595,15 +605,16 @@ WORK = '''                Work::Plan(claim, mut buf) => {
                             decoder.read(data, bits, levels, self.claims, alone, k)[0].take()
                         };
                         let full = self.claims.full(i);
-                        let symbols = read.as_ref().map_or(0, |(b, _)| b.syms.bytes.capacity());
                         let plan = decoder.plan(data, bits[i], levels[i], read, full, &mut buf, k)?;
                         let small = self.claims.small(i);
                         if small {
                             decoder.fit(&mut buf);
                         }
+                        let spare = if i == claim.last { decoder.spare() } else { None };
                         let mut st = self.state.lock().unwrap();
+                        st.spare.extend(spare);
                         if full {
-                            st.seen.add(buf.bytes() + symbols, plan.len);
+                            st.seen.add(plan.len);
                         }
                         if small {
                             st.held += buf.bytes();

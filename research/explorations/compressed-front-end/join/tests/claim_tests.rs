@@ -26,8 +26,18 @@ fn at(sizes: &[u64]) -> (Vec<u64>, u64) {
 
 const BIG: u64 = 2_000_000;
 const TINY: u64 = 400;
-/// Held by tiny blocks that wait: too much for them to stay uncounted
+/// Held by tiny blocks that wait: too much for anything beyond the window
 const MUCH: usize = claim::FREE + 1;
+
+/// With pairs as many as anyone asks for, and `extra` blocks beyond the window
+fn hand(front: usize, held: usize, extra: usize) -> Hand {
+    Hand {
+        front,
+        seconds: 0,
+        held,
+        extra,
+    }
+}
 
 fn claims(sizes: &[u64]) -> Claims {
     let (bits, eof) = at(sizes);
@@ -51,7 +61,7 @@ fn full_is_judged_by_the_distance_to_the_next_candidate() {
     assert_eq!([c.lane(0), c.lane(1), c.lane(2)], [true, false, true]);
     // and it counts for the window as the full block that it is
     assert_eq!([c.small(1), c.small(2)], [false; 2]);
-    assert_eq!(c.ahead(0, 2, 0), 2);
+    assert!(c.open(&hand(0, 0, 1), 1, 1) && !c.open(&hand(0, 0, 1), 1, 2));
     // a tiny block goes by a lane only where there is a full one to make a lane for
     let (bits, eof) = at(&[TINY, BIG, TINY]);
     let c = Claims::new(&bits, &vec![9; bits.len()], eof, true, |_| false);
@@ -62,74 +72,74 @@ fn full_is_judged_by_the_distance_to_the_next_candidate() {
     // nothing is full where the lanes cannot run, so every claim is one block
     let (bits, eof) = at(&[BIG; 20]);
     let off = Claims::new(&bits, &vec![9; bits.len()], eof, false, |_| false);
-    assert!((0..20).all(|i| !off.full(i) && off.claim(0, i, 20, 1, 0) == Claim { first: i, last: i }));
+    assert!((0..20).all(|i| !off.full(i) && off.claim(&hand(0, 0, 9), i, 20, 1) == Claim { first: i, last: i }));
     // and the window counts every candidate
-    assert!((0..=20).all(|i| off.ahead(0, i, 0) == i));
+    assert!((0..20).all(|i| off.open(&hand(0, 0, 3), 5, i) == (i < 8)));
 }
 
 #[test]
 fn pairs_go_over_a_tiny_block_and_stay_in_the_window() {
     let c = claims(&[BIG, TINY, BIG, TINY, BIG, BIG]);
-    let of = |next, window, workers, held| {
-        let c = c.claim(0, next, window, workers, held);
+    let of = |next, window, workers, held, extra| {
+        let c = c.claim(&hand(0, held, extra), next, window, workers);
         (c.first, c.last)
     };
     if LANES < 2 {
-        assert!((0..6).all(|i| of(i, 6, 1, 0) == (i, i)));
+        assert!((0..6).all(|i| of(i, 6, 1, 0, 9) == (i, i)));
         return;
     }
-    assert_eq!(of(0, 6, 1, 0), (0, 2));
-    assert_eq!(of(0, 70, 1, 0), (0, 2));
-    assert_eq!(of(0, 2, 1, 0), (0, 2));
-    // the second full block is outside, or it is once the tiny one counts
-    assert_eq!(of(0, 1, 1, 0), (0, 0));
-    assert_eq!(of(0, 2, 1, MUCH), (0, 0));
-    assert_eq!(of(0, 3, 1, MUCH), (0, 2));
+    assert_eq!(of(0, 6, 1, 0, 1), (0, 2));
+    assert_eq!(of(0, 70, 1, 0, 1), (0, 2));
+    assert_eq!(of(0, 3, 1, 0, 1), (0, 2));
+    // the second full block is beyond the window: one more is given, and the tiny one before it is not it
+    assert_eq!(of(0, 2, 1, 0, 1), (0, 2));
+    assert_eq!(of(0, 1, 1, 0, 1), (0, 2));
+    // but none when tiny ones hold much
+    assert_eq!(of(0, 2, 1, MUCH, 1), (0, 0));
+    assert_eq!(of(0, 3, 1, MUCH, 1), (0, 2));
     // a tiny one first is planned alone
-    assert_eq!(of(1, 6, 1, 0), (1, 1));
-    assert_eq!(of(3, 6, 1, 0), (3, 3));
-    assert_eq!(of(4, 6, 1, 0), (4, 5));
-    assert_eq!(of(5, 6, 1, 0), (5, 5));
+    assert_eq!(of(1, 6, 1, 0, 1), (1, 1));
+    assert_eq!(of(3, 6, 1, 0, 1), (3, 3));
+    assert_eq!(of(4, 6, 1, 0, 1), (4, 5));
+    assert_eq!(of(5, 6, 1, 0, 1), (5, 5));
     // four full blocks are not more than a pair a worker for two of them
-    assert_eq!(of(0, 6, 2, 0), (0, 0));
+    assert_eq!(of(0, 6, 2, 0, 1), (0, 0));
+    // as many second blocks as may be, or none
+    let with = |seconds, extra| {
+        let h = Hand {
+            seconds,
+            ..hand(0, 0, extra)
+        };
+        c.claim(&h, 0, 6, 1).last
+    };
+    assert_eq!([with(0, 0), with(1, 1), with(2, 3), with(3, 3)], [0, 0, 2, 0]);
 }
 
-/// While pairs would hold too much beside, a block at a time is planned and tiny ones count
+/// What pairs may hold beside is a share of what the decoder holds without
 #[test]
-fn nothing_is_paired_while_pairs_do_not_pay() {
-    let sizes: Vec<_> = (0..40).map(|i| [BIG, TINY][i % 2]).collect();
-    let c = claims(&sizes);
-    for i in 0..40 {
-        assert_eq!(c.claim(i, i, 40, 1, claim::ALONE), Claim { first: i, last: i });
-        assert_eq!(c.ahead(0, i, claim::ALONE), i);
-    }
-    // F full blocks at level 9, so many workers, and what a block holds and writes
-    let pays = |full: usize, workers, holds, writes| {
+fn a_small_file_has_no_blocks_to_spare() {
+    // F full blocks at level 9 that write so much, and so many workers
+    let extra = |full: usize, workers, writes| {
         let c = claims(&vec![BIG; full]);
-        assert!(!c.pays(&Seen::default(), workers));
+        assert_eq!(c.budget(&Seen::default(), workers), 0);
         let mut seen = Seen::default();
-        seen.add(holds, writes);
-        c.pays(&seen, workers)
+        seen.add(writes);
+        c.budget(&seen, workers)
     };
-    // Wikidata, and four times
-    assert!(pays(233, 10, 720_000, 890_000) && pays(932, 40, 720_000, 890_000) && pays(40, 1, 720_000, 890_000));
-    // base 64, and letters three times each, which hold as much as three blocks of Wikidata and write no more
-    assert!(!pays(24, 1, 1_700_000, 890_000) && !pays(200, 10, 1_700_000, 890_000) && pays(1000, 10, 1_700_000, 890_000));
-    assert!(!pays(224, 10, 2_900_000, 890_000) && !pays(224, 4, 2_900_000, 890_000));
-    // the most that one held counts, and what they write on average
-    let c = claims(&[BIG; 100]);
+    // Wikidata four times, and once, and h06
+    assert_eq!([(932, 10), (233, 10), (233, 4), (233, 1), (136, 10)].map(|(f, w)| extra(f, w, 899_900)), [19, 5, 5, 4, 3]);
+    assert_eq!([(44, 1), (45, 1), (24, 10)].map(|(f, w)| extra(f, w, 899_900)), [0, 1, 1]);
+    assert_eq!([extra(43, 1, 899_900), extra(20, 4, 899_900), extra(400, 1, 10_000)], [0, 0, 0]);
+    // a run of a million bytes is no promise that the next block writes as much
+    assert_eq!(extra(100, 1, 45_000_000), extra(100, 1, 900_000));
+    // the mean of what was seen, by the lowest level and the highest
     let mut seen = Seen::default();
-    seen.add(700_000, 900_000);
-    assert!(c.pays(&seen, 3));
-    seen.add(2_000_000, 900_000);
-    seen.add(700_000, 900_000);
-    assert!(!c.pays(&seen, 3));
-    // a file of level 1 has less besides
-    let (bits, eof) = at(&[BIG; 20]);
-    let c = |level| Claims::new(&bits, &[level; 20], eof, true, |_| false);
-    let mut seen = Seen::default();
-    seen.add(60_000, 80_000);
-    assert!(c(1).pays(&seen, 1) && c(9).pays(&seen, 20) && !c(1).pays(&seen, 20));
+    seen.add(100_000);
+    seen.add(0);
+    let (bits, eof) = at(&[BIG; 100]);
+    let of = |levels: [u32; 2]| Claims::new(&bits, &levels.repeat(50), eof, true, |_| false).budget(&seen, 1);
+    let full = if LANES == 0 { 0 } else { 5_000_000 };
+    assert_eq!([of([1, 1]), of([1, 9])], [(full + 600_000) / 20 / 250_000, (full + 600_000) / 20 / 2_250_000]);
 }
 
 /// Work that others could do is not left inside a claim: one worker had up to a whole window of large blocks, and the others waited
@@ -140,37 +150,42 @@ fn a_claim_ends_at_a_block_for_others() {
         let (bits, eof) = at(&vec![BIG; many + 2]);
         let c = Claims::new(&bits, &vec![9; bits.len()], eof, true, |bit| bit != bits[0] && bit != bits[many + 1]);
         assert!(c.full(0) && c.full(many + 1) && !c.full(1));
-        assert_eq!(c.claim(0, 0, 40, 1, 0), Claim { first: 0, last: 0 }, "{many}");
+        assert_eq!(c.claim(&hand(0, 0, 9), 0, 40, 1), Claim { first: 0, last: 0 }, "{many}");
         // and tiny ones: any may have as many rows as a full one, so one goes along and no more
         let sizes: Vec<_> = [vec![BIG], vec![TINY; many], vec![BIG]].concat();
         let last = if LANES == 2 && many == 1 { 2 } else { 0 };
-        assert_eq!(claims(&sizes).claim(0, 0, 40, 1, 0), Claim { first: 0, last }, "{many}");
+        assert_eq!(claims(&sizes).claim(&hand(0, 0, 9), 0, 40, 1), Claim { first: 0, last }, "{many}");
     }
 }
 
-/// Only a tiny block right behind a full one is free, and only where blocks are paired
+/// Every candidate counts within the window. Beyond it a tiny block right behind a full one does not, where there are pairs
 #[test]
-fn the_window_counts_full_blocks_and_tiny_ones_among_themselves() {
+fn beyond_the_window_full_blocks_count_and_tiny_ones_among_themselves() {
     let c = claims(&[TINY, TINY, BIG, TINY, BIG, TINY, TINY, TINY, BIG]);
-    let ahead: Vec<_> = (0..=9).map(|i| c.ahead(0, i, claim::FREE)).collect();
+    let small: Vec<_> = (0..9).filter(|&i| c.small(i)).collect();
+    let open = |front, window, held, extra| (0..9).filter(|&i| c.open(&hand(front, held, extra), window, i)).count();
+    // by how many are given: a tiny one goes with what comes behind it
+    let by = |held| [0, 1, 2, 3, 4, 5].map(|extra| open(0, 2, held, extra));
     if LANES == 2 {
-        assert_eq!(ahead, [0, 1, 2, 3, 3, 4, 4, 5, 6, 7]);
-        assert_eq!(c.ahead(3, 4, 0), 0);
-        assert_eq!(c.ahead(4, 9, 0), 4);
-        let small: Vec<_> = (0..9).filter(|&i| c.small(i)).collect();
         assert_eq!(small, [3, 5]);
+        assert_eq!(by(claim::FREE), [2, 3, 5, 7, 8, 9]);
+        // (the window ends before a tiny one: that and the full one behind it)
+        assert_eq!(open(1, 2, 0, 1), 5);
     } else {
-        assert_eq!(ahead, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+        assert_eq!((small.len(), by(0)), (0, [2, 3, 4, 5, 6, 7]));
     }
-    // never more than the candidates, nor less than half of them
+    // and nothing when those that do not count hold too much
+    assert_eq!(by(MUCH), [2; 6]);
+    // never more than twice what is given and one, wherever the window ends
     let mut rng = Rng(5);
     let sizes: Vec<_> = (0..400).map(|_| [BIG, TINY][rng.below(2)]).collect();
     let c = claims(&sizes);
-    for i in 0..400 {
-        for j in i..400 {
-            assert!(c.ahead(i, j, 0) <= j - i && 2 * c.ahead(i, j, 0) + 1 >= j - i);
-            // and every one, when those that do not count hold too much
-            assert_eq!(c.ahead(i, j, MUCH), j - i);
+    for front in 0..400 {
+        for (window, extra) in [(4, 0), (4, 1), (4, 7), (40, 19), (400, 9)] {
+            let n = (front..400).filter(|&i| c.open(&hand(front, 0, extra), window, i)).count();
+            assert!(n >= (window + extra).min(400 - front) && n <= window + 2 * extra + 1);
+            // no hole
+            assert!((front..front + n).all(|i| c.open(&hand(front, 0, extra), window, i)));
         }
     }
 }
@@ -183,7 +198,7 @@ fn pairs_stop_when_a_pair_a_worker_is_left() {
     for workers in 2..=MAX_WORKERS {
         let c = claims(&vec![BIG; 60]);
         for next in 0..60 {
-            let pair = c.claim(next, next, 60, workers, 0).last != next;
+            let pair = c.claim(&hand(next, 0, 9), next, 60, workers).last != next;
             assert_eq!(pair, 60 - next > 2 * workers, "{workers} workers at {next}");
         }
     }
@@ -204,15 +219,19 @@ fn claims_tile_the_queue() {
         let window = workers * WINDOW_PER_WORKER;
         let (mut front, mut next) = (0, 0);
         while next < n {
-            let held = [0, claim::FREE, MUCH][rng.below(3)];
-            if c.ahead(front, next, held) >= window || rng.below(3) == 0 && front < next {
+            let h = Hand {
+                seconds: rng.below(6),
+                ..hand(front, [0, claim::FREE, MUCH][rng.below(3)], rng.below(8))
+            };
+            if !c.open(&h, window, next) || rng.below(3) == 0 && front < next {
                 front += 1;
                 continue;
             }
-            let got = c.claim(front, next, window, workers, held);
+            let got = c.claim(&h, next, window, workers);
             assert!(got.first == next && got.last >= next && got.last < n);
-            assert!(c.ahead(front, got.last, held) < window && got.last - front < 2 * window);
-            assert!(held <= claim::FREE || got.last - front < window);
+            assert!(c.open(&h, window, got.last) && got.last - front <= window + 2 * h.extra);
+            assert!(h.held <= claim::FREE || got.last - front < window);
+            assert!(got.last == next || h.seconds < h.extra);
             if got.last != next {
                 assert!(LANES == 2 && c.full(next) && c.full(got.last) && got.last - next <= 2);
                 assert!((next + 1..got.last).all(|i| c.small(i)));
@@ -281,7 +300,7 @@ fn a_file_with_blocks_for_others_between_the_pairs() {
     let mut next = 0;
     let mut got = Vec::new();
     while next < bits.len() {
-        let c = decode.claims.claim(next, next, 40, 1, 0);
+        let c = decode.claims.claim(&hand(next, 0, 9), next, 40, 1);
         got.push(&kinds[c.first..=c.last]);
         next = c.last + 1;
     }
@@ -297,7 +316,7 @@ fn a_file_with_blocks_for_others_between_the_pairs() {
     }
 }
 
-/// A tiny block that waits keeps no more than it holds, and what it holds is told to the pool: past `FREE` it takes a place in the window
+/// A tiny block that waits keeps no more than it holds, and what it holds is told to the pool: past `FREE` nothing is planned beyond the window
 #[test]
 fn tiny_blocks_that_wait_count_by_what_they_hold() {
     if !joined::able(Kernels::detect()) || LANES < 2 {
@@ -318,7 +337,7 @@ fn tiny_blocks_that_wait_count_by_what_they_hold() {
         assert_eq!(st.held, st.pending[1].as_ref().unwrap().bytes());
         assert_eq!(st.held > claim::FREE, much, "{} bytes", st.held);
         assert!(much || st.held < 1000, "{} bytes for a block of 23", st.held);
-        // a place for the next claim, with a window of three and the first block still being planned: only if the second does not count
+        // a place for the next claim, beyond a window of three, the first block still being planned: only while the second holds little
         let first = st.pending[0].take();
         st.need = 0;
         let sizes = [BIG, TINY, BIG, BIG];
@@ -333,7 +352,7 @@ fn tiny_blocks_that_wait_count_by_what_they_hold() {
             claims: &more,
         };
         let given = std::thread::scope(|s| {
-            let asks = s.spawn(|| matches!(pool.take(), Some(Work::Plan(Claim { first: 3, last: 3 }, _))));
+            let asks = s.spawn(|| matches!(pool.take(), Some(Work::Plan(Claim { first: 3, last: 3 }, ..))));
             // (whoever finds no place waits until this)
             std::thread::sleep(std::time::Duration::from_millis(300));
             pool.cancel();
@@ -347,7 +366,7 @@ fn tiny_blocks_that_wait_count_by_what_they_hold() {
         (st.pending[0], st.failed, st.next) = (first, false, 3);
         let mut dst = vec![0; raw.len()];
         let st = decode.epoch(st.rebind(&mut dst)).unwrap();
-        assert_eq!((st.need, st.front, st.held), (0, 3, 0));
+        assert_eq!((st.need, st.front, st.held, st.seconds.len(), st.spare.len()), (0, 3, 0, 0, 1));
         assert!(dst == raw);
     }
 }
