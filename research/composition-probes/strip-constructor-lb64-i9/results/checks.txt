@@ -1,0 +1,17 @@
+Checks on the three patched sources, 26 December 2026, 4-CPU cloud machine. No timing.
+D is the default layout, J the 32-byte branch alignment. Sources are the registered ones; the last
+two edits after these runs changed comments only, the second the safety note in `eliminate_plain`.
+
+every block     plan and finish of each block, bytes and CRC against the reference, one worker,
+                under Callgrind: Wikidata 431 blocks, h06 142, D and J, h81 b2v9 lb64: exact
+public calls    decode_parallel at 1, 2, 4 and 10 threads, decode, BzReader::new and
+                BzReader::parallel(4), on Wikidata x1, h06, text, runs, pattern, records, random and
+                onebyte, D and J, three arms: 48 of 48 exact against libbzip2's output
+Wikidata x4     decode_parallel at 1, 2, 4 and 10 threads, three arms, J: exact
+damaged input   8 streams (Wikidata, h06, text, records at bzip2 -9 and -2), 240 cuts, bit flips,
+                overwrites and joins of each, decode_parallel(4) and decode: 3,840 results per arm,
+                all errors, and the same error as stock's in every one
+test suites     cargo test --release --lib --tests: b2v9 446 passed, lb64 447 passed, none failed;
+                h81 passed. The full suites include the two new constructor tests: 2,048 generated
+                blocks whose links are walked and eliminated, and a stale strip id refused
+clippy          -D warnings, library and tests, all three: clean
