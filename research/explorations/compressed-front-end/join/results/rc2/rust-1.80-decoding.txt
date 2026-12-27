@@ -1,0 +1,9 @@
+cargo 1.80.0 (376290515 2024-07-16)
+target/rust180/join/bin/stock
+target/rust180/join/bin/j
+target/rust180/join/bin/j1
+336 cases, 0 differ, 0 more lines in stock; {'bytes': 336}
+1500 cases, 0 differ, 0 more lines in stock; {'BadBlockMagic': 111, 'bytes': 158, 'BadCodeLength': 141, 'Truncated': 164, 'SelectorOverrun': 36, 'BlockCrc': 502, 'BadOrigPtr': 72, 'BlockTooLong': 51, 'BadGroups': 13, 'StreamCrc': 55, 'BadHuffmanCode': 95, 'BadSelector': 73, 'RunUnfinished': 8, 'NoSymbols': 1, 'RunTooLong': 16, 'Randomised': 4}
+336 cases, 0 differ, 0 more lines in stock; {'bytes': 336}
+1500 cases, 0 differ, 0 more lines in stock; {'BadBlockMagic': 111, 'bytes': 158, 'BadCodeLength': 141, 'Truncated': 164, 'SelectorOverrun': 36, 'BlockCrc': 502, 'BadOrigPtr': 72, 'BlockTooLong': 51, 'BadGroups': 13, 'StreamCrc': 55, 'BadHuffmanCode': 95, 'BadSelector': 73, 'RunUnfinished': 8, 'NoSymbols': 1, 'RunTooLong': 16, 'Randomised': 4}
+DONE
