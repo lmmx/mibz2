@@ -1,0 +1,49 @@
+id = "low-thread-open-gap"
+title = "Scaling first-return induction down to two threads"
+kind = "blog"
+zone = "smooth"
+needs = ["long-context"]
+priority = 2
+status = "done"
+owned_paths = []
+needs_louis = ""
+stage = "review"
+post = "docs/site/blog/2026-12-26-scaling-first-return-induction-down.md"
+drafted_by = "claude-code"
+reviewed_by = ""
+rank = 2
+news_kind = "advance"
+news = "Open, which decodes a block from the first returns of a small set of its rows, now scales down to two and three threads. That takes about 40% off their time on the usual Wikidata sample and about a third off on different blocks."
+changes = [4028, 3047, 3468]
+evidence = [
+  "frontier/deltas/2026-12-24-low-thread-worker-only-i9-readback.md",
+  "research/low-thread-worker-only-adopt/ROUTES.md",
+  "frontier/deltas/2026-12-25-release-0-5-37-scaling-readback.md",
+  "frontier/deltas/2026-12-25-release-0-5-37-history-readback.md",
+  "frontier/deltas/2026-12-02-low-thread-open-i9-stop.md",
+]
+premises = [
+  "frontier/deltas/2026-12-24-low-thread-worker-only-i9-readback.md",
+]
+links = [
+  "docs/site/blog/2026-11-19-open-returns.md",
+  "frontier/blog/open-kernel-at-low-thread-counts.toml",
+]
+reader = """
+A programmer who has seen a scaling curve with a step in it. They need no knowledge of the inverse BWT.
+"""
+question = """
+What did two threads run that one and four did not, what does Open avoid, and why did Open start at eight threads? Extends the dated update of 25 December in the Open Returns post.
+"""
+unproven = """
+How the saving divides between fewer joins, smaller records and fewer memory visits. The CI reading of 5.1% on pattern at four threads is unexplained.
+"""
+why = """
+The most useful change of the three for people on small machines, and a general lesson about measuring a limit again when the method behind it changes.
+"""
+stop_test = """
+Every figure checked against its readback; single experiments and release comparisons kept apart; strict build, render check and reader gate; Louis's review.
+"""
+done_when = """
+Louis has reviewed the post and it is merged on master.
+"""

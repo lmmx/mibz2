@@ -291,7 +291,7 @@ on that machine tested only the cheaper way of requesting pages, a block at a ti
 4% slower there, so it does not settle this. The second is whether a buffer that grows can keep the
 gain across files of rising size. The third is what giving up at 1 GiB costs
 on real files larger than that. (0.5.36 has since removed that limit; the update in section 3 gives what
-it had cost on eight copies of this file. A single real file that large has still not been measured.)
+it had cost on eight copies of this file. A single real file that large has still not been measured in a matched comparison. [A later post](2026-12-26-outgrowing-the-output-buffer.md) explains how the buffer grows.)
 
 ---
 

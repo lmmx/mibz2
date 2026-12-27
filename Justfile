@@ -14,6 +14,7 @@ import ".just/contiguous-large-output.just"
 import ".just/scanner-input-window-i9.just"
 import ".just/scanner-input-window-text-i9.just"
 import ".just/scanner-window-composition-i9.just"
+import ".just/strip-constructor-lb64-i9.just"
 import ".just/wide-symbol-front-i9.just"
 import ".just/release-preflight.just"
 import ".just/release-0538-text-8t-i9.just"
@@ -58,6 +59,7 @@ import ".just/factorial-sstar-confirm-i9.just"
 import ".just/factorial-sstar-guardrail-followup-i9.just"
 import ".just/one-construction-i9.just"
 import ".just/low-thread-worker-only-i9.just"
+import ".just/ten-worker-memory-traffic-i9.just"
 
 default: clippy
 
