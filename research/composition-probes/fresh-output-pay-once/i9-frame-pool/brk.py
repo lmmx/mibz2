@@ -1,5 +1,5 @@
 import json,sys,math,collections,statistics as S,random
-exec(open('/tmp/claude-0/s/453378708451/scratchpad/rb/rescore/myscore.py').read().split("R=[json")[0].replace("B=sys.argv[1]","B=sys.argv[1]"))
+exec(open(__import__('os').path.join(__import__('os').path.dirname(__file__),'myscore.py')).read().split("R=[json")[0].replace("B=sys.argv[1]","B=sys.argv[1]"))
 R=[json.loads(l) for l in open(B+'/runs.jsonl')][1:-1]
 A=['base','lazy-pages','frames'];L=['default','jcc32']
 t=[x for x in R if x['phase']=='time']

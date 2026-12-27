@@ -106,5 +106,5 @@ print('beats',b);print('INVALID' if bad else 'FRAMES' if p and b else 'LAZY_PAGE
 for f in F:
     b=[S.mean(v[l,'base']['api_ms'] for l in L) for (g,r),v in T.items() if g==f];
     print(f,'base mean ms %.4f'%S.mean(b), 'median D/J', [S.median(v[l,'base']['api_ms'] for (g,r),v in T.items() if g==f) for l in L],{a:round(S.median(v[l,a]['api_ms'] for (g,r),v in T.items() if g==f for l in L),3) for a in A})
-ol=[x['others_busy'] for x in R[1:-1]];print('others_busy max',max(ol),'over .5',sum(q>.5 for q in ol),'over 1',sum(q>1 for q in ol)); 
+ol=[x['others_busy'] for x in R[1:-1]];print('others_busy max',max(ol),'over .5',sum(q>.5 for q in ol),'over 1',sum(q>1 for q in ol));
 print('majflt',sum(x.get('majflt',0) for x in R[1:-1]))

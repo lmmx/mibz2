@@ -43,7 +43,7 @@ for arm,ref in (("frames","base"),("lazy-pages","base"),("frames","lazy-pages"))
             se=l.std(ddof=1)/n**.5
             print(f"      {x:8} ratio {math.exp(l.mean()):.4f} t={l.mean()/se:+.2f} mean {mm.mean():+.3f} med {np.median(mm):+.3f} HL {hl(mm):+.3f} up {(mm>0).sum()}/{n} p_flip {signflip(l,40000):.3f} ms q10..90 {np.round(np.percentile(mm,[0,10,25,50,75,90,100]),2)}")
         print("      halves: first",round(100*L[:n//2].mean(),2),"second",round(100*L[n//2:].mean(),2), " by order-parity", [round(100*L[k::6].mean(),2) for k in range(6)])
-        k=np.argsort(-abs(L-np.median(L)))[:3]; 
+        k=np.argsort(-abs(L-np.median(L)))[:3];
         for q in (1,2,3):
             keep=np.ones(n,bool);keep[k[:q]]=False; l=L[keep]; h=score.t_crit(len(l)-1)*l.std(ddof=1)/len(l)**.5
             print(f"      drop {q} most extreme (rounds {k[:q].tolist()}): {math.exp(l.mean()):.4f} [{math.exp(l.mean()-h):.4f},{math.exp(l.mean()+h):.4f}]")

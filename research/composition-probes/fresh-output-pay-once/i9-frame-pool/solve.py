@@ -13,7 +13,7 @@ for n,x in(('frames',F),('lazy',P),('A2',A)):
     print('  reads at 8/15/22/32 cyc ms:',['%.2f'%(v/48.9) for v in lo],' fill at 8,15:',['%.2f'%(x['fill']*c/48.9) for c in(8,15)])
     if x['sys']: print('  sys us/fault %.2f, (sys/10+gap) us/page %.3f, whole %.3f'%(x['sys']/x['pg']*1e3,(x['sys']/10+x['gap'])/x['pg']*1e3,x['wall']/x['pg']*1e3))
 import itertools
-def det(m): 
+def det(m):
     return m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1])-m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0])+m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0])
 def solve3(M,y):
     d=det(M);o=[]
