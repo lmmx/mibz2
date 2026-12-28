@@ -1,0 +1,71 @@
+{
+  "schema": 2,
+  "purpose": "comparative-development",
+  "investigation": "decoder-composition--call-scratch-acquisition",
+  "investigation_budget_seconds": 1500,
+  "roles": {
+    "candidate": "12e56299e3c3146780c85f82186116f244b8b66b",
+    "baseline": "8cc3954e253cae5d514de5836eddbbcaa769ce29"
+  },
+  "note": "Registered, frozen before data, 24 December 2026: research/composition-probes/call-scratch-acquisition/i9/README.md. decode_parallel with a call's scratch supplied once and lazily (the pin's ab) against master 8cc3954e's own ab, at 10 unpinned threads: four one-megabyte streams of the Wikidata corpus (deciding, pooled), x1 and x4 (must not lose), and text, random and records as guards. Scored on api_s by that directory's score.py. Dispatch only at a pin where git diff --quiet <candidate> <pin> -- src Cargo.toml Cargo.lock build.rs rust-toolchain.toml examples/ab.rs holds.",
+  "batches": 1,
+  "rounds_per_batch": 24,
+  "warmups": 1,
+  "batch_seconds": 1500,
+  "budget_seconds": 1500,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": [
+      "cargo",
+      "build",
+      "--release",
+      "--example",
+      "ab",
+      "--locked"
+    ],
+    "arms": [
+      "cand-whole@research/composition-probes/call-scratch-acquisition/i9/child.sh",
+      "stock-whole@research/composition-probes/call-scratch-acquisition/i9/child.sh"
+    ],
+    "threads": [
+      10
+    ],
+    "files": {
+      "research/composition-probes/call-scratch-acquisition/i9/small-0.stream": "25f108a619bb6b8636e68134289e6d88c335a99d1256dff56efab04cf94bb433",
+      "research/composition-probes/call-scratch-acquisition/i9/small-3.stream": "f61be1da2614b24f2793a3d612bef5b0a7786c2431f3aaa6dd318499180d10f8",
+      "research/composition-probes/call-scratch-acquisition/i9/small-6.stream": "9573ec96e9b0480747fda543522ac74dc51423d3588eb31a54ea7d169cd5d020",
+      "research/composition-probes/call-scratch-acquisition/i9/small-9.stream": "ec2a5b907ae529d0b083e84d424bf230ed660212f1ab0661e46cdfde8b58dbb7",
+      "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
+      "research/composition-probes/contiguous-large-output/wikidata-x4.concat": "c98e9a391e4d590012fb9846afa1eb9b7430210fbdb15802674413fdb72d1a31",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2": "ef63d4698aefd577c00dd38396ddfcf7673e4f96835c69aafb953d785ae6d3ed",
+      "research/pooled-division/corpora/random.bz2": "69a37c69ea1a77c38127de16424fd6e779b42e264dd964a011141d1505695198",
+      "research/pooled-division/corpora/records.bz2": "616e54bd727b056d7ff6fedb2a13c9eb411f2c512cca52ac4a419c131b135c2b"
+    },
+    "args": [
+      "--settle",
+      "2",
+      "--unpinned",
+      "--prespin-ms",
+      "100",
+      "--sysfs-state"
+    ],
+    "settle": {
+      "seconds": 60,
+      "interval": 1
+    },
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    }
+  }
+}
