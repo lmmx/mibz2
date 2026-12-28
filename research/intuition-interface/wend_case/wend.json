@@ -1,0 +1,717 @@
+{
+  "commit": "b3bd497547e6e45abb168e8bdfe89232f958cd32",
+  "observations": {
+    "aligned/fresh/independent": {
+      "default": {
+        "examples": [
+          [
+            0,
+            0
+          ]
+        ],
+        "same": "sometimes"
+      },
+      "left": [
+        "red-red",
+        "blue-red"
+      ],
+      "right": [
+        "red-red",
+        "red-blue"
+      ],
+      "thorough": {
+        "examples": [
+          [
+            0,
+            0
+          ]
+        ],
+        "same": "sometimes"
+      }
+    },
+    "aligned/fresh/shared": {
+      "default": {
+        "examples": [
+          [
+            0,
+            0
+          ]
+        ],
+        "same": "sometimes"
+      },
+      "left": [
+        "red-red",
+        "blue-red"
+      ],
+      "right": [
+        "red-red",
+        "red-blue"
+      ],
+      "thorough": {
+        "examples": [
+          [
+            0,
+            0
+          ]
+        ],
+        "same": "sometimes"
+      }
+    },
+    "aligned/renamed/independent": {
+      "default": {
+        "examples": [
+          [
+            0,
+            0
+          ]
+        ],
+        "same": "sometimes"
+      },
+      "left": [
+        "red-red",
+        "blue-red"
+      ],
+      "right": [
+        "red-red",
+        "red-blue"
+      ],
+      "thorough": {
+        "examples": [
+          [
+            0,
+            0
+          ]
+        ],
+        "same": "sometimes"
+      }
+    },
+    "aligned/renamed/shared": {
+      "default": {
+        "examples": [
+          [
+            0,
+            0
+          ]
+        ],
+        "same": "sometimes"
+      },
+      "left": [
+        "red-red",
+        "blue-red"
+      ],
+      "right": [
+        "red-red",
+        "red-blue"
+      ],
+      "thorough": {
+        "examples": [
+          [
+            0,
+            0
+          ]
+        ],
+        "same": "sometimes"
+      }
+    },
+    "aligned/reuse/independent": {
+      "default": {
+        "examples": [
+          [
+            0,
+            0
+          ]
+        ],
+        "same": "sometimes"
+      },
+      "left": [
+        "red-red",
+        "blue-red"
+      ],
+      "right": [
+        "red-red",
+        "red-blue"
+      ],
+      "thorough": {
+        "examples": [
+          [
+            0,
+            0
+          ]
+        ],
+        "same": "sometimes"
+      }
+    },
+    "aligned/reuse/shared": {
+      "default": {
+        "examples": [
+          [
+            0,
+            0
+          ]
+        ],
+        "same": "sometimes"
+      },
+      "left": [
+        "red-red",
+        "blue-red"
+      ],
+      "right": [
+        "red-red",
+        "red-blue"
+      ],
+      "thorough": {
+        "examples": [
+          [
+            0,
+            0
+          ]
+        ],
+        "same": "sometimes"
+      }
+    },
+    "copy/fresh/independent": {
+      "default": {
+        "examples": [
+          [
+            1,
+            1
+          ]
+        ],
+        "same": "sometimes"
+      },
+      "left": [
+        "red-red",
+        "blue-red"
+      ],
+      "right": [
+        "red-red",
+        "blue-red"
+      ],
+      "thorough": {
+        "examples": [
+          [
+            1,
+            1
+          ]
+        ],
+        "same": "sometimes"
+      }
+    },
+    "copy/fresh/shared": {
+      "default": {
+        "examples": [
+          [
+            1,
+            1
+          ]
+        ],
+        "same": "always"
+      },
+      "left": [
+        "red-red",
+        "blue-red"
+      ],
+      "right": [
+        "red-red",
+        "blue-red"
+      ],
+      "thorough": {
+        "examples": [
+          [
+            1,
+            1
+          ]
+        ],
+        "same": "always"
+      }
+    },
+    "copy/renamed/independent": {
+      "default": {
+        "examples": [
+          [
+            1,
+            1
+          ]
+        ],
+        "same": "sometimes"
+      },
+      "left": [
+        "red-red",
+        "blue-red"
+      ],
+      "right": [
+        "red-red",
+        "blue-red"
+      ],
+      "thorough": {
+        "examples": [
+          [
+            1,
+            1
+          ]
+        ],
+        "same": "sometimes"
+      }
+    },
+    "copy/renamed/shared": {
+      "default": {
+        "examples": [
+          [
+            1,
+            1
+          ]
+        ],
+        "same": "sometimes"
+      },
+      "left": [
+        "red-red",
+        "blue-red"
+      ],
+      "right": [
+        "red-red",
+        "blue-red"
+      ],
+      "thorough": {
+        "examples": [
+          [
+            1,
+            1
+          ]
+        ],
+        "same": "sometimes"
+      }
+    },
+    "copy/reuse/independent": {
+      "default": {
+        "examples": [
+          [
+            1,
+            1
+          ]
+        ],
+        "same": "sometimes"
+      },
+      "left": [
+        "red-red",
+        "blue-red"
+      ],
+      "right": [
+        "red-red",
+        "blue-red"
+      ],
+      "thorough": {
+        "examples": [
+          [
+            1,
+            1
+          ]
+        ],
+        "same": "sometimes"
+      }
+    },
+    "copy/reuse/shared": {
+      "default": {
+        "examples": [
+          [
+            1,
+            1
+          ]
+        ],
+        "same": "always"
+      },
+      "left": [
+        "red-red",
+        "blue-red"
+      ],
+      "right": [
+        "red-red",
+        "blue-red"
+      ],
+      "thorough": {
+        "examples": [
+          [
+            1,
+            1
+          ]
+        ],
+        "same": "always"
+      }
+    },
+    "cross/fresh/independent": {
+      "default": {
+        "examples": [
+          [
+            1,
+            0
+          ]
+        ],
+        "same": "sometimes"
+      },
+      "left": [
+        "red-red",
+        "blue-red"
+      ],
+      "right": [
+        "blue-red",
+        "blue-blue"
+      ],
+      "thorough": {
+        "examples": [
+          [
+            1,
+            0
+          ]
+        ],
+        "same": "sometimes"
+      }
+    },
+    "cross/fresh/shared": {
+      "default": {
+        "examples": [],
+        "same": "unknown"
+      },
+      "left": [
+        "red-red",
+        "blue-red"
+      ],
+      "right": [
+        "blue-red",
+        "blue-blue"
+      ],
+      "thorough": {
+        "examples": [],
+        "same": "never"
+      }
+    },
+    "cross/renamed/independent": {
+      "default": {
+        "examples": [
+          [
+            1,
+            0
+          ]
+        ],
+        "same": "sometimes"
+      },
+      "left": [
+        "red-red",
+        "blue-red"
+      ],
+      "right": [
+        "blue-red",
+        "blue-blue"
+      ],
+      "thorough": {
+        "examples": [
+          [
+            1,
+            0
+          ]
+        ],
+        "same": "sometimes"
+      }
+    },
+    "cross/renamed/shared": {
+      "default": {
+        "examples": [
+          [
+            1,
+            0
+          ]
+        ],
+        "same": "sometimes"
+      },
+      "left": [
+        "red-red",
+        "blue-red"
+      ],
+      "right": [
+        "blue-red",
+        "blue-blue"
+      ],
+      "thorough": {
+        "examples": [
+          [
+            1,
+            0
+          ]
+        ],
+        "same": "sometimes"
+      }
+    },
+    "cross/reuse/independent": {
+      "default": {
+        "examples": [
+          [
+            1,
+            0
+          ]
+        ],
+        "same": "sometimes"
+      },
+      "left": [
+        "red-red",
+        "blue-red"
+      ],
+      "right": [
+        "blue-red",
+        "blue-blue"
+      ],
+      "thorough": {
+        "examples": [
+          [
+            1,
+            0
+          ]
+        ],
+        "same": "sometimes"
+      }
+    },
+    "cross/reuse/shared": {
+      "default": {
+        "examples": [],
+        "same": "unknown"
+      },
+      "left": [
+        "red-red",
+        "blue-red"
+      ],
+      "right": [
+        "blue-red",
+        "blue-blue"
+      ],
+      "thorough": {
+        "examples": [],
+        "same": "never"
+      }
+    },
+    "mirror/fresh/independent": {
+      "default": {
+        "examples": [
+          [
+            0,
+            1
+          ]
+        ],
+        "same": "sometimes"
+      },
+      "left": [
+        "red-blue",
+        "blue-blue"
+      ],
+      "right": [
+        "red-red",
+        "red-blue"
+      ],
+      "thorough": {
+        "examples": [
+          [
+            0,
+            1
+          ]
+        ],
+        "same": "sometimes"
+      }
+    },
+    "mirror/fresh/shared": {
+      "default": {
+        "examples": [],
+        "same": "unknown"
+      },
+      "left": [
+        "red-blue",
+        "blue-blue"
+      ],
+      "right": [
+        "red-red",
+        "red-blue"
+      ],
+      "thorough": {
+        "examples": [],
+        "same": "never"
+      }
+    },
+    "mirror/renamed/independent": {
+      "default": {
+        "examples": [
+          [
+            0,
+            1
+          ]
+        ],
+        "same": "sometimes"
+      },
+      "left": [
+        "red-blue",
+        "blue-blue"
+      ],
+      "right": [
+        "red-red",
+        "red-blue"
+      ],
+      "thorough": {
+        "examples": [
+          [
+            0,
+            1
+          ]
+        ],
+        "same": "sometimes"
+      }
+    },
+    "mirror/renamed/shared": {
+      "default": {
+        "examples": [
+          [
+            0,
+            1
+          ]
+        ],
+        "same": "sometimes"
+      },
+      "left": [
+        "red-blue",
+        "blue-blue"
+      ],
+      "right": [
+        "red-red",
+        "red-blue"
+      ],
+      "thorough": {
+        "examples": [
+          [
+            0,
+            1
+          ]
+        ],
+        "same": "sometimes"
+      }
+    },
+    "mirror/reuse/independent": {
+      "default": {
+        "examples": [
+          [
+            0,
+            1
+          ]
+        ],
+        "same": "sometimes"
+      },
+      "left": [
+        "red-blue",
+        "blue-blue"
+      ],
+      "right": [
+        "red-red",
+        "red-blue"
+      ],
+      "thorough": {
+        "examples": [
+          [
+            0,
+            1
+          ]
+        ],
+        "same": "sometimes"
+      }
+    },
+    "mirror/reuse/shared": {
+      "default": {
+        "examples": [],
+        "same": "unknown"
+      },
+      "left": [
+        "red-blue",
+        "blue-blue"
+      ],
+      "right": [
+        "red-red",
+        "red-blue"
+      ],
+      "thorough": {
+        "examples": [],
+        "same": "never"
+      }
+    },
+    "repeat/independent": {
+      "default": {
+        "examples": [],
+        "same": "unknown"
+      },
+      "left": [
+        "red-red",
+        "blue-blue"
+      ],
+      "right": [
+        "red-blue"
+      ],
+      "thorough": {
+        "examples": [],
+        "same": "never"
+      }
+    },
+    "repeat/shared": {
+      "default": {
+        "examples": [],
+        "same": "unknown"
+      },
+      "left": [
+        "red-red",
+        "blue-blue"
+      ],
+      "right": [
+        "red-blue"
+      ],
+      "thorough": {
+        "examples": [],
+        "same": "never"
+      }
+    },
+    "short/fresh/independent": {
+      "default": {
+        "examples": [
+          [
+            1,
+            0
+          ]
+        ],
+        "same": "sometimes"
+      },
+      "left": [
+        "a-a",
+        "b-a"
+      ],
+      "right": [
+        "b-a",
+        "b-b"
+      ],
+      "thorough": {
+        "examples": [
+          [
+            1,
+            0
+          ]
+        ],
+        "same": "sometimes"
+      }
+    },
+    "short/fresh/shared": {
+      "default": {
+        "examples": [],
+        "same": "unknown"
+      },
+      "left": [
+        "a-a",
+        "b-a"
+      ],
+      "right": [
+        "b-a",
+        "b-b"
+      ],
+      "thorough": {
+        "examples": [],
+        "same": "unknown"
+      }
+    }
+  }
+}

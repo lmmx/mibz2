@@ -1,0 +1,3 @@
+*.bundle binary
+*.json -text
+examples/** -text
