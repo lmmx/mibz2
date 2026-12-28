@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Can BzReader::parallel decode Wikidata-like input from 8 threads on shared cores on a whole-block pool, at least 5% faster on every primary input, with short text given back at no cost?"
 checkpoint = "claude/project-thread-2kseds"
 base = "aa44a5d6e241be4d6276f6721419367f7c87ea54"
-released = false
+released = true
