@@ -1,0 +1,36 @@
+x4 header ERR Error { kind: NotBz2, block: None, bit: Some(0) }
+x4 crc ERR Error { kind: BlockCrc { stored: 4061432004, computed: 4128540868 }, block: Some(0), bit: Some(32) }
+x4 middle ERR Error { kind: TrailingData, block: None, bit: Some(189678928) }
+x4 truncated ERR Error { kind: Truncated, block: Some(1724), bit: Some(379357776) }
+x1 header ERR Error { kind: NotBz2, block: None, bit: Some(0) }
+x1 crc ERR Error { kind: BlockCrc { stored: 4061432004, computed: 4128540868 }, block: Some(0), bit: Some(32) }
+x1 middle ERR Error { kind: BlockCrc { stored: 1224143883, computed: 1244497207 }, block: Some(218), bit: Some(47261784) }
+x1 truncated ERR Error { kind: Truncated, block: Some(431), bit: Some(94839384) }
+h06 header ERR Error { kind: NotBz2, block: None, bit: Some(0) }
+h06 crc ERR Error { kind: BlockCrc { stored: 3057095496, computed: 2989986632 }, block: Some(0), bit: Some(32) }
+h06 middle ERR Error { kind: BlockCrc { stored: 2290615960, computed: 2578255037 }, block: Some(69), bit: Some(49872432) }
+h06 truncated ERR Error { kind: Truncated, block: Some(142), bit: Some(100075928) }
+text header ERR Error { kind: NotBz2, block: None, bit: Some(0) }
+text crc ERR Error { kind: BlockCrc { stored: 518466912, computed: 451358048 }, block: Some(0), bit: Some(32) }
+text middle ERR Error { kind: BlockCrc { stored: 2662357085, computed: 3094277850 }, block: Some(3), bit: Some(4159637) }
+text truncated ERR Error { kind: Truncated, block: Some(8), bit: Some(9534278) }
+random header ERR Error { kind: NotBz2, block: None, bit: Some(0) }
+random crc ERR Error { kind: BlockCrc { stored: 4228263, computed: 71337127 }, block: Some(0), bit: Some(32) }
+random middle ERR Error { kind: BlockCrc { stored: 1202432162, computed: 826994075 }, block: Some(1), bit: Some(6373328) }
+random truncated ERR Error { kind: Truncated, block: Some(3), bit: Some(14198168) }
+records header ERR Error { kind: NotBz2, block: None, bit: Some(0) }
+records crc ERR Error { kind: BlockCrc { stored: 2703974519, computed: 2771083383 }, block: Some(0), bit: Some(32) }
+records middle ERR Error { kind: BlockCrc { stored: 3034247461, computed: 3880777117 }, block: Some(1), bit: Some(7191185) }
+records truncated ERR Error { kind: Truncated, block: Some(3), bit: Some(19180054) }
+runs header ERR Error { kind: NotBz2, block: None, bit: Some(0) }
+runs crc ERR Error { kind: BlockCrc { stored: 2221564238, computed: 2154455374 }, block: Some(0), bit: Some(32) }
+runs middle ERR Error { kind: BlockCrc { stored: 2154455374, computed: 3638434545 }, block: Some(0), bit: Some(32) }
+runs truncated ERR Error { kind: Truncated, block: Some(1), bit: Some(79553) }
+pattern header ERR Error { kind: NotBz2, block: None, bit: Some(0) }
+pattern crc ERR Error { kind: BlockCrc { stored: 3864135248, computed: 3797026384 }, block: Some(0), bit: Some(32) }
+pattern middle ERR Error { kind: BadBlockMagic, block: Some(3), bit: Some(1233) }
+pattern truncated ERR Error { kind: Truncated, block: Some(6), bit: Some(2432) }
+onebyte header ERR Error { kind: NotBz2, block: None, bit: Some(0) }
+onebyte crc ERR Error { kind: BlockCrc { stored: 3601549109, computed: 3534440245 }, block: Some(0), bit: Some(32) }
+onebyte middle ERR Error { kind: BadHuffmanCode, block: Some(0), bit: Some(32) }
+onebyte truncated ERR Error { kind: Truncated, block: Some(1), bit: Some(308) }

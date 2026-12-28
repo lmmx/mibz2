@@ -1,0 +1,3 @@
+## Supplementary accounting protocol
+
+Before allocation timing. Measure the direct glibc cost of exact slab-sized calloc and matched free in fresh processes with a diagnostic interposer. Default layout, original frames vs demand. First check count and byte bound once on all nine. 24 fresh pairs for records and onebyte only, alternating order. Report medians, all samples retained. Brackets include kernel work inside those functions but exclude indirect effects such as allocator placement or scheduling. No comparison of decoder wall time under instrumentation. Only the uninstrumented grid prices end-to-end differences. No selection or tuning.
