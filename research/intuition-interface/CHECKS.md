@@ -22,3 +22,16 @@ This branch preserves the original ten-commit study and its three prototype hist
 Rebuilt both readings inside `research/intuition-interface/`. All 18 outputs matched the original lab archive byte for byte, including four whitespace-only lines in the HTML templates’ rendered output. [artifacts.sha256](artifacts.sha256) lists their reference digests. The 19 tests, the standalone Rust comparison against the source at the first parent, both Chromium viewport checks and the repository’s lightweight frontier check passed. The behaviour and evidence limits above still apply.
 
 Scope ends at this branch checkpoint. No production dependency, release, benchmark or integration is part of the checkpoint.
+
+## Wend transfer · 28 December 2026
+
+The [runbook](wend_case/README.md) covers the new reading. The 19 first-return tests and 16 Wend tests passed together on Python 3.12.14. All 18 original render digests still match. [New reference digests](wend_case/artifacts.sha256) cover six generated projections, two records and the incremental branch bundle. The build test compares every generated file against the checked-in bytes in two subprocesses with different hash seeds.
+
+* CPython 3.14.8 against Wend `b3bd497547e6e45abb168e8bdfe89232f958cd32` reproduced the 28 paired observations and the two follow-ups. Both analysis settings were run in each case. Returned equality examples were rendered again. These are observations of the public API, without a claim of completeness for arbitrary Python types.
+* Both proof producers agreed with enumeration in all 26 two-slot contexts. The solver reports never serve as finite covers. The tests exercise stale anchors, unlicensed premise substitutions and personal text escaping.
+* The named minima were cross-checked by excluding every subset one shorter. The 4,096-policy search includes the target. Counts of survivors therefore include the correct policy. The two unequal-value permissions per setting explain the independent lower bounds in §11.
+* All 81 candidate writes obeying PutGet were enumerated. Each of the three obeying GetPut as well yielded a concrete PutPut failure. Both source controls passed all three laws and commutation on their declared four sources.
+* SVG readback checked headers, dots and rings for 24 coloured cases. Chromium at 360 and 1080 pixels checked the four control states and both verdict modes, the paired intervention and return, and overflow with explanations hidden and expanded.
+* Both bundles verified. The three new refs were fetched from the bundle and matched the merged branch tips. Exporting each tip separately gave 5, 5 and 6 passing Wend tests for A, B and C respectively. These include two shared grounding tests per tip. The repository’s lightweight frontier check passed after restoring the tracked premise files omitted by sparse checkout.
+
+This is an isolated research checkpoint. No changes to Wend or the production crate, reader trials, performance runs or release tasks.

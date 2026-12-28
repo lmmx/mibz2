@@ -179,3 +179,114 @@ A graph can display A’s dependencies but an ordinary edge cannot tell which tw
 The [fresh problem](build/try.txt) uses sorted rotations of `abracadabra`. It was outside the teaching-set search. It is fresh for a reader, chosen by the experimenter, and no evidence of transfer by itself. Compare the same worked question with only word tiles, with place marks, and with the ordinary paths added. Before showing the key, invite the reader to predict **both** landings, change one stop, and say in their own words why just one answer changes. Preserve the explanation, including hesitations, separately from the numeric score. Ask for the same distinction again on a second unfamiliar block after a delay. Counterbalance order or use independent groups. An earlier view may teach the answer to a later one.
 
 If readers with only the grouping view can reliably recover the row distinction, look for an undeclared key or side channel. If readers with the position view can read the two rows but cannot transfer, the visible distinction was insufficient. If readers use a different valid account, add that account to B before a *new* comparison. No participants were tested here. I would try another mechanism with different observational losses before trying to specify a common language. I left Wend out to keep these comparisons on one real mechanism.
+
+## 09 · Wend, 28 December 2026 · Can they do it together?
+
+The [first page of the second study](wend_case/examples/index.html) has a ring with a stroke through it. The ring is a fact about what two expressions can spell. The stroke is a fact about which inputs may be chosen together. It took two different questions to put those marks in the same square.
+
+I wanted to drop the walk altogether. Wend's [relations journal](https://github.com/lmmx/wend/blob/b3bd497547e6e45abb168e8bdfe89232f958cd32/docs/journal/2026-10-24-relations-and-effects-118.md#2-why-this-one) gives a practical reason to care. In one pipeline study, treating a possible overlap conservatively contributed to a cycle. A tool that has failed to rule something out, a pair of names that really can coincide, and two expressions that must agree would support different decisions. I took the much smaller question of possible equality. I made no inference about the safety of scheduling those jobs.
+
+Take two separate parameters both called x. Allow red and blue. The left template is `{x}-red`, the right `blue-{x}`. I can make the left spell blue-red. I can make the right spell blue-red. Can I make them do it in the same run?
+
+| Left choice and output | Right red gives blue-red | Right blue gives blue-blue |
+|---|---|---|
+| red gives red-red | legal, different | excluded |
+| blue gives blue-red | **excluded, equal** | legal, different |
+
+Read the table with sharing on. We would have to set x to blue and to red at once. Turn sharing off and all four pairs become legal. Both lists of names stay fixed. Renaming the right slot to y also admits the match. Reusing a single parameter object instead of declaring two with the same name preserves the original restriction. These interventions distinguish a dependency on the **name in a binding context** from a dependency on the object or on the text it can print.
+
+The [trial notes](wend_case/TRIALS.md) identify the observations that shaped the experiment. The [contract](https://github.com/lmmx/wend/blob/b3bd497547e6e45abb168e8bdfe89232f958cd32/docs/SEMANTICS.md#151-the-bindings-considered) supplies the interpretation of the options. I recorded 28 expression pairs in both modes of analysis, and later two more. For the principal example the answers are as follows.
+
+| Binding choice | Finite comparison | Wend default `same` | Wend thorough `same` |
+|---|---|---|---|
+| shared x | 0 of 2 | unknown | never |
+| independent x | 1 of 4 | sometimes | sometimes |
+| shared, rename right to y | 1 of 4 | sometimes | sometimes |
+| shared x, replace red and blue throughout with a and b | 0 of 2 | unknown | unknown |
+
+Changing the depth of analysis can change what Wend establishes. It leaves the allowed pairs alone. I have no measured explanation for why the two alphabets get different reports. The finite enumeration uses ordinary strings. Wend has to take account of a larger domain, including the behaviour of Python objects. A declaration of choices alone does not justify closing that domain. A recorded answer is evidence of what this revision reported. The two-string enumeration is independently checkable in its own scope.
+
+## 10 · A different connective
+
+In the film I can deliver one result to the next operation because one hop **ends where the other starts**. Here I can deliver the two bindings to one comparison if they **agree on their shared names**. One equality sufficed to connect the old pieces. There are now two unrelated equalities. Putting the wrong one on the edge would admit the very witness that the shared run excludes.
+
+Write E for the pairs whose outputs agree and K for the pairs whose bindings are compatible. The question is whether E ∩ K has a member. [A](wend_case/derive_pair.py) constructs it in either order. [Join](wend_case/examples/join.txt) takes inverse images of each spelling and pairs their producers before filtering. [Substitution](wend_case/examples/substitute.txt) starts with legal bindings, using both expressions on each. The traces agree on their answers and retain different evidence. In the first I can see the one tempting pair being struck out. In the second I can see that I have used up the two legal alternatives. These may have different uses for a reader.
+
+The old Term, named prerequisites and prose assembly work here. The old inference rules do not. One hit proves possibility. To prove absence I need the coverage argument. To say that equality can fail I need an actual miss. Wend's “sometimes” promises a hit and leaves the last question open. Proving that a decision needs information missing from the two inventories takes an explicit objective and two cases with incompatible answers. Even this does not require a particular API design. The tests reject a bare report in place of coverage and comparisons that quietly change the binding policy while discussing the analysis.
+
+A piece of authoring survived almost intact. The old annotation check can anchor a line to the contrast, with fresh identifiers for the settings, values and witness. It survives exchanging the proof producer. Substituting the short alphabet trips the stale-anchor check. The old byte and address anchors have no interpretation here. I exercised this with synthetic text, leaving the reading without a borrowed quotation. Only the writer could decide whether a new proof still deserves the old sentence.
+
+## 11 · How four examples can be enough, and eighteen too few
+
+[B](wend_case/separate_pair.py) retains intersection of rival predictions. I chose three right templates, three relationships between the two parameters and two sharing settings. For each, the learner is given the question, including its settings. I varied what the answer discloses. “Matches” reveals **all** compatible equal-output pairs, a stronger observation than being shown one example by Wend.
+
+| Answer disclosed | Minimum for seven named policies | Survivors among 4,096 tables after all 18 | Minimum for the tables after six reflected questions are added |
+|---|---:|---:|---:|
+| Both inventories | impossible | 4,096 | impossible |
+| Is there a match? | 4 | 64 | 12 |
+| Every matching pair | 4 | 64 | 12 |
+| Every permitted pair, including misses | 3 | 1 | 6 |
+
+One four-question lesson uses the original comparison shared, then independent, then shared with y. The fourth is `{x}-red` against `red-{x}`, independent. It catches a rival the original collision flatters. Someone who thinks independent values must *differ* can get the first three right. The fourth requires red on both sides.
+
+I changed the family of possible mistakes. For each of the six combinations of parameter relationship and setting, let equal values always be legal. Give the two unequal pairs their own permission bits. Hold the table fixed across template shapes. There are 12 bits and hence 4,096 possible policies. This family relaxes some assumptions and introduces another. It excludes the named rival who forbids equal values.
+
+Every original off-diagonal hit uses left blue and right red. An entire policy could silently forbid left red with right blue. Showing every matching pair would still miss it. Six bits remain free, giving the observed 64. I swapped the literals to `{x}-blue` and `red-{x}`. This one change makes precisely the missing orientation decisive. Each yes or no now buys at most one bit and twelve suffice. Permissions reveal both bits in one context. These costs are counts of questions in a declared space of rivals. They say nothing about how hard an answer is to see. The first-return study's read-ahead distance has no counterpart here. The useful variation was reflection.
+
+## 12 · The picture loses its inverse
+
+[C](wend_case/edit_pair.py) gave the sharpest difference. With a fixed origin and circuit, a list of positive lengths summing to one turn tells me exactly where to put the stops back. What if I give you the two-by-two picture and ask you to put the permissions back?
+
+Hold both expressions fixed apart from the name of the right parameter. Let the source have two switches, shared or independent, right x or right y. The diagonal picture has one source. The full picture has three. This holds even if the viewer gets both inventories, all matches, and both recorded verdicts for this example. Three sources agree on all those facts.
+
+Suppose a total write of a view into a source has to obey the three laws on this domain.
+
+1. Reading after a write gives the requested view (PutGet).
+2. Writing back what I see leaves the source alone (GetPut).
+3. Two writes in succession have the effect of the last write (PutPut).
+
+For each source there is one choice of output for a diagonal write and three for a full write. The [enumeration](wend_case/examples/inspection.json) finds 81 tables satisfying the first law. Three also satisfy the second. Zero satisfy all three. Here is a way to see why. Start from each of the three full sources and write diagonal. All three must go to the same source. Write full again. By the last two laws each should recover its own starting point. A function of that single intervening source and the word “full” cannot return three different results.
+
+I can still offer two honest controls. Setting the sharing bit leaves the parameter name intact. Changing the name of the fresh right parameter leaves the sharing bit intact. The two writes commute, and each obeys all three laws. A restricted edit with the name fixed to x would also work. The impossibility concerns total writes to this particular projection with these sources and no extra memory. It says nothing against undo stacks or an editor asking which control to change.
+
+The [interactive pair](wend_case/examples/index.html) turns the proof into a prediction. Start both independent, one with x and the other with y. The wordless plates are byte-identical. Set both to shared. Only the first loses its match. A picture can answer “can they coincide?” completely and still leave the next edit undecidable. On this example naming the right slot alone predicts the outcome of turning sharing on. The name carries no ink at all in the unlabelled plate.
+
+## 13 · A successful decoder that teaches a false rule
+
+I could reuse [factor](factor.py) unchanged. The [probe](wend_case/projections.py) asks three questions of the same 26 two-slot cases, including the six reflections and the two short-alphabet controls. Each yes has a lookup table on the observed image. Each failure has two supplied cases with identical observations and different answers. The bare inputs below are everything the lookup gets. B instead gives a learner the query parameters and asks which *policy* the feedback identifies.
+
+| Observation | Equality possible now | Possible after setting shared | Predict thorough report |
+|---|---|---|---|
+| Both output lists | no | no | no |
+| Legal cells | no | no | no |
+| Legal cells and equality rings | yes | no | no |
+| Those cells, rings and the right name | yes | yes | no |
+| Default report alone | **yes** | no | no |
+
+That last yes troubled me most. “Unknown means no” works perfectly on these cases. A reader could get full marks by ignoring the intended distinction. The scope warning on a finite decoder is easy to pass over. I went looking for a concrete way to break it after recording the result.
+
+### Follow-up, outside the trial pool
+
+Use one shared string x with no choices declaration. Pick blue. I actually ran both edits against Wend and [recorded the witness](wend_case/suffix.json).
+
+| Expressions | Both render at blue | Default | Thorough |
+|---|---|---|---|
+| `{x}redblue` and `bluered{x}` | blueredblue | sometimes | sometimes |
+| `{x}redblue-{x}` and `bluered{x}-{x}` | blueredblue-blue | **unknown** | sometimes |
+
+For each ordinary string x we have appended the very same ending to both words. By right cancellation this preserves equality in both directions. The default report changed even though the old witness still works. Now the shared red/blue exclusion and the new positive example give two unknowns with opposite answers. One example needs a finite coverage argument. The other needs just one substitution. The two scopes are explicit. The narrower decoder remains correct on its original domain.
+
+This is a case where a *subsequent* question made me revise what I thought the first demonstration had delivered. If I wanted to teach the meaning of unknown, I would put these two unknowns alongside one another before showing a deeper solver. Showing unknown turn into never first risks reinforcing the shortcut. That prediction about a reader still needs a test.
+
+## 14 · What survived a change of subject?
+
+| Proposal | Reused | Specific to the first study | New obligation in Wend |
+|---|---|---|---|
+| A | named premises, alternative producers, a conditional reason and separately anchored voice | positive first arrival, matching endpoints, forward and LF witnesses | distinguish compatible inputs from equal outputs, witness from cover, report from result |
+| B | intersect predictions, search for a smallest separating lesson, exhibit an indistinguishable pair | retained starts, future bytes, distance to the first distinguishing label | vary context and orientation, include legal misses, try another family of mistakes |
+| C | intervene on one control, conserve other facts, test readback and edit laws | invertibility from fixed origin, conserved circuit, concatenating adjacent pieces | preserve which control made a pair possible, or disclose the ambiguous update |
+| Across all three | ask whether the available distinctions suffice for a specified next question | the decoder for that one block | challenge even a successful lookup with a meaning-preserving edit outside the sample |
+
+The most useful common operation is small. Give me the result a reader can see, the next question and the cases over which the connection is meant to hold. Try to produce two indistinguishable cases that disagree. If the search fails, show me both the decoder and one reason to distrust its scope. A supplies a construction a person might use. B asks what competing explanations it leaves alive. C asks whether the understanding still works after an edit. They disagree productively here. I would keep their evidence separate.
+
+One more transfer prompt is outside every two-slot search. Compare `{x}-{x}` with literal `red-blue` under independent bindings. The two expressions can choose separately. Inside the left expression there is still only one x. The [record](wend_case/wend.json) confirms the two ordinary outputs, red-red and blue-blue. This time the two-by-two schema itself is wrong for the question. A next reader study could ask for an explanation of that boundary in the reader's own words before showing the key, then ask for an edit that would allow the match. We have tested programs, projections and witnesses here. No person has been scored.

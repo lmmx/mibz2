@@ -6,6 +6,10 @@ Open the [interactive reading](build/index.html) in a browser. Reveal the two de
 
 The [research journal](JOURNAL.md) records the motivating evidence, competing representations, counterexamples and limits. [Prior art](PRIOR-ART.md) connects the experiments to the program's mathematics, performance interface and earlier work in explanation, teaching and visualisation. The files here are an independent study. The lab runs independently of Cargo and the decoder. Everything needed for the two readings lives in this directory.
 
+## Second study · Wend
+
+[Can both spell blue-red?](wend_case/examples/index.html) takes all three experiments to a question about compatible assignments. Two different settings produce identical pictures until the same edit is applied to both. [Reproduce the trials and recover their branches](wend_case/README.md), or read [the journal from §09](JOURNAL.md#09--wend-28-december-2026--can-they-do-it-together). The original study and its bundle remain below.
+
 ## Three experiments on the same mechanism
 
 | Branch | Run | Try to break it |
