@@ -1,0 +1,1 @@
+A “first-return word” is the sequence of bytes we’d write walking from one retained row to the next
