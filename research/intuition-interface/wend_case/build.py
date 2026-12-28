@@ -10,7 +10,7 @@ from ground import require
 from .derive_pair import run, script
 from .edit_pair import STATES, audit, contrast
 from .matrix import still
-from .projections import probes
+from .projections import challenge, probes
 from .separate_pair import report
 from .subject import HERE, PIN, Question, reading
 
@@ -52,14 +52,16 @@ def artifacts(voice=None):
     lessons = report()
     inspection = dict(wend=PIN, derivations=logs, control=run(script(), Question("short")),
                       bindings=bindings(logs["join"]), lessons=lessons,
-                      edits=audit(), projection=contrast(), factors=probes())
+                      edits=audit(), projection=contrast(), factors=probes(), challenge=challenge())
     text = (HERE / "page.html").read_text(encoding="utf-8")
     repeat = observations["repeat/independent"]
     tables = lessons["original"]["tables"]
     proof = "".join("<p>" + escape(s["prose"]) + "</p>" +
                     (aside(logs["join"], voice) if s["id"] == "reason" else "")
                     for s in logs["join"]["steps"])
-    fields = dict(cards=json.dumps(cards, sort_keys=True), proof=proof,
+    followup = inspection["challenge"]
+    fields = dict(plain=followup["plain"]["default"], extended=followup["extended"]["default"],
+                  spelling=followup["extended"]["left"], cards=json.dumps(cards, sort_keys=True), proof=proof,
                   survivors=tables["matches"]["survivors"],
                   mirror=still(Question("mirror", shared=False)),
                   repeat=", ".join(repeat["left"]), default=repeat["default"]["same"],

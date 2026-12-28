@@ -133,6 +133,18 @@ per name. The left can give only <b>red-red, blue-blue</b>. The right has no slo
 Wend reports <code>unknown</code> by default and <code>never</code> in thorough mode.</p>
 </details>
 </section>
+<section>
+<div class="kicker">04 &nbsp; / &nbsp; A rule that passed every example</div>
+<h2>Does unknown mean no?</h2>
+<p>That shortcut got all 26 two-slot cases right. Try a shared string x with no list of choices.
+Compare <code>{x}redblue</code> with <code>bluered{x}</code>. Then append <code>-{x}</code> to
+both. Can adding the same ending destroy an existing match?</p>
+<details><summary>Try x equal to blue</summary>
+<p>Both longer templates give <b>blueredblue-blue</b>. For each x the ending is identical, so
+we can cancel it on both sides. Wend’s default report was <code>sometimes</code> before the
+edit and <code>unknown</code> afterwards. A rule that trusts the shortcut loses a real match.</p>
+</details>
+</section>
 </main>
 <footer>Wend b3bd4975 · Recorded calls to relate · Equality of rendered names only.
 All controls work offline. No answers are collected.</footer>

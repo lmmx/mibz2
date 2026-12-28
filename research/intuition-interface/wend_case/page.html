@@ -133,6 +133,18 @@ per name. The left can give only <b>@@repeat@@</b>. The right has no slots.
 Wend reports <code>@@default@@</code> by default and <code>@@thorough@@</code> in thorough mode.</p>
 </details>
 </section>
+<section>
+<div class="kicker">04 &nbsp; / &nbsp; A rule that passed every example</div>
+<h2>Does unknown mean no?</h2>
+<p>That shortcut got all 26 two-slot cases right. Try a shared string x with no list of choices.
+Compare <code>{x}redblue</code> with <code>bluered{x}</code>. Then append <code>-{x}</code> to
+both. Can adding the same ending destroy an existing match?</p>
+<details><summary>Try x equal to blue</summary>
+<p>Both longer templates give <b>@@spelling@@</b>. For each x the ending is identical, so
+we can cancel it on both sides. Wend’s default report was <code>@@plain@@</code> before the
+edit and <code>@@extended@@</code> afterwards. A rule that trusts the shortcut loses a real match.</p>
+</details>
+</section>
 </main>
 <footer>Wend b3bd4975 · Recorded calls to relate · Equality of rendered names only.
 All controls work offline. No answers are collected.</footer>

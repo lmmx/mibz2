@@ -1,0 +1,23 @@
+{
+  "commit": "b3bd497547e6e45abb168e8bdfe89232f958cd32",
+  "observations": {
+    "extended": {
+      "default": "unknown",
+      "left": "blueredblue-blue",
+      "right": "blueredblue-blue",
+      "thorough": "sometimes",
+      "witness": {
+        "x": "blue"
+      }
+    },
+    "plain": {
+      "default": "sometimes",
+      "left": "blueredblue",
+      "right": "blueredblue",
+      "thorough": "sometimes",
+      "witness": {
+        "x": "blue"
+      }
+    }
+  }
+}

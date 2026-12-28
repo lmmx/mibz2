@@ -8,7 +8,7 @@ import unittest
 
 from .build import artifacts, aside, bindings
 from .derive_pair import run, script
-from .projections import probes
+from .projections import challenge, probes
 from .subject import HERE, Question
 
 
@@ -34,6 +34,17 @@ class Compose(unittest.TestCase):
             self.assertEqual(tuple("decoder" in cell for cell in results[name].values()), flags)
         lookup = dict(results["default report"]["possible"]["decoder"])
         self.assertFalse(lookup["unknown"])
+
+    def test_common_suffix_breaks_the_accidental_decoder(self):
+        data = challenge()
+        self.assertEqual([r[1:] for r in data["conflict"]], [("unknown", False), ("unknown", True)])
+        for name, suffix, answer in [("plain", "", "sometimes"), ("extended", "-blue", "unknown")]:
+            case = data[name]
+            x = case["witness"]["x"]
+            self.assertEqual((case["default"], case["thorough"]), (answer, "sometimes"))
+            self.assertEqual(case["left"], x + "redblue" + suffix)
+            self.assertEqual(case["right"], "bluered" + x + suffix)
+            self.assertEqual(case["left"], case["right"])
 
     def test_voice_is_separate(self):
         built = artifacts()

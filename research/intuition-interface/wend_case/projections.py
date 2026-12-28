@@ -36,3 +36,21 @@ def probes():
         return dict(decoder=[[serial(key), value] for key, value in decoder.items()])
 
     return {name: {t: test(v, f) for t, f in tasks.items()} for name, v in views.items()}
+
+
+def challenge():
+    """Try the apparent default-report decoder on one new positive witness."""
+    import json
+    from ground import require
+    from .subject import HERE, PIN, Question
+
+    source = json.loads((HERE / "suffix.json").read_text(encoding="utf-8"))
+    require(source["commit"] == PIN, "unrecognised follow-up")
+    case = source["observations"]["extended"]
+    require(case["left"] == case["right"], "need a shared witness")
+    q = Question()
+    rows = [(q.key, reading()[q.key]["default"]["same"], bool(q.hits)),
+            ("common suffix", case["default"], True)]
+    _, pair = factor(rows, lambda r: r[1], lambda r: r[2])
+    require(pair is not None, "follow-up no longer disproves the decoder")
+    return dict(conflict=pair, **source["observations"])

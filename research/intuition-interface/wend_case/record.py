@@ -66,7 +66,27 @@ def capture(root):
     for mode in ("shared", "independent"):
         observations["repeat/" + mode] = run(a, b, mode == "shared",
                                               [{"x": "red"}, {"x": "blue"}], [{}])
-    return {"commit": PIN, "observations": observations}
+    # Follow-up outside the frozen matrix. There is no choices declaration.
+    # Replay one positive witness. No claim that this enumerates the domain.
+    x = Param("x", type=str)
+    suffix = {}
+    for name, tail in (("plain", ()), ("extended", ("-", Interpolation(x, "x")))):
+        a = T(Template(Interpolation(x, "x"), "redblue", *tail))
+        b = T(Template("bluered", Interpolation(x, "x"), *tail))
+        env = {"x": "blue"}
+        item = dict(witness=env, left=a.render(env), right=b.render(env))
+        require(item["left"] == item["right"], "lost shared witness")
+        for mode, thorough in (("default", False), ("thorough", True)):
+            result = relate(a, b, shared=True, thorough=thorough)
+            item[mode] = result.same
+            for e in result.examples:
+                if e.how == "same":
+                    require(e.a_bindings == e.b_bindings and
+                            a.render(e.a_bindings) == e.a_path == e.b_path == b.render(e.b_bindings),
+                            "suffix example failed replay")
+        suffix[name] = item
+    return {"wend.json": {"commit": PIN, "observations": observations},
+            "suffix.json": {"commit": PIN, "observations": suffix}}
 
 
 if __name__ == "__main__":
@@ -74,11 +94,11 @@ if __name__ == "__main__":
     parser.add_argument("source", type=Path)
     parser.add_argument("--write", action="store_true", help="replace the reference observation")
     args = parser.parse_args()
-    data = capture(args.source.resolve())
-    saved = HERE / "wend.json"
-    content = json.dumps(data, indent=2, sort_keys=True) + "\n"
-    if args.write:
-        saved.write_bytes(content.encode())
-    else:
-        require(saved.read_bytes() == content.encode(), "different observations")
-    print(len(data["observations"]), "pairs checked at both settings, equality examples replayed")
+    for name, data in capture(args.source.resolve()).items():
+        saved = HERE / name
+        content = json.dumps(data, indent=2, sort_keys=True) + "\n"
+        if args.write:
+            saved.write_bytes(content.encode())
+        else:
+            require(saved.read_bytes() == content.encode(), "different observations in " + name)
+        print(name, len(data["observations"]), "pairs checked at both settings")

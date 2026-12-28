@@ -2146,5 +2146,37 @@
         }
       }
     }
+  },
+  "challenge": {
+    "conflict": [
+      [
+        "cross/fresh/shared",
+        "unknown",
+        false
+      ],
+      [
+        "common suffix",
+        "unknown",
+        true
+      ]
+    ],
+    "extended": {
+      "default": "unknown",
+      "left": "blueredblue-blue",
+      "right": "blueredblue-blue",
+      "thorough": "sometimes",
+      "witness": {
+        "x": "blue"
+      }
+    },
+    "plain": {
+      "default": "sometimes",
+      "left": "blueredblue",
+      "right": "blueredblue",
+      "thorough": "sometimes",
+      "witness": {
+        "x": "blue"
+      }
+    }
   }
 }
