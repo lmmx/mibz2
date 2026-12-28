@@ -119,5 +119,16 @@ def film(name="mini"):
 
 
 def show(word):
-    # repr distinguishes the count byte from the digit '2' and preserves spaces.
+    if word == b",":
+        return "a comma"
+    if word == b"!":
+        return "an exclamation mark"
+    if word == b" ":
+        return "a space"
+    if word == bytes([2]):
+        return "the count byte 0x02"
+    if word.endswith(b" ") and not word.endswith(b"  "):
+        return show(word[:-1]) + " followed by a space"
+    if all(33 <= c < 127 or c == 32 for c in word) and not word.startswith(b" "):
+        return "“" + word.decode("ascii") + "”"
     return repr(word)

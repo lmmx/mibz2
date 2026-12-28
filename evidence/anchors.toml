@@ -1,0 +1,45 @@
+repository = "https://github.com/lmmx/mibz2"
+revision = "10320074ab71d075a789168dd266b3ea43e813d7"
+illustrated_release = "8915673701f3867c67e6155d46f53c3b4095dbf7"
+draft_revision = "cd9d5c51fcde14a1a34f096ae3f1b96729369d67"
+draft_location = "research/explainer-film/SOCIAL-DRAFTING.md#053-louis"
+
+[resume]
+kind = "posed question"
+anchor = "research/explainer-film/SCRIPT.md"
+cue = "8:43.27, 9:03.00"
+
+[select]
+kind = "extracted Rust plus fixture parameters"
+anchor = "src/open.rs#L132-L180"
+symbols = ["maximal", "split", "each_run"]
+inputs = ["evidence/selection.rs", "evidence/mini.json", "evidence/loop.json"]
+boundary = "Teaching limit 2. Shipped limit 16. No assertion of admission."
+
+[forward]
+kind = "fixture replay"
+anchor = "research/explainer-film/trace/SCHEMA.md"
+fields = ["first", "last", "psi", "open.retained", "open.links", "open.bands"]
+cue = "10:12.30, 10:59.23, 11:04.97"
+
+[inverse]
+kind = "independent reconstruction of the audit convention"
+anchor = "src/open/checks.rs#L6-L82"
+symbols = ["audit"]
+model = "research/lean-bwt/LeanBwt/FirstReturn.lean#L116-L129"
+
+[distinguish]
+kind = "derived contradiction"
+anchor = "research/explainer-film/fixtures/mini.json"
+fields = ["open.links", "open.bands", "psi", "last"]
+
+[remove]
+kind = "hypothetical edit on K"
+anchor = "research/explainer-film/SCRIPT.md"
+cue = "10:59.23"
+boundary = "The question about the space motivates the edit. The altered map is our own."
+
+[compare]
+kind = "conditional count"
+anchor = "research/explainer-film/EVIDENCE.md"
+boundary = "Count logical entry reads during this hop with the replacement available. No timing."

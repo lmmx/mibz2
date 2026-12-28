@@ -107,8 +107,8 @@ def run(script, name="mini"):
                 kind, result = "conditional", k - 1
                 proof = dict(unit="logical table reads", ordinary=k, replacement=1,
                              excludes=["construction", "spelling", "wall time"])
-                line = (f"To resume at {a.end} after writing {show(a.word)}, we can read "
-                        f"one precomputed entry at {a.start} in place of {k} ordinary entries. "
+                line = (f"One precomputed entry at {a.start} can replace {k} ordinary lookups. "
+                        f"It gives us both {show(a.word)} and the address {a.end} where we resume. "
                         "This counts table lookups only.")
             case _:
                 raise ValueError(f"unlicensed rule or premise kinds {term.rule!r} {signature}")

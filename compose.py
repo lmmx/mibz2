@@ -58,6 +58,10 @@ def assemble(spec, voice=None):
         # Exercise a genuinely different order, as soon as the premises are ready.
         script.insert(4, script.pop(6))
     a = run(script)
+    sources = read(ROOT / "evidence/anchors.toml")
+    for step in a["steps"]:
+        step["evidence"] = sources[step["rule"]]
+    a["sources"] = {k: v for k, v in sources.items() if type(v) is str}
     steps = {s["id"]: s for s in a["steps"]}
     bindings = {k: bind(s, a["scope"]) for k, s in steps.items() if s["kind"] in ("set", "entry")}
     edit = score(x)

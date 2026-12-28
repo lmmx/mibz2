@@ -49,9 +49,10 @@ mibz2 <span>First returns &nbsp; / &nbsp; A working example</span></header>
 <main>
 <h1>Where do I resume?</h1>
 <p class="lead">$problem</p>
-<p>Imagine a table. You read the byte in your row and follow its pointer to the next row.
-You want a smaller table. One lookup could give you a whole string of bytes. What else
-would it have to give you?</p>
+<p>In a Burrows–Wheeler table each row is a rotation of the block. Imagine writing the
+first byte of a row, then going to the row that starts one byte later in the block.
+Take those arrows as given. What would we need to remember to replace several steps
+with a single lookup?</p>
 <p>$scope</p>
 $voice
 <p class="scope">The film’s tiny block has 33 rows. This is an illustration with a lower threshold.

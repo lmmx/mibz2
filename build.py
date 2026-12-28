@@ -55,7 +55,7 @@ def page(data):
       <small>Two occurrences</small>
       <h2>Can the word tell us where to resume?</h2>
       <p>Start at row {x}, then try row {other['start']}. Each time you have just written
-      the bytes below. A square open at the top stands for a space.
+      the bytes below. The open square ␣ stands for a space.
       Would you use the same destination twice?</p>
       <div class="lanes">{''.join(lanes)}</div>
       <button type="button" id="reveal">Show the destinations</button>
