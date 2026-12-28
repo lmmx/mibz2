@@ -1,0 +1,14 @@
+id = "explore--film-drafting-language"
+holder = "codex"
+instance = "58fcdc573ea76bb1"
+session = "82c275e92b8f"
+claimed_at = "2026-12-28T10:32:53+00:00"
+expires = "2026-12-28T11:32:53+00:00"
+owned_paths = ["research/explorations/film-drafting-language/"]
+mechanisms = ["film-drafting-language"]
+programmes = ["explore"]
+question = "How do the author's interventions in the 146-message film drafting record change what a satisfactory reply must do?"
+draws_on = ["cd9d5c51fcde14a1a34f096ae3f1b96729369d67:research/explainer-film/SOCIAL-DRAFTING.md", "research/explainer-film/SOCIAL.md@10320074ab71d075a789168dd266b3ea43e813d7"]
+checkpoint = "research/film-drafting-language"
+base = "10320074ab71d075a789168dd266b3ea43e813d7"
+released = false
