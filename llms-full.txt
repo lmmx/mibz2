@@ -24307,7 +24307,7 @@ Three patterns are not normal:
 1. Open the mechanism and read the worst condition: its cause, how long it has been observed and its *since* date. The *since* date has its own basis, such as when a PR was opened or a report was filed. An observed duration never exceeds the observatory's own history.
 2. Follow the evidence links: the pull request, claim, flag, incident record or run record. Check that the evidence supports the reading. For a PR, look at its checks and its `Claim:` line. For a flag, read its *What would resolve it*.
 3. Read the remedy. *Independently takeable* means the swarm's own atomic acquisition path offers it to any participant. *Not independently takeable* means it is held, external, owner-only or needs a capability. In the second case the blocker itself is the work.
-4. Compare with the source mechanism if you have a checkout: `python3    frontier/tools/frontier.py brief` shows the same CODE RED alarms. `python3    frontier/tools/convergence.py` and `python3 frontier/tools/swarm.py regulate    --arrivals 0` show the convergence chains and the regulatory frontier.
+4. Compare with the source mechanism if you have a checkout: `python3 frontier/tools/frontier.py brief` shows the same CODE RED alarms. `python3 frontier/tools/convergence.py` and `python3 frontier/tools/swarm.py regulate --arrivals 0` show the convergence chains and the regulatory frontier.
 
 The observatory reports the swarm's own sensors and can also show their limits. On 13 December, 42 of the 56 CODE RED alarms concerned research-programme pull requests, which the recovery sensor cannot classify because such work has no claim card by design. That defect is tracked in its own claim, and the observatory labels each such alarm with it.
 
