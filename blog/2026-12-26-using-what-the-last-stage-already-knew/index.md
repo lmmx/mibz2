@@ -120,6 +120,8 @@ It would be wrong to multiply the ratios of section 4 into a larger claim. The f
 
 The first change is in only one of mibz2's ways of decoding. The streaming reader still writes the list and reads it back. A version that brings the same saving there has been tested and merged for a later release. It is not in 0.5.38, and nothing in this post measures it.
 
+*Update (27 December 2026).* That version is in [mibz2 0.5.39](<https://github.com/lmmx/mibz2/releases/tag/v0.5.39>). On the same workstation with one CPU a core, the streaming reader takes 0.935, 0.951 and 0.949 of 0.5.38's time on one Wikidata copy at one, two and four threads. At eight and ten threads its time is unchanged, because the one thread that reads the codes sets the pace.
+
 All three were found with the same question, asked at each boundary between stages: what did the last one know when it finished, and what does the next one do first? A profile will not answer it. Each stage here looked busy and efficient by itself, and Pass 1 in particular had been tuned since November. The waste was visible only by reading two stages together, and noticing that the first line of one was undoing the last line of the other.
 
 ---
