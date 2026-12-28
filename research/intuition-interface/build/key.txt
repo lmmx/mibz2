@@ -1,0 +1,2 @@
+From 1, write “ab” and land at 9. After the edit, write “abr” and land at 0.
+From 2, write “ab” and land at 10. This answer stays the same.

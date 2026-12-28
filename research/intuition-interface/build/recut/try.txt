@@ -1,0 +1,6 @@
+Take the sorted rotations of “abracadabra”. Retain rows [0, 1, 2, 3, 4, 9, 10]. Here are two short walks, each with the four bytes written on departure.
+
+1 → 5 → 9 → 0 → 2    abra
+2 → 6 → 10 → 3 → 7    abra
+
+Give the first word and the landing in each case. If only the stop at 9 disappears, which answer changes? What stays the same?

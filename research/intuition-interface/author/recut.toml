@@ -1,0 +1,4 @@
+focus = 13
+route = "inverse"
+first_question = "change"
+goal = "same bytes and resumption row"

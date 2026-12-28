@@ -1,0 +1,5 @@
+# Preserve the bytes used by verify.py and artifacts.sha256 on every platform.
+branches.bundle binary
+author/draft-053.txt -text
+evidence/** -text
+build/** -text

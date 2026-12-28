@@ -1,0 +1,1874 @@
+{
+  "assumptions": {
+    "first_question": "address",
+    "focus": 14,
+    "goal": "same bytes and resumption row",
+    "route": "forward"
+  },
+  "bindings": {
+    "next": "2/20/13",
+    "one": "14/612062616e616e612c/2",
+    "other": "13/612062616e616e612c/1",
+    "stops": "mini/14/2/0,1,2,12,13,14"
+  },
+  "capabilities": {
+    "entry": {
+      "merged landing": {
+        "on_image": [
+          [
+            "(b'\\x02', 14)",
+            "2"
+          ],
+          [
+            "(b' ', 12)",
+            "0"
+          ],
+          [
+            "(b' ', 13)",
+            "1"
+          ],
+          [
+            "(b'a banana!!!!', 0)",
+            "14"
+          ],
+          [
+            "(b'a banana,', 1)",
+            "12"
+          ],
+          [
+            "(b'a banana,', 2)",
+            "13"
+          ]
+        ]
+      },
+      "merged word": {
+        "on_image": [
+          [
+            "(b'\\x02', 14)",
+            "b'\\x02a banana,'"
+          ],
+          [
+            "(b' ', 12)",
+            "b' a banana!!!!'"
+          ],
+          [
+            "(b' ', 13)",
+            "b' a banana,'"
+          ],
+          [
+            "(b'a banana!!!!', 0)",
+            "b'a banana!!!!\\x02'"
+          ],
+          [
+            "(b'a banana,', 1)",
+            "b'a banana, '"
+          ],
+          [
+            "(b'a banana,', 2)",
+            "b'a banana, '"
+          ]
+        ]
+      },
+      "next byte": {
+        "on_image": [
+          [
+            "(b'\\x02', 14)",
+            "97"
+          ],
+          [
+            "(b' ', 12)",
+            "97"
+          ],
+          [
+            "(b' ', 13)",
+            "97"
+          ],
+          [
+            "(b'a banana!!!!', 0)",
+            "2"
+          ],
+          [
+            "(b'a banana,', 1)",
+            "32"
+          ],
+          [
+            "(b'a banana,', 2)",
+            "32"
+          ]
+        ]
+      },
+      "resume": {
+        "on_image": [
+          [
+            "(b'\\x02', 14)",
+            "14"
+          ],
+          [
+            "(b' ', 12)",
+            "12"
+          ],
+          [
+            "(b' ', 13)",
+            "13"
+          ],
+          [
+            "(b'a banana!!!!', 0)",
+            "0"
+          ],
+          [
+            "(b'a banana,', 1)",
+            "1"
+          ],
+          [
+            "(b'a banana,', 2)",
+            "2"
+          ]
+        ]
+      },
+      "spell": {
+        "on_image": [
+          [
+            "(b'\\x02', 14)",
+            "b'\\x02'"
+          ],
+          [
+            "(b' ', 12)",
+            "b' '"
+          ],
+          [
+            "(b' ', 13)",
+            "b' '"
+          ],
+          [
+            "(b'a banana!!!!', 0)",
+            "b'a banana!!!!'"
+          ],
+          [
+            "(b'a banana,', 1)",
+            "b'a banana,'"
+          ],
+          [
+            "(b'a banana,', 2)",
+            "b'a banana,'"
+          ]
+        ]
+      }
+    },
+    "landing": {
+      "merged landing": {
+        "on_image": [
+          [
+            "14",
+            "2"
+          ],
+          [
+            "12",
+            "0"
+          ],
+          [
+            "13",
+            "1"
+          ],
+          [
+            "0",
+            "14"
+          ],
+          [
+            "1",
+            "12"
+          ],
+          [
+            "2",
+            "13"
+          ]
+        ]
+      },
+      "merged word": {
+        "on_image": [
+          [
+            "14",
+            "b'\\x02a banana,'"
+          ],
+          [
+            "12",
+            "b' a banana!!!!'"
+          ],
+          [
+            "13",
+            "b' a banana,'"
+          ],
+          [
+            "0",
+            "b'a banana!!!!\\x02'"
+          ],
+          [
+            "1",
+            "b'a banana, '"
+          ],
+          [
+            "2",
+            "b'a banana, '"
+          ]
+        ]
+      },
+      "next byte": {
+        "on_image": [
+          [
+            "14",
+            "97"
+          ],
+          [
+            "12",
+            "97"
+          ],
+          [
+            "13",
+            "97"
+          ],
+          [
+            "0",
+            "2"
+          ],
+          [
+            "1",
+            "32"
+          ],
+          [
+            "2",
+            "32"
+          ]
+        ]
+      },
+      "resume": {
+        "on_image": [
+          [
+            "14",
+            "14"
+          ],
+          [
+            "12",
+            "12"
+          ],
+          [
+            "13",
+            "13"
+          ],
+          [
+            "0",
+            "0"
+          ],
+          [
+            "1",
+            "1"
+          ],
+          [
+            "2",
+            "2"
+          ]
+        ]
+      },
+      "spell": {
+        "on_image": [
+          [
+            "14",
+            "b'\\x02'"
+          ],
+          [
+            "12",
+            "b' '"
+          ],
+          [
+            "13",
+            "b' '"
+          ],
+          [
+            "0",
+            "b'a banana!!!!'"
+          ],
+          [
+            "1",
+            "b'a banana,'"
+          ],
+          [
+            "2",
+            "b'a banana,'"
+          ]
+        ]
+      }
+    },
+    "length": {
+      "merged landing": {
+        "answers": [
+          "2",
+          "0"
+        ],
+        "conflict": [
+          0,
+          1
+        ],
+        "identical": "1"
+      },
+      "merged word": {
+        "answers": [
+          "b'\\x02a banana,'",
+          "b' a banana!!!!'"
+        ],
+        "conflict": [
+          0,
+          1
+        ],
+        "identical": "1"
+      },
+      "next byte": {
+        "on_image": [
+          [
+            "1",
+            "97"
+          ],
+          [
+            "12",
+            "2"
+          ],
+          [
+            "9",
+            "32"
+          ]
+        ]
+      },
+      "resume": {
+        "answers": [
+          "14",
+          "12"
+        ],
+        "conflict": [
+          0,
+          1
+        ],
+        "identical": "1"
+      },
+      "spell": {
+        "answers": [
+          "b'\\x02'",
+          "b' '"
+        ],
+        "conflict": [
+          0,
+          1
+        ],
+        "identical": "1"
+      }
+    },
+    "word": {
+      "merged landing": {
+        "answers": [
+          "0",
+          "1"
+        ],
+        "conflict": [
+          1,
+          2
+        ],
+        "identical": "b' '"
+      },
+      "merged word": {
+        "answers": [
+          "b' a banana!!!!'",
+          "b' a banana,'"
+        ],
+        "conflict": [
+          1,
+          2
+        ],
+        "identical": "b' '"
+      },
+      "next byte": {
+        "on_image": [
+          [
+            "b'\\x02'",
+            "97"
+          ],
+          [
+            "b' '",
+            "97"
+          ],
+          [
+            "b'a banana!!!!'",
+            "2"
+          ],
+          [
+            "b'a banana,'",
+            "32"
+          ]
+        ]
+      },
+      "resume": {
+        "answers": [
+          "12",
+          "13"
+        ],
+        "conflict": [
+          1,
+          2
+        ],
+        "identical": "b' '"
+      },
+      "spell": {
+        "on_image": [
+          [
+            "b'\\x02'",
+            "b'\\x02'"
+          ],
+          [
+            "b' '",
+            "b' '"
+          ],
+          [
+            "b'a banana!!!!'",
+            "b'a banana!!!!'"
+          ],
+          [
+            "b'a banana,'",
+            "b'a banana,'"
+          ]
+        ]
+      }
+    },
+    "word+10": {
+      "merged landing": {
+        "on_image": [
+          [
+            "(b'\\x02', b'a banana, ')",
+            "2"
+          ],
+          [
+            "(b' ', b'a banana!!')",
+            "0"
+          ],
+          [
+            "(b' ', b'a banana, ')",
+            "1"
+          ],
+          [
+            "(b'a banana!!!!', b'\\x02a banana,')",
+            "14"
+          ],
+          [
+            "(b'a banana,', b' a banana!')",
+            "12"
+          ],
+          [
+            "(b'a banana,', b' a banana,')",
+            "13"
+          ]
+        ]
+      },
+      "merged word": {
+        "on_image": [
+          [
+            "(b'\\x02', b'a banana, ')",
+            "b'\\x02a banana,'"
+          ],
+          [
+            "(b' ', b'a banana!!')",
+            "b' a banana!!!!'"
+          ],
+          [
+            "(b' ', b'a banana, ')",
+            "b' a banana,'"
+          ],
+          [
+            "(b'a banana!!!!', b'\\x02a banana,')",
+            "b'a banana!!!!\\x02'"
+          ],
+          [
+            "(b'a banana,', b' a banana!')",
+            "b'a banana, '"
+          ],
+          [
+            "(b'a banana,', b' a banana,')",
+            "b'a banana, '"
+          ]
+        ]
+      },
+      "next byte": {
+        "on_image": [
+          [
+            "(b'\\x02', b'a banana, ')",
+            "97"
+          ],
+          [
+            "(b' ', b'a banana!!')",
+            "97"
+          ],
+          [
+            "(b' ', b'a banana, ')",
+            "97"
+          ],
+          [
+            "(b'a banana!!!!', b'\\x02a banana,')",
+            "2"
+          ],
+          [
+            "(b'a banana,', b' a banana!')",
+            "32"
+          ],
+          [
+            "(b'a banana,', b' a banana,')",
+            "32"
+          ]
+        ]
+      },
+      "resume": {
+        "on_image": [
+          [
+            "(b'\\x02', b'a banana, ')",
+            "14"
+          ],
+          [
+            "(b' ', b'a banana!!')",
+            "12"
+          ],
+          [
+            "(b' ', b'a banana, ')",
+            "13"
+          ],
+          [
+            "(b'a banana!!!!', b'\\x02a banana,')",
+            "0"
+          ],
+          [
+            "(b'a banana,', b' a banana!')",
+            "1"
+          ],
+          [
+            "(b'a banana,', b' a banana,')",
+            "2"
+          ]
+        ]
+      },
+      "spell": {
+        "on_image": [
+          [
+            "(b'\\x02', b'a banana, ')",
+            "b'\\x02'"
+          ],
+          [
+            "(b' ', b'a banana!!')",
+            "b' '"
+          ],
+          [
+            "(b' ', b'a banana, ')",
+            "b' '"
+          ],
+          [
+            "(b'a banana!!!!', b'\\x02a banana,')",
+            "b'a banana!!!!'"
+          ],
+          [
+            "(b'a banana,', b' a banana!')",
+            "b'a banana,'"
+          ],
+          [
+            "(b'a banana,', b' a banana,')",
+            "b'a banana,'"
+          ]
+        ]
+      }
+    },
+    "word+9": {
+      "merged landing": {
+        "answers": [
+          "12",
+          "13"
+        ],
+        "conflict": [
+          13,
+          14
+        ],
+        "identical": "(b'a banana,', b' a banana')"
+      },
+      "merged word": {
+        "on_image": [
+          [
+            "(b'\\x02', b'a banana,')",
+            "b'\\x02a banana,'"
+          ],
+          [
+            "(b' ', b'a banana!')",
+            "b' a banana!!!!'"
+          ],
+          [
+            "(b' ', b'a banana,')",
+            "b' a banana,'"
+          ],
+          [
+            "(b'a banana!!!!', b'\\x02a banana')",
+            "b'a banana!!!!\\x02'"
+          ],
+          [
+            "(b'a banana,', b' a banana')",
+            "b'a banana, '"
+          ]
+        ]
+      },
+      "next byte": {
+        "on_image": [
+          [
+            "(b'\\x02', b'a banana,')",
+            "97"
+          ],
+          [
+            "(b' ', b'a banana!')",
+            "97"
+          ],
+          [
+            "(b' ', b'a banana,')",
+            "97"
+          ],
+          [
+            "(b'a banana!!!!', b'\\x02a banana')",
+            "2"
+          ],
+          [
+            "(b'a banana,', b' a banana')",
+            "32"
+          ]
+        ]
+      },
+      "resume": {
+        "answers": [
+          "1",
+          "2"
+        ],
+        "conflict": [
+          13,
+          14
+        ],
+        "identical": "(b'a banana,', b' a banana')"
+      },
+      "spell": {
+        "on_image": [
+          [
+            "(b'\\x02', b'a banana,')",
+            "b'\\x02'"
+          ],
+          [
+            "(b' ', b'a banana!')",
+            "b' '"
+          ],
+          [
+            "(b' ', b'a banana,')",
+            "b' '"
+          ],
+          [
+            "(b'a banana!!!!', b'\\x02a banana')",
+            "b'a banana!!!!'"
+          ],
+          [
+            "(b'a banana,', b' a banana')",
+            "b'a banana,'"
+          ]
+        ]
+      }
+    }
+  },
+  "counterexample": {
+    "block": "aab",
+    "collision": [
+      0,
+      1
+    ],
+    "last": "baa",
+    "next_bytes": [
+      97,
+      98
+    ],
+    "retained": [
+      0,
+      1,
+      2
+    ],
+    "words": [
+      "a",
+      "a"
+    ]
+  },
+  "derivation": {
+    "scope": {
+      "fixture": "mini",
+      "limit": 2,
+      "primary": 14,
+      "units": "original rows, bytes before RLE1 expansion"
+    },
+    "sources": {
+      "draft_location": "research/explainer-film/SOCIAL-DRAFTING.md#053-louis",
+      "draft_revision": "cd9d5c51fcde14a1a34f096ae3f1b96729369d67",
+      "illustrated_release": "8915673701f3867c67e6155d46f53c3b4095dbf7",
+      "repository": "https://github.com/lmmx/mibz2",
+      "revision": "10320074ab71d075a789168dd266b3ea43e813d7"
+    },
+    "steps": [
+      {
+        "answer": "same bytes and resumption row",
+        "evidence": {
+          "anchor": "research/explainer-film/SCRIPT.md",
+          "cue": "8:43.27, 9:03.00",
+          "kind": "posed question"
+        },
+        "id": "problem",
+        "kind": "goal",
+        "prose": "Can we skip lookups in a row-by-row walk and still write the same bytes and resume at the right row?",
+        "rule": "resume",
+        "uses": [],
+        "witness": {}
+      },
+      {
+        "answer": [
+          0,
+          1,
+          2,
+          12,
+          13,
+          14
+        ],
+        "evidence": {
+          "anchor": "src/open.rs#L132-L180",
+          "boundary": "Teaching limit 2. Shipped limit 16. No assertion of admission.",
+          "inputs": [
+            "evidence/selection.rs",
+            "evidence/mini.json",
+            "evidence/loop.json"
+          ],
+          "kind": "extracted Rust plus fixture parameters",
+          "symbols": [
+            "maximal",
+            "split",
+            "each_run"
+          ]
+        },
+        "id": "stops",
+        "kind": "set",
+        "prose": "In this 33-row example, give a lookup entry to the starting row 14 and each row in a run of at most 2 equal bytes in the last column. That leaves [0, 1, 2, 12, 13, 14]. Call these rows retained. Write the first byte of the current row, then move. Stop on the first arrival at any retained row, even the one you left.",
+        "rule": "select",
+        "uses": [
+          "problem"
+        ],
+        "witness": {}
+      },
+      {
+        "answer": {
+          "end": 2,
+          "start": 14,
+          "word": [
+            97,
+            32,
+            98,
+            97,
+            110,
+            97,
+            110,
+            97,
+            44
+          ]
+        },
+        "evidence": {
+          "anchor": "research/explainer-film/trace/SCHEMA.md",
+          "cue": "10:12.30, 10:59.23, 11:04.97",
+          "fields": [
+            "first",
+            "last",
+            "psi",
+            "open.retained",
+            "open.links",
+            "open.bands"
+          ],
+          "kind": "fixture replay"
+        },
+        "id": "one",
+        "kind": "entry",
+        "prose": "Follow 14 → 5 → 26 → 23 → 32 → 20 → 29 → 17 → 11 → 2. The entry at 14 writes “a banana,” and resumes at 2.",
+        "rule": "forward",
+        "uses": [
+          "stops"
+        ],
+        "witness": {
+          "departures": [
+            14,
+            5,
+            26,
+            23,
+            32,
+            20,
+            29,
+            17,
+            11
+          ],
+          "landing": 2,
+          "path": [
+            14,
+            5,
+            26,
+            23,
+            32,
+            20,
+            29,
+            17,
+            11,
+            2
+          ]
+        }
+      },
+      {
+        "answer": {
+          "end": 13,
+          "start": 2,
+          "word": [
+            32
+          ]
+        },
+        "evidence": {
+          "anchor": "research/explainer-film/trace/SCHEMA.md",
+          "cue": "10:12.30, 10:59.23, 11:04.97",
+          "fields": [
+            "first",
+            "last",
+            "psi",
+            "open.retained",
+            "open.links",
+            "open.bands"
+          ],
+          "kind": "fixture replay"
+        },
+        "id": "next",
+        "kind": "entry",
+        "prose": "Follow 2 → 13. The entry at 2 writes a space and resumes at 13.",
+        "rule": "forward",
+        "uses": [
+          "stops"
+        ],
+        "witness": {
+          "departures": [
+            2
+          ],
+          "landing": 13,
+          "path": [
+            2,
+            13
+          ]
+        }
+      },
+      {
+        "answer": {
+          "end": 1,
+          "start": 13,
+          "word": [
+            97,
+            32,
+            98,
+            97,
+            110,
+            97,
+            110,
+            97,
+            44
+          ]
+        },
+        "evidence": {
+          "anchor": "research/explainer-film/trace/SCHEMA.md",
+          "cue": "10:12.30, 10:59.23, 11:04.97",
+          "fields": [
+            "first",
+            "last",
+            "psi",
+            "open.retained",
+            "open.links",
+            "open.bands"
+          ],
+          "kind": "fixture replay"
+        },
+        "id": "other",
+        "kind": "entry",
+        "prose": "Follow 13 → 4 → 25 → 22 → 31 → 19 → 28 → 16 → 10 → 1. The entry at 13 writes “a banana,” and resumes at 1.",
+        "rule": "forward",
+        "uses": [
+          "stops"
+        ],
+        "witness": {
+          "departures": [
+            13,
+            4,
+            25,
+            22,
+            31,
+            19,
+            28,
+            16,
+            10
+          ],
+          "landing": 1,
+          "path": [
+            13,
+            4,
+            25,
+            22,
+            31,
+            19,
+            28,
+            16,
+            10,
+            1
+          ]
+        }
+      },
+      {
+        "answer": "word alone cannot determine the landing",
+        "evidence": {
+          "anchor": "research/explainer-film/fixtures/mini.json",
+          "fields": [
+            "open.links",
+            "open.bands",
+            "psi",
+            "last"
+          ],
+          "kind": "derived contradiction"
+        },
+        "id": "address",
+        "kind": "refutation",
+        "prose": "Could we recover the address from the word alone? “a banana,” would have to give both 2 and 1. Even the next 9 bytes agree. The following byte is a comma from 2 and an exclamation mark from 1.",
+        "rule": "distinguish",
+        "uses": [
+          "problem",
+          "one",
+          "other"
+        ],
+        "witness": {
+          "alternatives": [
+            44,
+            33
+          ],
+          "common": [
+            32,
+            97,
+            32,
+            98,
+            97,
+            110,
+            97,
+            110,
+            97
+          ],
+          "difference": 9,
+          "landings": [
+            2,
+            1
+          ]
+        }
+      },
+      {
+        "answer": {
+          "end": 13,
+          "start": 14,
+          "word": [
+            97,
+            32,
+            98,
+            97,
+            110,
+            97,
+            110,
+            97,
+            44,
+            32
+          ]
+        },
+        "evidence": {
+          "anchor": "research/explainer-film/SCRIPT.md",
+          "boundary": "The question about the space motivates the edit. The altered map is our own.",
+          "cue": "10:59.23",
+          "kind": "hypothetical edit on K"
+        },
+        "id": "change",
+        "kind": "intervention",
+        "prose": "What if we remove only the stop at 2? Keep the ordinary walk fixed. The hop from 14 now includes a space and writes “a banana,” followed by a space before stopping at 13.",
+        "rule": "remove",
+        "uses": [
+          "one",
+          "next"
+        ],
+        "witness": {
+          "held_fixed": [
+            "last",
+            "psi",
+            "start"
+          ],
+          "removed": 2,
+          "replay": [
+            14,
+            5,
+            26,
+            23,
+            32,
+            20,
+            29,
+            17,
+            11,
+            2,
+            13
+          ],
+          "stops": [
+            0,
+            1,
+            12,
+            13,
+            14
+          ]
+        }
+      },
+      {
+        "answer": 8,
+        "evidence": {
+          "anchor": "research/explainer-film/EVIDENCE.md",
+          "boundary": "Count logical entry reads during this hop with the replacement available. No timing.",
+          "kind": "conditional count"
+        },
+        "id": "saving",
+        "kind": "conditional",
+        "prose": "One precomputed entry at 14 can replace 9 ordinary lookups. It gives us both “a banana,” and the address 2 where we resume. This counts table lookups only.",
+        "rule": "compare",
+        "uses": [
+          "problem",
+          "one"
+        ],
+        "witness": {
+          "excludes": [
+            "construction",
+            "spelling",
+            "wall time"
+          ],
+          "ordinary": 9,
+          "replacement": 1,
+          "unit": "logical table reads"
+        }
+      }
+    ]
+  },
+  "description": "With an entry at 2, the hop from 14 writes “a banana,”. The hop from 2 writes a space and lands at 13.\nRemove only the stop at 2. Now the hop from 14 writes “a banana,” followed by a space and lands at 13. The ordinary walk still visits 2.",
+  "edit": {
+    "after": {
+      "end": 13,
+      "start": 14,
+      "word": [
+        97,
+        32,
+        98,
+        97,
+        110,
+        97,
+        110,
+        97,
+        44,
+        32
+      ]
+    },
+    "before": [
+      {
+        "end": 2,
+        "start": 14,
+        "word": [
+          97,
+          32,
+          98,
+          97,
+          110,
+          97,
+          110,
+          97,
+          44
+        ]
+      },
+      {
+        "end": 13,
+        "start": 2,
+        "word": [
+          32
+        ]
+      }
+    ],
+    "edited_partition": [
+      10,
+      9,
+      1,
+      12,
+      1
+    ],
+    "original_partition": [
+      9,
+      1,
+      9,
+      1,
+      12,
+      1
+    ],
+    "removed": 2,
+    "rows": [
+      14,
+      5,
+      26,
+      23,
+      32,
+      20,
+      29,
+      17,
+      11,
+      2,
+      13
+    ],
+    "split": 9,
+    "tokens": [
+      97,
+      32,
+      98,
+      97,
+      110,
+      97,
+      110,
+      97,
+      44,
+      32
+    ]
+  },
+  "examples": [
+    {
+      "end": 2,
+      "start": 14,
+      "word": [
+        97,
+        32,
+        98,
+        97,
+        110,
+        97,
+        110,
+        97,
+        44
+      ]
+    },
+    {
+      "end": 1,
+      "start": 13,
+      "word": [
+        97,
+        32,
+        98,
+        97,
+        110,
+        97,
+        110,
+        97,
+        44
+      ]
+    }
+  ],
+  "frames": [
+    {
+      "bottom": 0,
+      "joined": false,
+      "phase": "walk",
+      "ticks": 2,
+      "top": 0
+    },
+    {
+      "bottom": 0,
+      "joined": false,
+      "phase": "walk",
+      "ticks": 2,
+      "top": 1
+    },
+    {
+      "bottom": 0,
+      "joined": false,
+      "phase": "walk",
+      "ticks": 2,
+      "top": 2
+    },
+    {
+      "bottom": 0,
+      "joined": false,
+      "phase": "walk",
+      "ticks": 2,
+      "top": 3
+    },
+    {
+      "bottom": 0,
+      "joined": false,
+      "phase": "walk",
+      "ticks": 2,
+      "top": 4
+    },
+    {
+      "bottom": 0,
+      "joined": false,
+      "phase": "walk",
+      "ticks": 2,
+      "top": 5
+    },
+    {
+      "bottom": 0,
+      "joined": false,
+      "phase": "walk",
+      "ticks": 2,
+      "top": 6
+    },
+    {
+      "bottom": 0,
+      "joined": false,
+      "phase": "walk",
+      "ticks": 2,
+      "top": 7
+    },
+    {
+      "bottom": 0,
+      "joined": false,
+      "phase": "walk",
+      "ticks": 2,
+      "top": 8
+    },
+    {
+      "bottom": 0,
+      "joined": false,
+      "phase": "first stop",
+      "ticks": 8,
+      "top": 9
+    },
+    {
+      "bottom": 0,
+      "joined": false,
+      "phase": "next hop",
+      "ticks": 3,
+      "top": 10
+    },
+    {
+      "bottom": 9,
+      "joined": false,
+      "phase": "compare",
+      "ticks": 8,
+      "top": 10
+    },
+    {
+      "bottom": 9,
+      "joined": true,
+      "phase": "remove",
+      "ticks": 6,
+      "top": 10
+    },
+    {
+      "bottom": 10,
+      "joined": true,
+      "phase": "replay",
+      "ticks": 16,
+      "top": 10
+    }
+  ],
+  "key": "mini from 1 writes a space, then resumes at 12.\nmini from 2 writes a space, then resumes at 13.\nloop from 11 writes “banana”, then resumes at 11.",
+  "lesson": "mini, retain [0, 1, 2, 12, 13, 14]. Start at 1.\n  One circuit  1 → 12 → 3 → 24 → 21 → 30 → 18 → 27 → 15 → 9 → 8 → 7 → 6 → 0 → 14 → 5 → 26 → 23 → 32 → 20 → 29 → 17 → 11 → 2 → 13 → 4 → 25 → 22 → 31 → 19 → 28 → 16 → 10 → 1\n  Departure bytes  b' a banana!!!!\\x02a banana, a banana,'\n  What is the first-return word? Where do you resume?\n\nmini, retain [0, 1, 2, 12, 13, 14]. Start at 2.\n  One circuit  2 → 13 → 4 → 25 → 22 → 31 → 19 → 28 → 16 → 10 → 1 → 12 → 3 → 24 → 21 → 30 → 18 → 27 → 15 → 9 → 8 → 7 → 6 → 0 → 14 → 5 → 26 → 23 → 32 → 20 → 29 → 17 → 11 → 2\n  Departure bytes  b' a banana, a banana!!!!\\x02a banana,'\n  What is the first-return word? Where do you resume?\n\nloop, retain [11]. Start at 11.\n  One circuit  11 → 8 → 17 → 5 → 14 → 2 → 11\n  Departure bytes  “banana”\n  What is the first-return word? Where do you resume?",
+  "media": {
+    "external_key": [
+      0,
+      1,
+      2,
+      12,
+      13,
+      14
+    ],
+    "place_readback": [
+      [
+        14,
+        2
+      ],
+      [
+        13,
+        1
+      ]
+    ],
+    "same_drawing_at_each_cut_frame": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "minimal": [
+    {
+      "channel": "length",
+      "lessons": [],
+      "shortest": null,
+      "unresolved": [
+        "address from word",
+        "reverse the word",
+        "same bytes, stay put"
+      ]
+    },
+    {
+      "channel": "word",
+      "lessons": [],
+      "shortest": null,
+      "unresolved": [
+        "address from word",
+        "same bytes, stay put"
+      ]
+    },
+    {
+      "channel": "future:9",
+      "lessons": [
+        [
+          [
+            "mini",
+            1
+          ],
+          [
+            "mini",
+            2
+          ],
+          [
+            "loop",
+            11
+          ]
+        ]
+      ],
+      "shortest": 3,
+      "unresolved": []
+    },
+    {
+      "channel": "future:10",
+      "lessons": [
+        [
+          [
+            "mini",
+            1
+          ],
+          [
+            "mini",
+            2
+          ],
+          [
+            "loop",
+            11
+          ]
+        ]
+      ],
+      "shortest": 3,
+      "unresolved": []
+    },
+    {
+      "channel": "entry",
+      "lessons": [
+        [
+          [
+            "mini",
+            1
+          ],
+          [
+            "mini",
+            2
+          ],
+          [
+            "loop",
+            11
+          ]
+        ]
+      ],
+      "shortest": 3,
+      "unresolved": []
+    },
+    {
+      "channel": "future:8",
+      "lessons": [],
+      "shortest": null,
+      "unresolved": [
+        "address from word"
+      ]
+    }
+  ],
+  "solutions": "From 1, write “ab” and land at 9. After the edit, write “abr” and land at 0.\nFrom 2, write “ab” and land at 10. This answer stays the same.",
+  "trail": {
+    "entry": [
+      {
+        "channel": "entry",
+        "possible_addresses": [
+          {
+            "rows": [
+              2
+            ],
+            "scope": "mini",
+            "word": [
+              97,
+              32,
+              98,
+              97,
+              110,
+              97,
+              110,
+              97,
+              44
+            ]
+          }
+        ],
+        "question": [
+          "mini",
+          14
+        ],
+        "ruled_out": [
+          "back to the start",
+          "include landing byte",
+          "one ordinary step",
+          "reverse the word",
+          "same bytes, stay put",
+          "test before moving"
+        ],
+        "unresolved": [
+          "address from word",
+          "different retained row",
+          "no one-byte words"
+        ]
+      },
+      {
+        "channel": "entry",
+        "possible_addresses": [
+          {
+            "rows": [],
+            "scope": "mini",
+            "word": [
+              97,
+              32,
+              98,
+              97,
+              110,
+              97,
+              110,
+              97,
+              44
+            ]
+          }
+        ],
+        "question": [
+          "mini",
+          13
+        ],
+        "ruled_out": [
+          "address from word"
+        ],
+        "unresolved": [
+          "different retained row",
+          "no one-byte words"
+        ]
+      }
+    ],
+    "future:10": [
+      {
+        "channel": "future:10",
+        "possible_addresses": [
+          {
+            "rows": [
+              2
+            ],
+            "scope": "mini",
+            "word": [
+              97,
+              32,
+              98,
+              97,
+              110,
+              97,
+              110,
+              97,
+              44
+            ]
+          }
+        ],
+        "question": [
+          "mini",
+          14
+        ],
+        "ruled_out": [
+          "back to the start",
+          "include landing byte",
+          "one ordinary step",
+          "reverse the word",
+          "same bytes, stay put",
+          "test before moving"
+        ],
+        "unresolved": [
+          "address from word",
+          "different retained row",
+          "no one-byte words"
+        ]
+      },
+      {
+        "channel": "future:10",
+        "possible_addresses": [
+          {
+            "rows": [],
+            "scope": "mini",
+            "word": [
+              97,
+              32,
+              98,
+              97,
+              110,
+              97,
+              110,
+              97,
+              44
+            ]
+          }
+        ],
+        "question": [
+          "mini",
+          13
+        ],
+        "ruled_out": [
+          "address from word"
+        ],
+        "unresolved": [
+          "different retained row",
+          "no one-byte words"
+        ]
+      }
+    ],
+    "future:9": [
+      {
+        "channel": "future:9",
+        "possible_addresses": [
+          {
+            "rows": [
+              1,
+              2
+            ],
+            "scope": "mini",
+            "word": [
+              97,
+              32,
+              98,
+              97,
+              110,
+              97,
+              110,
+              97,
+              44
+            ]
+          }
+        ],
+        "question": [
+          "mini",
+          14
+        ],
+        "ruled_out": [
+          "back to the start",
+          "include landing byte",
+          "one ordinary step",
+          "reverse the word",
+          "same bytes, stay put",
+          "test before moving"
+        ],
+        "unresolved": [
+          "address from word",
+          "different retained row",
+          "no one-byte words"
+        ]
+      },
+      {
+        "channel": "future:9",
+        "possible_addresses": [
+          {
+            "rows": [
+              1,
+              2
+            ],
+            "scope": "mini",
+            "word": [
+              97,
+              32,
+              98,
+              97,
+              110,
+              97,
+              110,
+              97,
+              44
+            ]
+          }
+        ],
+        "question": [
+          "mini",
+          13
+        ],
+        "ruled_out": [],
+        "unresolved": [
+          "address from word",
+          "different retained row",
+          "no one-byte words"
+        ]
+      }
+    ],
+    "length": [
+      {
+        "channel": "length",
+        "possible_addresses": [
+          {
+            "rows": [
+              0,
+              1,
+              2,
+              12,
+              13,
+              14
+            ],
+            "scope": "mini",
+            "word": [
+              97,
+              32,
+              98,
+              97,
+              110,
+              97,
+              110,
+              97,
+              44
+            ]
+          }
+        ],
+        "question": [
+          "mini",
+          14
+        ],
+        "ruled_out": [
+          "back to the start",
+          "include landing byte",
+          "one ordinary step",
+          "test before moving"
+        ],
+        "unresolved": [
+          "address from word",
+          "different retained row",
+          "no one-byte words",
+          "reverse the word",
+          "same bytes, stay put"
+        ]
+      },
+      {
+        "channel": "length",
+        "possible_addresses": [
+          {
+            "rows": [
+              0,
+              1,
+              2,
+              12,
+              13,
+              14
+            ],
+            "scope": "mini",
+            "word": [
+              97,
+              32,
+              98,
+              97,
+              110,
+              97,
+              110,
+              97,
+              44
+            ]
+          }
+        ],
+        "question": [
+          "mini",
+          13
+        ],
+        "ruled_out": [],
+        "unresolved": [
+          "address from word",
+          "different retained row",
+          "no one-byte words",
+          "reverse the word",
+          "same bytes, stay put"
+        ]
+      }
+    ],
+    "word": [
+      {
+        "channel": "word",
+        "possible_addresses": [
+          {
+            "rows": [
+              0,
+              1,
+              2,
+              12,
+              13,
+              14
+            ],
+            "scope": "mini",
+            "word": [
+              97,
+              32,
+              98,
+              97,
+              110,
+              97,
+              110,
+              97,
+              44
+            ]
+          }
+        ],
+        "question": [
+          "mini",
+          14
+        ],
+        "ruled_out": [
+          "back to the start",
+          "include landing byte",
+          "one ordinary step",
+          "reverse the word",
+          "test before moving"
+        ],
+        "unresolved": [
+          "address from word",
+          "different retained row",
+          "no one-byte words",
+          "same bytes, stay put"
+        ]
+      },
+      {
+        "channel": "word",
+        "possible_addresses": [
+          {
+            "rows": [
+              0,
+              1,
+              2,
+              12,
+              13,
+              14
+            ],
+            "scope": "mini",
+            "word": [
+              97,
+              32,
+              98,
+              97,
+              110,
+              97,
+              110,
+              97,
+              44
+            ]
+          }
+        ],
+        "question": [
+          "mini",
+          13
+        ],
+        "ruled_out": [],
+        "unresolved": [
+          "address from word",
+          "different retained row",
+          "no one-byte words",
+          "same bytes, stay put"
+        ]
+      }
+    ]
+  },
+  "transfer": "Take the sorted rotations of “abracadabra”. Retain rows [0, 1, 2, 3, 4, 9, 10]. Here are two short walks, each with the four bytes written on departure.\n\n1 → 5 → 9 → 0 → 2    abra\n2 → 6 → 10 → 3 → 7    abra\n\nGive the first word and the landing in each case. If only the stop at 9 disappears, which answer changes? What stays the same?",
+  "unseen": {
+    "actual": [
+      {
+        "end": 9,
+        "start": 1,
+        "word": [
+          97,
+          98
+        ]
+      },
+      {
+        "end": 10,
+        "start": 2,
+        "word": [
+          97,
+          98
+        ]
+      }
+    ],
+    "clues": [
+      {
+        "bytes": "abra",
+        "rows": [
+          1,
+          5,
+          9,
+          0,
+          2
+        ]
+      },
+      {
+        "bytes": "abra",
+        "rows": [
+          2,
+          6,
+          10,
+          3,
+          7
+        ]
+      }
+    ],
+    "edited": [
+      {
+        "end": 0,
+        "start": 1,
+        "word": [
+          97,
+          98,
+          114
+        ]
+      },
+      {
+        "end": 10,
+        "start": 2,
+        "word": [
+          97,
+          98
+        ]
+      }
+    ],
+    "removed": 9,
+    "retained": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      9,
+      10
+    ],
+    "text": "abracadabra"
+  },
+  "voice": [
+    {
+      "after": "stops",
+      "binds": "mini/14/2/0,1,2,12,13,14",
+      "credit": "draft-053",
+      "words": "A “first-return word” is the sequence of bytes we’d write walking from one retained row to the next"
+    }
+  ]
+}

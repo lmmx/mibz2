@@ -1,0 +1,20 @@
+The film miniature · original row numbers · bytes before run expansion
+
+Can we skip lookups in a row-by-row walk and still write the same bytes and resume at the right row?
+
+In this 33-row example, give a lookup entry to the starting row 14 and each row in a run of at most 2 equal bytes in the last column. That leaves [0, 1, 2, 12, 13, 14]. Call these rows retained. Write the first byte of the current row, then move. Stop on the first arrival at any retained row, even the one you left.
+
+⟦Louis Maddox, draft 053 · personal wording⟧
+A “first-return word” is the sequence of bytes we’d write walking from one retained row to the next
+
+Work back from each retained destination to the first retained predecessor, reading the last column. Reverse the bytes. The path back to 13 is 1 → 10 → 16 → 28 → 19 → 31 → 22 → 25 → 4 → 13. The entry at 13 writes “a banana,” and resumes at 1.
+
+Follow 1 → 12. The entry at 1 writes a space and resumes at 12.
+
+What if we remove only the stop at 1? Keep the ordinary walk fixed. The hop from 13 now includes a space and writes “a banana,” followed by a space before stopping at 12.
+
+Work back from each retained destination to the first retained predecessor, reading the last column. Reverse the bytes. The path back to 14 is 2 → 11 → 17 → 29 → 20 → 32 → 23 → 26 → 5 → 14. The entry at 14 writes “a banana,” and resumes at 2.
+
+Could we recover the address from the word alone? “a banana,” would have to give both 1 and 2. Even the next 9 bytes agree. The following byte is an exclamation mark from 1 and a comma from 2.
+
+One precomputed entry at 13 can replace 9 ordinary lookups. It gives us both “a banana,” and the address 1 where we resume. This counts table lookups only.

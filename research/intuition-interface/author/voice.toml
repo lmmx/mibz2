@@ -1,0 +1,14 @@
+# The archive credit applies only to the exact excerpt, including punctuation.
+# For your own words replace the stanza with e.g.
+# [[line]]
+# credit = "author"
+# after = "one"
+# binds = "14/612062616e616e612c/2"
+# words = "I recognise the phrase. Where have I got to?"
+#
+# Use 'python3 compose.py --bindings' for other targets.
+[[line]]
+credit = "draft-053"
+after = "stops"
+binds = "mini/14/2/0,1,2,12,13,14"
+words = "A “first-return word” is the sequence of bytes we’d write walking from one retained row to the next"

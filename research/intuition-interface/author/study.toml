@@ -1,0 +1,5 @@
+# Pick 14 or 13 as the first worked example. Keep both occurrences in view.
+focus = 14
+route = "forward"             # or "inverse"
+first_question = "address"    # or "change"
+goal = "same bytes and resumption row"
