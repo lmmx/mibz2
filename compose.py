@@ -6,6 +6,7 @@ import tomllib
 
 from cuts import render_text, score
 from derive import account, run
+from factor import first_accident, inspect
 from ground import ROOT, film, require
 from plate import frames
 from positions import compare
@@ -69,6 +70,7 @@ def assemble(spec, voice=None):
     questions, answers = worksheet(trio)
     novel = probe()
     return dict(assumptions=spec, derivation=a, bindings=bindings,
+                capabilities=inspect(film()), counterexample=first_accident(),
                 voice=annotate(voice, bindings) if voice is not None else [],
                 edit=edit, media=compare([x, y]), description=render_text(edit), frames=frames(edit),
                 minimal=study, trail={c: trail(qs, c) for c in CHANNELS},
