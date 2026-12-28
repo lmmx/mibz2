@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-stream-shared-i9/20261227T232106Z-7b1eb37fd5a4",
+ "bundle": "stream-shared-i9/run-20261227T232111Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "55bc9672df523e90616a7d38d512e3befe6e4e45",
+ "head": "",
+ "outcome": "CONTRACT PASS; CELLS ACCEPT",
+ "repo": "lmmx/mibz2",
+ "run": "stream-shared-i9/run-20261227T232111Z",
+ "schema": 1,
+ "sha256": "2af75aed14a02cbe20fa472fa5e0a8db9e857707f78ca1fe9576dae3852cac96",
+ "size": 9754952
+}
