@@ -10,4 +10,4 @@ programmes = ["explore"]
 question = "Which of the three preserved intuition-interface experiments transfer to shared and independent Wend bindings? Extend the journal and preserve separate experimental histories on the research branch only."
 checkpoint = "research/intuition-interface"
 base = "10320074ab71d075a789168dd266b3ea43e813d7"
-released = false
+released = true
