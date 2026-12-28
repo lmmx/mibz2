@@ -1,0 +1,252 @@
+diff --git V5/src/joined/dense.rs G/src/joined/dense.rs
+index 66e578c..47884bd 100644
+--- V5/src/joined/dense.rs
++++ G/src/joined/dense.rs
+@@ -319,9 +319,15 @@ impl Dense {
+         Some(self.hand(r, out.len()))
+     }
+
+-    /// Whether a block of `max_len` rows can be made in the queues' buffer as it is, and beside a lane
+-    pub(super) fn has_room(&self, max_len: usize, out: &[u8]) -> bool {
++    /// Words for all strips plus a batch of slack and the final store.
++    pub(super) fn strip_words(max_len: usize) -> usize {
++        3 * (max_len / (LIMIT as usize + 1) + 4 + BATCH / 4) + 2
++    }
++
++    /// Records may have grown the queue buffer without ever making strips.
++    pub(super) fn has_room(&self, max_len: usize, out: &[u8], words: usize) -> bool {
+         self.need(max_len, out.is_empty()) <= out.len()
++            && words >= Self::strip_words(max_len)
+             && !matches!(self.way, Way::Apart | Way::Plain)
+     }
+
+@@ -495,10 +501,12 @@ impl Dense {
+         // How many chunks there are depends on the largest block that the buffer was made for. So it grows for the blocks for
+         // which the shipped front's grows, and only then is what that front asks first asked first here.
+         let need = self.need(b.max_len, self.out.is_empty());
+-        if self.out.len() < need {
+-            if b.declined(self.short) {
+-                return None;
+-            }
++        let grow_queues = self.out.len() < need;
++        let grow_strips = self.strips.capacity() < Self::strip_words(b.max_len);
++        if (grow_queues || grow_strips) && b.declined(self.short) {
++            return None;
++        }
++        if grow_queues {
+             self.out.resize(need, 0);
+         }
+         self.st.failed = self.way == Way::Plain;
+@@ -533,7 +541,7 @@ impl Dense {
+             || !h.seq[..b.eob - 1].windows(2).all(|x| x[0] < x[1])
+             || b.max_len > MAX_ROWS
+             || b.most >= 1 << 24
+-            || !self.has_room(b.max_len, &self.out)
++            || !self.has_room(b.max_len, &self.out, self.strips.capacity())
+         {
+             return None;
+         }
+@@ -631,8 +639,7 @@ impl Dense {
+         // room for the strips of `max_len` rows and a batch more: the rows are held to `max_len` at each batch's end
+         self.strips.clear();
+         // (exactly: the shipped front may have made this list a little smaller, and it would grow to twice that)
+-        self.strips
+-            .reserve_exact(3 * (max_len / (LIMIT as usize + 1) + 4 + BATCH / 4) + 2);
++        self.strips.reserve_exact(Self::strip_words(max_len));
+         self.cuts.clear();
+         self.cut = None;
+         // Every pointer into these three comes from the one here, and the fields are not named again until the block is done
+diff --git V5/src/joined/front.rs G/src/joined/front.rs
+index f4327c7..2861236 100644
+--- V5/src/joined/front.rs
++++ G/src/joined/front.rs
+@@ -90,7 +90,7 @@ impl Front {
+     /// The block of `job`, its symbols in `syms`; or `syms` back for a block that the lane does not take, whatever the reason: no
+     /// sound one is known
+     ///
+-    /// A full block's front is made meanwhile, in `to`, where the queues' buffer is large enough for it and the header does not speak
++    /// A full block's front is made meanwhile, in `to`, where queues and strips both fit and the header does not speak
+     /// against it. `front` then hands it over, if it is asked for this block next with the same places. Whatever was in them is lost,
+     /// whether a front is made or not.
+     pub(crate) fn read(
+@@ -124,7 +124,7 @@ impl Front {
+         let Place { ranks: r, queues } = to;
+         let rows = if job.until.saturating_sub(job.bit) >= FULL
+             && perhaps(&h, l.most)
+-            && self.dense.has_room(h.max_len, queues)
++            && self.dense.has_room(h.max_len, queues, r.strips.capacity())
+         {
+             tally!(Begun);
+             #[cfg(test)]
+diff --git V5/src/joined/head.rs G/src/joined/head.rs
+index 8600c51..d2b180d 100644
+--- V5/src/joined/head.rs
++++ G/src/joined/head.rs
+@@ -1,5 +1,5 @@
+-//! A block's header: its fields, the selectors as runs, the code lengths. Anything irregular is `None`, and the
+-//! shipped reader is asked instead, which finds the same thing and names it.
++//! A block's header: its fields, the selectors as runs, the code lengths. Anything irregular ends the pool
++//! attempt. The fallback reads the file from the start and reports any error.
+ use super::lanes::SLACK;
+ use super::tree::{Build, Tree, MAX_ALPHA, TREE, USED_AT};
+ use std::arch::x86_64::*;
+diff --git V5/src/joined/lanes.rs G/src/joined/lanes.rs
+index 294837e..6477ad4 100644
+--- V5/src/joined/lanes.rs
++++ G/src/joined/lanes.rs
+@@ -83,7 +83,7 @@ fn lane_loop() -> Loop {
+ pub enum End {
+     /// the end of block was read; the bit after it
+     Whole(u64),
+-    /// malformed or cut short: for the shipped decoder to name
++    /// Malformed or cut short. The pool stops and the fallback reads the whole file.
+     Bad,
+ }
+
+@@ -217,14 +217,9 @@ impl<'d> Lane<'d> {
+     /// Set the lane up at bit `at` if its run cannot read past the input, cutting the run short if need be;
+     /// otherwise read the block's rest with care. Either the lane may run after this, or `end` is set.
+     fn go(&mut self, at: u64) {
+-        // a run cut short here before, and not left since: whole again first
+-        if self.next() == self.cut {
+-            // SAFETY: the lane has not come to the record again since it was written below (point 6)
+-            let rest = unsafe { self.record(self.cut).read() } >> 32;
+-            self.r.stop += rest;
+-            self.r.acc -= (rest << 6) as i64;
+-            self.r.next += 8;
+-        }
++        // A guard or goal advances to the next record before it exits.
++        // An ordinary turn resumes in assembly. No cut needs restoring.
++        debug_assert_ne!(self.next(), self.cut);
+         self.cut = usize::MAX;
+         let (left, part) = (self.left() / GROUP, self.left() % GROUP);
+         let byte = (at / 8) as usize;
+diff --git V5/src/joined/made.rs G/src/joined/made.rs
+index 2fe5a43..3139e2f 100644
+--- V5/src/joined/made.rs
++++ G/src/joined/made.rs
+@@ -652,3 +652,37 @@ fn what_is_not_admitted_is_left_alone() {
+         assert!(!taken || read_back(&a, &x) == read_back(&b, &y), "{what}");
+     }
+ }
++
++/// The all-byte reader hands the lane exactly 900,100 bytes. The largest
++/// header needs 19 more before the end of the run list can be aligned.
++#[test]
++fn maximum_claim_after_shipped_reader() {
++    let Some(k) = on() else { return };
++    let mut front = Front::new(k).unwrap();
++    let mut d = block(&XYZ, &balanced(5), &[2, 3], 18_001);
++    let mut syms = SymBuf::default();
++    syms.bytes.reserve_exact(900_100);
++    assert_eq!(syms.bytes.capacity(), 900_100);
++    assert_eq!(room(18_002), 900_119);
++    // A short payload can trim the claim. Enough trailing bits force growth.
++    for bytes in [d.len(), 120_000] {
++        d.resize(bytes, 0);
++        let job = Job {
++            data: &d,
++            bit: 0,
++            until: bytes as u64 * 8,
++            level: 9,
++        };
++        let got = alone(&mut front, job, syms);
++        assert!(same(&got, &shipped(&d, 0, 9), "maximum claim"));
++        syms = buffer(got);
++        assert_eq!(
++            syms.bytes.capacity(),
++            if bytes == 120_000 {
++                room(18_002)
++            } else {
++                900_100
++            }
++        );
++    }
++}
+diff --git V5/src/joined/tests.rs G/src/joined/tests.rs
+index fedf7f2..648a323 100644
+--- V5/src/joined/tests.rs
++++ G/src/joined/tests.rs
+@@ -583,7 +583,12 @@ impl Pair {
+             fronts,
+             syms,
+             spent: false,
+-            ranks: Default::default(),
++            ranks: [0, 1, 2].map(|_| {
++                let mut r = Ranks::default();
++                r.strips
++                    .reserve_exact(super::dense::Dense::strip_words(100_000 * level as usize));
++                r
++            }),
+             queues,
+         }
+     }
+@@ -1104,6 +1109,9 @@ fn blocks_for_the_front_after_the_lane() {
+     let mut front = Front::new(k).expect("able");
+     let (mut ranks, mut queues) = (Ranks::default(), Vec::new());
+     let tables = |kinds: usize| [0, 1].map(|_| super::made::balanced(kinds + 2));
++    ranks
++        .strips
++        .reserve_exact(super::dense::Dense::strip_words(100_000));
+     let mut begins =
+         |what: &str, kinds: usize, groups: usize, until: u64, room: usize, begun: bool| {
+             // (as many symbols as the selectors allow, and the end the last)
+@@ -1200,3 +1208,45 @@ fn a_front_is_for_its_block_alone() {
+         }
+     }
+ }
++
++/// A long records buffer and a short strip list are independent. Use an
++/// admitted block whose literal count rejects it before either should grow.
++#[test]
++fn strips_must_fit_before_speculation() {
++    let Some(k) = on() else { return };
++    let mut rng = Rng(203);
++    let mut front = Front::new(k).unwrap();
++    let mut queues = vec![0; 900_016 + (1 << 19)];
++    for level in 1..=9 {
++        let rows = level as usize * 100_000;
++        let words = super::dense::Dense::strip_words(rows);
++        let d = encoded(&mut rng, 0, 3, &vec![2; rows / 5]);
++        let job = Job {
++            data: &d,
++            bit: 0,
++            until: 1 << 40,
++            level,
++        };
++        for capacity in [0, words - 1, words] {
++            let mut ranks = Ranks::default();
++            ranks.strips.reserve_exact(capacity);
++            let before = front.begun;
++            let (b, _) = front
++                .read(
++                    job,
++                    SymBuf::default(),
++                    Place {
++                        ranks: &mut ranks,
++                        queues: &mut queues,
++                    },
++                )
++                .ok()
++                .unwrap();
++            assert!(ranks::admits(&b, k));
++            assert_eq!(front.begun - before, usize::from(capacity == words));
++            assert_eq!(ranks.strips.capacity(), capacity);
++            assert_eq!(front.front(&b, &mut ranks, &mut queues, k), None);
++            assert_eq!(ranks.strips.capacity(), capacity);
++        }
++    }
++}
+diff --git V5/src/joined/tree.rs G/src/joined/tree.rs
+index 85d6594..b294a3c 100644
+--- V5/src/joined/tree.rs
++++ G/src/joined/tree.rs
+@@ -8,7 +8,7 @@ pub const ROOT: u32 = 10;
+ pub const MAX_ALPHA: usize = 258;
+ /// Second-level entries: 4 that are fixed; those of the codes over ten bits, at most the alphabet and 2,036, so 2,294 (a root whose codes go
+ /// down to `10 + d` bits has `2^d` entries and at least `d + 1` codes, but for the last one, and no root is shallower than the one before it); and 64
+-/// that the fast builder may write past them. It also stops there if there were more: the block would then be read the shipped way.
++/// that the fast builder may write past them. It also stops there if there were more: the pool would give the whole file to the fallback.
+ pub const SUB: usize = 4 + 2294 + 64;
+ /// Symbols and bits of a root or second-level entry's low byte: `bits | symbols << COUNT`
+ #[cfg(test)]
