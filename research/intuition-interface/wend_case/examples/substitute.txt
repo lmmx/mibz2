@@ -1,0 +1,23 @@
+Can both templates give the same name in one permitted comparison?
+
+For red, blue, the left gives red-red, blue-red. The right gives blue-red, blue-blue.
+
+With shared=True, the two slots share the name x. We may compare 2 pairs.
+
+With shared=False, the bindings are independent. We may compare 4 pairs.
+
+With shared=True, compare red-red versus blue-red, blue-red versus blue-blue. We get 0 matches.
+
+With shared=False, compare red-red versus blue-red, red-red versus blue-blue, blue-red versus blue-red, blue-red versus blue-blue. We get 1 matches.
+
+This covers every allowed pair. With shared=True, none match.
+
+With shared=False, choose blue on the left and red on the right. Both give blue-red.
+
+The two lists stayed fixed and the answer changed. To decide this question across both settings we need a distinction the lists omit.
+
+Wend (default, shared=True) reports unknown.
+
+Wend (thorough, shared=True) reports never.
+
+Only the report changed. The exclusion here follows from checking the permitted pairs.

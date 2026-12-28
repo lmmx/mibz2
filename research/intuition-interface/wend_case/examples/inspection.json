@@ -1,0 +1,2150 @@
+{
+  "wend": "b3bd497547e6e45abb168e8bdfe89232f958cd32",
+  "derivations": {
+    "join": {
+      "form": "cross",
+      "link": "fresh",
+      "values": [
+        "red",
+        "blue"
+      ],
+      "steps": [
+        {
+          "kind": "goal",
+          "scope": null,
+          "rule": "goal",
+          "answer": "decide possible equality",
+          "id": "problem",
+          "uses": [],
+          "witness": {},
+          "prose": "Can both templates give the same name in one permitted comparison?"
+        },
+        {
+          "kind": "inventories",
+          "scope": null,
+          "rule": "render",
+          "answer": [
+            [
+              "red-red",
+              "blue-red"
+            ],
+            [
+              "blue-red",
+              "blue-blue"
+            ]
+          ],
+          "id": "names",
+          "uses": [],
+          "witness": {},
+          "prose": "For red, blue, the left gives red-red, blue-red. The right gives blue-red, blue-blue."
+        },
+        {
+          "kind": "policy",
+          "scope": "cross/fresh/shared",
+          "rule": "shared",
+          "answer": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "id": "one",
+          "uses": [],
+          "witness": {},
+          "prose": "With shared=True, the two slots share the name x. We may compare 2 pairs."
+        },
+        {
+          "kind": "policy",
+          "scope": "cross/fresh/independent",
+          "rule": "independent",
+          "answer": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "id": "two",
+          "uses": [],
+          "witness": {},
+          "prose": "With shared=False, the bindings are independent. We may compare 4 pairs."
+        },
+        {
+          "kind": "cover",
+          "scope": "cross/fresh/shared",
+          "rule": "join",
+          "answer": [],
+          "id": "together",
+          "uses": [
+            "names",
+            "one"
+          ],
+          "witness": {
+            "producers": [
+              {
+                "red-red": [
+                  0
+                ],
+                "blue-red": [
+                  1
+                ]
+              },
+              {
+                "blue-red": [
+                  0
+                ],
+                "blue-blue": [
+                  1
+                ]
+              }
+            ],
+            "candidates": [
+              [
+                1,
+                0
+              ]
+            ]
+          },
+          "prose": "Pairing producers of identical names gives (blue, red). With shared=True, 0 of these pairs are allowed."
+        },
+        {
+          "kind": "cover",
+          "scope": "cross/fresh/independent",
+          "rule": "join",
+          "answer": [
+            [
+              1,
+              0
+            ]
+          ],
+          "id": "apart",
+          "uses": [
+            "names",
+            "two"
+          ],
+          "witness": {
+            "producers": [
+              {
+                "red-red": [
+                  0
+                ],
+                "blue-red": [
+                  1
+                ]
+              },
+              {
+                "blue-red": [
+                  0
+                ],
+                "blue-blue": [
+                  1
+                ]
+              }
+            ],
+            "candidates": [
+              [
+                1,
+                0
+              ]
+            ]
+          },
+          "prose": "Pairing producers of identical names gives (blue, red). With shared=False, 1 of these pairs are allowed."
+        },
+        {
+          "kind": "absence",
+          "scope": "cross/fresh/shared",
+          "rule": "exclude",
+          "answer": false,
+          "id": "no",
+          "uses": [
+            "together"
+          ],
+          "witness": {},
+          "prose": "This covers every allowed pair. With shared=True, none match."
+        },
+        {
+          "kind": "witness",
+          "scope": "cross/fresh/independent",
+          "rule": "exhibit",
+          "answer": [
+            1,
+            0
+          ],
+          "id": "yes",
+          "uses": [
+            "apart"
+          ],
+          "witness": {},
+          "prose": "With shared=False, choose blue on the left and red on the right. Both give blue-red."
+        },
+        {
+          "kind": "conditional",
+          "scope": null,
+          "rule": "require distinction",
+          "answer": [
+            "cross/fresh/shared",
+            "cross/fresh/independent"
+          ],
+          "id": "reason",
+          "uses": [
+            "problem",
+            "no",
+            "yes"
+          ],
+          "witness": {},
+          "prose": "The two lists stayed fixed and the answer changed. To decide this question across both settings we need a distinction the lists omit."
+        },
+        {
+          "kind": "report",
+          "scope": "cross/fresh/shared",
+          "rule": "default",
+          "answer": {
+            "examples": [],
+            "same": "unknown"
+          },
+          "id": "quick",
+          "uses": [
+            "one"
+          ],
+          "witness": {},
+          "prose": "Wend (default, shared=True) reports unknown."
+        },
+        {
+          "kind": "report",
+          "scope": "cross/fresh/shared",
+          "rule": "thorough",
+          "answer": {
+            "examples": [],
+            "same": "never"
+          },
+          "id": "deep",
+          "uses": [
+            "one"
+          ],
+          "witness": {},
+          "prose": "Wend (thorough, shared=True) reports never."
+        },
+        {
+          "kind": "contrast",
+          "scope": "cross/fresh/shared",
+          "rule": "compare reports",
+          "answer": true,
+          "id": "compare",
+          "uses": [
+            "quick",
+            "deep",
+            "no"
+          ],
+          "witness": {},
+          "prose": "Only the report changed. The exclusion here follows from checking the permitted pairs."
+        }
+      ]
+    },
+    "substitute": {
+      "form": "cross",
+      "link": "fresh",
+      "values": [
+        "red",
+        "blue"
+      ],
+      "steps": [
+        {
+          "kind": "goal",
+          "scope": null,
+          "rule": "goal",
+          "answer": "decide possible equality",
+          "id": "problem",
+          "uses": [],
+          "witness": {},
+          "prose": "Can both templates give the same name in one permitted comparison?"
+        },
+        {
+          "kind": "inventories",
+          "scope": null,
+          "rule": "render",
+          "answer": [
+            [
+              "red-red",
+              "blue-red"
+            ],
+            [
+              "blue-red",
+              "blue-blue"
+            ]
+          ],
+          "id": "names",
+          "uses": [],
+          "witness": {},
+          "prose": "For red, blue, the left gives red-red, blue-red. The right gives blue-red, blue-blue."
+        },
+        {
+          "kind": "policy",
+          "scope": "cross/fresh/shared",
+          "rule": "shared",
+          "answer": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "id": "one",
+          "uses": [],
+          "witness": {},
+          "prose": "With shared=True, the two slots share the name x. We may compare 2 pairs."
+        },
+        {
+          "kind": "policy",
+          "scope": "cross/fresh/independent",
+          "rule": "independent",
+          "answer": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "id": "two",
+          "uses": [],
+          "witness": {},
+          "prose": "With shared=False, the bindings are independent. We may compare 4 pairs."
+        },
+        {
+          "kind": "cover",
+          "scope": "cross/fresh/shared",
+          "rule": "substitute",
+          "answer": [],
+          "id": "together",
+          "uses": [
+            "names",
+            "one"
+          ],
+          "witness": {
+            "substitutions": [
+              [
+                0,
+                0,
+                "red-red",
+                "blue-red"
+              ],
+              [
+                1,
+                1,
+                "blue-red",
+                "blue-blue"
+              ]
+            ]
+          },
+          "prose": "With shared=True, compare red-red versus blue-red, blue-red versus blue-blue. We get 0 matches."
+        },
+        {
+          "kind": "cover",
+          "scope": "cross/fresh/independent",
+          "rule": "substitute",
+          "answer": [
+            [
+              1,
+              0
+            ]
+          ],
+          "id": "apart",
+          "uses": [
+            "names",
+            "two"
+          ],
+          "witness": {
+            "substitutions": [
+              [
+                0,
+                0,
+                "red-red",
+                "blue-red"
+              ],
+              [
+                0,
+                1,
+                "red-red",
+                "blue-blue"
+              ],
+              [
+                1,
+                0,
+                "blue-red",
+                "blue-red"
+              ],
+              [
+                1,
+                1,
+                "blue-red",
+                "blue-blue"
+              ]
+            ]
+          },
+          "prose": "With shared=False, compare red-red versus blue-red, red-red versus blue-blue, blue-red versus blue-red, blue-red versus blue-blue. We get 1 matches."
+        },
+        {
+          "kind": "absence",
+          "scope": "cross/fresh/shared",
+          "rule": "exclude",
+          "answer": false,
+          "id": "no",
+          "uses": [
+            "together"
+          ],
+          "witness": {},
+          "prose": "This covers every allowed pair. With shared=True, none match."
+        },
+        {
+          "kind": "witness",
+          "scope": "cross/fresh/independent",
+          "rule": "exhibit",
+          "answer": [
+            1,
+            0
+          ],
+          "id": "yes",
+          "uses": [
+            "apart"
+          ],
+          "witness": {},
+          "prose": "With shared=False, choose blue on the left and red on the right. Both give blue-red."
+        },
+        {
+          "kind": "conditional",
+          "scope": null,
+          "rule": "require distinction",
+          "answer": [
+            "cross/fresh/shared",
+            "cross/fresh/independent"
+          ],
+          "id": "reason",
+          "uses": [
+            "problem",
+            "no",
+            "yes"
+          ],
+          "witness": {},
+          "prose": "The two lists stayed fixed and the answer changed. To decide this question across both settings we need a distinction the lists omit."
+        },
+        {
+          "kind": "report",
+          "scope": "cross/fresh/shared",
+          "rule": "default",
+          "answer": {
+            "examples": [],
+            "same": "unknown"
+          },
+          "id": "quick",
+          "uses": [
+            "one"
+          ],
+          "witness": {},
+          "prose": "Wend (default, shared=True) reports unknown."
+        },
+        {
+          "kind": "report",
+          "scope": "cross/fresh/shared",
+          "rule": "thorough",
+          "answer": {
+            "examples": [],
+            "same": "never"
+          },
+          "id": "deep",
+          "uses": [
+            "one"
+          ],
+          "witness": {},
+          "prose": "Wend (thorough, shared=True) reports never."
+        },
+        {
+          "kind": "contrast",
+          "scope": "cross/fresh/shared",
+          "rule": "compare reports",
+          "answer": true,
+          "id": "compare",
+          "uses": [
+            "quick",
+            "deep",
+            "no"
+          ],
+          "witness": {},
+          "prose": "Only the report changed. The exclusion here follows from checking the permitted pairs."
+        }
+      ]
+    }
+  },
+  "control": {
+    "form": "short",
+    "link": "fresh",
+    "values": [
+      "a",
+      "b"
+    ],
+    "steps": [
+      {
+        "kind": "goal",
+        "scope": null,
+        "rule": "goal",
+        "answer": "decide possible equality",
+        "id": "problem",
+        "uses": [],
+        "witness": {},
+        "prose": "Can both templates give the same name in one permitted comparison?"
+      },
+      {
+        "kind": "inventories",
+        "scope": null,
+        "rule": "render",
+        "answer": [
+          [
+            "a-a",
+            "b-a"
+          ],
+          [
+            "b-a",
+            "b-b"
+          ]
+        ],
+        "id": "names",
+        "uses": [],
+        "witness": {},
+        "prose": "For a, b, the left gives a-a, b-a. The right gives b-a, b-b."
+      },
+      {
+        "kind": "policy",
+        "scope": "short/fresh/shared",
+        "rule": "shared",
+        "answer": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "id": "one",
+        "uses": [],
+        "witness": {},
+        "prose": "With shared=True, the two slots share the name x. We may compare 2 pairs."
+      },
+      {
+        "kind": "policy",
+        "scope": "short/fresh/independent",
+        "rule": "independent",
+        "answer": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "id": "two",
+        "uses": [],
+        "witness": {},
+        "prose": "With shared=False, the bindings are independent. We may compare 4 pairs."
+      },
+      {
+        "kind": "cover",
+        "scope": "short/fresh/shared",
+        "rule": "join",
+        "answer": [],
+        "id": "together",
+        "uses": [
+          "names",
+          "one"
+        ],
+        "witness": {
+          "producers": [
+            {
+              "a-a": [
+                0
+              ],
+              "b-a": [
+                1
+              ]
+            },
+            {
+              "b-a": [
+                0
+              ],
+              "b-b": [
+                1
+              ]
+            }
+          ],
+          "candidates": [
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        "prose": "Pairing producers of identical names gives (b, a). With shared=True, 0 of these pairs are allowed."
+      },
+      {
+        "kind": "cover",
+        "scope": "short/fresh/independent",
+        "rule": "join",
+        "answer": [
+          [
+            1,
+            0
+          ]
+        ],
+        "id": "apart",
+        "uses": [
+          "names",
+          "two"
+        ],
+        "witness": {
+          "producers": [
+            {
+              "a-a": [
+                0
+              ],
+              "b-a": [
+                1
+              ]
+            },
+            {
+              "b-a": [
+                0
+              ],
+              "b-b": [
+                1
+              ]
+            }
+          ],
+          "candidates": [
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        "prose": "Pairing producers of identical names gives (b, a). With shared=False, 1 of these pairs are allowed."
+      },
+      {
+        "kind": "absence",
+        "scope": "short/fresh/shared",
+        "rule": "exclude",
+        "answer": false,
+        "id": "no",
+        "uses": [
+          "together"
+        ],
+        "witness": {},
+        "prose": "This covers every allowed pair. With shared=True, none match."
+      },
+      {
+        "kind": "witness",
+        "scope": "short/fresh/independent",
+        "rule": "exhibit",
+        "answer": [
+          1,
+          0
+        ],
+        "id": "yes",
+        "uses": [
+          "apart"
+        ],
+        "witness": {},
+        "prose": "With shared=False, choose b on the left and a on the right. Both give b-a."
+      },
+      {
+        "kind": "conditional",
+        "scope": null,
+        "rule": "require distinction",
+        "answer": [
+          "short/fresh/shared",
+          "short/fresh/independent"
+        ],
+        "id": "reason",
+        "uses": [
+          "problem",
+          "no",
+          "yes"
+        ],
+        "witness": {},
+        "prose": "The two lists stayed fixed and the answer changed. To decide this question across both settings we need a distinction the lists omit."
+      },
+      {
+        "kind": "report",
+        "scope": "short/fresh/shared",
+        "rule": "default",
+        "answer": {
+          "examples": [],
+          "same": "unknown"
+        },
+        "id": "quick",
+        "uses": [
+          "one"
+        ],
+        "witness": {},
+        "prose": "Wend (default, shared=True) reports unknown."
+      },
+      {
+        "kind": "report",
+        "scope": "short/fresh/shared",
+        "rule": "thorough",
+        "answer": {
+          "examples": [],
+          "same": "unknown"
+        },
+        "id": "deep",
+        "uses": [
+          "one"
+        ],
+        "witness": {},
+        "prose": "Wend (thorough, shared=True) reports unknown."
+      },
+      {
+        "kind": "contrast",
+        "scope": "short/fresh/shared",
+        "rule": "compare reports",
+        "answer": false,
+        "id": "compare",
+        "uses": [
+          "quick",
+          "deep",
+          "no"
+        ],
+        "witness": {},
+        "prose": "The report stayed the same. The exclusion here follows from checking the permitted pairs."
+      }
+    ]
+  },
+  "bindings": {
+    "reason": "cross/fresh/shared|cross/fresh/independent|red|blue|False|(1, 0)"
+  },
+  "lessons": {
+    "original": {
+      "named": {
+        "inventories": {
+          "survivors": 7,
+          "minimum": null,
+          "lesson": null,
+          "remaining": [
+            "name in shared mode",
+            "always independent",
+            "always tied",
+            "only the same object",
+            "name in either mode",
+            "tie even after renaming",
+            "independent means unequal"
+          ]
+        },
+        "possible": {
+          "survivors": 1,
+          "minimum": 4,
+          "lesson": [
+            "cross/fresh/shared",
+            "cross/fresh/independent",
+            "cross/renamed/shared",
+            "aligned/fresh/independent"
+          ],
+          "remaining": [
+            "name in shared mode"
+          ]
+        },
+        "matches": {
+          "survivors": 1,
+          "minimum": 4,
+          "lesson": [
+            "cross/fresh/shared",
+            "cross/fresh/independent",
+            "cross/renamed/shared",
+            "aligned/fresh/independent"
+          ],
+          "remaining": [
+            "name in shared mode"
+          ]
+        },
+        "permissions": {
+          "survivors": 1,
+          "minimum": 3,
+          "lesson": [
+            "cross/fresh/shared",
+            "cross/fresh/independent",
+            "cross/renamed/shared"
+          ],
+          "remaining": [
+            "name in shared mode"
+          ]
+        }
+      },
+      "tables": {
+        "inventories": {
+          "survivors": 4096,
+          "minimum": null,
+          "lesson": null
+        },
+        "possible": {
+          "survivors": 64,
+          "minimum": null,
+          "lesson": null
+        },
+        "matches": {
+          "survivors": 64,
+          "minimum": null,
+          "lesson": null
+        },
+        "permissions": {
+          "survivors": 1,
+          "minimum": 6,
+          "lesson": [
+            "cross/fresh/shared",
+            "cross/fresh/independent",
+            "cross/reuse/shared",
+            "cross/reuse/independent",
+            "cross/renamed/shared",
+            "cross/renamed/independent"
+          ]
+        }
+      }
+    },
+    "reflected added": {
+      "named": {
+        "inventories": {
+          "survivors": 7,
+          "minimum": null,
+          "lesson": null,
+          "remaining": [
+            "name in shared mode",
+            "always independent",
+            "always tied",
+            "only the same object",
+            "name in either mode",
+            "tie even after renaming",
+            "independent means unequal"
+          ]
+        },
+        "possible": {
+          "survivors": 1,
+          "minimum": 4,
+          "lesson": [
+            "cross/fresh/shared",
+            "cross/fresh/independent",
+            "cross/renamed/shared",
+            "aligned/fresh/independent"
+          ],
+          "remaining": [
+            "name in shared mode"
+          ]
+        },
+        "matches": {
+          "survivors": 1,
+          "minimum": 4,
+          "lesson": [
+            "cross/fresh/shared",
+            "cross/fresh/independent",
+            "cross/renamed/shared",
+            "aligned/fresh/independent"
+          ],
+          "remaining": [
+            "name in shared mode"
+          ]
+        },
+        "permissions": {
+          "survivors": 1,
+          "minimum": 3,
+          "lesson": [
+            "cross/fresh/shared",
+            "cross/fresh/independent",
+            "cross/renamed/shared"
+          ],
+          "remaining": [
+            "name in shared mode"
+          ]
+        }
+      },
+      "tables": {
+        "inventories": {
+          "survivors": 4096,
+          "minimum": null,
+          "lesson": null
+        },
+        "possible": {
+          "survivors": 1,
+          "minimum": 12,
+          "lesson": [
+            "cross/fresh/shared",
+            "cross/fresh/independent",
+            "cross/reuse/shared",
+            "cross/reuse/independent",
+            "cross/renamed/shared",
+            "cross/renamed/independent",
+            "mirror/fresh/shared",
+            "mirror/fresh/independent",
+            "mirror/reuse/shared",
+            "mirror/reuse/independent",
+            "mirror/renamed/shared",
+            "mirror/renamed/independent"
+          ]
+        },
+        "matches": {
+          "survivors": 1,
+          "minimum": 12,
+          "lesson": [
+            "cross/fresh/shared",
+            "cross/fresh/independent",
+            "cross/reuse/shared",
+            "cross/reuse/independent",
+            "cross/renamed/shared",
+            "cross/renamed/independent",
+            "mirror/fresh/shared",
+            "mirror/fresh/independent",
+            "mirror/reuse/shared",
+            "mirror/reuse/independent",
+            "mirror/renamed/shared",
+            "mirror/renamed/independent"
+          ]
+        },
+        "permissions": {
+          "survivors": 1,
+          "minimum": 6,
+          "lesson": [
+            "cross/fresh/shared",
+            "cross/fresh/independent",
+            "cross/reuse/shared",
+            "cross/reuse/independent",
+            "cross/renamed/shared",
+            "cross/renamed/independent"
+          ]
+        }
+      }
+    },
+    "no inventory-only decision": [
+      "cross/fresh/shared",
+      "cross/fresh/independent"
+    ]
+  },
+  "edits": {
+    "counts": {
+      "PutGet": 81,
+      "also_GetPut": 3,
+      "also_PutPut": 0
+    },
+    "failures": [
+      {
+        "law": "PutPut",
+        "start": "cross/renamed/independent",
+        "write": [
+          2,
+          4
+        ],
+        "via": "cross/fresh/independent",
+        "direct": "cross/renamed/independent"
+      },
+      {
+        "law": "PutPut",
+        "start": "cross/fresh/independent",
+        "write": [
+          2,
+          4
+        ],
+        "via": "cross/renamed/independent",
+        "direct": "cross/fresh/independent"
+      },
+      {
+        "law": "PutPut",
+        "start": "cross/fresh/independent",
+        "write": [
+          2,
+          4
+        ],
+        "via": "cross/renamed/shared",
+        "direct": "cross/fresh/independent"
+      }
+    ]
+  },
+  "projection": {
+    "identical_now": [
+      "cross/fresh/independent",
+      "cross/renamed/independent"
+    ],
+    "after_shared": [
+      false,
+      true
+    ],
+    "decoded_with_name": [
+      {
+        "right": "x",
+        "possible_after_shared": false
+      },
+      {
+        "right": "y",
+        "possible_after_shared": true
+      }
+    ]
+  },
+  "factors": {
+    "inventories": {
+      "possible": {
+        "observed": [
+          [
+            "red-red",
+            "blue-red"
+          ],
+          [
+            "blue-red",
+            "blue-blue"
+          ]
+        ],
+        "conflict": {
+          "cross/fresh/shared": false,
+          "cross/fresh/independent": true
+        }
+      },
+      "after shared": {
+        "observed": [
+          [
+            "red-red",
+            "blue-red"
+          ],
+          [
+            "blue-red",
+            "blue-blue"
+          ]
+        ],
+        "conflict": {
+          "cross/reuse/independent": false,
+          "cross/renamed/shared": true
+        }
+      },
+      "thorough report": {
+        "observed": [
+          [
+            "red-red",
+            "blue-red"
+          ],
+          [
+            "blue-red",
+            "blue-blue"
+          ]
+        ],
+        "conflict": {
+          "cross/fresh/shared": "never",
+          "cross/fresh/independent": "sometimes"
+        }
+      }
+    },
+    "permissions": {
+      "possible": {
+        "observed": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "conflict": {
+          "cross/reuse/shared": false,
+          "aligned/fresh/shared": true
+        }
+      },
+      "after shared": {
+        "observed": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "conflict": {
+          "cross/reuse/independent": false,
+          "cross/renamed/shared": true
+        }
+      },
+      "thorough report": {
+        "observed": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "conflict": {
+          "cross/reuse/shared": "never",
+          "aligned/fresh/shared": "sometimes"
+        }
+      }
+    },
+    "dots and rings": {
+      "possible": {
+        "decoder": [
+          [
+            [
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              [
+                [
+                  1,
+                  0
+                ]
+              ]
+            ],
+            false
+          ],
+          [
+            [
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              [
+                [
+                  1,
+                  0
+                ]
+              ]
+            ],
+            true
+          ],
+          [
+            [
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              [
+                [
+                  0,
+                  0
+                ]
+              ]
+            ],
+            true
+          ],
+          [
+            [
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              [
+                [
+                  0,
+                  0
+                ]
+              ]
+            ],
+            true
+          ],
+          [
+            [
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            ],
+            true
+          ],
+          [
+            [
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            ],
+            true
+          ],
+          [
+            [
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              [
+                [
+                  0,
+                  1
+                ]
+              ]
+            ],
+            false
+          ],
+          [
+            [
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              [
+                [
+                  0,
+                  1
+                ]
+              ]
+            ],
+            true
+          ]
+        ]
+      },
+      "after shared": {
+        "observed": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          [
+            [
+              1,
+              0
+            ]
+          ]
+        ],
+        "conflict": {
+          "cross/reuse/independent": false,
+          "cross/renamed/shared": true
+        }
+      },
+      "thorough report": {
+        "observed": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          [
+            [
+              1,
+              0
+            ]
+          ]
+        ],
+        "conflict": {
+          "cross/reuse/shared": "never",
+          "short/fresh/shared": "unknown"
+        }
+      }
+    },
+    "dots, rings and right name": {
+      "possible": {
+        "decoder": [
+          [
+            [
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              [
+                [
+                  1,
+                  0
+                ]
+              ],
+              "x"
+            ],
+            false
+          ],
+          [
+            [
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              [
+                [
+                  1,
+                  0
+                ]
+              ],
+              "x"
+            ],
+            true
+          ],
+          [
+            [
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              [
+                [
+                  1,
+                  0
+                ]
+              ],
+              "y"
+            ],
+            true
+          ],
+          [
+            [
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              [
+                [
+                  0,
+                  0
+                ]
+              ],
+              "x"
+            ],
+            true
+          ],
+          [
+            [
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              [
+                [
+                  0,
+                  0
+                ]
+              ],
+              "x"
+            ],
+            true
+          ],
+          [
+            [
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              [
+                [
+                  0,
+                  0
+                ]
+              ],
+              "y"
+            ],
+            true
+          ],
+          [
+            [
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              "x"
+            ],
+            true
+          ],
+          [
+            [
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              "x"
+            ],
+            true
+          ],
+          [
+            [
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              "y"
+            ],
+            true
+          ],
+          [
+            [
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              [
+                [
+                  0,
+                  1
+                ]
+              ],
+              "x"
+            ],
+            false
+          ],
+          [
+            [
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              [
+                [
+                  0,
+                  1
+                ]
+              ],
+              "x"
+            ],
+            true
+          ],
+          [
+            [
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              [
+                [
+                  0,
+                  1
+                ]
+              ],
+              "y"
+            ],
+            true
+          ]
+        ]
+      },
+      "after shared": {
+        "decoder": [
+          [
+            [
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              [
+                [
+                  1,
+                  0
+                ]
+              ],
+              "x"
+            ],
+            false
+          ],
+          [
+            [
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              [
+                [
+                  1,
+                  0
+                ]
+              ],
+              "x"
+            ],
+            false
+          ],
+          [
+            [
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              [
+                [
+                  1,
+                  0
+                ]
+              ],
+              "y"
+            ],
+            true
+          ],
+          [
+            [
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              [
+                [
+                  0,
+                  0
+                ]
+              ],
+              "x"
+            ],
+            true
+          ],
+          [
+            [
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              [
+                [
+                  0,
+                  0
+                ]
+              ],
+              "x"
+            ],
+            true
+          ],
+          [
+            [
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              [
+                [
+                  0,
+                  0
+                ]
+              ],
+              "y"
+            ],
+            true
+          ],
+          [
+            [
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              "x"
+            ],
+            true
+          ],
+          [
+            [
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              "x"
+            ],
+            true
+          ],
+          [
+            [
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              "y"
+            ],
+            true
+          ],
+          [
+            [
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              [
+                [
+                  0,
+                  1
+                ]
+              ],
+              "x"
+            ],
+            false
+          ],
+          [
+            [
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              [
+                [
+                  0,
+                  1
+                ]
+              ],
+              "x"
+            ],
+            false
+          ],
+          [
+            [
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              [
+                [
+                  0,
+                  1
+                ]
+              ],
+              "y"
+            ],
+            true
+          ]
+        ]
+      },
+      "thorough report": {
+        "observed": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          [
+            [
+              1,
+              0
+            ]
+          ],
+          "x"
+        ],
+        "conflict": {
+          "cross/reuse/shared": "never",
+          "short/fresh/shared": "unknown"
+        }
+      }
+    },
+    "default report": {
+      "possible": {
+        "decoder": [
+          [
+            "unknown",
+            false
+          ],
+          [
+            "sometimes",
+            true
+          ],
+          [
+            "always",
+            true
+          ]
+        ]
+      },
+      "after shared": {
+        "observed": "sometimes",
+        "conflict": {
+          "cross/reuse/independent": false,
+          "cross/renamed/shared": true
+        }
+      },
+      "thorough report": {
+        "observed": "unknown",
+        "conflict": {
+          "mirror/reuse/shared": "never",
+          "short/fresh/shared": "unknown"
+        }
+      }
+    }
+  }
+}

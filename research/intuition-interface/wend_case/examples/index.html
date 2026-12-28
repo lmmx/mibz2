@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Can both spell blue-red? · Wend</title>
+<style>
+* {box-sizing:border-box}
+:root {color:#172f35; background:#f9f8f3; font:17px/1.52 system-ui,sans-serif}
+body {max-width:980px;margin:auto;padding:3.4rem 1.5rem}
+h1,h2 {font:normal 3.3rem/1.08 Georgia,serif;letter-spacing:-.04em;margin:.4em 0 .2em}
+h2 {font-size:2rem;letter-spacing:-.02em}
+p {max-width:65ch;margin:.6em 0 1em}
+small,footer {font-size:.87rem;color:#475f60}
+.kicker,legend {color:#006759;font-size:.74rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+code,output {white-space:nowrap;font:500 .94em monospace;background:#e7ece8;border-radius:.28em;padding:.1em .3em}
+section,footer {margin-top:2rem;padding-top:1.4rem;border-top:1px solid #b8c8c4}
+.panel {background:#fff;border:1px solid #d7e2de;border-radius:1.1rem;padding:1.6rem;margin:1.8rem 0 1rem}
+.grid {display:grid;grid-template-columns:1fr 1fr;gap:2.3rem;align-items:center}
+.controls {display:flex;gap:1.3rem;flex-wrap:wrap}
+fieldset {padding:0;border:0;margin:0;min-width:0}
+legend {padding:0 0 .38rem}
+button,summary,label {font:inherit;cursor:pointer}
+button,span.option {font-size:.91rem;background:#f1f4f2;color:#294c4d;padding:.58em .9em;border-radius:.55rem;display:inline-block;border:1px solid #cedad5}
+button,input:checked+span.option {background:#055e52;color:white;border-color:#055e52}
+label {position:relative}
+input {position:absolute;width:1px;height:1px;opacity:0}
+input:focus-visible+span,button:focus-visible,summary:focus-visible {outline:3px solid #c54e30;outline-offset:2px}
+button:hover,label:hover span {box-shadow:0 0 0 2px #b0cdc9}
+summary {font-weight:600;color:#005b52}
+details {margin-top:1.1rem}
+details p {margin:.7rem 0}
+svg {display:block;width:100%;max-width:380px;margin:auto}
+figure {margin:0;text-align:center}
+figcaption {font-size:.85rem;color:#3d5657}
+#answer {font:bold 1.2rem/1.25 system-ui;color:#005e50;display:block;margin-top:1.4rem}
+#explain {min-height:4.4em}
+#pairs {font-size:.85em}
+.pair {margin:1rem 0;background:white;border-radius:1rem;padding:1.2rem;gap:1rem}
+.report {border-top:1px solid #e2e6e1;padding-top:.95rem;display:flex;gap:.8rem;align-items:center;flex-wrap:wrap}
+aside {white-space:pre-wrap;padding:.9rem;background:#fff0d8;border-left:4px solid #c54e30}
+@media(max-width:750px){
+  :root {font-size:16px}
+  body {padding:1.8rem 1rem}
+  h1 {font-size:2.6rem}
+  .panel {padding:1rem}
+  .grid {grid-template-columns:1fr;gap:1.5rem}
+  .controls {gap:.8rem}
+  #explain {min-height:0}
+}
+</style>
+<header>
+<div class="kicker">Wend &nbsp; / &nbsp; An experiment in explanation</div>
+<h1>Can both spell <span style="white-space:nowrap">blue-red?</span></h1>
+<p>Choose <b>red</b> or <b>blue</b> for each slot. The left template is <code>{x}-red</code>.
+The right is <code id="template">blue-{x}</code>. Each can spell <b>blue-red</b> on its own.
+Can they do it together?</p>
+</header>
+
+<main>
+<div class="panel grid">
+<figure>
+<div id="plate" aria-hidden="true"></div>
+<figcaption>Rows give left outputs. Columns give right outputs.<br>
+<span style="color:#c54e30">●</span> red &nbsp; <span style="color:#195d96">◆</span> blue &nbsp; · &nbsp; A ring marks equal spellings.<br>
+A dot permits the pair. A slash rules it out.</figcaption>
+</figure>
+<div>
+<div class="controls">
+<fieldset><legend>Bindings</legend>
+<label><input name="shared" type="radio" value="1" checked><span class="option">Shared</span></label>
+<label><input name="shared" type="radio" value="0"><span class="option">Independent</span></label>
+</fieldset>
+<fieldset><legend>Right name</legend>
+<label><input name="name" type="radio" value="x" checked><span class="option">x</span></label>
+<label><input name="name" type="radio" value="y"><span class="option">y</span></label>
+</fieldset>
+</div>
+<div aria-live="polite">
+<strong id="answer"></strong><p id="explain"></p>
+<details><summary>Permitted pairs of values</summary><p id="pairs"></p></details>
+</div>
+<div class="report" style="margin-top:1rem">
+<fieldset><legend>Wend analysis</legend>
+<label><input name="mode" type="radio" value="0" checked><span class="option">Default</span></label>
+<label><input name="mode" type="radio" value="1"><span class="option">Thorough</span></label>
+</fieldset>
+<div>same <output id="report"></output></div>
+</div>
+</div>
+</div>
+<small>The diagram checks two ordinary strings. The report records what Wend established.
+Try a deeper analysis with sharing on and both names set to x. Which part of the display changes?</small>
+<details><summary>Inspect the argument for the starting templates</summary><p>Can both templates give the same name in one permitted comparison?</p><p>For red, blue, the left gives red-red, blue-red. The right gives blue-red, blue-blue.</p><p>With shared=True, the two slots share the name x. We may compare 2 pairs.</p><p>With shared=False, the bindings are independent. We may compare 4 pairs.</p><p>Pairing producers of identical names gives (blue, red). With shared=True, 0 of these pairs are allowed.</p><p>Pairing producers of identical names gives (blue, red). With shared=False, 1 of these pairs are allowed.</p><p>This covers every allowed pair. With shared=True, none match.</p><p>With shared=False, choose blue on the left and red on the right. Both give blue-red.</p><p>The two lists stayed fixed and the answer changed. To decide this question across both settings we need a distinction the lists omit.</p><p>Wend (default, shared=True) reports unknown.</p><p>Wend (thorough, shared=True) reports never.</p><p>Only the report changed. The exclusion here follows from checking the permitted pairs.</p></details>
+
+<section>
+<div class="kicker">01 &nbsp; / &nbsp; A missing comparison</div>
+<h2>Which mistake survives every example?</h2>
+<p>Imagine a rule that silently forbids <b>left red with right blue</b>, even with independent
+bindings. Would it change the matching pairs above? Try the other two right templates
+<code>red-{x}</code> and <code>{x}-red</code> as well.</p>
+<details><summary>Turn the comparison around</summary>
+<div class="grid pair">
+<figure><div aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 286"><g transform="translate(55 109)"><circle cx="-17" cy="0" r="10" fill="#c54e30"/><path d="M-3 0H3" stroke="#647579" stroke-width="2"/><path d="M17 -12l12 12-12 12-12-12Z" fill="#195d96"/></g><g transform="translate(55 217)"><path d="M-17 -12l12 12-12 12-12-12Z" fill="#195d96"/><path d="M-3 0H3" stroke="#647579" stroke-width="2"/><path d="M17 -12l12 12-12 12-12-12Z" fill="#195d96"/></g><g transform="translate(168 30)"><circle cx="-17" cy="0" r="10" fill="#c54e30"/><path d="M-3 0H3" stroke="#647579" stroke-width="2"/><circle cx="17" cy="0" r="10" fill="#c54e30"/></g><g transform="translate(288 30)"><circle cx="-17" cy="0" r="10" fill="#c54e30"/><path d="M-3 0H3" stroke="#647579" stroke-width="2"/><path d="M17 -12l12 12-12 12-12-12Z" fill="#195d96"/></g><g transform="translate(168 109)"><rect x="-55" y="-49" width="110" height="98" rx="12" fill="#edf4f3"/><circle r="5" fill="#164940"/></g><g transform="translate(288 109)"><rect x="-55" y="-49" width="110" height="98" rx="12" fill="#beecdf"/><circle r="23" fill="none" stroke="#006759" stroke-width="4"/><circle r="5" fill="#164940"/></g><g transform="translate(168 217)"><rect x="-55" y="-49" width="110" height="98" rx="12" fill="#edf4f3"/><circle r="5" fill="#164940"/></g><g transform="translate(288 217)"><rect x="-55" y="-49" width="110" height="98" rx="12" fill="#edf4f3"/><circle r="5" fill="#164940"/></g></svg></div><figcaption>Independent bindings, colours swapped</figcaption></figure>
+<div><p>None of those equalities uses the forbidden pair. Now try <code>{x}-blue</code> and
+<code>red-{x}</code>. Only left red with right blue produces the same name. The mistaken rule
+would lose this match.</p>
+<p>In the larger trial, 64 of 4,096 permission tables fit every original set of
+matches. Adding the reflected questions leaves one.</p></div></div>
+</details>
+</section>
+
+<section>
+<div class="kicker">02 &nbsp; / &nbsp; A missing control</div>
+<h2>Will the two pictures stay alike?</h2>
+<p>Both comparisons start independent. Only the name of the right slot differs.
+Predict which ring will lose its dot when both comparisons switch to shared bindings.</p>
+<div class="grid pair">
+<figure><div id="first" aria-hidden="true"></div><figcaption>Right template <code>blue-{x}</code></figcaption></figure>
+<figure><div id="second" aria-hidden="true"></div><figcaption>Right template <code>blue-{y}</code></figcaption></figure>
+</div>
+<button id="toggle" type="button">Share both</button>
+<p id="contrast" aria-live="polite"></p>
+</section>
+
+<section>
+<div class="kicker">03 &nbsp; / &nbsp; Try another shape</div>
+<h2>Does each occurrence get a choice?</h2>
+<p>Compare <code>{x}-{x}</code> with the literal <code>red-blue</code>. Set
+<code>shared=False</code>. Can they match?</p>
+<details><summary>Check the bindings</summary>
+<p>No. Independence frees the two templates from one another. Each still gets one binding
+per name. The left can give only <b>red-red, blue-blue</b>. The right has no slots.
+Wend reports <code>unknown</code> by default and <code>never</code> in thorough mode.</p>
+</details>
+</section>
+</main>
+<footer>Wend b3bd4975 · Recorded calls to relate · Equality of rendered names only.
+All controls work offline. No answers are collected.</footer>
+
+<script>
+const cards={"x0": {"pairs": ["red + red", "red + blue", "blue + red", "blue + blue"], "possible": true, "reason": "Left blue and right red are allowed together. Both give blue-red.", "reports": ["sometimes", "sometimes"], "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 360 286\"><g transform=\"translate(55 109)\"><circle cx=\"-17\" cy=\"0\" r=\"10\" fill=\"#c54e30\"/><path d=\"M-3 0H3\" stroke=\"#647579\" stroke-width=\"2\"/><circle cx=\"17\" cy=\"0\" r=\"10\" fill=\"#c54e30\"/></g><g transform=\"translate(55 217)\"><path d=\"M-17 -12l12 12-12 12-12-12Z\" fill=\"#195d96\"/><path d=\"M-3 0H3\" stroke=\"#647579\" stroke-width=\"2\"/><circle cx=\"17\" cy=\"0\" r=\"10\" fill=\"#c54e30\"/></g><g transform=\"translate(168 30)\"><path d=\"M-17 -12l12 12-12 12-12-12Z\" fill=\"#195d96\"/><path d=\"M-3 0H3\" stroke=\"#647579\" stroke-width=\"2\"/><circle cx=\"17\" cy=\"0\" r=\"10\" fill=\"#c54e30\"/></g><g transform=\"translate(288 30)\"><path d=\"M-17 -12l12 12-12 12-12-12Z\" fill=\"#195d96\"/><path d=\"M-3 0H3\" stroke=\"#647579\" stroke-width=\"2\"/><path d=\"M17 -12l12 12-12 12-12-12Z\" fill=\"#195d96\"/></g><g transform=\"translate(168 109)\"><rect x=\"-55\" y=\"-49\" width=\"110\" height=\"98\" rx=\"12\" fill=\"#edf4f3\"/><circle r=\"5\" fill=\"#164940\"/></g><g transform=\"translate(288 109)\"><rect x=\"-55\" y=\"-49\" width=\"110\" height=\"98\" rx=\"12\" fill=\"#edf4f3\"/><circle r=\"5\" fill=\"#164940\"/></g><g transform=\"translate(168 217)\"><rect x=\"-55\" y=\"-49\" width=\"110\" height=\"98\" rx=\"12\" fill=\"#beecdf\"/><circle r=\"23\" fill=\"none\" stroke=\"#006759\" stroke-width=\"4\"/><circle r=\"5\" fill=\"#164940\"/></g><g transform=\"translate(288 217)\"><rect x=\"-55\" y=\"-49\" width=\"110\" height=\"98\" rx=\"12\" fill=\"#edf4f3\"/><circle r=\"5\" fill=\"#164940\"/></g></svg>"}, "x1": {"pairs": ["red + red", "blue + blue"], "possible": false, "reason": "The left needs blue and the right needs red. A single x cannot take both values in one comparison.", "reports": ["unknown", "never"], "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 360 286\"><g transform=\"translate(55 109)\"><circle cx=\"-17\" cy=\"0\" r=\"10\" fill=\"#c54e30\"/><path d=\"M-3 0H3\" stroke=\"#647579\" stroke-width=\"2\"/><circle cx=\"17\" cy=\"0\" r=\"10\" fill=\"#c54e30\"/></g><g transform=\"translate(55 217)\"><path d=\"M-17 -12l12 12-12 12-12-12Z\" fill=\"#195d96\"/><path d=\"M-3 0H3\" stroke=\"#647579\" stroke-width=\"2\"/><circle cx=\"17\" cy=\"0\" r=\"10\" fill=\"#c54e30\"/></g><g transform=\"translate(168 30)\"><path d=\"M-17 -12l12 12-12 12-12-12Z\" fill=\"#195d96\"/><path d=\"M-3 0H3\" stroke=\"#647579\" stroke-width=\"2\"/><circle cx=\"17\" cy=\"0\" r=\"10\" fill=\"#c54e30\"/></g><g transform=\"translate(288 30)\"><path d=\"M-17 -12l12 12-12 12-12-12Z\" fill=\"#195d96\"/><path d=\"M-3 0H3\" stroke=\"#647579\" stroke-width=\"2\"/><path d=\"M17 -12l12 12-12 12-12-12Z\" fill=\"#195d96\"/></g><g transform=\"translate(168 109)\"><rect x=\"-55\" y=\"-49\" width=\"110\" height=\"98\" rx=\"12\" fill=\"#edf4f3\"/><circle r=\"5\" fill=\"#164940\"/></g><g transform=\"translate(288 109)\"><rect x=\"-55\" y=\"-49\" width=\"110\" height=\"98\" rx=\"12\" fill=\"#f1ece6\"/><path d=\"M-39 35L39 -35\" stroke=\"#9b7659\" stroke-width=\"4\"/></g><g transform=\"translate(168 217)\"><rect x=\"-55\" y=\"-49\" width=\"110\" height=\"98\" rx=\"12\" fill=\"#f1ece6\"/><circle r=\"23\" fill=\"none\" stroke=\"#006759\" stroke-width=\"4\"/><path d=\"M-39 35L39 -35\" stroke=\"#9b7659\" stroke-width=\"4\"/></g><g transform=\"translate(288 217)\"><rect x=\"-55\" y=\"-49\" width=\"110\" height=\"98\" rx=\"12\" fill=\"#edf4f3\"/><circle r=\"5\" fill=\"#164940\"/></g></svg>"}, "y0": {"pairs": ["red + red", "red + blue", "blue + red", "blue + blue"], "possible": true, "reason": "Left blue and right red are allowed together. Both give blue-red.", "reports": ["sometimes", "sometimes"], "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 360 286\"><g transform=\"translate(55 109)\"><circle cx=\"-17\" cy=\"0\" r=\"10\" fill=\"#c54e30\"/><path d=\"M-3 0H3\" stroke=\"#647579\" stroke-width=\"2\"/><circle cx=\"17\" cy=\"0\" r=\"10\" fill=\"#c54e30\"/></g><g transform=\"translate(55 217)\"><path d=\"M-17 -12l12 12-12 12-12-12Z\" fill=\"#195d96\"/><path d=\"M-3 0H3\" stroke=\"#647579\" stroke-width=\"2\"/><circle cx=\"17\" cy=\"0\" r=\"10\" fill=\"#c54e30\"/></g><g transform=\"translate(168 30)\"><path d=\"M-17 -12l12 12-12 12-12-12Z\" fill=\"#195d96\"/><path d=\"M-3 0H3\" stroke=\"#647579\" stroke-width=\"2\"/><circle cx=\"17\" cy=\"0\" r=\"10\" fill=\"#c54e30\"/></g><g transform=\"translate(288 30)\"><path d=\"M-17 -12l12 12-12 12-12-12Z\" fill=\"#195d96\"/><path d=\"M-3 0H3\" stroke=\"#647579\" stroke-width=\"2\"/><path d=\"M17 -12l12 12-12 12-12-12Z\" fill=\"#195d96\"/></g><g transform=\"translate(168 109)\"><rect x=\"-55\" y=\"-49\" width=\"110\" height=\"98\" rx=\"12\" fill=\"#edf4f3\"/><circle r=\"5\" fill=\"#164940\"/></g><g transform=\"translate(288 109)\"><rect x=\"-55\" y=\"-49\" width=\"110\" height=\"98\" rx=\"12\" fill=\"#edf4f3\"/><circle r=\"5\" fill=\"#164940\"/></g><g transform=\"translate(168 217)\"><rect x=\"-55\" y=\"-49\" width=\"110\" height=\"98\" rx=\"12\" fill=\"#beecdf\"/><circle r=\"23\" fill=\"none\" stroke=\"#006759\" stroke-width=\"4\"/><circle r=\"5\" fill=\"#164940\"/></g><g transform=\"translate(288 217)\"><rect x=\"-55\" y=\"-49\" width=\"110\" height=\"98\" rx=\"12\" fill=\"#edf4f3\"/><circle r=\"5\" fill=\"#164940\"/></g></svg>"}, "y1": {"pairs": ["red + red", "red + blue", "blue + red", "blue + blue"], "possible": true, "reason": "Left blue and right red are allowed together. Both give blue-red.", "reports": ["sometimes", "sometimes"], "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 360 286\"><g transform=\"translate(55 109)\"><circle cx=\"-17\" cy=\"0\" r=\"10\" fill=\"#c54e30\"/><path d=\"M-3 0H3\" stroke=\"#647579\" stroke-width=\"2\"/><circle cx=\"17\" cy=\"0\" r=\"10\" fill=\"#c54e30\"/></g><g transform=\"translate(55 217)\"><path d=\"M-17 -12l12 12-12 12-12-12Z\" fill=\"#195d96\"/><path d=\"M-3 0H3\" stroke=\"#647579\" stroke-width=\"2\"/><circle cx=\"17\" cy=\"0\" r=\"10\" fill=\"#c54e30\"/></g><g transform=\"translate(168 30)\"><path d=\"M-17 -12l12 12-12 12-12-12Z\" fill=\"#195d96\"/><path d=\"M-3 0H3\" stroke=\"#647579\" stroke-width=\"2\"/><circle cx=\"17\" cy=\"0\" r=\"10\" fill=\"#c54e30\"/></g><g transform=\"translate(288 30)\"><path d=\"M-17 -12l12 12-12 12-12-12Z\" fill=\"#195d96\"/><path d=\"M-3 0H3\" stroke=\"#647579\" stroke-width=\"2\"/><path d=\"M17 -12l12 12-12 12-12-12Z\" fill=\"#195d96\"/></g><g transform=\"translate(168 109)\"><rect x=\"-55\" y=\"-49\" width=\"110\" height=\"98\" rx=\"12\" fill=\"#edf4f3\"/><circle r=\"5\" fill=\"#164940\"/></g><g transform=\"translate(288 109)\"><rect x=\"-55\" y=\"-49\" width=\"110\" height=\"98\" rx=\"12\" fill=\"#edf4f3\"/><circle r=\"5\" fill=\"#164940\"/></g><g transform=\"translate(168 217)\"><rect x=\"-55\" y=\"-49\" width=\"110\" height=\"98\" rx=\"12\" fill=\"#beecdf\"/><circle r=\"23\" fill=\"none\" stroke=\"#006759\" stroke-width=\"4\"/><circle r=\"5\" fill=\"#164940\"/></g><g transform=\"translate(288 217)\"><rect x=\"-55\" y=\"-49\" width=\"110\" height=\"98\" rx=\"12\" fill=\"#edf4f3\"/><circle r=\"5\" fill=\"#164940\"/></g></svg>"}};
+const el=id=>document.getElementById(id);
+function value(name) { return document.querySelector('input[name="'+name+'"]:checked').value; }
+function draw() {
+  const card=cards[value("name")+value("shared")];
+  el("template").textContent="blue-{"+value("name")+"}";
+  el("plate").innerHTML=card.svg;
+  el("answer").textContent=card.possible?"Yes, one permitted match.":"No permitted match.";
+  el("explain").textContent=card.reason;
+  el("pairs").textContent=card.pairs.join("  ·  ");
+  el("report").textContent=card.reports[value("mode")];
+}
+let sharing=false;
+function compare() {
+  const suffix=sharing?"1":"0";
+  el("first").innerHTML=cards["x"+suffix].svg;
+  el("second").innerHTML=cards["y"+suffix].svg;
+  el("toggle").textContent=sharing?"Restore independence":"Share both";
+  el("contrast").textContent=sharing?
+    "Only x loses the match. The same name now requires the same value. The name y still has its own choice.":
+    "Both pictures allow all four pairs and have one match.";
+}
+document.querySelectorAll("input").forEach(input=>input.addEventListener("change",draw));
+el("toggle").addEventListener("click",()=>{sharing=!sharing;compare()});
+draw();
+compare();
+</script>
+</html>
