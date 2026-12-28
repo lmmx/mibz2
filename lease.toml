@@ -10,4 +10,4 @@ programmes = ["explore"]
 question = "Can the existing first-return exposition lab be preserved at research/intuition-interface/ with its original prototype histories and identical offline outputs, without changing the production graph? Owner-requested branch checkpoint only."
 checkpoint = "research/intuition-interface"
 base = "10320074ab71d075a789168dd266b3ea43e813d7"
-released = false
+released = true
