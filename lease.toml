@@ -11,4 +11,4 @@ question = "How do the author's interventions in the 146-message film drafting r
 draws_on = ["cd9d5c51fcde14a1a34f096ae3f1b96729369d67:research/explainer-film/SOCIAL-DRAFTING.md", "research/explainer-film/SOCIAL.md@10320074ab71d075a789168dd266b3ea43e813d7"]
 checkpoint = "research/film-drafting-language"
 base = "10320074ab71d075a789168dd266b3ea43e813d7"
-released = false
+released = true
