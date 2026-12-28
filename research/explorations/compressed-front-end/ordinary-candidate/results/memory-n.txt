@@ -1,337 +1,604 @@
 the pool's attempt, the peak in bytes, shipped then this decoder; ../fused/memory/split.py. First 5 runs of every file; then 31 runs in turn of each that was above +5% by the median or the
 highest: 'ours' this decoder against shipped, 'null' shipped against itself. overlap 4: every request for 100,000 bytes or more waits 4 ms
 == 2 workers, overlap 0: first look
-1447 files, 2 workers, 5 runs, overlap 0: 461 refused; most held at a refusal 18446744073709551568 and 18446744073709551464, not the same in 8; refused by one alone 0; attempt's peak: median above 5%: 11, highest above 5%: 12; worst median +72.91%, worst highest +22.30%, mean -7.31%
-   +72.91%  -41.40%  median 1227777 2122898  highest 3631431 2128101  files/order-5-91.bz2
-   +16.69%   -3.85%  median 4350844 5077043  highest 5280527 5077043  files/order-6-59.bz2
-   +16.27%   -2.01%  median 14508952 16870138  highest 18135460 17770922  files/order-1-14.bz2
+1558 files, 2 workers, 5 runs, overlap 0: 463 refused; most held at a refusal 144 and 152, not the same in 6; refused by one alone 0; attempt's peak: median above 5%: 13, highest above 5%: 17; worst median +48.22%, worst highest +73.33%, mean -8.06%
+   +48.22%  -67.55%  median 1866976 2767268  highest 8527351 2767268  files/order-4-68.bz2
+   +12.01%   -2.06%  median 10007540 11209476  highest 11800837 11557229  files/order-4-61.bz2
+   +11.87%   +0.00%  median 4619174 5167488  highest 5167272 5167488  files/order-4-67.bz2
 -- ours, 31 runs of those above
-22 files, 2 workers, 31 runs, overlap 0: 10 refused; most held at a refusal 0 and 0, not the same in 0; refused by one alone 0; attempt's peak: median above 5%: 0, highest above 5%: 2; worst median +0.90%, worst highest +8.58%, mean -5.06%
-    +0.90%   +2.31%  median 6584559 6644103  highest 6694707 6849415  in/wiki-2.bz2
-    +0.63%   +7.34%  median 3289854 3310541  highest 3289854 3531487  files/order-4-51.bz2
-    +0.00%   +0.00%  median 11650110 11650430  highest 12550110 12550446  made/tight-255-0-both.bz2
-    +0.00%   +0.00%  median 11656590 11656910  highest 12556590 12556926  made/tight-255-1-both.bz2
-    +0.00%   +0.00%  median 11658894 11659214  highest 12558894 12559230  made/tight-255-2-both.bz2
-    +0.00%   +0.00%  median 11659070 11659390  highest 12559070 12559406  made/tight-3-both.bz2
-    -0.26%   -0.25%  median 19851753 19801114  highest 19979622 19928983  in/mixed-6.bz2
-    -0.70%   +8.58%  median 12789806 12700580  highest 12789806 13887009  made/deepest-last.bz2
-    -0.72%   -0.72%  median 12435185 12345903  highest 12435185 12345903  made/rows-in-all-65537-first.bz2
-    -0.72%   -0.72%  median 12435185 12345903  highest 12435185 12345903  made/rows-in-all-65537-first.bz2
-    -0.72%   -1.08%  median 12405848 12316566  highest 13152516 13010816  made/steps-3-last.bz2
-    -0.75%   -1.30%  median 13576033 13474285  highest 14725864 14533862  made/rows-65567-last.bz2
-    -1.49%   -1.49%  median 14463207 14248291  highest 14463207 14248291  made/rows-taken-65567-last.bz2
-    -1.98%   -1.97%  median 27308635 26767596  highest 29870946 29281073  files/order-6-75.bz2
-    -2.43%   -5.95%  median 19398622 18926408  highest 22129395 20813543  files/order-4-84.bz2
-    -3.70%   -3.70%  median 18728642 18036070  highest 18728642 18036070  files/order-1-56.bz2
-    -3.85%   -3.85%  median 5280527 5077043  highest 5280527 5077043  files/order-6-59.bz2
-    -5.57%  -19.42%  median 21906805 20686208  highest 26362965 21242699  files/order-2-57.bz2
-    -8.83%   -2.41%  median 12258474 11175779  highest 12417774 12118386  made/rows-65567-both.bz2
-   -10.75%   -2.01%  median 14508952 12949707  highest 18135460 17770922  files/order-1-14.bz2
-   -29.06%   -0.72%  median 12405848 8801272  highest 12405848 12316566  made/steps-4-last.bz2
-   -41.40%  -41.40%  median 3631431 2128069  highest 3631431 2128133  files/order-5-91.bz2
+24 files, 2 workers, 31 runs, overlap 0: 13 refused; most held at a refusal 144 and 152, not the same in 2; refused by one alone 0; attempt's peak: median above 5%: 5, highest above 5%: 5; worst median +21.61%, worst highest +19.10%, mean -2.68%
+   +21.61%   +5.45%  median 2811039 3418551  highest 3343497 3525702  files/order-4-51.bz2
+    +7.73%   +7.17%  median 11654102 12554454  highest 12554102 13454470  made/tight-1-both.bz2
+    +7.72%   +0.00%  median 11658438 12558790  highest 12558438 12558790  made/tight-0-both.bz2
+    +7.72%   +0.00%  median 11659070 12559422  highest 12559070 12559422  made/tight-3-both.bz2
+    +7.72%   +0.00%  median 11663678 12564030  highest 12563678 12564030  made/tight-2-both.bz2
+    +4.61%  +19.10%  median 13127771 13732339  highest 13786689 16419298  files/refused-par.bz2
+    +2.51%   -1.64%  median 14002102 14354172  highest 14659140 14418182  made/rows-65567-last.bz2
+    +0.02%  -41.40%  median 1227777 1228009  highest 3631431 2128117  files/order-5-91.bz2
+    +0.01%   +0.01%  median 2395852 2396116  highest 3295928 3296192  made/deepest-both.bz2
+    +0.00%   +0.00%  median 11656590 11656926  highest 12556590 12556942  made/tight-255-1-both.bz2
+    +0.00%   -2.06%  median 9821848 9822128  highest 11800837 11557229  files/order-4-61.bz2
+    +0.00%   +0.00%  median 12550110 12550462  highest 12550110 12550462  made/tight-255-0-both.bz2
+    +0.00%   +0.00%  median 12550110 12550462  highest 12550110 12550462  made/tight-255-0-both.bz2
+    -0.22%   +8.07%  median 4325652 4316202  highest 4325652 4674748  files/order-5-93.bz2
+    -1.17%   -1.65%  median 178124516 176034637  highest 180089616 177114008  in/attack-steps.bz2
+    -1.41%   -1.26%  median 10375113 10228659  highest 11038471 10899713  made/rows-65567-two.bz2
+    -2.16%   -2.77%  median 12325526 12059114  highest 12417774 12073664  made/rows-65567-both.bz2
+    -2.25%  -12.62%  median 4619174 4515032  highest 5167272 4515032  files/order-4-67.bz2
+    -3.31%   -3.31%  median 23638645 22856364  highest 23638645 22856364  files/order-1-90.bz2
+    -5.27%  -17.40%  median 16036188 15191202  highest 19531042 16132818  files/order-1-89.bz2
+    -5.35%   -6.96%  median 18728642 17726322  highest 24285796 22595190  files/order-1-56.bz2
+    -6.61%   +9.68%  median 22026371 20569543  highest 22026371 24158987  files/order-4-14.bz2
+   -18.09%   +0.00%  median 5266056 4313464  highest 5757328 5757592  made/deepest-two.bz2
+   -78.10%  -67.55%  median 8527351 1867192  highest 8527351 2767268  files/order-4-68.bz2
 -- null, 31 runs of those above
-22 files, 2 workers, 31 runs, overlap 0: 10 refused; most held at a refusal 0 and 0, not the same in 0; refused by one alone 0; attempt's peak: median above 5%: 0, highest above 5%: 0; worst median +2.34%, worst highest +2.48%, mean +0.12%
-    +2.34%   +0.52%  median 12059431 12341744  highest 12353262 12417774  made/rows-65567-both.bz2
-    +0.24%   +0.78%  median 19803942 19851753  highest 19949414 20104273  in/mixed-6.bz2
-    +0.00%   +2.48%  median 27308635 27308635  highest 29148962 29870946  files/order-6-75.bz2
-    +0.00%   +0.38%  median 12405848 12405848  highest 13104856 13154899  made/steps-3-last.bz2
-    +0.00%   +0.02%  median 21906805 21906805  highest 21924735 21928321  files/order-2-57.bz2
-    +0.00%   +0.00%  median 19398622 19398622  highest 21361464 21361464  files/order-4-84.bz2
-    +0.00%   +0.00%  median 18728642 18728642  highest 18728642 18728642  files/order-1-56.bz2
-    +0.00%   +0.00%  median 12789806 12789806  highest 12789806 12789806  made/deepest-last.bz2
-    +0.00%   +0.00%  median 12435185 12435185  highest 12435185 12435185  made/rows-in-all-65537-first.bz2
-    +0.00%   +0.00%  median 12435185 12435185  highest 12435185 12435185  made/rows-in-all-65537-first.bz2
-    +0.00%   +0.00%  median 12405848 12405848  highest 12405848 12405848  made/steps-4-last.bz2
-    +0.00%   +0.00%  median 11659070 11659070  highest 12559070 12559070  made/tight-3-both.bz2
-    +0.00%   +0.00%  median 11658894 11658894  highest 12558894 12558894  made/tight-255-2-both.bz2
-    +0.00%   +0.00%  median 11656590 11656590  highest 12556590 12556590  made/tight-255-1-both.bz2
-    +0.00%   +0.00%  median 11650110 11650110  highest 12550110 12550110  made/tight-255-0-both.bz2
-    +0.00%   +0.00%  median 6584435 6584435  highest 6694707 6694707  in/wiki-2.bz2
-    +0.00%   +0.00%  median 5280527 5280527  highest 5280527 5280527  files/order-6-59.bz2
-    +0.00%   +0.00%  median 3631431 3631431  highest 3631431 3631431  files/order-5-91.bz2
-    +0.00%   +0.00%  median 3289854 3289854  highest 3289854 3289854  files/order-4-51.bz2
-    +0.00%   -0.00%  median 14463207 14463207  highest 14463351 14463207  made/rows-taken-65567-last.bz2
-    +0.00%   -0.07%  median 13576033 13576033  highest 14729271 14718715  made/rows-65567-last.bz2
-    +0.00%  -19.06%  median 14508952 14508952  highest 17925648 14508952  files/order-1-14.bz2
+24 files, 2 workers, 31 runs, overlap 0: 13 refused; most held at a refusal 0 and 56, not the same in 1; refused by one alone 0; attempt's peak: median above 5%: 2, highest above 5%: 2; worst median +7.73%, worst highest +45.09%, mean -3.47%
+    +7.73%   +0.00%  median 11650110 12550110  highest 12550110 12550110  made/tight-255-0-both.bz2
+    +7.72%   +7.17%  median 11656590 12556590  highest 12556590 13456590  made/tight-255-1-both.bz2
+    +0.43%   +0.00%  median 9708630 9750600  highest 11800837 11800837  files/order-4-61.bz2
+    +0.08%   +0.01%  median 178137107 178280840  highest 179374504 179397404  in/attack-steps.bz2
+    +0.00%  +45.09%  median 10375113 10375113  highest 10911239 15831065  made/rows-65567-two.bz2
+    +0.00%   +4.51%  median 2811039 2811039  highest 3289854 3438321  files/order-4-51.bz2
+    +0.00%   +0.00%  median 23638645 23638645  highest 23638645 23638645  files/order-1-90.bz2
+    +0.00%   +0.00%  median 22026371 22026371  highest 22026371 22026371  files/order-4-14.bz2
+    +0.00%   +0.00%  median 18728642 18728642  highest 24148956 24148956  files/order-1-56.bz2
+    +0.00%   +0.00%  median 16036188 16036188  highest 19531042 19531042  files/order-1-89.bz2
+    +0.00%   +0.00%  median 12550110 12550110  highest 12550110 12550110  made/tight-255-0-both.bz2
+    +0.00%   +0.00%  median 11658438 11658438  highest 12558438 12558438  made/tight-0-both.bz2
+    +0.00%   +0.00%  median 11654102 11654102  highest 12554102 12554102  made/tight-1-both.bz2
+    +0.00%   +0.00%  median 5266056 5266056  highest 5757328 5757328  made/deepest-two.bz2
+    +0.00%   +0.00%  median 4619174 4619174  highest 5167272 5167272  files/order-4-67.bz2
+    +0.00%   +0.00%  median 4325652 4325652  highest 4325652 4325652  files/order-5-93.bz2
+    +0.00%   +0.00%  median 2395852 2395852  highest 3295928 3295928  made/deepest-both.bz2
+    +0.00%   +0.00%  median 1227777 1227777  highest 3631431 3631431  files/order-5-91.bz2
+    +0.00%   -0.21%  median 13127771 13127771  highest 13801033 13772345  files/refused-par.bz2
+    -0.18%   -0.26%  median 12323618 12301881  highest 12417774 12385006  made/rows-65567-both.bz2
+    -6.68%   +0.00%  median 14547139 13576033  highest 14752333 14752333  made/rows-65567-last.bz2
+    -7.16%   +0.00%  median 12563678 11663678  highest 12563678 12563678  made/tight-2-both.bz2
+    -7.17%  -12.54%  median 12559070 11659070  highest 14359326 12559070  made/tight-3-both.bz2
+   -78.11%   +0.00%  median 8527351 1866976  highest 8527351 8527351  files/order-4-68.bz2
 == 4 workers, overlap 0: first look
-1447 files, 4 workers, 5 runs, overlap 0: 461 refused; most held at a refusal 144 and 152, not the same in 4; refused by one alone 0; attempt's peak: median above 5%: 3, highest above 5%: 4; worst median +69.82%, worst highest +41.35%, mean -11.25%
-   +69.82%   -0.64%  median 1289506 2189791  highest 2203894 2189791  f/a2.bz2
-   +33.72%  -10.35%  median 2669560 3569692  highest 3981852 3569716  files/order-4-36.bz2
-    +6.68%   -2.83%  median 9197128 9811577  highest 10097228 9811673  files/order-2-33.bz2
+1558 files, 4 workers, 5 runs, overlap 0: 463 refused; most held at a refusal 144 and 152, not the same in 4; refused by one alone 0; attempt's peak: median above 5%: 5, highest above 5%: 5; worst median +63.49%, worst highest +41.36%, mean -11.42%
+   +63.49%  -25.73%  median 1418136 2318460  highest 3121872 2318492  files/order-1-92.bz2
+   +38.61%   -7.45%  median 12175313 16875849  highest 18251351 16891725  files/order-5-99.bz2
+   +25.34%   +0.00%  median 3552716 4452928  highest 6252824 6253036  made/deepest-both.bz2
 -- ours, 31 runs of those above
-7 files, 4 workers, 31 runs, overlap 0: 2 refused; most held at a refusal 0 and 0, not the same in 0; refused by one alone 0; attempt's peak: median above 5%: 0, highest above 5%: 0; worst median +0.01%, worst highest +0.00%, mean -0.40%
-    +0.01%   -0.64%  median 1289506 1289691  highest 2203894 2189791  f/a2.bz2
-    +0.01%  -73.82%  median 2176178 2176306  highest 8313582 2176306  made/steps-5-first.bz2
-    +0.00%   +0.00%  median 18372066 18372370  highest 20172066 20172402  made/tight-1-both.bz2
-    +0.00%   +0.00%  median 18376346 18376650  highest 20176346 20176682  made/tight-0-both.bz2
-    +0.00%   +0.00%  median 18376682 18376986  highest 20176682 20177018  made/tight-255-2-both.bz2
-    +0.00%   +0.00%  median 3569660 3569692  highest 4469736 4469792  files/order-4-36.bz2
-    -2.83%   -2.83%  median 10097228 9811673  highest 10097228 9811673  files/order-2-33.bz2
+9 files, 4 workers, 31 runs, overlap 0: 6 refused; most held at a refusal 144 and 152, not the same in 2; refused by one alone 0; attempt's peak: median above 5%: 2, highest above 5%: 1; worst median +25.34%, worst highest +33.62%, mean -5.83%
+   +25.34%  +33.62%  median 3552716 4452904  highest 5354884 7155240  made/deepest-both.bz2
+    +5.57%   -3.76%  median 9197128 9709462  highest 10097372 9717848  files/order-2-33.bz2
+    +0.01%  -73.82%  median 2176154 2176306  highest 8313662 2176306  made/steps-1-first.bz2
+    +0.01%   +0.01%  median 2176178 2176330  highest 2176178 2176330  made/steps-7-first.bz2
+    +0.00%   +0.00%  median 18372066 18372402  highest 20172210 20172434  made/tight-1-both.bz2
+    -1.12%   -1.12%  median 7028325 6949325  highest 7028325 6949325  in/noise-1.bz2
+   -10.88%   -7.45%  median 11837855 10549348  highest 18251455 16891837  files/order-5-99.bz2
+   -16.81%  -11.13%  median 5352784 4452928  highest 8055056 7158372  made/deepest-both.bz2
+   -54.57%  -25.73%  median 3121872 1418352  highest 3121872 2318492  files/order-1-92.bz2
 -- null, 31 runs of those above
-7 files, 4 workers, 31 runs, overlap 0: 2 refused; most held at a refusal 0 and 0, not the same in 0; refused by one alone 0; attempt's peak: median above 5%: 0, highest above 5%: 0; worst median +0.00%, worst highest +4.46%, mean +0.00%
-    +0.00%   +4.46%  median 18372066 18372066  highest 20172066 21072578  made/tight-1-both.bz2
-    +0.00%   +0.00%  median 18376682 18376682  highest 20176682 20176682  made/tight-255-2-both.bz2
-    +0.00%   +0.00%  median 18376346 18376346  highest 20176346 20176346  made/tight-0-both.bz2
-    +0.00%   +0.00%  median 10097228 10097228  highest 10097228 10097228  files/order-2-33.bz2
-    +0.00%   +0.00%  median 2669584 2669584  highest 4469736 4469736  files/order-4-36.bz2
-    +0.00%   +0.00%  median 2176178 2176178  highest 2176178 2176178  made/steps-5-first.bz2
-    +0.00%   +0.00%  median 1289506 1289506  highest 2203894 2203894  f/a2.bz2
-== 10 workers, overlap 0: first look
-1447 files, 10 workers, 5 runs, overlap 0: 461 refused; most held at a refusal 144 and 152, not the same in 6; refused by one alone 0; attempt's peak: median above 5%: 16, highest above 5%: 24; worst median +40.41%, worst highest +41.36%, mean -11.33%
-   +40.41%   +0.01%  median 2255174 3166445  highest 3166324 3166637  found/pool-hurt-11.bz2
-   +27.10%  +23.04%  median 6434426 8177860  highest 7391638 9094464  tiny/alt-1000.bz2
-   +26.22%  +14.77%  median 3424856 4322984  highest 6123020 7027652  made/deepest-both.bz2
--- ours, 31 runs of those above
-35 files, 10 workers, 31 runs, overlap 0: 6 refused; most held at a refusal 0 and 152, not the same in 1; refused by one alone 0; attempt's peak: median above 5%: 5, highest above 5%: 4; worst median +10.90%, worst highest +16.23%, mean -1.61%
-   +10.90%   -1.80%  median 7390606 8195906  highest 9268526 9101346  tiny/alt-1000.bz2
-    +9.38%   -1.90%  median 8376990 9162971  highest 9381364 9203184  tiny/text-1000.bz2
-    +9.32%   -1.60%  median 8367592 9147635  highest 9338138 9188347  tiny/wiki-1000.bz2
-    +6.77%   -3.61%  median 30412056 32472468  highest 45663476 44016388  made/rows-taken-65567-both.bz2
-    +5.60%   -2.24%  median 38334112 40481776  highest 53208536 52017972  made/rows-taken-65535-both.bz2
-    +0.93%  +13.64%  median 14891383 15030345  highest 17360864 19728369  in/wiki-4.bz2
-    +0.67%   -0.01%  median 22760960 22913806  highest 26184152 26182794  in/wiki-9.bz2
-    +0.61%   -5.55%  median 13307021 13388625  highest 16214345 15314317  in/wiki-2.bz2
-    +0.44%   +0.00%  median 22005640 22103008  highest 28225140 28225400  in/wiki-8.bz2
-    +0.43%   -4.58%  median 19698282 19783390  highest 26453423 25240715  in/flushed-3.bz2
-    +0.35%   -0.23%  median 3155250 3166392  highest 3238462 3231045  found/pool-hurt-11.bz2
-    +0.01%  -10.79%  median 9021315 9022062  highest 12131597 10823028  in/flushed-1.bz2
-    +0.01%  -73.82%  median 2176154 2176282  highest 8313558 2176282  made/steps-1-first.bz2
-    +0.01%   +0.01%  median 2176178 2176306  highest 2176178 2176306  made/steps-7-first.bz2
-    +0.01%  -63.00%  median 2176178 2176306  highest 8313686 3076382  made/steps-2-first.bz2
-    +0.00%   +7.88%  median 19151310 19151662  highest 22832446 24632566  made/tight-2-both.bz2
-    +0.00%   -3.09%  median 23002848 23003108  highest 29125428 28225400  in/wiki-8.bz2
-    +0.00%   +0.00%  median 29490728 29490776  highest 29490728 29490776  in/wiki-9.bz2
-    +0.00%   +0.00%  median 18443082 18443092  highest 24036592 24036648  in/wiki-6.bz2
-    -0.03%   +0.00%  median 13528512 13524591  highest 17637585 17637657  in/wiki-3.bz2
-    -0.59%   -0.59%  median 13678930 13598655  highest 13678930 13598807  files/order-3-63.bz2
-    -0.95%  -13.49%  median 9978356 9883166  highest 13414330 11604606  in/wiki-1.bz2
-    -0.97%   +6.42%  median 12918359 12792935  highest 12918503 13747823  files/order-3-16.bz2
-    -1.78%   -8.02%  median 20688338 20320652  highest 25983017 23900397  in/wiki-7.bz2
-    -2.12%   -2.17%  median 12825048 12552814  highest 14254053 13944793  files/order-4-95.bz2
-    -2.96%   -3.55%  median 10469631 10159784  highest 11490400 11082106  tiny/text-5000.bz2
-    -3.40%   -2.78%  median 53209884 51399440  highest 53509148 52019320  made/rows-taken-0-both.bz2
-    -4.06%   -2.07%  median 21760570 20876103  highest 30087560 29465250  made/rows-in-all-65535-both.bz2
-    -4.92%   +0.74%  median 79545188 75635396  highest 85486210 86117868  made/sound-first-both.bz2
-    -5.54%  -10.82%  median 34283006 32384988  highest 49456966 44103868  made/rows-taken-65567-both.bz2
-    -7.37%  +16.23%  median 17689403 16386356  highest 22143286 25737208  made/rows-in-all-65536-both.bz2
-    -8.89%   -5.84%  median 24806296 22600062  highest 27512722 25906211  in/mixed-10.bz2
-    -9.36%  -14.38%  median 30465395 27613114  highest 45812583 39223851  made/rows-65536-both.bz2
-   -17.23%   +0.00%  median 5223096 4323256  highest 8825356 8825636  made/deepest-both.bz2
-   -31.46%  -43.21%  median 27937041 19148077  highest 33716575 19148957  files/order-2-29.bz2
--- null, 31 runs of those above
-35 files, 10 workers, 31 runs, overlap 0: 6 refused; most held at a refusal 144 and 144, not the same in 3; refused by one alone 0; attempt's peak: median above 5%: 3, highest above 5%: 6; worst median +34.94%, worst highest +282.03%, mean +0.17%
-   +34.94%   +0.00%  median 2338258 3155186  highest 3238462 3238462  found/pool-hurt-11.bz2
-   +14.21%   +0.14%  median 22759554 25992968  highest 26184152 26221740  in/wiki-9.bz2
-   +13.99%   +0.00%  median 19989782 22785496  highest 26453279 26453279  in/flushed-3.bz2
-    +4.70%   -0.35%  median 19151310 20051310  highest 22912558 22832446  made/tight-2-both.bz2
-    +4.20%   -0.00%  median 24607710 25641364  highest 27512750 27512722  in/mixed-10.bz2
-    +3.54%   +0.00%  median 22005640 22785116  highest 28225328 28225328  in/wiki-8.bz2
-    +0.93%  -12.00%  median 14891383 15030401  highest 19728428 17360864  in/wiki-4.bz2
-    +0.70%   +7.55%  median 23555601 23719439  highest 28128691 30251398  made/rows-in-all-65535-both.bz2
-    +0.09%   +0.00%  median 18426412 18443052  highest 24036562 24036592  in/wiki-6.bz2
-    +0.01%   +0.00%  median 9022054 9022930  highest 13031821 13031821  in/flushed-1.bz2
-    +0.00%   +0.00%  median 20320655 20321004  highest 25983017 25983017  in/wiki-7.bz2
-    +0.00%   +0.01%  median 13484707 13484832  highest 15663409 15664592  in/wiki-3.bz2
-    +0.00% +282.03%  median 2176178 2176178  highest 2176178 8313686  made/steps-7-first.bz2
-    +0.00%   +0.00%  median 27937041 27937041  highest 33716575 33717367  files/order-2-29.bz2
-    +0.00%   +0.00%  median 12890601 12890601  highest 14254053 14254085  files/order-4-95.bz2
-    +0.00%   +0.00%  median 32487422 32487422  highest 45663476 45663476  made/rows-taken-65567-both.bz2
-    +0.00%   +0.00%  median 29490728 29490728  highest 29490728 29490728  in/wiki-9.bz2
-    +0.00%   +0.00%  median 22005640 22005640  highest 28225328 28225328  in/wiki-8.bz2
-    +0.00%   +0.00%  median 13678930 13678930  highest 13679074 13679074  files/order-3-63.bz2
-    +0.00%   +0.00%  median 12918359 12918359  highest 13873247 13873247  files/order-3-16.bz2
-    +0.00%   -0.00%  median 49715734 49715734  highest 53509292 53509148  made/rows-taken-0-both.bz2
-    +0.00%   -7.67%  median 33684478 33684478  highest 49456966 45663476  made/rows-taken-65567-both.bz2
-    +0.00%  -73.82%  median 2176178 2176178  highest 8313582 2176178  made/steps-2-first.bz2
-    +0.00%  -73.82%  median 2176154 2176154  highest 8313662 2176154  made/steps-1-first.bz2
-    -0.05%  +11.39%  median 5224996 5222512  highest 7925852 8828596  made/deepest-both.bz2
-    -0.05%   +7.63%  median 9983188 9978356  highest 11706244 12599070  in/wiki-1.bz2
-    -0.12%   +0.10%  median 10484163 10472094  highest 11500789 11512289  tiny/text-5000.bz2
-    -0.20%   -0.16%  median 8405392 8388591  highest 9381356 9365999  tiny/text-1000.bz2
-    -0.88%   -5.55%  median 11482401 11381345  highest 16214345 15314245  in/wiki-2.bz2
-    -4.60%   +0.86%  median 78773988 75146566  highest 89884832 90656032  made/sound-first-both.bz2
-    -7.71%   +8.33%  median 18181819 16779396  highest 24333327 26359400  made/rows-in-all-65536-both.bz2
-    -9.25%   +0.00%  median 33569904 30465395  highest 41975786 41975786  made/rows-65536-both.bz2
-   -10.50%   +7.63%  median 41828270 37436320  highest 49714378 53507800  made/rows-taken-65535-both.bz2
-   -12.53%   -0.02%  median 7446824 6513942  highest 9339134 9337490  tiny/wiki-1000.bz2
-   -25.42%   +0.01%  median 7373598 5499538  highest 9267578 9268586  tiny/alt-1000.bz2
-== 2 workers, overlap 4: first look
-697 files, 2 workers, 5 runs, overlap 4: 203 refused; most held at a refusal 144 and 0, not the same in 1; refused by one alone 0; attempt's peak: median above 5%: 11, highest above 5%: 0; worst median +15.44%, worst highest +4.10%, mean -4.73%
-   +15.44%   +0.00%  median 11658894 13459502  highest 13459150 13459502  made/tight-255-2-both.bz2
-   +12.54%   -0.53%  median 14799454 16655176  highest 16744410 16655176  made/tight-2-last.bz2
-   +12.31%   -0.54%  median 14624158 16424832  highest 16514066 16424832  made/deepest-255-last.bz2
--- ours, 31 runs of those above
-11 files, 2 workers, 31 runs, overlap 4: 3 refused; most held at a refusal 0 and 0, not the same in 0; refused by one alone 0; attempt's peak: median above 5%: 1, highest above 5%: 2; worst median +5.06%, worst highest +5.70%, mean -3.13%
-    +5.06%   +3.88%  median 13303684 13976630  highest 14065904 14611970  made/steps-6-last.bz2
-    +0.00%   +0.00%  median 12558894 12559230  highest 13459150 13459502  made/tight-255-2-both.bz2
-    +0.00%   +0.00%  median 12559070 12559406  highest 13459326 13459678  made/tight-3-both.bz2
-    +0.00%   +0.00%  median 12563678 12564014  highest 13463934 13464286  made/tight-2-both.bz2
-    -0.57%   +5.70%  median 14824125 14740011  highest 14824125 15669107  made/rows-in-all-65537-last.bz2
-    -0.57%   +5.70%  median 14824120 14740006  highest 14824120 15669104  made/rows-in-all-65536-last.bz2
-    -0.60%   -0.53%  median 14799454 14710188  highest 16744410 16655176  made/tight-2-last.bz2
-    -0.61%   -0.54%  median 14624158 14534892  highest 16514066 16424832  made/deepest-255-last.bz2
-    -0.67%   -0.61%  median 13303684 13214410  highest 14701244 14611970  made/steps-3-last.bz2
-    -8.69%   +0.00%  median 10349958 9450278  highest 11250214 11250566  made/deepest-255-both.bz2
-   -27.78%   -0.48%  median 14474948 10454076  highest 14474948 14404986  made/rows-taken-65567-two.bz2
--- null, 31 runs of those above
-11 files, 2 workers, 31 runs, overlap 4: 3 refused; most held at a refusal 0 and 0, not the same in 0; refused by one alone 0; attempt's peak: median above 5%: 2, highest above 5%: 1; worst median +7.72%, worst highest +8.00%, mean +0.63%
-    +7.72%   +0.00%  median 11658894 12558894  highest 13459150 13459150  made/tight-255-2-both.bz2
-    +7.17%   +0.00%  median 12559070 13459326  highest 13459326 13459326  made/tight-3-both.bz2
-    +0.00%   +4.52%  median 13303684 13303684  highest 14065904 14701244  made/steps-3-last.bz2
-    +0.00%   +0.00%  median 14824125 14824125  highest 15758389 15758389  made/rows-in-all-65537-last.bz2
-    +0.00%   +0.00%  median 14824120 14824120  highest 14824120 14824120  made/rows-in-all-65536-last.bz2
-    +0.00%   +0.00%  median 14799454 14799454  highest 16744410 16744410  made/tight-2-last.bz2
-    +0.00%   +0.00%  median 14624158 14624158  highest 16514066 16514066  made/deepest-255-last.bz2
-    +0.00%   +0.00%  median 14474948 14474948  highest 14474948 14474948  made/rows-taken-65567-two.bz2
-    +0.00%   +0.00%  median 13303684 13303684  highest 14701244 14701244  made/steps-6-last.bz2
-    +0.00%   +0.00%  median 12563678 12563678  highest 13463934 13463934  made/tight-2-both.bz2
-    -8.00%   +8.00%  median 11250214 10349958  highest 11250214 12150214  made/deepest-255-both.bz2
-== 4 workers, overlap 4: first look
-697 files, 4 workers, 5 runs, overlap 4: 203 refused; most held at a refusal 0 and 0, not the same in 0; refused by one alone 0; attempt's peak: median above 5%: 1, highest above 5%: 2; worst median +5.15%, worst highest +6.34%, mean -6.93%
-    +5.15%   -4.46%  median 17472066 18372370  highest 20172066 19272386  made/tight-1-both.bz2
-    +4.90%   +0.00%  median 18366994 19267314  highest 20166994 20167330  made/tight-255-3-both.bz2
-    +4.90%   +0.00%  median 18372066 19272386  highest 19272066 19272386  made/tight-1-both.bz2
--- ours, 31 runs of those above
-3 files, 4 workers, 31 runs, overlap 4: 1 refused; most held at a refusal 0 and 0, not the same in 0; refused by one alone 0; attempt's peak: median above 5%: 0, highest above 5%: 0; worst median +0.00%, worst highest +0.00%, mean -2.08%
-    +0.00%   +0.00%  median 18372066 18372370  highest 20172066 20172402  made/tight-1-both.bz2
-    -0.47%   -0.47%  median 9324604 9280368  highest 9324604 9280368  found/decode-hurt-11.bz2
-    -5.76%   +0.00%  median 16057898 15132678  highest 17857898 17858234  made/deepest-255-both.bz2
--- null, 31 runs of those above
-3 files, 4 workers, 31 runs, overlap 4: 1 refused; most held at a refusal 0 and 0, not the same in 0; refused by one alone 0; attempt's peak: median above 5%: 0, highest above 5%: 0; worst median +0.00%, worst highest +0.00%, mean +0.00%
+9 files, 4 workers, 31 runs, overlap 0: 6 refused; most held at a refusal 56 and 144, not the same in 3; refused by one alone 0; attempt's peak: median above 5%: 1, highest above 5%: 0; worst median +9.79%, worst highest +0.00%, mean -1.16%
+    +9.79%   +0.00%  median 9197128 10097228  highest 10097228 10097228  files/order-2-33.bz2
     +0.00%   +0.00%  median 18372066 18372066  highest 20172066 20172066  made/tight-1-both.bz2
-    +0.00%   +0.00%  median 16057898 16057898  highest 17857898 17857898  made/deepest-255-both.bz2
-    +0.00%   +0.00%  median 9324604 9324604  highest 9324604 9324604  found/decode-hurt-11.bz2
-
-== made files 126 to 150 of five seeds, as above
-order-1-125.bz2
-== 2 workers, overlap 0: first look
-125 files, 2 workers, 5 runs, overlap 0: 52 refused; most held at a refusal 0 and 0, not the same in 0; refused by one alone 0; attempt's peak: median above 5%: 1, highest above 5%: 1; worst median +6.76%, worst highest +7.80%, mean -8.91%
-    +6.76%   +7.80%  median 14830716 15833552  highest 14830716 15987750  3/order-3-148.bz2
-    +0.01%   +0.01%  median 3300859 3301075  highest 3300859 3301075  2/order-2-141.bz2
-    +0.01%   +0.01%  median 3137756 3137956  highest 3138780 3138980  4/order-4-137.bz2
--- ours, 31 runs of those above
-1 files, 2 workers, 31 runs, overlap 0: 1 refused; most held at a refusal 0 and 0, not the same in 0; refused by one alone 0; attempt's peak: median above 5%: 0, highest above 5%: 0; worst median +3.95%, worst highest -0.68%, mean +3.95%
-    +3.95%   -0.68%  median 14830716 15417074  highest 16025582 15916030  3/order-3-148.bz2
--- null, 31 runs of those above
-1 files, 2 workers, 31 runs, overlap 0: 1 refused; most held at a refusal 0 and 0, not the same in 0; refused by one alone 0; attempt's peak: median above 5%: 0, highest above 5%: 0; worst median +0.00%, worst highest +0.16%, mean +0.00%
-    +0.00%   +0.16%  median 14830716 14830716  highest 16014824 16039926  3/order-3-148.bz2
-== 4 workers, overlap 0: first look
-125 files, 4 workers, 5 runs, overlap 0: 52 refused; most held at a refusal 0 and 0, not the same in 0; refused by one alone 0; attempt's peak: median above 5%: 1, highest above 5%: 0; worst median +9.13%, worst highest +3.57%, mean -13.80%
-    +9.13%   -0.01%  median 9849801 10749151  highest 10749901 10749151  2/order-2-145.bz2
-    +0.01%   +0.01%  median 3300859 3301075  highest 3300859 3301075  2/order-2-141.bz2
-    +0.01%   +0.01%  median 1595550 1595630  highest 1595550 1595630  5/order-5-140.bz2
--- ours, 31 runs of those above
-1 files, 4 workers, 31 runs, overlap 0: 0 refused; most held at a refusal 0 and 0, not the same in 0; refused by one alone 0; attempt's peak: median above 5%: 0, highest above 5%: 0; worst median -0.01%, worst highest -0.01%, mean -0.01%
-    -0.01%   -0.01%  median 10749901 10749151  highest 10749901 10749151  2/order-2-145.bz2
--- null, 31 runs of those above
-1 files, 4 workers, 31 runs, overlap 0: 0 refused; most held at a refusal 0 and 0, not the same in 0; refused by one alone 0; attempt's peak: median above 5%: 0, highest above 5%: 0; worst median +0.00%, worst highest +0.00%, mean +0.00%
-    +0.00%   +0.00%  median 10749901 10749901  highest 10749901 10749901  2/order-2-145.bz2
+    +0.00%   +0.00%  median 7028325 7028325  highest 7028325 7028325  in/noise-1.bz2
+    +0.00%   +0.00%  median 3121872 3121872  highest 3121872 3121872  files/order-1-92.bz2
+    +0.00%   +0.00%  median 2176154 2176154  highest 2176154 2176154  made/steps-1-first.bz2
+    +0.00%  -73.82%  median 2176178 2176178  highest 8313686 2176178  made/steps-7-first.bz2
+    -0.00%   +0.00%  median 11837855 11837751  highest 18251455 18251455  files/order-5-99.bz2
+    -0.01%  -11.20%  median 4455320 4454760  highest 8057068 7155040  made/deepest-both.bz2
+   -20.17%   -0.01%  median 4452708 3554664  highest 7155488 7155040  made/deepest-both.bz2
 == 10 workers, overlap 0: first look
-125 files, 10 workers, 5 runs, overlap 0: 52 refused; most held at a refusal 0 and 0, not the same in 0; refused by one alone 0; attempt's peak: median above 5%: 0, highest above 5%: 0; worst median +2.84%, worst highest +0.01%, mean -14.02%
-    +2.84%   -3.37%  median 32252242 33168270  highest 34383277 33224824  1/order-1-128.bz2
-    +0.59%   -7.84%  median 33401176 33597026  highest 36455872 33597026  2/order-2-128.bz2
-    +0.09%   -3.33%  median 44529921 44570247  highest 49108973 47472489  2/order-2-142.bz2
+1558 files, 10 workers, 5 runs, overlap 0: 463 refused; most held at a refusal 144 and 152, not the same in 6; refused by one alone 0; attempt's peak: median above 5%: 14, highest above 5%: 28; worst median +64.04%, worst highest +53.19%, mean -11.71%
+   +64.04%   -1.28%  median 5576594 9147655  highest 9318596 9199405  tiny/wiki-1000.bz2
+   +29.73%  +14.64%  median 31011240 40231828  highest 38076496 43651660  made/rows-taken-65567-both.bz2
+   +26.32%  -25.63%  median 3422524 4323336  highest 7023248 5223140  made/deepest-both.bz2
+-- ours, 31 runs of those above
+36 files, 10 workers, 31 runs, overlap 0: 9 refused; most held at a refusal 144 and 152, not the same in 3; refused by one alone 0; attempt's peak: median above 5%: 5, highest above 5%: 2; worst median +48.85%, worst highest +26.41%, mean -2.72%
+   +48.85%   -1.81%  median 5493954 8178018  highest 9265826 9098388  tiny/alt-1000.bz2
+   +22.27%   -2.11%  median 7486169 9153030  highest 9385963 9188163  tiny/text-1000.bz2
+   +14.20%  -11.08%  median 22760960 25993064  highest 29490728 26221836  in/wiki-9.bz2
+   +13.09%   -4.85%  median 13674624 15464505  highest 18537685 17637713  in/wiki-3.bz2
+    +7.86%   +3.92%  median 33942162 36609804  highest 49714378 51660764  made/rows-taken-65535-both.bz2
+    +4.04%   -3.53%  median 10551728 10978297  highest 11523887 11117144  tiny/text-5000.bz2
+    +0.89%   +5.88%  median 11381345 11482505  highest 15314389 16214473  in/wiki-2.bz2
+    +0.01%   +0.00%  median 4322544 4323064  highest 7926364 7926708  made/deepest-both.bz2
+    +0.01%  -16.22%  median 3054614 3054926  highest 5794694 4855054  files/order-4-36.bz2
+    +0.01%  -63.00%  median 2176154 2176306  highest 8313662 3076134  made/steps-4-first.bz2
+    +0.01%  -63.00%  median 2176178 2176330  highest 8313686 3076270  made/steps-5-first.bz2
+    +0.01%  -73.82%  median 2176178 2176330  highest 8313582 2176330  made/steps-3-first.bz2
+    +0.01%  -73.82%  median 2176178 2176330  highest 8313686 2176330  made/steps-6-first.bz2
+    +0.00%   +0.00%  median 22102936 22103960  highest 28225328 28225456  in/wiki-8.bz2
+    +0.00%   -8.55%  median 19136590 19137022  highest 23878402 21837666  made/tight-255-3-both.bz2
+    +0.00%   +0.00%  median 22005640 22005752  highest 28225328 28225456  in/wiki-8.bz2
+    -0.05%  -26.14%  median 10747965 10742557  highest 19222491 14197311  small/wiki-900000-l1.bz2
+    -0.53%  +26.41%  median 5729822 5699426  highest 6645908 8401190  made/selectors-18050-both.bz2
+    -0.62%   -0.63%  median 1672936 1662618  highest 2578920 2562718  files/order-1-35.bz2
+    -1.73%   -1.63%  median 9307702 9146637  highest 9339874 9187529  tiny/wiki-1000.bz2
+    -1.74%  -18.16%  median 9022542 8865718  highest 13033545 10666814  in/flushed-1.bz2
+    -1.75%  -61.57%  median 2573414 2528374  highest 9038472 3473642  files/order-2-31.bz2
+    -2.33%  -10.91%  median 9381685 9162962  highest 10285691 9163026  files/order-1-95.bz2
+    -2.60%   -4.94%  median 38610126 37606631  highest 40946424 38925456  files/order-3-113.bz2
+    -4.12%   -3.84%  median 9172860 8794557  highest 10097228 9709558  files/order-2-33.bz2
+    -5.31%   -2.40%  median 11481855 10872158  highest 12396469 12098607  files/order-4-73.bz2
+    -7.81%   -2.82%  median 53566607 49384527  highest 55860043 54282293  files/chain-3.bz2
+    -9.89%   -2.80%  median 52951192 47713628  highest 53250600 51760708  made/rows-taken-65567-both.bz2
+   -10.09%   +3.49%  median 13516378 12153117  highest 15785882 16336847  small/cargo-900000-l1.bz2
+   -12.25%  -12.78%  median 10252546 8996135  highest 11428378 9967638  tiny/alt-5000.bz2
+   -12.58%  -25.98%  median 13110322 11461020  highest 21393553 15834911  tiny/wiki-150000.bz2
+   -13.96%  -17.48%  median 33642898 28945660  highest 53208536 43908988  made/rows-taken-65535-both.bz2
+   -16.27%   -8.81%  median 22513494 18850263  highest 38340071 34963179  files/order-1-41.bz2
+   -20.24%  -18.67%  median 34305012 27362254  highest 49652200 40383070  made/rows-0-both.bz2
+   -24.84%  -20.37%  median 37371493 28087109  highest 48881884 38926135  made/rows-65600-both.bz2
+   -60.58%  -14.63%  median 16084350 6340747  highest 25798020 22023740  files/order-1-80.bz2
+-- null, 31 runs of those above
+36 files, 10 workers, 31 runs, overlap 0: 9 refused; most held at a refusal 144 and 144, not the same in 1; refused by one alone 0; attempt's peak: median above 5%: 2, highest above 5%: 4; worst median +10.12%, worst highest +17.90%, mean -0.44%
+   +10.12%   +0.00%  median 34540690 38034848  highest 53507800 53507944  made/rows-taken-65535-both.bz2
+    +7.07%   +0.00%  median 49456966 52951192  highest 53250456 53250456  made/rows-taken-65567-both.bz2
+    +1.79%   +0.00%  median 2528222 2573398  highest 9038472 9038472  files/order-2-31.bz2
+    +0.85%   -0.12%  median 11288693 11385086  highest 11518501 11504526  tiny/text-5000.bz2
+    +0.81%   -7.88%  median 29980023 30224119  highest 45571307 41978606  made/rows-0-both.bz2
+    +0.53%   +0.01%  median 8354494 8398598  highest 9338510 9339110  tiny/wiki-1000.bz2
+    +0.01%   +0.01%  median 9022111 9022953  highest 12131597 12133298  in/flushed-1.bz2
+    +0.01%   +0.00%  median 22913758 22915164  highest 29490728 29490728  in/wiki-9.bz2
+    +0.00%   +0.51%  median 3054614 3054742  highest 4854894 4879618  files/order-4-36.bz2
+    +0.00%   +0.00%  median 11482401 11482517  highest 16214345 16214345  in/wiki-2.bz2
+    +0.00%  +17.90%  median 19136590 19136590  highest 21017194 24778914  made/tight-255-3-both.bz2
+    +0.00%   +0.00%  median 16084350 16084350  highest 25798020 25798124  files/order-1-80.bz2
+    +0.00%   +0.00%  median 2176178 2176178  highest 8313686 8313686  made/steps-5-first.bz2
+    +0.00%   +0.00%  median 1672936 1672936  highest 2578920 2578920  files/order-1-35.bz2
+    +0.00%   -0.00%  median 11481855 11481855  highest 12396613 12396469  files/order-4-73.bz2
+    +0.00%   -0.00%  median 9197128 9197128  highest 10097372 10097228  files/order-2-33.bz2
+    +0.00%   -8.79%  median 9381685 9381685  highest 10285691 9381685  files/order-1-95.bz2
+    +0.00%  -13.78%  median 5729942 5729942  highest 6646028 5730086  made/selectors-18050-both.bz2
+    +0.00%  -73.82%  median 2176178 2176178  highest 8313686 2176178  made/steps-6-first.bz2
+    +0.00%  -73.82%  median 2176178 2176178  highest 8313686 2176178  made/steps-3-first.bz2
+    +0.00%  -73.82%  median 2176154 2176154  highest 8313662 2176154  made/steps-4-first.bz2
+    -0.00%   -6.01%  median 22513068 22512964  highest 37544119 35288425  files/order-1-41.bz2
+    -0.00%  -10.16%  median 22006084 22005640  highest 28225328 25356952  in/wiki-8.bz2
+    -0.00%  +12.90%  median 4322928 4322800  highest 7023248 7929464  made/deepest-both.bz2
+    -0.03%   -9.99%  median 5496398 5494618  highest 9251114 8327258  tiny/alt-1000.bz2
+    -0.05%  +10.41%  median 10747965 10742397  highest 15922443 17580179  small/wiki-900000-l1.bz2
+    -0.26%   -0.41%  median 10265086 10238418  highest 11446427 11399300  tiny/alt-5000.bz2
+    -0.33%   +1.64%  median 54006679 53828687  highest 54959517 55859899  files/chain-3.bz2
+    -0.36%   -0.06%  median 8411452 8381043  highest 9380838 9375498  tiny/text-1000.bz2
+    -0.55%   +4.01%  median 13483463 13408682  highest 16268637 16921243  small/cargo-900000-l1.bz2
+    -0.74%   +9.69%  median 29771948 29550212  highest 38334112 42050006  made/rows-taken-65535-both.bz2
+    -2.95%   +0.00%  median 22776784 22103832  highest 28225328 28225328  in/wiki-8.bz2
+    -3.00%   +0.00%  median 39805618 38610126  highest 40946424 40946424  files/order-3-113.bz2
+    -6.05%   -6.13%  median 13902270 13061324  highest 20965863 19680926  tiny/wiki-150000.bz2
+   -11.06%   -8.35%  median 36883301 32802408  highest 48881884 44800991  made/rows-65600-both.bz2
+   -11.77%   +0.00%  median 15498836 13674624  highest 17637585 17637729  in/wiki-3.bz2
+== 2 workers, overlap 4: first look
+808 files, 2 workers, 5 runs, overlap 4: 205 refused; most held at a refusal 144 and 152, not the same in 2; refused by one alone 0; attempt's peak: median above 5%: 7, highest above 5%: 7; worst median +11.15%, worst highest +11.15%, mean -5.82%
+   +11.15%   -1.76%  median 14799046 16449782  highest 16743938 16449782  made/tight-0-last.bz2
+   +11.15%   -1.76%  median 14799046 16449782  highest 16743938 16449782  made/tight-0-last.bz2
+   +10.91%   -1.78%  median 14624158 16219910  highest 16514066 16219910  made/deepest-255-last.bz2
+-- ours, 31 runs of those above
+13 files, 2 workers, 31 runs, overlap 4: 3 refused; most held at a refusal 0 and 0, not the same in 0; refused by one alone 0; attempt's peak: median above 5%: 5, highest above 5%: 3; worst median +11.15%, worst highest +10.91%, mean +2.49%
+   +11.15%   -1.76%  median 14799454 16450254  highest 16744410 16450254  made/tight-2-last.bz2
+    +8.29%   +2.43%  median 13303684 14407048  highest 14065904 14407048  made/steps-5-last.bz2
+    +8.29%   -2.00%  median 13303684 14407048  highest 14701244 14407048  made/steps-6-last.bz2
+    +7.72%   +0.00%  median 11659070 12559422  highest 13459326 13459694  made/tight-3-both.bz2
+    +7.17%   +0.00%  median 12563678 13464302  highest 13463934 13464302  made/tight-2-both.bz2
+    +0.00%   +0.00%  median 12548998 12549350  highest 13449254 13449622  made/tight-255-3-both.bz2
+    +0.00%   +0.00%  median 12563678 12564030  highest 13463934 13464302  made/tight-2-both.bz2
+    +0.00%   +6.69%  median 13459150 13459518  highest 13459150 14359534  made/tight-255-2-both.bz2
+    -1.99%   -1.76%  median 14799046 14504858  highest 16743938 16449782  made/tight-0-last.bz2
+    -1.99%   -1.76%  median 14799046 14504858  highest 16743938 16449782  made/tight-0-last.bz2
+    -2.01%  +10.91%  median 14624158 14329970  highest 14624158 16219910  made/deepest-255-last.bz2
+    -2.01%  +10.91%  median 14624158 14329970  highest 14624158 16219910  made/deepest-255-last.bz2
+    -2.21%   +3.52%  median 13303684 13009488  highest 13303684 13771708  made/steps-2-last.bz2
+-- null, 31 runs of those above
+13 files, 2 workers, 31 runs, overlap 4: 3 refused; most held at a refusal 0 and 0, not the same in 0; refused by one alone 0; attempt's peak: median above 5%: 0, highest above 5%: 3; worst median +0.00%, worst highest +12.92%, mean -1.03%
+    +0.00%  +12.92%  median 14624158 14624158  highest 14624158 16514066  made/deepest-255-last.bz2
+    +0.00%  +12.92%  median 14624158 14624158  highest 14624158 16514066  made/deepest-255-last.bz2
+    +0.00%   +5.73%  median 13303684 13303684  highest 13303684 14065904  made/steps-5-last.bz2
+    +0.00%   +0.00%  median 14799454 14799454  highest 16744410 16744410  made/tight-2-last.bz2
+    +0.00%   +0.00%  median 14799046 14799046  highest 16743938 16743938  made/tight-0-last.bz2
+    +0.00%   +0.00%  median 14799046 14799046  highest 16743938 16743938  made/tight-0-last.bz2
+    +0.00%   +0.00%  median 13303684 13303684  highest 14701244 14701244  made/steps-6-last.bz2
+    +0.00%   +0.00%  median 13303684 13303684  highest 13303684 13303684  made/steps-2-last.bz2
+    +0.00%   +0.00%  median 12563678 12563678  highest 13463934 13463934  made/tight-2-both.bz2
+    +0.00%   +0.00%  median 12548998 12548998  highest 13449254 13449254  made/tight-255-3-both.bz2
+    +0.00%   +0.00%  median 11659070 11659070  highest 13459326 13459326  made/tight-3-both.bz2
+    +0.00%   -6.27%  median 12563678 12563678  highest 14363934 13463934  made/tight-2-both.bz2
+   -13.38%   -6.27%  median 13459150 11658894  highest 14359150 13459150  made/tight-255-2-both.bz2
+== 4 workers, overlap 4: first look
+808 files, 4 workers, 5 runs, overlap 4: 205 refused; most held at a refusal 144 and 0, not the same in 1; refused by one alone 0; attempt's peak: median above 5%: 2, highest above 5%: 0; worst median +5.15%, worst highest +4.90%, mean -7.50%
+    +5.15%   -4.46%  median 17472066 18372402  highest 20172066 19272418  made/tight-1-both.bz2
+    +5.15%   +0.00%  median 17476346 18376682  highest 19276346 19276698  made/tight-0-both.bz2
+    +4.90%   +0.00%  median 18381714 19282066  highest 20181714 20182082  made/tight-2-both.bz2
+-- ours, 31 runs of those above
+2 files, 4 workers, 31 runs, overlap 4: 0 refused; most held at a refusal 0 and 0, not the same in 0; refused by one alone 0; attempt's peak: median above 5%: 0, highest above 5%: 0; worst median +0.00%, worst highest +4.67%, mean +0.00%
+    +0.00%   +4.67%  median 18372066 18372402  highest 19272066 20172434  made/tight-1-both.bz2
+    +0.00%   +0.00%  median 18376346 18376682  highest 20176346 20176714  made/tight-0-both.bz2
+-- null, 31 runs of those above
+2 files, 4 workers, 31 runs, overlap 4: 0 refused; most held at a refusal 0 and 0, not the same in 0; refused by one alone 0; attempt's peak: median above 5%: 0, highest above 5%: 0; worst median +0.00%, worst highest +4.67%, mean +0.00%
+    +0.00%   +4.67%  median 18372066 18372066  highest 19272066 20172066  made/tight-1-both.bz2
+    +0.00%   +0.00%  median 18376346 18376346  highest 20176346 20176346  made/tight-0-both.bz2
 
-== the series before, 1,447 files on a tree that differs in three lines (what is above +5% by both in 31 runs; the run at 4 workers with waits ended early, a program killed for memory from outside)
-4-0 null   +20.16%  +12.54%  median 4454784 5352784  highest 7157308 8055120  made/deepest-both.bz2
-10-0 ours    +6.33%   +5.38%  median 19625309 20867874  highest 24333327 25641748  made/rows-in-all-65536-both.bz2
-10-0 null    +9.12%   +7.63%  median 38334112 41828270  highest 49714378 53507800  made/rows-taken-65535-both.bz2
+== the two that were above by both and no neighbour of shipped's own, repeated
+order-4-51.bz2, 2 workers, series of 31 runs in turn; null: shipped against itself
+ours     +0.01%   +0.78%  median 1789997 1790213  highest 3289854 3315386
+null    +57.04%   +0.00%  median 1789997 2811039  highest 3289854 3289854
+ours    +16.58%  -40.57%  median 2811039 3277108  highest 5720005 3399674
+null    -36.32%   +0.00%  median 2811039 1789997  highest 3289854 3289854
+ours    +16.58%   +0.95%  median 2811039 3277108  highest 3289854 3321093
+null    -36.32%   +0.00%  median 2811039 1789997  highest 3289854 3289854
+deepest-both.bz2, 4 workers
+ours     +0.00%  -12.56%  median 4454760 4454944  highest 7157180 6258208
+null     +0.05%   -0.05%  median 4452732 4454808  highest 7159100 7155488
+ours     -0.05%   -0.04%  median 3554744 3552852  highest 7157992 7155432
+null    +33.83%   +0.00%  median 2654564 3552716  highest 6254964 6254964
+ours     +0.00%  +14.39%  median 4452708 4452836  highest 6255132 7155176
+null    -40.43%   -0.03%  median 4452684 2652640  highest 6257040 6254964
+ours    +40.24%   +0.08%  median 4458704 6252968  highest 8052916 8059488
+null    +25.39%  -12.55%  median 3552716 4454760  highest 7154956 6257104
+== decode_parallel, the two files above by both in one series of 31 runs of the last sweep: repeated, then 301 runs of the second
+par 2 31 candidate -0.00% -8.18%  shipped again -0.00% -1.31%  medians 8936358 8936286 highest 10756473 9876528 one end tight-0-both.bz2
+par 2 31 candidate -0.00% +1.14%  shipped again -0.00% -7.51%  medians 8936174 8936022 highest 10635303 10756593 one end tight-0-both.bz2
+par 2 31 candidate +0.00% +0.19%  shipped again -0.24% +0.95%  medians 8934742 8934814 highest 10674773 10695024 one end tight-0-both.bz2
+par 2 31 candidate -0.01% -0.75%  shipped again -0.00% -0.57%  medians 8914731 8913627 highest 10756497 10675637 one end tight-0-both.bz2
+par 4 31 candidate +6.65% -1.29%  shipped again +8.50% -0.84%  medians 11147956 11889064 highest 15690756 15487887 one end reader-two-b.bz2
+par 4 31 candidate -2.89% -3.24%  shipped again -5.70% -7.30%  medians 11752132 11412759 highest 15348712 14851339 one end reader-two-b.bz2
+par 4 31 candidate +7.03% +26.23%  shipped again +0.37% +3.12%  medians 10881144 11645607 highest 12270548 15488855 one end reader-two-b.bz2
+par 4 31 candidate -0.50% -3.80%  shipped again -0.00% -7.48%  medians 11119355 11063605 highest 15394257 14809639 one end reader-two-b.bz2
+par 4 301 candidate +3.83% -1.29%  shipped again -1.26% +2.95%  medians 11082501 11506545 highest 15690764 15488807 one end reader-two-b.bz2
 
-== the reviewers' files, and random files of the same kind: a worker's turns by its own processor time, so that neither the machine nor the other workers disturb the order (target/cfe-text/m/tool, with the turns that m/turned.py puts into a copy)
-(per cent of the median and of the highest; then: random files, this decoder; the same files, as the reviewers had it; the last part counts an old and a new buffer together while one grows)
+== the reviewers' files with lists and walks, 31 runs, without and with waits
+7 files, 2 workers, 31 runs, overlap 0: 0 refused; most held at a refusal 0 and 0, not the same in 0; refused by one alone 0; attempt's peak: median above 5%: 0
+    -4.61%   +1.50%  median 34482902 32893320  highest 34500602 35016417  files/list-two-c.bz2
+    -8.88%  -20.08%  median 27399999 24966488  highest 36398423 29091206  files/list-two-b.bz2
+   -17.13%  -18.60%  median 32126370 26623117  highest 37812970 30778260  files/d6.bz2
+   -17.82%  -29.15%  median 36394533 29907488  highest 43235164 30634169  files/seg-two-5.bz2
+   -18.08%  -14.15%  median 32963956 27003701  highest 36342296 31198133  files/list-two.bz2
+   -25.44%  -38.36%  median 52017301 38784136  highest 64333399 39656021  files/seg-two.bz2
+   -30.57%  -23.96%  median 32026428 22237485  highest 33142094 25201369  files/first.bz2
+3 files, 4 workers, 31 runs, overlap 0: 0 refused; most held at a refusal 0 and 0, not the same in 0; refused by one alone 0; attempt's peak: median above 5%: 0
+    -4.52%   -3.56%  median 68819714 65708520  highest 73838926 71210927  files/list-four-b.bz2
+    -9.58%  -10.19%  median 73649877 66594617  highest 76513731 68715734  files/list-four.bz2
+   -16.86%  -25.71%  median 71236875 59227028  highest 81268049 60377552  files/seg-four.bz2
+2 files, 10 workers, 31 runs, overlap 0: 0 refused; most held at a refusal 0 and 0, not the same in 0; refused by one alone 0; attempt's peak: median above 5%: 
+   -10.29%   -9.68%  median 156988750 140833751  highest 168866294 152513062  files/list-ten.bz2
+   -11.32%   -8.87%  median 132442049 117445522  highest 134464522 122542984  files/list-ten-b.bz2
+7 files, 2 workers, 31 runs, overlap 4: 0 refused; most held at a refusal 0 and 0, not the same in 0; refused by one alone 0; attempt's peak: median above 5%: 0
+    -7.39%   -7.39%  median 34500602 31950526  highest 34500730 31950526  files/list-two-c.bz2
+   -14.48%  -16.25%  median 34028235 29100513  highest 41310971 34597869  files/list-two.bz2
+   -18.02%  -17.62%  median 30724750 25187202  highest 35558668 29294286  files/list-two-b.bz2
+   -21.31%  -10.95%  median 37655797 29630395  highest 39066052 34789906  files/d6.bz2
+   -22.09%  -22.09%  median 32787658 25545683  highest 32787658 25545683  files/first.bz2
+   -24.92%  -29.15%  median 39603496 29733575  highest 43234668 30633845  files/seg-two-5.bz2
+   -37.78%  -38.57%  median 62050939 38610241  highest 64316461 39510519  files/seg-two.bz2
+3 files, 4 workers, 31 runs, overlap 4: 0 refused; most held at a refusal 0 and 0, not the same in 0; refused by one alone 0; attempt's peak: median above 5%: 0
+   -10.53%   -7.90%  median 73785826 66018253  highest 73824766 67992612  files/list-four-b.bz2
+   -11.23%   -9.64%  median 74363479 66012609  highest 76527891 69154008  files/list-four.bz2
+   -26.16%  -29.61%  median 82701624 61070504  highest 87372992 61499993  files/seg-four.bz2
+2 files, 10 workers, 31 runs, overlap 4: 0 refused; most held at a refusal 0 and 0, not the same in 0; refused by one alone 0; attempt's peak: median above 5%: 
+    -8.41%   -6.84%  median 130374053 119415746  highest 132507339 123443712  files/list-ten-b.bz2
+    -9.44%   -7.00%  median 148215618 134230008  highest 151176490 140593306  files/list-ten.bz2
+
+== the reader (preader) and decode_parallel (par), a process a run, 31 runs: median and highest of this decoder and of shipped again, against shipped; the reviewers' files
+preader 2 31 candidate -20.90% -21.20%  shipped again +0.05% +0.01%  medians 13985403 11062893 highest 14348181 11305763 one end reader-two.bz2
+preader 2 31 candidate -6.61% -32.53%  shipped again +0.00% -0.04%  medians 12046029 11249579 highest 17241803 11633267 one end reader-four.bz2
+preader 2 31 candidate -13.66% -7.02%  shipped again +0.00% +0.00%  medians 9760104 8427063 highest 9760104 9075119 one end reader-two-b.bz2
+preader 2 31 candidate +3.18% -15.09%  shipped again +0.00% +0.71%  medians 15691257 16189982 highest 19192554 16296468 one end refused-reader.bz2
+par 2 31 candidate +23.05% -24.19%  shipped again +0.00% -3.26%  medians 15053620 18522765 highest 24621825 18665977 one end refused-par.bz2
+preader 4 31 candidate -14.01% -21.98%  shipped again -0.01% -6.31%  medians 12975029 11157606 highest 15064907 11754366 one end reader-two.bz2
+preader 4 31 candidate +4.92% +0.57%  shipped again +0.00% +6.39%  medians 10925783 11462972 highest 14081327 14161610 one end reader-four.bz2
+preader 4 31 candidate -12.99% -24.19%  shipped again +0.00% +15.53%  medians 9760834 8492473 highest 11982943 9084245 one end reader-two-b.bz2
+preader 4 31 candidate -20.07% -25.76%  shipped again +0.58% +0.91%  medians 24756441 19787165 highest 27503388 20418706 one end refused-reader.bz2
+par 4 31 candidate -16.76% -48.24%  shipped again +2.67% +11.24%  medians 26063090 21694641 highest 44372723 22966624 one end refused-par.bz2
+preader 10 31 candidate -7.52% +0.50%  shipped again +0.86% -3.43%  medians 12113935 11203406 highest 13916720 13986752 one end reader-two.bz2
+preader 10 31 candidate +8.98% -10.87%  shipped again +0.60% -1.40%  medians 10930638 11912465 highest 16119520 14366895 one end reader-four.bz2
+preader 10 31 candidate -12.61% -6.87%  shipped again +0.00% +0.00%  medians 9766531 8535361 highest 9766531 9095378 one end reader-two-b.bz2
+preader 10 31 candidate -45.68% -10.51%  shipped again +2.31% -1.58%  medians 51641138 28052601 highest 70038088 62679175 one end refused-reader.bz2
+par 10 31 candidate -11.48% -19.99%  shipped again +0.45% +4.95%  medians 41755705 36961899 highest 48598906 38881612 one end refused-par.bz2
+par 2 31 candidate +18.85% -15.18%  shipped again -0.01% +2.60%  medians 15053620 17891677 highest 22051458 18703589 one end refused-par.bz2
+par 2 31 candidate +23.22% -15.47%  shipped again +0.00% -17.83%  medians 14331017 17658587 highest 22051458 18639765 one end refused-par.bz2
+par 2 31 candidate +22.16% +0.47%  shipped again +0.00% +17.65%  medians 15053620 18390083 highest 18660549 18748637 one end refused-par.bz2
+par 2 31 candidate +19.47% -14.98%  shipped again +0.00% +0.14%  medians 15053620 17984865 highest 21914166 18631519 one end refused-par.bz2
+
+== the same over all files at hand: 3 runs, then 31 of what was above by either
+preader, 2 workers, 3 runs, 808 files: 0 of different ends; median above 5%: 1, highest above 5%: 1, both 1; mean of the medians -32.17%
+preader 2 31 candidate +1.31% +0.33%  shipped again +0.00% -0.00%  medians 41522167 42067146 highest 43436082 43578267 one end wikidata-x2.bz2
+preader, 4 workers, 3 runs, 808 files: 0 of different ends; median above 5%: 3, highest above 5%: 7, both 2; mean of the medians -31.55%
+preader 4 31 candidate -16.56% -0.82%  shipped again +0.66% +28.27%  medians 24122693 20128083 highest 24619457 24417016 one end rows-65600-both.bz2
+preader 4 31 candidate -17.85% -11.08%  shipped again -1.04% -4.61%  medians 24230438 19904146 highest 32298858 28720302 one end rows-taken-0-both.bz2
+preader 4 31 candidate -14.84% -16.92%  shipped again +1.05% +0.19%  medians 10090913 8593309 highest 13404711 11136109 one end rows-0-first.bz2
+preader 4 31 candidate -17.43% -35.84%  shipped again -0.51% -15.50%  medians 24106154 19904170 highest 32425894 20804206 one end rows-taken-65535-both.bz2
+preader 4 31 candidate -17.00% +7.02%  shipped again +0.00% -2.47%  medians 23983054 19905170 highest 26373138 28224510 one end rows-taken-65536-both.bz2
+preader 4 31 candidate +2.96% +3.61%  shipped again +1.86% +1.77%  medians 51242001 52757174 highest 54084372 56035704 one end wikidata-x2.bz2
+preader 4 31 candidate +4.29% +3.55%  shipped again +3.93% -0.00%  medians 20988257 21888365 highest 25415241 26318293 one end h-w4-m10-4000000.bz2
+preader 4 31 candidate +9.29% -5.52%  shipped again +0.00% +0.00%  medians 13311954 14548716 highest 16318277 15417492 one end rustc-2500000-l9.bz2
+preader, 10 workers, 3 runs, 808 files: 0 of different ends; median above 5%: 4, highest above 5%: 11, both 1; mean of the medians -31.67%
+preader 10 31 candidate -0.72% -0.65%  shipped again +0.58% -2.29%  medians 95111969 94422772 highest 101811701 101154736 one end wikidata.bz2
+preader 10 31 candidate -23.00% +22.47%  shipped again -1.51% +3.69%  medians 17352049 13361225 highest 17922641 21949487 one end rows-in-all-65537-two.bz2
+preader 10 31 candidate -18.27% -35.93%  shipped again -0.00% -0.35%  medians 10519266 8597609 highest 17386842 11139997 one end rows-65535-first.bz2
+preader 10 31 candidate -24.45% -27.24%  shipped again +0.46% +1.13%  medians 37931128 28655555 highest 47546797 34596626 one end rows-65600-both.bz2
+preader 10 31 candidate -11.16% -22.61%  shipped again -2.66% -14.27%  medians 46328834 41157638 highest 61873890 47885775 one end sound.bz2
+preader 10 31 candidate +3.41% -2.78%  shipped again +2.42% -5.10%  medians 100957383 104397178 highest 113425552 110273322 one end wikidata-x2.bz2
+preader 10 31 candidate +2.78% +5.52%  shipped again +0.00% +3.21%  medians 25403530 26108602 highest 29863732 31511674 one end h-w10-m10-3000000.bz2
+preader 10 31 candidate -6.71% -2.06%  shipped again -0.04% +4.24%  medians 61294594 57183777 highest 68301508 66892064 one end list-two-c.bz2
+preader 10 31 candidate -20.06% -8.04%  shipped again -2.22% +1.76%  medians 65183910 52110974 highest 75355234 69298935 one end chain-6.bz2
+preader 10 31 candidate -10.45% -33.20%  shipped again +0.00% +15.49%  medians 9766531 8745571 highest 13600703 9084683 one end reader-two-b.bz2
+preader 10 31 candidate -4.20% -11.37%  shipped again +0.55% -4.52%  medians 73854435 70749367 highest 85155859 75476612 one end d6.bz2
+preader 10 31 candidate -13.01% -7.35%  shipped again +9.19% +3.75%  medians 27722615 24116478 highest 40025478 37084981 one end first.bz2
+preader 10 31 candidate -2.84% +2.57%  shipped again +0.17% +4.21%  medians 52619444 51124611 highest 66743648 68456425 one end n3.bz2
+preader 10 31 candidate +8.59% -10.20%  shipped again +4.43% +0.73%  medians 11008718 11954583 highest 16001652 14369870 one end reader-four.bz2
+par, 2 workers, 3 runs, 808 files: 0 of different ends; median above 5%: 12, highest above 5%: 16, both 7; mean of the medians -11.13%
+par 2 31 candidate +8.66% -0.62%  shipped again +1.08% +0.14%  medians 9591502 10422302 highest 10608975 10543379 one end flushed-1.bz2
+par 2 31 candidate -11.11% +2.28%  shipped again +0.87% +2.55%  medians 26036715 23143411 highest 30922431 31626011 one end rows-65536-both.bz2
+par 2 31 candidate -16.59% -14.19%  shipped again +0.00% -2.38%  medians 11390071 9500197 highest 14250353 12228737 one end rows-taken-65535-first.bz2
+par 2 31 candidate -16.59% -13.58%  shipped again +0.00% +0.00%  medians 11390383 9500509 highest 13911907 12022033 one end rows-taken-65536-first.bz2
+par 2 31 candidate +0.00% +0.01%  shipped again +0.00% +0.01%  medians 8893131 8893203 highest 9793231 9794679 one end tight-255-3-both.bz2
+par 2 31 candidate +0.22% -8.60%  shipped again +0.22% -8.60%  medians 8873912 8893363 highest 10716046 9794111 one end tight-3-both.bz2
+par 2 31 candidate -0.39% -0.38%  shipped again -0.02% -0.02%  medians 7703121 7673423 highest 8606821 8574439 one end alt-1000.bz2
+par 2 31 candidate -1.56% -1.53%  shipped again +0.00% +6.30%  medians 12549103 12352780 highest 12688738 12494450 one end alt-20000.bz2
+par 2 31 candidate -0.80% -0.69%  shipped again -0.05% -0.01%  medians 9393999 9318640 highest 10296224 10224876 one end text-5000.bz2
+par 2 31 candidate -0.42% -0.39%  shipped again -0.01% -0.02%  medians 7720977 7688499 highest 8623302 8589755 one end wiki-1000.bz2
+par 2 31 candidate -8.11% +2.39%  shipped again +0.44% -0.01%  medians 28111545 25830681 highest 32320441 33094193 one end rows-taken-0-both.bz2
+par 2 31 candidate -10.85% -17.74%  shipped again +1.13% -3.63%  medians 17410974 15521815 highest 19267904 15849435 one end strips-the-most-second.bz2
+par 2 31 candidate +8.98% +9.18%  shipped again -0.22% +8.78%  medians 8913411 9713528 highest 9795548 10694880 one end tight-0-both.bz2
+par 2 31 candidate +0.00% +0.38%  shipped again +0.00% +0.76%  medians 8913282 8913354 highest 10614872 10655284 one end tight-255-0-both.bz2
+par 2 31 candidate +9.45% -0.19%  shipped again +9.01% -0.19%  medians 8893147 9733598 highest 10715038 10694939 one end tight-3-both.bz2
+par 2 31 candidate +8.51% -0.63%  shipped again +1.07% -0.07%  medians 9603278 10420834 highest 10608975 10542591 one end flushed-1.bz2
+par 2 31 candidate -13.15% -11.94%  shipped again +0.00% -0.29%  medians 15053452 13074061 highest 16472637 14505767 one end records-9-1300-0.bz2
+par 2 31 candidate -13.52% -13.82%  shipped again +0.00% -19.20%  medians 3678386 3181094 highest 4578526 3945770 one end pool-1.bz2
+par 2 31 candidate -0.99% -8.64%  shipped again -0.00% -8.63%  medians 3043019 3012839 highest 4315654 3942983 one end teams-hurt-11.bz2
+par 2 31 candidate +18.09% -17.81%  shipped again +0.00% -2.54%  medians 14331017 16923457 highest 22625603 18595035 one end refused-par.bz2
+par 2 31 candidate +22.58% -17.82%  shipped again -0.38% -0.22%  medians 17101366 20963509 highest 26441526 21730361 one end refused-reader.bz2
+par, 4 workers, 3 runs, 808 files: 0 of different ends; median above 5%: 12, highest above 5%: 14, both 4; mean of the medians -10.94%
+par 4 31 candidate -14.25% -11.38%  shipped again +0.00% -0.00%  medians 11057106 9481083 highest 13914781 12331682 one end rows-taken-65600-first.bz2
+par 4 31 candidate +0.22% +0.19%  shipped again +0.89% +0.19%  medians 9014824 9035107 highest 10875305 10896036 one end tight-0-both.bz2
+par 4 31 candidate +0.01% +13.60%  shipped again -8.63% -6.36%  medians 9955516 9956724 highest 11635812 13218144 one end tight-255-1-both.bz2
+par 4 31 candidate +0.21% +3.31%  shipped again -0.62% -4.26%  medians 9955984 9976396 highest 11380511 11756848 one end tight-255-2-both.bz2
+par 4 31 candidate +0.45% -0.00%  shipped again +0.23% +1.33%  medians 9014645 9055129 highest 10754275 10754075 one end tight-255-3-both.bz2
+par 4 31 candidate +0.00% +1.04%  shipped again +0.22% +1.03%  medians 9014691 9014795 highest 9894620 9997771 one end tight-3-both.bz2
+par 4 31 candidate -15.70% -0.34%  shipped again -14.83% -7.37%  medians 5922331 4992311 highest 12244599 12203177 one end alt-1000.bz2
+par 4 31 candidate -0.35% -0.23%  shipped again +10.45% +0.02%  medians 8488190 8458390 highest 12089755 12062319 one end text-100.bz2
+par 4 31 candidate -3.36% -7.24%  shipped again +0.00% +4.42%  medians 10929289 10561696 highest 11520143 10686490 one end rows-65535-second.bz2
+par 4 31 candidate -12.67% +9.72%  shipped again +0.00% -0.01%  medians 10967506 9577826 highest 11046564 12120714 one end rows-65536-first.bz2
+par 4 31 candidate -10.83% -8.87%  shipped again -0.22% +0.01%  medians 15813974 14100630 highest 16689620 15209908 one end rows-65600-two.bz2
+par 4 31 candidate +2.26% -1.48%  shipped again +2.47% -0.01%  medians 9715447 9934865 highest 10896867 10735451 one end tight-1-both.bz2
+par 4 31 candidate +0.21% +2.46%  shipped again +0.22% +2.07%  medians 8995568 9014874 highest 10635604 10897002 one end tight-255-0-both.bz2
+par 4 31 candidate -5.66% -26.28%  shipped again +0.00% +0.00%  medians 9055457 8542964 highest 11588853 8542996 one end tight-255-1-second.bz2
+par 4 31 candidate +0.20% -3.62%  shipped again -0.81% -10.99%  medians 9975188 9995600 highest 12240283 11797176 one end tight-255-2-both.bz2
+par 4 31 candidate +0.00% +1.50%  shipped again +0.22% -7.83%  medians 9014645 9014749 highest 10734877 10895757 one end tight-255-3-both.bz2
+par 4 31 candidate -3.05% -7.84%  shipped again +1.12% +0.01%  medians 24175828 23437943 highest 26192302 24137999 one end mixed-11.bz2
+par 4 31 candidate -4.97% -4.51%  shipped again +0.50% -3.87%  medians 39602783 37633198 highest 44808895 42787297 one end mixed-7.bz2
+par 4 31 candidate +0.00% +0.09%  shipped again +0.00% +0.08%  medians 78538011 78538859 highest 82976173 83050881 one end h-w10-m10-3000000.bz2
+par 4 31 candidate -0.07% -3.21%  shipped again -0.02% -3.25%  medians 23317951 23300919 highest 25085711 24281247 one end h-w2-m4-3000000.bz2
+par 4 31 candidate +15.96% +16.16%  shipped again +0.00% +0.00%  medians 10219255 11850211 highest 10219255 11871080 one end reader-two-b.bz2
+par 4 31 candidate -3.91% -6.08%  shipped again -0.19% -0.32%  medians 17772162 17076692 highest 20948156 19675243 one end wiki-2500000-l1.bz2
+par, 10 workers, 3 runs, 808 files: 0 of different ends; median above 5%: 14, highest above 5%: 24, both 5; mean of the medians -10.74%
+par 10 31 candidate -3.79% -3.59%  shipped again -0.01% -2.00%  medians 15079972 14508469 highest 17822397 17182776 one end wiki-1.bz2
+par 10 31 candidate -8.31% -12.89%  shipped again -4.10% +4.39%  medians 11523207 10565263 highest 13466701 11731482 one end rows-65535-second.bz2
+par 10 31 candidate -4.41% -20.70%  shipped again -0.01% -6.04%  medians 11052048 10565025 highest 13661102 10833775 one end rows-65536-second.bz2
+par 10 31 candidate -4.37% +7.40%  shipped again +1.08% +35.27%  medians 11050651 10567393 highest 11621003 12480883 one end rows-65600-second.bz2
+par 10 31 candidate -14.26% -13.57%  shipped again +0.00% +5.55%  medians 11061264 9484423 highest 13916653 12028247 one end rows-taken-65536-first.bz2
+par 10 31 candidate +0.00% +0.00%  shipped again +0.00% -0.00%  medians 3157664 3157744 highest 4057956 4058156 one end selectors-18050-both.bz2
+par 10 31 candidate -6.08% -3.72%  shipped again -2.89% -6.06%  medians 52275608 49096447 highest 63784472 61414370 one end sound.bz2
+par 10 31 candidate +0.00% -6.25%  shipped again +1.02% +0.64%  medians 9900613 9900717 highest 15684018 14704178 one end tight-2-both.bz2
+par 10 31 candidate +0.93% -0.28%  shipped again +0.37% -7.17%  medians 10841341 10942415 highest 13942817 13903645 one end tight-255-0-both.bz2
+par 10 31 candidate -7.50% -13.09%  shipped again +1.45% +4.42%  medians 28748405 26592300 highest 37110531 32253988 one end alt-20000.bz2
+par 10 31 candidate -20.84% -13.76%  shipped again +7.94% +5.68%  medians 22612389 17899905 highest 28001662 24147575 one end text-60000.bz2
+par 10 31 candidate -2.08% -24.93%  shipped again -0.19% -0.00%  medians 6913334 6769468 highest 11418422 8571614 one end wiki-100.bz2
+par 10 31 candidate -16.81% -51.41%  shipped again -0.21% -44.09%  medians 6200739 5158638 highest 14329970 6962752 one end wiki-1000.bz2
+par 10 31 candidate +1.12% +2.21%  shipped again +9.92% +2.19%  medians 23745787 24010809 highest 33112971 33845439 one end wiki-60000.bz2
+par 10 31 candidate -12.65% -17.83%  shipped again +0.03% -4.74%  medians 10971522 9583494 highest 14756315 12124986 one end rows-65536-first.bz2
+par 10 31 candidate -10.81% -5.75%  shipped again -1.36% -3.31%  medians 41645228 37144316 highest 50184082 47297552 one end rows-taken-65535-both.bz2
+par 10 31 candidate -14.26% -13.55%  shipped again +0.00% +0.00%  medians 11061264 9484182 highest 13916554 12030484 one end rows-taken-65535-first.bz2
+par 10 31 candidate -4.41% +1.24%  shipped again -4.42% -10.82%  medians 10484195 10021952 highest 14602216 14783203 one end tight-0-both.bz2
+par 10 31 candidate -5.64% -17.15%  shipped again +0.00% +8.46%  medians 9059452 8548051 highest 11592848 9604959 one end tight-0-second.bz2
+par 10 31 candidate -5.74% +8.81%  shipped again -5.55% +1.43%  medians 10481894 9879964 highest 14339768 15603524 one end tight-1-both.bz2
+par 10 31 candidate -0.19% +5.65%  shipped again -0.19% -0.81%  medians 11002385 10981331 highest 14883693 15724099 one end tight-255-0-both.bz2
+par 10 31 candidate -5.65% -17.15%  shipped again +0.00% -15.56%  medians 9059437 8547978 highest 11592833 9604992 one end tight-255-2-second.bz2
+par 10 31 candidate -14.43% -3.84%  shipped again -2.85% +0.31%  medians 29495133 25237565 highest 33793090 32496667 one end mixed-11.bz2
+par 10 31 candidate -8.27% +6.06%  shipped again -1.37% +8.50%  medians 23142674 21229680 highest 27230445 28880699 one end mixed-4.bz2
+par 10 31 candidate -6.04% -8.34%  shipped again -1.60% +0.08%  medians 51542339 48428830 highest 59374114 54425098 one end mixed-9.bz2
+par 10 31 candidate -10.60% -10.92%  shipped again -3.60% -0.06%  medians 24082745 21529185 highest 25970516 23134334 one end wiki-9.bz2
+par 10 31 candidate -14.15% -23.04%  shipped again +2.25% -15.39%  medians 6008690 5158754 highest 7832090 6027469 one end both-pool-1.bz2
+par 10 31 candidate +7.11% -5.35%  shipped again +5.05% -7.14%  medians 52621896 56361440 highest 67420492 63813102 one end n5.bz2
+par 10 31 candidate +12.73% -1.36%  shipped again +0.00% +29.87%  medians 10223271 11525178 highest 12086547 11921803 one end reader-two-b.bz2
+par 10 31 candidate -4.00% -6.73%  shipped again -2.55% -3.48%  medians 66383427 63727018 highest 74987447 69942953 one end n2.bz2
+par 10 31 candidate -5.89% -5.60%  shipped again +4.22% -0.45%  medians 66197011 62300793 highest 80346385 75844496 one end n3.bz2
+par 10 31 candidate -13.93% +0.58%  shipped again -1.22% -0.11%  medians 53278464 45858058 highest 68617549 69018195 one end refused-reader.bz2
+par 10 31 candidate +1.57% -2.57%  shipped again +2.77% -9.78%  medians 27028848 27454228 highest 34479243 33592420 one end wiki-2500000-l1.bz2
+
+== the reviewers' files, and random files: a worker's turns by its own processor time, so that neither the machine nor the other workers disturb the order (m/turned.py puts the turns into a copy)
 2 workers, 5 runs, attempt
- -16.22%  -14.51% median 15457945 12950281 highest 15457945 13215753 lowest 15457945 12950281 two-3300000.bz2 sound 2715393
- -14.51%  -14.51% median 15457945 13215753 highest 15457945 13215753 lowest 15457945 13215753 two-3600000.bz2 sound 2715393
- -14.51%  -14.51% median 15457945 13215753 highest 15457945 13215753 lowest 15457945 13215753 two-3900000.bz2 sound 2715393
-  -2.41%   -2.41% median 6818237 6653771 highest 6818237 6653771 lowest 6818237 6653771 refused-two.bz2 refused, 0 held
- -36.29%  -36.29% median 22045272 14044254 highest 22045272 14044254 lowest 22045272 14044254 wait-11100000.bz2 sound 2700314
- -36.29%  -36.29% median 22045272 14044318 highest 22045272 14044318 lowest 22045272 14044318 wait-11400000.bz2 sound 2700314
+ -19.70%  -19.70% median 15457945 12412537 highest 15457945 12412537 lowest 15457945 12412537 two-3300000.bz2 sound 2715393
+ -19.70%  -19.70% median 15457945 12412537 highest 15457945 12412537 lowest 15457945 12412537 two-3600000.bz2 sound 2715393
+ -19.70%  -19.70% median 15457945 12412537 highest 15457945 12412537 lowest 15457945 12412537 two-3900000.bz2 sound 2715393
+  -2.41%   -2.41% median 6818237 6653787 highest 6818237 6653787 lowest 6818237 6653787 refused-two.bz2 refused, 0 held
+ -39.77%  -39.77% median 22045272 13277966 highest 22045272 13277966 lowest 22045272 13277966 wait-11100000.bz2 sound 2700314
+ -35.71%  -35.71% median 22045272 14172251 highest 22045272 14172251 lowest 22045272 14172251 wait-11400000.bz2 sound 2700314
 4 workers, 3 runs, attempt
- -33.24%  -33.24% median 30690025 20489435 highest 30690121 20489435 lowest 30689465 20489435 four-3300000.bz2 sound 5402283
- -36.82%  -36.75% median 32474255 20518651 highest 32476031 20539867 lowest 32473319 20497811 four-3600000.bz2 sound 5402283
-  -1.62%   -1.62% median 10157119 9992493 highest 10157119 9992493 lowest 10157119 9992493 refused-four.bz2 refused, 0 held
+ -34.86%  -34.86% median 30687517 19988791 highest 30687517 19990567 lowest 30687517 19987671 four-3300000.bz2 sound 5402283
+ -41.23%  -41.23% median 32471391 19084219 highest 32473823 19084219 lowest 32469895 19084219 four-3600000.bz2 sound 5402283
+  -1.62%   -1.62% median 10157119 9992525 highest 10157119 9992525 lowest 10157119 9992525 refused-four.bz2 refused, 0 held
 10 workers, 3 runs, attempt
- -45.58%  -45.58% median 64108842 34888988 highest 64109122 34890860 lowest 63573286 34885724 eight-3300000.bz2 sound 10820736
- -45.25%  -46.76% median 63745084 34899190 highest 65547352 34899444 lowest 63742556 34894308 eight-3600000.bz2 sound 10820736
- -41.00%  -41.00% median 63734582 37601086 highest 63736470 37602390 lowest 63732358 37592230 eight-3900000.bz2 sound 10820736
-  -0.87%   -0.87% median 18932235 18767641 highest 18932235 18767641 lowest 18932235 18767641 refused-eight.bz2 refused, 0 held
-2 workers, seed 1, 60 files: above 5% 1, above 0 3; mean -13.20%, median -11.21%, highest +9.6% (13379623 14664523), +4.5% (25795321 26943672), +2.8% (26244119 26979153), +0.0% (12341682 12341970)
-2 workers, seed 2, 60 files: above 5% 0, above 0 3; mean -14.26%, median -13.17%, highest +3.9% (38894128 40402818), +2.5% (23776266 24382241), +0.4% (24768812 24857384), +0.0% (11955025 11955265)
-2 workers, seed 3, 60 files: above 5% 0, above 0 0; mean -15.98%, median -14.98%, highest -0.0% (10251297 10248151), -0.0% (10243281 10239963), -0.0% (13179231 13172715), -0.1% (13049310 13041794)
-4 workers, seed 1, 40 files: above 5% 0, above 0 0; mean -27.65%, median -26.17%, highest -1.5% (9137723 8999699), -5.8% (41705944 39289566), -14.4% (57662258 49370607), -16.6% (67824694 56540855)
-4 workers, seed 2, 40 files: above 5% 0, above 0 0; mean -26.91%, median -25.91%, highest -1.3% (16130687 15917411), -13.0% (24319814 21151921), -13.4% (30647255 26537400), -15.9% (78532770 66070608)
-10 workers, seed 1, 15 files: above 5% 0, above 0 0; mean -35.12%, median -33.77%, highest -9.2% (38457567 34912415), -28.7% (161507380 115228750), -29.8% (67795177 47616447), -30.0% (101146862 70781994)
-2 workers, seed 1, 60 files: above 5% 4, above 0 14; mean +0.07%, median -0.20%, highest +40.7% (13416843 18880589), +27.7% (17631767 22519683), +9.6% (13379623 14665155), +8.1% (26463679 28615701)
-2 workers, seed 2, 60 files: above 5% 3, above 0 12; mean +0.06%, median -0.14%, highest +37.5% (15350399 21100833), +23.6% (21492968 26573700), +7.7% (27927658 30089684), +4.2% (38627850 40255702)
-2 workers, seed 3, 60 files: above 5% 2, above 0 9; mean -1.17%, median -0.04%, highest +13.4% (28232328 32002138), +5.9% (38444540 40708140), +2.0% (31412270 32037516), +1.6% (41092676 41747294)
-4 workers, seed 1, 40 files: above 5% 5, above 0 14; mean -0.02%, median -0.25%, highest +18.8% (32113012 38147978), +9.6% (58008348 63555352), +8.2% (63270353 68475047), +5.7% (57686090 60967282)
-4 workers, seed 2, 40 files: above 5% 3, above 0 11; mean -0.79%, median -0.59%, highest +9.5% (48878347 53515027), +8.2% (56805100 61452186), +5.8% (41381831 43793843), +3.1% (72508054 74772002)
-10 workers, seed 1, 15 files: above 5% 2, above 0 3; mean -0.51%, median -0.87%, highest +10.3% (67267173 74169830), +9.5% (59474171 65130855), +1.3% (75907604 76904372), -0.0% (42335891 42330219)
--- a grown buffer counted with the old one
-BOTH=0
-+0.003% 1450728 1450776 pool10-21.bz2 sound 47412 | same
-+0.003% 1420758 1420806 pool4-21.bz2 sound 51692 | same
-+0.003% 1101510 1101542 teams-hurt-11.bz2 refused, 0 held | same
-+0.002% 4978962 4979058 pool2-21.bz2 sound 344526 | same
-+0.028% 1146896 1147214 pool-hurt-11.bz2 refused, 0 held | same
-+0.028% 1131394 1131712 pool-hurt-1.bz2 refused, 0 held | same
-+0.027% 1187608 1187926 pool4-hurt-22.bz2 refused, 0 held | same
-BOTH=1
-+9.394% 2300861 2516995 both-pool-2.bz2 refused, 0 held | same
-+10.517% 2213414 2446199 both-pool-1.bz2 refused, 0 held | same
-+0.003% 1420758 1420806 pool4-21.bz2 sound 51692 | same
-+0.003% 1101510 1101542 teams-hurt-11.bz2 refused, 0 held | same
-+11.148% 2213414 2460166 both-pool-1.bz2 refused, 0 held | same
-+11.040% 2300861 2554877 both-pool-2.bz2 refused, 0 held | same
-+0.028% 1146896 1147214 pool-hurt-11.bz2 refused, 0 held | same
+ -50.87%  -50.86% median 66565082 32705414 highest 66569474 32710810 lowest 66137400 32700686 eight-3300000.bz2 sound 10820736
+ -36.55%  -36.55% median 62963050 39952698 highest 62968786 39952798 lowest 62519592 39056516 eight-3600000.bz2 sound 10820736
+ -37.61%  -37.61% median 62602316 39054508 highest 62603908 39057308 lowest 62600636 39048244 eight-3900000.bz2 sound 10820736
+  -0.87%   -0.87% median 18932235 18767705 highest 18932235 18767705 lowest 18932235 18767705 refused-eight.bz2 refused, 0 held
+2 workers, 5 runs, attempt
+ -17.52%  -17.52% median 32740470 27003701 highest 32740470 27003701 lowest 32740470 26864545 list-two.bz2 sound 7890227
+  -8.88%   -8.88% median 27399999 24966488 highest 27399999 24966488 lowest 27399999 24966488 list-two-b.bz2 sound 5945748
+ -11.24%  -11.24% median 35300730 31334008 highest 35300730 31334008 lowest 35300730 31334008 list-two-c.bz2 sound 6548804
+ -25.44%  -25.44% median 52017301 38784136 highest 52017301 38784136 lowest 52017301 38784136 seg-two.bz2 sound 18770408
+ -17.82%  -17.82% median 36394533 29907488 highest 36394533 29907488 lowest 36394533 29907488 seg-two-5.bz2 sound 10052829
+ -17.98%  -17.55% median 32196658 26409073 highest 32290020 26623117 lowest 32196658 26409073 d6.bz2 sound 7120186
+ -37.11%  -37.11% median 32026428 20141821 highest 32026428 20141821 lowest 32026428 20141821 first.bz2 sound 2444378
+4 workers, 3 runs, attempt
+ -19.76%  -19.66% median 74502573 59779099 highest 74528557 59874031 lowest 74463269 59765643 list-four.bz2 sound 14550407
+ -22.07%  -22.10% median 72576206 56558154 highest 72616302 56568250 lowest 72574902 52590422 list-four-b.bz2 sound 13097656
+ -10.96%  -10.97% median 66503297 59211872 highest 66507033 59211872 lowest 66501897 59211872 seg-four.bz2 sound 19835483
+2 workers, seed 1, 60 files: above 5% 1, above 0 1; mean -15.60%, median -13.24%, highest +7.4% (13379623 14371005), -0.2% (3012675 3005591), -1.4% (6859928 6761592), -1.5% (7471858 7362892)
+2 workers, seed 2, 60 files: above 5% 1, above 0 1; mean -16.99%, median -15.66%, highest +15.7% (8795055 10177239), -0.3% (2541737 2534543), -2.3% (11955025 11685274), -2.5% (10950475 10675396)
+2 workers, seed 3, 60 files: above 5% 0, above 0 0; mean -18.13%, median -17.77%, highest -0.3% (2542721 2534511), -1.4% (7216509 7112549), -2.5% (10717241 10444942), -2.6% (10248407 9979908)
+4 workers, seed 1, 40 files: above 5% 0, above 0 0; mean -30.31%, median -28.55%, highest -0.6% (9088563 9033501), -8.6% (41771072 38177727), -10.2% (55766025 50084543), -17.8% (58614730 48194771)
+4 workers, seed 2, 40 files: above 5% 0, above 0 0; mean -29.02%, median -26.72%, highest -3.7% (16192463 15588764), -11.0% (30665855 27306193), -14.7% (24341390 20763231), -16.5% (50565755 42242462)
+10 workers, seed 1, 15 files: above 5% 0, above 0 0; mean -36.57%, median -35.49%, highest -10.8% (38473271 34306186), -28.9% (163749370 116426073), -32.8% (101166494 67936427), -34.6% (121521680 79444521)
 
-== the same order of turns given to both, 40 and 60 orders a file: this decoder's peak less shipped's, the largest of all orders
-2 workers: 67 files, 3760 orders: this decoder above by 256 bytes at most (+0.014%); the highest of all a file's orders -39.5 to -0.000%, mean -8.3%
-4 workers: 67 files, 3760 orders: this decoder above by 256 bytes at most (+0.014%); the highest of all a file's orders -37.5 to -0.000%, mean -11.6%
-10 workers: 67 files, 3760 orders: this decoder above by 256 bytes at most (+0.014%); the highest of all a file's orders -49.6 to +0.002%, mean -12.5%
-the five nearest:
-  order-2-77.bz2, 10 workers: by 256 bytes at most; highest of its orders 10335865 10336121
-  order-2-77.bz2, 4 workers: by 256 bytes at most; highest of its orders 10336127 10336121
-  order-2-77.bz2, 2 workers: by 256 bytes at most; highest of its orders 10336145 10336121
-  order-1-119.bz2, 2 workers: by 208 bytes at most; highest of its orders 16859098 15495960
-  order-1-92.bz2, 10 workers: by 192 bytes at most; highest of its orders 3121880 3103830
+== the same order of turns given to both, 8 to 60 orders a file: this decoder's peak less shipped's, the largest of all orders
+2 workers: 107 files, 6160 orders: above by 224 bytes at most (+0.015%, refused-par.bz2); the highest of all a file's orders -40.9 to +0.002%, mean -10.9%
+4 workers: 107 files, 4560 orders: above by 208 bytes at most (+0.015%, order-1-92.bz2); the highest of all a file's orders -41.1 to +0.001%, mean -14.2%
+10 workers: 107 files, 4080 orders: above by 208 bytes at most (+0.015%, order-1-92.bz2); the highest of all a file's orders -51.7 to +0.001%, mean -15.6%
 the reviewers' files:
-  eight-3300000.bz2, 2 workers: by -5915492 bytes at most (-15.9%); highest 44214268 33038608 (-25.3%)
-  eight-3300000.bz2, 4 workers: by -15269286 bytes at most (-29.3%); highest 69031426 43728138 (-36.7%)
-  eight-3300000.bz2, 10 workers: by -28158722 bytes at most (-35.7%); highest 103083628 55832200 (-45.8%)
-  eight-3600000.bz2, 2 workers: by -5915492 bytes at most (-15.9%); highest 44214268 33038608 (-25.3%)
-  eight-3600000.bz2, 4 workers: by -15269286 bytes at most (-29.3%); highest 69031578 43728138 (-36.7%)
-  eight-3600000.bz2, 10 workers: by -28159026 bytes at most (-35.7%); highest 103081092 55832200 (-45.8%)
-  eight-3900000.bz2, 2 workers: by -5915492 bytes at most (-15.9%); highest 44214268 33038608 (-25.3%)
-  eight-3900000.bz2, 4 workers: by -15269286 bytes at most (-29.3%); highest 69031426 43728138 (-36.7%)
-  eight-3900000.bz2, 10 workers: by -28158874 bytes at most (-35.7%); highest 103080940 55832352 (-45.8%)
-  four-3300000.bz2, 2 workers: by -5090792 bytes at most (-17.7%); highest 33347223 25530789 (-23.4%)
-  four-3300000.bz2, 4 workers: by -6811974 bytes at most (-19.9%); highest 51779939 33399093 (-35.5%)
-  four-3300000.bz2, 10 workers: by -13550202 bytes at most (-30.9%); highest 69932561 36116159 (-48.4%)
-  four-3600000.bz2, 2 workers: by -5090792 bytes at most (-17.7%); highest 33347223 25530789 (-23.4%)
-  four-3600000.bz2, 4 workers: by -6811974 bytes at most (-19.9%); highest 51779939 33399093 (-35.5%)
-  four-3600000.bz2, 10 workers: by -13550354 bytes at most (-30.9%); highest 69932409 36116159 (-48.4%)
-  refused-eight.bz2, 2 workers: by -164418 bytes at most (-1.3%); highest 12763997 12599579 (-1.3%)
-  refused-eight.bz2, 4 workers: by -164594 bytes at most (-1.1%); highest 45952115 32979841 (-28.2%)
-  refused-eight.bz2, 10 workers: by -164562 bytes at most (-0.9%); highest 69528623 35015295 (-49.6%)
-  refused-four.bz2, 2 workers: by -164434 bytes at most (-2.0%); highest 15337245 9271321 (-39.5%)
-  refused-four.bz2, 4 workers: by -164594 bytes at most (-1.6%); highest 34618757 21651627 (-37.5%)
-  refused-four.bz2, 10 workers: by -164602 bytes at most (-1.6%); highest 36810233 29337037 (-20.3%)
-  refused-two.bz2, 2 workers: by -164450 bytes at most (-2.0%); highest 16153045 15823937 (-2.0%)
-  refused-two.bz2, 4 workers: by -164626 bytes at most (-2.2%); highest 25198007 19215239 (-23.7%)
-  refused-two.bz2, 10 workers: by -164626 bytes at most (-2.2%); highest 25198007 19215239 (-23.7%)
-  two-3300000.bz2, 2 workers: by -2507616 bytes at most (-15.3%); highest 26371521 21089231 (-20.0%)
-  two-3300000.bz2, 4 workers: by -3409906 bytes at most (-16.5%); highest 35022931 23099331 (-34.0%)
-  two-3300000.bz2, 10 workers: by -5549692 bytes at most (-20.6%); highest 36053683 24056021 (-33.3%)
-  two-3600000.bz2, 2 workers: by -2507616 bytes at most (-15.3%); highest 26371521 21089231 (-20.0%)
-  two-3600000.bz2, 4 workers: by -3410058 bytes at most (-16.5%); highest 35023077 23099331 (-34.0%)
-  two-3600000.bz2, 10 workers: by -5549540 bytes at most (-20.6%); highest 36053531 24056173 (-33.3%)
-  two-3900000.bz2, 2 workers: by -2507616 bytes at most (-15.3%); highest 26371521 21089231 (-20.0%)
-  two-3900000.bz2, 4 workers: by -3409906 bytes at most (-16.5%); highest 35023077 23099331 (-34.0%)
-  two-3900000.bz2, 10 workers: by -5549692 bytes at most (-20.6%); highest 36053683 24056021 (-33.3%)
-  wait-11100000.bz2, 2 workers: by -291924 bytes at most (-1.3%); highest 23845296 22686458 (-4.9%)
-  wait-11100000.bz2, 4 workers: by -292628 bytes at most (-1.2%); highest 31710530 24432808 (-22.9%)
-  wait-11100000.bz2, 10 workers: by -1192572 bytes at most (-5.0%); highest 32741410 25892848 (-20.9%)
-  wait-11400000.bz2, 2 workers: by -291924 bytes at most (-1.3%); highest 23845296 22686458 (-4.9%)
-  wait-11400000.bz2, 4 workers: by -292628 bytes at most (-1.2%); highest 31710682 24432808 (-23.0%)
-  wait-11400000.bz2, 10 workers: by -1192572 bytes at most (-5.0%); highest 32741282 25892848 (-20.9%)
+  chain-1.bz2, 2 workers, 60 orders: by -188679 bytes at most (-1.3%); highest 20866401 17387396 (-16.7%)
+  chain-1.bz2, 4 workers, 20 orders: by -215435 bytes at most (-1.1%); highest 24318983 20102377 (-17.3%)
+  chain-1.bz2, 10 workers, 8 orders: by -4190226 bytes at most (-15.8%); highest 28436735 22416349 (-21.2%)
+  chain-3.bz2, 2 workers, 60 orders: by -620162 bytes at most (-2.3%); highest 34137401 29731795 (-12.9%)
+  chain-3.bz2, 4 workers, 20 orders: by -6423921 bytes at most (-17.1%); highest 44206548 32235628 (-27.1%)
+  chain-3.bz2, 10 workers, 8 orders: by -7932710 bytes at most (-18.8%); highest 54975525 36985743 (-32.7%)
+  chain-6.bz2, 2 workers, 60 orders: by -2698470 bytes at most (-8.2%); highest 43307039 38525609 (-11.0%)
+  chain-6.bz2, 4 workers, 20 orders: by -9442750 bytes at most (-19.0%); highest 60360812 45312354 (-24.9%)
+  chain-6.bz2, 10 workers, 8 orders: by -26299470 bytes at most (-34.1%); highest 79887362 51687522 (-35.3%)
+  d3.bz2, 2 workers, 60 orders: by -1014083 bytes at most (-3.9%); highest 33009591 26923806 (-18.4%)
+  d3.bz2, 4 workers, 20 orders: by -1854426 bytes at most (-5.2%); highest 44073129 34399696 (-21.9%)
+  d3.bz2, 10 workers, 8 orders: by -5383846 bytes at most (-11.2%); highest 53130222 43249907 (-18.6%)
+  d4.bz2, 2 workers, 60 orders: by -1299241 bytes at most (-4.8%); highest 35713792 31209886 (-12.6%)
+  d4.bz2, 4 workers, 20 orders: by -5237404 bytes at most (-11.9%); highest 55725425 38758947 (-30.4%)
+  d4.bz2, 10 workers, 8 orders: by -13072175 bytes at most (-24.3%); highest 63920833 45479538 (-28.9%)
+  d5.bz2, 2 workers, 60 orders: by -1698389 bytes at most (-5.4%); highest 40707136 34280601 (-15.8%)
+  d5.bz2, 4 workers, 20 orders: by -4227909 bytes at most (-8.9%); highest 60071691 45725057 (-23.9%)
+  d5.bz2, 10 workers, 8 orders: by -14162606 bytes at most (-20.0%); highest 77154344 56507532 (-26.8%)
+  d6.bz2, 2 workers, 60 orders: by -1890164 bytes at most (-6.6%); highest 43597779 35770764 (-18.0%)
+  d6.bz2, 4 workers, 20 orders: by -2973549 bytes at most (-5.8%); highest 64827646 50120239 (-22.7%)
+  d6.bz2, 10 workers, 8 orders: by -19901790 bytes at most (-24.7%); highest 85932966 60635226 (-29.4%)
+  eight-3300000.bz2, 2 workers, 40 orders: by -8671730 bytes at most (-23.4%); highest 44214268 30205684 (-31.7%)
+  eight-3300000.bz2, 4 workers, 40 orders: by -18109366 bytes at most (-34.5%); highest 69031426 40683656 (-41.1%)
+  eight-3300000.bz2, 10 workers, 40 orders: by -31099298 bytes at most (-39.5%); highest 103083628 52673190 (-48.9%)
+  eight-3600000.bz2, 2 workers, 40 orders: by -8671730 bytes at most (-23.4%); highest 44214268 30205684 (-31.7%)
+  eight-3600000.bz2, 4 workers, 40 orders: by -18109366 bytes at most (-34.5%); highest 69031426 40683656 (-41.1%)
+  eight-3600000.bz2, 10 workers, 40 orders: by -31099298 bytes at most (-39.5%); highest 103080940 52673190 (-48.9%)
+  eight-3900000.bz2, 2 workers, 40 orders: by -8671730 bytes at most (-23.4%); highest 44214268 30205684 (-31.7%)
+  eight-3900000.bz2, 4 workers, 40 orders: by -18109366 bytes at most (-34.5%); highest 69031426 40683656 (-41.1%)
+  eight-3900000.bz2, 10 workers, 40 orders: by -31099298 bytes at most (-39.5%); highest 103080940 52673190 (-48.9%)
+  first.bz2, 2 workers, 60 orders: by -2508557 bytes at most (-10.5%); highest 36739306 27407150 (-25.4%)
+  first.bz2, 4 workers, 20 orders: by -3046705 bytes at most (-9.4%); highest 38381057 29458735 (-23.2%)
+  first.bz2, 10 workers, 8 orders: by -3044755 bytes at most (-7.5%); highest 42692195 37524765 (-12.1%)
+  four-3300000.bz2, 2 workers, 40 orders: by -6613224 bytes at most (-23.0%); highest 33347223 23884831 (-28.4%)
+  four-3300000.bz2, 4 workers, 40 orders: by -8411298 bytes at most (-24.2%); highest 51779939 31663501 (-38.9%)
+  four-3300000.bz2, 10 workers, 40 orders: by -14956002 bytes at most (-34.5%); highest 69932409 34477421 (-50.7%)
+  four-3600000.bz2, 2 workers, 40 orders: by -6613224 bytes at most (-23.0%); highest 33347223 23884831 (-28.4%)
+  four-3600000.bz2, 4 workers, 40 orders: by -8411298 bytes at most (-24.2%); highest 51779939 31663501 (-38.9%)
+  four-3600000.bz2, 10 workers, 40 orders: by -14956002 bytes at most (-34.5%); highest 69932409 34477421 (-50.7%)
+  list-four-b.bz2, 2 workers, 60 orders: by -2062314 bytes at most (-5.3%); highest 55041054 49975015 (-9.2%)
+  list-four-b.bz2, 4 workers, 20 orders: by -6726882 bytes at most (-10.2%); highest 83279581 70613138 (-15.2%)
+  list-four-b.bz2, 10 workers, 8 orders: by -26971669 bytes at most (-22.7%); highest 123706598 91862955 (-25.7%)
+  list-four.bz2, 2 workers, 60 orders: by -2126578 bytes at most (-5.3%); highest 56031869 51746726 (-7.6%)
+  list-four.bz2, 4 workers, 20 orders: by -5706201 bytes at most (-7.5%); highest 84679245 71734721 (-15.3%)
+  list-four.bz2, 10 workers, 8 orders: by -28316151 bytes at most (-23.9%); highest 121140603 90008617 (-25.7%)
+  list-ten-b.bz2, 2 workers, 60 orders: by -2307492 bytes at most (-4.4%); highest 64315180 58407455 (-9.2%)
+  list-ten-b.bz2, 4 workers, 20 orders: by -5671367 bytes at most (-6.3%); highest 100150050 91663584 (-8.5%)
+  list-ten-b.bz2, 10 workers, 8 orders: by -22332122 bytes at most (-16.2%); highest 142658112 115405869 (-19.1%)
+  list-ten.bz2, 2 workers, 60 orders: by -3080838 bytes at most (-4.7%); highest 71292706 64819946 (-9.1%)
+  list-ten.bz2, 4 workers, 20 orders: by -7168525 bytes at most (-8.9%); highest 112368065 100169300 (-10.9%)
+  list-ten.bz2, 10 workers, 8 orders: by -30063006 bytes at most (-17.7%); highest 169619847 139556841 (-17.7%)
+  list-two-b.bz2, 2 workers, 60 orders: by -2137342 bytes at most (-6.6%); highest 40106743 34412322 (-14.2%)
+  list-two-b.bz2, 4 workers, 20 orders: by -7467297 bytes at most (-14.3%); highest 60991156 47148981 (-22.7%)
+  list-two-b.bz2, 10 workers, 8 orders: by -10459430 bytes at most (-16.2%); highest 72494985 54154371 (-25.3%)
+  list-two-c.bz2, 2 workers, 60 orders: by -1220962 bytes at most (-4.1%); highest 41277849 37971469 (-8.0%)
+  list-two-c.bz2, 4 workers, 20 orders: by -4690264 bytes at most (-8.0%); highest 64746791 54228632 (-16.2%)
+  list-two-c.bz2, 10 workers, 8 orders: by -5292895 bytes at most (-8.2%); highest 84770041 60783329 (-28.3%)
+  list-two.bz2, 2 workers, 60 orders: by -1926175 bytes at most (-6.8%); highest 43565458 36257211 (-16.8%)
+  list-two.bz2, 4 workers, 20 orders: by -6344422 bytes at most (-12.7%); highest 66656590 53463976 (-19.8%)
+  list-two.bz2, 10 workers, 8 orders: by -12745866 bytes at most (-17.1%); highest 81963684 61837881 (-24.6%)
+  n1.bz2, 2 workers, 60 orders: by -2131881 bytes at most (-5.8%); highest 44941649 34470347 (-23.3%)
+  n1.bz2, 4 workers, 20 orders: by -3652892 bytes at most (-7.8%); highest 54376566 44723122 (-17.8%)
+  n1.bz2, 10 workers, 8 orders: by -10679432 bytes at most (-20.9%); highest 67824282 52818009 (-22.1%)
+  n2.bz2, 2 workers, 60 orders: by -2271621 bytes at most (-6.1%); highest 44462908 36966439 (-16.9%)
+  n2.bz2, 4 workers, 20 orders: by -2840481 bytes at most (-5.8%); highest 60724261 51855086 (-14.6%)
+  n2.bz2, 10 workers, 8 orders: by -6271319 bytes at most (-10.8%); highest 71806128 57631277 (-19.7%)
+  n3.bz2, 2 workers, 60 orders: by -3332924 bytes at most (-8.4%); highest 49053526 39108342 (-20.3%)
+  n3.bz2, 4 workers, 20 orders: by -5247273 bytes at most (-10.4%); highest 66694579 51983916 (-22.1%)
+  n3.bz2, 10 workers, 8 orders: by -12933395 bytes at most (-18.0%); highest 82952463 59668746 (-28.1%)
+  n4.bz2, 2 workers, 60 orders: by -1413125 bytes at most (-3.9%); highest 44040235 37915729 (-13.9%)
+  n4.bz2, 4 workers, 20 orders: by -2849529 bytes at most (-6.9%); highest 60525364 48367038 (-20.1%)
+  n4.bz2, 10 workers, 8 orders: by -6969599 bytes at most (-11.8%); highest 77891835 58244201 (-25.2%)
+  n5.bz2, 2 workers, 60 orders: by -527570 bytes at most (-1.7%); highest 37456003 35537201 (-5.1%)
+  n5.bz2, 4 workers, 20 orders: by -942854 bytes at most (-2.3%); highest 52935073 44627252 (-15.7%)
+  n5.bz2, 10 workers, 8 orders: by -1957433 bytes at most (-3.4%); highest 67981271 61997001 (-8.8%)
+  n6.bz2, 2 workers, 60 orders: by -4581751 bytes at most (-12.7%); highest 43267811 36038835 (-16.7%)
+  n6.bz2, 4 workers, 20 orders: by -6115644 bytes at most (-15.0%); highest 60481272 44226428 (-26.9%)
+  n6.bz2, 10 workers, 8 orders: by -8570795 bytes at most (-15.3%); highest 68449448 49233385 (-28.1%)
+  o-cargo.bz2, 2 workers, 60 orders: by -396936 bytes at most (-3.7%); highest 10597632 10200696 (-3.7%)
+  o-cargo.bz2, 4 workers, 20 orders: by -396936 bytes at most (-3.7%); highest 10597632 10200696 (-3.7%)
+  o-cargo.bz2, 10 workers, 8 orders: by -396936 bytes at most (-3.7%); highest 10597632 10200696 (-3.7%)
+  o-records.bz2, 2 workers, 60 orders: by -252607 bytes at most (-2.9%); highest 8752144 8499537 (-2.9%)
+  o-records.bz2, 4 workers, 20 orders: by -252607 bytes at most (-2.9%); highest 8752144 8499537 (-2.9%)
+  o-records.bz2, 10 workers, 8 orders: by -252607 bytes at most (-2.9%); highest 8752144 8499537 (-2.9%)
+  o-rustc.bz2, 2 workers, 60 orders: by -392831 bytes at most (-3.9%); highest 9987970 9595139 (-3.9%)
+  o-rustc.bz2, 4 workers, 20 orders: by -392831 bytes at most (-3.9%); highest 9987970 9595139 (-3.9%)
+  o-rustc.bz2, 10 workers, 8 orders: by -392831 bytes at most (-3.9%); highest 9987970 9595139 (-3.9%)
+  o-text.bz2, 2 workers, 60 orders: by -319313 bytes at most (-3.4%); highest 9439729 9120416 (-3.4%)
+  o-text.bz2, 4 workers, 20 orders: by -319313 bytes at most (-3.4%); highest 9439729 9120416 (-3.4%)
+  o-text.bz2, 10 workers, 8 orders: by -319313 bytes at most (-3.4%); highest 9439729 9120416 (-3.4%)
+  o-wd.bz2, 2 workers, 60 orders: by 208 bytes at most (+0.0%); highest 12561926 12562134 (+0.0%)
+  o-wd.bz2, 4 workers, 20 orders: by 64 bytes at most (+0.0%); highest 19139635 19139699 (+0.0%)
+  o-wd.bz2, 10 workers, 8 orders: by 64 bytes at most (+0.0%); highest 15890119 15890183 (+0.0%)
+  q-2-1.bz2, 2 workers, 60 orders: by 56 bytes at most (+0.0%); highest 10330644 10330700 (+0.0%)
+  q-2-1.bz2, 4 workers, 20 orders: by 56 bytes at most (+0.0%); highest 10330644 10330700 (+0.0%)
+  q-2-1.bz2, 10 workers, 8 orders: by 56 bytes at most (+0.0%); highest 10331273 10331329 (+0.0%)
+  q-3-2.bz2, 2 workers, 60 orders: by -384583 bytes at most (-3.3%); highest 11499895 11115312 (-3.3%)
+  q-3-2.bz2, 4 workers, 20 orders: by -384583 bytes at most (-3.3%); highest 11499895 11115312 (-3.3%)
+  q-3-2.bz2, 10 workers, 8 orders: by -384583 bytes at most (-3.3%); highest 11499895 11115312 (-3.3%)
+  q-40-1.bz2, 2 workers, 60 orders: by -264758 bytes at most (-2.4%); highest 10948160 10683402 (-2.4%)
+  q-40-1.bz2, 4 workers, 20 orders: by -264758 bytes at most (-2.4%); highest 10948160 10683402 (-2.4%)
+  q-40-1.bz2, 10 workers, 8 orders: by -264758 bytes at most (-2.4%); highest 10948160 10683402 (-2.4%)
+  q-40-8.bz2, 2 workers, 60 orders: by -393361 bytes at most (-3.1%); highest 12716079 12322718 (-3.1%)
+  q-40-8.bz2, 4 workers, 20 orders: by -393361 bytes at most (-3.1%); highest 12716079 12322718 (-3.1%)
+  q-40-8.bz2, 10 workers, 8 orders: by -393361 bytes at most (-3.1%); highest 12716079 12322718 (-3.1%)
+  q-8-2.bz2, 2 workers, 60 orders: by -327665 bytes at most (-2.8%); highest 11655100 11327435 (-2.8%)
+  q-8-2.bz2, 4 workers, 20 orders: by -327665 bytes at most (-2.8%); highest 11655100 11327435 (-2.8%)
+  q-8-2.bz2, 10 workers, 8 orders: by -327665 bytes at most (-2.8%); highest 11655100 11327435 (-2.8%)
+  q-90-30.bz2, 2 workers, 60 orders: by -307706 bytes at most (-2.2%); highest 14154434 13846728 (-2.2%)
+  q-90-30.bz2, 4 workers, 20 orders: by -307706 bytes at most (-2.2%); highest 14154434 13846728 (-2.2%)
+  q-90-30.bz2, 10 workers, 8 orders: by -307706 bytes at most (-2.2%); highest 14154434 13846728 (-2.2%)
+  reader-four.bz2, 2 workers, 60 orders: by -627590 bytes at most (-3.2%); highest 19726038 19032943 (-3.5%)
+  reader-four.bz2, 4 workers, 20 orders: by -758233 bytes at most (-3.2%); highest 23555982 22735913 (-3.5%)
+  reader-four.bz2, 10 workers, 8 orders: by -947237 bytes at most (-3.8%); highest 24807062 23859825 (-3.8%)
+  reader-two-b.bz2, 2 workers, 60 orders: by -382353 bytes at most (-2.9%); highest 13116602 12690676 (-3.2%)
+  reader-two-b.bz2, 4 workers, 20 orders: by -382425 bytes at most (-2.9%); highest 14145248 13718970 (-3.0%)
+  reader-two-b.bz2, 10 workers, 8 orders: by -382425 bytes at most (-2.9%); highest 14145248 13718970 (-3.0%)
+  reader-two.bz2, 2 workers, 60 orders: by -1627936 bytes at most (-9.1%); highest 20326247 17832035 (-12.3%)
+  reader-two.bz2, 4 workers, 20 orders: by -2223697 bytes at most (-10.5%); highest 23760758 19881454 (-16.3%)
+  reader-two.bz2, 10 workers, 8 orders: by -2300830 bytes at most (-10.3%); highest 24827932 22278481 (-10.3%)
+  refused-eight.bz2, 2 workers, 40 orders: by -164402 bytes at most (-1.3%); highest 12764055 12599595 (-1.3%)
+  refused-eight.bz2, 4 workers, 40 orders: by -164578 bytes at most (-1.1%); highest 45952115 31565928 (-31.3%)
+  refused-eight.bz2, 10 workers, 40 orders: by -164498 bytes at most (-0.9%); highest 69528623 34300974 (-50.7%)
+  refused-four.bz2, 2 workers, 40 orders: by -164450 bytes at most (-2.0%); highest 15337245 9271337 (-39.5%)
+  refused-four.bz2, 4 workers, 40 orders: by -164594 bytes at most (-1.6%); highest 34618757 20984665 (-39.4%)
+  refused-four.bz2, 10 workers, 40 orders: by -164546 bytes at most (-1.6%); highest 36810233 28627067 (-22.2%)
+  refused-par.bz2, 2 workers, 60 orders: by 224 bytes at most (+0.0%); highest 26570861 21406718 (-19.4%)
+  refused-par.bz2, 4 workers, 20 orders: by 80 bytes at most (+0.0%); highest 43475430 32681819 (-24.8%)
+  refused-par.bz2, 10 workers, 8 orders: by 144 bytes at most (+0.0%); highest 43912304 36461865 (-17.0%)
+  refused-reader.bz2, 2 workers, 60 orders: by -87526 bytes at most (-1.3%); highest 23414807 19859802 (-15.2%)
+  refused-reader.bz2, 4 workers, 20 orders: by -127796 bytes at most (-1.6%); highest 39551378 26886486 (-32.0%)
+  refused-reader.bz2, 10 workers, 8 orders: by -898364 bytes at most (-11.6%); highest 46099485 35918142 (-22.1%)
+  refused-two.bz2, 2 workers, 40 orders: by -164450 bytes at most (-2.4%); highest 16153045 15385945 (-4.7%)
+  refused-two.bz2, 4 workers, 40 orders: by -164594 bytes at most (-2.3%); highest 25198007 18795830 (-25.4%)
+  refused-two.bz2, 10 workers, 40 orders: by -164594 bytes at most (-2.3%); highest 25198007 18795830 (-25.4%)
+  seg-four.bz2, 2 workers, 60 orders: by -10704409 bytes at most (-21.3%); highest 62142543 42203278 (-32.1%)
+  seg-four.bz2, 4 workers, 20 orders: by -22928453 bytes at most (-29.3%); highest 94532736 60847810 (-35.6%)
+  seg-four.bz2, 10 workers, 8 orders: by -51185416 bytes at most (-39.5%); highest 138725049 81521823 (-41.2%)
+  seg-two-5.bz2, 2 workers, 60 orders: by -6510209 bytes at most (-19.3%); highest 47255944 31564534 (-33.2%)
+  seg-two-5.bz2, 4 workers, 20 orders: by -13472966 bytes at most (-25.2%); highest 66120598 42601056 (-35.6%)
+  seg-two-5.bz2, 10 workers, 8 orders: by -32885495 bytes at most (-41.6%); highest 91790098 51540853 (-43.8%)
+  seg-two.bz2, 2 workers, 60 orders: by -16049693 bytes at most (-29.3%); highest 68636027 40549935 (-40.9%)
+  seg-two.bz2, 4 workers, 20 orders: by -25584183 bytes at most (-31.1%); highest 95729971 56687759 (-40.8%)
+  seg-two.bz2, 10 workers, 8 orders: by -53249027 bytes at most (-45.8%); highest 130660692 63056000 (-51.7%)
+  two-3300000.bz2, 2 workers, 40 orders: by -3310864 bytes at most (-19.1%); highest 26371521 20228607 (-23.3%)
+  two-3300000.bz2, 4 workers, 40 orders: by -4213290 bytes at most (-19.7%); highest 35022931 22220793 (-36.6%)
+  two-3300000.bz2, 10 workers, 40 orders: by -6428222 bytes at most (-23.8%); highest 36053531 23177491 (-35.7%)
+  two-3600000.bz2, 2 workers, 40 orders: by -3310864 bytes at most (-19.1%); highest 26371521 20228607 (-23.3%)
+  two-3600000.bz2, 4 workers, 40 orders: by -4213290 bytes at most (-19.7%); highest 35022931 22220793 (-36.6%)
+  two-3600000.bz2, 10 workers, 40 orders: by -6428222 bytes at most (-23.8%); highest 36053531 23177491 (-35.7%)
+  two-3900000.bz2, 2 workers, 40 orders: by -3310864 bytes at most (-19.1%); highest 26371521 20228607 (-23.3%)
+  two-3900000.bz2, 4 workers, 40 orders: by -4213290 bytes at most (-19.7%); highest 35022931 22220793 (-36.6%)
+  two-3900000.bz2, 10 workers, 40 orders: by -6428222 bytes at most (-23.8%); highest 36053531 23177491 (-35.7%)
+  wait-11100000.bz2, 2 workers, 40 orders: by -1095308 bytes at most (-4.9%); highest 23845296 21865144 (-8.3%)
+  wait-11100000.bz2, 4 workers, 40 orders: by -1102471 bytes at most (-4.5%); highest 31710530 23622965 (-25.5%)
+  wait-11100000.bz2, 10 workers, 40 orders: by -1979224 bytes at most (-8.3%); highest 32741410 25081403 (-23.4%)
+  wait-11400000.bz2, 2 workers, 40 orders: by -1095308 bytes at most (-4.9%); highest 23845296 21865144 (-8.3%)
+  wait-11400000.bz2, 4 workers, 40 orders: by -1102471 bytes at most (-4.5%); highest 31710530 23622965 (-25.5%)
+  wait-11400000.bz2, 10 workers, 40 orders: by -1979224 bytes at most (-8.3%); highest 32741130 25081403 (-23.4%)

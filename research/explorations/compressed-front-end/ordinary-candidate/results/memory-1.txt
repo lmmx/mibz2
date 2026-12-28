@@ -1,46 +1,67 @@
 peaks in bytes, shipped then this decoder; ../fused/memory/split.py (the pool's attempt alone) and peaks.py (the whole decode)
 == attempt, files
-697 files, 1 workers, 3 runs, overlap 0: 203 refused; most held at a refusal 0 and 0, not the same in 0; refused by one alone 0; attempt's peak: median above 5%: 0, highest above 5%: 0; worst median +0.02%, worst highest +0.02%, mean -1.92%
-    +0.02%   +0.02%  median 128590 128622  highest 128590 128622  made/steps-1-alone.bz2
-    +0.02%   +0.02%  median 128590 128622  highest 128590 128622  made/steps-0-alone.bz2
-    +0.02%   +0.02%  median 128590 128622  highest 128590 128622  made/steps-1-alone.bz2
-    +0.02%   +0.02%  median 128590 128622  highest 128590 128622  made/steps-0-alone.bz2
-    +0.02%   +0.02%  median 128594 128626  highest 128594 128626  made/steps-7-alone.bz2
-    +0.02%   +0.02%  median 128594 128626  highest 128594 128626  made/steps-6-alone.bz2
-    +0.02%   +0.02%  median 128594 128626  highest 128594 128626  made/steps-5-alone.bz2
-    +0.02%   +0.02%  median 128594 128626  highest 128594 128626  made/steps-4-alone.bz2
+808 files, 1 workers, 3 runs, overlap 0: 205 refused; most held at a refusal 0 and 0, not the same in 0; refused by one alone 0; attempt's peak: median above 5%: 0, highest above 5%: 0; worst median +0.03%, worst highest +0.03%, mean -3.32%
+    +0.03%   +0.03%  median 128590 128630  highest 128590 128630  made/steps-1-alone.bz2
+    +0.03%   +0.03%  median 128590 128630  highest 128590 128630  made/steps-0-alone.bz2
+    +0.03%   +0.03%  median 128590 128630  highest 128590 128630  made/steps-1-alone.bz2
+    +0.03%   +0.03%  median 128590 128630  highest 128590 128630  made/steps-0-alone.bz2
+    +0.03%   +0.03%  median 128594 128634  highest 128594 128634  made/steps-7-alone.bz2
+    +0.03%   +0.03%  median 128594 128634  highest 128594 128634  made/steps-6-alone.bz2
+    +0.03%   +0.03%  median 128594 128634  highest 128594 128634  made/steps-5-alone.bz2
+    +0.03%   +0.03%  median 128594 128634  highest 128594 128634  made/steps-4-alone.bz2
 == attempt, orders
-750 files, 1 workers, 3 runs, overlap 0: 258 refused; most held at a refusal 0 and 0, not the same in 0; refused by one alone 0; attempt's peak: median above 5%: 0, highest above 5%: 0; worst median +0.00%, worst highest +0.00%, mean -5.05%
-    +0.00%   +0.00%  median 1099383 1099431  highest 1099383 1099431  files/order-5-91.bz2
-    +0.00%   +0.00%  median 1216606 1216654  highest 1216606 1216654  files/order-1-9.bz2
-    +0.00%   +0.00%  median 1220905 1220953  highest 1220905 1220953  files/order-4-40.bz2
-    +0.00%   +0.00%  median 2040673 2040753  highest 2040673 2040753  files/order-5-123.bz2
-    +0.00%   +0.00%  median 2163914 2163994  highest 2163914 2163994  files/order-2-97.bz2
-    +0.00%   +0.00%  median 1339524 1339572  highest 1339524 1339572  files/order-4-25.bz2
-    +0.00%   +0.00%  median 1445566 1445614  highest 1445566 1445614  files/order-6-69.bz2
-    +0.00%   +0.00%  median 1463177 1463225  highest 1463177 1463225  files/order-5-53.bz2
+750 files, 1 workers, 3 runs, overlap 0: 258 refused; most held at a refusal 0 and 0, not the same in 0; refused by one alone 0; attempt's peak: median above 5%: 0, highest above 5%: 0; worst median +0.01%, worst highest +0.01%, mean -6.32%
+    +0.01%   +0.01%  median 1099383 1099439  highest 1099383 1099439  files/order-5-91.bz2
+    +0.00%   +0.00%  median 1216606 1216662  highest 1216606 1216662  files/order-1-9.bz2
+    +0.00%   +0.00%  median 1220905 1220961  highest 1220905 1220961  files/order-4-40.bz2
+    +0.00%   +0.00%  median 1339524 1339580  highest 1339524 1339580  files/order-4-25.bz2
+    +0.00%   +0.00%  median 2163914 2164002  highest 2163914 2164002  files/order-2-97.bz2
+    +0.00%   +0.00%  median 1445566 1445622  highest 1445566 1445622  files/order-6-69.bz2
+    +0.00%   +0.00%  median 1463177 1463233  highest 1463177 1463233  files/order-5-53.bz2
+    +0.00%   +0.00%  median 1045910 1045950  highest 1045910 1045950  files/order-3-124.bz2
 == whole decode, files
-697 files, 1 workers, 3 runs, overlap 0: median above 5%: 2, highest above 5%: 1; worst median +11.25%, worst highest +9.20%
-   +11.25%   -1.25%  median 6360051 7075393  highest 7164883 7075393  rows-65567-first.bz2
-    +7.92%   -8.90%  median 22751734 24552816  highest 26951010 24552816  refused-two.bz2
-    +1.79%   +1.79%  median 50329474 51230456  highest 50329474 51230456  refused-four.bz2
-    +0.02%   +0.02%  median 1171337 1171593  highest 1171337 1171593  steps-6-alone.bz2
-    +0.02%   +0.00%  median 1171676 1171908  highest 1171908 1171908  steps-6-both.bz2
-    +0.02%   +0.02%  median 2116126 2116444  highest 2116126 2116444  pool10-hurt-22.bz2
-    +0.01%   +0.01%  median 4086776 4087359  highest 4086920 4087503  deepest-first.bz2
-    +0.01%   +0.02%  median 3064544 3064862  highest 3064544 3065006  pool4-hurt-22.bz2
+808 files, 1 workers, 3 runs, overlap 0: median above 5%: 1, highest above 5%: 2; worst median +18.79%, worst highest +18.80%
+   +18.79%  +18.80%  median 4789812 5689976  highest 4789812 5690104  deepest-both.bz2
+    +0.02%   +0.00%  median 1171336 1171608  highest 1171592 1171608  steps-1-alone.bz2
+    +0.02%   +0.03%  median 1171391 1171663  highest 1171391 1171687  steps-5.bz2
+    +0.02%   +0.02%  median 1171643 1171915  highest 1171643 1171915  steps-0-both.bz2
+    +0.02%   +0.00%  median 1171653 1171925  highest 1171909 1171925  steps-7-both.bz2
+    +0.02%   +0.01%  median 1176294 1176566  highest 1176454 1176566  garb0.bz2
+    +0.02%   +0.00%  median 1176304 1176576  highest 1176560 1176576  garb.bz2
+    +0.02%   +0.02%  median 1171174 1171422  highest 1171294 1171566  zero.bz2
 == whole decode, orders
-750 files, 1 workers, 3 runs, overlap 0: median above 5%: 5, highest above 5%: 4; worst median +11.55%, worst highest +10.62%
-   +11.55%   -0.88%  median 7179457 8008683  highest 8079509 8008731  order-2-123.bz2
-    +7.31%   -1.69%  median 4195183 4501964  highest 4579182 4502012  order-1-51.bz2
-    +7.17%   +7.18%  median 9982918 10699168  highest 9982918 10699200  order-3-119.bz2
-    +5.34%   +5.34%  median 25528899 26891350  highest 25528899 26891350  order-6-37.bz2
-    +5.08%   -8.12%  median 6299816 6619976  highest 7205164 6620072  order-2-76.bz2
-    +4.64%   -0.08%  median 10376434 10858041  highest 10866331 10858041  order-6-106.bz2
-    +4.59%   +4.59%  median 9729406 10176176  highest 9729406 10176432  order-6-33.bz2
-    +3.05%   +3.05%  median 19897577 20503530  highest 19897577 20503530  order-1-112.bz2
+750 files, 1 workers, 3 runs, overlap 0: median above 5%: 3, highest above 5%: 1; worst median +16.38%, worst highest +16.38%
+   +16.38%  +16.38%  median 5496261 6396377  highest 5496309 6396377  order-5-79.bz2
+    +7.27%   -1.68%  median 4196999 4501980  highest 4579022 4501980  order-1-51.bz2
+    +5.57%   -2.52%  median 5436611 5739295  highest 5887623 5739295  order-1-7.bz2
+    +3.16%   -1.53%  median 19689396 20311449  highest 21244977 20920617  order-4-121.bz2
+    +0.54%   +0.54%  median 6798325 6835082  highest 6798325 6835130  order-4-4.bz2
+    +0.34%   +0.34%  median 2082107 2089089  highest 2082107 2089089  order-5-91.bz2
+    +0.01%   +0.00%  median 2136722 2136882  highest 2136866 2136882  order-1-92.bz2
+    +0.01%   +0.00%  median 2230359 2230519  highest 2230503 2230519  order-4-51.bz2
 
-== the whole decode of the refused files that were above in three runs, 100 to 300 runs: how often each height (stock and null: shipped; before: this decoder as the reviewers had it)
+== the attempt once more by a program that holds both decoders: the most bytes above shipped; then with a growing buffer counted with the old one
+w/pool-1.txt: 1558 files, mean -4.77%; most bytes above 104; the highest: +0.005% (56 bytes) 1154798 1154854 rustc-1000-l1.bz2; +0.005% (56 bytes) 1155548 1155604 cargo-1000-l1.bz2; +0.005% (56 bytes) 1157046 1157102 wiki-1000-l1.bz2; +0.005% (56 bytes) 1157761 1157817 text-1000-l1.bz2
+w/pool-1-both.txt: 1558 files, mean -6.63%; most bytes above 232793; the highest: +10.517% (232793 bytes) 2213414 2446207 both-pool-1.bz2; +9.394% (216142 bytes) 2300861 2517003 both-pool-2.bz2; +0.005% (56 bytes) 1154798 1154854 rustc-1000-l1.bz2; +0.005% (56 bytes) 1155548 1155604 cargo-1000-l1.bz2
+
+== the whole decode of three refused files that were above in three runs, 100 runs: how often each height (stock and null: shipped; before: the tree that the reviewers had)
+deepest-both.bz2 1 workers 100 runs
+  stock   mean 5041851 median 4789812 highest 5690072  in 900 kB: 4.3:8 5.3:56 6.3:36
+  null    mean 4942845 median 4789812 highest 5690072  in 900 kB: 3.3:1 4.3:12 5.3:56 6.3:31
+  before  mean 4969860 median 4789812 highest 5690072  in 900 kB: 4.3:12 5.3:56 6.3:32
+  ours    mean 4843841 median 4789860 highest 5690120  in 900 kB: 4.3:23 5.3:48 6.3:29
+order-5-79.bz2 1 workers 100 runs
+  stock   mean 6495349 median 6396289 highest 9793050  in 900 kB: 5.1:1 6.1:27 7.1:54 8.9:11 9.9:5 10.1:1 10.9:1
+  null    mean 6291860 median 6395441 highest 8892950  in 900 kB: 6.1:39 7.1:49 8.9:5 9.1:1 9.9:6
+  before  mean 6548622 median 6396361 highest 10259234  in 900 kB: 6.1:29 7.1:51 7.8:1 8.8:8 9.8:9 10.8:1 11.4:1
+  ours    mean 5981539 median 6395417 highest 6396425  in 900 kB: 6.1:46 7.1:54
+order-1-51.bz2 1 workers 100 runs
+  stock   mean 4292352 median 4195231 highest 5095331  in 900 kB: 4.6:4 4.7:72 5.1:23 5.7:1
+  null    mean 4298492 median 4195231 highest 4579230  in 900 kB: 4.6:1 4.7:72 5.1:27
+  before  mean 4409538 median 4501868 highest 4502156  in 900 kB: 4.6:1 4.7:29 5.0:70
+  ours    mean 4367789 median 4501884 highest 4502172  in 900 kB: 4.5:31 4.9:1 5.0:68
+
+== before this round: the same of the files that were above then
 order-3-119.bz2 1 workers 100 runs
   stock   mean 10568618 median 9982918 highest 15934119  in 900 kB: 11.1:72 11.9:2 12.0:1 12.1:1 12.2:1 12.3:1 12.4:1 12.7:1 12.9:1 13.0:1 13.1:1 13.2:1 13.4:1 13.5:9 13.6:2 13.7:1 15.7:1 16.7:1 17.7:1
   null    mean 10383630 median 9982918 highest 12280638  in 900 kB: 11.1:77 11.9:3 12.1:1 12.4:1 12.5:1 12.6:1 12.8:1 12.9:1 13.1:1 13.3:3 13.5:5 13.6:5
@@ -112,8 +133,8 @@ order-5-21.bz2 1 workers 300 runs
   before  mean 6820995 median 6902593 highest 13756542  in 900 kB: 6.4:1 6.7:80 7.4:11 7.7:199 11.3:2 12.3:1 13.2:3 14.3:1 15.3:2
   ours    mean 6701049 median 6902593 highest 12465040  in 900 kB: 6.4:4 6.7:114 7.4:9 7.7:163 11.3:3 12.2:1 12.3:4 13.2:1 13.9:1
 
-== resident memory, kB: a program of its own for each decoder, a process a decode, small plain files (20 kB to 4 MB of text, cargo, rustc, wiki; levels 1, 5, 9; single and joined streams)
-s,s: shipped against itself; s,o: this decoder as the reviewers had it; s,t: this one. 'of files': pages of the program's own file, code and tables; anonymous: the rest at the highest
+== before this round: resident memory, kB: a program of its own for each decoder, a process a decode, small plain files (20 kB to 4 MB of text, cargo, rustc, wiki; levels 1, 5, 9; single and joined streams)
+s,s: shipped against itself; s,o: this decoder as first built; s,t: as the reviewers had it. 'of files': pages of the program's own file, code and tables; anonymous: the rest at the highest
 == s,s
 reader, 7 runs, 132 files: highest resident, mean -0.02%, above 5% by both 0; anonymous at most +1 kB, of files -3 kB on average, at most +64 and +68
   +1.94% -0.12% anonymous +0, of files +68, median 3296 3360 kB rustc-20000-l9.bz2

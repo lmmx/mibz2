@@ -27,6 +27,8 @@ thread_local! {
     /// what this thread has asked for and not given back, and the most that this ever was
     static NOW: Cell<isize> = const { Cell::new(0) };
     static MOST: Cell<isize> = const { Cell::new(0) };
+    /// the largest block that this thread has given back
+    static LARGEST: Cell<usize> = const { Cell::new(0) };
 }
 
 struct Closed;
@@ -75,6 +77,7 @@ unsafe impl GlobalAlloc for Closed {
 
     unsafe fn dealloc(&self, p: *mut u8, l: Layout) {
         more(-(l.size() as isize));
+        LARGEST.set(LARGEST.get().max(l.size()));
         if ours(p) {
             let at = p.wrapping_sub(p as usize % PAGE);
             mmap(at, l.size().next_multiple_of(PAGE), CLOSED, THERE, -1, 0);
@@ -133,6 +136,17 @@ pub(crate) fn counted<T>(f: impl FnOnce() -> T) -> (T, isize, isize) {
 /// What this thread has asked for and not given back: what another one gave back counts as held
 pub(crate) fn held() -> isize {
     NOW.get()
+}
+
+/// The most that `held` ever was
+pub(crate) fn most_held() -> isize {
+    MOST.get()
+}
+
+/// The largest block that this thread has given back, whole: one that is cut where it lies does not
+/// count
+pub(crate) fn largest_given_back() -> usize {
+    LARGEST.get()
 }
 
 /// xorshift, for made cases

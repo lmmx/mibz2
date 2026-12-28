@@ -1,6 +1,6 @@
 against shipped, bytes or error and place; tests/run.py of ../join, 1 2 4 10 workers
-== files (697)
-5576 cases, 0 differ, 0 more lines in stock; {'bytes': 3960, 'RunUnfinished': 280, 'BadCodeLength': 944, 'BlockCrc': 200, 'NoSymbols': 8, 'Empty': 8, 'bytes, by the fallback': 8, 'NotBz2': 16, 'Truncated': 8, 'RunTooLong': 8, 'BlockTooLong': 128, 'BadOrigPtr': 8}
+== files (808)
+6464 cases, 0 differ, 0 more lines in stock; {'bytes': 4832, 'RunUnfinished': 280, 'BadCodeLength': 944, 'BlockCrc': 200, 'NoSymbols': 8, 'Empty': 8, 'bytes, by the fallback': 8, 'NotBz2': 16, 'Truncated': 8, 'RunTooLong': 8, 'BlockTooLong': 144, 'BadOrigPtr': 8}
 == orders
 6000 cases, 0 differ, 0 more lines in stock; {'bytes': 3936, 'BlockTooLong': 568, 'RunUnfinished': 216, 'Truncated': 256, 'SelectorOverrun': 336, 'BlockCrc': 600, 'BadOrigPtr': 80, 'RunTooLong': 8}
 == damage 811
@@ -109,32 +109,55 @@ wikidata-9-1300-0.bz2: ended 0, 0 lines of the checker |  1300000 bytes 0036a195
 60 damaged copies: ended 0, 0 lines of the checker, 60 answers
 
 == suites: all targets; no default features; the features before these
-     Running unittests src/lib.rs	test result: ok. 383 passed; 0 failed; 7 ignored; 0 measured; 0 filtered out
-     Running tests/admission.rs	test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
-     Running tests/cells.rs	test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
-     Running tests/cells_default.rs	test result: ok. 1 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out
-     Running tests/cooperative.rs	test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
-     Running tests/corpus.rs	test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
-     Running tests/cpu_identity.rs	test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
-     Running tests/decode.rs	test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
-     Running tests/ideal_construction_lanes.rs	test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
-     Running tests/in_place.rs	test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
-     Running tests/kernels.rs	test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
-     Running tests/lazy_admission.rs	test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
-     Running tests/lazy_workers.rs	test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
-     Running tests/mtf_checkpoints.rs	test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
-     Running tests/mtf_kernels.rs	test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
-     Running tests/pipelined.rs	test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
-     Running tests/read_api.rs	test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
-     Running tests/reader_panic.rs	test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
-     Running tests/recalibrate_arms.rs	test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
-     Running tests/service.rs	test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
-     Running tests/service_default.rs	test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
-   Doc-tests mibz2	test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
-test result: ok. 356 passed; 0 failed; 7 ignored; 0 measured; 0 filtered out	
-features before: test result: ok. 356 passed; 0 failed; 7 ignored; 0 measured; 0 filtered out
-the library once more, after its last test was changed: test result: ok. 383 passed; 0 failed; 7 ignored; 0 measured; 0 filtered out
-no default features: test result: ok. 330 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out
+== the whole suite
+     Running unittests src/lib.rs
+test result: ok. 391 passed; 0 failed; 7 ignored; 0 measured; 0 filtered out
+     Running tests/admission.rs
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/cells.rs
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/cells_default.rs
+test result: ok. 1 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out
+     Running tests/cooperative.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/corpus.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/cpu_identity.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/decode.rs
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/ideal_construction_lanes.rs
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/in_place.rs
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/kernels.rs
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/lazy_admission.rs
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/lazy_workers.rs
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/mtf_checkpoints.rs
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/mtf_kernels.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/pipelined.rs
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/read_api.rs
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/reader_panic.rs
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/recalibrate_arms.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/service.rs
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/service_default.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+   Doc-tests mibz2
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+== no default features
+test result: ok. 338 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out
+== the features before these
+test result: ok. 364 passed; 0 failed; 7 ignored; 0 measured; 0 filtered out
 
 == builds
 x86_64-unknown-linux-gnux32, library: builds (the tree that the reviewers had: error E0080 at the distance of `m4`); aarch64-unknown-linux-gnu, library: builds

@@ -1,0 +1,1 @@
+cd /home/user/mibz2/target/cfe-text; (cd m; python3 turned.py ../w/t-new) 2>&1 | tail -3; (cd w/tool; CARGO_TARGET_DIR=/home/user/mibz2/target/cfe-text/b/tool nice cargo build --offline --release -j 3 -q 2>&1 | grep -E "^error" -A5; cp ../../b/tool/release/tool ../bin/tool); rm -rf b/tool

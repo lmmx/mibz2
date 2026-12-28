@@ -4,7 +4,7 @@ All costs here are **model prices** or counts. Nothing has been timed on the i9,
 
 ## 1. Wikidata, sixth candidate: made elsewhere
 
-Louis allowed a successor to `fused/` on 28 December and gave it to another session, from commit 71dd4526d. **Nobody builds, prices or reviews it here.** It should have a branch of its own; this branch is written to only for section 2.
+Louis allowed a successor to `fused/` on 28 December and gave it to another session, from commit 71dd4526d. **Nobody builds, prices or reviews it here.** It should have a branch of its own; this branch has nothing more to come.
 
 | what it needs | where |
 |---|---|
@@ -23,7 +23,23 @@ One lesson from section 2 for it: **at several workers the memory rule can fire 
 
 ## 2. Text and binaries as one patch: `ordinary-candidate/`
 
-**Interim, 13:05 UTC. Not frozen, and the memory rule is broken at 2, 4 and 10 workers in the tree that was last reviewed.** The second mending is in its last checks; `ordinary-candidate/` is a copy taken in the middle of it (its README has `@@` where a figure is still to come, and its `results/` are of the tree before). What all readers found: `ordinary-candidate/review/readers.json`.
+**Final state from here, 18:00 UTC. A working research patch, exact in every comparison. It is not frozen as a candidate, its last form has had no independent reader, and it is not declared to have passed the memory rule.**
+Tree `b3c9c198`, patch sha256 `3b030e5b`; `ordinary-candidate/make.py TO` lays it out from this repository (checked, the same as the tree that was tested). `README.md` there says what it is, its `results/` hold the runs, and `review/readers.json` what every reader and mender found, in full.
+
+| | |
+|---|---|
+| price, front to finish | text 11 10,419 to **7,506** thousand cycles (0.72; stop line 7,900), cargo 11 16,224 to **8,732** (0.54; stop line 9,300; just over the forecast 8,700, in its range) |
+| same bytes, errors and places | 808 files and 750 made ones at 1, 2, 4 and 10 workers, 3,000 damaged copies, all public ways to decode, closed pages: no difference |
+| tests | 391 unit tests and the crate's suite; 110 planted faults, all caught; Rust 1.80, frame pointers, no optimisation, two copies in one program |
+| memory, one worker | the pool's attempt at most 104 bytes above shipped on 1,558 files |
+| memory, several workers | five files were above +5% by both median and highest in a first series: three in the pool, two by `decode_parallel`. Four were not in any repeat; the fifth, `reader-two-b` at 4, was in one repeat of four, and 301 runs gave +3.8 / -1.3%. Two refused files at 2 workers by `decode_parallel` stay about +20% in the median, not in the highest |
+
+What whoever takes it up should know:
+
+1. **It has grown past its frozen page.** To hold the memory rule at several workers it now also changes the pool (buffers rest there and change places between workers), the parallel reader (when it asks for a chunk) and the parallel workers (nothing is made behind a refused block). Each round of mending so far opened something that the next reader found, and the last round has not been read by anyone else. That comes first: a review of `src/placed/contiguous.rs`, `src/read.rs`, `src/parallel.rs`, `src/bwt.rs`.
+2. **Not measured on the last tree:** Wikidata and h06 by the meter's sample (the rule: not dearer than +15 thousand a block; single blocks before the pool was changed were level), `records`, `random` and the other corpora by count, resident memory, the memory of plans with teams and of the service core, the Python module. The pool's memory series are from before the last edits to the reader and the parallel workers.
+3. **Two decisions of Louis's before it can be frozen.** Whether refused files count under the memory rule on `decode_parallel`. And whether the rule at several workers means every schedule: no decoder that is faster in one stage meets that without waiting for tables, which costs time.
+4. A smaller patch is possible: the four kernels alone, without the changes to pool and reader. It costs less to review, and made files then come to +54% at several workers.
 
 ## 3. Not done, and nobody's at the moment
 

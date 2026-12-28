@@ -127,8 +127,13 @@ FAULTS = [
     ("nobody is told of a refused block", "parallel.rs", ("            shared.refused.fetch_min(place, Ordering::AcqRel);\n", "")),
     ("every block is left once one is refused", "parallel.rs", ("self.refused.load(Ordering::Acquire) < place", "self.refused.load(Ordering::Acquire) != u64::MAX && place < u64::MAX")),
     ("a chunk asked for before its first byte is there", "read.rs", ("                    let mut first = [0];\n", "                    let mut first = [0];\n                    let early = vec![0u8; CHUNK];\n"), ("                    let mut buf = d.spare();\n", "                    drop(early);\n                    let mut buf = d.spare();\n")),
-    ("an input's last chunk keeps the room of a whole one", "read.rs", ("                        buf.shrink_to_fit();\n", "")),
+    ("an input's last chunk keeps the room of a whole one", "read.rs", ("                        buf = Vec::from(&buf[..]);\n", "")),
     ("a chunk without its first byte", "read.rs", ("                    buf[0] = first[0];\n", "")),
+    ("a longer input's last chunk is copied beside the others", "read.rs", ("if n < CHUNK && alone {", "if n < CHUNK {")),
+    ("an input's last chunk is cut where it lies", "read.rs", ("                        buf = Vec::from(&buf[..]);\n", "                        buf.shrink_to_fit();\n")),
+    ("no buffer of symbols is kept", "parallel.rs", ("            st.free_syms.push(syms);\n        }\n        None\n", "            return Some(syms);\n        }\n        None\n")),
+    ("the buffers of symbols are kept when the scanner ends", "parallel.rs", ("        let unwanted = std::mem::take(&mut st.free_syms);\n", "        let unwanted = ();\n")),
+    ("a worker keeps its symbols' buffer once the scanner has ended", "parallel.rs", ("        if st.end.is_some() || st.free_syms.len()", "        if st.free_syms.len()")),
 ]
 
 

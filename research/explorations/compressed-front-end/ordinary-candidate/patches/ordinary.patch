@@ -113,10 +113,10 @@ index eb2a64bb657e52c98fa3336d0fe0596114cd9695..b6b193b65c1bbda9653fd91e72e4c4de
      };
 diff --git b/src/closed_pages.rs b/src/closed_pages.rs
 new file mode 100644
-index 0000000000000000000000000000000000000000..2617b1a86dcc2e9f34177bc6abd341dd59572e76
+index 0000000000000000000000000000000000000000..d7c604fd8498dc41702c93b2772978c8e726fd69
 --- /dev/null
 +++ b/src/closed_pages.rs
-@@ -0,0 +1,170 @@
+@@ -0,0 +1,184 @@
 +//! (test only) The test program's allocator: the system's, but it knows what each thread holds, and
 +//! what a thread asks for inside `closed` ends right before a page that may not be touched.
 +//!
@@ -146,6 +146,8 @@ index 0000000000000000000000000000000000000000..2617b1a86dcc2e9f34177bc6abd341dd
 +    /// what this thread has asked for and not given back, and the most that this ever was
 +    static NOW: Cell<isize> = const { Cell::new(0) };
 +    static MOST: Cell<isize> = const { Cell::new(0) };
++    /// the largest block that this thread has given back
++    static LARGEST: Cell<usize> = const { Cell::new(0) };
 +}
 +
 +struct Closed;
@@ -194,6 +196,7 @@ index 0000000000000000000000000000000000000000..2617b1a86dcc2e9f34177bc6abd341dd
 +
 +    unsafe fn dealloc(&self, p: *mut u8, l: Layout) {
 +        more(-(l.size() as isize));
++        LARGEST.set(LARGEST.get().max(l.size()));
 +        if ours(p) {
 +            let at = p.wrapping_sub(p as usize % PAGE);
 +            mmap(at, l.size().next_multiple_of(PAGE), CLOSED, THERE, -1, 0);
@@ -252,6 +255,17 @@ index 0000000000000000000000000000000000000000..2617b1a86dcc2e9f34177bc6abd341dd
 +/// What this thread has asked for and not given back: what another one gave back counts as held
 +pub(crate) fn held() -> isize {
 +    NOW.get()
++}
++
++/// The most that `held` ever was
++pub(crate) fn most_held() -> isize {
++    MOST.get()
++}
++
++/// The largest block that this thread has given back, whole: one that is cut where it lies does not
++/// count
++pub(crate) fn largest_given_back() -> usize {
++    LARGEST.get()
 +}
 +
 +/// xorshift, for made cases
@@ -2038,11 +2052,12 @@ index cc63ad92674c0ed0314024d6ddd3bc75b4b7b3c3..b663f83aa1b2a3e9d33f4bce85d66b03
          if captured.is_some() {
 diff --git b/src/parallel/refused_tests.rs b/src/parallel/refused_tests.rs
 new file mode 100644
-index 0000000000000000000000000000000000000000..da0f831a372fd259f2c969ca4866f05bb109e2e2
+index 0000000000000000000000000000000000000000..9acdcc28d9aaf608c52e818f2458cdd0ce60b0cc
 --- /dev/null
 +++ b/src/parallel/refused_tests.rs
-@@ -0,0 +1,134 @@
-+//! What the plain workers make for the blocks behind one that has been refused: nothing.
+@@ -0,0 +1,163 @@
++//! What the plain workers make for the blocks behind one that has been refused, and what is kept for
++//! blocks that do not come: nothing.
 +use super::*;
 +use crate::bwt::{InverseBwt, Segmented};
 +use crate::closed_pages::{counted, Rnd};
@@ -2176,11 +2191,47 @@ index 0000000000000000000000000000000000000000..da0f831a372fd259f2c969ca4866f05b
 +    let (_, got) = done::<Meanwhile<false>>(shared(), vec![job(&mut g, 3, 95_000, &TEXT)]);
 +    assert_eq!(got, [(3, left)]);
 +}
++
++/// The buffers of blocks' symbols are kept while the scanner reads, for its next blocks. Once it has
++/// ended there are none: neither those that it had no use for, nor what a worker is done with later
++#[test]
++fn no_symbols_are_kept_once_the_scanner_has_ended() {
++    let mut g = Rnd(0x4365_79b9_7f4a_7c15);
++    let shared = Shared::new(8, None);
++    let kept = || shared.lock().free_syms.len();
++    // (behind the file's three blocks; and more of them than the scanner takes for those and the end)
++    let before = [3, 4, 5, 6, 7, 8].map(|place| job(&mut g, place, 9_000, &TEXT));
++    done::<Segmented>(&shared, before.into());
++    assert_eq!(kept(), 6);
++    let raw: Vec<u8> = (0..250_000).map(|_| g.below(200) as u8).collect();
++    let (input, rx) = std::sync::mpsc::channel();
++    input.send(crate::placed::tests::bzip2(&raw, "-1")).unwrap();
++    drop(input);
++    let queue = Arc::new(Jobs::default());
++    scanner(&shared, rx, JobsTx(queue.clone()));
++    assert_eq!((shared.lock().end, queue.lock().q.len()), (Some(3), 3));
++    assert_eq!(kept(), 0);
++    worker::<Segmented>(&shared, &queue, Kernels::detect());
++    assert_eq!(kept(), 0);
++    let st = shared.lock();
++    let got: Vec<&[u8]> = (0..3)
++        .map(|p| &st.ready.get(&p).unwrap().as_ref().unwrap()[..])
++        .collect();
++    assert!(got.concat() == raw);
++}
 diff --git a/src/parallel.rs b/src/parallel.rs
-index 5e442e77dadd4b93958da06756c8fbf6429dd39f..eaf3b2afe2618df3cb15d32407dc7c9c2225bf90 100644
+index 5e442e77dadd4b93958da06756c8fbf6429dd39f..f7b84eb5ca525422ab1469482d9ad821cd24bcf5 100644
 --- a/src/parallel.rs
 +++ b/src/parallel.rs
-@@ -396,6 +396,9 @@ struct Shared {
+@@ -294,6 +294,7 @@ struct State {
+     free_out: Vec<Vec<u8>>,
+     /// total capacity in bytes across `free_out`
+     free_out_bytes: usize,
++    /// (none once the scanner has ended: `Shared::keep_syms`)
+     free_syms: Vec<SymBuf>,
+     free_in: Vec<Vec<u8>>,
+     /// the reader waits for a block (on `Shared::cv`), the scanner for room (on
+@@ -396,6 +397,9 @@ struct Shared {
      worker_cv: Condvar,
      /// `State::cancelled`, readable without the lock (a worker skipping its job)
      stopped: AtomicBool,
@@ -2190,7 +2241,7 @@ index 5e442e77dadd4b93958da06756c8fbf6429dd39f..eaf3b2afe2618df3cb15d32407dc7c9c
      /// mirror of `State::ready.bytes` updated under `state`, for lock-free worker fast-path
      ready_bytes: AtomicUsize,
      slots: u64,
-@@ -418,6 +421,7 @@ impl Shared {
+@@ -418,6 +422,7 @@ impl Shared {
              scan_cv: Condvar::new(),
              worker_cv: Condvar::new(),
              stopped: AtomicBool::new(false),
@@ -2198,7 +2249,7 @@ index 5e442e77dadd4b93958da06756c8fbf6429dd39f..eaf3b2afe2618df3cb15d32407dc7c9c
              ready_bytes: AtomicUsize::new(0),
              slots,
              cap,
-@@ -445,6 +449,11 @@ impl Shared {
+@@ -445,6 +450,11 @@ impl Shared {
          self.stopped.store(true, Ordering::Release);
      }
  
@@ -2210,7 +2261,46 @@ index 5e442e77dadd4b93958da06756c8fbf6429dd39f..eaf3b2afe2618df3cb15d32407dc7c9c
      /// Wake everyone waiting on the state (after a cancel)
      fn wake_all(&self) {
          self.cv.notify_all();
-@@ -1753,7 +1762,7 @@ fn worker<I: super::bwt::InverseBwt>(shared: &Shared, jobs: &Jobs, k: Kernels) {
+@@ -467,6 +477,19 @@ impl Shared {
+         st.reader_waiting && place == st.taken
+     }
+ 
++    /// A block's symbols' buffer for a block that the scanner has yet to read. It is given back where
++    /// there are enough, and where the scanner has ended, as no block comes then: on a short input the
++    /// last blocks' tables are made beside what is kept. The caller drops it without the lock.
++    fn keep_syms(&self, st: &mut State, syms: SymBuf) -> Option<SymBuf> {
++        if st.end.is_some() || st.free_syms.len() >= self.slots as usize {
++            return Some(syms);
++        }
++        if syms.bytes.capacity() > 0 {
++            st.free_syms.push(syms);
++        }
++        None
++    }
++
+     /// Recycle a decoded output buffer into `free_out` under `st`, bounded by both `slots`
+     /// and (when capped) a byte budget so high-expansion run-only buffers (~46 MiB) cannot
+     /// accumulate up to `slots` copies while normal ~1 MiB blocks and `threads` active
+@@ -1604,8 +1627,10 @@ fn scanner(shared: &Shared, rx: Receiver<Vec<u8>>, jobs: impl JobSink) {
+             }
+             _ => st.end = Some(at),
+         }
++        let unwanted = std::mem::take(&mut st.free_syms);
+         drop(st);
+         shared.cv.notify_one();
++        drop(unwanted);
+     };
+     loop {
+         // a slot first, and a symbols buffer to reuse
+@@ -1738,7 +1763,6 @@ fn replay_scanner(shared: &Shared, rx: Receiver<Vec<u8>>, jobs: impl JobSink) {
+ 
+ fn worker<I: super::bwt::InverseBwt>(shared: &Shared, jobs: &Jobs, k: Kernels) {
+     let mut scratch = Scratch::<I>::default();
+-    let slots = shared.slots as usize;
+     loop {
+         mark!(JobLock);
+         mark!(JobRecv);
+@@ -1753,7 +1777,7 @@ fn worker<I: super::bwt::InverseBwt>(shared: &Shared, jobs: &Jobs, k: Kernels) {
              return;
          };
          mark!(JobGot, place);
@@ -2219,34 +2309,42 @@ index 5e442e77dadd4b93958da06756c8fbf6429dd39f..eaf3b2afe2618df3cb15d32407dc7c9c
              continue; // (drain the queue, so the scanner never waits on it)
          }
          if let Some(cap) = shared.cap {
-@@ -1779,12 +1788,15 @@ fn worker<I: super::bwt::InverseBwt>(shared: &Shared, jobs: &Jobs, k: Kernels) {
+@@ -1779,20 +1803,22 @@ fn worker<I: super::bwt::InverseBwt>(shared: &Shared, jobs: &Jobs, k: Kernels) {
                  feature = "ideal-rle1",
              ))]
              let _ideal_block = crate::ideal::enter_block(place);
 -            super::decode_owned(&mut symbols, k, &mut scratch, |n, syms| {
+-                let mut st = shared.lock();
+-                if syms.bytes.capacity() > 0 && st.free_syms.len() < slots {
+-                    st.free_syms.push(syms);
 +            super::decode_wanted(&mut symbols, k, &mut scratch, |n, syms| {
 +                if shared.behind_a_refused(place) {
 +                    return None;
-+                }
-                 let mut st = shared.lock();
-                 if syms.bytes.capacity() > 0 && st.free_syms.len() < slots {
-                     st.free_syms.push(syms);
                  }
 -                if n >= POOLED_FROM {
-+                Some(if n >= POOLED_FROM {
-                     Shared::pop_free_out(&mut st).unwrap_or_else(|| {
-                         #[cfg(test)]
-                         st.count_fresh_out();
-@@ -1792,7 +1804,7 @@ fn worker<I: super::bwt::InverseBwt>(shared: &Shared, jobs: &Jobs, k: Kernels) {
-                     })
-                 } else {
-                     Vec::new()
--                }
-+                })
+-                    Shared::pop_free_out(&mut st).unwrap_or_else(|| {
+-                        #[cfg(test)]
+-                        st.count_fresh_out();
+-                        Vec::with_capacity(n + n / 16 + 64)
+-                    })
+-                } else {
+-                    Vec::new()
++                let mut st = shared.lock();
++                let unwanted = shared.keep_syms(&mut st, syms);
++                let kept = (n >= POOLED_FROM).then(|| Shared::pop_free_out(&mut st));
++                #[cfg(test)]
++                if matches!(kept, Some(None)) {
++                    st.count_fresh_out();
+                 }
++                drop(st);
++                drop(unwanted);
++                Some(kept.map_or_else(Vec::new, |out| {
++                    out.unwrap_or_else(|| Vec::with_capacity(n + n / 16 + 64))
++                }))
              })
          }));
          #[cfg(feature = "phase-counters")]
-@@ -1816,6 +1828,9 @@ fn worker<I: super::bwt::InverseBwt>(shared: &Shared, jobs: &Jobs, k: Kernels) {
+@@ -1816,15 +1842,17 @@ fn worker<I: super::bwt::InverseBwt>(shared: &Shared, jobs: &Jobs, k: Kernels) {
              block: Some(place),
              bit: Some(bit),
          });
@@ -2256,7 +2354,18 @@ index 5e442e77dadd4b93958da06756c8fbf6429dd39f..eaf3b2afe2618df3cb15d32407dc7c9c
          let mut st = shared.lock();
          let wake = shared.insert_locked(&mut st, place, res);
          #[cfg(feature = "trace")]
-@@ -2038,7 +2053,7 @@ struct Inverted {
+         let ready_bytes = st.ready.bytes;
+         // (the symbols, where the block failed before its rows were known)
+-        if symbols.syms.bytes.capacity() > 0 && st.free_syms.len() < slots {
+-            st.free_syms.push(std::mem::take(&mut symbols.syms));
+-        }
++        let unwanted = shared.keep_syms(&mut st, std::mem::take(&mut symbols.syms));
+         drop(st);
++        drop(unwanted);
+         mark!(Ready, place, ready_bytes, 0);
+         if wake {
+             shared.cv.notify_one();
+@@ -2038,7 +2066,7 @@ struct Inverted {
  /// tiling's whole check, made here, so that no later stage refuses the records; records
  /// that fail it are a bug in `runs::front_compact` (a debug build stops here), and the block is
  /// then staged by its column, which still gives the right bytes.
@@ -2265,7 +2374,20 @@ index 5e442e77dadd4b93958da06756c8fbf6429dd39f..eaf3b2afe2618df3cb15d32407dc7c9c
      f.by_runs = false;
      if super::runs::takes_runs_compact(b) {
          let n = super::runs::front_compact(b, &mut f.runs, k)?;
-@@ -2272,9 +2287,9 @@ enum Staging {
+@@ -2095,10 +2123,9 @@ fn publish(shared: &Shared, place: u64, bit: u64, res: Result<Vec<u8>, ErrorKind
+         .push((place, res.as_ref().err().cloned()));
+     let mut st = shared.lock();
+     let wake = shared.insert_locked(&mut st, place, res);
+-    if st.free_syms.len() < shared.slots as usize {
+-        st.free_syms.push(syms);
+-    }
++    let unwanted = shared.keep_syms(&mut st, syms);
+     drop(st);
++    drop(unwanted);
+     mark!(Ready, place);
+     if wake {
+         shared.cv.notify_one();
+@@ -2272,9 +2299,9 @@ enum Staging {
  
  /// A job's move-to-front into `f`. A panic resets `f`.
  fn stage(shared: &Shared, job: Job, f: &mut Front, front: usize, k: Kernels) -> Staging {
@@ -2277,7 +2399,7 @@ index 5e442e77dadd4b93958da06756c8fbf6429dd39f..eaf3b2afe2618df3cb15d32407dc7c9c
      mark!(MtfEnd, place);
      let s = Staged {
          place,
-@@ -3116,7 +3131,7 @@ fn take_job(st: &mut HubState, o: &Outer) -> SvcTask {
+@@ -3116,7 +3143,7 @@ fn take_job(st: &mut HubState, o: &Outer) -> SvcTask {
  /// A block's move-to-front (and its primary index's check) into `front`, then queued for
  /// the teams; its error published, or its panic made its `Internal` error
  fn prepare(shared: &Shared, hub: &Hub, o: &Outer, job: Job, mut front: Front, k: Kernels) {
@@ -2286,7 +2408,7 @@ index 5e442e77dadd4b93958da06756c8fbf6429dd39f..eaf3b2afe2618df3cb15d32407dc7c9c
      mark!(JobGot, place);
      if shared.lock().cancelled {
          return hub.retire(o, Some(front), None);
-@@ -3126,7 +3141,7 @@ fn prepare(shared: &Shared, hub: &Hub, o: &Outer, job: Job, mut front: Front, k:
+@@ -3126,7 +3153,7 @@ fn prepare(shared: &Shared, hub: &Hub, o: &Outer, job: Job, mut front: Front, k:
          if hub.fault == Some(ServiceFault::Prepare { place }) {
              panic!("an injected panic in block {place}'s preparing");
          }
@@ -2295,7 +2417,7 @@ index 5e442e77dadd4b93958da06756c8fbf6429dd39f..eaf3b2afe2618df3cb15d32407dc7c9c
      }));
      mark!(MtfEnd, place);
      match r {
-@@ -5194,7 +5209,7 @@ mod front_tests {
+@@ -5194,7 +5221,7 @@ mod front_tests {
  
                  *f.runs.records_mut() = vec![UNTOUCHED];
                  f.ll = vec![0xee; 3];
@@ -2304,7 +2426,7 @@ index 5e442e77dadd4b93958da06756c8fbf6429dd39f..eaf3b2afe2618df3cb15d32407dc7c9c
                  assert_eq!((f.by_runs, f.rows), (want_path, n), "case {i}: staged");
                  let took_records = *f.runs.records_mut() != [UNTOUCHED];
                  assert_eq!(took_records, want_path, "case {i}: the records written");
-@@ -5260,11 +5275,11 @@ mod front_tests {
+@@ -5260,11 +5287,11 @@ mod front_tests {
              let mut f = Front::default();
              b.orig_ptr = ll.len() as u32;
              assert_eq!(
@@ -2318,7 +2440,7 @@ index 5e442e77dadd4b93958da06756c8fbf6429dd39f..eaf3b2afe2618df3cb15d32407dc7c9c
          }
      }
  }
-@@ -5278,6 +5293,15 @@ mod plateau_tests;
+@@ -5278,6 +5305,15 @@ mod plateau_tests;
  #[cfg(test)]
  mod service_unwind_tests;
  
@@ -3678,10 +3800,10 @@ index cefdb6ad57cc01610e1ac970442b05785958887e..cc33f6b699a5cfdb8e4e99bfa3653a5c
              }
          }
 diff --git a/src/read.rs b/src/read.rs
-index f89b386005d7238342a03ba5b099f03404646e7a..3ad4930ca2fd13459b4a5d1c075676399da6363b 100644
+index f89b386005d7238342a03ba5b099f03404646e7a..b869336bb931eb2a09460418c6f3ba496cfb9ff6 100644
 --- a/src/read.rs
 +++ b/src/read.rs
-@@ -360,7 +360,19 @@ impl<R: Read + Send + 'static> BzReader<R> {
+@@ -360,7 +360,20 @@ impl<R: Read + Send + 'static> BzReader<R> {
                  // the read's error and cancels the decode, so the reader is not left
                  // waiting for input that will never come)
                  let _unwind = CancelOnUnwind(&d, &e);
@@ -3689,6 +3811,7 @@ index f89b386005d7238342a03ba5b099f03404646e7a..3ad4930ca2fd13459b4a5d1c07567639
 +                    *e.lock().unwrap_or_else(|p| p.into_inner()) = Some(err);
 +                    d.cancel();
 +                };
++                let mut alone = true;
                  loop {
 +                    // (a chunk is asked for once there is a byte for it: at the input's end one
 +                    // would lie beside what the workers make for its first blocks)
@@ -3701,7 +3824,7 @@ index f89b386005d7238342a03ba5b099f03404646e7a..3ad4930ca2fd13459b4a5d1c07567639
                      // (a chunk the scanner is done with, where there is one: its bytes are
                      // overwritten, so it is not zeroed again unless it grows; else a new one,
                      // zeroed by the allocator, so that a short input touches only its pages)
-@@ -369,18 +381,17 @@ impl<R: Read + Send + 'static> BzReader<R> {
+@@ -369,18 +382,23 @@ impl<R: Read + Send + 'static> BzReader<R> {
                          buf = vec![0u8; CHUNK];
                      }
                      buf.resize(CHUNK, 0);
@@ -3721,15 +3844,21 @@ index f89b386005d7238342a03ba5b099f03404646e7a..3ad4930ca2fd13459b4a5d1c07567639
 -                        break;
 -                    }
                      buf.truncate(n);
-+                    if n < CHUNK {
-+                        // (the input's last: the scanner has it until it comes to the end, while
-+                        // the first blocks of a short input are inverted)
-+                        buf.shrink_to_fit();
++                    if n < CHUNK && alone {
++                        // (the only one of a short input: the scanner has it until it comes to the
++                        // end, while the first blocks are inverted. Its bytes are copied and the
++                        // whole chunk is given back, as the scanner would have done, and not cut
++                        // where it lies: glibc maps what is larger than any mapping that it was given
++                        // back, so the workers' buffers would all be mapped anew each time. Of a
++                        // longer input the last chunk is one of a few that go round: a copy would
++                        // lie beside them all)
++                        buf = Vec::from(&buf[..]);
 +                    }
++                    alone = false;
                      if d.write(buf).is_err() {
                          return;
                      }
-@@ -611,12 +622,16 @@ impl<R: Read> Seq<R> {
+@@ -611,12 +629,16 @@ impl<R: Read> Seq<R> {
                  Ok(CompactEvent::Block {
                      index,
                      bit,
@@ -3749,7 +3878,7 @@ index f89b386005d7238342a03ba5b099f03404646e7a..3ad4930ca2fd13459b4a5d1c07567639
                      self.syms = symbols.syms;
                      if let Err(kind) = res {
                          buf.truncate(before);
-@@ -657,11 +672,11 @@ impl<R: Read> Seq<R> {
+@@ -657,11 +679,11 @@ impl<R: Read> Seq<R> {
                  Ok(CompactEvent::Block {
                      index,
                      bit,
@@ -3763,17 +3892,21 @@ index f89b386005d7238342a03ba5b099f03404646e7a..3ad4930ca2fd13459b4a5d1c07567639
                          self.kernels,
                          &mut self.scratch,
                          &mut self.out,
-@@ -889,6 +904,101 @@ mod tests {
+@@ -889,6 +911,114 @@ mod tests {
      }
  }
  
 +#[cfg(all(test, target_os = "linux", target_arch = "x86_64", not(miri)))]
 +mod feeder_tests {
 +    use super::*;
-+    use crate::closed_pages::held;
++    use crate::closed_pages::{held, largest_given_back, most_held};
 +
-+    /// Bytes in parts, each part's end told once (`Ok(0)`) before the next begins, and what the thread
-+    /// that reads them holds as it asks for a chunk's first byte
++    /// What the thread that reads holds, the most that it held, the bytes that it was given and the
++    /// largest block that it gave back
++    type Seen = (isize, isize, usize, usize);
++
++    /// Bytes in parts, each part's end told once (`Ok(0)`) before the next begins, and what is seen of
++    /// the thread that reads them as it asks for a chunk's first byte
 +    struct Parts {
 +        parts: Vec<Vec<u8>>,
 +        part: usize,
@@ -3782,13 +3915,18 @@ index f89b386005d7238342a03ba5b099f03404646e7a..3ad4930ca2fd13459b4a5d1c07567639
 +        given: usize,
 +        chunk: usize,
 +        fail: bool,
-+        seen: Arc<Mutex<Vec<(isize, usize)>>>,
++        seen: Arc<Mutex<Vec<Seen>>>,
 +    }
 +
 +    impl Read for Parts {
 +        fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
 +            if self.chunk == 0 {
-+                self.seen.lock().unwrap().push((held(), self.given));
++                self.seen.lock().unwrap().push((
++                    held(),
++                    most_held(),
++                    self.given,
++                    largest_given_back(),
++                ));
 +            }
 +            let Some(part) = self.parts.get(self.part) else {
 +                return if self.fail {
@@ -3809,16 +3947,17 @@ index f89b386005d7238342a03ba5b099f03404646e7a..3ad4930ca2fd13459b4a5d1c07567639
 +    }
 +
 +    /// Nothing is held for a chunk before its first byte is there: not at the end of a short input, nor
-+    /// where the input ends with a chunk; and nothing but its bytes for one that was not filled. And an
-+    /// input goes on behind an end, as it did
++    /// where the input ends with a chunk; and nothing but its bytes for an only one that was not filled,
++    /// which was given back whole. Of a longer input there are the chunks and never more. And an input
++    /// goes on behind an end, as it did
 +    #[test]
 +    fn a_chunk_is_asked_for_once_it_has_a_byte() {
 +        let mut g = crate::closed_pages::Rnd(0x1f2e_79b9_7f4a_7c15);
-+        let raw: Vec<u8> = (0..2 * CHUNK + 90_000)
++        let raw: Vec<u8> = (0..2 * CHUNK + 1_500_000)
 +            .map(|_| g.below(251) as u8)
 +            .collect();
 +        let file = crate::placed::tests::bzip2(&raw, "-9");
-+        assert!(file.len() > 2 * CHUNK - 200_000);
++        assert!((2 * CHUNK + 1_000_000..3 * CHUNK).contains(&file.len()));
 +        let short = crate::placed::tests::bzip2(&raw[..300_000], "-1");
 +        let ends = |parts: &[&[u8]]| parts.iter().map(|p| p.to_vec()).collect::<Vec<_>>();
 +        for (parts, chunks, fail, want) in [
@@ -3855,8 +3994,11 @@ index f89b386005d7238342a03ba5b099f03404646e7a..3ad4930ca2fd13459b4a5d1c07567639
 +            let seen = seen.lock().unwrap();
 +            // (one for each end that was told, and the last)
 +            assert!(seen.len() > chunks, "{seen:?}");
-+            for &(held, given) in seen.iter() {
-+                assert!(held < given as isize + 100_000, "{seen:?}");
++            for (asked, &(held, most, given, back)) in seen.iter().enumerate() {
++                let whole = if asked == 1 { given } else { asked * CHUNK } as isize;
++                assert!(held < whole + 100_000, "{seen:?}");
++                assert!(asked != 1 || given == CHUNK || back == CHUNK, "{seen:?}");
++                assert!(asked < 2 || most < held + 100_000, "{seen:?}");
 +            }
 +        }
 +    }

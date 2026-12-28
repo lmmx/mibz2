@@ -2,12 +2,12 @@
  "base": "29ce1ebc829a26a770188988df7dc0b1af9ec30c",
  "stock": "c5e194c234dcd6c8fc5bcd3bb8795e424551d97367f2bc86e0c193a7fafbeb7d",
  "sources": {
-  "src/closed_pages.rs": "749bb0b9b84fb4453e9b3543f172dc2ca834c994d2a46decdbe7f2c723ee2aeb",
+  "src/closed_pages.rs": "b204e12009e87ec203559889fe07f3384105f1872e49129feb66f14dd4541830",
   "src/made_blocks.rs": "1fdaa22272462af5ae8f5743392f144b24f171c059bc81efe49e3a9f1771735a",
   "src/open/asked_tests.rs": "6b5bcb04984887be6bf5285f16e114a489b07a1ec73a15ad394af63b0f3bf727",
   "src/open/count/tests.rs": "ee183e368bad8be331e080306c0ef52ad3a2fd435839f9d07a089d90d7e2682d",
   "src/open/count.rs": "cab55b4a6ae52d4aab076cbe1a12457297717b13d09c56acdad7f5f141e9cef0",
-  "src/parallel/refused_tests.rs": "e88261cbdb1dc50db3ba4036a70e3fd50038937b7d01822a8764e36e3c98be46",
+  "src/parallel/refused_tests.rs": "07dd46ffa25e29ea477a35493ea3a6ad8b2024a5e0a37c386d36d0e016e8d993",
   "src/placed/contiguous/pool_tests.rs": "273aed8d17998a25b208f072146e2c3a7b2ef3000eb0a2fc8ee5f0c658fe7b16",
   "src/placed/contiguous/worker_tests.rs": "67e8fa733edff828c095b1a0a31f836565e3990b298c7ffe3a5ef57c4772cfdf",
   "src/rle/listed/tests.rs": "480da30a6dc53c9239a001697504d23da804d8c6de64d2a7b17f7cda4c11bc76",
@@ -16,12 +16,12 @@
   "src/runs/by_rows.rs": "23dd67a88ea4b9dcdeaeee20048a44c244aede74bb49da2e8a4917f068dd9e42",
   "src/runs/windows/tests.rs": "a5b1097abd4ce5c3acb1f4401e34304300ea26821d8433c330ba4f94449cc586",
   "src/runs/windows.rs": "e564e3aeb282dcfc8767292a2410365a38a231539b7d98e2a9775d3b7ff517e6",
-  "shipped.patch": "092fc9796153f3422fbec3360d5a156fce0680c493c819102a820b4dc9bf19b8"
+  "shipped.patch": "50e4f3caa4a73f031219d451516dab02eb35a75db917ad81b8ae36f6bea031e1"
  },
  "arms": {
   "ordinary": {
-   "tree": "f34bd1ab558ddbbcbb2f56ab3c5509b8ea0cbc7a81b172ed4a0587ddd4ba1452",
-   "patch": "14067f629b2baf78b7e9912a28641d7637673a3d146681dc989adedd9346edf9"
+   "tree": "b3c9c198585e758c728816276d732b624f42273afa2a5d7db68c484a0f8b9467",
+   "patch": "3b030e5be7fb08a688cf25a062dd62271cda3902d7ed0c84a8dcc3e36467fcca"
   }
  }
 }

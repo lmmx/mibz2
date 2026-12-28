@@ -521,5 +521,67 @@
    "Resident memory on wikidata.bz2, rustc.bz2, records.bz2 and random.bz2 as whole files",
    "The files are kept in target/cfe-text/b-memory/files with their generators beside them; builds are deleted and have to be made again before a rerun"
   ]
+ },
+ "mend-2": {
+  "summary": "Findings 1 to 5 are real and mended, except that part of finding 4 remains (below). Findings 6 and 7 are test gaps: the code was right, and tests now cover both.\n\nThe tree is target/cfe-text/tree. candidate/ holds the same sources (digest b3c9c198585e758c728816276d732b624f42273afa2a5d7db68c484a0f8b9467), with README, patches, faults and results brought up to date.\n\nWhat changed:\n- Pool: only things of one size, known before they are written to, change places between workers. The list of runs and the open kernel's program stay with their buffer. A grown walk buffer goes back to its first room after the walk.\n- Reader: a 4 MiB chunk is asked for only when its first byte is there. The only chunk of a short input is copied to its size and the whole chunk given back. Symbol buffers are not kept once the scanner has ended.\n- Plain parallel workers make nothing behind a refused block.\n\nChecks:\n- No difference from shipped in bytes, or in error kind and place.\n- 391 unit tests and the crate's suite pass.\n- 110 planted faults are all caught.\n- One worker's pool attempt is at most 104 bytes above shipped on 1,558 files.\n- Text 11 costs 7,506 and cargo 11 costs 8,732 thousand cycles (limits 7,900 and 9,300).\n\nWhat remains: at 2 workers decode_parallel is still +18 to +23% in the median, but not in the highest, on two of the reviewers' refused files. At several workers no pool with a queue is below shipped in every schedule.",
+  "each": [
+   {
+    "title": "Pool::fit_buffer changes the whole Buffer, so its list of runs is left behind and made again: +33% at 2 workers, +24% at 4, +10% at 10, by the clock",
+    "real": true,
+    "done": "Reproduced. In src/placed/contiguous.rs `Pool::fit_bytes` now changes only the block's bytes; the list of runs and the open kernel's program stay with their buffer. The reviewers' list and walk files, 31 runs: medians 4.5 to 31% below shipped, and the highest below too except list-two-c (+1.5%). With waits all are below. Test: `a_shared_pool_holds_no_more_than_one_for_each` compares each kind of buffer apart, with buffers at rest that have lists and programs. It fails when the whole buffer is changed again."
+   },
+   {
+    "title": "Pool::table changes the table together with the walk's grown buffers, which stay behind and grow again: +18 to +26% at 2 workers, +21% at 4",
+    "real": true,
+    "done": "Reproduced. Mended at the cause, not by the proposed swap: a walk buffer grows by a quarter and is given back after the walk to the room all have at first (`SegScratch::give_back` in src/bwt.rs). What rests with a table therefore depends on its rows only. This also removes a +14.9% case at one worker. The seg-* files are now below shipped in the median. It costs 64 thousand cycles on text 11 and 100 on cargo 11. Tests: the pool test with walks that have long segments, and tests of the walk's room; planted faults for each are caught."
+   },
+   {
+    "title": "BzReader::parallel: sound files of 0.5 to 1.4 MB are above the line at 2, 4 and 10 workers",
+    "real": true,
+    "done": "Reproduced. (1) src/read.rs asks for a 4 MiB chunk only once its first byte is there. (2) The only, unfilled chunk of a short input is handed on as a copy and the whole chunk given back. Cutting it in place was tried first and raised other files at 10 workers, because glibc then maps every large buffer anew. Copying the last chunk of longer inputs too put wikidata-x2 at +6%, so that is not done. (3) src/parallel.rs `keep_syms`: symbol buffers of 900,100 bytes are no longer kept after the scanner has ended. Reviewers' files, two sets of series: reader-two -21 to -8% in the median, reader-two-b -15 to -12%, reader-four -7 to +9%, none above by both. Over all 808 files at 2, 4 and 10 workers none is above by both, and the mean is -32%. Tests: `a_chunk_is_asked_for_once_it_has_a_byte`, `no_symbols_are_kept_once_the_scanner_has_ended`; eight planted faults are caught."
+   },
+   {
+    "title": "The mend for refused files is in the pool only: decode_parallel and BzReader::parallel still come to a further table before the refusal",
+    "real": true,
+    "done": "Reproduced, and mended in part. A plain worker that refuses a block says so (`Shared::refused`), and nothing is made for a block behind it, neither when it is begun nor when its table would be next. Blocks before it are read as before, so the error told is the same. refused-reader by the reader is now +3 / -15% at 2 workers and below at 4 and 10; refused-par is below at 4 and 10. NOT gone: decode_parallel at 2 workers is still above in the median but not in the highest, refused-par by +18 to +23% / -24 to +0.5% in six series and refused-reader by +22.6 / -17.8% in one. There the later block has its rows before the earlier one is known to be too long. Two tests in src/parallel/refused_tests.rs; four planted faults are caught."
+   },
+   {
+    "title": "The README and the comment on `change` claim a bound that does not hold, and no test covers it",
+    "real": true,
+    "done": "The comment and the README now state the bound only for what changes places: the bytes, the table with its walk's buffers, and the records, each at most a 32nd part larger in the same order of turns. The pool test has lists, programs and long walks at rest, and fails for each of the two old faults. Measured again: in the same order of turns at most 224 bytes more, in 14,800 orders of 107 files with the reviewers' files among them."
+   },
+   {
+    "title": "No test has a sound block whose first run is longer than 524,288 rows",
+    "real": true,
+    "done": "A gap in the tests; the code was right and is unchanged. The test now has sound blocks with a first run of about 850,000 rows, with a small and a large alphabet. The planted `open.min(1 << 19)` is noticed."
+   },
+   {
+    "title": "Nothing holds the run finder's list on the stack to the three places that its last stores need",
+    "real": true,
+    "done": "A gap in the tests; the code was right. src/rle/listed.rs has a const assertion on ROOM and a debug assertion before the stores, and a test on a block of one repeated byte. The planted `ROOM = PART * WINDOW` is noticed."
+   }
+  ],
+  "unsafe_points": [
+   "No kernel's instructions changed in this round. The unsafe code that did change is around the walk's segment buffers in src/bwt.rs (growth by a quarter, `make_room`, `give_back`): the walk writes through pointers into these buffers, so their room must be right before each write. Covered by unit tests, by all buffers between closed pages in four settings (same as shipped), and by the memory checker (74 entries, no complaint).",
+   "src/rle/listed.rs: the list on the stack must have FEW places beyond PART * WINDOW. This is now held by a const assertion and a debug assertion; release builds do no check at run time, as before.",
+   "The changes in src/read.rs and src/parallel.rs are safe code. The test allocator in src/closed_pages.rs has two more thread-local counters, for tests only."
+  ],
+  "memory": "Peaks against shipped, median / highest. The rule is broken only if both are above +5% in 31 runs.\n\nONE WORKER\n- The pool's attempt on 1,558 files (808 at hand, the reviewers' among them, and 750 made): at most 104 bytes above; mean -3.3% and -6.3%.\n- With a growing buffer counted together with the old one: +10.5% at worst (both-pool-1; +11.1% before).\n- Whole decode, three runs: deepest-both and order-5-79 (both refused) were above by both. 100 runs do not bear that out: means 4.84 against 5.04 MB and 5.98 against 6.50 MB, highest no higher.\n\nPOOL, SEVERAL WORKERS (measured before the last edits to read.rs and parallel.rs, which the pool does not use)\n- First series over 1,558 files, above by both: tight-1-both at 2 (+7.7 / +7.2, a twin shows the same for shipped against itself), order-4-51 at 2 (+21.6 / +5.5) and deepest-both at 4 (+25.3 / +33.6). The last two were not above in three and four repeats. None at 10. None with waits at 2 and 4.\n- Random files with turns by processor time: 2 of 180 above at 2 workers (+7.4, +15.7), not by the clock; none of 80 at 4.\n\nREADER, final tree, 808 files at 2, 4 and 10 workers: none above by both; mean -32%.\n\nDECODE_PARALLEL, final tree, 808 files: mean -11%. Two were above by both in one series:\n- tight-0-both at 2 (+9.0 / +9.2): not in four repeats.\n- reader-two-b at 4 (+16.0 / +16.2): again in one of four repeats (+7.0 / +26.2); 301 runs gave +3.8 / -1.3, both programs reaching the same heights.\n\nResident memory was not measured again after these changes.",
+  "exactness": [
+   "All of the following is on the final tree. 808 files at 1, 2, 4 and 10 workers: 6,464 cases, 0 differ. 750 made files: 6,000 cases, 0 differ. 3,000 damaged copies (seeds 811, 812, 813): 0 differ. Mixed streams: the same.",
+   "Frame pointers forced and opt-level 0: 1,696 cases each, 0 differ. Closed pages: the same as shipped in all four settings. Every public way to decode: 2,664 and 13,020 answers the same.",
+   "Suite: 391 unit tests pass (7 ignored) and all other targets pass; without default features 338 pass; with the features before these 364 pass; none fail.",
+   "Faults: all 110 are caught, and the run with none planted passes (candidate/results/faults.txt).",
+   "Builds: Rust 1.80 release and dev; x32 and aarch64 libraries; two copies in one program with lto off, thin and fat, both decoding alike. Clippy gives no warning by default, without default features and with scan-oracle.",
+   "Prices by the core model: text 11 10,419 to 7,506 and cargo 11 16,224 to 8,732 thousand cycles. They were taken in this round before the last edits to src/read.rs, src/parallel.rs and test code; no kernel or its call has changed since. Wikidata 11 (3,068 to 3,064) and h06 11 (5,334 to 5,336) were priced before the pool was changed and not again."
+  ],
+  "open": [
+   "decode_parallel at 2 workers on refused-par and refused-reader: the median is still about +20%, the highest is not above. Only waiting for the rows of all earlier blocks would remove it, and sound files would pay. The owner may want to say whether refused files count on this route.",
+   "At several workers no pool with a queue is below shipped in every schedule: a faster worker reaches the next block earlier, so two blocks can meet that did not in shipped. The README says so.",
+   "Plans with teams and the service core have the reader's and the symbol buffers' changes, but do not ask whether an earlier block was refused. Their memory was not measured.",
+   "The parallel reader now asks its source for one byte before each 4 MiB chunk. The bytes and errors are the same, but a source sees one more small read per chunk.",
+   "Not run: any clock, the meter's sample of Wikidata and h06, a build of the Python module, and resident memory after this round.",
+   "Housekeeping in target/cfe-text: I deleted the build directory b/ (with the 750 made files, which candidate/tests/orders makes again) and an older source snapshot, m/src-before. I overwrote m/ut.sh, edited m/turned.py, and moved older logs to m/before-this, m/before-this2 and m/before-this3. Scripts in m/ and w/ that name b/ need it built again. oldest.sh also wrote to its own cargo directory, target/rust180."
+  ]
  }
 }
