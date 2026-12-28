@@ -1,0 +1,48 @@
+{
+ "at": "2026-12-28T00:38:04Z",
+ "commit": "521a6f5942f1ee9495a891f386d82c6df3bee8ef",
+ "components": {
+  "bench": "82db166b0c67d69e2469e87f11c0fc2ca610ca448950afa3cd3733a313a83189",
+  "build": {
+   "Cargo.lock": "edf64e99462b1be2ccafc5d9e8bfe93dd2870fdb",
+   "Cargo.toml": "04d75ca4ce43f92b8e464356ff2cdc1ba49f7798",
+   "benches": "a22d2879f0cfe3f20918740caca569929a016947",
+   "build.rs": "absent",
+   "examples": "f183f85231dd184c19f67151360e8286931a7c99",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7",
+   "src": "d5dde8bbe19f628e9aa7d9756bcc86975d3fe31b",
+   "tests": "0eba696d163a1c90ce1ec7b238318e60db943fe8"
+  },
+  "definition": "768e052e50b8eb729f8cf1d136849c0ceb155cb443cf56da3efe3556e09d816d",
+  "entry": "4d719277b74b13676eb48b31b265ab6d3f9f4ebe75629acdd2c0b0b1cf7823df",
+  "listed": {
+   "frontier/tools": "fe4015fd5172fb3f516c0a4aabbcc16fd3b938ae1cc036638c0e989760dc7271"
+  },
+  "paths": {
+   "corpora/wikidata.bz2": "absent",
+   "research/composition-probes/a6b-aos6fp-ship-i9/corpora": "97730a390473362943c1c1c2f7167816e2b960af",
+   "research/composition-probes/frame-demand-i9": "8978102d6de2e8223775814be976c74fd0a42c3d",
+   "research/composition-probes/middle-workers-open/onebyte.bz2": "edb040ef1ce370c9963f14fcc2750c6c4e541235",
+   "research/composition-probes/strip-constructor-lb64-i9/i9": "5bb9f855ff97b12747dbd43c53475cfb54f35da4",
+   "research/pooled-division/corpora": "6039680a6bfea312b859b63d31c6cc2a6beb6b9e"
+  },
+  "plan": "absent",
+  "preamble": "1eef2125e06f8732261064d95b880d29a6f4dae91a073eb4786a291542a1cebf",
+  "queue_rows": "669b96bf300db2ac65b0667f8c297ddb095fd7ae07e71b863ee399c63a57df11",
+  "shared": {
+   ".github/workflows/ab-recipe-validation.yml": "f67df270ed8727d4b770df0734b7c709553edac6",
+   "Cargo.lock": "edf64e99462b1be2ccafc5d9e8bfe93dd2870fdb",
+   "Cargo.toml": "04d75ca4ce43f92b8e464356ff2cdc1ba49f7798",
+   "bench/ab_recipe_ci.py": "0edd737e5a8bb76fb0b427737dd98ea7efc63707",
+   "examples/ab.rs": "b0a09e0fe2ddb9c8dc432e3ff5f86df714cd6c18",
+   "frontier/tools/experiment_lifecycle.py": "fab9a8ce231b235e899cedf3b3032c8429b08f42",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7"
+  },
+  "version": 1
+ },
+ "full": false,
+ "key": "65e2d84d3248e39eed701c1c9f2e0590a22382947d40b5037c04ef65c6f55a93",
+ "recipe": "bench-frame-demand-i9",
+ "run_id": "52194217854",
+ "run_url": "https://github.com/lmmx/mibz2/actions/runs/52194217854"
+}
