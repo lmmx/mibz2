@@ -1,0 +1,13 @@
+id = "explore--p-fused-v6-guards"
+holder = "codex"
+instance = "49873320e8869af3"
+session = "d77f393eb7fe"
+claimed_at = "2026-12-28T12:53:04+00:00"
+expires = "2026-12-28T20:53:04+00:00"
+owned_paths = ["research/explorations/p-fused-v6-guards/", "research/explorations/compressed-front-end/guarded", "research/explorations/compressed-front-end/prices/P-guarded.md", "research/explorations/compressed-front-end/CONTINUATION.md"]
+mechanisms = ["p-fused-strip-allocation-guards"]
+programmes = ["explore"]
+question = "Can prechecking strip capacity beside the lane and screening before strip growth apart meet the frozen fused gates under mixed levels?"
+checkpoint = "research/p-fused-v6-guards"
+base = "10320074ab71d075a789168dd266b3ea43e813d7"
+released = false
