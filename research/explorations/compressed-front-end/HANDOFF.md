@@ -32,7 +32,7 @@ Tree `b3c9c198`, patch sha256 `3b030e5b`; `ordinary-candidate/make.py TO` lays i
 | same bytes, errors and places | 808 files and 750 made ones at 1, 2, 4 and 10 workers, 3,000 damaged copies, all public ways to decode, closed pages: no difference |
 | tests | 391 unit tests and the crate's suite; 110 planted faults, all caught; Rust 1.80, frame pointers, no optimisation, two copies in one program |
 | memory, one worker | the pool's attempt at most 104 bytes above shipped on 1,558 files |
-| memory, several workers | five files were above +5% by both median and highest in a first series: three in the pool, two by `decode_parallel`. Four were not in any repeat; the fifth, `reader-two-b` at 4, was in one repeat of four, and 301 runs gave +3.8 / -1.3%. Two refused files at 2 workers by `decode_parallel` stay about +20% in the median, not in the highest |
+| memory, several workers | five files were above +5% by both median and highest in a first series: three in the pool, two by `decode_parallel`. Three were not in any repeat; for `tight-1-both`, shipped against itself shows the same on its twin; `reader-two-b` at 4 was above again in one repeat of four, and 301 runs gave +3.8 / -1.3%. Two refused files at 2 workers by `decode_parallel` stay about +20% in the median, not in the highest |
 
 What whoever takes it up should know:
 
