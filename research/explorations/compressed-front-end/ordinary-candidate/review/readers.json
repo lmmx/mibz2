@@ -1,0 +1,525 @@
+{
+ "build": {
+  "summary": "The four changes are one patch on the shipped source. It has no cargo feature, no marks and no test hooks. **One stop rule fires by its letter: memory with several workers.** I have stopped there and tuned nothing.\n\n**Memory**\n- One worker: over 1,296 files the pool's attempt peaks at most +0.03% above shipped's (+318 bytes).\n- 2, 4 and 10 workers, by the frozen procedure (31 runs in turn, medians, then highest against highest): this decoder is above +5% on both figures on at least eleven files, all made on purpose. Six of these fire without added waits, +5.8 to +39% by the highest run. Shipped against itself fires on four files.\n- By reasoning, no schedule costs more than before, because the pool is unchanged and a worker holds no more block for block. In many more runs shipped came as high, or to within 1.6%, on every such file that I followed up.\n- This decoder does reach the high schedules more often, so by `Q-fused-build.md` section 2 this does not count as passed.\n\n**Prices** (core model, thousands of cycles)\n- text 11: 7,455 (shipped 10,421, forecast 7,480).\n- cargo 11: 8,650 (shipped 16,229, forecast 8,700).\n- Both are inside their ranges, and no price rule fires.\n\n**Exactness**\n- There is no difference from shipped in bytes, error kinds or places anywhere that was tried.\n- All 70 planted faults are caught. Five were missed at first, and tests were added for them.\n\n**What the patch is**\n- `src/runs/windows.rs`: the records front by windows.\n- `src/open/count.rs`, with `Asked` in `src/open.rs`: one question to the open kernel, its answer handed on.\n- `src/runs/by_rows.rs`: the inverse's table, eight rows a step.\n- `src/rle/listed.rs`: RLE1's runs from a list of places.\n- The shipped front stays for what the new one declines and for processors without the features.\n\nThe tree's digest is 032f93bf…; `make.py` lays out exactly `tree/`. Builds, traces and helper scripts are deleted, and `target/cfe-text` holds only `tree/` and `candidate/`. No git command changed anything.",
+  "files": [
+   "target/cfe-text/tree",
+   "target/cfe-text/tree/src/runs/windows.rs",
+   "target/cfe-text/tree/src/runs/windows/tests.rs",
+   "target/cfe-text/tree/src/runs/by_rows.rs",
+   "target/cfe-text/tree/src/runs/by_rows/tests.rs",
+   "target/cfe-text/tree/src/runs.rs",
+   "target/cfe-text/tree/src/open.rs",
+   "target/cfe-text/tree/src/open/count.rs",
+   "target/cfe-text/tree/src/open/count/tests.rs",
+   "target/cfe-text/tree/src/open/asked_tests.rs",
+   "target/cfe-text/tree/src/rle.rs",
+   "target/cfe-text/tree/src/rle/listed.rs",
+   "target/cfe-text/tree/src/rle/listed/tests.rs",
+   "target/cfe-text/tree/src/placed/contiguous.rs",
+   "target/cfe-text/tree/src/placed/contiguous/worker_tests.rs",
+   "target/cfe-text/tree/src/closed_pages.rs",
+   "target/cfe-text/tree/src/made_blocks.rs",
+   "target/cfe-text/candidate/README.md",
+   "target/cfe-text/candidate/make.py",
+   "target/cfe-text/candidate/take.sh",
+   "target/cfe-text/candidate/price.sh",
+   "target/cfe-text/candidate/shipped.patch",
+   "target/cfe-text/candidate/patches/ordinary.patch",
+   "target/cfe-text/candidate/patches/digests.json",
+   "target/cfe-text/candidate/src",
+   "target/cfe-text/candidate/tests/faults.py",
+   "target/cfe-text/candidate/tests/marks.py",
+   "target/cfe-text/candidate/tests/api.sh",
+   "target/cfe-text/candidate/tests/api",
+   "target/cfe-text/candidate/tests/highest.py",
+   "target/cfe-text/candidate/tests/shipped_held.sh",
+   "target/cfe-text/candidate/tests/orders",
+   "target/cfe-text/candidate/results/exact.txt",
+   "target/cfe-text/candidate/results/faults.txt",
+   "target/cfe-text/candidate/results/memory-1.txt",
+   "target/cfe-text/candidate/results/memory-n.txt",
+   "target/cfe-text/candidate/results/prices.txt"
+  ],
+  "unsafe_points": [
+   "1. windows.rs, processor: every unsafe function wants AVX2, BMI1, BMI2, LZCNT and POPCNT. `front` asks for all five before the first call; without them the block goes to the shipped front.",
+   "2. windows.rs, the State's place: it lies inside the symbol buffer's allocation, behind the block's symbols, page-aligned and zeroed before use, and nothing else points to it. `state_behind` works the place out from the buffer's capacity and gives `None` where it does not fit; the front holds the block by `&mut`, so no one else reads or writes there. The closed-pages tests cover it.",
+   "3. windows.rs, aligned loads and stores: the offsets of all such fields in `State` and `Batch` are asserted at compile time, as are the numbers that the assembly holds for field distances.",
+   "4. windows.rs, reads of the symbols: the structure pass reads at most a chunk and 160 bytes. Where fewer are left, it reads from `ends`, a copy of the last symbols with literals after them.",
+   "5. windows.rs, writes into the batch's arrays: a chunk may pass the batch's end by less than a chunk. The arrays have a chunk and 64 entries more, and what is over is moved to the next batch.",
+   "6. windows.rs, places in the list: for any ranks at all, also of a damaged block, a traced place is below 256 + 64, and list and marks have that room and a store's width more. Ranks no longer than the list are checked before a batch's result counts.",
+   "7. windows.rs, room for records: the most that a sound block may have (literals + max_len / 127 + 2), two windows and one store are reserved before the first write. A block that passes its bound is left before the next batch is written.",
+   "8. windows.rs, arithmetic: an entry has 24 bits for its byte's rows. `LONGEST` = 4 MiB with an assertion at compile time keeps every sum below 2^24; longer bounds go to the shipped front.",
+   "9. windows.rs, the list of runs over 127 rows ends with an entry whose literal lies behind all others, so the loop that walks it stops inside it.",
+   "10. by_rows.rs, tile: a turn of records begins below 2,560 rows and adds at most 8 x 127, and the tile has that room and one step more. What is left is moved in whole steps that stay inside it.",
+   "11. by_rows.rs, table: writes end at most 8 entries behind row n. That room is reserved first, and the length is set only once all rows are written. The records' rows must add up to n, which the front sees to.",
+   "12. by_rows.rs, values: entries are below 2^28 and rows below 2^20 (`takes` refuses larger blocks), so the comparison by sign tells a stored row from an empty one.",
+   "13. count.rs: each load reads records i-1 to i+15. The loop runs for 1 <= i and i + 16 <= n only; the rest is counted one by one.",
+   "14. listed.rs, reads: a window is taken only where 66 bytes are left. A place is at most 61 past the window's first byte, and its fifth byte at most 65.",
+   "15. listed.rs, writes: the list on the stack has room for a window's 62 places and the three that the last turn of stores writes too many. Room for all runs of a list is checked before the unchecked writes, and `set_len` is given what was written.",
+   "16. Room measured by one route and tested by another: where a first pass is spared, `OpenCellsOf::within` grows the same buffers by the same steps as the pass would, before the kernel writes. The kernel's own checks of room are as they were.",
+   "17. Tests of these points: closed pages before and behind each buffer, new memory full of 1 or 255 (3,157 lines, four times the same as shipped); memcheck on 12 files without a finding; 70 planted faults, each caught."
+  ],
+  "memory": "**Buffer by buffer, against shipped**\n1. **Front's `State`** (106 kB): never allocated. It lies in the unused end of the block's own symbol buffer, which the block takes anyway. That buffer has 900,100 bytes whatever the level, and a block on this route has at most 675,000 symbols, so 225,100 bytes are free.\n   - Nothing is made and nothing given back, also when a block is refused or panics.\n   - Blocks under some 26,600 symbols do not use it; their table would be smaller than it.\n   - Not counted in allocated bytes: up to 27 pages of each symbol buffer become resident that shipped may never touch.\n2. **`Runs.lit` and `Runs.one`** (bitmaps, up to 169 kB): not made for blocks that the new front takes. Where the shipped front runs, they are asked for exactly instead of by doubling, so at most shipped's size.\n3. **`Runs.runs`** (records): asked for exactly, for what the block holds and not for what its header claims, plus 160 records. At most 320 bytes above shipped's.\n4. **Run list of RLE1**: grows run by run as shipped's. The list of places (about 16 kB) is on the stack.\n5. **The inverse's table `tt`**: the same requests as shipped. The tile (14.4 kB) is on the stack; the lookup table (8 kB) is a constant.\n6. **`OpenScratch.out` and `edges`**: a buffer that doubles ends larger if an earlier request is left out. So where a first pass is spared, both are grown by the same steps that the pass would have made. The tests require equal length and capacity to shipped's, with no allowance.\n7. **Symbol buffers, output buffers and the pool's window**: unchanged.\n8. **Other processors and Miri**: the shipped code.\n\n**Largest excess by reasoning:** some 320 bytes a worker for the same blocks in the same order, in any order of levels, sizes and refusals.\n\nA unit test checks 28 orders of 6 blocks against constants recorded from the shipped decoder; they were made again at the end and are the same.\n\n**Measured, one worker**\n- 546 files from all earlier readers: the attempt's worst excess is +0.00%.\n- 750 made orders of blocks: worst +0.03% (+318 bytes).\n- 443 of these 1,296 files are refused. Both programs hold the same bytes at each refusal, and no file is refused by only one of them.\n- Whole decode, with the decoder that reads a refused file again: one file is above 5% by the median (+11.25%, highest run -1.25%). That decoder's peak changes from run to run in shipped too.\n\n**Measured, 2, 4 and 10 workers: the rule fires by its letter.**\n- Above +5% by both the median and the highest of 31 runs: at least eleven made files, eight at 2 workers, one at 4 and two at 10. Six of them fire without added waits; the other five with 4 ms waits behind large requests.\n- Examples at 2 workers: `order-4-22.bz2` (a sound file) +16.7 / +12.7%; `order-1-109.bz2` +15.0 / +39.2%.\n- Shipped against itself fires on four files of the older set and on none of the made orders.\n- The cause is the schedule, not a buffer. A worker on a block that got faster goes further while another is on one that did not. A block that the new front declines is also gone through twice before it is refused.\n- In 400 runs with random waits over the 223 files that were ever above 5%, this decoder's highest peak was at most +5.9% (2 workers), +4.3% (4) and +2.3% (10) above shipped's highest.\n- On the files followed up in more runs, shipped came as high or higher, except `deepest-second.bz2` at 4 workers (+1.6%). `wiki-60000.bz2` (+1.4%) and `order-2-58.bz2` (+2.3%) at 10 workers were not followed up.\n- For the older 546 files only the five worst of each table were kept, so eleven is a lower bound.",
+  "prices": [
+   {
+    "what": "text 11, front to finish",
+    "shipped_k": 10420.5,
+    "patch_k": 7455.1,
+    "how": "core model, second-level miss at 55 cycles, second pass over warm buffers; marks in a copy of the tree. Marked copy 7,435; forecast 7,480 (7,350 to 7,700). At 90 cycles: 13,214 and 10,394"
+   },
+   {
+    "what": "cargo 11, front to finish",
+    "shipped_k": 16228.6,
+    "patch_k": 8650.4,
+    "how": "the same. Marked copy 8,630; forecast 8,700 (8,550 to 9,000). At 90 cycles: 19,066 and 11,712"
+   },
+   {
+    "what": "text 11, front alone",
+    "shipped_k": 1633.3,
+    "patch_k": 781.6,
+    "how": "stage of the above"
+   },
+   {
+    "what": "text 11, the question to the open kernel",
+    "shipped_k": 1133.5,
+    "patch_k": 37.5,
+    "how": "stage of the above"
+   },
+   {
+    "what": "text 11, the table's fill",
+    "shipped_k": 1430.6,
+    "patch_k": 762.5,
+    "how": "stage of the above"
+   },
+   {
+    "what": "text 11, the rest of the plan (run finder)",
+    "shipped_k": 842.5,
+    "patch_k": 491.7,
+    "how": "stage of the above"
+   },
+   {
+    "what": "cargo 11, front alone",
+    "shipped_k": 8584,
+    "patch_k": 2254.7,
+    "how": "stage of the above"
+   },
+   {
+    "what": "cargo 11, the table's fill",
+    "shipped_k": 2598.2,
+    "patch_k": 1370.4,
+    "how": "stage of the above"
+   },
+   {
+    "what": "the State for each block that uses it",
+    "shipped_k": 0,
+    "patch_k": 3.5,
+    "how": "its zeros written by plain stores in a priced variant (5.2 at 90 cycles a miss). The patch uses `rep stosb`, which the model does not price: 0.8 to 0.9 without it. By hand 5 to 30 if its 1,667 lines miss the second level. Giving it back costs nothing"
+   },
+   {
+    "what": "wikidata 11, front to finish",
+    "shipped_k": 3068.2,
+    "patch_k": 3063.8,
+    "how": "the same model; rule: at most +15"
+   },
+   {
+    "what": "wikidata 101, front to finish",
+    "shipped_k": 3312.7,
+    "patch_k": 3307.4,
+    "how": "the same model"
+   },
+   {
+    "what": "h06 11, front to finish",
+    "shipped_k": 5334.4,
+    "patch_k": 5335.8,
+    "how": "the same model; rule: at most +15"
+   },
+   {
+    "what": "pattern 11, front to finish",
+    "shipped_k": 3567.2,
+    "patch_k": 3575.2,
+    "how": "the same model; +0.2%, rule: at most +1%"
+   },
+   {
+    "what": "runs 1, front to finish",
+    "shipped_k": 3042.2,
+    "patch_k": 2410.5,
+    "how": "the same model"
+   },
+   {
+    "what": "onebyte 1, front to the rest of the plan",
+    "shipped_k": 1674.7,
+    "patch_k": 1215,
+    "how": "the same model, without walk and finish (the trace is too long)"
+   },
+   {
+    "what": "records 11, the rest of the plan alone",
+    "shipped_k": 6660.2,
+    "patch_k": 6658.7,
+    "how": "the same model; the only stage on this block's route that the patch changes, the others were left out for the trace's length"
+   },
+   {
+    "what": "random 11, the rest of the plan alone",
+    "shipped_k": 6433.7,
+    "patch_k": 6433.5,
+    "how": "as records 11"
+   }
+  ],
+  "exactness": [
+   "Crate's suite: 376 unit tests pass (7 ignored) on the final tree. All integration and documentation tests passed before the last test additions; no shipped code changed after that except two `allow(dead_code)` lines on constants.",
+   "Without default features 323 unit tests pass; with `out-scratch-flat` as well, 343.",
+   "Against shipped at 1, 2, 4 and 10 workers, bytes or error kind and place: 592 corpus and made files (4,736 cases) and 750 files of made blocks in any order (6,000 cases), 0 differ.",
+   "3,000 damaged copies (seeds 811, 812, 813): 0 differ.",
+   "Every public way to decode a whole file (calling thread, pool, reader, workers, cooperative teams, ranges of blocks): 133 files and 5 damaged copies of each, 14,024 answers the same as shipped, 11,540 of them errors.",
+   "All buffers between closed pages, new memory full of 1 or of 255: 3,157 lines, the same as shipped four times. Memcheck on 12 files: nothing found.",
+   "Frame pointers forced and opt-level 0: both build, 2,772 cases each against shipped, 0 differ.",
+   "Rust 1.80: dev and release build.",
+   "Two copies in one program (two versions, and two sources of one version; LTO off, thin and fat): all six build and both copies decode alike.",
+   "Clippy as the repository has it, and `cargo fmt --check`: clean.",
+   "Planted faults: 70, each fails a unit test, and the tree without a fault passes. Faults 3, 36, 50, 66 and 70 were not noticed at first; tests were added for them.",
+   "`make.py` lays out the same tree as `tree/`, file for file, digest 032f93bfd3f39ac3d49e1621510277475fa2ed00353098dc31a3f3d43a89211b."
+  ],
+  "open": [
+   "**The memory rule fires by its letter at 2, 4 and 10 workers** on at least eleven made files (`candidate/results/memory-n.txt`). By `Q-fused-build.md` section 2 that does not count as passed, and Louis decides. On the made orders shipped against itself did not fire, so shipped's own noise does not excuse those seven files.",
+   "The shift of the schedule is systematic, not chance: `order-2-59.bz2` with 2 workers has a median of 11.9 MB for shipped in 1,493 of 1,500 runs, and 12.4 MB here. Any decoder that is faster on some blocks and not on others does this to some degree.",
+   "One part of it could be mended, but it is outside the design and was not tried: a block that the new front declines is run again from its start by the shipped front, so its refusal comes later and the other worker gets further. It would not help `order-4-22.bz2`, which is a sound file.",
+   "Resident memory was not measured: up to 27 pages of a symbol buffer are touched that shipped may never touch. The campaign's rule counts allocated bytes.",
+   "The Python module was not built, because its binding crate is not available offline. `src/python.rs` is unchanged and the functions that it calls keep their signatures.",
+   "The meter's sample of Wikidata and h06, which the rule names, was not run. The core model gives -4.4, -5.3 and +1.4 thousand cycles on three full blocks, against a limit of +15.",
+   "Prices are by the core model only. No clock and no i9 run, and `rep stosb` has no price in the model.",
+   "Two of the six two-worker files among the made orders, and the one at 10 workers, were above 5% only against 31 runs of shipped. If the rule's number of runs were larger, some would drop out; the medians would not."
+  ]
+ },
+ "safety": {
+  "summary": "I found no memory-safety fault in the patch. There is one build regression, on a target outside the usual ones, and one unasserted layout assumption that harms nothing today.\n\n**By reading: every unsafe block and both assembly blocks**\n- **Highest place in the list or the marks, for any ranks:** 318 of 320 used (384 entries, 352 marks). For two classes a place is below 256, or 256 + a low byte under 64. The first literal of a window is always below 256, so the pack begins at 192 at most.\n- **Records:** the last store ends at most `m + max_len / 127 + 128` records in; `m + max_len / 127 + 162` are reserved.\n- **Registers:** `turns` takes 13 general registers, all that are free with rbp and rbx reserved. All 16 ymm registers are declared. Neither assembly block uses the stack, and both keep the default memory and flags clobbers.\n- **Features:** each kernel is behind a run-time check of every feature it enables. AVX2 and BMI1 come from the `Kernels` invariant; the rest are asked for on the spot.\n- **Early return or panic:** `front` sets `trusted`, `len` and `runs` to nothing before it does anything else, so nothing stale is left. The `State` is never owned, so nothing can leak.\n- **Send/Sync:** the patch adds no such claim to shipped code.\n\n**Every load and store, by a valgrind lackey trace**\n- 180 made blocks were traced, most of them damaged, with the State at a fixed address. Buffers ended or began at fixed addresses.\n- Some 3,200 memory instructions of the windows' front were each mapped to a State field. None left its field, and none touched a second field.\n- Highest ends seen: `q` 2,176 of 2,208 bytes, `lit` 272 of 288, `ends` 2,177 of 2,368, `t` 2,112 of 2,112.\n- The tile in `by_rows.rs` reached 14,336 of 14,432 bytes, the list in `listed.rs` 15,876 of 15,884. The table's last store ends 4 bytes before its room.\n\n**Closed pages, my own allocator and inputs**\n- Kernel by kernel against shipped, both ends of the pages, new memory full of 1, 254 or 255, overflow checks and debug assertions on: 9 seeds, no difference and no fault.\n- 160 made bz2 files (69 decode, 91 are refused), whose symbols no encoder would give. I ran every public way to decode, plus damaged copies of some: 8,569 answers in each of three builds, the same as shipped, no panic. One pass over these files put 369 blocks to the new front, and it took 243.\n\n**Other tools**\n- Memcheck on the kernels with uninitialised memory tracked, and on 6 whole files: nothing.\n- AddressSanitizer, which also guards the tile and the list on the stack, on the kernels, on 663 files and on `wikidata.bz2`: nothing.\n- The least stack that a decode needs is the same as shipped (83 and 89 KiB).\n\n**My own planted faults:** 10, each noticed in the end by the closed-pages runs. Two were missed at first: a chunk read one byte past its end, and stamps up to 256. I added block lengths and sizes for them. Fault 7 showed as an endless loop, not as a bad read.\n\nOne statement by the author is not exact, without harm. Unsafe point 6 says ranks are checked before a batch's result counts. The code checks them once, after the last batch; until then it only relies on places being in range for any ranks, which holds.",
+  "findings": [
+   {
+    "title": "The crate no longer compiles for x86_64-unknown-linux-gnux32; the shipped tree does",
+    "severity": "build",
+    "where": "target/cfe-text/tree/src/runs/windows.rs:172-200 (offsets!), the gate at target/cfe-text/tree/src/runs.rs:2352 and the call at runs.rs:974",
+    "scenario": "`mod windows` is gated on target_arch = \"x86_64\" alone, but the assembly's distances into `Turn` assume 8-byte pointers. On x32, usize and pointers have 4 bytes, so `m4` is not at 840. `cargo rustc --lib --crate-type rlib --release --target x86_64-unknown-linux-gnux32` ends with error[E0080]: assertion failed: TURN + offset_of!(Turn, m4) == at!(m4). The same command on target/cfe-rc1/stock finishes. To repeat: bash target/cfe-text/a-safety/x32.sh TREE. The assertion does its work here: no wrong code is made. x86_64 macOS, x86_64 Windows (MSVC) and aarch64 Linux build with frame pointers forced.",
+    "seen": true,
+    "fix": "Add target_pointer_width = \"64\" to the cfg of `mod windows` and to the cfg of its call in `front_compact`, so that x32 keeps the shipped front."
+   },
+   {
+    "title": "The assembly reads the first field of a Rust tuple at offset 0, which nothing asserts",
+    "severity": "minor",
+    "where": "target/cfe-text/tree/src/runs/windows.rs:1778 (cmp dword ptr [{a}], {e:e}), with `long: [(u32, u32); ..]` in Batch and `Turn.long`",
+    "scenario": "`turns` compares the dword at `turn.long` with the literal's number, so it takes `.0` of a `(u32, u32)` to lie first. Rust leaves a tuple's field order open, and this is the one distance in the assembly that `offsets!` does not hold. If a compiler put `.1` first, the loop would compare rows with literal numbers and miss long runs; `in_pieces` would then subtract past zero and panic, or records would be wrong. It does not happen with 1.99.1: offset_of!((u32, u32), 0) was 0 for six seeds of -Zrandomize-layout, which moves struct fields but not tuples.",
+    "seen": false,
+    "fix": "Add a line to `offsets!` that asserts std::mem::offset_of!((u32, u32), 0) == 0, or make the pair a #[repr(C)] struct."
+   }
+  ],
+  "looked_at": [
+   "target/cfe-text/tree/src/runs/windows.rs: all of it, each unsafe function, both asm! blocks (operands, clobbers, options, labels, alignment), state_behind, LEAST and LONGEST",
+   "target/cfe-text/tree/src/runs/by_rows.rs, open/count.rs, rle/listed.rs: all of them, with set_len, uninitialised memory and stack arrays",
+   "The diff of open.rs (Asked, within, stops, grow_strips), placed/contiguous.rs, runs.rs (reserve_exact in the shipped front, fill's trust in the records), rle.rs, lib.rs, read.rs, parallel.rs",
+   "Who may set Runs.trusted, len and injective, and what a caller of the public functions can reach with odd arguments",
+   "Where the block's symbol buffer comes from and goes to: read_item_compact_with_scratch, the pool, a panic in a worker",
+   "Smallest and largest address of each load and store, by valgrind lackey: windows' front 180 blocks, by_rows 80, listed 120, count 120",
+   "Closed pages at both ends with new memory full of 1, 254 or 255, with overflow checks and debug assertions, kernels and whole decoder",
+   "Memcheck and AddressSanitizer runs, kernels and whole files",
+   "10 planted faults of my own (target/cfe-text/a-safety/plant.py, plant.txt, plant2.txt)",
+   "Least stack needed by decode, decode_whole and the reader, against shipped, on 3 files",
+   "Builds of the library for x86_64 macOS, x86_64 Windows MSVC, aarch64 Linux and x86_64 gnux32; cargo check with 12 research features, one at a time"
+  ],
+  "not_looked_at": [
+   "Rust 1.80, opt-level 0 and two copies in one program with fat LTO: read for, not built again; the author's runs were not repeated",
+   "The author's unit tests and 70 planted faults: read in part, not run again",
+   "Memory held by several workers, prices, and which blocks the open kernel is asked for",
+   "A processor without AVX2, BMI2, LZCNT or POPCNT: the gates were read, not run on such a machine",
+   "macOS, Windows and aarch64 builds were compiled only, not run",
+   "The open kernel's and fallback's own unsafe code, which the patch does not change",
+   "The Python module"
+  ]
+ },
+ "memory": {
+  "summary": "Verdict: the memory rule holds at one worker and is broken at 2, 4 and 10 workers. The cause is which worker gets which block, not a larger buffer. The author concedes this for eleven files. My files go further: they were built for it, and on one the project's own procedure fires in some series on the ordinary clock.\n\nFORMULA. For the same blocks in the same order, one worker of the candidate holds at most 318 bytes more than shipped (159 u16 entries of spare in `Runs.runs`). It holds less wherever shipped doubles `lit`, `one` or `runs`, or makes bitmaps that the new front does not need. W workers in the same logical order: at most about 318*W, plus some 150-byte steps of thread bookkeeping. In different orders: held = output + (symbol buffer and small buffers for each worker) + T for each worker that has met a full block. T is the table of 4*(n+8) bytes plus records and list, about 5 to 7 MB at level 9. The candidate's faster blocks can raise the number of such workers from W/2 to W, and a later refusal from 0 to W-1.\n\nHOW I TIMED THE FILES. The machine was shared and loaded, so I used two measures:\n- 'Own-processor order': only one worker runs at a time, always the one with the least processor time used, and each part of a job counts as its least measured time. It shows what happens when no worker is disturbed. The padding in the files was chosen by scanning; other paddings gave ratios from -31% to about 0.\n- The ordinary clock, 31 runs of each program in turn.\n\nLARGEST RATIOS (attempt's peak, median / highest)\n- 1 worker: +0.0281% (318 bytes), found/pool-hurt-1.bz2, a refused file. Sound files: 0 bytes. All one-worker runs of the attempt repeat exactly.\n- 2 workers, sound: rule/two-3600000.bz2 +42.25 / +42.25% in own-processor order, 31 of 31 runs. Ordinary clock, one series of 31: +42.25 / -3.23%. In 100 later runs the median was -4.58%, with the high state in 39 runs against shipped's 27.\n- 2 workers, refused: rule/refused-two.bz2 +117.40 / +117.40% in own-processor order, about 0 on the clock.\n- 4 workers, sound: rule/four-3300000.bz2 +48.37 / +48.37% in own-processor order (5 runs), +0.69 / -3.28% on the clock.\n- 4 workers, refused: rule/refused-four.bz2 +227% in own-processor order (5 runs). On the clock the rule fires by its letter in 3 of 6 series, at most +172.05 / +30.13%. Shipped against itself fires in 0 of 5.\n- 10 workers asked (the pool runs 8 on these files), sound: rule/eight-3900000.bz2 +54.33 / +54.04% in own-processor order (3 runs).\n- 10 workers, refused: rule/refused-eight.bz2 +290% in own-processor order (3 runs). On the clock +29.81 / -7.64, +44.16 / -3.72 and +88.31 / +1.33%, but shipped against itself also moves by -47% there.\n\nOn refused files the whole decode hardly changes, because the decoder behind the attempt needs more than the attempt did.\n\nRESIDENT MEMORY. Corpora, pool, one worker: +0.02 to +0.35%. Small plain files: about 100 to 300 kB more, typically +2 to +5% of the process. A few are just above 5% with 15 runs.\n\nAll kept files are under target/cfe-text/a-memory/{rule,found}.",
+  "findings": [
+   {
+    "title": "Sound files on which the candidate's peak is 42 to 54% above shipped's at 2, 4 and 10 workers when no worker is disturbed",
+    "severity": "memory rule",
+    "where": "target/cfe-text/tree/src/placed/contiguous.rs, Pool::take and worker (one table and one set of record buffers kept for each worker), together with the faster front",
+    "scenario": "File layout: full level-9 text-like blocks, tiny level-1 blocks whose long header padding only takes time, then full blocks again. In shipped the padding block ends before the worker with the full blocks is done, so the same workers take all full blocks. In the candidate that worker is done first, takes the next padding block, and another worker makes a second table.\n\nOwn-processor order (padding chosen by a scan):\n- 2 workers, rule/two-3600000.bz2: 15,457,945 to 21,988,935 bytes, +42.25% median and highest, 31 of 31 runs of each program.\n- 4 workers, rule/four-3300000.bz2: 30,692,815 to 45,538,401, +48.37 / +48.37%, 5 runs.\n- 10 workers asked, rule/eight-3900000.bz2: 62,506,882 to 96,466,966, +54.33 / +54.04%, 3 runs.\n\nOrdinary clock on this loaded machine: two-3600000 gave +42.25 / -3.23% in one series of 31 with peaks.py. In 100 later runs the median was -4.58%, with the high state in 39 runs against 27. four-3300000 gave +0.69 / -3.28%. So by the letter (median and highest both above 5%) these sound files did not fire on the clock here.\n\nWith equal seeded orders the candidate is never above shipped by more than bookkeeping, so the README's 'No schedule costs more than it did' holds in that sense. Its 'in more runs shipped comes as high' does not hold in general: undisturbed, shipped never reached the high state on two-3600000.",
+    "seen": true,
+    "fix": "No buffer is at fault, so this needs either a decision or a change of the pool. Either state the rule for equal logical orders (the turnstile in a-memory/patch_turn.py measures that) and have the owner accept it, or bound the number of tables: take table and record buffers from a shared free list and prefer a worker that already has a table for a full block. Correct the README sentence."
+   },
+   {
+    "title": "A later refusal lets other workers start full blocks: the attempt's peak rises by 104 to 290%, and the rule fires by its letter at 4 workers on the ordinary clock",
+    "severity": "memory rule",
+    "where": "target/cfe-text/tree/src/placed/contiguous.rs, Pool::take (cancellation is looked at only there), and the new front that declines a block before the shipped front reads it again",
+    "scenario": "First block: level 9 with 900,001 rows, one over its level. One worker needs about 14.9 ms to refuse it in shipped and 15.6 ms here (least of 40 runs, only used to lay out the file). The other workers have padding blocks that end between these two moments, then full blocks. In shipped they find the attempt cancelled; here each starts a full block and runs its plan to the end.\n\nOwn-processor order:\n- 2 workers, rule/refused-two.bz2: 6,818,237 to 13,923,081 (+104%) in one set, to 14,823,181 (+117.40%) in 31 of 31 runs of another.\n- 4 workers, rule/refused-four.bz2: 10,157,119 to 33,225,033 (+227%), 5 runs.\n- 10 workers asked, rule/refused-eight.bz2: 18,932,235 to 73,853,307 (+290%), 3 runs.\n\nOrdinary clock, 4 workers, refused-four, six series of 31 (median / highest): +172.05 / +30.13, +86.04 / -1.46, +86.04 / +30.13, +44.85 / -1.46, +6.55 / +17.64, +2.13 / +0.25%. The rule fires in three. Shipped against itself, five series: median 0.00 in all, highest up to +19.39%, none fires.\n\nThe whole decode is hardly touched: +0.00% median at 2, 4 and 10 workers in own-processor order; with peaks.py at 4 workers +1.79 / +1.79% on refused-four, against 0.00 / +1.79% for shipped against itself.",
+    "seen": true,
+    "fix": "Let a plan look at the cancellation flag before it takes its table and at the start of the inverse, so a worker that began just before a refusal gives up before the large request. Or let the front that declines tell the pool, so no new block is handed out until the second reading has ended. If the owner judges refused files by the whole decode only, say so in the rule."
+   },
+   {
+    "title": "Up to 27 more pages of each symbol buffer become resident: small plain files use about 2 to 5% more resident memory, a few just over 5%",
+    "severity": "minor",
+    "where": "target/cfe-text/tree, windows.rs, state_behind (page-aligned State of 106 kB, zeroed, behind the symbols)",
+    "scenario": "VmHWM of a process for each decode. Plain text, cargo, rustc and wiki pieces of 20 kB to 4 MB.\n- 15 runs of each program, one worker: pool on rustc-80000-l1 4,440 to 4,668 kB (+5.14% median, +8.44% highest). Reader on rustc-joined-45000 5,664 to 5,968 kB (+5.37 / +5.23%) and on cargo-64000-l9 +4.64 / +7.06%. Over what the process held before the decode these are +11 to +18%.\n- 132 files, 3 runs, one worker: mean +2.32% (pool) and +3.79% (reader).\n- 44 level-1 files, 10 workers, 7 runs: mean +4.20%, seven files above 5% by both figures, for example text-900000-l1 +12.53 / +7.99%. I ran no shipped-against-itself series for resident memory, so the figures from 3 and 7 runs contain noise.\n- Corpora, pool, one worker: +0.02 to +0.35%.\nThe author names the 27 pages but gives no figure for a whole process. The rule counts allocated bytes, so this does not break it.",
+    "seen": true,
+    "fix": "Place the State right behind the symbols at a cache line instead of a page, and do not zero parts that are written before they are read. Or state the resident cost in the README. target/cfe-text/a-memory/mksmall.py makes the files again and rss.py measures them."
+   },
+   {
+    "title": "Exact requests instead of doubling make more regrowths: an allocator that copies on realloc would see up to 11% more",
+    "severity": "minor",
+    "where": "target/cfe-text/tree, windows.rs and runs.rs, reserve_exact on Runs.runs, lit and one",
+    "scenario": "The project's counter counts a realloc as the difference only. If old and new block are counted together while it lasts, as with a global allocator that uses the default GlobalAlloc::realloc, found/both-pool-1.bz2 at one worker has a peak of 2,213,414 bytes in shipped and 2,460,166 here (+11.15%, 246,752 bytes). In the log of this file the candidate takes the record buffer later, so the doubling of the run list from 262,144 to 524,288 bytes falls when more is already held. Counted the project's way the file shows a difference of 0 bytes. Two searches of 120 s gave +11.15 and +11.04% as the largest.",
+    "seen": true,
+    "fix": "Nothing is needed under the rule as it is measured. If such allocators matter, clear the record buffer before it grows (its old content is not needed) and state which way a realloc is counted."
+   }
+  ],
+  "looked_at": [
+   "Both trees by reading: placed/contiguous.rs and budget.rs, windows.rs, by_rows.rs, listed.rs, count.rs, runs.rs, open.rs, open/outq.rs, runs/ranks.rs, out_tail_tour/program.rs. For each buffer: where it is made, grown, kept and given back.",
+   "One worker or the calling thread, searches that mutate files towards the larger ratio, 45 to 120 s each: about 14,000 files over pool, decode, reader, open, seg and range, sound and damaged. Most bytes more in any: 318, always a refused file. No file ended differently.",
+   "2, 4 and 10 workers with the same seeded order of steps in both programs: 11,144 searched files (0.046% and 1,384 bytes at most) and 200 made files at 12 orders each (304 bytes at most). In 1,637 of the searched files accept or refuse was compared by itself: no difference. In the others only the bytes held after the attempt differed in the lines I saw.",
+   "522 files of earlier readers at one worker: none above shipped by a byte.",
+   "132 small plain files with the project's peaks.py, 31 runs, no added waits: at 2 workers and at 4 workers none above 5% by both figures. At 10 workers nine files were above 5% by one figure or the other in the first series; in a second series of 31 none was above 5% by either. One earlier 2-worker series was cut off when the memory limit of the shared group killed the process; I ran it again in full.",
+   "Files laid out in time for 2, 4 and 10 workers: own-processor order, the ordinary clock, peaks.py and split.py. Shipped against itself was run on the refused files and on the files for added waits.",
+   "Added waits of 4 ms (OVERLAP) at 2 workers: rule/wait-11400000.bz2 +38.88 / -5.26% in one series of 31. In 100 runs the median was -6.61%, with the high state in 37 runs against shipped's 19.",
+   "The threaded routes par, preader and teams with one worker, damaged files: single runs differ by up to +528%, but shipped differs from itself as much. 60 runs of each program on the worst file of each route show the same set of heights, so I count this as noise of the decoder behind the attempt.",
+   "Resident memory: nine corpora files (pool) and three (reader) at one worker; 132 small files on pool, reader, par and seg at one worker; 44 level-1 files at 10 workers.",
+   "Tools and sources kept: target/cfe-text/a-memory/{tool,patch_turn.py,t-stock,t-text,dist.py,rss.py,sum.py,mksmall.py}, programs in found/bin, logs in found/*.txt. patch_turn.py holds only the first form of the turnstile; the final one, with processor time, is in t-stock and t-text."
+  ],
+  "not_looked_at": [
+   "A quiet machine with a free processor for each worker. The own-processor figures order the steps by least measured processor time on this shared machine; they are no measurement of real parallel runs.",
+   "Shipped against itself on the sound timed files (two-*, four-*, eight-*) on the ordinary clock, and the eight-* files on the ordinary clock at all.",
+   "The author's own order files (order-4-22.bz2, order-1-109.bz2 and others): I did not make them again or repeat their figures.",
+   "The threaded readers, cooperative teams and par at 2, 4 and 10 workers: neither searched nor laid out in time.",
+   "Resident memory at 2 and 4 workers, and any shipped-against-itself series for resident memory.",
+   "The seg route with damaged blocks. Added waits at 4 and 10 workers.",
+   "Files larger than about 25 MB compressed, except the corpora.",
+   "Other processors, Miri, 32-bit targets, Rust 1.80, frame pointers and opt-level 0: outside my question.",
+   "Prices by the core model, and the output bytes beyond the equal results that my runs compared."
+  ]
+ },
+ "answers": {
+  "summary": "I found no input for which the tree gives other bytes, another error or another place than the shipped decoder, by any public route at 1, 2, 4 or 10 workers. No hostile file made it panic, also in a build with overflow checks and debug assertions.\n\nWhat I did find is a test gap. Three bounds in windows.rs are all that keep a hostile block's records inside their heap buffer, and none of the tree's tests notices when one is taken away.\n\n**How I looked**\n- **Made files.** I wrote my own generator at the bit level: any alphabet, ranks and runs, texts put through the transform, columns set exactly on the open kernel's cap, blocks at their bound and one row past it, bad rows, runs of 18 to 200 digits, unfinished runs, wrong checksums, several blocks and streams at mixed levels.\n  - It has a plain decoder of its own as a third opinion.\n  - Both trees were linked into one program and compared by up to 22 routes a file. The routes were decode, decode_with (Segmented, OpenCells, Plain, Cooperative, scalar), decode_blocks, decode_parallel, the contiguous decoders with their fallback flag, placed, reader, pool, workers, teams, service, stream decoder and block by block.\n  - 5,700 made files were compared (4,500 of them checked), and both trees agreed with each other and with my decoder: about 125,000 answers.\n- **Real and earlier files.** 60 files cut from the corpora and 250 of the earlier made files went through every route: 40,920 answers, 0 differ. 786 damaged copies gave 17,396 answers, 0 differ.\n- **Opt-level 0 with frame pointers.** 40 made files, 0 differ.\n- **Inside the crate, new kernel against the shipped one kept beside it**, with buffers carried from block to block:\n  - 85,000 fronts, of which 37,077 were taken by the new one: records, counts, length, trusted, injective and symbols are the same.\n  - 60,000 tables made by the fill.\n  - 5 million run searches, 1.05 million of them ending in an error.\n  - 15,400 questions to the open kernel with the inversions after them, against the shipped code asking anew each time, buffer sizes included.\n- **Features.** Each research feature builds as before.\n\n**Planted faults: 25 of my own**\n- 15 are noticed by the tree's tests.\n- 10 are not: 1, 2, 3, 5, 9, 10, 18, 20, 21 and 24 in `faults.py`. I ran 1, 2, 3, 5, 18 and 20 again with the whole unit suite, and still nothing noticed them.\n- 1, 2 and 20 are the first finding, 3 belongs to it, and 5, 18 and 21 are the second.\n- 9, 10 and 24 change no answer that a decoder can give.",
+  "findings": [
+   {
+    "title": "No test notices when a bound that keeps the new front's records inside their heap buffer is removed",
+    "severity": "test gap",
+    "where": "target/cfe-text/tree/src/runs/windows.rs, `block` (`if open as usize > b.max_len`, and `big: open as usize`) and `Work::far` (`(self.big <= self.max_len).then_some(())`); tests in src/runs/windows/tests.rs",
+    "scenario": "The tree as it stands is right: all three files below give BlockTooLong as shipped, and valgrind finds nothing. But each of the three checks is needed for memory safety, and each can be lost without a test failing.\n\n1. **Check of the first run removed.** A level 1 block with a first run of 21 digits and then 26,700 letters writes some 33,000 records into a buffer of 28,624. Valgrind: invalid write in `pieces`, called from `block`, right behind a block of 57,248 bytes.\n2. **Check in `far` removed.** A level 1 block of 27,000 letters with a run of 21 digits after 100 of them gives an invalid write in `pieces`, called from `in_pieces`.\n3. **`big` begun at 0 instead of `open`.** A level 9 block with a first run of 868,000 rows and a run of 899,999 rows near its end gives the same invalid write.\n\nThe valgrind runs were made with these three and the check `k > DIGITS` removed together. Planted one at a time, each passed the whole unit suite (380 ran). Planted together, all 18 integration test files that I ran passed too. The answers stay right because the block is refused later, so only closed pages can show it. The existing tests stay near the bound: `as_many_records_as_there_can_be` keeps its blocks within the bound, and `bounds` goes one row below it, which the spare records hide.\n\nThe check `k > DIGITS` can also be removed unnoticed. There a run of 32 digits is a shift overflow in a debug build; in release the file I tried was still refused with the right error.",
+    "seen": true,
+    "fix": "Add a unit test that goes far over the bound through `Test::go`, which already puts the records before a closed page. Shapes: a first run of 21 digits; 21 digits after every letter; two runs that are each within the bound and together over it; one run of 32 digits. Use bounds of 100,000 and 900,000, with 1, 70, 2,100 and 5,000 letters. I wrote it as `runs_far_over_the_bound` at the end of target/cfe-text/a-answers/gap2/src/runs/windows/tests.rs. It passes on the tree and fails for each of the four faults (faults-new.txt, faults-new2.txt)."
+   },
+   {
+    "title": "Three smaller faults that the unit tests do not notice",
+    "severity": "minor",
+    "where": "target/cfe-text/tree/src/placed/contiguous.rs (`NotHandled` arm of `Decoder::plan`), src/runs/windows.rs (`r.injective = ...` in `front`), src/runs.rs (`by_rows::takes` in `fill`)",
+    "scenario": "None of these is a wrong answer in the tree, and my comparisons agree on all three places.\n\n1. **The third use of the answer about Open.** If the worker gives up in the `NotHandled` arm instead of calling `invert_asked`, no unit test fails (whole unit suite run). The decoder behind the worker then gives the right bytes, so only the fallback flag would show it.\n2. **`r.injective = true` in the new front**, whatever the alphabet says: no unit test fails (whole unit suite run). A decoded block's alphabet never repeats a byte, so no file can show it.\n3. **`if true` in place of `by_rows::takes` in `fill`**: none of the 24 tests that the author's fault script selects fails (I did not run the whole suite for this one). By reading, tables of 2^20 rows or more would then go to a fill whose arithmetic has no room for them. Only a caller of the public `runs::fill` with a block larger than the format allows could reach that.",
+    "seen": true,
+    "fix": "Optional: a block under 65,536 rows with a short cycle through `Decoder::plan`, checking that it returns a plan; an alphabet that repeats a byte in the test that compares `injective`; and one block of just over 2^20 rows through `runs::fill` against `fill_avx2_trusted`."
+   }
+  ],
+  "looked_at": [
+   "The whole difference between the two trees, and the new files windows.rs, by_rows.rs, count.rs and listed.rs line by line beside the shipped kernels",
+   "Blocks that one front takes and the other refuses: bound at the rows, one below, one above, up to 3,000 below and at two thirds; runs of 17 to 2,100 digits at the start, the end, about chunk ends and anywhere; `trusted`, `injective`, `counts`, length and records after each",
+   "Rank arithmetic at alphabets of 2, 3, 31 to 34, 63 to 66, 96, 97, 127 to 130, 160, 161, 191 to 194, 224, 225 and 254 to 256 bytes, with symbol 256 and its list",
+   "The answer about Open handed on: against the shipped code asking anew, on 15,400 blocks with thin rows and strips on the cap and up to two beside it, and the primary row at a run's ends, inside a long run and at the first and last row; 20 of those blocks stopped inside the program's own first pass",
+   "The fill at row counts about 4,096, about multiples of the tile and of its steps, and just under 2^20",
+   "The run finder: runs of 4 to 259 bytes over window and part borders, dense and quiet stretches in turn, 0 to 20,000 bytes, unfinished runs, and the runs left when it ends in an error",
+   "State left behind: the same buffers and kernels used through all in-crate cases, and files with refused blocks among sound ones",
+   "How often the made files reach the new code, counted in a copy: in 1,200 files the new front took 81,468 of the 86,033 blocks that reached it, 105,699 new fills, all five answers about Open, and 170 stops inside a program",
+   "Every research feature: the library builds with the same number of warnings as shipped, and seven of them also with the tests",
+   "My sources and results are in target/cfe-text/a-answers: two (generator and routes), mine (in-crate comparisons), gap2 (the proposed test), faults.py, h (hostile files) and the .txt results; builds are deleted"
+  ],
+  "not_looked_at": [
+   "Processors without AVX2, BMI2, LZCNT or POPCNT, which I cannot run here; by reading, the shipped code runs there",
+   "Rust 1.80, fat LTO with two copies, clippy and Miri: left to the author's own checks. My program did link both trees, with LTO off",
+   "Memory peaks and prices, except that the open kernel's buffer sizes were compared in the 15,400 cases",
+   "The answers with a research feature switched on: these were only built",
+   "The Python module",
+   "The full corpora files as they are and the 46 large files in target/cfe-fused/mem/jb/in; I used cuts of six corpora files instead",
+   "The integration tests that need a feature or a script, in the run with the planted faults"
+  ]
+ },
+ "mend": {
+  "summary": "All eight findings were reproduced. Seven are mended in the tree, five of them with tests or build-time assertions that fail without the mend. The resident-memory finding is mended by measurement only. The eighth (an allocator that copies on realloc) is only slightly better and is stated as open.\n\nThe two findings about several workers had one cause: each worker kept its own table and records for good. A worker's inversion buffers now rest in the pool while it inverts nothing. A buffer that is too small is changed for one at rest that fits, and nothing large is made once a block has been refused.\n\ncandidate/ is up to date: tree digest d03b04482cc38e4108285534152a76c02ccb4ceeaf38e9e9bd09b0540bf3d911, patch sha256 97550ea90ee03b0e559513d60ab6262cf1e783e69ae165a520dfcecfa60dc481, and the patch gives target/cfe-text/tree back exactly.\n\nResults on this tree:\n- **Tests:** 383 unit tests and the crate's whole suite pass. All 92 planted faults are noticed.\n- **Exactness:** no difference from shipped in any comparison.\n- **Prices by the core model:** text 11 from 10,419 to 7,442 thousand cycles, cargo 11 from 16,224 to 8,632.\n- **Memory of the attempt, one worker:** at most 190 bytes above shipped on 1,447 files.\n- **Memory of the attempt, 2, 4 and 10 workers, 31 runs:** no file above +5% by both the median and the highest.\n\nWhat stays open: at several workers a file laid out by the microsecond can still come out above shipped. By the whole decode alone, one refused made file (order-5-21) would be above the line in one of two series of 300 runs.\n\nBuilds and traces are deleted, nothing of mine is running, and no git command changed anything.",
+  "each": [
+   {
+    "title": "The crate no longer compiles for x86_64-unknown-linux-gnux32; the shipped tree does",
+    "real": true,
+    "done": "Reproduced: E0080 at the distance of `m4`. `mod windows` and its call in runs.rs are now gated on target_pointer_width = \"64\", so x32 keeps the shipped front. The library builds for x32 again, and for aarch64 Linux. The test is that build (m/x32.sh); no unit test can hold it."
+   },
+   {
+    "title": "The assembly reads the first field of a Rust tuple at offset 0, which nothing asserts",
+    "real": true,
+    "done": "The pair is now `#[repr(C)] struct Long { at, rows }`. `offsets!` asserts `offset_of!(Long, at) == 0`, and the assembly uses that name. With the two fields in the other order the crate does not compile (E0080), which I tried."
+   },
+   {
+    "title": "No test notices when a bound that keeps the new front's records inside their heap buffer is removed",
+    "real": true,
+    "done": "`runs_far_over_the_bound` in runs/windows/tests.rs runs blocks far over the bound with the records before a closed page. The four faults (first run's check, check in `far`, `big` begun at 0, `k > DIGITS`) are in tests/faults.py, and each now fails or kills the tests. The front also says `TooLong` for such blocks, and LONGEST is (1 << 22) - 2, so a run of more than 21 digits is over every bound it takes."
+   },
+   {
+    "title": "Three smaller faults that the unit tests do not notice",
+    "real": true,
+    "done": "None was a wrong answer. All three have a test now: `a_block_given_up_part_way_is_planned` (the NotHandled arm), an alphabet that repeats a byte in the front's test (`injective`), and a block of over 2^20 rows through `runs::fill` (`by_rows::takes`). Each planted fault is noticed."
+   },
+   {
+    "title": "Sound files on which the candidate's peak is 42 to 54% above shipped's at 2, 4 and 10 workers when no worker is disturbed",
+    "real": true,
+    "done": "Mended at the cause. `Pool::kept`, `fit`, `table`, `fit_buffer` and `change` in placed/contiguous.rs let the buffers rest in the pool between blocks. One that is too small is changed for the largest at rest that is at most a 32nd part over the need, else made exactly. The boxes for them are made before the threads begin. On the reviewers' files in own-processor order the peak is now below shipped's: two-* -14.5% or lower, wait-* -36%, four-* -33 and -37%, eight-* -41 to -47%. pool_tests.rs holds it, for example `workers_in_turn_make_one_table`. The two wrong README sentences are gone. Contrived files can still come out above shipped (see open)."
+   },
+   {
+    "title": "A later refusal lets other workers start full blocks: the attempt's peak rises by 104 to 290%, and the rule fires by its letter at 4 workers on the ordinary clock",
+    "real": true,
+    "done": "`failed` is now looked at when a worker takes its buffers and before records, table or column buffer are made. A block that the new front has seen to be too long is not read again by the shipped front when nobody asks which error it is. refused-two is now at -2.4%, refused-four -1.6%, refused-eight -0.9%. Tests: `nothing_is_made_for_an_attempt_that_has_ended`, `a_block_too_long_is_read_once`."
+   },
+   {
+    "title": "Up to 27 more pages of each symbol buffer become resident: small plain files use about 2 to 5% more resident memory, a few just over 5%",
+    "real": true,
+    "done": "The lists of long runs (16 of the pages) are `MaybeUninit`, last in each batch and no longer zeroed, so 11 or 12 pages are left. No unit test holds this; it was measured with a separate program for each decoder on 132 small files. At one worker the mean is now +1.1% by the reader (was +2.6%) and -0.6% by the pool (was +2.4%). The decoder's own memory is 34 to 41 kB below shipped's on average; the rest is pages of the program's file, whose code and tables are longer. At ten workers level 1 files are at +1.8% (was +4.2%), with 5 of 44 still above 5%. The README states this."
+   },
+   {
+    "title": "Exact requests instead of doubling make more regrowths: an allocator that copies on realloc would see up to 11% more",
+    "real": true,
+    "done": "Reproduced (+11.15 and +11.04%), but not fully mended. Records, table and bytes give the small buffer back before the larger one is asked for, so they are never copied. The list of runs still doubles, at another block than in shipped. Counted with both buffers, the worst file known is still +10.5% (both-pool-1) and the next +9.4%. By the project's way of counting the difference is at most 190 bytes. The README says so."
+   }
+  ],
+  "unsafe_points": [
+   "runs/windows.rs `state_behind`: the `State` is no longer all zeros. Only the parts before `Batch::long` are zeroed, with two write_bytes at offsets taken from offset_of!. `long` is `[MaybeUninit<Long>]` and the last field of each batch.",
+   "runs/windows.rs `carry` step between batches: `assume_init` on `long[k]` for k < longs, which `far` has written. The assembly also reads the entry behind the last one, which is always written as a stop. The memory checker finds nothing on 73 files and 60 damaged copies.",
+   "runs/windows.rs `turns` (assembly): it reads `Long.at` at the asserted distance `literal` = 0 instead of a tuple's first field.",
+   "runs/windows.rs `block` and `far`: three checks keep the records inside their buffer (first run, long runs against `max_len`, digits). Each now has a test with a closed page behind the records.",
+   "runs.rs `room` and `room_for_records`: safe code, but the raw writes of the new front rest on their size (symbols + max_len / 127 + 2 + 160). A constant assertion ties the 160 to the front's overshoot.",
+   "placed/contiguous.rs: the changes to the pool are safe code. The column buffer has 16 bytes more than the block (`PAST`), because the open kernel's walk may write past the end."
+  ],
+  "memory": "Attempt = the pool's own decode; the stream decoder that reads a refused file again is counted apart, as Q-fused-build.md section 2 has it.\n\n**One worker, the attempt.** On 1,447 files (697 at hand with the reviewers', 750 of made blocks) it is at most 190 bytes above shipped (+0.02%). The mean is -1.9% on the files at hand and -5.1% on the made ones. Nothing is held at a refusal.\n\n**One worker, the whole decode.** Some refused files are above 5% in three runs, because the stream decoder's peak has several heights in both programs. I ran 100 to 300 runs of the twelve flagged made files. Most have the same heights as shipped. The worst is order-5-21: median 6.9 against 6.05 MB (+14%), about 4% more on average, highest +15% and +4% in two series of 300, where shipped against itself had 0 and +6%. The tree the reviewers had behaves the same there.\n\n**2, 4 and 10 workers by the clock.** 5 runs of every file, then 31 runs of each that was above: none is above +5% by both the median and the highest, also not at 2 and 4 workers with waits after large requests (697 files). The same holds for 125 further made files. In the series before, on a tree that differs in three lines, one file was above at 10 workers (+6.3 / +5.4%). Shipped against itself had one there too (+9.1 / +7.6%) and one at 4 workers (+20.2 / +12.5%). In the first look of the final series the mean is about -11% at 4 and 10 workers.\n\n**The same order of turns given to both.** In 11,280 orders of 67 files this decoder is above by at most 256 bytes.\n\n**Random files, own-processor order.** Above +5%: 1 of 180 at 2 workers (+9.6%), 0 of 80 at 4, 0 of 15 at 10. Before the mend it was 9, 8 and 2, up to +41%.",
+  "exactness": [
+   "Comparison with shipped, bytes or error and place, 1, 2, 4 and 10 workers: 697 files (5,576 cases) and 750 files of made blocks (6,000 cases), 0 differ.",
+   "3,000 damaged copies (seeds 811, 812, 813), 0 differ; files with mixed levels the same.",
+   "Frame pointers forced, and opt-level 0: 1,696 cases each, 0 differ.",
+   "Every public way to decode: 2,664 answers on 149 files and 13,020 on damaged copies, all the same.",
+   "All buffers between closed pages, at either end and with two fillings: 2,513 lines each, the same as shipped.",
+   "Memory checker: 73 files and 60 damaged copies, no error.",
+   "Unit tests: 383 passed, 0 failed, 7 ignored, run again after the last change, which was to a test. The crate's whole suite passes. 330 pass without default features, 356 with the features before these.",
+   "92 planted faults, each noticed. The faults of the pool were planted in the final code, the others just before three lines of the pool were removed. Two that no test noticed were taken off the list: one changes nothing that is read, the other was those three lines.",
+   "Rust 1.80 builds the library in release and dev. Two copies link into one program with lto off, thin and fat, and decode alike. x32 and aarch64 build.",
+   "The comparison, the suite's integration tests, the closed pages and the other builds ran on the same decoder source as the final tree; only placed/contiguous/pool_tests.rs, a test file, changed after them."
+  ],
+  "open": [
+   "At several workers a file can still be laid out by the microsecond so that this decoder is above shipped: a model of the pool that searches for the worst finds +60 to 80%, before the mend +74 to 86%. To be free of that a worker would have to wait for a table, which costs time. Not done; it needs the owner's decision.",
+   "Whether refused files are judged by the whole decode or by the attempt alone needs the owner's decision. By the whole decode order-5-21 would be above the line in one of two series of 300 runs, as it was on the tree the reviewers had.",
+   "With an allocator that copies on realloc, counted with both buffers, the worst file known is +10.5%: the list of runs doubles at another block than in shipped.",
+   "At ten workers 5 of 44 small level 1 files still use more than 5% more resident memory, some 250 kB of 4 MB, about half of it pages of the program's file.",
+   "Wikidata 11 and h06 11 were not priced again; their figures are from before the pool was changed. Not run at all: the meter's sample, any clock, and a build of the Python module.",
+   "The tools for the reviewers' schedules (a worker's turns by its own processor time, the same order for both) are in target/cfe-text/m, not in candidate/. The made files and all builds are deleted and have to be made again before a rerun."
+  ]
+ },
+ "answers-2": {
+  "summary": "I found no input for which this tree and the shipped one give different bytes, a different error kind, or a different error place. The two findings below are gaps in the tests, not faults in the tree.\n\n**Method.** One program links both trees and compares them in process. It has its own bit-level writer with valid checksums. Its generators aim at the borders you named: windows, batches and chunks, alphabet sizes, caps, and the run finder's windows and parts. Each made file is also checked against a plain reference decoder.\n\n**Whole files.** About 225,000 answers over 27 public routes, at 1, 2, 4 and 10 workers, with 0 differences.\n- The inputs are made files, damaged copies of them, 600 files at hand and damaged copies of those, and the full corpora on a random choice of routes.\n- Made files include sound, refused and mixed-level blocks, several streams, and bytes behind the end.\n- About 75,000 of these answers come from a build with overflow checks and debug assertions. There was no panic there.\n\n**Inner functions.** All with one state kept from block to block, so that a refused block could leave something behind; 0 differences.\n- Front: about 227,000 blocks, comparing records, counts, length, trusted, injective and the table, and the inversion on about a third of the sound blocks.\n- Open kernel's caps: about 14,000 blocks at 0.27 of the rows or 16,384 strips, up to two off. The new count was also checked against the scan there.\n- Run finder: about 798,000 inputs.\n\nThe changed paths were reached. In the largest made series alone the new front took 60,607 blocks and the new fill 65,913. A stop in the first pass, handed on by the pool, came up 153 times in another series.\n\n**Other builds.** No default features, `out-scratch-flat` without the ranks, and opt-level 0 with frame pointers forced: 0 differences. Two copies of this tree link with fat LTO and agree with each other.\n\n**Planted faults.** I planted 48. The tree's unit tests notice 32 and miss 16.\n- **11 missed by the whole unit suite (391 ran):**\n  - the second batch not emptied\n  - leftover places of symbol 256\n  - the bound looked at after each batch\n  - a first run cut at 2^19 rows\n  - the list's three spare places\n  - no part ever listed\n  - a dense block put to the kernel without its cap\n  - the pool's comparison of a settled sum\n  - its check of the primary row\n  - its check of the length\n  - a refused front that leaves `trusted` set\n- **5 missed by the 32 tests of the changed parts, the only ones I ran for them:**\n  - a settled block's old run list\n  - the bytes' buffer not made first\n  - the column's buffer not made first\n  - a run finder place raised to at least 1\n  - a run finder place one too low, only where a place is 4,095 modulo 4,096\n- **What they do to answers.** I put 13 of the 16 into one build and compared again: no answer changed, so they are redundant checks or concern memory only. Without the primary-row check the attempt panics, the panic is caught, and the answer stays right. Of the other three, the cut first run changes answers (finding 1). By reading, the place one too low would too, and the place raised to 1 is harmless.",
+  "findings": [
+   {
+    "title": "No test has a sound block whose first run is longer than 524,288 rows",
+    "severity": "test gap",
+    "where": "target/cfe-text/tree/src/runs/windows.rs, `block`: `(*st).x[la - 1] += open << 8;`; tests in target/cfe-text/tree/src/runs/windows/tests.rs (`as_many_records_as_there_can_be`)",
+    "scenario": "The tree is right here. I planted `open.min(1 << 19) << 8`, and the whole unit suite passed (391 ran). The same fault at 2^18 is noticed, so the longest first run in a sound test block lies between 2^18 and 2^19 rows. A level 9 block may have a first run of up to some 870,000 rows and still have the 27,000 symbols that this front asks for. In my comparison the planted fault gave wrong lengths for such blocks, for example 604,256 rows instead of 899,980; 75 of 9,000 blocks differed. In `as_many_records_as_there_can_be` a first run over the bound is dropped, and none of its random draws lands between 2^19 and 900,000.",
+    "seen": true,
+    "fix": "Add a fixed case to that test: a first run of about 850,000 rows, then 30,000 literals with short runs, bound 900,000, once with an alphabet of at most 192 bytes and once with a larger one."
+   },
+   {
+    "title": "Nothing holds the run finder's list on the stack to the three places that its last stores need",
+    "severity": "test gap",
+    "where": "target/cfe-text/tree/src/rle/listed.rs: `const ROOM: usize = PART * WINDOW + FEW;` and the loop that stores `FEW` places a turn",
+    "scenario": "The tree is right here. With `ROOM = PART * WINDOW` planted, the whole unit suite passes (391 ran). By reading, a part of 64 windows in which all 62 places start four equal bytes, such as a block of one repeated byte, then stores at entry 3,968 of a list with 3,968 entries. That is 4 bytes past the array on the stack. The closed pages of the tests lie around heap buffers and cannot show it, and no comparison of answers showed it either. I did not run it under a memory checker.",
+    "seen": true,
+    "fix": "Put `debug_assert!(to.offset_from(list) as usize + FEW <= ROOM)` before the stores. A test on a block of one repeated byte, longer than two parts, then fails if the room is lost."
+   }
+  ],
+  "looked_at": [
+   "The whole patch under src/ was read: runs/windows.rs, runs/by_rows.rs, rle/listed.rs, open/count.rs, the changed parts of open.rs, runs.rs, rle.rs, bwt.rs, lib.rs, read.rs and parallel.rs, and of placed/contiguous.rs its changed parts. Outside src/ the two trees are the same.",
+   "Routes compared: decode; decode_with for Segmented, OpenCells, ForcedOpenCells, Cells, Cooperative<2> and the scalar kernels; decode_parallel, also under a set machine so that the direct route is taken; decode_blocks; contiguous decode_whole, decode_limited (1 MiB limit) and try_decode_into; decode_placed; the fused and the older pool; BzReader::new, parallel, in memory with and without a set number of workers, workers lazy and not, workers with Segmented and ForcedOpenCells, pipelined, teams, service; read by read_to_end, fill_buf and small reads.",
+   "Front: 26,300 to 675,000 symbols, sizes about multiples of 2,048, alphabets about 32, 64, 128, 192, 224 and 256, first and last runs of many lengths (first runs up to 1,100,000 rows), runs of 17 to 3,000 digits, bounds at the rows, one off and far off, up to 2^22 - 1, a buffer too small for the State, old bytes behind the symbols, and places of symbol 256 that are wrong. Records and counts were also checked against a plain reading.",
+   "The answer about Open: count against within_cap at caps at the total and 1, 2 or some hundreds off, with the primary row at the ends and in the middle of long runs; inversion by both open kernels; permutations of several cycles with a valid checksum.",
+   "Fill: with the blocks' own number of rows and one off. Run finder: runs of 1 to 259 equal bytes at every offset in a window of 62, runs of four with a count byte of the same value, list room from 0 to 9,000, and lengths about multiples of 62 and of 62 x 64.",
+   "Damaged copies: bits, bytes, cuts, pieces copied inside the file, bytes behind the end, and a second start of the file behind it. The full corpora files and h06 as they are on 10 random route and worker choices each; damaged copies of wikidata, text, cargo, runs and pattern.",
+   "Builds: release; release with overflow checks and debug assertions; opt-level 0 with frame pointers forced; no default features but par-fused; the same with out-scratch-flat; two copies of the tree in one program with fat LTO.",
+   "48 planted faults, my own and not the author's list: target/cfe-text/b-answers/faults.py, with results in faults1.txt, faults2.txt and faults3.txt there. Two faults (first run cut at 2^18 and at 2^16) were run last, and their results are only in this report.",
+   "Earlier findings: by reading, the x32 gate (target_pointer_width) and the asserted distance of Long.at are in place, and the test runs_far_over_the_bound is there.",
+   "To repeat: the comparison program is target/cfe-text/b-answers/fz (modes inner, runs, caps, made, hurt), with logs beside it. All builds are deleted. Nothing outside my directory was changed except a saved diff in the session's scratch directory."
+  ],
+  "not_looked_at": [
+   "x32, aarch64, Windows and macOS builds, and Rust 1.80: not built. The x32 script at hand fetches a library and writes outside my directory, so I only read the gate.",
+   "Processors without AVX2, BMI2, LZCNT or POPCNT: the gates were read. Only the scalar kernels were run as a route.",
+   "Memory peaks, resident memory and prices: outside my question.",
+   "The crate's integration tests with the planted faults, and the author's 92 planted faults: not run. For five of my unnoticed faults only the 32 tests of the changed parts were run, not the whole unit suite.",
+   "A memory checker, Miri, or closed pages of my own; the run finder's planted fault was judged by reading.",
+   "Every route at every number of workers was run only for the 49 files between 0.3 and 4 MB. Smaller files had 30 random choices each, made files 5 to 7, the full corpora 10.",
+   "Answers with the research features switched on (ideal-*, scan-oracle, trace, census, pooled-division and others), and the Python module.",
+   "The timing of threads was left to the machine: no set orders of turns and no added waits."
+  ]
+ },
+ "memory-2": {
+  "summary": "The 5% memory rule is broken at 2, 4 and 10 workers. With one worker it holds. The mends for the earlier reader's two findings hold on that reader's own files, but the exchange of buffers that came with them opened two new holes in the pool. A third hole is in the parallel reader. In every comparison both programs gave the same bytes or the same error and place.\n\n**Largest ratio for each worker count.** \"Fires\" means that median and highest are both above 5% in 31 runs of each program in turn. \"Null\" is shipped against itself. Files are in target/cfe-text/b-memory/files.\n\n| Workers | File | Median / highest | Null | How measured |\n|---|---|---|---|---|\n| 1 | tiny or refused files | at most +318 bytes, +0.03% | exact | searches over six routes, sound and damaged |\n| 2 | list-two-b.bz2 | +33.40 / +23.39% | 0.00 / +8.56% | split.py, clock |\n| 2 | list-two-c.bz2 | +19.09 / +25.51% | 0.00 / +2.32% | split.py, clock |\n| 4 | list-four-b.bz2 | +23.79 / +24.66% | -3.01 / -2.96% | split.py, clock |\n| 10 | list-ten-b.bz2 | +10.29 / +10.45% and +11.07 / +9.83% | 0.00 / -1.07% and +0.01 / +1.39% | split.py, clock, two series |\n| 4, parallel reader | reader-four.bz2 | +34.56 / +19.18% | -0.07 / -0.01% | one process a run |\n| 10, parallel reader | reader-two.bz2 | +23.30 / +18.42% | 0.00 / -1.49% | one process a run |\n\n- OVERLAP 4 fires as well: list-two-c +26.52 / +26.52%, list-four-b +11.09 / +17.58%, list-ten-b +11.56 / +12.98%.\n- At 10 asked, budget() gives these files 8 workers, and the machine has 4 cores.\n- The largest seen in the order of the workers' own processor times was +35.45% (d6.bz2, 2 workers), with one particular number of warm-up runs.\n\n**Formula for W workers, blocks of n rows, k runs in a block's list.**\n- Both programs hold about W x (4n table + 2.35n to 2.7n walk buffers + 0.97 MB), up to 4W block buffers of n bytes, and the output.\n- Each time `fit_buffer` changes a buffer that has a list, the candidate makes one more list of 8 x 2^ceil(log2 k) bytes, up to 2,097,152. Shipped only doubles the block's bytes once, some 0.65 MB. This can repeat until every buffer at rest has a list.\n- Each time `table` changes a table, the walk's grown buffers stay behind and grow again: (tables used - 1) x K x 1.34 MB, where K is the number of blocks of different long segments.\n\n**Cause and fix tested.** target/cfe-text/b-memory/fix.diff changes only the block's bytes in `fit_buffer`, and leaves the larger walk buffers with the worker that goes on. By the clock the list files then come to -5.0 / -1.4% at 4 workers and -9.7 / -9.1% at 10; list-two-b is at -15.1% in own-processor order. seg-two-5 is at -0.5% and seg-four at +1.1 / +4.7%. The 41 unit tests under `placed` pass. In equal orders one crafted file still comes to +4.96%.\n\n**Earlier mends.** two-*, wait-*, four-*, eight-* and refused-* of a-memory/rule are 2 to 80% below shipped, by the clock at 2, 4 and 10 workers and in own-processor order at 2 and 4.\n\n**Resident memory.** On 64 small plain files and five larger files nothing is above 5% by both figures. On the list files it is 12 to 18% higher.\n\nThe tree under review is unchanged (same digest before and after).",
+  "findings": [
+   {
+    "title": "Pool::fit_buffer changes the whole Buffer, so its list of runs is left behind and made again: +33% at 2 workers, +24% at 4, +10% at 10, by the clock",
+    "severity": "memory rule",
+    "where": "target/cfe-text/tree/src/placed/contiguous.rs:480 (Pool::fit_buffer, called at line 263), with change() at line 302",
+    "scenario": "`change` picks a buffer at rest by `pre.capacity()` alone and swaps the whole `Buffer`. Its list of runs (up to 2,097,152 bytes) and the open kernel's `Program` go along unseen.\n\nState: a block with a long list (131,073 runs or more, 655,370 rows or more, a run of four every five rows) pops the buffer that already has a list, but needs a slightly longer `pre`. It gets a buffer without a list, the one with the list goes to rest, and the list is made again. Shipped only lengthens `pre`. This repeats for each next longer block until every buffer at rest has a list. In a log of list-two.bz2 the candidate holds six lists of 2,097,152 bytes at the peak, shipped one.\n\nThe files need no fine timing: one block with a long header as a wait, then real blocks, tiny blocks of the column's route at levels 7 and 8, then list blocks of about 655,370, 679,000, 776,000 and 863,700 rows.\n\nsplit.py, 31 runs, overlap 0, median / highest (null in brackets):\n- 2 workers, files/list-two-b.bz2: 27,399,999 to 36,552,597, +33.40 / +23.39% (0.00 / +8.56%).\n- 2 workers, files/list-two-c.bz2: +19.09 / +25.51% (0.00 / +2.32%).\n- 4 workers, files/list-four-b.bz2: 66,740,262 to 82,615,834, +23.79 / +24.66% (-3.01 / -2.96%).\n- 4 workers, files/list-four.bz2: +19.01 / +14.69% (+0.01 / -0.06%).\n- 10 asked, files/list-ten-b.bz2: 131,763,703 to 145,325,878, +10.29 / +10.45% (0.00 / -1.07%), and again +11.07 / +9.83% (+0.01 / +1.39%).\n\nOverlap 4 fires too: +26.52 / +26.52% (list-two-c), +11.09 / +17.58% (list-four-b), +11.56 / +12.98% (list-ten-b). Resident memory is +15.5 / +15.5% (list-two-c), +18.3 / +19.0% (list-four-b) and +12.1 / +14.5% (list-ten-b). With one worker the files are at 0.00 to -2%.\n\nThat a stranded `Program` (some 1.6 MB on a Wikidata block) is made again in the same way is by reading, not run.",
+    "seen": true,
+    "fix": "Change only the block's bytes: `let rest = st.free.iter_mut().map(|b| &mut b.pre); change(&mut mine.pre, rest, |p| p.capacity(), bytes);`. In own-processor order this alone brings list-two-b from +33.40 to -4.87%, list-two from +24.84 to -12.74% and d6 from +25.06 to -13.14%. By the clock list-ten-b comes to -9.84 / -8.67% and list-four-b to -1.58 / -11.08%. All 35 unit tests of placed::contiguous pass with it."
+   },
+   {
+    "title": "Pool::table changes the table together with the walk's grown buffers, which stay behind and grow again: +18 to +26% at 2 workers, +21% at 4",
+    "severity": "memory rule",
+    "where": "target/cfe-text/tree/src/placed/contiguous.rs:470 (Pool::table) and `Segmented` in target/cfe-text/tree/src/bwt.rs (`tt` and `seg` move as one)",
+    "scenario": "The walk has 512 segments from rows known from n alone. A block can be made so that only one start lies on a cycle of 0.52n rows and one on a cycle of 0.26n. Two of the 512 buffers then grow to 915,200 and 457,600 bytes and are kept. Each such block (some 3.6 kB compressed, sound) with other places adds about 1.34 MB for good.\n\nState: one worker has read K such blocks of n1 rows. Then come K blocks with the same places and a few more rows. The candidate changes the table for one at rest with more rows. The K grown buffer pairs stay with the old table, and all grow again with the new one. In shipped they are used again.\n\nMedian / highest:\n- 2 workers, files/seg-two-5.bz2 (K = 5): 36,394,533 to 43,028,323. In five series of split.py ours: +18.23 / +18.23% (twice, fires), +18.23 / -0.48%, +18.23 / +2.76%, +13.91 / -0.45%. Null in the quiet series 0.00 / 0.00%.\n- 2 workers, files/seg-two.bz2 (K = 10): 52,017,301 to 65,355,436, +25.64 / +3.19% by the clock. The first layout of the same blocks was +25.64% in own-processor order. K = 20 gave +32.1% there; that file is deleted, seg2.py makes it.\n- 4 workers, files/seg-four.bz2: 66,497,409 to 80,188,215, +20.59 / +8.68% by the clock (null 0.00 / -12.06%), +27.96% in own-processor order.\n\nThe high state is steady in the candidate; shipped comes to it in some runs when the two workers change roles. Mending `fit_buffer` alone does not help here: still +25.64%.",
+    "seen": true,
+    "fix": "After the change let the larger of the two walks' buffers stay with the worker that goes on: swap `seg` back when the one at rest has more room. That is in target/cfe-text/b-memory/fix.diff. seg-two-5 comes to -0.52 / -0.52%, seg-two to -0.60%, seg-four to +1.10 / +4.66%, and the 41 unit tests under `placed` pass. Changing the table's entries alone also mends these files but fails the test workers_in_turn_make_one_table. An alternative is to give back what a walk buffer grew beyond its first room when the table comes to rest."
+   },
+   {
+    "title": "BzReader::parallel: sound files of 0.5 to 1.4 MB are above the line at 2, 4 and 10 workers",
+    "severity": "memory rule",
+    "where": "target/cfe-text/tree/src/read.rs:226 (BzReader::parallel) and the 4 MiB reading buffers at lines 14 and 368-371; the parallel pipeline itself is unchanged",
+    "scenario": "The reader asks for two buffers of 4 MiB, and the second is given back only when the short file has been read to its end. In the logged runs the candidate's first table or second front is asked for while that buffer is still there; in shipped it mostly comes after.\n\n31 runs, a process for each run, shipped, candidate and shipped again in turn. Median / highest (shipped again in brackets):\n- files/reader-two.bz2 (466,828 bytes, sound): 2 workers 13,072,497 to 14,486,756, +10.82 / +9.20% (-0.08 / -0.54%). 4 workers +14.92 / +26.77% (0.00 / -8.05%). 10 workers +23.30 / +18.42% (0.00 / -1.49%).\n- files/reader-four.bz2 (1,381,383 bytes, sound): 4 workers 10,933,955 to 14,712,930, +34.56 / +19.18% (-0.07 / -0.01%). 10 workers +25.31 / +15.07% (+6.60 / +7.23%).\n- files/reader-two-b.bz2 (713,352 bytes, sound): 2 workers +27.37 / +9.53% (0.00 / -2.23%).\n\nThe files came from a search with random blocks. On 254 files at hand at 2 workers none is above after 31 runs, and the mean is -0.02%. No larger buffer is at fault, only its moment, and other files of the same search go the other way (down to -24%).",
+    "seen": true,
+    "fix": "Do not hold a 4 MiB reading buffer beside the first table: ask for the second buffer only when the first was filled, or shrink it to what was read before blocks are handed over. If a race of this kind is to be accepted, the owner has to say so, and the README should say that the memory figures are for the pool only. Not tried."
+   },
+   {
+    "title": "The mend for refused files is in the pool only: decode_parallel and BzReader::parallel still come to a further table before the refusal",
+    "severity": "memory rule",
+    "where": "target/cfe-text/tree/src/lib.rs:1413 (decode_parallel) and target/cfe-text/tree/src/read.rs:226 (BzReader::parallel)",
+    "scenario": "Files whose second block has more rows than its level allows (BlockTooLong, block 1; same error and place in both programs). In the logs the candidate has another worker's table of 3,600,032 bytes at the peak, and shipped mostly has not. That the refusal comes later relative to the other worker is my inference from the logs.\n\n31 runs, a process for each run, whole call, median / highest (shipped again in brackets):\n- decode_parallel, 2 workers, files/refused-par.bz2: 14,331,017 to 18,831,132, +31.40 / +6.10% (0.00 / -14.08%).\n- BzReader::parallel, 2 workers, files/refused-reader.bz2: 15,564,704 to 18,803,251, +20.81 / +8.02% (-0.03 / +1.47%).\n- The same at 4 workers: +6.34 / +5.98% (0.00 / +5.62%).\n\nAt 10 workers neither is above by both.",
+    "seen": true,
+    "fix": "Let these routes ask whether a block has been refused before a worker makes its table, as `Pool::fit` does. Or let the owner decide that refused files are judged by the pool's attempt only, and write that into the rule. Not tried."
+   },
+   {
+    "title": "The README and the comment on `change` claim a bound that does not hold, and no test covers it",
+    "severity": "test gap",
+    "where": "target/cfe-text/candidate/README.md:49; target/cfe-text/tree/src/placed/contiguous.rs, comment above line 302; target/cfe-text/tree/src/placed/contiguous/pool_tests.rs:92",
+    "scenario": "The README says that in the same order of turns this decoder holds at most 256 bytes more, in 11,280 orders of 67 files. The comment says the buffers are together as large as if each worker had kept its own, but for a thirty-second part.\n\nWith the same seeded order given to both programs the candidate is above by:\n- 5,600,177 bytes (+18.5%) on files/list-two.bz2, 300 orders at 2 workers.\n- 5,551,591 bytes (+18.0%) on files/list-two-b.bz2, 300 orders at 2 workers.\n- 4,425,945 bytes (+7.6%) on files/seg-two.bz2, 60 orders at 2 workers (an earlier layout of the same blocks).\n- 4,998,157 bytes (+7.2%) on files/list-four.bz2, 40 orders at 4 workers.\n- 1,127,415 bytes (+5.9%) on files/first.bz2, 350 kB, 400 orders at 2 workers.\n\nThe test a_shared_pool_holds_no_more_than_one_for_each gives every worker its own `Buffer` and never puts one on `free`. So the change of whole buffers with lists or programs is not tested, nor is a walk with grown buffers.",
+    "seen": true,
+    "fix": "Add to that test buffers at rest that have lists and programs, list blocks of growing rows, and blocks with long walk segments (target/cfe-text/b-memory/heavy.py makes them). Then restate the sentence and the comment for what is changed: single buffers, not what lies beside them."
+   }
+  ],
+  "looked_at": [
+   "Both trees: src/placed/contiguous.rs and budget.rs (what is made, grown, kept, changed and given back), the walk and Segmented in src/bwt.rs, room and room_for_records in src/runs.rs, the front in runs/windows.rs, the list in rle.rs, the open kernel's Program, and the differences in read.rs and parallel.rs",
+   "The claims about memory in candidate/README.md, V-ordinary-candidate.md, Q-fused-build.md section 2, and the tests in placed/contiguous/pool_tests.rs",
+   "The earlier reader's files two-*, wait-*, four-*, eight-*, refused-two, refused-four and refused-eight on the current tree: by the clock at 2, 4 and 10 workers, and in own-processor order at 2 and 4. None is above shipped",
+   "Files made at bit level: list blocks of growing rows, tiny blocks of the column's route at every level, headers padded for time, joined streams with mixed levels, blocks whose walk has a few long segments (sums valid, bzip2 -t passes on the files named in the findings except the two refused ones)",
+   "A model of the pool with a search over some 1.1 million layouts at 2, 4 and 8 workers, then searches judged by the clock itself at 4, 8 and 10 workers",
+   "split.py with 31 runs of ours and of shipped against itself at 2, 4 and 10 workers, overlap 0 and 4; peaks.py for the whole process on the list files",
+   "Equal seeded orders at 2, 4 and 10 workers, and own-processor orders at 2, 4 and 8",
+   "One worker: search with sound and damaged blocks over the pool and the routes decode, Segmented, open, reader and range; largest excess 318 bytes (+0.03%)",
+   "decode_parallel, BzReader::parallel and parallel_pipelined at 2 and 4 workers on corpus pieces and on files from a search; BzReader::parallel on 254 files at hand at 2 workers",
+   "Six files of one-block pieces of the corpora in random order at 2 workers, 60 equal orders each: never above shipped",
+   "Resident memory: 64 small plain files at 1, 2, 4 and 10 workers, five larger files at 1, 2 and 4, and the list files",
+   "The proposed fixes, built in copies: rerun on the files above, and the unit tests under `placed`"
+  ],
+  "not_looked_at": [
+   "A machine with 8 or more cores: at 10 asked the figures are from 4 shared cores with 8 workers. My model gives +22 to +35% for such files when no worker is disturbed, but that is not measured",
+   "Whether a stranded open-kernel Program adds to the first finding: by reading only",
+   "Files that combine stranded lists and stranded walk buffers",
+   "The schedule-only excess of 60 to 80% that the author states as open; I did not make a directed file for it on this tree",
+   "Allocators that copy on realloc (the author's +10.5% is not checked)",
+   "The whole decode of refused files with one worker (order-5-21 and its series)",
+   "The Python module, aarch64, x32, forced frame pointers and opt-level 0; the fix was not built with Rust 1.80",
+   "Prices, exactness beyond the runs here, and unsafe code",
+   "Resident memory on wikidata.bz2, rustc.bz2, records.bz2 and random.bz2 as whole files",
+   "The files are kept in target/cfe-text/b-memory/files with their generators beside them; builds are deleted and have to be made again before a rerun"
+  ]
+ }
+}

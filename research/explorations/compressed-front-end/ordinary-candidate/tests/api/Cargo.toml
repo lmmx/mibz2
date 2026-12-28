@@ -1,0 +1,10 @@
+[package]
+name = "api"
+version = "0.0.0"
+edition = "2021"
+
+[dependencies]
+# (the tree to try; `api.sh` writes it)
+mibz2 = { path = "TREE" }
+
+[workspace]

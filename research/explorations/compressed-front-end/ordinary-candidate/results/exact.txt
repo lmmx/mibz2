@@ -1,0 +1,144 @@
+against shipped, bytes or error and place; tests/run.py of ../join, 1 2 4 10 workers
+== files (697)
+5576 cases, 0 differ, 0 more lines in stock; {'bytes': 3960, 'RunUnfinished': 280, 'BadCodeLength': 944, 'BlockCrc': 200, 'NoSymbols': 8, 'Empty': 8, 'bytes, by the fallback': 8, 'NotBz2': 16, 'Truncated': 8, 'RunTooLong': 8, 'BlockTooLong': 128, 'BadOrigPtr': 8}
+== orders
+6000 cases, 0 differ, 0 more lines in stock; {'bytes': 3936, 'BlockTooLong': 568, 'RunUnfinished': 216, 'Truncated': 256, 'SelectorOverrun': 336, 'BlockCrc': 600, 'BadOrigPtr': 80, 'RunTooLong': 8}
+== damage 811
+1000 cases, 0 differ, 0 more lines in stock; {'SelectorOverrun': 14, 'BadOrigPtr': 56, 'BlockCrc': 349, 'BadBlockMagic': 65, 'StreamCrc': 53, 'Truncated': 94, 'BadSelector': 49, 'BlockTooLong': 33, 'BadCodeLength': 98, 'BadHuffmanCode': 45, 'BadGroups': 15, 'bytes': 114, 'RunTooLong': 12, 'RunUnfinished': 2, 'Randomised': 1}
+== damage 812
+1000 cases, 0 differ, 0 more lines in stock; {'BadCodeLength': 118, 'BlockCrc': 323, 'Truncated': 84, 'SelectorOverrun': 21, 'StreamCrc': 48, 'BadHuffmanCode': 57, 'BadOrigPtr': 56, 'BadBlockMagic': 78, 'BlockTooLong': 35, 'BadSelector': 66, 'bytes': 88, 'BadGroups': 13, 'RunTooLong': 9, 'RunUnfinished': 3, 'Randomised': 1}
+== damage 813
+1000 cases, 0 differ, 0 more lines in stock; {'BlockCrc': 350, 'StreamCrc': 47, 'bytes': 102, 'BadHuffmanCode': 49, 'BadBlockMagic': 74, 'BlockTooLong': 36, 'Truncated': 118, 'BadCodeLength': 70, 'BadGroups': 12, 'BadSelector': 45, 'RunUnfinished': 1, 'BadOrigPtr': 55, 'SelectorOverrun': 26, 'Randomised': 6, 'RunTooLong': 7, 'TrailingData': 1, 'NoSymbols': 1}
+== mixed
+same
+== frame pointers, then opt-level 0
+1696 cases, 0 differ, 0 more lines in stock; {'bytes': 1236, 'BlockCrc': 48, 'Truncated': 28, 'SelectorOverrun': 28, 'RunUnfinished': 68, 'BlockTooLong': 48, 'BadOrigPtr': 16, 'BadCodeLength': 220, 'RunTooLong': 4}
+1696 cases, 0 differ, 0 more lines in stock; {'bytes': 1236, 'BlockCrc': 48, 'Truncated': 28, 'SelectorOverrun': 28, 'RunUnfinished': 68, 'BlockTooLong': 48, 'BadOrigPtr': 16, 'BadCodeLength': 220, 'RunTooLong': 4}
+== closed pages
+stock end 1: ended with 0, 2513 lines
+ours end 1: ended with 0, 2513 lines
+end 1: the same as shipped
+stock end 255: ended with 0, 2513 lines
+ours end 255: ended with 0, 2513 lines
+end 255: the same as shipped
+stock start 1: ended with 0, 2513 lines
+ours start 1: ended with 0, 2513 lines
+start 1: the same as shipped
+stock start 255: ended with 0, 2513 lines
+ours start 255: ended with 0, 2513 lines
+start 255: the same as shipped
+
+== every public way to decode (tests/api.sh)
+0 damaged copies of each of 149 files: 2664 answers the same, 626 of them errors
+5 damaged copies of each of 149 files: 13020 answers the same, 12310 of them errors
+
+== memcheck, this decoder alone
+text-1.bz2: ended 0, 0 lines of the checker |  233333 bytes 9867315e2be77d63
+binary-1.bz2: ended 0, 0 lines of the checker |  282812 bytes 1ff21d8900735628
+noise-1.bz2: ended 0, 0 lines of the checker |  300000 bytes 40f16079f262d0fe
+wiki-1.bz2: ended 0, 0 lines of the checker |  600000 bytes 55411f785c582eee
+dna-1.bz2: ended 0, 0 lines of the checker |  300000 bytes 3ec1667f47602f56
+flushed-1.bz2: ended 0, 0 lines of the checker |  600000 bytes a49e73683a02ab56
+order-1-1.bz2: ended 0, 0 lines of the checker |  Error { kind: BlockTooLong, block: Some(3), bit: Some(411816) } | bz2 data error: the blo
+order-1-2.bz2: ended 0, 0 lines of the checker |  2259623 bytes 936051a8802c6a1d
+order-1-3.bz2: ended 0, 0 lines of the checker |  1273180 bytes 9b00b1f010bff78a
+order-1-4.bz2: ended 0, 0 lines of the checker |  3606529 bytes e61ed4ad9b250cdc
+order-1-5.bz2: ended 0, 0 lines of the checker |  619630 bytes 1e9a2207bf705c7e
+order-1-6.bz2: ended 0, 0 lines of the checker |  6387 bytes 62c5db04d192854f
+order-1-7.bz2: ended 0, 0 lines of the checker |  Error { kind: BlockCrc { stored: 903446456, computed: 903446200 }, block: Some(1), bit: S
+order-1-8.bz2: ended 0, 0 lines of the checker |  2656424 bytes b9e1e511c76a6183
+order-1-9.bz2: ended 0, 0 lines of the checker |  10463 bytes 6803eaafe8750b4e
+cargo-1-150-0.bz2: ended 0, 0 lines of the checker |  150000 bytes 4d9f19a4a2912b9e
+cargo-1-150-1.bz2: ended 0, 0 lines of the checker |  150000 bytes f7760dba57034fdd
+cargo-1-150-2.bz2: ended 0, 0 lines of the checker |  150000 bytes 075282a99e4e3e0c
+cargo-1-330-0.bz2: ended 0, 0 lines of the checker |  330000 bytes 43e025d9bb2d1ff5
+cargo-1-330-1.bz2: ended 0, 0 lines of the checker |  330000 bytes 566302d729cecbaf
+cargo-1-330-2.bz2: ended 0, 0 lines of the checker |  330000 bytes fbf035f6c33df117
+cargo-2-450-0.bz2: ended 0, 0 lines of the checker |  450000 bytes 15c4a2b0e78fa2fe
+cargo-2-450-1.bz2: ended 0, 0 lines of the checker |  450000 bytes 646bd9e92a0dd329
+cargo-3-620-0.bz2: ended 0, 0 lines of the checker |  620000 bytes 9311adcd4abbcb29
+cargo-9-1300-0.bz2: ended 0, 0 lines of the checker |  1300000 bytes 4d5de1d4687445f8
+h06-1-150-0.bz2: ended 0, 0 lines of the checker |  150000 bytes dbdc811434dfc332
+h06-1-150-1.bz2: ended 0, 0 lines of the checker |  150000 bytes 04c219c4692eea31
+h06-1-150-2.bz2: ended 0, 0 lines of the checker |  150000 bytes 1beba141fd2175d7
+h06-1-330-0.bz2: ended 0, 0 lines of the checker |  330000 bytes d65acde96ad4d769
+h06-1-330-1.bz2: ended 0, 0 lines of the checker |  330000 bytes 19de523b61e00eec
+h06-1-330-2.bz2: ended 0, 0 lines of the checker |  330000 bytes b618bd09e6e07f89
+h06-2-450-0.bz2: ended 0, 0 lines of the checker |  450000 bytes ab33ea85d969eb28
+h06-2-450-1.bz2: ended 0, 0 lines of the checker |  450000 bytes dc75bdad38e1a7bf
+h06-3-620-0.bz2: ended 0, 0 lines of the checker |  620000 bytes 898e9b31b2243712
+h06-9-1300-0.bz2: ended 0, 0 lines of the checker |  1300000 bytes dc2b255c62321f8f
+records-1-150-0.bz2: ended 0, 0 lines of the checker |  150000 bytes 03f43a740443a0d8
+records-1-150-1.bz2: ended 0, 0 lines of the checker |  150000 bytes 1ec7955abef7012e
+records-1-150-2.bz2: ended 0, 0 lines of the checker |  150000 bytes 48845f9331bffffc
+records-1-330-0.bz2: ended 0, 0 lines of the checker |  330000 bytes aba5f4ed6b221f13
+records-1-330-1.bz2: ended 0, 0 lines of the checker |  330000 bytes 95a959bc1c06a771
+records-1-330-2.bz2: ended 0, 0 lines of the checker |  330000 bytes de165f4b8ff05fd0
+records-2-450-0.bz2: ended 0, 0 lines of the checker |  450000 bytes dcd020949096d307
+records-2-450-1.bz2: ended 0, 0 lines of the checker |  450000 bytes 5c7ed309fe049754
+rustc-1-150-0.bz2: ended 0, 0 lines of the checker |  150000 bytes ed0575a9bb3b58ad
+rustc-1-150-1.bz2: ended 0, 0 lines of the checker |  150000 bytes b4d440d2aa866171
+rustc-1-150-2.bz2: ended 0, 0 lines of the checker |  150000 bytes f6af47bddd320094
+rustc-1-330-0.bz2: ended 0, 0 lines of the checker |  330000 bytes 78c4bfa7db6311cb
+rustc-1-330-1.bz2: ended 0, 0 lines of the checker |  330000 bytes bfd1683952926bdd
+rustc-1-330-2.bz2: ended 0, 0 lines of the checker |  330000 bytes 393527cd8f0f7d76
+rustc-2-450-0.bz2: ended 0, 0 lines of the checker |  450000 bytes edc6f9de865808f9
+rustc-2-450-1.bz2: ended 0, 0 lines of the checker |  450000 bytes b7f69224b2a26701
+rustc-3-620-0.bz2: ended 0, 0 lines of the checker |  620000 bytes 40140dac50422c41
+rustc-9-1300-0.bz2: ended 0, 0 lines of the checker |  1300000 bytes eab7615d819727cb
+text-1-150-0.bz2: ended 0, 0 lines of the checker |  150000 bytes 19d068408ce201dc
+text-1-150-1.bz2: ended 0, 0 lines of the checker |  150000 bytes 29a17fb4027a2a2b
+text-1-150-2.bz2: ended 0, 0 lines of the checker |  150000 bytes 820df0b7dde92192
+text-1-330-0.bz2: ended 0, 0 lines of the checker |  330000 bytes b4bac1a009174222
+text-1-330-1.bz2: ended 0, 0 lines of the checker |  330000 bytes ef25c2e74ee4e895
+text-1-330-2.bz2: ended 0, 0 lines of the checker |  330000 bytes 0c0797436ad46885
+text-2-450-0.bz2: ended 0, 0 lines of the checker |  450000 bytes 9391d29023868b08
+text-2-450-1.bz2: ended 0, 0 lines of the checker |  450000 bytes 098d56a06e70a826
+text-3-620-0.bz2: ended 0, 0 lines of the checker |  620000 bytes 8f80ec5ed9be9cc5
+text-9-1300-0.bz2: ended 0, 0 lines of the checker |  1300000 bytes c9964ba8567b3f4f
+wikidata-1-150-0.bz2: ended 0, 0 lines of the checker |  150000 bytes e923ffd3d07875bc
+wikidata-1-150-1.bz2: ended 0, 0 lines of the checker |  150000 bytes 2f6de08269f437bd
+wikidata-1-150-2.bz2: ended 0, 0 lines of the checker |  150000 bytes 6de46f8351e186d1
+wikidata-1-330-0.bz2: ended 0, 0 lines of the checker |  330000 bytes 4ae1ee915df6a822
+wikidata-1-330-1.bz2: ended 0, 0 lines of the checker |  330000 bytes 74f6cc90e41c2cb6
+wikidata-1-330-2.bz2: ended 0, 0 lines of the checker |  330000 bytes 74b235ecd6d4ea36
+wikidata-2-450-0.bz2: ended 0, 0 lines of the checker |  450000 bytes 10ef6acf1da0fc5e
+wikidata-2-450-1.bz2: ended 0, 0 lines of the checker |  450000 bytes 3e6acbe0b41acbba
+wikidata-3-620-0.bz2: ended 0, 0 lines of the checker |  620000 bytes 53eca3955090d06e
+wikidata-9-1300-0.bz2: ended 0, 0 lines of the checker |  1300000 bytes 0036a195744ed5dd
+60 damaged copies: ended 0, 0 lines of the checker, 60 answers
+
+== suites: all targets; no default features; the features before these
+     Running unittests src/lib.rs	test result: ok. 383 passed; 0 failed; 7 ignored; 0 measured; 0 filtered out
+     Running tests/admission.rs	test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/cells.rs	test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/cells_default.rs	test result: ok. 1 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out
+     Running tests/cooperative.rs	test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/corpus.rs	test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/cpu_identity.rs	test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/decode.rs	test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/ideal_construction_lanes.rs	test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/in_place.rs	test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/kernels.rs	test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/lazy_admission.rs	test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/lazy_workers.rs	test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/mtf_checkpoints.rs	test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/mtf_kernels.rs	test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/pipelined.rs	test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/read_api.rs	test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/reader_panic.rs	test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/recalibrate_arms.rs	test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/service.rs	test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/service_default.rs	test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+   Doc-tests mibz2	test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 356 passed; 0 failed; 7 ignored; 0 measured; 0 filtered out	
+features before: test result: ok. 356 passed; 0 failed; 7 ignored; 0 measured; 0 filtered out
+the library once more, after its last test was changed: test result: ok. 383 passed; 0 failed; 7 ignored; 0 measured; 0 filtered out
+no default features: test result: ok. 330 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out
+
+== builds
+x86_64-unknown-linux-gnux32, library: builds (the tree that the reviewers had: error E0080 at the distance of `m4`); aarch64-unknown-linux-gnu, library: builds
+Rust 1.80, library, release and dev: builds
+frame pointers forced; opt-level 0: build, and decode alike (above)
+two copies in one program, two versions or one version from two sources, lto off, thin, fat: build, and both decode alike
+the library's check without default features and with front-ranks, scan-oracle, ideal-mtf: no warning; clippy: none

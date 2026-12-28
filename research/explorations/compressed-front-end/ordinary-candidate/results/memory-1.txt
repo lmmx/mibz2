@@ -1,0 +1,188 @@
+peaks in bytes, shipped then this decoder; ../fused/memory/split.py (the pool's attempt alone) and peaks.py (the whole decode)
+== attempt, files
+697 files, 1 workers, 3 runs, overlap 0: 203 refused; most held at a refusal 0 and 0, not the same in 0; refused by one alone 0; attempt's peak: median above 5%: 0, highest above 5%: 0; worst median +0.02%, worst highest +0.02%, mean -1.92%
+    +0.02%   +0.02%  median 128590 128622  highest 128590 128622  made/steps-1-alone.bz2
+    +0.02%   +0.02%  median 128590 128622  highest 128590 128622  made/steps-0-alone.bz2
+    +0.02%   +0.02%  median 128590 128622  highest 128590 128622  made/steps-1-alone.bz2
+    +0.02%   +0.02%  median 128590 128622  highest 128590 128622  made/steps-0-alone.bz2
+    +0.02%   +0.02%  median 128594 128626  highest 128594 128626  made/steps-7-alone.bz2
+    +0.02%   +0.02%  median 128594 128626  highest 128594 128626  made/steps-6-alone.bz2
+    +0.02%   +0.02%  median 128594 128626  highest 128594 128626  made/steps-5-alone.bz2
+    +0.02%   +0.02%  median 128594 128626  highest 128594 128626  made/steps-4-alone.bz2
+== attempt, orders
+750 files, 1 workers, 3 runs, overlap 0: 258 refused; most held at a refusal 0 and 0, not the same in 0; refused by one alone 0; attempt's peak: median above 5%: 0, highest above 5%: 0; worst median +0.00%, worst highest +0.00%, mean -5.05%
+    +0.00%   +0.00%  median 1099383 1099431  highest 1099383 1099431  files/order-5-91.bz2
+    +0.00%   +0.00%  median 1216606 1216654  highest 1216606 1216654  files/order-1-9.bz2
+    +0.00%   +0.00%  median 1220905 1220953  highest 1220905 1220953  files/order-4-40.bz2
+    +0.00%   +0.00%  median 2040673 2040753  highest 2040673 2040753  files/order-5-123.bz2
+    +0.00%   +0.00%  median 2163914 2163994  highest 2163914 2163994  files/order-2-97.bz2
+    +0.00%   +0.00%  median 1339524 1339572  highest 1339524 1339572  files/order-4-25.bz2
+    +0.00%   +0.00%  median 1445566 1445614  highest 1445566 1445614  files/order-6-69.bz2
+    +0.00%   +0.00%  median 1463177 1463225  highest 1463177 1463225  files/order-5-53.bz2
+== whole decode, files
+697 files, 1 workers, 3 runs, overlap 0: median above 5%: 2, highest above 5%: 1; worst median +11.25%, worst highest +9.20%
+   +11.25%   -1.25%  median 6360051 7075393  highest 7164883 7075393  rows-65567-first.bz2
+    +7.92%   -8.90%  median 22751734 24552816  highest 26951010 24552816  refused-two.bz2
+    +1.79%   +1.79%  median 50329474 51230456  highest 50329474 51230456  refused-four.bz2
+    +0.02%   +0.02%  median 1171337 1171593  highest 1171337 1171593  steps-6-alone.bz2
+    +0.02%   +0.00%  median 1171676 1171908  highest 1171908 1171908  steps-6-both.bz2
+    +0.02%   +0.02%  median 2116126 2116444  highest 2116126 2116444  pool10-hurt-22.bz2
+    +0.01%   +0.01%  median 4086776 4087359  highest 4086920 4087503  deepest-first.bz2
+    +0.01%   +0.02%  median 3064544 3064862  highest 3064544 3065006  pool4-hurt-22.bz2
+== whole decode, orders
+750 files, 1 workers, 3 runs, overlap 0: median above 5%: 5, highest above 5%: 4; worst median +11.55%, worst highest +10.62%
+   +11.55%   -0.88%  median 7179457 8008683  highest 8079509 8008731  order-2-123.bz2
+    +7.31%   -1.69%  median 4195183 4501964  highest 4579182 4502012  order-1-51.bz2
+    +7.17%   +7.18%  median 9982918 10699168  highest 9982918 10699200  order-3-119.bz2
+    +5.34%   +5.34%  median 25528899 26891350  highest 25528899 26891350  order-6-37.bz2
+    +5.08%   -8.12%  median 6299816 6619976  highest 7205164 6620072  order-2-76.bz2
+    +4.64%   -0.08%  median 10376434 10858041  highest 10866331 10858041  order-6-106.bz2
+    +4.59%   +4.59%  median 9729406 10176176  highest 9729406 10176432  order-6-33.bz2
+    +3.05%   +3.05%  median 19897577 20503530  highest 19897577 20503530  order-1-112.bz2
+
+== the whole decode of the refused files that were above in three runs, 100 to 300 runs: how often each height (stock and null: shipped; before: this decoder as the reviewers had it)
+order-3-119.bz2 1 workers 100 runs
+  stock   mean 10568618 median 9982918 highest 15934119  in 900 kB: 11.1:72 11.9:2 12.0:1 12.1:1 12.2:1 12.3:1 12.4:1 12.7:1 12.9:1 13.0:1 13.1:1 13.2:1 13.4:1 13.5:9 13.6:2 13.7:1 15.7:1 16.7:1 17.7:1
+  null    mean 10383630 median 9982918 highest 12280638  in 900 kB: 11.1:77 11.9:3 12.1:1 12.4:1 12.5:1 12.6:1 12.8:1 12.9:1 13.1:1 13.3:3 13.5:5 13.6:5
+  before  mean 10733065 median 9983236 highest 16119377  in 900 kB: 11.1:57 11.6:1 11.7:1 11.9:12 12.0:1 12.2:1 12.7:1 12.8:2 13.1:1 13.3:1 13.5:8 13.6:6 13.7:6 15.6:1 17.9:1
+  ours    mean 10740213 median 9983236 highest 20104447  in 900 kB: 8.0:1 11.1:61 11.9:10 12.2:1 12.7:1 12.8:1 13.4:1 13.5:12 13.6:7 13.7:3 18.0:1 22.3:1
+order-6-37.bz2 1 workers 100 runs
+  stock   mean 25718058 median 25528899 highest 30155799  in 900 kB: 27.4:3 27.6:6 28.4:78 28.5:4 30.0:4 30.1:1 32.7:1 33.5:3
+  null    mean 25632738 median 25528899 highest 30155799  in 900 kB: 27.4:4 27.6:3 28.4:82 28.5:2 29.2:1 30.0:7 33.5:1
+  before  mean 25879601 median 25428203 highest 29231038  in 900 kB: 27.3:1 27.4:4 27.5:1 28.2:30 28.3:30 28.4:1 29.1:2 29.9:28 30.0:1 30.9:1 32.5:1
+  ours    mean 26000264 median 25428203 highest 30056087  in 900 kB: 27.4:3 27.5:2 28.2:41 28.3:14 28.4:4 29.1:2 29.9:26 30.0:4 30.8:1 32.8:1 33.4:2
+order-6-33.bz2 1 workers 100 runs
+  stock   mean 9797361 median 9729406 highest 11933614  in 900 kB: 4.8:1 10.8:89 11.4:5 12.6:1 12.7:1 13.0:1 13.3:2
+  null    mean 9879405 median 9729406 highest 11933614  in 900 kB: 10.8:87 11.4:7 12.0:1 13.0:3 13.3:2
+  before  mean 9782164 median 9667084 highest 11844814  in 900 kB: 4.8:1 6.8:1 10.7:83 11.1:1 11.3:3 11.6:1 11.8:2 12.6:1 12.9:3 13.0:2 13.1:1 13.2:1
+  ours    mean 9841858 median 9667084 highest 11839186  in 900 kB: 6.8:1 8.7:1 10.7:81 11.3:7 11.8:1 12.8:1 12.9:3 13.0:1 13.1:3 13.2:1
+order-1-112.bz2 1 workers 100 runs
+  stock   mean 19923298 median 19897577 highest 20797677  in 900 kB: 21.9:24 22.1:67 22.9:8 23.1:1
+  null    mean 19959365 median 19897577 highest 20797677  in 900 kB: 21.9:18 22.1:69 22.9:12 23.1:1
+  before  mean 19926981 median 19832887 highest 20503554  in 900 kB: 21.9:26 22.0:54 22.8:20
+  ours    mean 19855701 median 19832887 highest 20503530  in 900 kB: 21.0:6 21.7:7 22.0:72 22.8:15
+order-2-123.bz2 1 workers 100 runs
+  stock   mean 7516219 median 7179457 highest 8079701  in 900 kB: 7.9:29 8.0:32 8.9:14 9.0:25
+  null    mean 7570174 median 7179457 highest 8079701  in 900 kB: 7.9:24 8.0:31 8.9:19 9.0:26
+  before  mean 7978372 median 8007723 highest 8008875  in 900 kB: 7.9:2 8.9:98
+  ours    mean 7556916 median 7975730 highest 8008875  in 900 kB: 7.9:49 8.9:51
+order-1-51.bz2 1 workers 100 runs
+  stock   mean 4272710 median 4195111 highest 4579422  in 900 kB: 4.6:35 4.7:41 5.1:24
+  null    mean 4275040 median 4195183 highest 5050701  in 900 kB: 4.6:32 4.7:45 5.1:22 5.6:1
+  before  mean 4248194 median 4195549 highest 5095841  in 900 kB: 4.6:33 4.7:49 5.0:16 5.7:2
+  ours    mean 4434970 median 4501964 highest 4502156  in 900 kB: 4.6:6 4.7:15 5.0:79
+order-2-76.bz2 1 workers 100 runs
+  stock   mean 6619827 median 6675654 highest 7009930  in 900 kB: 7.0:15 7.3:15 7.4:66 7.8:4
+  null    mean 6632085 median 6675654 highest 7009786  in 900 kB: 7.0:13 7.1:1 7.3:15 7.4:64 7.7:3 7.8:4
+  before  mean 6579293 median 6619112 highest 7271953  in 900 kB: 7.0:13 7.2:1 7.3:18 7.4:62 7.6:2 7.7:2 8.0:1 8.1:1
+  ours    mean 6419662 median 6618968 highest 6953436  in 900 kB: 6.5:13 6.7:12 6.8:3 6.9:1 7.0:1 7.1:1 7.3:15 7.4:51 7.6:1 7.7:2
+order-6-106.bz2 1 workers 100 runs
+  stock   mean 8351165 median 6212638 highest 12905849  in 900 kB: 6.2:3 6.9:51 11.5:27 11.7:1 12.5:1 12.6:8 12.7:3 12.8:2 14.1:2 14.2:1 14.3:1
+  null    mean 8502973 median 6212638 highest 12866259  in 900 kB: 6.9:51 11.5:28 11.6:1 11.7:1 12.1:2 12.4:1 12.6:2 12.7:4 12.8:2 12.9:3 13.0:1 14.1:1 14.2:2 14.3:1
+  before  mean 8163340 median 6212638 highest 11637033  in 900 kB: 6.9:56 11.5:32 12.2:1 12.5:2 12.6:4 12.7:2 12.8:2 12.9:1
+  ours    mean 8764742 median 10367984 highest 12753959  in 900 kB: 6.2:1 6.9:41 11.5:44 12.1:1 12.2:1 12.3:1 12.5:3 12.6:1 12.7:2 12.8:2 12.9:1 13.0:1 14.2:1
+order-4-124.bz2 1 workers 100 runs
+  stock   mean 7927265 median 7823933 highest 10041864  in 900 kB: 7.4:2 7.7:5 7.9:3 8.7:65 8.8:2 8.9:6 9.0:1 9.4:1 9.7:6 9.8:1 9.9:5 10.1:1 11.1:1 11.2:1
+  null    mean 7720710 median 7823933 highest 9999361  in 900 kB: 7.3:1 7.4:5 7.7:12 8.0:1 8.7:66 8.8:1 8.9:8 9.2:1 9.7:1 9.8:1 10.0:1 10.1:1 11.1:1
+  before  mean 7946480 median 7785451 highest 9732820  in 900 kB: 7.3:1 7.4:1 7.6:1 7.7:4 8.1:1 8.7:64 8.8:7 9.5:1 9.7:8 9.8:6 9.9:4 10.0:1 10.8:1
+  ours    mean 7878372 median 7785451 highest 10088524  in 900 kB: 7.3:1 7.4:2 7.7:8 7.8:1 8.7:64 8.8:5 9.0:1 9.7:8 9.8:3 9.9:4 10.0:2 11.2:1
+order-5-21.bz2 1 workers 100 runs
+  stock   mean 8730824 median 10274486 highest 13009450  in 900 kB: 6.4:15 6.7:17 7.4:11 7.7:5 10.4:1 11.4:18 12.3:11 12.4:11 13.3:4 13.6:1 13.8:1 13.9:1 14.3:2 14.4:1 14.5:1
+  null    mean 8888387 median 10274486 highest 13805412  in 900 kB: 6.4:11 6.7:20 7.4:7 7.7:7 11.4:21 12.3:10 12.4:9 12.6:1 13.3:10 13.4:1 14.3:1 14.5:1 15.3:1
+  before  mean 10023938 median 11104168 highest 14028654  in 900 kB: 6.4:7 6.7:4 7.4:19 7.7:6 11.3:2 12.2:9 12.3:9 12.9:1 13.2:25 13.7:1 14.3:6 15.1:2 15.3:8 15.6:1
+  ours    mean 9429994 median 10982152 highest 14040972  in 900 kB: 6.4:11 6.7:10 7.4:9 7.7:15 11.3:2 12.2:11 12.3:8 13.0:1 13.2:20 13.9:1 14.3:1 14.5:2 15.0:1 15.3:3 15.4:4 15.6:1
+order-4-121.bz2 1 workers 100 runs
+  stock   mean 20127441 median 19689396 highest 21944969  in 900 kB: 21.9:62 22.1:2 22.2:4 22.6:1 22.9:15 23.3:4 23.6:5 24.1:5 24.4:2
+  null    mean 20202721 median 19689396 highest 21945017  in 900 kB: 21.9:58 22.1:1 22.2:5 22.9:15 23.3:4 23.6:10 24.1:4 24.4:3
+  before  mean 20103796 median 19658938 highest 21906671  in 900 kB: 21.8:57 21.9:5 22.1:6 22.9:16 23.3:2 23.6:7 24.1:5 24.3:2
+  ours    mean 20333727 median 20267382 highest 21906711  in 900 kB: 21.8:39 21.9:2 22.1:8 22.5:1 22.6:1 22.9:21 23.2:1 23.3:4 23.6:19 24.1:1 24.3:3
+order-1-89.bz2 1 workers 100 runs
+  stock   mean 16796817 median 15913466 highest 23538186  in 900 kB: 15.7:7 16.2:18 17.7:53 17.8:1 23.8:17 26.1:3 26.2:1
+  null    mean 16341636 median 15913322 highest 23520112  in 900 kB: 15.7:10 16.2:23 17.7:50 17.8:1 23.8:14 24.0:1 26.1:1
+  before  mean 16532431 median 15883768 highest 23855118  in 900 kB: 15.7:4 16.2:12 16.6:1 17.6:58 17.7:10 23.5:11 25.9:3 26.5:1
+  ours    mean 16399741 median 15883552 highest 23307278  in 900 kB: 14.5:1 14.7:1 15.7:7 16.2:15 17.6:53 17.7:7 23.5:14 25.9:2
+order-5-21.bz2 1 workers 300 runs
+  stock   mean 6472170 median 6052351 highest 11952830  in 900 kB: 6.4:4 6.7:184 7.4:7 7.7:96 11.4:2 12.3:3 12.4:3 13.3:1
+  null    mean 6529516 median 6052351 highest 11952830  in 900 kB: 6.4:6 6.7:176 7.4:7 7.7:99 11.4:5 12.3:2 12.4:1 12.6:1 13.3:3
+  before  mean 6799828 median 6902673 highest 13738724  in 900 kB: 6.4:1 6.7:72 7.4:11 7.7:210 11.3:2 12.2:1 14.3:1 15.3:2
+  ours    mean 6750457 median 6902593 highest 13767300  in 900 kB: 6.4:3 6.7:108 7.4:9 7.7:170 12.2:1 12.3:4 13.2:2 14.3:2 15.3:1
+order-5-21.bz2 1 workers 300 runs
+  stock   mean 6474207 median 6052239 highest 11952670  in 900 kB: 6.4:10 6.7:182 7.4:10 7.7:87 11.4:5 12.3:3 12.4:1 13.3:2
+  null    mean 6450152 median 6052239 highest 12692460  in 900 kB: 6.4:6 6.7:198 7.4:3 7.7:82 11.4:5 12.3:2 12.4:1 12.7:1 13.3:1 14.1:1
+  before  mean 6820995 median 6902593 highest 13756542  in 900 kB: 6.4:1 6.7:80 7.4:11 7.7:199 11.3:2 12.3:1 13.2:3 14.3:1 15.3:2
+  ours    mean 6701049 median 6902593 highest 12465040  in 900 kB: 6.4:4 6.7:114 7.4:9 7.7:163 11.3:3 12.2:1 12.3:4 13.2:1 13.9:1
+
+== resident memory, kB: a program of its own for each decoder, a process a decode, small plain files (20 kB to 4 MB of text, cargo, rustc, wiki; levels 1, 5, 9; single and joined streams)
+s,s: shipped against itself; s,o: this decoder as the reviewers had it; s,t: this one. 'of files': pages of the program's own file, code and tables; anonymous: the rest at the highest
+== s,s
+reader, 7 runs, 132 files: highest resident, mean -0.02%, above 5% by both 0; anonymous at most +1 kB, of files -3 kB on average, at most +64 and +68
+  +1.94% -0.12% anonymous +0, of files +68, median 3296 3360 kB rustc-20000-l9.bz2
+  +1.61% +1.61% anonymous +0, of files +64, median 4228 4296 kB rustc-100000-l1.bz2
+  +0.54% -0.05% anonymous +64, of files -4, median 7392 7432 kB rustc-400000-l9.bz2
+  +0.20% +0.81% anonymous +4, of files +4, median 3924 3932 kB text-80000-l1.bz2
+  -1.77% -0.22% anonymous +0, of files -64, median 3616 3552 kB text-64000-l1.bz2
+  -1.84% -0.11% anonymous +0, of files -72, median 3704 3636 kB rustc-64000-l9.bz2
+== s,o
+reader, 7 runs, 132 files: highest resident, mean +2.60%, above 5% by both 5; anonymous at most +32 kB, of files +98 kB on average, at most +204 and +204
+  +6.24% +2.62% anonymous +68, of files +152, median 3524 3744 kB text-60000-l1.bz2
+  +6.15% +4.91% anonymous +80, of files +136, median 3512 3728 kB text-60000-l9.bz2
+  +6.10% +3.94% anonymous +112, of files +108, median 3476 3688 kB rustc-45000-l1.bz2
+  +5.99% +3.91% anonymous +116, of files +100, median 3604 3820 kB rustc-60000-l1.bz2
+  -0.69% +0.12% anonymous -88, of files +40, median 6944 6896 kB text-joined9-99000.bz2
+  -2.82% -1.90% anonymous -192, of files +104, median 5252 5104 kB text-joined9-60000.bz2
+== s,t
+reader, 7 runs, 132 files: highest resident, mean +1.14%, above 5% by both 0; anonymous at most -41 kB, of files +77 kB on average, at most +100 and +176
+  +4.80% +4.79% anonymous +0, of files +176, median 3668 3844 kB wiki-45000-l1.bz2
+  +4.60% +4.14% anonymous +0, of files +176, median 3740 3912 kB wiki-200000-l9.bz2
+  +4.22% +4.65% anonymous +0, of files +144, median 3508 3656 kB wiki-64000-l9.bz2
+  +3.88% +2.80% anonymous +100, of files +140, median 6180 6420 kB wiki-2000000-l9.bz2
+  -2.76% -2.07% anonymous -188, of files -16, median 6944 6752 kB text-joined9-99000.bz2
+  -6.25% -5.40% anonymous -324, of files -4, median 5252 4924 kB text-joined9-60000.bz2
+== pool, one worker: s,s
+pool, 7 runs, 132 files: highest resident, mean -0.00%, above 5% by both 0; anonymous at most +1 kB, of files +2 kB on average, at most +64 and +68
+  +1.79% +0.00% anonymous +0, of files +64, median 3576 3640 kB text-45000-l9.bz2
+  +1.73% +0.11% anonymous +0, of files +64, median 3472 3532 kB cargo-20000-l1.bz2
+  +1.62% +1.59% anonymous +0, of files +64, median 3960 4024 kB text-20000-l1.bz2
+  +1.61% +0.11% anonymous +0, of files +64, median 3480 3536 kB rustc-20000-l9.bz2
+  -1.64% -0.41% anonymous +0, of files -64, median 3896 3832 kB cargo-60000-l1.bz2
+  -1.70% -1.67% anonymous +0, of files -64, median 3768 3704 kB wiki-64000-l9.bz2
+== pool, one worker: s,o
+pool, 7 runs, 132 files: highest resident, mean +2.40%, above 5% by both 2; anonymous at most +44 kB, of files +89 kB on average, at most +192 and +232
+  +6.26% +6.16% anonymous +64, of files +168, median 3704 3936 kB text-64000-l1.bz2
+  +6.26% +6.16% anonymous +64, of files +108, median 3704 3936 kB text-64000-l9.bz2
+  +6.17% +2.63% anonymous +64, of files +172, median 3828 4064 kB rustc-64000-l1.bz2
+  +6.05% +4.98% anonymous +128, of files +112, median 3832 4064 kB cargo-64000-l1.bz2
+  -0.40% -0.40% anonymous +0, of files -88, median 5944 5920 kB cargo-900000-l1.bz2
+  -0.65% -0.48% anonymous -128, of files -16, median 18360 18240 kB cargo-4000000-l9.bz2
+== pool, one worker: s,t
+pool, 7 runs, 132 files: highest resident, mean -0.56%, above 5% by both 1; anonymous at most -34 kB, of files -5 kB on average, at most +236 and +120
+  +5.27% +5.41% anonymous +100, of files +116, median 3640 3832 kB wiki-45000-l9.bz2
+  +4.55% +3.58% anonymous +176, of files +120, median 6416 6708 kB wiki-joined9-60000.bz2
+  +3.94% +2.71% anonymous +112, of files +116, median 5780 6008 kB wiki-joined9-45000.bz2
+  +3.83% +4.71% anonymous +236, of files +52, median 7416 7700 kB rustc-joined-64000.bz2
+  -4.68% -4.70% anonymous -128, of files -12, median 4276 4076 kB wiki-100000-l1.bz2
+  -5.29% -5.03% anonymous -732, of files -12, median 14584 13812 kB cargo-4000000-l5.bz2
+== pool, ten workers, level 1: s,s
+pool, 15 runs, 44 files: highest resident, mean +0.22%, above 5% by both 0; anonymous at most +27 kB, of files +3 kB on average, at most +780 and +64
+  +6.81% +1.40% anonymous +780, of files +4, median 12216 13048 kB cargo-900000-l1.bz2
+  +1.51% -0.38% anonymous +248, of files +0, median 16440 16688 kB cargo-2000000-l1.bz2
+  +1.48% +1.16% anonymous +64, of files +60, median 4336 4400 kB text-100000-l1.bz2
+  +1.41% +0.07% anonymous +184, of files +0, median 21504 21808 kB text-4000000-l1.bz2
+  -1.56% -1.23% anonymous +0, of files -64, median 3836 3776 kB rustc-45000-l1.bz2
+  -5.20% +0.49% anonymous -608, of files +0, median 12852 12184 kB text-900000-l1.bz2
+== pool, ten workers, level 1: s,o
+pool, 15 runs, 44 files: highest resident, mean +4.18%, above 5% by both 11; anonymous at most +231 kB, of files +109 kB on average, at most +1208 and +172
+  +8.31% +5.51% anonymous +1208, of files +104, median 15352 16628 kB text-2000000-l1.bz2
+  +8.12% +2.44% anonymous +888, of files +104, median 12216 13208 kB cargo-900000-l1.bz2
+  +7.50% +5.09% anonymous +952, of files +88, median 12856 13820 kB text-900000-l1.bz2
+  +6.56% +6.48% anonymous +376, of files +40, median 5368 5720 kB text-200000-l1.bz2
+  +1.34% +1.29% anonymous +64, of files +168, median 16696 16920 kB wiki-2000000-l1.bz2
+  -0.72% +0.15% anonymous -292, of files +124, median 25940 25752 kB wiki-4000000-l1.bz2
+== pool, ten workers, level 1: s,t
+pool, 15 runs, 44 files: highest resident, mean +1.78%, above 5% by both 5; anonymous at most -57 kB, of files +68 kB on average, at most +648 and +180
+  +6.61% +2.68% anonymous +112, of files +116, median 4056 4324 kB text-20000-l1.bz2
+  +6.36% +5.55% anonymous +120, of files +120, median 4280 4552 kB text-45000-l1.bz2
+  +5.73% +6.18% anonymous +164, of files +124, median 3908 4132 kB cargo-60000-l1.bz2
+  +5.61% +6.08% anonymous +52, of files +116, median 3852 4068 kB rustc-60000-l1.bz2
+  -8.92% -3.38% anonymous -1152, of files -12, median 12336 11236 kB cargo-900000-l1.bz2
+  -9.00% -0.49% anonymous -1160, of files -12, median 13688 12456 kB rustc-900000-l1.bz2

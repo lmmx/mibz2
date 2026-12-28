@@ -1,0 +1,14 @@
+[package]
+name = "orders"
+version = "0.0.0"
+edition = "2021"
+
+[features]
+# (what made_blocks.rs leaves out with it wants the crate's own types)
+default = ["scan-oracle"]
+scan-oracle = []
+
+[profile.release]
+debug-assertions = true
+
+[workspace]

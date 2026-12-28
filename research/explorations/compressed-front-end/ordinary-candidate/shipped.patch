@@ -1,0 +1,2152 @@
+diff --git a/src/bwt.rs b/src/bwt.rs
+--- a/src/bwt.rs
++++ b/src/bwt.rs
+@@ -239,14 +239,30 @@ pub struct Segmented {
+     seg: SegScratch,
+ }
+ 
++impl Segmented {
++    /// Room in the table for a block of `n` rows, and for the eight entries that a fill's last store
++    /// may write past them: so it is as large as the largest block that it was made for
++    /// (`runs::room`), and not up to twice that
++    pub(crate) fn make_room(&mut self, n: usize) {
++        crate::runs::room(&mut self.tt.0, n + 8);
++    }
++
++    /// The rows of the largest block that its table has room for
++    pub(crate) fn rows(&self) -> usize {
++        self.tt.0.capacity().saturating_sub(8)
++    }
++}
++
+ impl InverseBwt for Segmented {
+     fn invert(&mut self, ll: &[u8], counts: &[u32; 256], orig_ptr: u32, out: &mut Vec<u8>) {
++        self.make_room(ll.len());
+         if build_lf(ll, counts, &mut self.tt) {
+             walk_back_room(&mut self.tt, orig_ptr, out, &mut self.seg);
+         } else {
+             build(ll, counts, &mut self.tt);
+             walk_segments_room(&mut self.tt, orig_ptr, out, &mut self.seg);
+         }
++        self.seg.give_back();
+     }
+ 
+     // The build is `ll`'s last read: it copies every byte and link the walk needs into the
+@@ -256,12 +272,14 @@ impl InverseBwt for Segmented {
+     // table's n rows, and n = ll.len() fits the capacity `ll` already has. So the success
+     // contract holds, and Segmented never falls back.
+     fn invert_in_place(&mut self, ll: &mut Vec<u8>, counts: &[u32; 256], orig_ptr: u32) -> bool {
++        self.make_room(ll.len());
+         if build_lf(ll, counts, &mut self.tt) {
+             walk_back_room(&mut self.tt, orig_ptr, ll, &mut self.seg);
+         } else {
+             build(ll, counts, &mut self.tt);
+             walk_segments_room(&mut self.tt, orig_ptr, ll, &mut self.seg);
+         }
++        self.seg.give_back();
+         true
+     }
+ 
+@@ -279,10 +297,12 @@ impl InverseBwt for Segmented {
+         out: &mut Vec<u8>,
+         k: crate::Kernels,
+     ) -> bool {
++        self.make_room(n);
+         if !crate::runs::fill(r, n, &mut self.tt, k) {
+             return false;
+         }
+         walk_back_room_with_kernels(&mut self.tt, orig_ptr, out, &mut self.seg, k);
++        self.seg.give_back();
+         true
+     }
+ 
+@@ -909,9 +929,25 @@ pub struct SegScratch {
+     /// the room walk's last block: its length and the segment its output starts in
+     pub(crate) n: usize,
+     pub(crate) first: usize,
++    /// the room that the room walk gave each segment at first, for the largest block so far
++    room: usize,
+ }
+ 
+ impl SegScratch {
++    /// Behind a walk: a buffer that grew for a long segment is as large again as all were at first.
++    ///
++    /// How long the segments are is the block's own matter, and the next one has its long segments
++    /// at other places. Were each buffer kept as large as it ever was, they would come to be several
++    /// times a block together; and as much again wherever a block is walked with other buffers.
++    fn give_back(&mut self) {
++        for b in &mut self.bufs {
++            if b.capacity() > self.room {
++                b.clear();
++                b.shrink_to(self.room);
++            }
++        }
++    }
++
+     /// The room walk's segments (`walk_segments_room_parts`'s), joined in the output's
+     /// order into `out`, which they replace: the walk's own last step, timed apart
+     pub fn assemble(&self, out: &mut Vec<u8>) {
+@@ -1596,10 +1632,11 @@ fn room_segments<const L: usize, const PF: u8, const BACK: bool>(
+         tt.0[r as usize] |= START;
+     }
+     let cap = 2 * n / ns + 64;
++    s.room = s.room.max(cap);
+     s.bufs.resize_with(ns.max(s.bufs.len()), Vec::new);
+     for b in &mut s.bufs[..ns] {
+         b.clear();
+-        b.reserve(cap);
++        crate::runs::room(b, cap);
+     }
+     s.next.clear();
+     s.next.resize(ns, usize::MAX);
+@@ -1633,7 +1670,9 @@ fn room_segments<const L: usize, const PF: u8, const BACK: bool>(
+         let b = &mut bufs[l.seg];
+         let len = unsafe { l.p.offset_from(b.as_ptr()) } as usize;
+         unsafe { b.set_len(len) };
+-        b.reserve(b.capacity());
++        // (by a quarter: a segment's room is then at most a quarter more than its bytes, and what all
++        // that grew have too much is at most a quarter of the block)
++        b.reserve_exact(b.capacity() / 4);
+         l.p = unsafe { b.as_mut_ptr().add(len) };
+         l.end = unsafe { b.as_mut_ptr().add(b.capacity()) };
+     };
+diff --git a/src/lib.rs b/src/lib.rs
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -90,6 +90,8 @@ pub mod bits;
+ pub mod block;
+ pub mod bwt;
+ mod cells;
++#[cfg(all(test, target_os = "linux", target_arch = "x86_64", not(miri)))]
++mod closed_pages;
+ #[cfg(feature = "kernel-hits")]
+ #[doc(hidden)]
+ pub mod kernel_hits;
+@@ -114,6 +116,8 @@ mod huff;
+ #[cfg(feature = "induction-trace")]
+ #[doc(hidden)]
+ pub mod itrace;
++#[cfg(all(test, target_os = "linux", target_arch = "x86_64", not(miri)))]
++mod made_blocks;
+ pub mod mtf;
+ // the open kernel, the workers' kernel wherever `LazyCells` ran (`bwt::OpenCells`)
+ mod open;
+@@ -651,7 +655,7 @@ pub(crate) fn decode_routed_block(
+ /// [`decode_routed_block`] on compact symbols: the same pre-route (`open::sym_open_compact`
+ /// counts the end-of-block symbol a `u16` block holds), then [`decode_block_compact`].
+ pub(crate) fn decode_routed_block_compact(
+-    b: &block::CompactSymbols,
++    b: &mut block::CompactSymbols,
+     k: Kernels,
+     s: &mut Scratch<open::SeqRouted>,
+     out: &mut Vec<u8>,
+@@ -663,7 +667,7 @@ pub(crate) fn decode_routed_block_compact(
+ /// Internal compact-symbol twin of [`decode_block`], used by calling-thread entry points
+ /// (`decode`, `decode_with`, `decode_blocks`, sequential `BzReader`).
+ pub(crate) fn decode_block_compact<I: bwt::InverseBwt>(
+-    b: &block::CompactSymbols,
++    b: &mut block::CompactSymbols,
+     k: Kernels,
+     s: &mut Scratch<I>,
+     out: &mut Vec<u8>,
+@@ -814,7 +818,7 @@ fn invert_queued<I: bwt::InverseBwt>(
+ /// block's bytes leave in the scratch buffer and the one taken becomes the worker's scratch.
+ /// No byte is copied.
+ #[cfg(feature = "mtf-fold")]
+-fn decode_folded<I: bwt::InverseBwt, T: FnOnce(usize, block::SymBuf) -> Vec<u8>>(
++fn decode_folded<I: bwt::InverseBwt, T: FnOnce(usize, block::SymBuf) -> Option<Vec<u8>>>(
+     b: &mut block::CompactSymbols,
+     k: Kernels,
+     s: &mut Scratch<I>,
+@@ -835,7 +839,7 @@ fn decode_folded<I: bwt::InverseBwt, T: FnOnce(usize, block::SymBuf) -> Vec<u8>>
+         .inverse
+         .fold_runs(b, &mut s.runs, &mut buf, k, &mut |n, syms| {
+             if let Some(take) = take.take() {
+-                taken = Some(take(n, syms));
++                taken = Some(take(n, syms).unwrap_or_default());
+             }
+         });
+     fold::count(outcome);
+@@ -903,6 +907,17 @@ pub(crate) fn decode_owned<I: bwt::InverseBwt>(
+     k: Kernels,
+     s: &mut Scratch<I>,
+     take: impl FnOnce(usize, block::SymBuf) -> Vec<u8>,
++) -> Result<Vec<u8>, ErrorKind> {
++    decode_wanted(b, k, s, |n, syms| Some(take(n, syms)))
++}
++
++/// `decode_owned` for a block that may not be wanted any more once its rows are known: where `take`
++/// gives no buffer, nothing is made to invert the block, and its error is `Cancelled`
++pub(crate) fn decode_wanted<I: bwt::InverseBwt>(
++    b: &mut block::CompactSymbols,
++    k: Kernels,
++    s: &mut Scratch<I>,
++    take: impl FnOnce(usize, block::SymBuf) -> Option<Vec<u8>>,
+ ) -> Result<Vec<u8>, ErrorKind> {
+     #[cfg(feature = "mtf-fold")]
+     let take = {
+@@ -922,7 +937,9 @@ pub(crate) fn decode_owned<I: bwt::InverseBwt>(
+             #[cfg(any(test, feature = "trace"))]
+             let rows = s.settled.as_ref().map_or(0, |q| q.ranks.n);
+             let done = invert_queued(s, k, true, &mut |n| {
++                // (asked when the block is built: this route has no table to spare)
+                 (take.take().expect("taken once"))(n, std::mem::take(&mut b.syms))
++                    .unwrap_or_default()
+             });
+             if let Some((mut out, settled)) = done {
+                 #[cfg(any(test, feature = "trace"))]
+@@ -958,7 +975,7 @@ pub(crate) fn decode_owned<I: bwt::InverseBwt>(
+     ))]
+     if s.inverse.supports_split_flatq() && runs::takes_runs_compact(b) {
+         if let Some(n) = runs::split16::try_front_split16_compact(b, &mut s.runs, k)? {
+-            let mut out = take(n, std::mem::take(&mut b.syms));
++            let mut out = take(n, std::mem::take(&mut b.syms)).ok_or(ErrorKind::Cancelled)?;
+             #[cfg(feature = "trace")]
+             trace::mark_sized(
+                 trace::Kind::InvertStart,
+@@ -1071,7 +1088,7 @@ pub(crate) fn decode_owned<I: bwt::InverseBwt>(
+         if orig_ptr as usize >= n {
+             return Err(ErrorKind::BadOrigPtr);
+         }
+-        let mut out = take(n, std::mem::take(&mut b.syms));
++        let mut out = take(n, std::mem::take(&mut b.syms)).ok_or(ErrorKind::Cancelled)?;
+         #[cfg(feature = "trace")]
+         trace::mark_sized(
+             trace::Kind::InvertStart,
+@@ -1220,7 +1237,7 @@ pub(crate) fn decode_owned<I: bwt::InverseBwt>(
+     if orig_ptr as usize >= n {
+         return Err(ErrorKind::BadOrigPtr);
+     }
+-    let mut out = take(n, std::mem::take(&mut b.syms));
++    let mut out = take(n, std::mem::take(&mut b.syms)).ok_or(ErrorKind::Cancelled)?;
+     out.clear();
+     column(s, n, orig_ptr, crc, b.max_len, k, &mut out)?;
+     Ok(out)
+@@ -1386,10 +1403,10 @@ pub fn decode(data: &[u8]) -> Result<Vec<u8>, Error> {
+             stream::CompactEvent::Block {
+                 index,
+                 bit,
+-                symbols,
++                mut symbols,
+                 ..
+             } => {
+-                decode_routed_block_compact(&symbols, k, &mut s, &mut out).map_err(|kind| {
++                decode_routed_block_compact(&mut symbols, k, &mut s, &mut out).map_err(|kind| {
+                     Error {
+                         kind,
+                         block: Some(index),
+@@ -1470,10 +1487,10 @@ pub fn decode_with<I: bwt::InverseBwt>(data: &[u8], k: Kernels) -> Result<Vec<u8
+             stream::CompactEvent::Block {
+                 index,
+                 bit,
+-                symbols,
++                mut symbols,
+                 ..
+             } => {
+-                decode_block_compact(&symbols, k, &mut s, &mut out).map_err(|kind| Error {
++                decode_block_compact(&mut symbols, k, &mut s, &mut out).map_err(|kind| Error {
+                     kind,
+                     block: Some(index),
+                     bit: Some(bit),
+@@ -1541,11 +1558,11 @@ pub fn decode_blocks(
+                 range.end = next;
+                 return Ok(range);
+             }
+-            block::CompactItem::Block(b) => {
++            block::CompactItem::Block(mut b) => {
+                 if next > end_bit {
+                     return Err(at(ErrorKind::RangeOvershoot));
+                 }
+-                let crc = decode_routed_block_compact(&b, k, &mut s, out).map_err(at)?;
++                let crc = decode_routed_block_compact(&mut b, k, &mut s, out).map_err(at)?;
+                 range.blocks.push((bit, next, crc));
+                 syms = b.syms;
+             }
+diff --git a/src/open.rs b/src/open.rs
+--- a/src/open.rs
++++ b/src/open.rs
+@@ -273,12 +273,7 @@ impl<const CHUNK: usize, const STRIDE: usize> Pass<'_, CHUNK, STRIDE> {
+     #[cold]
+     #[inline(never)]
+     fn grow_edges(&mut self, at: usize) {
+-        let need = (at + 3)
+-            .max(2 * self.edges.len())
+-            .max(1024)
+-            .min(self.cap_strips.saturating_mul(3));
+-        self.edges.reserve_exact(need - self.edges.len());
+-        self.edges.resize(need, 0);
++        grow_strips(self.edges, at, self.cap_strips);
+     }
+ 
+     /// One piece of a run: retained (`keep`) or a thick strip
+@@ -354,16 +349,22 @@ struct StripState<'a> {
+     merged: usize,
+ }
+ 
++/// `edges` with room for a strip at `at`, at which it has none: doubled, and never more than the
++/// most strips that are listed there
++fn grow_strips(edges: &mut Vec<u32>, at: usize, cap_strips: usize) {
++    let need = (at + 3)
++        .max(2 * edges.len())
++        .max(1024)
++        .min(cap_strips.saturating_mul(3));
++    edges.reserve_exact(need - edges.len());
++    edges.resize(need, 0);
++}
++
+ impl StripState<'_> {
+     #[cold]
+     #[inline(never)]
+     fn grow_edges(&mut self, at: usize) {
+-        let need = (at + 3)
+-            .max(2 * self.edges.len())
+-            .max(1024)
+-            .min(self.cap_strips.saturating_mul(3));
+-        self.edges.reserve_exact(need - self.edges.len());
+-        self.edges.resize(need, 0);
++        grow_strips(self.edges, at, self.cap_strips);
+     }
+ 
+     #[inline(always)]
+@@ -2373,10 +2374,80 @@ impl Cap {
+     }
+ }
+ 
+-/// The workers' default inverse-BWT kernel: the open kernel outright on run-route blocks in
+-/// `1/64 <= r/n < 0.10`, and in `0.10 <= r/n < 0.21` when `within_cap` finds `m <= 0.27 * n`
+-/// and `strips <= 16_384`; `Segmented` directly on every other block (`r/n >= 0.21`, `r/n < 1/64`,
+-/// and the column route). The output is the same either way.
++/// A block that was put to the open kernel (`OpenCellsOf::ask`), and what it answered.
++///
++/// The answer is asked for once a block and handed on. The records are borrowed, so they cannot
++/// change while an answer lives, and the calls that act on it take the records, the rows and the
++/// primary row from here and from nowhere else: an answer cannot meet another block. (`FORCED`,
++/// because the two kernels' caps differ.)
++pub(crate) struct Asked<'r, const FORCED: bool> {
++    runs: &'r Runs,
++    n: usize,
++    p: u32,
++    answer: Answer,
++}
++
++#[derive(Clone, Copy)]
++enum Answer {
++    /// It may take the block, within the cap; where the cap is one, its first pass finds out.
++    Perhaps(Cap),
++    /// Not a block of this many records.
++    No,
++    /// Not with these: `within_cap` or a count (`count`) has seen them pass the cap.
++    Over,
++    /// Not with these, and the first pass is what would find it, or has found it: at the cap, or
++    /// because its queues had no more room, both of which the records and `n` alone decide. The
++    /// pass goes through all the records whatever it finds, and grows `edges` for this many strips.
++    /// (None, if it was made.)
++    Stops(usize),
++}
++
++impl<const FORCED: bool> Asked<'_, FORCED> {
++    /// Whether the open kernel may take the block still. If not, the fallback inverts it.
++    pub(crate) fn perhaps(&self) -> bool {
++        matches!(self.answer, Answer::Perhaps(_))
++    }
++
++    /// (test only) whether the records, not their number, kept the block from the open kernel
++    #[cfg(test)]
++    fn capped(&self) -> bool {
++        matches!(self.answer, Answer::Over | Answer::Stops(_))
++    }
++}
++
++/// `within_cap` for the records of a front, by vectors where that is possible
++fn within(r: &Runs, p: u32, cap: Cap, k: Kernels) -> bool {
++    counted(r, cap, k).unwrap_or_else(|| within_cap(r.records(), p, LIMIT, cap))
++}
++
++/// `within_cap` by vectors (`count`), or `None` where that cannot say
++fn counted(r: &Runs, cap: Cap, k: Kernels) -> Option<bool> {
++    #[cfg(all(target_arch = "x86_64", not(miri)))]
++    if k.avx2 && r.is_injective() {
++        // SAFETY: `k.avx2` is set only when AVX2 was detected (a `Kernels` invariant)
++        return unsafe { count::count(r.records(), cap) };
++    }
++    let _ = (r, cap, k);
++    None
++}
++
++/// The strips that the first pass would list of records that a count refuses, or `None` where none
++/// does
++fn stops(r: &Runs, p: u32, cap: Cap, k: Kernels) -> Option<usize> {
++    #[cfg(all(target_arch = "x86_64", not(miri)))]
++    if k.avx2 && counted(r, cap, k) == Some(false) {
++        // SAFETY: `k.avx2` is set only when AVX2 was detected (a `Kernels` invariant)
++        return Some(unsafe { count::strips(r.records(), p) }.min(cap.strips));
++    }
++    let _ = (r, p, cap, k);
++    None
++}
++
++/// The workers' default inverse-BWT kernel: the open kernel outright on run-route blocks in `1/64
++/// <= r/n < 0.10`, and in `0.10 <= r/n < 0.21` when the block has `m <= 0.27 * n` retained rows and
++/// `strips <= 16_384` (`within_cap`; below 0.15, where a count cannot say it, the first pass);
++/// `Segmented` directly on every other block (`r/n >= 0.21`, `r/n < 1/64`, and the column route).
++/// The output is the same either way.
+ pub type OpenCells = OpenCellsOf<false>;
+ /// Test and fuzz route: the open kernel on every run-route block its entry condition admits,
+ /// whatever the record count (`OpenCells` otherwise)
+@@ -2395,12 +2466,17 @@ pub struct OpenCellsOf<const FORCED: bool> {
+     /// (test only) blocks the open kernel inverted
+     #[cfg(test)]
+     pub(crate) opened: usize,
+-    /// (test only) blocks refused by `within_cap` or the open kernel's first pass
++    /// (test only) blocks refused by their records: by `within_cap`, a count or the first pass
+     #[cfg(test)]
+     pub(crate) capped: usize,
+ }
+ 
+ impl<const FORCED: bool> OpenCellsOf<FORCED> {
++    /// The kernel for the blocks that the open one leaves, with its table
++    pub(crate) fn table(&mut self) -> &mut Segmented {
++        &mut self.fallback
++    }
++
+     /// What the open kernel may take of a run-route block of `records` records in `n` rows
+     /// with the walk's row `p`, by its record count and the kernel's own entry condition:
+     /// `Cap::NONE` for `1/64 <= r/n < 0.10` (and when `FORCED`), `Cap::dense(n)` for
+@@ -2423,6 +2499,163 @@ impl<const FORCED: bool> OpenCellsOf<FORCED> {
+         }
+     }
+ 
++    /// Whether the open kernel may take the block of `n` rows in `runs` with the walk's row `p`:
++    /// `cap`, and for a block held to one, what a look at its records says
++    pub(crate) fn ask(runs: &Runs, n: usize, p: u32, k: Kernels) -> Asked<'_, FORCED> {
++        let records = runs.records().len();
++        let answer = match Self::cap(records, n, p) {
++            None => Answer::No,
++            Some(cap) if cap.m == u32::MAX => Answer::Perhaps(cap),
++            // (a block of the open kernel's own density: its first pass holds it to the cap)
++            Some(cap) if crate::cells::lazy_counts_admit(records, n) => {
++                stops(runs, p, cap, k).map_or(Answer::Perhaps(cap), Answer::Stops)
++            }
++            Some(cap) if within(runs, p, cap, k) => Answer::Perhaps(cap),
++            Some(_) => Answer::Over,
++        };
++        Asked { runs, n, p, answer }
++    }
++
++    /// The cap within which the open kernel may take the block. `None` leaves it to the fallback.
++    ///
++    /// Where the first pass would find that, and is spared, what it would have grown is grown as it
++    /// would have been: `out` to the block's queues, `edges` to its strips. So a worker's buffers
++    /// have the sizes, block for block, that they have when the pass is made. (They double: were a
++    /// request left out, a later and smaller one could make a buffer larger than both would have.)
++    /// But no `out` is given where it is for that pass alone, and grown to no more than a block
++    /// needs: then it is made for the first block that the pass is made for.
++    fn within(&mut self, a: &Asked<'_, FORCED>, out: Option<&mut Vec<u8>>) -> Option<Cap> {
++        match a.answer {
++            Answer::Perhaps(cap) => Some(cap),
++            Answer::No | Answer::Over => None,
++            Answer::Stops(strips) => {
++                if let Some(out) = out {
++                    out.reserve((a.n + INLINE).saturating_sub(out.len()));
++                }
++                let edges = &mut self.open.edges;
++                while edges.len() < 3 * strips {
++                    // (the first strip without room; those before it have theirs)
++                    grow_strips(edges, edges.len() / 3 * 3, DENSE_STRIPS);
++                }
++                None
++            }
++        }
++    }
++
++    /// `invert_runs` for a block whose answer is known
++    pub(crate) fn invert_asked(
++        &mut self,
++        a: &Asked<'_, FORCED>,
++        out: &mut Vec<u8>,
++        k: Kernels,
++    ) -> bool {
++        #[cfg(any(test, feature = "trace"))]
++        {
++            self.took = false;
++        }
++        #[cfg(test)]
++        {
++            self.capped += usize::from(a.capped());
++        }
++        let (r, n, p) = (a.runs, a.n, a.p);
++        if let Some(cap) = self.within(a, Some(&mut *out)) {
++            let recs = r.records();
++            let inj = r.is_injective() || records_injective(recs);
++            let ran = self
++                .open
++                .try_run_with::<true, true>(recs, inj, n, p, LIMIT, cap, out, k.avx2);
++            #[cfg(feature = "census")]
++            if let Some(c) = &ran {
++                crate::census::record(r.records(), n, p, LIMIT, c);
++            }
++            if ran.is_some() {
++                #[cfg(any(test, feature = "trace"))]
++                {
++                    self.took = true;
++                }
++                #[cfg(test)]
++                {
++                    self.opened += 1;
++                }
++                return true;
++            }
++            #[cfg(test)]
++            {
++                self.capped += 1;
++            }
++        }
++        self.fallback.invert_runs(r, n, p, out, k)
++    }
++
++    /// `invert_and_unrle_runs` for a block whose answer is known
++    #[cfg(feature = "out-scratch-flat")]
++    pub(crate) fn invert_and_unrle_asked(
++        &mut self,
++        a: &Asked<'_, FORCED>,
++        out: &mut Vec<u8>,
++        rle_runs: &mut Vec<crate::rle::Run>,
++        k: Kernels,
++    ) -> crate::bwt::RunsInvertResult {
++        #[cfg(any(test, feature = "trace"))]
++        {
++            self.took = false;
++        }
++        #[cfg(test)]
++        {
++            self.capped += usize::from(a.capped());
++        }
++        let (r, n, p) = (a.runs, a.n, a.p);
++        if let Some(cap) = self.within(a, Some(&mut *out)) {
++            let recs = r.records();
++            let inj = r.is_injective() || records_injective(recs);
++            if let Some((_stats, settled)) = self
++                .open
++                .try_run_with_settle::<true, true>(recs, inj, n, p, LIMIT, cap, out, rle_runs, k)
++            {
++                #[cfg(feature = "census")]
++                crate::census::record(r.records(), n, p, LIMIT, &_stats);
++                return match settled {
++                    Some(Ok(crc)) => {
++                        #[cfg(any(test, feature = "trace"))]
++                        {
++                            self.took = true;
++                        }
++                        #[cfg(test)]
++                        {
++                            self.opened += 1;
++                        }
++                        crate::bwt::RunsInvertResult::FinishedCrc(crc)
++                    }
++                    Some(Err(())) => {
++                        // Short cycle, clamp, >2n expansion, or terminal quartet: clean rebuild
++                        // from retained `Runs`.
++                        crate::bwt::RunsInvertResult::NotHandled
++                    }
++                    None => {
++                        #[cfg(any(test, feature = "trace"))]
++                        {
++                            self.took = true;
++                        }
++                        #[cfg(test)]
++                        {
++                            self.opened += 1;
++                        }
++                        crate::bwt::RunsInvertResult::Inverted
++                    }
++                };
++            }
++            #[cfg(test)]
++            {
++                self.capped += 1;
++            }
++        }
++        if self.fallback.invert_runs(r, n, p, out, k) {
++            crate::bwt::RunsInvertResult::Inverted
++        } else {
++            crate::bwt::RunsInvertResult::NotHandled
++        }
++    }
++
+     /// (test only) whether the open kernel takes the block outright, by its record count
+     /// alone (`cap` with no cap)
+     #[cfg(test)]
+@@ -2784,47 +3017,7 @@ impl<const FORCED: bool> InverseBwt for OpenCellsOf<FORCED> {
+         outcome
+     }
+     fn invert_runs(&mut self, r: &Runs, n: usize, p: u32, out: &mut Vec<u8>, k: Kernels) -> bool {
+-        #[cfg(any(test, feature = "trace"))]
+-        {
+-            self.took = false;
+-        }
+-        let recs = r.records();
+-        if let Some(cap) = Self::cap(recs.len(), n, p) {
+-            if cap.m != u32::MAX
+-                && !crate::cells::lazy_counts_admit(recs.len(), n)
+-                && !within_cap(recs, p, LIMIT, cap)
+-            {
+-                #[cfg(test)]
+-                {
+-                    self.capped += 1;
+-                }
+-                return self.fallback.invert_runs(r, n, p, out, k);
+-            }
+-            let inj = r.is_injective() || records_injective(recs);
+-            let ran = self
+-                .open
+-                .try_run_with::<true, true>(recs, inj, n, p, LIMIT, cap, out, k.avx2);
+-            #[cfg(feature = "census")]
+-            if let Some(c) = &ran {
+-                crate::census::record(r.records(), n, p, LIMIT, c);
+-            }
+-            if ran.is_some() {
+-                #[cfg(any(test, feature = "trace"))]
+-                {
+-                    self.took = true;
+-                }
+-                #[cfg(test)]
+-                {
+-                    self.opened += 1;
+-                }
+-                return true;
+-            }
+-            #[cfg(test)]
+-            {
+-                self.capped += 1;
+-            }
+-        }
+-        self.fallback.invert_runs(r, n, p, out, k)
++        self.invert_asked(&Self::ask(r, n, p, k), out, k)
+     }
+ 
+     fn invert_and_unrle_runs(
+@@ -2837,78 +3030,13 @@ impl<const FORCED: bool> InverseBwt for OpenCellsOf<FORCED> {
+         k: Kernels,
+     ) -> crate::bwt::RunsInvertResult {
+         #[cfg(not(feature = "out-scratch-flat"))]
+-        #[allow(clippy::needless_return)]
+         {
+             let _ = (r, n, p, out, rle_runs, k);
+-            return crate::bwt::RunsInvertResult::NotHandled;
++            crate::bwt::RunsInvertResult::NotHandled
+         }
+         #[cfg(feature = "out-scratch-flat")]
+         {
+-            #[cfg(any(test, feature = "trace"))]
+-            {
+-                self.took = false;
+-            }
+-            let recs = r.records();
+-            if let Some(cap) = Self::cap(recs.len(), n, p) {
+-                if cap.m != u32::MAX
+-                    && !crate::cells::lazy_counts_admit(recs.len(), n)
+-                    && !within_cap(recs, p, LIMIT, cap)
+-                {
+-                    #[cfg(test)]
+-                    {
+-                        self.capped += 1;
+-                    }
+-                    return if self.fallback.invert_runs(r, n, p, out, k) {
+-                        crate::bwt::RunsInvertResult::Inverted
+-                    } else {
+-                        crate::bwt::RunsInvertResult::NotHandled
+-                    };
+-                }
+-                let inj = r.is_injective() || records_injective(recs);
+-                if let Some((_stats, settled)) = self.open.try_run_with_settle::<true, true>(
+-                    recs, inj, n, p, LIMIT, cap, out, rle_runs, k,
+-                ) {
+-                    #[cfg(feature = "census")]
+-                    crate::census::record(r.records(), n, p, LIMIT, &_stats);
+-                    return match settled {
+-                        Some(Ok(crc)) => {
+-                            #[cfg(any(test, feature = "trace"))]
+-                            {
+-                                self.took = true;
+-                            }
+-                            #[cfg(test)]
+-                            {
+-                                self.opened += 1;
+-                            }
+-                            crate::bwt::RunsInvertResult::FinishedCrc(crc)
+-                        }
+-                        Some(Err(())) => {
+-                            // Short cycle, clamp, >2n expansion, or terminal quartet: clean rebuild from retained `Runs`.
+-                            crate::bwt::RunsInvertResult::NotHandled
+-                        }
+-                        None => {
+-                            #[cfg(any(test, feature = "trace"))]
+-                            {
+-                                self.took = true;
+-                            }
+-                            #[cfg(test)]
+-                            {
+-                                self.opened += 1;
+-                            }
+-                            crate::bwt::RunsInvertResult::Inverted
+-                        }
+-                    };
+-                }
+-                #[cfg(test)]
+-                {
+-                    self.capped += 1;
+-                }
+-            }
+-            if self.fallback.invert_runs(r, n, p, out, k) {
+-                crate::bwt::RunsInvertResult::Inverted
+-            } else {
+-                crate::bwt::RunsInvertResult::NotHandled
+-            }
++            self.invert_and_unrle_asked(&Self::ask(r, n, p, k), out, rle_runs, k)
+         }
+     }
+     fn invert(&mut self, l: &[u8], c: &[u32; 256], p: u32, out: &mut Vec<u8>) {
+@@ -3456,6 +3584,8 @@ fn records_of(l: &[u8]) -> Vec<u16> {
+     recs
+ }
+ 
++#[cfg(all(target_arch = "x86_64", not(miri)))]
++mod count;
+ mod endpoint;
+ #[cfg(feature = "split-flatq")]
+ mod flatq;
+@@ -3759,6 +3889,14 @@ mod allocation_tests {
+     }
+ }
+ 
++#[cfg(all(
++    test,
++    feature = "out-scratch-flat",
++    target_os = "linux",
++    target_arch = "x86_64",
++    not(miri)
++))]
++mod asked_tests;
+ #[cfg(all(test, feature = "out-scratch-flat"))]
+ mod direct_spell_tests;
+ 
+@@ -3769,38 +3907,36 @@ pub(crate) use out_tail_tour::program::Program;
+ 
+ #[cfg(feature = "out-scratch-flat")]
+ impl OpenCellsOf<false> {
+-    #[allow(clippy::too_many_arguments)]
++    /// The block's deferred program into `plan`, its page tape in `scratch`, and the block's length
++    /// once it is written out; `None` where the open kernel does not take it. If that is for a stop
++    /// in the first pass, `a` says so from then on. The construction uses `work`, which grows only
++    /// here and for `front-ranks`, by as much as the block needs.
+     pub(crate) fn try_program(
+         &mut self,
+-        runs: &Runs,
+-        n: usize,
+-        p: u32,
++        a: &mut Asked<'_, false>,
+         work: &mut Vec<u8>,
+         scratch: &mut Vec<u8>,
+         plan: &mut Program,
+         k: Kernels,
+     ) -> Option<usize> {
+-        let recs = runs.records();
+-        let cap = Self::cap(recs.len(), n, p)?;
+-        if cap.m != u32::MAX
+-            && !crate::cells::lazy_counts_admit(recs.len(), n)
+-            && !within_cap(recs, p, LIMIT, cap)
+-        {
+-            return None;
+-        }
+-        // The page tape goes to `scratch`; construction uses `work`.
++        let cap = self.within(a, None)?;
++        let (n, recs) = (a.n, a.runs.records());
++        crate::runs::room(work, n + INLINE);
+         self.open.rle_meta.enabled = true;
+         let built = self.open.construct_capped::<true, true>(
+             recs,
+-            records_injective(recs),
++            a.runs.is_injective() || records_injective(recs),
+             n as u32,
+-            p,
++            a.p,
+             LIMIT,
+             cap,
+             work,
+             k.avx2,
+         );
+         self.open.rle_meta.enabled = false;
++        if built.is_none() {
++            a.answer = Answer::Stops(0);
++        }
+         let (stats, root, bits) = built?;
+         let captured = plan.capture(&mut self.open, n, stats.retained, root, bits, scratch);
+         if captured.is_some() {
+diff --git a/src/open/direct_spell_tests.rs b/src/open/direct_spell_tests.rs
+--- a/src/open/direct_spell_tests.rs
++++ b/src/open/direct_spell_tests.rs
+@@ -344,7 +344,7 @@ fn miri_runs_reuse_resets_injective_flag() {
+     sb.bytes.push(2); // lit rank 1
+     sb.bytes.push(3); // lit rank 2
+     sb.bytes.push(0); // RUNA (1)
+-    let compact = CompactSymbols {
++    let mut compact = CompactSymbols {
+         crc: 0,
+         orig_ptr: 0,
+         seq_to_unseq: seq_inj,
+@@ -352,7 +352,7 @@ fn miri_runs_reuse_resets_injective_flag() {
+         eob: 4, // in_use = 3
+         max_len: 100_000,
+     };
+-    let n1 = runs::front_compact(&compact, &mut r, Kernels::detect()).unwrap();
++    let n1 = runs::front_compact(&mut compact, &mut r, Kernels::detect()).unwrap();
+     assert!(n1 > 0);
+     assert!(
+         r.is_injective(),
+@@ -386,7 +386,7 @@ fn miri_runs_reuse_resets_injective_flag() {
+     assert_eq!(out_open, out_seg);
+ 
+     // 3. Re-arm injective=true, then reuse via `front_scalar` with duplicate byte => false.
+-    runs::front_compact(&compact, &mut r, Kernels::detect()).unwrap();
++    runs::front_compact(&mut compact, &mut r, Kernels::detect()).unwrap();
+     assert!(r.is_injective());
+     runs::front_scalar(&syms_dup, &mut r).unwrap();
+     assert!(
+@@ -395,7 +395,7 @@ fn miri_runs_reuse_resets_injective_flag() {
+     );
+ 
+     // 4. Re-arm injective=true, then mutate via `records_mut()` => false.
+-    runs::front_compact(&compact, &mut r, Kernels::detect()).unwrap();
++    runs::front_compact(&mut compact, &mut r, Kernels::detect()).unwrap();
+     assert!(r.is_injective());
+     let _ = r.records_mut();
+     assert!(!r.is_injective(), "records_mut() must clear injective");
+diff --git a/src/parallel.rs b/src/parallel.rs
+--- a/src/parallel.rs
++++ b/src/parallel.rs
+@@ -396,6 +396,9 @@ struct Shared {
+     worker_cv: Condvar,
+     /// `State::cancelled`, readable without the lock (a worker skipping its job)
+     stopped: AtomicBool,
++    /// the first place whose block a plain worker has refused so far: the reader ends there, so
++    /// nothing is made for a block behind it (a worker skipping its job, or the rest of it)
++    refused: AtomicU64,
+     /// mirror of `State::ready.bytes` updated under `state`, for lock-free worker fast-path
+     ready_bytes: AtomicUsize,
+     slots: u64,
+@@ -418,6 +421,7 @@ impl Shared {
+             scan_cv: Condvar::new(),
+             worker_cv: Condvar::new(),
+             stopped: AtomicBool::new(false),
++            refused: AtomicU64::new(u64::MAX),
+             ready_bytes: AtomicUsize::new(0),
+             slots,
+             cap,
+@@ -445,6 +449,11 @@ impl Shared {
+         self.stopped.store(true, Ordering::Release);
+     }
+ 
++    /// Whether a block before `place` has been refused: then the reader never comes to `place`
++    fn behind_a_refused(&self, place: u64) -> bool {
++        self.refused.load(Ordering::Acquire) < place
++    }
++
+     /// Wake everyone waiting on the state (after a cancel)
+     fn wake_all(&self) {
+         self.cv.notify_all();
+@@ -1753,7 +1762,7 @@ fn worker<I: super::bwt::InverseBwt>(shared: &Shared, jobs: &Jobs, k: Kernels) {
+             return;
+         };
+         mark!(JobGot, place);
+-        if shared.stopped.load(Ordering::Acquire) {
++        if shared.stopped.load(Ordering::Acquire) || shared.behind_a_refused(place) {
+             continue; // (drain the queue, so the scanner never waits on it)
+         }
+         if let Some(cap) = shared.cap {
+@@ -1779,12 +1788,15 @@ fn worker<I: super::bwt::InverseBwt>(shared: &Shared, jobs: &Jobs, k: Kernels) {
+                 feature = "ideal-rle1",
+             ))]
+             let _ideal_block = crate::ideal::enter_block(place);
+-            super::decode_owned(&mut symbols, k, &mut scratch, |n, syms| {
++            super::decode_wanted(&mut symbols, k, &mut scratch, |n, syms| {
++                if shared.behind_a_refused(place) {
++                    return None;
++                }
+                 let mut st = shared.lock();
+                 if syms.bytes.capacity() > 0 && st.free_syms.len() < slots {
+                     st.free_syms.push(syms);
+                 }
+-                if n >= POOLED_FROM {
++                Some(if n >= POOLED_FROM {
+                     Shared::pop_free_out(&mut st).unwrap_or_else(|| {
+                         #[cfg(test)]
+                         st.count_fresh_out();
+@@ -1792,7 +1804,7 @@ fn worker<I: super::bwt::InverseBwt>(shared: &Shared, jobs: &Jobs, k: Kernels) {
+                     })
+                 } else {
+                     Vec::new()
+-                }
++                })
+             })
+         }));
+         #[cfg(feature = "phase-counters")]
+@@ -1816,6 +1828,9 @@ fn worker<I: super::bwt::InverseBwt>(shared: &Shared, jobs: &Jobs, k: Kernels) {
+             block: Some(place),
+             bit: Some(bit),
+         });
++        if res.is_err() {
++            shared.refused.fetch_min(place, Ordering::AcqRel);
++        }
+         let mut st = shared.lock();
+         let wake = shared.insert_locked(&mut st, place, res);
+         #[cfg(feature = "trace")]
+@@ -2038,7 +2053,7 @@ struct Inverted {
+ /// tiling's whole check, made here, so that no later stage refuses the records; records
+ /// that fail it are a bug in `runs::front_compact` (a debug build stops here), and the block is
+ /// then staged by its column, which still gives the right bytes.
+-fn front_stage(b: &CompactSymbols, f: &mut Front, k: Kernels) -> Result<usize, ErrorKind> {
++fn front_stage(b: &mut CompactSymbols, f: &mut Front, k: Kernels) -> Result<usize, ErrorKind> {
+     f.by_runs = false;
+     if super::runs::takes_runs_compact(b) {
+         let n = super::runs::front_compact(b, &mut f.runs, k)?;
+@@ -2272,9 +2287,9 @@ enum Staging {
+ 
+ /// A job's move-to-front into `f`. A panic resets `f`.
+ fn stage(shared: &Shared, job: Job, f: &mut Front, front: usize, k: Kernels) -> Staging {
+-    let (place, bit, symbols) = job;
++    let (place, bit, mut symbols) = job;
+     mark!(MtfStart, place);
+-    let r = catch_unwind(AssertUnwindSafe(|| front_stage(&symbols, f, k)));
++    let r = catch_unwind(AssertUnwindSafe(|| front_stage(&mut symbols, f, k)));
+     mark!(MtfEnd, place);
+     let s = Staged {
+         place,
+@@ -3116,7 +3131,7 @@ fn take_job(st: &mut HubState, o: &Outer) -> SvcTask {
+ /// A block's move-to-front (and its primary index's check) into `front`, then queued for
+ /// the teams; its error published, or its panic made its `Internal` error
+ fn prepare(shared: &Shared, hub: &Hub, o: &Outer, job: Job, mut front: Front, k: Kernels) {
+-    let (place, bit, symbols) = job;
++    let (place, bit, mut symbols) = job;
+     mark!(JobGot, place);
+     if shared.lock().cancelled {
+         return hub.retire(o, Some(front), None);
+@@ -3126,7 +3141,7 @@ fn prepare(shared: &Shared, hub: &Hub, o: &Outer, job: Job, mut front: Front, k:
+         if hub.fault == Some(ServiceFault::Prepare { place }) {
+             panic!("an injected panic in block {place}'s preparing");
+         }
+-        front_stage(&symbols, &mut front, k)
++        front_stage(&mut symbols, &mut front, k)
+     }));
+     mark!(MtfEnd, place);
+     match r {
+@@ -5194,7 +5209,7 @@ mod front_tests {
+ 
+                 *f.runs.records_mut() = vec![UNTOUCHED];
+                 f.ll = vec![0xee; 3];
+-                assert_eq!(front_stage(&b, &mut f, kern), Ok(n), "case {i}");
++                assert_eq!(front_stage(&mut b, &mut f, kern), Ok(n), "case {i}");
+                 assert_eq!((f.by_runs, f.rows), (want_path, n), "case {i}: staged");
+                 let took_records = *f.runs.records_mut() != [UNTOUCHED];
+                 assert_eq!(took_records, want_path, "case {i}: the records written");
+@@ -5260,11 +5275,11 @@ mod front_tests {
+             let mut f = Front::default();
+             b.orig_ptr = ll.len() as u32;
+             assert_eq!(
+-                front_stage(&b, &mut f, Kernels::detect()),
++                front_stage(&mut b, &mut f, Kernels::detect()),
+                 Err(ErrorKind::BadOrigPtr)
+             );
+             b.orig_ptr -= 1;
+-            assert_eq!(front_stage(&b, &mut f, Kernels::detect()), Ok(ll.len()));
++            assert_eq!(front_stage(&mut b, &mut f, Kernels::detect()), Ok(ll.len()));
+         }
+     }
+ }
+@@ -5278,6 +5293,15 @@ mod plateau_tests;
+ #[cfg(test)]
+ mod service_unwind_tests;
+ 
++#[cfg(all(
++    test,
++    target_os = "linux",
++    target_arch = "x86_64",
++    not(miri),
++    not(feature = "scan-oracle")
++))]
++mod refused_tests;
++
+ #[cfg(test)]
+ // (`..Kernels::scalar()` fills aarch64's NEON/PMULL fields; elsewhere it fills nothing)
+ #[allow(clippy::needless_update)]
+diff --git a/src/placed/contiguous.rs b/src/placed/contiguous.rs
+--- a/src/placed/contiguous.rs
++++ b/src/placed/contiguous.rs
+@@ -11,7 +11,7 @@
+ use super::{header_level, read48, PAGE, WINDOW_PER_WORKER};
+ use crate::bits::Bits;
+ use crate::block::{self, CompactItem, Item, ScanScratch, SymBuf, BLOCK_MAGIC, END_MAGIC};
+-use crate::bwt::{InverseBwt, OpenCells};
++use crate::bwt::{InverseBwt, OpenCells, Segmented};
+ use crate::pooled::{find_blocks, last_probe};
+ use crate::rle::{self, Run};
+ use crate::{crc, mtf, runs, Error, Kernels, Scratch};
+@@ -93,11 +93,19 @@ struct Plan {
+     crc: u32,
+ }
+ 
++/// What a worker reads a block with
+ #[derive(Default)]
+ struct Decoder {
+-    scratch: Scratch<OpenCells>,
+     scan: ScanScratch,
+     syms: SymBuf,
++}
++
++/// What a worker inverts a block with, and keeps for its next. It has it from the pool when the
++/// block is read, and gives it back when the block is planned: in between it is what the block
++/// needs, and at other times another worker may need it more (`Pool::fit`).
++#[derive(Default)]
++struct Kept {
++    scratch: Scratch<OpenCells>,
+     /// what `front-ranks` writes. Here and not in `Scratch`, whose layout every other route shares.
+     #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+     ranks: runs::ranks::Ranks,
+@@ -112,11 +120,15 @@ fn item_window(data: &[u8], bit: u64) -> &[u8] {
+ }
+ 
+ impl Decoder {
+-    /// The compact pool's scan and inversion, followed by #2835's RLE1 plan (or directly
+-    /// settled into `buf.pre` with its verified CRC when `invert_and_unrle_runs` succeeds).
+-    /// The column path transfers its scratch allocation to the same buffer.
++    /// The compact pool's scan and inversion, followed by #2835's RLE1 plan (or directly settled
++    /// into `buf.pre` with its verified CRC when `invert_and_unrle_runs` succeeds). The column path
++    /// transfers its scratch allocation to the same buffer. `None` for a block that is refused, and
++    /// once another has been: what an attempt that has ended would make is not made.
++    #[allow(clippy::too_many_arguments)]
+     fn plan(
+         &mut self,
++        pool: &Pool,
++        me: usize,
+         data: &[u8],
+         bit: u64,
+         level: u32,
+@@ -124,7 +136,7 @@ impl Decoder {
+         k: Kernels,
+     ) -> Option<Plan> {
+         let mut br = Bits::at(item_window(data, bit), bit);
+-        let (CompactItem::Block(b), _) = block::read_item_compact_with_scratch(
++        let (CompactItem::Block(mut b), _) = block::read_item_compact_with_scratch(
+             &mut br,
+             level,
+             mem::take(&mut self.syms),
+@@ -137,91 +149,56 @@ impl Decoder {
+         if br.overran() {
+             return None;
+         }
+-        let s = &mut self.scratch;
+         #[cfg(feature = "out-scratch-flat")]
+         if let Some(prog) = buf.program.as_mut() {
+             prog.reset();
+         }
+-        let ptr = b.orig_ptr;
+         buf.settled_crc = None;
+-        let len = if s.inverse.reads_runs() && runs::takes_runs_compact(&b) {
+-            #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+-            if b.max_len >= 65_536 {
+-                if let Some(n) = runs::ranks::try_front(&b, &mut self.ranks, &mut s.rle, k, false) {
+-                    if n >= 65_536 {
+-                        let program = buf.program.get_or_insert_with(Box::default);
+-                        if let Some(len) = s.inverse.try_program_ranks(
+-                            &self.ranks,
+-                            n,
+-                            &mut s.rle,
+-                            &mut buf.pre,
+-                            program,
+-                            k,
+-                        ) {
+-                            self.syms = b.syms;
+-                            return Some(Plan {
+-                                end: br.bit_pos(),
+-                                level,
+-                                len,
+-                                crc: b.crc,
+-                            });
+-                        }
+-                    }
+-                }
+-            }
+-            let n = runs::front_compact(&b, &mut s.runs, k).ok()?;
+-            if ptr as usize >= n {
+-                return None;
+-            }
+-            #[cfg(feature = "out-scratch-flat")]
+-            if n >= 65_536 {
+-                let program = buf.program.get_or_insert_with(Box::default);
+-                if let Some(len) =
+-                    s.inverse
+-                        .try_program(&s.runs, n, ptr, &mut s.rle, &mut buf.pre, program, k)
+-                {
+-                    self.syms = b.syms;
+-                    return Some(Plan {
+-                        end: br.bit_pos(),
+-                        level,
+-                        len,
+-                        crc: b.crc,
+-                    });
+-                }
+-            }
+-            buf.pre.reserve(n.saturating_sub(buf.pre.len()));
+-            match s
+-                .inverse
+-                .invert_and_unrle_runs(&s.runs, n, ptr, &mut buf.pre, &mut buf.runs, k)
+-            {
+-                crate::bwt::RunsInvertResult::FinishedCrc(crc) => {
+-                    if crc != b.crc {
+-                        return None;
+-                    }
+-                    buf.settled_crc = Some(crc);
+-                    buf.runs.clear();
+-                    buf.pre.len()
+-                }
+-                crate::bwt::RunsInvertResult::Inverted => {
+-                    if buf.pre.len() != n {
+-                        return None;
+-                    }
+-                    rle::plan(&buf.pre, &mut buf.runs, k).ok()?
+-                }
+-                crate::bwt::RunsInvertResult::NotHandled => {
+-                    if !s.inverse.invert_runs(&s.runs, n, ptr, &mut buf.pre, k)
+-                        || buf.pre.len() != n
+-                    {
+-                        return None;
+-                    }
+-                    rle::plan(&buf.pre, &mut buf.runs, k).ok()?
+-                }
+-            }
+-        } else {
+-            let n = mtf::mtf_compact(&b, &mut s.ll, &mut s.counts, k).ok()?;
++        let mut kept = pool.kept(me)?;
++        let len = kept.invert(pool, &mut b, buf, k);
++        pool.give(me, kept);
++        let len = len?;
++        self.syms = b.syms;
++        Some(Plan {
++            end: br.bit_pos(),
++            level,
++            len,
++            crc: b.crc,
++        })
++    }
++}
++
++/// The bytes that the open kernel's walk may write past a block's
++const PAST: usize = 16;
++
++impl Kept {
++    /// The block's bytes before RLE1, or the program that writes them, into `buf`, and its length.
++    ///
++    /// Whether the open kernel may take a block of run records is asked once (`OpenCells::ask`),
++    /// and the answer handed to each of the up to three inversions that would ask it again.
++    ///
++    /// What the block needs of the large buffers is known before each is written to: the records
++    /// from the symbols, the table and the bytes from the rows. One that is too small is changed for
++    /// one at rest (`Pool::fit`), or else made anew, as large as the block needs it.
++    fn invert(
++        &mut self,
++        pool: &Pool,
++        b: &mut block::CompactSymbols,
++        buf: &mut Buffer,
++        k: Kernels,
++    ) -> Option<usize> {
++        let s = &mut self.scratch;
++        let ptr = b.orig_ptr;
++        if !(s.inverse.reads_runs() && runs::takes_runs_compact(b)) {
++            // (it goes to `buf`, whose own comes here: with the room that the other blocks want of it)
++            let bytes = b.max_len + PAST;
++            pool.fit(&mut s.ll, |o| &mut o.scratch.ll, Vec::capacity, bytes)?;
++            runs::room(&mut s.ll, bytes);
++            let n = mtf::mtf_compact(b, &mut s.ll, &mut s.counts, k).ok()?;
+             if ptr as usize >= n {
+                 return None;
+             }
++            pool.table(s.inverse.table(), n)?;
+             if s.inverse.invert_in_place(&mut s.ll, &s.counts, ptr) {
+                 mem::swap(&mut buf.pre, &mut s.ll);
+             } else {
+@@ -230,15 +207,108 @@ impl Decoder {
+             if buf.pre.len() != n {
+                 return None;
+             }
+-            rle::plan(&buf.pre, &mut buf.runs, k).ok()?
+-        };
+-        self.syms = b.syms;
+-        Some(Plan {
+-            end: br.bit_pos(),
+-            level,
+-            len,
+-            crc: b.crc,
+-        })
++            return rle::plan(&buf.pre, &mut buf.runs, k).ok();
++        }
++        #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
++        if b.max_len >= 65_536 {
++            if let Some(n) = runs::ranks::try_front(b, &mut self.ranks, &mut s.rle, k, false) {
++                if n >= 65_536 {
++                    let program = buf.program.get_or_insert_with(Box::default);
++                    if let Some(len) = s.inverse.try_program_ranks(
++                        &self.ranks,
++                        n,
++                        &mut s.rle,
++                        &mut buf.pre,
++                        program,
++                        k,
++                    ) {
++                        return Some(len);
++                    }
++                }
++            }
++        }
++        let records = runs::room_for_records(b.syms.bytes.len(), b.max_len);
++        pool.fit(
++            &mut s.runs,
++            |o| &mut o.scratch.runs,
++            runs::Runs::room,
++            records,
++        )?;
++        let n = runs::front_compact_or_none(b, &mut s.runs, k)?;
++        if ptr as usize >= n {
++            return None;
++        }
++        // whether the open kernel may take the block: asked once, for all that follows
++        #[cfg_attr(not(feature = "out-scratch-flat"), allow(unused_mut))]
++        let mut asked = OpenCells::ask(&s.runs, n, ptr, k);
++        #[cfg(feature = "out-scratch-flat")]
++        if n >= 65_536 {
++            let program = buf.program.get_or_insert_with(Box::default);
++            if let Some(len) =
++                s.inverse
++                    .try_program(&mut asked, &mut s.rle, &mut buf.pre, program, k)
++            {
++                return Some(len);
++            }
++        }
++        if !asked.perhaps() {
++            pool.table(s.inverse.table(), n)?;
++            pool.fit_bytes(&mut buf.pre, n + PAST);
++        }
++        runs::room(&mut buf.pre, n + PAST);
++        #[cfg(feature = "out-scratch-flat")]
++        let done = s
++            .inverse
++            .invert_and_unrle_asked(&asked, &mut buf.pre, &mut buf.runs, k);
++        #[cfg(not(feature = "out-scratch-flat"))]
++        let done = crate::bwt::RunsInvertResult::NotHandled;
++        match done {
++            crate::bwt::RunsInvertResult::FinishedCrc(crc) => {
++                if crc != b.crc {
++                    return None;
++                }
++                buf.settled_crc = Some(crc);
++                buf.runs.clear();
++                return Some(buf.pre.len());
++            }
++            crate::bwt::RunsInvertResult::Inverted => {}
++            crate::bwt::RunsInvertResult::NotHandled => {
++                if !s.inverse.invert_asked(&asked, &mut buf.pre, k) {
++                    return None;
++                }
++            }
++        }
++        if buf.pre.len() != n {
++            return None;
++        }
++        rle::plan(&buf.pre, &mut buf.runs, k).ok()
++    }
++}
++
++/// `mine`, where it is smaller than a block's `need`, for the largest of `rest` that is larger than
++/// it and has room for no more than that need and a thirty-second part of it.
++///
++/// A worker's buffer comes to be larger here by its own block's need alone, but for that
++/// thirty-second part, and the one that it is changed for by nothing: that gets a smaller one. So
++/// each is, however the blocks fall to the workers, at most by that part larger than if everyone had
++/// kept its own.
++///
++/// This holds for what has one size, which is known before it is written to. What would go along with
++/// it unseen, such as a list that is as long as some other block's runs, would be missed where it was
++/// and made there again. So such a thing stays where it is.
++fn change<'t, T: 't>(
++    mine: &mut T,
++    rest: impl Iterator<Item = &'t mut T>,
++    size: impl Fn(&T) -> usize,
++    need: usize,
++) {
++    let have = size(mine);
++    if have < need {
++        let larger = have + 1..=need + need / 32;
++        let best = rest.filter(|t| larger.contains(&size(t)));
++        if let Some(best) = best.max_by_key(|t| size(t)) {
++            mem::swap(mine, best);
++        }
+     }
+ }
+ 
+@@ -329,6 +399,8 @@ struct State<'a> {
+     plans: Vec<Option<Plan>>,
+     pending: Vec<Option<Buffer>>,
+     free: Vec<Buffer>,
++    /// each worker's, while it inverts no block
++    kept: Vec<Option<Box<Kept>>>,
+     failed: bool,
+     /// Whole length required by the next unassigned block. Zero while running.
+     need: usize,
+@@ -341,6 +413,73 @@ struct Pool<'a> {
+ }
+ 
+ impl<'a> Pool<'a> {
++    fn new(state: State<'a>, workers: usize) -> Self {
++        let mut state = state;
++        // (made before the threads begin: where blocks are tiny, the time in which each made its own
++        // was enough for a further worker to come to a block, and to buffers for it)
++        state.kept.resize_with(workers, || Some(Box::default()));
++        Pool {
++            state: Mutex::new(state),
++            moved: Condvar::new(),
++            window: workers * WINDOW_PER_WORKER,
++        }
++    }
++
++    /// What worker `me` inverts its blocks with; `None` once a block has been refused
++    fn kept(&self, me: usize) -> Option<Box<Kept>> {
++        let mut st = self.state.lock().unwrap();
++        if st.failed {
++            return None;
++        }
++        st.kept[me].take()
++    }
++
++    fn give(&self, me: usize, kept: Box<Kept>) {
++        self.state.lock().unwrap().kept[me] = Some(kept);
++    }
++
++    /// One of a worker's buffers before a block is written to it, `change`d for another worker's
++    /// that is at rest (`of` one's `Kept`). `None` once a block has been refused: then no more is
++    /// made for this one.
++    ///
++    /// A worker has the pool's next block, whichever that is, and what it made for its last one may
++    /// be of no use for this. Were each to keep its own, then every worker would come to have a
++    /// table once it had met a block that wants one, though never two were in use at once; and which
++    /// worker meets which block is a matter of who is done first.
++    fn fit<T>(
++        &self,
++        mine: &mut T,
++        of: impl Fn(&mut Kept) -> &mut T,
++        size: impl Fn(&T) -> usize,
++        need: usize,
++    ) -> Option<()> {
++        let mut st = self.state.lock().unwrap();
++        if st.failed {
++            return None;
++        }
++        let rest = st.kept.iter_mut().flatten().map(|kept| of(kept));
++        change(mine, rest, size, need);
++        Some(())
++    }
++
++    /// `fit` for the table of a block of `rows` rows; if none has room, one is made for this block.
++    /// The buffers that the table is walked into go with it: at rest their size is the table's
++    /// (`SegScratch::give_back`).
++    fn table(&self, mine: &mut Segmented, rows: usize) -> Option<()> {
++        self.fit(mine, |o| o.scratch.inverse.table(), Segmented::rows, rows)?;
++        mine.make_room(rows);
++        Some(())
++    }
++
++    /// `fit` for the bytes of the block's own buffer, which the worker had before it knew the block's
++    /// rows. The buffer's list of runs and its program are as large as other blocks made them: they
++    /// stay with it.
++    fn fit_bytes(&self, mine: &mut Vec<u8>, bytes: usize) {
++        let mut st = self.state.lock().unwrap();
++        let rest = st.free.iter_mut().map(|buf| &mut buf.pre);
++        change(mine, rest, Vec::capacity, bytes);
++    }
++
+     fn cancel(&self) {
+         self.state.lock().unwrap_or_else(|e| e.into_inner()).failed = true;
+         self.moved.notify_all();
+@@ -380,6 +519,7 @@ impl<'a> Pool<'a> {
+ 
+     fn worker(
+         &self,
++        me: usize,
+         data: &[u8],
+         bits: &[u64],
+         levels: &[u32],
+@@ -389,7 +529,7 @@ impl<'a> Pool<'a> {
+         while let Some(job) = self.take() {
+             match job {
+                 Work::Plan(i, mut buf) => {
+-                    let plan = decoder.plan(data, bits[i], levels[i], &mut buf, k)?;
++                    let plan = decoder.plan(self, me, data, bits[i], levels[i], &mut buf, k)?;
+                     let mut st = self.state.lock().unwrap();
+                     st.plans[i] = Some(plan);
+                     st.pending[i] = Some(buf);
+@@ -466,6 +606,7 @@ impl State<'static> {
+             plans: vec![None; count],
+             pending: (0..count).map(|_| None).collect(),
+             free: Vec::new(),
++            kept: Vec::new(),
+             failed: false,
+             need: 0,
+         }
+@@ -483,6 +624,7 @@ impl State<'_> {
+             plans: self.plans,
+             pending: self.pending,
+             free: self.free,
++            kept: self.kept,
+             failed: self.failed,
+             need: 0,
+         }
+@@ -523,17 +665,13 @@ impl<'a> Decode<'a> {
+     }
+ 
+     fn epoch<'b>(&mut self, state: State<'b>) -> Option<State<'b>> {
+-        let pool = Pool {
+-            state: Mutex::new(state),
+-            moved: Condvar::new(),
+-            window: self.decoders.len() * WINDOW_PER_WORKER,
+-        };
+-        let run = |decoder: &mut Decoder| {
++        let pool = Pool::new(state, self.decoders.len());
++        let run = |me: usize, decoder: &mut Decoder| {
+             // Wake every waiter even when a speculative parse panics. No
+             // reference to the destination survives the enclosing scope.
+             if !matches!(
+                 catch_unwind(AssertUnwindSafe(|| {
+-                    pool.worker(self.data, self.bits, &self.levels, self.k, decoder)
++                    pool.worker(me, self.data, self.bits, &self.levels, self.k, decoder)
+                 })),
+                 Ok(Some(()))
+             ) {
+@@ -542,16 +680,17 @@ impl<'a> Decode<'a> {
+         };
+         std::thread::scope(|scope| {
+             let (primary, others) = self.decoders.split_first_mut().unwrap();
+-            for decoder in others {
++            let run = &run;
++            for (i, decoder) in others.iter_mut().enumerate() {
+                 if std::thread::Builder::new()
+-                    .spawn_scoped(scope, || run(decoder))
++                    .spawn_scoped(scope, move || run(i + 1, decoder))
+                     .is_err()
+                 {
+                     pool.cancel();
+                     return;
+                 }
+             }
+-            run(primary);
++            run(0, primary);
+         });
+         let st = pool.state.into_inner().ok()?;
+         if st.failed {
+@@ -675,6 +814,11 @@ pub fn decode_limited(
+     recover(data, threads, direct)
+ }
+ 
++#[cfg(all(test, target_os = "linux", target_arch = "x86_64", not(miri)))]
++mod pool_tests;
++#[cfg(all(test, target_os = "linux", target_arch = "x86_64", not(miri)))]
++mod worker_tests;
++
+ // Included by CI's `--features pooled-division --lib pooled` filter.
+ #[cfg(all(test, not(miri)))]
+ mod pooled_contiguous_tests {
+@@ -779,7 +923,7 @@ mod pooled_contiguous_tests {
+             let (mut got, mut out) = (runs::Runs::default(), Vec::new());
+             for (i, enc) in encs.iter().enumerate() {
+                 let mut br = Bits::at(enc, 32);
+-                let (CompactItem::Block(b), _) = block::read_item_compact_with_scratch(
++                let (CompactItem::Block(mut b), _) = block::read_item_compact_with_scratch(
+                     &mut br,
+                     9,
+                     SymBuf::default(),
+@@ -792,7 +936,7 @@ mod pooled_contiguous_tests {
+                 assert_eq!(!b.syms.pos256.is_empty(), wide, "stream {i}");
+                 let taken = runs::ranks::try_front(&b, &mut ranks, &mut out, k, false);
+                 assert_eq!(taken.is_some(), on && !wide, "stream {i}");
+-                let n = runs::front_compact(&b, &mut got, k).unwrap();
++                let n = runs::front_compact(&mut b, &mut got, k).unwrap();
+                 assert!(n >= 65_536 && taken.is_none_or(|t| t == n), "stream {i}");
+             }
+         }
+diff --git a/src/read.rs b/src/read.rs
+--- a/src/read.rs
++++ b/src/read.rs
+@@ -360,7 +360,19 @@ impl<R: Read + Send + 'static> BzReader<R> {
+                 // the read's error and cancels the decode, so the reader is not left
+                 // waiting for input that will never come)
+                 let _unwind = CancelOnUnwind(&d, &e);
++                let failed = |err| {
++                    *e.lock().unwrap_or_else(|p| p.into_inner()) = Some(err);
++                    d.cancel();
++                };
+                 loop {
++                    // (a chunk is asked for once there is a byte for it: at the input's end one
++                    // would lie beside what the workers make for its first blocks)
++                    let mut first = [0];
++                    match read_full(&mut r, &mut first) {
++                        Ok(0) => break,
++                        Ok(_) => {}
++                        Err(err) => return failed(err),
++                    }
+                     // (a chunk the scanner is done with, where there is one: its bytes are
+                     // overwritten, so it is not zeroed again unless it grows; else a new one,
+                     // zeroed by the allocator, so that a short input touches only its pages)
+@@ -369,18 +381,17 @@ impl<R: Read + Send + 'static> BzReader<R> {
+                         buf = vec![0u8; CHUNK];
+                     }
+                     buf.resize(CHUNK, 0);
+-                    let n = match read_full(&mut r, &mut buf) {
+-                        Ok(n) => n,
+-                        Err(err) => {
+-                            *e.lock().unwrap_or_else(|p| p.into_inner()) = Some(err);
+-                            d.cancel();
+-                            return;
+-                        }
++                    buf[0] = first[0];
++                    let n = match read_full(&mut r, &mut buf[1..]) {
++                        Ok(n) => 1 + n,
++                        Err(err) => return failed(err),
+                     };
+-                    if n == 0 {
+-                        break;
+-                    }
+                     buf.truncate(n);
++                    if n < CHUNK {
++                        // (the input's last: the scanner has it until it comes to the end, while
++                        // the first blocks of a short input are inverted)
++                        buf.shrink_to_fit();
++                    }
+                     if d.write(buf).is_err() {
+                         return;
+                     }
+@@ -611,12 +622,16 @@ impl<R: Read> Seq<R> {
+                 Ok(CompactEvent::Block {
+                     index,
+                     bit,
+-                    symbols,
++                    mut symbols,
+                     ..
+                 }) => {
+                     let before = buf.len();
+-                    let res =
+-                        decode_routed_block_compact(&symbols, self.kernels, &mut self.scratch, buf);
++                    let res = decode_routed_block_compact(
++                        &mut symbols,
++                        self.kernels,
++                        &mut self.scratch,
++                        buf,
++                    );
+                     self.syms = symbols.syms;
+                     if let Err(kind) = res {
+                         buf.truncate(before);
+@@ -657,11 +672,11 @@ impl<R: Read> Seq<R> {
+                 Ok(CompactEvent::Block {
+                     index,
+                     bit,
+-                    symbols,
++                    mut symbols,
+                     ..
+                 }) => {
+                     if let Err(kind) = decode_routed_block_compact(
+-                        &symbols,
++                        &mut symbols,
+                         self.kernels,
+                         &mut self.scratch,
+                         &mut self.out,
+@@ -889,6 +904,101 @@ mod tests {
+     }
+ }
+ 
++#[cfg(all(test, target_os = "linux", target_arch = "x86_64", not(miri)))]
++mod feeder_tests {
++    use super::*;
++    use crate::closed_pages::held;
++
++    /// Bytes in parts, each part's end told once (`Ok(0)`) before the next begins, and what the thread
++    /// that reads them holds as it asks for a chunk's first byte
++    struct Parts {
++        parts: Vec<Vec<u8>>,
++        part: usize,
++        at: usize,
++        /// bytes given so far, and those since a chunk began
++        given: usize,
++        chunk: usize,
++        fail: bool,
++        seen: Arc<Mutex<Vec<(isize, usize)>>>,
++    }
++
++    impl Read for Parts {
++        fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
++            if self.chunk == 0 {
++                self.seen.lock().unwrap().push((held(), self.given));
++            }
++            let Some(part) = self.parts.get(self.part) else {
++                return if self.fail {
++                    Err(io::Error::other("broken"))
++                } else {
++                    Ok(0)
++                };
++            };
++            let n = buf.len().min(part.len() - self.at).min(1 << 20);
++            buf[..n].copy_from_slice(&part[self.at..self.at + n]);
++            (self.at, self.given) = (self.at + n, self.given + n);
++            self.chunk = if n == 0 { 0 } else { (self.chunk + n) % CHUNK };
++            if n == 0 {
++                (self.part, self.at) = (self.part + 1, 0);
++            }
++            Ok(n)
++        }
++    }
++
++    /// Nothing is held for a chunk before its first byte is there: not at the end of a short input, nor
++    /// where the input ends with a chunk; and nothing but its bytes for one that was not filled. And an
++    /// input goes on behind an end, as it did
++    #[test]
++    fn a_chunk_is_asked_for_once_it_has_a_byte() {
++        let mut g = crate::closed_pages::Rnd(0x1f2e_79b9_7f4a_7c15);
++        let raw: Vec<u8> = (0..2 * CHUNK + 90_000)
++            .map(|_| g.below(251) as u8)
++            .collect();
++        let file = crate::placed::tests::bzip2(&raw, "-9");
++        assert!(file.len() > 2 * CHUNK - 200_000);
++        let short = crate::placed::tests::bzip2(&raw[..300_000], "-1");
++        let ends = |parts: &[&[u8]]| parts.iter().map(|p| p.to_vec()).collect::<Vec<_>>();
++        for (parts, chunks, fail, want) in [
++            (ends(&[&short]), 1, false, Some(&raw[..300_000])),
++            (ends(&[&short]), 1, true, None),
++            (
++                ends(&[&short[..70_000], &short[70_000..]]),
++                2,
++                false,
++                Some(&raw[..300_000]),
++            ),
++            (
++                ends(&[&file]),
++                file.len().div_ceil(CHUNK),
++                false,
++                Some(&raw[..]),
++            ),
++            (ends(&[&file[..CHUNK]]), 1, false, None),
++        ] {
++            let seen = Arc::new(Mutex::new(Vec::new()));
++            let parts = Parts {
++                parts,
++                part: 0,
++                at: 0,
++                given: 0,
++                chunk: 0,
++                fail,
++                seen: seen.clone(),
++            };
++            let mut got = Vec::new();
++            let end = BzReader::parallel(parts, 2).read_to_end(&mut got);
++            assert_eq!(end.is_err(), want.is_none());
++            assert!(want.map_or(true, |want| got == want));
++            let seen = seen.lock().unwrap();
++            // (one for each end that was told, and the last)
++            assert!(seen.len() > chunks, "{seen:?}");
++            for &(held, given) in seen.iter() {
++                assert!(held < given as isize + 100_000, "{seen:?}");
++            }
++        }
++    }
++}
++
+ #[cfg(test)]
+ mod in_memory_tests {
+     use super::*;
+diff --git a/src/rle.rs b/src/rle.rs
+--- a/src/rle.rs
++++ b/src/rle.rs
+@@ -489,11 +489,19 @@ impl<'a> Expand<'a> {
+ }
+ 
+ /// The runs of `rle`, in order, as `unrle` reads them (from the start, a run's 5 bytes taken
+-/// whole), into `runs`; Err where `unrle` errs (a run's 4 bytes at the end, with no count)
++/// whole), into `runs`; Err where `unrle` errs (a run's 4 bytes at the end, with no count).
++/// Every kernel leaves the same runs, and grows `runs` run by run.
+ pub(crate) fn find_runs(rle: &[u8], runs: &mut Vec<Run>, k: Kernels) -> Result<(), ErrorKind> {
+     runs.clear();
+     #[cfg(target_arch = "x86_64")]
+     {
++        #[cfg(not(miri))]
++        if k.avx2 && std::is_x86_feature_detected!("popcnt") && rle.len() < u32::MAX as usize {
++            // SAFETY: `k.avx2` is set only when AVX2 and BMI1 were detected (a `Kernels`
++            // invariant), and POPCNT was here; the bytes are fewer than 2^32
++            let from = unsafe { listed::find(rle, runs) };
++            return find_runs_scalar(rle, runs, from);
++        }
+         if k.avx2 {
+             // SAFETY: `k.avx2` is set only when AVX2 was detected (a `Kernels` invariant)
+             return unsafe { find_runs_avx2(rle, runs) };
+@@ -655,6 +663,9 @@ unsafe fn find_runs_neon(rle: &[u8], runs: &mut Vec<Run>) -> Result<(), ErrorKin
+     find_runs_scalar(rle, runs, i)
+ }
+ 
++#[cfg(all(target_arch = "x86_64", not(miri)))]
++mod listed;
++
+ #[cfg(test)]
+ mod tests {
+     use super::*;
+diff --git a/src/runs.rs b/src/runs.rs
+--- a/src/runs.rs
++++ b/src/runs.rs
+@@ -11,10 +11,12 @@
+ //!    at 127 rows, with each byte's rows and records counted, and nothing written a row. The
+ //!    AVX2 kernel (the Pathfinder's, `examples/run_front.rs` on #313) walks two bitmaps of the
+ //!    symbols, so a literal and the count after it are one step of the MTF list's chain; the
+-//!    scalar kernel is `mtf::mtf_scalar`'s loop with a record for a column.
++//!    scalar kernel is `mtf::mtf_scalar`'s loop with a record for a column. A block of many
++//!    symbols goes to a second AVX2 kernel first, which has no such chain (`windows`).
+ //! 2. `fill`: the LF table `P[i] = L[i] | LF(i) << 8`. Indexed by L rows, a run of L is a run
+ //!    of consecutive entries rising by 256, so the records are written in the order they
+-//!    arrive, one counter a byte, 8 entries a store with AVX2: no sort, no scatter.
++//!    arrive, one counter a byte, 8 entries a store with AVX2: no sort, no scatter. Where runs are
++//!    short, eight rows are made at a time from however many records start in them (`by_rows`).
+ //! 3. The walk is the room walk's own machine code on that table, from `orig_ptr` rather than
+ //!    from Ψ's first row: it follows LF, so it gives the block's bytes last to first, and its
+ //!    segments are joined in reverse (`bwt::walk_back_room`).
+@@ -153,7 +155,8 @@ pub struct Runs {
+     /// each byte's records (unused in production; kept for internal tests and `ideal-mtf`)
+     #[cfg(any(test, feature = "ideal-mtf"))]
+     per: [u32; 256],
+-    /// the symbols' bitmaps (the AVX2 and NEON kernels'): not a run symbol; not RUNA
++    /// the symbols' bitmaps (the AVX2 and NEON kernels', but for `windows`): not a run symbol; not
++    /// RUNA
+     lit: Vec<u64>,
+     one: Vec<u64>,
+     /// Whether `runs` and `counts` were produced by a completed `front_scalar`, `front_avx2`,
+@@ -296,6 +299,37 @@ impl Runs {
+     }
+ }
+ 
++impl Runs {
++    /// The records that there is room for
++    pub(crate) fn room(&self) -> usize {
++        self.runs.capacity()
++    }
++}
++
++#[cfg(all(
++    test,
++    feature = "out-scratch-flat",
++    target_os = "linux",
++    target_arch = "x86_64",
++    not(miri)
++))]
++impl Runs {
++    /// These records as a front leaves them, but for their numbers a byte (`per`). They must have 1
++    /// to CAP rows each, and neighbours of one byte only where a run was cut.
++    pub(crate) fn of_front(runs: Vec<u16>) -> Runs {
++        let mut r = Runs::default();
++        for (i, &x) in runs.iter().enumerate() {
++            let (c, len) = (usize::from(x >> 8), u32::from(x & 255));
++            assert!((1..=CAP).contains(&len));
++            assert!(i == 0 || runs[i - 1] >> 8 != x >> 8 || runs[i - 1] & 255 == CAP as u16);
++            r.counts[c] += len;
++            r.len += len as usize;
++        }
++        (r.runs, r.trusted, r.injective) = (runs, true, true);
++        r
++    }
++}
++
+ #[cfg(test)]
+ impl Cut {
+     /// The records before the cut
+@@ -922,8 +956,33 @@ unsafe fn front_avx2(b: &Symbols, syms: &[u16], f: &mut Runs) -> Option<usize> {
+ 
+ /// Compact `u8` twin of [`front`], operating directly on [`CompactSymbols`] (`u8` bytes +
+ /// sparse `pos256` with implicit `EOB` at `bytes.len()`).
++///
++/// A block of many symbols is first put to `windows::front`, which gives the same records and
++/// writes to what the symbols leave free of their buffer; so `b` is borrowed for writing. Its
++/// symbols are as they were. One that it has seen to be too long is not read again but for which
++/// error that is (`too_long`): other workers go on until they know. What else it leaves, the others
++/// decide from the start.
+ pub(crate) fn front_compact(
+-    b: &crate::block::CompactSymbols,
++    b: &mut crate::block::CompactSymbols,
++    r: &mut Runs,
++    k: Kernels,
++) -> Result<usize, ErrorKind> {
++    front_compact_by::<true>(b, r, k)
++}
++
++/// `front_compact` for a caller that does not ask what is wrong with a block. One that its first
++/// front has seen to be too long is then not read again from the start, which would only tell a
++/// block too long from a run too long.
++pub(crate) fn front_compact_or_none(
++    b: &mut crate::block::CompactSymbols,
++    r: &mut Runs,
++    k: Kernels,
++) -> Option<usize> {
++    front_compact_by::<false>(b, r, k).ok()
++}
++
++fn front_compact_by<const WHICH: bool>(
++    b: &mut crate::block::CompactSymbols,
+     r: &mut Runs,
+     k: Kernels,
+ ) -> Result<usize, ErrorKind> {
+@@ -939,10 +998,71 @@ pub(crate) fn front_compact(
+     }
+     #[cfg(not(feature = "scan-oracle"))]
+     {
++        // (its assembly knows the places of 64-bit pointers in what it works on)
++        #[cfg(all(target_arch = "x86_64", target_pointer_width = "64", not(miri)))]
++        match windows::front(b, r, k) {
++            Ok(n) => return Ok(n),
++            Err(windows::Left::TooLong) if !WHICH => return Err(ErrorKind::BlockTooLong),
++            Err(windows::Left::TooLong) => {
++                if let Some(e) = too_long(&b.syms.bytes, b.max_len) {
++                    return Err(e);
++                }
++            }
++            Err(windows::Left::Undecided) => {}
++        }
+         front_compact_with_syms(b, &b.syms.bytes, &b.syms.pos256, r, k)
+     }
+ }
+ 
++/// The error of a block that has more rows than `max_len`, or a run of too many symbols, whichever
++/// comes first: as `front_scalar_compact_with_syms` gives it, but without the list and the records
++#[cfg(all(
++    target_arch = "x86_64",
++    target_pointer_width = "64",
++    not(miri),
++    not(feature = "scan-oracle")
++))]
++fn too_long(syms: &[u8], max_len: usize) -> Option<ErrorKind> {
++    let (mut n, mut run, mut weight) = (0, 0, 1u32);
++    for &s in syms {
++        if s <= 1 {
++            if weight >= MAX_RUN_WEIGHT {
++                return Some(ErrorKind::RunTooLong);
++            }
++            run += (usize::from(s) + 1) * weight as usize;
++            weight <<= 1;
++            continue;
++        }
++        n += run + 1;
++        if n > max_len {
++            return Some(ErrorKind::BlockTooLong);
++        }
++        (run, weight) = (0, 1);
++    }
++    (n + run > max_len).then_some(ErrorKind::BlockTooLong)
++}
++
++/// Room for `n` in `v`, whose contents are done with. What is too small is given back before the
++/// larger one is asked for, and no more is asked for than that: so a buffer is as large as the
++/// largest block that it has served, in whatever order the blocks came, and never beside the one
++/// that it follows.
++pub(crate) fn room<T>(v: &mut Vec<T>, n: usize) {
++    if v.capacity() < n {
++        *v = Vec::new();
++        v.reserve_exact(n);
++    }
++}
++
++/// Records that `windows::front` has room for beyond those that a block may have
++const SPARE: usize = 160;
++
++/// The most records that a front has room for, for a block of `symbols` symbols and at most `max_len`
++/// rows: one a literal and one for the block's first run; and a run over 127 rows has further ones,
++/// of 127 rows each
++pub(crate) fn room_for_records(symbols: usize, max_len: usize) -> usize {
++    symbols + max_len / CAP as usize + 2 + SPARE
++}
++
+ /// The places of symbol 256 (`SymBuf`'s `pos256`) still ahead of a front, in ascending order
+ #[cfg(any(target_arch = "x86_64", target_arch = "aarch64"))]
+ struct Wide<'a>(&'a [u32]);
+@@ -1169,10 +1289,12 @@ unsafe fn front_avx2_u8<const WIDE: bool>(
+ 
+     // ---- Pass 1: 64-symbol `u8` bitmaps (2x32B loads, 0 vpack, 0 vpermq, 0 vptest) ----
+     let words = m / 64 + 3;
++    // (`windows` takes blocks without asking for these: what is asked for less often must not
++    // double)
+     f.lit.clear();
+-    f.lit.reserve(words);
++    room(&mut f.lit, words);
+     f.one.clear();
+-    f.one.reserve(words);
++    room(&mut f.one, words);
+     let lit_base = f.lit.as_mut_ptr();
+     let one_base = f.one.as_mut_ptr();
+     let v0 = _mm256_setzero_si256();
+@@ -1239,7 +1361,7 @@ unsafe fn front_avx2_u8<const WIDE: bool>(
+     f.runs.clear();
+     // A record for each literal and one for the block's first run, plus `slack` for runs > 127
+     // rows: a block within `max_len` needs at most `max_len / 127` extra records.
+-    f.runs.reserve(m + slack + 2);
++    room(&mut f.runs, m + slack + 2);
+     let out0 = f.runs.as_mut_ptr();
+     let mut out = out0;
+     let mut cnt = [0u32; 256];
+@@ -1871,7 +1993,8 @@ unsafe fn finish_neon<S: Copy + Into<usize>>(
+ /// its length), walked backward: from `orig_ptr`, the block's bytes last to first
+ /// (`bwt::walk_back_room`). When `r` was produced by `front` for `n` rows and has not been
+ /// modified since (`r.trusted && n == r.len`), `front` has already established those exact
+-/// tiling invariants, so the AVX2 kernel runs without per-record bounds checks.
++/// tiling invariants, so the AVX2 kernels run without per-record bounds checks: `by_rows::fill`
++/// where runs are short, `fill_avx2_trusted` elsewhere.
+ pub fn fill(r: &Runs, n: usize, tt: &mut TVector, k: Kernels) -> bool {
+     tt.0.clear();
+     if n >= 1 << 24 {
+@@ -1892,6 +2015,13 @@ pub fn fill(r: &Runs, n: usize, tt: &mut TVector, k: Kernels) -> bool {
+     {
+         if k.avx2 {
+             if r.trusted && n == r.len {
++                #[cfg(not(miri))]
++                if by_rows::takes(runs.len(), n) {
++                    // SAFETY: as below, and `takes` is true only of blocks below `by_rows::MOST`
++                    // rows
++                    unsafe { by_rows::fill(runs, n as u32, next, &mut tt.0) };
++                    return true;
++                }
+                 // SAFETY: `k.avx2` is set only when AVX2 was detected (a `Kernels` invariant);
+                 // `r.trusted && n == r.len` is set only on a completed `front_scalar`,
+                 // `front_avx2`, `front_neon` or compact counterpart for `n < 2^24` rows
+@@ -2297,10 +2427,19 @@ unsafe fn fill_share_avx2(
+ #[doc(hidden)]
+ pub mod fold;
+ 
++#[cfg(all(target_arch = "x86_64", not(miri)))]
++mod by_rows;
+ #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+ pub(crate) mod ranks;
+ #[cfg(feature = "split-flatq")]
+ pub(crate) mod split16;
++#[cfg(all(
++    target_arch = "x86_64",
++    target_pointer_width = "64",
++    not(miri),
++    not(feature = "scan-oracle")
++))]
++mod windows;
+ 
+ #[cfg(feature = "split-flatq")]
+ impl Runs {
+diff --git a/src/runs/ranks.rs b/src/runs/ranks.rs
+--- a/src/runs/ranks.rs
++++ b/src/runs/ranks.rs
+@@ -208,6 +208,9 @@ unsafe fn attempt(
+     if short && out.is_empty() {
+         *out = vec![0; ROOM];
+     }
++    // (exactly: another front's blocks go without this buffer, and what is asked for less often must
++    // not double)
++    super::room(out, b.max_len + 16 + SPARE);
+     front(b, syms, literals, r, out)
+ }
+ 
+@@ -625,7 +628,7 @@ mod tests {
+     }
+ 
+     fn check_in(runs: &[(u8, u32)], p: u32, max_len: usize, mut out: Vec<u8>) {
+-        let b = symbols(runs, p, max_len);
++        let mut b = symbols(runs, p, max_len);
+         let mut r = Ranks::default();
+         // SAFETY: `on` has checked the CPU's features
+         let records = unsafe { attempt(&b, &mut r, &mut out, false) }.expect("taken");
+@@ -673,7 +676,7 @@ mod tests {
+         }
+         let mut shipped = Runs::default();
+         assert_eq!(
+-            super::super::front_compact(&b, &mut shipped, Kernels::detect()),
++            super::super::front_compact(&mut b, &mut shipped, Kernels::detect()),
+             Ok(n as usize)
+         );
+         assert_eq!(records, shipped.records().len());
+@@ -956,7 +959,7 @@ mod tests {
+             let got = unsafe { attempt(&b, &mut r, &mut out, false) };
+             if let Some(records) = got {
+                 taken += 1;
+-                let n = super::super::front_compact(&b, &mut shipped, Kernels::detect());
++                let n = super::super::front_compact(&mut b, &mut shipped, Kernels::detect());
+                 assert_eq!(n, Ok(r.n));
+                 assert_eq!(records, shipped.records().len());
+             }
+diff --git a/src/runs/split16.rs b/src/runs/split16.rs
+--- a/src/runs/split16.rs
++++ b/src/runs/split16.rs
+@@ -649,8 +649,8 @@ mod tests {
+ 
+         // BadOrigPtr matches front_compact error when split16 runs (x86_64 AVX2).
+         let mut r_ref = Runs::default();
+-        let b_ok = make_compact(syms.clone(), 0, 100_000);
+-        let n_ref = crate::runs::front_compact(&b_ok, &mut r_ref, Kernels::detect()).unwrap();
++        let mut b_ok = make_compact(syms.clone(), 0, 100_000);
++        let n_ref = crate::runs::front_compact(&mut b_ok, &mut r_ref, Kernels::detect()).unwrap();
+         let b_bad_p = make_compact(syms.clone(), n_ref as u32, 100_000);
+         let res_bad_p = try_front_split16_compact(&b_bad_p, &mut r, Kernels::detect());
+         if Kernels::detect().avx2 {
+diff --git a/src/runs/tests.rs b/src/runs/tests.rs
+--- a/src/runs/tests.rs
++++ b/src/runs/tests.rs
+@@ -1250,7 +1250,7 @@ fn compact_front_against_scalar_column() {
+         let mut b = synthetic(&mut rng, 1024);
+         b.syms.push(b.eob);
+         b.max_len = rng.below(10_000) as usize;
+-        let compact = crate::block::CompactSymbols {
++        let mut compact = crate::block::CompactSymbols {
+             crc: 0,
+             orig_ptr: b.orig_ptr,
+             seq_to_unseq: b.seq_to_unseq,
+@@ -1259,7 +1259,11 @@ fn compact_front_against_scalar_column() {
+             max_len: b.max_len,
+         };
+         let want = mtf::mtf_scalar(&b, &mut col, &mut counts);
+-        assert_eq!(front_compact(&compact, &mut got, k), want, "case {case}");
++        assert_eq!(
++            front_compact(&mut compact, &mut got, k),
++            want,
++            "case {case}"
++        );
+         if let Ok(n) = want {
+             let (runs, per) = runs_of_column(&col);
+             assert_eq!(got.runs, runs, "case {case}");
+@@ -1294,7 +1298,7 @@ fn miri_compact_front_takes_symbol_256() {
+             eob: 257,
+             max_len,
+         };
+-        let compact = crate::block::CompactSymbols {
++        let mut compact = crate::block::CompactSymbols {
+             crc: 0,
+             orig_ptr: 0,
+             seq_to_unseq: s2u,
+@@ -1303,7 +1307,7 @@ fn miri_compact_front_takes_symbol_256() {
+             max_len,
+         };
+         let want = mtf::mtf_scalar(&b, &mut col, &mut counts);
+-        assert_eq!(front_compact(&compact, &mut got, k), want, "{what}");
++        assert_eq!(front_compact(&mut compact, &mut got, k), want, "{what}");
+         if want.is_ok() {
+             let (runs, per) = runs_of_column(&col);
+             assert_eq!(got.runs, runs, "{what}");
+@@ -1374,7 +1378,7 @@ fn miri_runs_front_fresh_bitmaps() {
+                 eob: 257,
+                 max_len: 512,
+             };
+-            let compact = crate::block::CompactSymbols {
++            let mut compact = crate::block::CompactSymbols {
+                 crc: 0,
+                 orig_ptr: 0,
+                 seq_to_unseq: b.seq_to_unseq,
+@@ -1388,7 +1392,7 @@ fn miri_runs_front_fresh_bitmaps() {
+             for narrow in [false, true] {
+                 let mut got = Runs::default();
+                 let n = if narrow {
+-                    front_compact(&compact, &mut got, k)
++                    front_compact(&mut compact, &mut got, k)
+                 } else {
+                     front(&b, &mut got, k)
+                 };
+@@ -1492,7 +1496,7 @@ fn miri_compact_runs_front_parity() {
+             eob,
+             max_len,
+         };
+-        let b8 = crate::block::CompactSymbols {
++        let mut b8 = crate::block::CompactSymbols {
+             crc: 0,
+             orig_ptr: 0,
+             seq_to_unseq: s2u,
+@@ -1503,7 +1507,7 @@ fn miri_compact_runs_front_parity() {
+         assert_eq!(takes_runs(&b16), takes_runs_compact(&b8), "{label}");
+         for k in test_kernels {
+             let want = front(&b16, &mut r_u16, k);
+-            let got = front_compact(&b8, &mut r_u8, k);
++            let got = front_compact(&mut b8, &mut r_u8, k);
+             assert_eq!(got, want, "{label}, {k:?}");
+             if got.is_ok() {
+                 assert_eq!(r_u8.records(), r_u16.records(), "{label}, {k:?} records");
+diff --git a/src/trace.rs b/src/trace.rs
+--- a/src/trace.rs
++++ b/src/trace.rs
+@@ -865,7 +865,7 @@ pub fn ledger(s: &Settings) -> Vec<Entry> {
+                 live: rows,
+                 hot: 0,
+                 life: "once",
+-                note: "the walk's segments, joined into rle: each reserved 2 x the mean segment, doubled when its segment fills it, so each ratchets with the longest it has held",
++                note: "the walk's segments, joined into rle: each reserved 2 x the mean segment, a quarter more whenever its segment fills it, and as large again as reserved behind the walk",
+             },
+             Entry {
+                 owner: "worker",
+@@ -1063,7 +1063,7 @@ mod tests {
+         let mut scratch = Scratch::<crate::bwt::Segmented>::default();
+         let (mut out, mut syms) = (Vec::new(), Vec::new());
+         let (mut rows, mut decoded) = (Vec::new(), Vec::new());
+-        let (mut tt, mut out_cap) = (0usize, 0usize);
++        let mut out_cap = 0usize;
+         let mut syms_cap = 0;
+         while let Event::Block { symbols, .. } = sc.next(syms).unwrap() {
+             syms_cap = symbols.syms.capacity() * 2;
+@@ -1073,7 +1073,6 @@ mod tests {
+             let n = get(&scratch.buffers(), "ll").len;
+             rows.push(n);
+             decoded.push(out.len());
+-            tt = grown(tt, n);
+             out_cap = grown(out_cap, n + pad);
+             syms = symbols.syms;
+         }
+@@ -1099,10 +1098,9 @@ mod tests {
+         // the last column: reserved at the level's bound, exactly
+         assert_eq!(get(&b, "ll").cap, block_rows(level));
+         assert_eq!(get(&b, "ll").cap, entry(&l, "ll").alloc);
+-        // the T-vector: grown as Vec grows, doubled by the second block (2 x 70,000 rows
+-        // reserved, 99,000 used)
+-        assert_eq!(get(&b, "tt").cap, TT_ROW * tt);
+-        assert_eq!(tt, 2 * rows[0]);
++        // the T-vector: made anew for the second block, and no larger than that needs (with the
++        // eight rows past the end that a fill's last store may write)
++        assert_eq!(get(&b, "tt").cap, TT_ROW * (rows[1] + 8));
+         assert_eq!(get(&b, "tt").len, TT_ROW * rows[1]);
+         within("tt", get(&b, "tt").cap);
+         // the walk's output went over ll (Segmented inverts in place): rle never allocated,
+@@ -1119,13 +1117,13 @@ mod tests {
+         assert!(ns > FLAGGED - 8 && ns <= FLAGGED, "{ns} segments");
+         within("seg.next", next.cap);
+         within("seg.bufs.outer", get(&b, "seg.bufs.outer").cap);
+-        // each segment's buffer reserved 2 x the mean segment at least: the ledger's
+-        // figure, less the starts that coincided
++        // each segment's buffer reserved 2 x the mean segment, and no more of it kept: the
++        // ledger's figure, less the starts that coincided
+         let seg = get(&b, "seg.bufs");
+         let cap0 = 2 * rows[1] / ns + 64;
+-        assert!(seg.cap >= ns * cap0 && seg.cap >= seg.len, "{seg:?}");
++        assert!(seg.cap == ns * cap0 && seg.cap >= seg.len, "{seg:?}");
+         assert!(seg.cap + (FLAGGED - ns) * cap0 >= entry(&l, "seg.bufs").alloc);
+-        assert!(seg.len >= rows[1] && seg.len <= rows[1] + FLAGGED);
++        assert!(seg.len <= rows[1] + FLAGGED);
+         // a block's symbols: the format's bound, whatever the level, one byte each in the
+         // compact buffer the slots hand over (the public `u16` symbols hold twice that)
+         let mut sc = Scanner::new(SliceSource(&data));
+@@ -1287,10 +1285,12 @@ mod tests {
+                 );
+             }
+             if name.contains("simd-slack") && kernels.avx2 {
++                // (`Segmented` makes the table anew, for the rows that it needs)
++                let rows = if cooperative { 200_000 } else { 100_008 };
+                 assert_eq!(
+                     get(&scratch.buffers(), "tt").cap,
+-                    800_000,
+-                    "n+8 reservation doubles at 99,992 -> 100,000 rows"
++                    TT_ROW * rows,
++                    "n+8 reservation outgrown at 99,992 -> 100,000 rows"
+                 );
+             }
+         }

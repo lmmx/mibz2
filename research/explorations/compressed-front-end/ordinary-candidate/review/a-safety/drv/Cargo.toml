@@ -1,0 +1,15 @@
+[package]
+name = "drv"
+version = "0.0.0"
+edition = "2021"
+[dependencies]
+mibz2 = { path = "../tree" }
+[profile.release]
+debug = "line-tables-only"
+codegen-units = 4
+lto = "off"
+[profile.chk]
+inherits = "release"
+debug-assertions = true
+overflow-checks = true
+[workspace]

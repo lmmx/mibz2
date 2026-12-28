@@ -1,0 +1,97 @@
+tests/faults.py: 0 none planted, 1 to 92 one fault each; every fault of the pool, 0, 76 and 83 to 92, and 0, 83, 87 and 88 once more, on the tree as it is, the others on it before
+three lines of `Kept::invert` were taken out (which no test noticed, and no block needs) and two tests of the pool changed (88 was not noticed at first: its second block is another one now). Two that were not noticed are no longer in the list: that the
+`State`'s second batch is not of zeros (nothing reads it before it is written), and those three lines. `Long` with its fields in the other order does not compile (E0080, `offsets!`).
+
+ 0 none: as wanted: 32 ran, failed: none
+ 1 one class of ranks up to 224 bytes: as wanted: 32 ran, failed: a_block_refused_late_leaves_nothing_behind, a_shared_pool_holds_no_more_than_one_for_each, a_worker_holds_what_the_shipped_one_held, front_takes_what_it_should_and_works_behind_the_symbols
+ 2 rank 62 in the wrong class, first batch: as wanted: 32 ran, failed: literals_about_the_ends_of_windows_and_batches
+ 3 ranks 62 and 63 in the wrong class, woven: as wanted: 32 ran, failed: literals_about_the_ends_of_windows_and_batches
+ 4 a move inside an eight left out, first batch: as wanted: killed; failed: a_block_given_up_part_way_is_planned
+ 5 a move inside an eight left out, woven: as wanted: 32 ran, failed: a_block_given_up_part_way_is_planned, a_block_refused_late_leaves_nothing_behind, a_block_too_long_is_read_once, a_changed_buffer_is_begun_again, a_shared_pool_holds_no_more_than_one_for_each, a_worker_holds_what_the_shipped_one_held, anything_at_all, as_many_records_as_there_can_be, front_takes_what_it_should_and_works_behind_t
+ 6 a move of an eight over another left out, woven: as wanted: killed; failed: a_block_given_up_part_way_is_planned, a_block_too_long_is_read_once, a_changed_buffer_is_begun_again, a_shared_pool_holds_no_more_than_one_for_each
+ 7 a row with another's scale, woven: as wanted: 32 ran, failed: a_block_refused_late_leaves_nothing_behind, a_shared_pool_holds_no_more_than_one_for_each, a_worker_holds_what_the_shipped_one_held, anything_at_all, as_many_records_as_there_can_be, front_takes_what_it_should_and_works_behind_the_symbols, literals_about_the_ends_of_windows_and_batches, runs_from_every_place_about_a_chunks_end, symbo
+ 8 pairs of eights in the wrong order: as wanted: 32 ran, failed: a_block_given_up_part_way_is_planned, a_block_refused_late_leaves_nothing_behind, a_block_too_long_is_read_once, a_changed_buffer_is_begun_again, a_shared_pool_holds_no_more_than_one_for_each, a_worker_holds_what_the_shipped_one_held, anything_at_all, as_many_records_as_there_can_be, front_takes_what_it_should_and_works_behind_the_s
+ 9 rows over 127 not counted: as wanted: killed; failed: a_block_given_up_part_way_is_planned
+10 no ninth bit for a place of rank 62, first window: as wanted: 32 ran, failed: a_block_refused_late_leaves_nothing_behind, a_shared_pool_holds_no_more_than_one_for_each, a_worker_holds_what_the_shipped_one_held, anything_at_all, as_many_records_as_there_can_be, front_takes_what_it_should_and_works_behind_the_symbols, literals_about_the_ends_of_windows_and_batches, runs_from_every_place_about_a_c
+11 no ninth bit for a place of rank 63, the others: as wanted: 32 ran, failed: a_block_refused_late_leaves_nothing_behind, a_shared_pool_holds_no_more_than_one_for_each, a_worker_holds_what_the_shipped_one_held, anything_at_all, as_many_records_as_there_can_be, front_takes_what_it_should_and_works_behind_the_symbols, literals_about_the_ends_of_windows_and_batches, runs_from_every_place_about_a_chu
+12 marks not cleared in time: as wanted: killed; failed: a_block_given_up_part_way_is_planned
+13 the list's odd 32 not closed up: as wanted: 32 ran, failed: a_block_given_up_part_way_is_planned, a_block_refused_late_leaves_nothing_behind, a_changed_buffer_is_begun_again, a_shared_pool_holds_no_more_than_one_for_each, a_worker_holds_what_the_shipped_one_held, anything_at_all, as_many_records_as_there_can_be, front_takes_what_it_should_and_works_behind_the_symbols, literals_about_the_ends_of
+14 the pack begins too late, one class: as wanted: 32 ran, failed: a_block_given_up_part_way_is_planned, a_block_refused_late_leaves_nothing_behind, a_changed_buffer_is_begun_again, a_shared_pool_holds_no_more_than_one_for_each, a_worker_holds_what_the_shipped_one_held, anything_at_all, as_many_records_as_there_can_be, front_takes_what_it_should_and_works_behind_the_symbols, literals_about_the_end
+15 the pack begins too late, two classes: as wanted: 32 ran, failed: a_block_refused_late_leaves_nothing_behind, a_shared_pool_holds_no_more_than_one_for_each, a_worker_holds_what_the_shipped_one_held, anything_at_all, as_many_records_as_there_can_be, front_takes_what_it_should_and_works_behind_the_symbols, literals_about_the_ends_of_windows_and_batches, runs_from_every_place_about_a_chunks_end, s
+16 the first new entries read after the pack: as wanted: 32 ran, failed: a_block_given_up_part_way_is_planned, a_block_refused_late_leaves_nothing_behind, a_changed_buffer_is_begun_again, a_shared_pool_holds_no_more_than_one_for_each, a_worker_holds_what_the_shipped_one_held, anything_at_all, as_many_records_as_there_can_be, front_takes_what_it_should_and_works_behind_the_symbols, literals_about_t
+17 a long run at a batch's first literal lost: as wanted: 32 ran, failed: a_block_refused_late_leaves_nothing_behind, a_shared_pool_holds_no_more_than_one_for_each, a_worker_holds_what_the_shipped_one_held, as_many_records_as_there_can_be, literals_about_the_ends_of_windows_and_batches
+18 no stop at a long run: as wanted: 32 ran, failed: a_block_given_up_part_way_is_planned, a_block_refused_late_leaves_nothing_behind, a_shared_pool_holds_no_more_than_one_for_each, a_worker_holds_what_the_shipped_one_held, anything_at_all, as_many_records_as_there_can_be, front_takes_what_it_should_and_works_behind_the_symbols, literals_about_the_ends_of_windows_and_batches, runs_from_every_place
+19 a run of seven symbols not long: as wanted: 32 ran, failed: a_block_refused_late_leaves_nothing_behind, a_worker_holds_what_the_shipped_one_held, anything_at_all, as_many_records_as_there_can_be, front_takes_what_it_should_and_works_behind_the_symbols, literals_about_the_ends_of_windows_and_batches, runs_from_every_place_about_a_chunks_end, symbol_256_at_every_place
+20 symbols after the block's end: as wanted: 32 ran, failed: a_block_given_up_part_way_is_planned, a_block_refused_late_leaves_nothing_behind, a_changed_buffer_is_begun_again, a_shared_pool_holds_no_more_than_one_for_each, a_worker_holds_what_the_shipped_one_held, anything_at_all, as_many_records_as_there_can_be, front_takes_what_it_should_and_works_behind_the_symbols, literals_about_the_ends_of_w
+21 symbol 256 taken for 255: as wanted: 32 ran, failed: a_block_refused_late_leaves_nothing_behind, a_shared_pool_holds_no_more_than_one_for_each, a_worker_holds_what_the_shipped_one_held, anything_at_all, as_many_records_as_there_can_be, front_takes_what_it_should_and_works_behind_the_symbols, literals_about_the_ends_of_windows_and_batches, runs_from_every_place_about_a_chunks_end, symbol_256_at_
+22 symbol 256's places in any order: as wanted: 32 ran, failed: anything_at_all, symbol_256_at_every_place
+23 a long run at the last literal: as wanted: 32 ran, failed: a_block_given_up_part_way_is_planned, a_block_refused_late_leaves_nothing_behind, a_worker_holds_what_the_shipped_one_held, anything_at_all, front_takes_what_it_should_and_works_behind_the_symbols, literals_about_the_ends_of_windows_and_batches, runs_from_every_place_about_a_chunks_end, symbol_256_at_every_place
+24 symbols past the list not noticed: as wanted: 32 ran, failed: a_block_refused_late_leaves_nothing_behind, anything_at_all
+25 the first run left out of the list: as wanted: 32 ran, failed: a_block_refused_late_leaves_nothing_behind, anything_at_all, as_many_records_as_there_can_be, literals_about_the_ends_of_windows_and_batches
+26 a window's widths in the order of the literals: as wanted: killed; failed: 
+27 the structure's first pass a step short: as wanted: 32 ran, failed: a_block_given_up_part_way_is_planned, a_block_refused_late_leaves_nothing_behind, a_block_too_long_is_read_once, a_changed_buffer_is_begun_again, a_shared_pool_holds_no_more_than_one_for_each, a_worker_holds_what_the_shipped_one_held, anything_at_all, as_many_records_as_there_can_be, front_takes_what_it_should_and_works_behind_
+28 the pack's length without a sign: as wanted: killed; failed: 
+29 symbols read past their end: as wanted: killed; failed: 
+30 a chunk's masks past their array: as wanted: 32 ran, failed: a_block_given_up_part_way_is_planned, a_block_refused_late_leaves_nothing_behind, a_block_too_long_is_read_once, a_changed_buffer_is_begun_again, a_shared_pool_holds_no_more_than_one_for_each, a_worker_holds_what_the_shipped_one_held, anything_at_all, as_many_records_as_there_can_be, front_takes_what_it_should_and_works_behind_the_sym
+31 records past their buffer: as wanted: killed; failed: a_block_too_long_is_read_once
+32 the state a page past its room: as wanted: 32 ran, failed: front_takes_what_it_should_and_works_behind_the_symbols
+33 the state over the last symbols: as wanted: 32 ran, failed: front_takes_what_it_should_and_works_behind_the_symbols
+34 a state that is not of zeros: as wanted: killed; failed: a_block_given_up_part_way_is_planned
+35 zeros over the lists of long runs, whose pages are not wanted: as wanted: 32 ran, failed: front_takes_what_it_should_and_works_behind_the_symbols
+36 a block too small for it: as wanted: 32 ran, failed: front_takes_what_it_should_and_works_behind_the_symbols, the_shipped_front_asks_for_what_it_needs
+37 a bound that its entries cannot count: as wanted: 32 ran, failed: front_takes_what_it_should_and_works_behind_the_symbols
+38 a refused block's records are the last one's: as wanted: 32 ran, failed: front_takes_what_it_should_and_works_behind_the_symbols
+39 a first run longer than the block is written: as wanted: killed; failed: 
+40 long runs' rows are not held to the bound: as wanted: killed; failed: 
+41 the first run's rows are not among the long ones': as wanted: killed; failed: 
+42 a run of any number of digits: as wanted: 32 ran, failed: runs_far_over_the_bound
+43 a block left for another reason is called too long: as wanted: 32 ran, failed: a_block_given_up_part_way_is_planned, a_block_refused_late_leaves_nothing_behind, a_changed_buffer_is_begun_again, a_shared_pool_holds_no_more_than_one_for_each, a_worker_holds_what_the_shipped_one_held
+44 a run longer than a long run may be is left undecided: as wanted: 32 ran, failed: a_block_refused_late_leaves_nothing_behind, runs_far_over_the_bound
+45 every byte of an alphabet called different: as wanted: 32 ran, failed: front_takes_what_it_should_and_works_behind_the_symbols
+46 a row more than the block may have: as wanted: 32 ran, failed: a_block_refused_late_leaves_nothing_behind, a_block_too_long_is_read_once, a_worker_holds_what_the_shipped_one_held
+47 room for six rows past the table: as wanted: killed; failed: 
+48 the second half's first carry a row off: as wanted: 32 ran, failed: a_changed_buffer_is_begun_again, a_shared_pool_holds_no_more_than_one_for_each, a_worker_holds_what_the_shipped_one_held, any_block_through_the_fills_choice, every_number_of_rows, every_way_that_a_tile_ends, one_answer_does_what_asking_each_time_does, the_largest_blocks, workers_in_turn_make_one_table
+49 the first half's carry for the next pass: as wanted: killed; failed: 
+50 eight of the rows left over not moved: as wanted: killed; failed: 
+51 blocks of rows that an entry has no room for: as wanted: 32 ran, failed: any_block_through_the_fills_choice, the_largest_blocks
+52 the tile not emptied behind a pass: as wanted: killed; failed: 
+53 the pieces of a run that was cut counted: as wanted: 32 ran, failed: as_many_records_as_a_vector_or_a_sum_and_one_either_side, one_answer_does_what_asking_each_time_does, rows_in_and_beside_long_runs, the_answer_is_the_scans
+54 a total on its cap taken for one below: as wanted: 32 ran, failed: as_many_records_as_a_vector_or_a_sum_and_one_either_side, one_answer_does_what_asking_each_time_does, one_kind_of_run_throughout, rows_in_and_beside_long_runs, the_answer_is_the_scans
+55 a thin run a row longer: as wanted: 32 ran, failed: as_many_records_as_a_vector_or_a_sum_and_one_either_side, one_answer_does_what_asking_each_time_does, one_kind_of_run_throughout, rows_in_and_beside_long_runs, the_answer_is_the_scans
+56 a vector past the records' end: as wanted: killed; failed: the_answer_is_the_scans
+57 a part too long for its lanes: as wanted: 32 ran, failed: one_kind_of_run_throughout
+58 a run that the primary row parts is one strip: as wanted: 32 ran, failed: as_many_records_as_a_vector_or_a_sum_and_one_either_side, rows_in_and_beside_long_runs
+59 a window one place further: as wanted: 32 ran, failed: a_block_given_up_part_way_is_planned, a_changed_buffer_is_begun_again, a_run_at_every_border, a_shared_pool_holds_no_more_than_one_for_each, a_worker_holds_what_the_shipped_one_held, runs_that_come_and_go
+60 room for one run less: as wanted: killed; failed: 
+61 a place inside a run kept: as wanted: 32 ran, failed: a_run_at_every_border, a_shared_pool_holds_no_more_than_one_for_each, a_worker_holds_what_the_shipped_one_held, one_answer_does_what_asking_each_time_does, runs_that_come_and_go
+62 a place inside a run kept, run by run: as wanted: 32 ran, failed: a_run_at_every_border, a_shared_pool_holds_no_more_than_one_for_each, a_worker_holds_what_the_shipped_one_held, one_answer_does_what_asking_each_time_does, runs_that_come_and_go
+63 a place just after a run dropped: as wanted: 32 ran, failed: a_block_given_up_part_way_is_planned, a_run_at_every_border, a_shared_pool_holds_no_more_than_one_for_each, a_worker_holds_what_the_shipped_one_held, runs_that_come_and_go
+64 a run of four bytes: as wanted: 32 ran, failed: a_run_at_every_border, a_shared_pool_holds_no_more_than_one_for_each, a_worker_holds_what_the_shipped_one_held, one_answer_does_what_asking_each_time_does, runs_that_come_and_go
+65 the last listed run's end forgotten by the scan behind: as wanted: 32 ran, failed: a_run_at_every_border
+66 the last listed run's end forgotten by the scalar loop: as wanted: 32 ran, failed: a_shared_pool_holds_no_more_than_one_for_each, one_answer_does_what_asking_each_time_does, runs_that_come_and_go
+67 room for every place of a part: as wanted: 32 ran, failed: a_run_at_every_border, a_worker_holds_what_the_shipped_one_held, runs_that_come_and_go
+68 a refused block's queues get no room: as wanted: 32 ran, failed: one_answer_does_what_asking_each_time_does
+69 a refused block gets room for the queues of its program: as wanted: 32 ran, failed: one_answer_does_what_asking_each_time_does
+70 a refused block's strips get no room: as wanted: 32 ran, failed: one_answer_does_what_asking_each_time_does
+71 a refused block's strips get room to the exact one: as wanted: 32 ran, failed: one_answer_does_what_asking_each_time_does
+72 a refused block's strips past the cap get room too: as wanted: waits for ever
+73 a stop in the first pass is not handed on: as wanted: 32 ran, failed: the_answer_is_the_scans
+74 records of two symbols for one byte are counted: as wanted: 32 ran, failed: records_of_two_symbols_for_one_byte_are_scanned
+75 a block that a count refuses is put to the kernel: as wanted: 32 ran, failed: one_answer_does_what_asking_each_time_does, the_answer_is_the_scans
+76 the question is put for another row: as wanted: 32 ran, failed: a_block_given_up_part_way_is_planned, a_changed_buffer_is_begun_again, a_shared_pool_holds_no_more_than_one_for_each, a_worker_holds_what_the_shipped_one_held, workers_in_turn_make_one_table
+77 the records' bitmaps asked for with twice the room: as wanted: 32 ran, failed: a_worker_holds_what_the_shipped_one_held, the_shipped_front_asks_for_what_it_needs
+78 the shipped front's records asked for with twice the room: as wanted: 32 ran, failed: a_worker_holds_what_the_shipped_one_held, the_shipped_front_asks_for_what_it_needs
+79 records asked for with twice the room: as wanted: 32 ran, failed: a_block_too_long_is_read_once, a_shared_pool_holds_no_more_than_one_for_each, a_worker_holds_what_the_shipped_one_held, front_takes_what_it_should_and_works_behind_the_symbols, one_answer_does_what_asking_each_time_does, the_shipped_front_asks_for_what_it_needs, workers_in_turn_make_one_table
+80 a buffer that is too small kept beside the next: as wanted: 32 ran, failed: a_worker_holds_what_the_shipped_one_held, one_answer_does_what_asking_each_time_does
+81 a block too long read by a second front: as wanted: 32 ran, failed: a_block_refused_late_leaves_nothing_behind, a_block_too_long_is_read_once
+82 every block's table filled by rows: as wanted: 32 ran, failed: any_block_through_the_fills_choice
+83 a block that the open kernel gives up is given up: as wanted: 32 ran, failed: a_block_given_up_part_way_is_planned
+84 each worker keeps its own: as wanted: 32 ran, failed: a_buffer_is_changed_for_the_one_that_fits, a_changed_buffer_is_begun_again, a_shared_pool_holds_no_more_than_one_for_each, workers_in_turn_make_one_table
+85 a buffer changed for one of any size: as wanted: 32 ran, failed: a_buffer_is_changed_for_the_one_that_fits
+86 a buffer changed for the least that is larger: as wanted: 32 ran, failed: a_buffer_is_changed_for_the_one_that_fits, a_shared_pool_holds_no_more_than_one_for_each
+87 a table made after another block was refused: as wanted: 32 ran, failed: nothing_is_made_for_an_attempt_that_has_ended
+88 a block begun after another was refused: as wanted: 32 ran, failed: nothing_is_made_for_an_attempt_that_has_ended
+89 what a worker's buffers lie in made by the worker: as wanted: 32 ran, failed: a_block_too_long_is_read_once, a_worker_holds_what_the_shipped_one_held, nothing_is_made_for_an_attempt_that_has_ended
+90 a changed buffer keeps what its last block left: as wanted: 32 ran, failed: a_changed_buffer_is_begun_again
+91 a table grown with the last one's walk beside it: as wanted: 32 ran, failed: a_worker_holds_what_the_shipped_one_held
+92 a refused block's worker keeps its buffers from the pool: as wanted: 32 ran, failed: a_block_too_long_is_read_once, a_worker_holds_what_the_shipped_one_held

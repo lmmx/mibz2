@@ -1,0 +1,329 @@
+diff -ru tree/src/joined/closed.rs tree-bad/src/joined/closed.rs
+--- tree/src/joined/closed.rs	2026-12-27 13:13:41.920442362 +0000
++++ tree-bad/src/joined/closed.rs	2026-12-27 13:28:17.565736044 +0000
+@@ -20,7 +20,8 @@
+ pub(crate) static CHECK: AtomicUsize = AtomicUsize::new(0);
+ pub(crate) static FAULT: AtomicUsize = AtomicUsize::new(0);
+ pub(crate) fn fault(n: usize) -> bool {
+-    FAULT.load(Relaxed) == n
++    static E: OnceLock<usize> = OnceLock::new();
++    FAULT.load(Relaxed) == n || *E.get_or_init(|| std::env::var("FAULT").ok().and_then(|v| v.parse().ok()).unwrap_or(0)) == n
+ }
+ pub(crate) static FILL: AtomicUsize = AtomicUsize::new(0);
+ const OPEN: i32 = 3;
+diff -ru tree/src/joined/dense.rs tree-bad/src/joined/dense.rs
+--- tree/src/joined/dense.rs	2026-12-27 12:18:34.447050726 +0000
++++ tree-bad/src/joined/dense.rs	2026-12-27 13:28:17.567922853 +0000
+@@ -348,8 +348,9 @@
+     fn hand(&mut self, r: &mut Ranks, room: usize) -> usize {
+         // the links of the chunks taken, the cuts and the tables, 4 to 7 KiB, from this kernel's books to the decoder's
+         let in_out = (room / (2 * STRIDE as usize)) as u32;
++        crate::rev_trip::trip(24);
+         let (next, cuts) = r.queues.begin(in_out as usize, self.cuts.len());
+-        assert!(self.st.chunks <= in_out && self.st.chunks as usize <= CHUNKS);
++        assert!(self.st.chunks <= in_out && self.st.chunks as usize <= CHUNKS || super::closed::fault(19));
+         // SAFETY: `begin` made room for `in_out` links and these cuts
+         unsafe {
+             std::ptr::copy_nonoverlapping(self.st.next.as_ptr(), next, self.st.chunks as usize);
+@@ -623,7 +624,7 @@
+         let alphabet = &b.seq[..bytes];
+         let most = max_len * MAX_LITERALS / 100;
+         let mut literals = 0;
+-        let in_out = (self.out.len() / (2 * STRIDE as usize)).min(CHUNKS);
++        let in_out = (self.out.len() / (2 * STRIDE as usize)).min(CHUNKS) + usize::from(super::closed::fault(4));
+         if bytes + 1 > in_out {
+             self.st.failed = true;
+             return None;
+@@ -632,7 +633,7 @@
+         self.strips.clear();
+         // (exactly: the shipped front may have made this list a little smaller, and it would grow to twice that)
+         self.strips
+-            .reserve_exact(3 * (max_len / (LIMIT as usize + 1) + 4 + BATCH / 4) + 2);
++            .reserve_exact(if super::closed::fault(7) { 3 * (max_len / 200) } else { 3 * (max_len / (LIMIT as usize + 1) + 4 + BATCH / 4) + 2 });
+         self.cuts.clear();
+         self.cut = None;
+         // Every pointer into these three comes from the one here, and the fields are not named again until the block is done
+@@ -687,7 +688,7 @@
+         while at < len {
+             len = feed.upto(at + BATCH + OVER)?;
+             let left = len - at;
+-            let sp = if left >= BATCH + OVER {
++            let sp = if left >= BATCH + if super::closed::fault(3) { 0 } else { OVER } {
+                 syms.add(at)
+             } else {
+                 // (these are the block's last)
+@@ -721,6 +722,7 @@
+                     widen(st, bytes);
+                 }
+             }
++            crate::rev_trip::trip(23);
+             let all = structure(st, sp, words, b.eob)?;
+             let mut dense = all - (32 * words - some);
+             literals += dense;
+@@ -817,6 +819,7 @@
+             }
+             // (more strips than any construction takes: `long_runs` would say so at the end)
+             let many = sout.offset_from(sout0) as usize > 3 * (NARROW_STRIPS + 4);
++            if false { eprintln!("at {at} of {len}: m {m1} rows {} literals {literals} chunks {} of {in_out} failed {} many {many}", (*st).rows, (*st).chunks, (*st).failed); }
+             if (*st).failed || many || u64::from(m1) + (*st).rows > max_len as u64 {
+                 return None;
+             }
+@@ -1117,7 +1120,7 @@
+     // (the slots past a small alphabet are never matched: `structure` has shown that no rank reaches them)
+     s.slots = [STRIDE + LEAD; 72];
+     (s.count, s.deep) = (32, 0);
+-    s.slots[32] = STRIDE - 1;
++    s.slots[32] = if false { 1 } else { STRIDE - 1 };
+     for (k, &a) in seq[..bytes].iter().enumerate() {
+         let id = k as u32 + 1;
+         let cursor = id * STRIDE + LEAD;
+@@ -1904,7 +1907,7 @@
+     if s.chunks == s.in_out {
+         // the batch goes on inside the chunk the byte has, and the block is refused after it
+         s.failed = true;
+-        s.slots[k] = (c & !(STRIDE - 1)) + LEAD;
++        s.slots[k] = if super::closed::fault(10) { c + w } else { (c & !(STRIDE - 1)) + LEAD };
+         return s.slots[k];
+     }
+     let room = STRIDE - 1 - (c & (STRIDE - 1));
+diff -ru tree/src/joined/front.rs tree-bad/src/joined/front.rs
+--- tree/src/joined/front.rs	2026-12-27 12:44:25.793256000 +0000
++++ tree-bad/src/joined/front.rs	2026-12-27 13:31:14.845503840 +0000
+@@ -99,7 +99,7 @@
+         mut syms: SymBuf,
+         to: Place<'_>,
+     ) -> Result<Read, SymBuf> {
+-        self.made = None;
++        if !super::closed::fault(9) { self.made = None; }
+         let trees = self.trees.as_mut_slice();
+         let trees = trees.try_into().expect("the tables");
+         // SAFETY: the features `read` is compiled for were found when `self` was made
+@@ -138,6 +138,7 @@
+         };
+         // SAFETY: from `new` above, and only `beside` has touched it since, which leaves it so that it goes on, or ended
+         let end = unsafe { run(&mut l) };
++        crate::rev_trip::trip(27);
+         self.trees = l.trees;
+         let syms = SymBuf {
+             bytes: l.out,
+@@ -156,10 +157,10 @@
+                     max_len: h.max_len,
+                 };
+                 // (anything else drops what the front has done: the block goes on as if it had never begun)
+-                self.made = rows.map(|rows| Made {
++                if !super::closed::fault(9) || rows.is_some() { self.made = rows.map(|rows| Made {
+                     of: Of::new(&b, r, queues),
+                     rows,
+-                });
++                }); }
+                 Ok((b, bit))
+             }
+             _ => {
+@@ -179,12 +180,13 @@
+         k: Kernels,
+     ) -> Option<usize> {
+         let made = self.made.take();
++        crate::rev_trip::trip(25);
+         if !ranks::admits(b, k) {
+             tally!(NotAdmitted);
+             return None;
+         }
+         let rows = match made {
+-            Some(m) if m.of == Of::new(b, r, out) => {
++            Some(m) if m.of == Of::new(b, r, out) || super::closed::fault(9) => {
+                 tally!(Beside);
+                 #[cfg(test)]
+                 {
+diff -ru tree/src/joined/fused.rs tree-bad/src/joined/fused.rs
+--- tree/src/joined/fused.rs	2026-12-27 12:18:34.446949933 +0000
++++ tree-bad/src/joined/fused.rs	2026-12-27 13:17:17.073735292 +0000
+@@ -160,12 +160,12 @@
+             // SAFETY: the lane is as `of` asks, and stands as point 1 has it
+             unsafe { run(lane) };
+         }
+-        while lane.end.is_none() && lane.written() < n {
++        while lane.end.is_none() && lane.written() + if super::closed::fault(12) { 300 } else { 0 } < n {
+             // SAFETY: the same
+             unsafe { solo(lane, n) };
+         }
+         match lane.end {
+-            None => self.len = lane.written(),
++            None => self.len = if super::closed::fault(12) { n } else { lane.written() },
+             Some(End::Whole(_)) => {
+                 self.len = lane.out.len();
+                 self.lane = None;
+diff -ru tree/src/joined/head.rs tree-bad/src/joined/head.rs
+--- tree/src/joined/head.rs	2026-12-27 12:18:34.447001527 +0000
++++ tree-bad/src/joined/head.rs	2026-12-27 13:28:17.566163215 +0000
+@@ -16,7 +16,7 @@
+ 
+ /// The bytes of a buffer for the symbols of `groups` groups and the list of their runs, which lies at its end (`lanes`, point 6)
+ pub fn room(groups: usize) -> usize {
+-    groups * GROUP + SLACK + 8 + 7
++    groups * GROUP + SLACK + 8 + 7 - if super::closed::fault(1) { 8 } else { 0 }
+ }
+ 
+ #[derive(Clone)]
+@@ -166,7 +166,7 @@
+     // (those past the most that a block may have are read and dropped)
+     let mut groups = sels.min(MAX_SELECTORS);
+     out.clear();
+-    if out.capacity() < room(groups) {
++    if out.capacity() < room(groups) - if super::closed::fault(17) { 24 } else { 0 } {
+         // SAFETY: the features are the caller's
+         let end = unsafe { sound(r, tables, sels, alpha) }?;
+         // A symbol is a bit or more, and a row or more if it is not the last: a header does not get room for symbols that cannot be there
+@@ -177,6 +177,7 @@
+             out.reserve_exact(room(groups));
+         }
+     }
++    crate::rev_trip::trip(20);
+     // SAFETY: any bytes are a `MaybeUninit<u64>`
+     let (before, words, _) =
+         unsafe { out.spare_capacity_mut()[..room(groups)].align_to_mut::<MaybeUninit<u64>>() };
+@@ -191,8 +192,10 @@
+         many(&mut r, tables, sels, groups, list, trees)?
+     };
+     // flush with the end: then as many groups are left behind each record as there are records, or more
+-    list.copy_within(..=runs, groups - runs);
+-    let list = at + (groups - runs) * 8;
++    let shift = if super::closed::fault(5) { 0 } else { groups - runs };
++    list.copy_within(..runs + usize::from(!super::closed::fault(16) || runs == groups), shift);
++    let list = at + shift * 8;
++    crate::rev_trip::trip(21);
+     let mut lens = [0u8; MAX_ALPHA + 8];
+     for tree in &mut trees[..tables] {
+         r = lengths(r, &mut lens, alpha)?;
+diff -ru tree/src/joined/lanes.rs tree-bad/src/joined/lanes.rs
+--- tree/src/joined/lanes.rs	2026-12-27 12:18:34.447016433 +0000
++++ tree-bad/src/joined/lanes.rs	2026-12-27 13:31:51.834197006 +0000
+@@ -138,7 +138,7 @@
+             (x >> 32) as usize
+         });
+         let most = runs.sum::<usize>();
+-        assert!(most <= MAX_OUT && most + SLACK <= mark);
++        assert!(most <= MAX_OUT && most + SLACK <= mark || super::closed::fault(18));
+         pos256.clear();
+         // (a block has places for symbol 256 only where its alphabet has it)
+         pos256.reserve(if h.alpha > 257 { MAX_OUT } else { 0 });
+@@ -150,7 +150,7 @@
+             inp: 0,
+             next: (symbols as usize + h.list) as u64,
+             trees: trees.as_ptr() as usize as u64 + SHIFT,
+-            end: (d.as_ptr() as usize as u64 + d.len() as u64).saturating_sub(MARGIN as u64),
++            end: (d.as_ptr() as usize as u64 + d.len() as u64).saturating_sub(MARGIN as u64) + if super::closed::fault(2) { 110 } else { 0 },
+             marks: pos256.as_mut_ptr() as usize as u64,
+         };
+         let mut l = Lane {
+@@ -167,6 +167,7 @@
+             end: None,
+         };
+         l.step();
++        crate::rev_trip::trip(22);
+         l.go(h.bit);
+         l
+     }
+@@ -217,12 +218,14 @@
+     /// Set the lane up at bit `at` if its run cannot read past the input, cutting the run short if need be;
+     /// otherwise read the block's rest with care. Either the lane may run after this, or `end` is set.
+     fn go(&mut self, at: u64) {
++        if false { eprintln!("go next {} cut {} written {} left {}", self.next(), self.cut as isize, self.written(), self.left()); }
+         // a run cut short here before, and not left since: whole again first
+         if self.next() == self.cut {
++            if super::closed::fault(13) { eprintln!("WHOLE AGAIN written {} left {}", self.written(), self.left()); }
+             // SAFETY: the lane has not come to the record again since it was written below (point 6)
+             let rest = unsafe { self.record(self.cut).read() } >> 32;
+-            self.r.stop += rest;
+-            self.r.acc -= (rest << 6) as i64;
++            self.r.stop += if super::closed::fault(11) { rest + 50 } else { rest };
++            self.r.acc -= (if super::closed::fault(14) { rest + 50 } else { rest } << 6) as i64;
+             self.r.next += 8;
+         }
+         self.cut = usize::MAX;
+@@ -232,7 +235,7 @@
+         let room = self
+             .d
+             .len()
+-            .saturating_sub(byte + 7 + MARGIN + usize::from(part > 0) * 125)
++            .saturating_sub(byte + 7 + if super::closed::fault(6) { 0 } else { MARGIN } + usize::from(part > 0) * 125)
+             / 125;
+         let fits = self.d.len() >= byte + 7 + MARGIN + usize::from(part > 0) * 125;
+         if !fits || (left > 0 && room == 0) {
+@@ -242,6 +245,7 @@
+         if room < left {
+             // the groups that fit; the rest of the run is given back to the list
+             let k = self.next() - 1;
++            if false { eprintln!("CUT {k} written {} left {left} room {room}", self.written()); }
+             let rest = ((left - room) * GROUP) as u64;
+             let record = self.record(k);
+             // SAFETY: the run's own record; a group or more of it is still to come, so no symbol is there yet and none will be before it is read again (point 6)
+@@ -305,6 +309,7 @@
+     /// After an exit: do by hand what the loop does not, and set the lane up again, or end it
+     pub(super) fn meet(&mut self, guard: bool) {
+         let mut at = self.at();
++        crate::rev_trip::trip(26);
+         if guard {
+         } else {
+             // the end of block, no code, or no selectors left
+Only in tree/src/joined: rev_build.rs
+diff -ru tree/src/joined.rs tree-bad/src/joined.rs
+--- tree/src/joined.rs	2026-12-27 13:23:12.322424307 +0000
++++ tree-bad/src/joined.rs	2026-12-27 12:31:50.997746511 +0000
+@@ -84,8 +84,6 @@
+     #[cfg(test)]
+     mod made;
+     #[cfg(test)]
+-    mod rev_build;
+-    #[cfg(test)]
+     mod tests;
+     #[allow(clippy::precedence)]
+     mod tree;
+diff -ru tree/src/lib.rs tree-bad/src/lib.rs
+--- tree/src/lib.rs	2026-12-27 12:18:34.447843901 +0000
++++ tree-bad/src/lib.rs	2026-12-27 12:34:39.410928420 +0000
+@@ -111,6 +111,22 @@
+ mod huff;
+ // the direct placement's front end for full blocks: its own lookup loop, and the dense literal front
+ mod joined;
++/// planted panics
++#[doc(hidden)]
++pub mod rev_trip {
++    use std::sync::atomic::{AtomicUsize, Ordering::*};
++    static AT: AtomicUsize = AtomicUsize::new(0);
++    static LEFT: AtomicUsize = AtomicUsize::new(0);
++    static HITS: AtomicUsize = AtomicUsize::new(0);
++    pub fn set(at: usize, after: usize) { AT.store(at, SeqCst); LEFT.store(after, SeqCst); }
++    pub fn hits() -> usize { HITS.load(SeqCst) }
++    pub(crate) fn trip(n: usize) {
++        if AT.load(Relaxed) == n && LEFT.fetch_sub(1, SeqCst) == 0 {
++            HITS.fetch_add(1, SeqCst);
++            panic!("planted {n}");
++        }
++    }
++}
+ #[cfg(join_census)]
+ #[doc(hidden)]
+ pub use joined::census as join_census;
+diff -ru tree/src/placed/contiguous/rev_tests.rs tree-bad/src/placed/contiguous/rev_tests.rs
+--- tree/src/placed/contiguous/rev_tests.rs	2026-12-27 13:39:34.768171671 +0000
++++ tree-bad/src/placed/contiguous/rev_tests.rs	2026-12-27 13:37:51.056117148 +0000
+@@ -564,7 +564,6 @@
+     START.store(env("AT_START", 0) as usize, Relaxed);
+     FILL.store(env("FILLED", 0) as usize, Relaxed);
+     crate::joined::closed::FAULT.store(env("FAULT", 0) as usize, Relaxed);
+-    crate::joined::closed::OFF.store(env("OFF", 0) as usize, Relaxed);
+     let mut rng = Rng(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1);
+     let mut a = Decoder::default();
+     closed(|| a.joined = Front::new(k).map(Box::new));
+diff -ru tree/src/placed/contiguous.rs tree-bad/src/placed/contiguous.rs
+--- tree/src/placed/contiguous.rs	2026-12-27 13:23:12.328994072 +0000
++++ tree-bad/src/placed/contiguous.rs	2026-12-27 12:31:50.996770106 +0000
+@@ -1099,7 +1099,7 @@
+ #[cfg(all(test, not(miri)))]
+ mod pool_tests;
+ #[cfg(test)]
+-pub(crate) mod rev_tests;
++mod rev_tests;
+ 
+ pub(crate) mod budget;
+ #[doc(hidden)]

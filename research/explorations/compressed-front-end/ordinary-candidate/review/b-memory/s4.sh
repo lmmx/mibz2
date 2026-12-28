@@ -1,0 +1,2 @@
+cd /home/user/mibz2/target/cfe-text/b-memory
+for a in "$@"; do set -- $a; OFF=$(python3 -c "print(($4-$3*4.4)/2+1)") python3 seg2.py files/s$1.bz2 $a | tail -1; bzip2 -t files/s$1.bz2 && echo sound; for t in tool tool-fix2; do echo "$t $(OWN=1 WARM=2 timeout 100 ./bin/$t clock $1 2 files/s$1.bz2 | tail -1)"; done;  TALK=1 OWN=1 WARM=2 ./bin/tool clock $1 1 files/s$1.bz2 | python3 who.py; ALL=1 ./bin/tool clock $1 7 files/s$1.bz2 | tail -3; done; uptime

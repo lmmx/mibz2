@@ -1,0 +1,14 @@
+[package]
+name = "api-stock"
+version = "0.0.0"
+edition = "2021"
+[dependencies]
+mibz2 = { path = "/home/user/mibz2/target/cfe-rc1/stock" }
+[profile.release]
+debug = "line-tables-only"
+[profile.chk]
+inherits = "release"
+debug-assertions = true
+overflow-checks = true
+opt-level = 1
+[workspace]

@@ -1,0 +1,10 @@
+[package]
+name = "tool"
+version = "0.0.0"
+edition = "2021"
+[dependencies]
+stock = { package = "mibz2", path = "../t-stock" }
+text = { package = "mibz2", path = "../t-text" }
+[profile.release]
+debug = 1
+[workspace]

@@ -1,0 +1,20 @@
+fault 1: exit 101; test result: FAILED. 8 passed; 32 failed; 0 ignored; 0 measu; test joined::closed::queues_up_to_the_last_chunk ... FAILED;test joined::closed::an_input_of_the_longest_codes_cut_anywhere ... FAILED;test joined::closed::symbols_up_to_the_last_that_there_may_be ... FAILED;test joined::made::a_claim_alone_gets_no_room ... FAILED;
+fault 5: exit 101; test result: FAILED. 11 passed; 29 failed; 0 ignored; 0 meas; test joined::closed::queues_up_to_the_last_chunk ... FAILED;test joined::closed::symbols_up_to_the_last_that_there_may_be ... FAILED;test joined::made::a_claim_alone_gets_no_room ... FAILED;test joined::made::bad_headers_between_sound_blocks ... FAILED;
+bash: line 1:  6031 Segmentation fault      FAULT=$f timeout 100 nice ./rev-bad joined:: pool_tests:: --skip review_ --test-threads 2 > own.txt 2>&1
+fault 16: exit 139; ; 
+fault 17: exit 0; test result: ok. 40 passed; 0 failed; 0 ignored; 0 measured;; 
+fault 18: exit 0; test result: ok. 40 passed; 0 failed; 0 ignored; 0 measured;; 
+bash: line 1:   875 Segmentation fault      FAULT=$f timeout 100 nice ./rev-bad joined:: pool_tests:: --skip review_ --test-threads 2 > own.txt 2>&1
+fault 2: exit 139; ; 
+fault 3: exit 101; test result: FAILED. 39 passed; 1 failed; 0 ignored; 0 measu; test joined::tests::sizes_about_a_batch_and_a_turn ... FAILED;test result: FAILED. 39 passed; 1 failed; 0 ignored; 0 measured; 361 filtered out; finishe;
+bash: line 1: 29922 Aborted                 FAULT=$f timeout 100 nice ./rev-bad joined:: pool_tests:: --skip review_ --test-threads 2 > own.txt 2>&1
+fault 4: exit 134; ; test joined::closed::queues_up_to_the_last_chunk ... FAILED;
+bash: line 1: 30058 Segmentation fault      FAULT=$f timeout 100 nice ./rev-bad joined:: pool_tests:: --skip review_ --test-threads 2 > own.txt 2>&1
+fault 7: exit 139; ; 
+fault 9: exit 0; test result: ok. 40 passed; 0 failed; 0 ignored; 0 measured;; 
+bash: line 1: 31848 Segmentation fault      FAULT=$f timeout 100 nice ./rev-bad joined:: pool_tests:: --skip review_ --test-threads 2 > own.txt 2>&1
+fault 10: exit 139; ; 
+fault 11: exit 0; test result: ok. 40 passed; 0 failed; 0 ignored; 0 measured;; 
+bash: line 1:  2664 Segmentation fault      FAULT=$f timeout 100 nice ./rev-bad joined:: pool_tests:: --skip review_ --test-threads 2 > own.txt 2>&1
+fault 12: exit 139; ; test joined::closed::queues_up_to_the_last_chunk ... FAILED;
+end

@@ -1,0 +1,145 @@
+diff -ru /home/user/mibz2/target/cfe-fused/final/src/joined/closed.rs tree/src/joined/closed.rs
+--- /home/user/mibz2/target/cfe-fused/final/src/joined/closed.rs	2026-12-27 12:11:52.233912941 +0000
++++ tree/src/joined/closed.rs	2026-12-27 13:13:41.920442362 +0000
+@@ -13,7 +13,16 @@
+ }
+ const PAGE: usize = 4096;
+ /// Addresses for all that is ever asked for, 2 GB so far: none is used twice, so what is given back stays closed
+-const ARENA: usize = 1 << 34;
++const ARENA: usize = 1 << 42;
++/// 0: against the closed page behind; 1: against the one before
++pub(crate) static START: AtomicUsize = AtomicUsize::new(0);
++pub(crate) static OFF: AtomicUsize = AtomicUsize::new(0);
++pub(crate) static CHECK: AtomicUsize = AtomicUsize::new(0);
++pub(crate) static FAULT: AtomicUsize = AtomicUsize::new(0);
++pub(crate) fn fault(n: usize) -> bool {
++    FAULT.load(Relaxed) == n
++}
++pub(crate) static FILL: AtomicUsize = AtomicUsize::new(0);
+ const OPEN: i32 = 3;
+ const CLOSED: i32 = 0;
+ /// private, anonymous, no room kept for it; and at this address
+@@ -59,12 +68,16 @@
+         if mmap(at, n, OPEN, THERE, -1, 0) != at {
+             return std::ptr::null_mut();
+         }
++        if FILL.load(Relaxed) != 0 { at.write_bytes(FILL.load(Relaxed) as u8, n); }
++        if START.load(Relaxed) == 1 { return at; }
+         at.add((n - l.size()) / l.align() * l.align())
+     }
+ 
+     unsafe fn alloc_zeroed(&self, l: Layout) -> *mut u8 {
+         if ON.get() && l.align() <= PAGE {
+-            self.alloc(l)
++            let p = self.alloc(l);
++            if !p.is_null() && FILL.load(Relaxed) != 0 { p.write_bytes(0, l.size()); }
++            p
+         } else {
+             System.alloc_zeroed(l)
+         }
+@@ -93,7 +106,7 @@
+ }
+ 
+ /// All that `f` asks for on this thread ends right before a closed page (or as near as its alignment lets it: bytes always do)
+-fn closed<T>(f: impl FnOnce() -> T) -> T {
++pub(crate) fn closed<T>(f: impl FnOnce() -> T) -> T {
+     /// (a panic in `f` must not leave it on)
+     struct Off;
+     impl Drop for Off {
+@@ -101,6 +114,7 @@
+             ON.set(false);
+         }
+     }
++    if OFF.load(Relaxed) == 1 { return f(); }
+     FROM.get_or_init(|| {
+         // SAFETY: new pages, at an address of the system's choice
+         let p = unsafe { mmap(std::ptr::null_mut(), ARENA, CLOSED, NEW, -1, 0) };
+diff -ru /home/user/mibz2/target/cfe-fused/final/src/joined/front.rs tree/src/joined/front.rs
+--- /home/user/mibz2/target/cfe-fused/final/src/joined/front.rs	2026-12-27 12:11:52.234532752 +0000
++++ tree/src/joined/front.rs	2026-12-27 12:44:25.793256000 +0000
+@@ -58,7 +58,7 @@
+     made: Option<Made>,
+     /// (test only) blocks whose front was begun with the lane, and those whose front `front` handed over
+     #[cfg(test)]
+-    pub(super) begun: usize,
++    pub(crate) begun: usize,
+     #[cfg(test)]
+     pub(crate) handed: usize,
+ }
+@@ -207,6 +207,13 @@
+                 tally!(Differs);
+             }
+         }
++        #[cfg(test)]
++        if super::closed::CHECK.load(std::sync::atomic::Ordering::Relaxed) == 1 {
++            let (mut shipped, mut queues) = (Ranks::default(), Vec::new());
++            let want = ranks::try_front(b, &mut shipped, &mut queues, k, false);
++            assert_eq!(want, rows, "the shipped front says otherwise");
++            assert!(want.is_none() || super::tests::read_back(r, out) == super::tests::read_back(&shipped, &queues), "the shipped front leaves other books");
++        }
+         rows
+     }
+ 
+@@ -218,7 +225,7 @@
+ 
+     /// (test only) whether chunks ran out for the last front that was begun
+     #[cfg(test)]
+-    pub(super) fn spent(&self) -> bool {
++    pub(crate) fn spent(&self) -> bool {
+         self.dense.spent()
+     }
+ 
+Only in tree/src/joined: rev_build.rs
+diff -ru /home/user/mibz2/target/cfe-fused/final/src/joined.rs tree/src/joined.rs
+--- /home/user/mibz2/target/cfe-fused/final/src/joined.rs	2026-12-27 12:11:52.244340319 +0000
++++ tree/src/joined.rs	2026-12-27 13:23:12.322424307 +0000
+@@ -80,10 +80,12 @@
+     mod layout;
+     mod quick;
+     #[cfg(test)]
+-    mod closed;
++    pub(crate) mod closed;
+     #[cfg(test)]
+     mod made;
+     #[cfg(test)]
++    mod rev_build;
++    #[cfg(test)]
+     mod tests;
+     #[allow(clippy::precedence)]
+     mod tree;
+Only in tree/src/placed/contiguous: rev_tests.rs
+diff -ru /home/user/mibz2/target/cfe-fused/final/src/placed/contiguous.rs tree/src/placed/contiguous.rs
+--- /home/user/mibz2/target/cfe-fused/final/src/placed/contiguous.rs	2026-12-27 12:11:52.237164610 +0000
++++ tree/src/placed/contiguous.rs	2026-12-27 13:23:12.328994072 +0000
+@@ -104,6 +104,8 @@
+     joined: Option<Box<Front>>,
+     scan: Option<ScanScratch>,
+     syms: SymBuf,
++    #[cfg(test)]
++    stock: bool,
+     /// what `front-ranks` writes. Here and not in `Scratch`, whose layout every other route shares.
+     #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+     ranks: runs::ranks::Ranks,
+@@ -130,7 +132,12 @@
+         k: Kernels,
+     ) -> Option<(CompactSymbols, u64, bool)> {
+         let data = item_window(data, bit);
+-        if joined::all_bytes(data, bit) {
++        #[cfg(test)]
++        let stock = self.stock;
++        #[cfg(not(test))]
++        let stock = false;
++        if stock {
++        } else if joined::all_bytes(data, bit) {
+             tally!(Wide);
+         } else if self.scan.is_some() && until.saturating_sub(bit) < joined::FULL {
+             tally!(Tiny);
+@@ -1091,6 +1098,8 @@
+ 
+ #[cfg(all(test, not(miri)))]
+ mod pool_tests;
++#[cfg(test)]
++pub(crate) mod rev_tests;
+ 
+ pub(crate) mod budget;
+ #[doc(hidden)]

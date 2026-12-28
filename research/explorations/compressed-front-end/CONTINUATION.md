@@ -1,5 +1,7 @@
 # Continuation manifest
 
+**Read `HANDOFF.md` first (28 December).** The sixth Wikidata candidate is made in another session; no new investigation starts from here. Where this page says otherwise, `HANDOFF.md` holds.
+
 Branch `claude/quirky-hopper-j5ap9r`, from `origin/master` 29ce1ebc. Read `README.md`, `BUDGET.md`,
 `CLOSED.md`, then this. Rules for this campaign: no pull requests, CI requests, physical runs or
 master changes; no PGO, GPU, stored indexes or CPU-model dispatch; VM times are not i9 claims;
@@ -64,7 +66,7 @@ frame pointers kept.
 
 1. **Stopped, by rules frozen before the code:** two lanes (`join/`, memory above +5% after three designs) and one lane in four forms, the last in `one-lane/` (memory +16.5% on made files, and 583 thousand cycles saved a block where 600 were asked). Nothing was found wrong with what they decode.
 2. **Stopped too: the fifth candidate, `fused/`**, by the memory rule on made files of mixed levels (+7.25% at one worker; `prices/P-fused.md`, verdict). Its price held: 748 thousand cycles saved a full Wikidata block by the model, 730 at the file's mean, 1,259 on h06. `fused/README.md` says what it is and how to lay it out; the frozen tree is `1fa05e28`.
-   The page that froze it allows no repair and no sixth form. **Whether a successor may be made that begins a front beside the lane only where its list of strips is already large enough is Louis's decision; nothing of it is built.** The review has ended (`fused/results/review/readers.json`): nothing wrong but the memory. What a successor would change is listed at the end of `prices/P-fused.md`.
+   The page that froze it allows no repair and no sixth form. **Whether a successor may be made that begins a front beside the lane only where its list of strips is already large enough was Louis's decision: allowed on 28 December, and given to another session.** The review has ended (`fused/results/review/readers.json`): nothing wrong but the memory. What a successor would change is listed at the end of `prices/P-fused.md`.
 3. **No CI, no registration and no i9 dispatch from here.** `join/i9/`, `one-lane/i9/` and `fused/i9/` describe stopped versions.
    Closed: planning a pair's blocks apart (`prices/A-apart.md`). Rust 1.80 (`join/tests/oldest.sh`): the join, `one-lane/`, `fused/`, `windows/` and `ordinary/` build, dev and release; LB64 does not, on its own account.
 4. **Running since 27 December, 13:20 UTC: text and binaries as one patch** (`prices/V-ordinary-candidate.md`, forecast and rules frozen first; work in `target/cfe-text`: build, attack on safety, answers and memory, mend, attack again). If it is missing or half done, start again from that page. Text and binaries stay a separate change with separate prices: `ordinary/` (S, L and, apart, R) and `windows/` (W), all built, attacked and repaired: `prices/*.result.md`, `prices/R-run-finder.md`. All four in one decoder (`ordinary/decoder/four.sh`): `prices/T-in-one-decoder.md`, 0.71 to 0.77 of shipped on text and 0.53 to 0.68 on binaries, as forecast. Open there: memory, integration tests, and a patch against the base.

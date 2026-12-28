@@ -1,0 +1,56 @@
+diff -ru t-new/src/bwt.rs t-fix2/src/bwt.rs
+--- t-new/src/bwt.rs	2026-12-28 01:52:30.698261323 +0000
++++ t-fix2/src/bwt.rs	2026-12-28 09:17:29.628087972 +0000
+@@ -249,6 +249,14 @@
+         }
+     }
+ 
++    /// The walk's buffers change places where `other`'s have more room
++    pub(crate) fn keep_the_larger_walk(&mut self, other: &mut Segmented) {
++        let room = |s: &SegScratch| s.bufs.iter().map(Vec::capacity).sum::<usize>();
++        if room(&other.seg) > room(&self.seg) {
++            std::mem::swap(&mut self.seg, &mut other.seg);
++        }
++    }
++
+     /// The rows of the largest block that its table has room for
+     pub(crate) fn rows(&self) -> usize {
+         self.tt.0.capacity().saturating_sub(8)
+diff -ru t-new/src/placed/contiguous.rs t-fix2/src/placed/contiguous.rs
+--- t-new/src/placed/contiguous.rs	2026-12-28 06:48:54.471704028 +0000
++++ t-fix2/src/placed/contiguous.rs	2026-12-28 09:17:29.626678363 +0000
+@@ -567,7 +567,22 @@
+     /// `fit` for the table of a block of `rows` rows. If none has room, one is made for this block,
+     /// and what the walk of the last one used goes with that.
+     fn table(&self, mine: &mut Segmented, rows: usize) -> Option<()> {
+-        self.fit(mine, |o| o.scratch.inverse.table(), Segmented::rows, rows)?;
++        let mut st = self.state.lock().unwrap();
++        if st.failed {
++            return None;
++        }
++        let have = mine.rows();
++        if have < rows {
++            let larger = have + 1..=rows + rows / 32;
++            let rest = st.kept.iter_mut().flatten().map(|o| o.scratch.inverse.table());
++            let best = rest.filter(|t| larger.contains(&t.rows()));
++            if let Some(best) = best.max_by_key(|t| t.rows()) {
++                mem::swap(mine, best);
++                // the larger of the two walks' buffers stay with the worker that goes on
++                mine.keep_the_larger_walk(best);
++            }
++        }
++        drop(st);
+         if mine.rows() < rows {
+             *mine = Segmented::default();
+             *mine = Segmented::for_rows(rows);
+@@ -578,8 +593,8 @@
+     /// `fit` for the block's own buffer, which the worker had before it knew the block's rows
+     fn fit_buffer(&self, mine: &mut Buffer, bytes: usize) {
+         let mut st = self.state.lock().unwrap();
+-        let rest = st.free.iter_mut();
+-        change(mine, rest, |buf| buf.pre.capacity(), bytes);
++        let rest = st.free.iter_mut().map(|buf| &mut buf.pre);
++        change(&mut mine.pre, rest, |pre| pre.capacity(), bytes);
+         mine.begin();
+     }
+ 

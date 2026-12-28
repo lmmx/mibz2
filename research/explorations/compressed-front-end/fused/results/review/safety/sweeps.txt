@@ -1,0 +1,144 @@
+seed 10: 423 the same, 766 refused by both, 11 lost by a false candidate, 1158 with the lane; 377 begun, 154 handed over; 251 of 400 as made
+seed 11: 425 the same, 763 refused by both, 12 lost by a false candidate, 1165 with the lane; 399 begun, 157 handed over; 258 of 400 as made
+seed 12: 443 the same, 747 refused by both, 10 lost by a false candidate, 1164 with the lane; 372 begun, 143 handed over; 256 of 400 as made
+seed 13: 427 the same, 770 refused by both, 3 lost by a false candidate, 1185 with the lane; 395 begun, 163 handed over; 252 of 400 as made
+seed 14: 407 the same, 785 refused by both, 8 lost by a false candidate, 1158 with the lane; 422 begun, 165 handed over; 245 of 400 as made
+seed 15: 456 the same, 738 refused by both, 6 lost by a false candidate, 1163 with the lane; 376 begun, 152 handed over; 272 of 400 as made
+seed 16: 415 the same, 780 refused by both, 5 lost by a false candidate, 1188 with the lane; 396 begun, 177 handed over; 245 of 400 as made
+seed 17: 432 the same, 756 refused by both, 12 lost by a false candidate, 1191 with the lane; 429 begun, 171 handed over; 255 of 400 as made
+seed 18: 427 the same, 761 refused by both, 12 lost by a false candidate, 1188 with the lane; 409 begun, 162 handed over; 261 of 400 as made
+seed 19: 418 the same, 776 refused by both, 6 lost by a false candidate, 1131 with the lane; 377 begun, 136 handed over; 255 of 400 as made
+seed 20: 426 the same, 759 refused by both, 15 lost by a false candidate, 1159 with the lane; 386 begun, 156 handed over; 259 of 400 as made
+seed 21: 440 the same, 753 refused by both, 7 lost by a false candidate, 1146 with the lane; 376 begun, 162 handed over; 250 of 400 as made
+seed 22: 421 the same, 769 refused by both, 10 lost by a false candidate, 1167 with the lane; 440 begun, 176 handed over; 259 of 400 as made
+seed 23: 457 the same, 735 refused by both, 8 lost by a false candidate, 1191 with the lane; 395 begun, 164 handed over; 277 of 400 as made
+seed 24: 468 the same, 718 refused by both, 14 lost by a false candidate, 1180 with the lane; 431 begun, 163 handed over; 266 of 400 as made
+seed 25: 413 the same, 776 refused by both, 11 lost by a false candidate, 1172 with the lane; 375 begun, 139 handed over; 256 of 400 as made
+seed 26: 431 the same, 765 refused by both, 4 lost by a false candidate, 1167 with the lane; 406 begun, 159 handed over; 255 of 400 as made
+seed 27: 442 the same, 749 refused by both, 9 lost by a false candidate, 1181 with the lane; 411 begun, 178 handed over; 260 of 400 as made
+seed 28: 418 the same, 772 refused by both, 10 lost by a false candidate, 1167 with the lane; 409 begun, 170 handed over; 249 of 400 as made
+seed 29: 396 the same, 799 refused by both, 5 lost by a false candidate, 1174 with the lane; 362 begun, 129 handed over; 244 of 400 as made
+seed 30: 412 the same, 777 refused by both, 11 lost by a false candidate, 1148 with the lane; 398 begun, 151 handed over; 254 of 400 as made
+seed 31: 436 the same, 754 refused by both, 10 lost by a false candidate, 1168 with the lane; 377 begun, 154 handed over; 255 of 400 as made
+seed 32: 440 the same, 751 refused by both, 9 lost by a false candidate, 1188 with the lane; 397 begun, 166 handed over; 262 of 400 as made
+seed 33: 427 the same, 767 refused by both, 6 lost by a false candidate, 1160 with the lane; 377 begun, 149 handed over; 257 of 400 as made
+seed 34: 434 the same, 753 refused by both, 13 lost by a false candidate, 1156 with the lane; 409 begun, 166 handed over; 262 of 400 as made
+seed 35: 416 the same, 777 refused by both, 7 lost by a false candidate, 1170 with the lane; 368 begun, 135 handed over; 252 of 400 as made
+seed 36: 407 the same, 783 refused by both, 10 lost by a false candidate, 1185 with the lane; 429 begun, 168 handed over; 240 of 400 as made
+seed 37: 447 the same, 748 refused by both, 5 lost by a false candidate, 1180 with the lane; 420 begun, 165 handed over; 263 of 400 as made
+seed 38: 400 the same, 794 refused by both, 6 lost by a false candidate, 1172 with the lane; 402 begun, 162 handed over; 246 of 400 as made
+seed 39: 419 the same, 772 refused by both, 9 lost by a false candidate, 1150 with the lane; 396 begun, 162 handed over; 258 of 400 as made
+seed 40: 449 the same, 741 refused by both, 10 lost by a false candidate, 1179 with the lane; 424 begun, 171 handed over; 267 of 400 as made
+seed 41: 444 the same, 750 refused by both, 6 lost by a false candidate, 1179 with the lane; 421 begun, 165 handed over; 251 of 400 as made
+seed 42: 462 the same, 730 refused by both, 8 lost by a false candidate, 1146 with the lane; 397 begun, 180 handed over; 266 of 400 as made
+seed 43: 429 the same, 765 refused by both, 6 lost by a false candidate, 1172 with the lane; 410 begun, 165 handed over; 263 of 400 as made
+seed 44: 435 the same, 755 refused by both, 10 lost by a false candidate, 1186 with the lane; 367 begun, 164 handed over; 266 of 400 as made
+seed 45: 444 the same, 743 refused by both, 13 lost by a false candidate, 1164 with the lane; 364 begun, 165 handed over; 257 of 400 as made
+seed 46: 435 the same, 747 refused by both, 18 lost by a false candidate, 1148 with the lane; 353 begun, 151 handed over; 263 of 400 as made
+seed 47: 419 the same, 770 refused by both, 11 lost by a false candidate, 1186 with the lane; 400 begun, 159 handed over; 255 of 400 as made
+seed 48: 401 the same, 790 refused by both, 9 lost by a false candidate, 1173 with the lane; 399 begun, 154 handed over; 245 of 400 as made
+seed 49: 425 the same, 767 refused by both, 8 lost by a false candidate, 1188 with the lane; 410 begun, 156 handed over; 256 of 400 as made
+seed 50: 451 the same, 737 refused by both, 12 lost by a false candidate, 1176 with the lane; 384 begun, 142 handed over; 260 of 400 as made
+seed 51: 423 the same, 765 refused by both, 12 lost by a false candidate, 1159 with the lane; 426 begun, 171 handed over; 252 of 400 as made
+seed 52: 417 the same, 770 refused by both, 13 lost by a false candidate, 1164 with the lane; 398 begun, 163 handed over; 258 of 400 as made
+seed 53: 447 the same, 744 refused by both, 9 lost by a false candidate, 1175 with the lane; 396 begun, 157 handed over; 255 of 400 as made
+seed 54: 416 the same, 776 refused by both, 8 lost by a false candidate, 1167 with the lane; 381 begun, 148 handed over; 247 of 400 as made
+seed 55: 447 the same, 739 refused by both, 14 lost by a false candidate, 1160 with the lane; 344 begun, 163 handed over; 270 of 400 as made
+seed 56: 436 the same, 758 refused by both, 6 lost by a false candidate, 1194 with the lane; 401 begun, 168 handed over; 254 of 400 as made
+seed 57: 401 the same, 790 refused by both, 9 lost by a false candidate, 1164 with the lane; 437 begun, 166 handed over; 240 of 400 as made
+seed 58: 416 the same, 772 refused by both, 12 lost by a false candidate, 1161 with the lane; 433 begun, 160 handed over; 246 of 400 as made
+seed 59: 442 the same, 748 refused by both, 10 lost by a false candidate, 1180 with the lane; 378 begun, 161 handed over; 259 of 400 as made
+seed 60: 412 the same, 782 refused by both, 6 lost by a false candidate, 1191 with the lane; 438 begun, 169 handed over; 255 of 400 as made
+seed 61: 408 the same, 783 refused by both, 9 lost by a false candidate, 1179 with the lane; 411 begun, 147 handed over; 237 of 400 as made
+seed 100: 73 the same, 1127 refused by both, 0; 561 begun, 0 handed over; 152 ran out of chunks
+seed 101: 64 the same, 1136 refused by both, 0; 577 begun, 0 handed over; 127 ran out of chunks
+seed 102: 57 the same, 1143 refused by both, 0; 492 begun, 0 handed over; 173 ran out of chunks
+seed 103: 77 the same, 1123 refused by both, 0; 569 begun, 0 handed over; 126 ran out of chunks
+seed 104: 60 the same, 1140 refused by both, 0; 498 begun, 0 handed over; 138 ran out of chunks
+seed 105: 68 the same, 1132 refused by both, 0; 571 begun, 0 handed over; 92 ran out of chunks
+seed 106: 68 the same, 1132 refused by both, 0; 552 begun, 0 handed over; 129 ran out of chunks
+seed 107: 76 the same, 1124 refused by both, 0; 570 begun, 0 handed over; 136 ran out of chunks
+seed 108: 67 the same, 1133 refused by both, 0; 596 begun, 0 handed over; 141 ran out of chunks
+seed 109: 65 the same, 1135 refused by both, 0; 515 begun, 0 handed over; 103 ran out of chunks
+seed 110: 61 the same, 1139 refused by both, 0; 539 begun, 0 handed over; 96 ran out of chunks
+seed 111: 53 the same, 1147 refused by both, 0; 493 begun, 0 handed over; 201 ran out of chunks
+seed 112: 59 the same, 1141 refused by both, 0; 547 begun, 0 handed over; 147 ran out of chunks
+seed 113: 61 the same, 1139 refused by both, 0; 569 begun, 0 handed over; 122 ran out of chunks
+seed 114: 67 the same, 1133 refused by both, 0; 557 begun, 0 handed over; 162 ran out of chunks
+seed 115: 65 the same, 1135 refused by both, 0; 515 begun, 0 handed over; 96 ran out of chunks
+seed 116: 69 the same, 1131 refused by both, 0; 540 begun, 0 handed over; 132 ran out of chunks
+seed 117: 62 the same, 1138 refused by both, 0; 589 begun, 0 handed over; 96 ran out of chunks
+seed 118: 57 the same, 1143 refused by both, 0; 552 begun, 0 handed over; 122 ran out of chunks
+seed 119: 68 the same, 1132 refused by both, 0; 601 begun, 0 handed over; 130 ran out of chunks
+seed 120: 71 the same, 1129 refused by both, 0; 592 begun, 0 handed over; 159 ran out of chunks
+seed 121: 62 the same, 1138 refused by both, 0; 513 begun, 0 handed over; 108 ran out of chunks
+seed 122: 60 the same, 1140 refused by both, 0; 468 begun, 0 handed over; 109 ran out of chunks
+seed 123: 69 the same, 1131 refused by both, 0; 540 begun, 0 handed over; 78 ran out of chunks
+seed 124: 67 the same, 1133 refused by both, 0; 602 begun, 0 handed over; 125 ran out of chunks
+seed 125: 62 the same, 1138 refused by both, 0; 606 begun, 0 handed over; 103 ran out of chunks
+seed 126: 72 the same, 1128 refused by both, 0; 551 begun, 0 handed over; 159 ran out of chunks
+seed 127: 61 the same, 1139 refused by both, 0; 555 begun, 0 handed over; 149 ran out of chunks
+seed 128: 66 the same, 1134 refused by both, 0; 582 begun, 0 handed over; 166 ran out of chunks
+seed 129: 56 the same, 1144 refused by both, 0; 548 begun, 0 handed over; 92 ran out of chunks
+seed 130: 65 the same, 1135 refused by both, 0; 538 begun, 0 handed over; 88 ran out of chunks
+seed 131: 69 the same, 1131 refused by both, 0; 577 begun, 0 handed over; 162 ran out of chunks
+seed 132: 58 the same, 1142 refused by both, 0; 572 begun, 0 handed over; 85 ran out of chunks
+seed 133: 62 the same, 1138 refused by both, 0; 546 begun, 0 handed over; 157 ran out of chunks
+seed 134: 68 the same, 1132 refused by both, 0; 562 begun, 0 handed over; 92 ran out of chunks
+seed 135: 49 the same, 1151 refused by both, 0; 584 begun, 0 handed over; 108 ran out of chunks
+seed 136: 60 the same, 1140 refused by both, 0; 493 begun, 0 handed over; 182 ran out of chunks
+seed 137: 59 the same, 1141 refused by both, 0; 467 begun, 0 handed over; 196 ran out of chunks
+seed 138: 69 the same, 1131 refused by both, 0; 555 begun, 0 handed over; 147 ran out of chunks
+seed 139: 56 the same, 1144 refused by both, 0; 549 begun, 0 handed over; 143 ran out of chunks
+seed 140: 64 the same, 1136 refused by both, 0; 524 begun, 0 handed over; 124 ran out of chunks
+seed 141: 80 the same, 1120 refused by both, 0; 544 begun, 0 handed over; 79 ran out of chunks
+seed 142: 64 the same, 1136 refused by both, 0; 578 begun, 0 handed over; 126 ran out of chunks
+seed 143: 60 the same, 1140 refused by both, 0; 533 begun, 0 handed over; 127 ran out of chunks
+seed 144: 71 the same, 1129 refused by both, 0; 559 begun, 0 handed over; 138 ran out of chunks
+seed 145: 83 the same, 1117 refused by both, 0; 502 begun, 0 handed over; 135 ran out of chunks
+seed 146: 67 the same, 1133 refused by both, 0; 536 begun, 0 handed over; 115 ran out of chunks
+seed 147: 61 the same, 1139 refused by both, 0; 534 begun, 0 handed over; 210 ran out of chunks
+seed 148: 61 the same, 1139 refused by both, 0; 511 begun, 0 handed over; 142 ran out of chunks
+seed 149: 75 the same, 1125 refused by both, 0; 552 begun, 0 handed over; 137 ran out of chunks
+seed 150: 63 the same, 1137 refused by both, 0; 470 begun, 0 handed over; 153 ran out of chunks
+seed 151: 52 the same, 1148 refused by both, 0; 520 begun, 0 handed over; 110 ran out of chunks
+seed 152: 58 the same, 1142 refused by both, 0; 543 begun, 0 handed over; 169 ran out of chunks
+seed 153: 67 the same, 1133 refused by both, 0; 602 begun, 0 handed over; 97 ran out of chunks
+seed 154: 63 the same, 1137 refused by both, 0; 561 begun, 0 handed over; 177 ran out of chunks
+seed 155: 65 the same, 1135 refused by both, 0; 631 begun, 0 handed over; 96 ran out of chunks
+seed 156: 70 the same, 1130 refused by both, 0; 485 begun, 0 handed over; 187 ran out of chunks
+seed 157: 73 the same, 1127 refused by both, 0; 543 begun, 0 handed over; 143 ran out of chunks
+seed 158: 67 the same, 1133 refused by both, 0; 533 begun, 0 handed over; 99 ran out of chunks
+seed 159: 62 the same, 1138 refused by both, 0; 617 begun, 0 handed over; 175 ran out of chunks
+seed 160: 71 the same, 1129 refused by both, 0; 555 begun, 0 handed over; 156 ran out of chunks
+seed 200: 317 the same, 577 refused by both, 6 lost by a false candidate, 875 with the lane; 318 begun, 130 handed over; 196 of 300 as made
+seed 201: 320 the same, 575 refused by both, 5 lost by a false candidate, 891 with the lane; 296 begun, 118 handed over; 184 of 300 as made
+seed 202: 319 the same, 575 refused by both, 6 lost by a false candidate, 891 with the lane; 310 begun, 122 handed over; 189 of 300 as made
+seed 203: 331 the same, 561 refused by both, 8 lost by a false candidate, 867 with the lane; 291 begun, 110 handed over; 196 of 300 as made
+seed 204: 345 the same, 547 refused by both, 8 lost by a false candidate, 888 with the lane; 302 begun, 112 handed over; 207 of 300 as made
+seed 205: 329 the same, 560 refused by both, 11 lost by a false candidate, 879 with the lane; 318 begun, 119 handed over; 192 of 300 as made
+seed 206: 320 the same, 571 refused by both, 9 lost by a false candidate, 891 with the lane; 315 begun, 113 handed over; 192 of 300 as made
+seed 207: 313 the same, 577 refused by both, 10 lost by a false candidate, 852 with the lane; 270 begun, 115 handed over; 198 of 300 as made
+seed 208: 358 the same, 537 refused by both, 5 lost by a false candidate, 879 with the lane; 297 begun, 132 handed over; 211 of 300 as made
+seed 209: 301 the same, 593 refused by both, 6 lost by a false candidate, 883 with the lane; 292 begun, 116 handed over; 179 of 300 as made
+seed 210: 335 the same, 553 refused by both, 12 lost by a false candidate, 882 with the lane; 290 begun, 143 handed over; 201 of 300 as made
+seed 211: 291 the same, 606 refused by both, 3 lost by a false candidate, 861 with the lane; 301 begun, 106 handed over; 176 of 300 as made
+seed 212: 323 the same, 570 refused by both, 7 lost by a false candidate, 855 with the lane; 337 begun, 130 handed over; 189 of 300 as made
+seed 213: 309 the same, 587 refused by both, 4 lost by a false candidate, 877 with the lane; 299 begun, 126 handed over; 189 of 300 as made
+seed 214: 313 the same, 579 refused by both, 8 lost by a false candidate, 882 with the lane; 313 begun, 131 handed over; 189 of 300 as made
+seed 215: 318 the same, 574 refused by both, 8 lost by a false candidate, 879 with the lane; 303 begun, 127 handed over; 199 of 300 as made
+seed 216: 328 the same, 567 refused by both, 5 lost by a false candidate, 873 with the lane; 271 begun, 102 handed over; 191 of 300 as made
+seed 217: 329 the same, 559 refused by both, 12 lost by a false candidate, 876 with the lane; 289 begun, 117 handed over; 190 of 300 as made
+seed 218: 307 the same, 587 refused by both, 6 lost by a false candidate, 855 with the lane; 295 begun, 99 handed over; 187 of 300 as made
+seed 219: 333 the same, 562 refused by both, 5 lost by a false candidate, 885 with the lane; 307 begun, 133 handed over; 201 of 300 as made
+seed 220: 298 the same, 590 refused by both, 12 lost by a false candidate, 894 with the lane; 327 begun, 127 handed over; 183 of 300 as made
+seed 221: 310 the same, 588 refused by both, 2 lost by a false candidate, 885 with the lane; 280 begun, 110 handed over; 182 of 300 as made
+seed 222: 330 the same, 561 refused by both, 9 lost by a false candidate, 885 with the lane; 303 begun, 126 handed over; 205 of 300 as made
+seed 223: 345 the same, 548 refused by both, 7 lost by a false candidate, 879 with the lane; 293 begun, 130 handed over; 207 of 300 as made
+seed 224: 319 the same, 575 refused by both, 6 lost by a false candidate, 882 with the lane; 290 begun, 113 handed over; 181 of 300 as made
+seed 225: 324 the same, 568 refused by both, 8 lost by a false candidate, 882 with the lane; 312 begun, 115 handed over; 196 of 300 as made
+seed 226: 332 the same, 567 refused by both, 1 lost by a false candidate, 882 with the lane; 266 begun, 109 handed over; 200 of 300 as made
+seed 227: 343 the same, 544 refused by both, 13 lost by a false candidate, 880 with the lane; 263 begun, 120 handed over; 210 of 300 as made
+seed 228: 330 the same, 563 refused by both, 7 lost by a false candidate, 861 with the lane; 277 begun, 122 handed over; 205 of 300 as made
+seed 229: 332 the same, 558 refused by both, 10 lost by a false candidate, 865 with the lane; 273 begun, 91 handed over; 199 of 300 as made
+seed 230: 306 the same, 584 refused by both, 10 lost by a false candidate, 894 with the lane; 301 begun, 106 handed over; 187 of 300 as made

@@ -1,0 +1,21 @@
+[package]
+name = "two"
+version = "0.0.0"
+edition = "2021"
+
+[dependencies]
+ours = { package = "mibz2", path = "/home/user/mibz2/target/cfe-text/a-answers/mine" }
+stock = { package = "mibz2", path = "/home/user/mibz2/target/cfe-text/a-answers/stock" }
+
+[profile.release]
+debug = 1
+lto = "off"
+codegen-units = 8
+incremental = false
+
+[profile.checked]
+inherits = "release"
+overflow-checks = true
+debug-assertions = true
+
+[workspace]
