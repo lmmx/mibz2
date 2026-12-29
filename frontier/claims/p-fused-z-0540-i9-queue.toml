@@ -1,0 +1,23 @@
+id = "p-fused-z-0540-i9-queue"
+title = "Queue the one i9 attempt of the front-only fused constructor on 0.5.40"
+kind = "run"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 2
+status = "open"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["workstation-queue"]
+needs_louis = ""
+question = """
+Can the i9 deliver one valid bench-p-fused-z-0540-i9 record for explore--p-fused-constructor (PR #4171; arms, forecast, rounds and rule frozen in bench/cooperative/bench-p-fused-z-0540-i9.json and research/composition-probes/p-fused-z-0540/README.md)? It compares decode_parallel into a fresh output at ten unrestricted threads between 0.5.40 master 2791a628 and the same source with the front-only fused constructor Z, on Wikidata x4 with eight guards in two code layouts.
+"""
+why = """
+Z cuts decode_direct_within's instructions by 20.6% on Wikidata, and fresh x4 took 0.889 [0.855, 0.923] of the time on a 4-core VM. Only the i9 can say what survives ten workers sharing memory. On 29 December 2026 Louis directed this one attempt, and Z into 0.5.41 only if it passes.
+"""
+stop_test = """
+One attempt at the exact reviewed head, 890a4995d6308810b284d26f51cb4c3237af0146, expect=50m, one i9 run at a time under the shared machine lock. No retry on STOP or after a failed start. If master's src/ stops matching 2791a628 before the run starts, the row is withdrawn. The registration is applied without alteration. Never treat a signal as evidence.
+"""
+done_when = """
+Read the exact-pin receipts and bundles, check each SHA-256, rerun i9/score.py offline, publish the verdict against its forecast, whatever it is, and retire the row. PASS hands #4171 to its ordinary gates, LOSS goes to Louis, and STOP closes it unmerged.
+"""
+links = ["https://github.com/lmmx/mibz2/pull/4171"]
