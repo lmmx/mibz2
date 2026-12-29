@@ -187,6 +187,8 @@ fn frame_input_lends_queues_then_codes_unless_refused() {
             .unwrap();
         if !Front::able(k) {
             assert!(decoder.lent.last.1 > 0);
+        } else {
+            assert!(!shelf.queues.lock().unwrap().is_empty());
         }
         assert_eq!(buf.tape.is_empty(), untaped);
         let mut out = vec![0; plan.len];
