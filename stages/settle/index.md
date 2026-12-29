@@ -60,7 +60,7 @@ Fused 8 KiB settlement lives in `PageSettlement::settle` (`src/open/out_tail_tou
 
 | Function | Source | Role |
 | --- | --- | --- |
-| [`PageSettlement::settle`](<https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L151>) | [src/open/out\_tail\_tour.rs:151](<https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L151>) | Fused 8 KiB L1-resident settlement trying single-pass clean-RLE1+CRC before falling back to expansion. |
+| [`PageSettlement::settle`](<https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L186>) | [src/open/out\_tail\_tour.rs:186](<https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L186>) | Fused 8 KiB L1-resident settlement trying single-pass clean-RLE1+CRC before falling back to expansion. |
 | [`clmul_update_clean_rle1_avx2`](<https://github.com/lmmx/mibz2/blob/master/src/crc.rs#L280>) | [src/crc.rs:280](<https://github.com/lmmx/mibz2/blob/master/src/crc.rs#L280>) | AVX2 + PCLMULQDQ kernel folding 64 bytes per iteration into 4 CRC lanes while checking for 4-byte quartets. |
 | [`rle::unrle_avx2_2load`](<https://github.com/lmmx/mibz2/blob/master/src/rle.rs#L105>) | [src/rle.rs:105](<https://github.com/lmmx/mibz2/blob/master/src/rle.rs#L105>) | Standalone 2-load AVX2 RLE1 expander used on the 1T calling-thread path and fallback blocks. |
 | [`interval_rle::edited_length`](<https://github.com/lmmx/mibz2/blob/master/src/open/interval_rle.rs#L387>) | [src/open/interval\_rle.rs:387](<https://github.com/lmmx/mibz2/blob/master/src/open/interval_rle.rs#L387>) | Computes exact post-RLE1 block length before the chase, from the return words and their bands, for `10t_direct`. |

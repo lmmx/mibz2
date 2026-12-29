@@ -3962,10 +3962,10 @@ Pass 1 lives in `src/open.rs` (`construct_first_slot8`, `process_chunk_slot8_avx
 | Function | Source | Role |
 | --- | --- | --- |
 | [`Kernel::construct_capped`](<https://github.com/lmmx/mibz2/blob/master/src/open.rs#L696>) | [src/open.rs:696](<https://github.com/lmmx/mibz2/blob/master/src/open.rs#L696>) | Entry point allocating scratch and orchestrating Pass 1, induction, and wiring under the admission cap. |
-| [`Kernel::construct_first_slot8`](<https://github.com/lmmx/mibz2/blob/master/src/open.rs#L894>) | [src/open.rs:894](<https://github.com/lmmx/mibz2/blob/master/src/open.rs#L894>) | Drives Pass 1 over compact run records using 8-byte `(cur, end)` queue descriptors (`Slot8`). |
+| [`Kernel::construct_first_slot8`](<https://github.com/lmmx/mibz2/blob/master/src/open.rs#L911>) | [src/open.rs:911](<https://github.com/lmmx/mibz2/blob/master/src/open.rs#L911>) | Drives Pass 1 over compact run records using 8-byte `(cur, end)` queue descriptors (`Slot8`). |
 | [`process_chunk_slot8_avx2`](<https://github.com/lmmx/mibz2/blob/master/src/open.rs#L516>) | [src/open.rs:516](<https://github.com/lmmx/mibz2/blob/master/src/open.rs#L516>) | AVX2 hot loop broadcasting rank `m + iota` via 32-byte unaligned stores for thin runs (`w <= 16`). |
 | [`take_thick`](<https://github.com/lmmx/mibz2/blob/master/src/open.rs#L398>) | [src/open.rs:398](<https://github.com/lmmx/mibz2/blob/master/src/open.rs#L398>) | Outlined handler merging width-127 continuations and appending thick strips (`w > 16`) for elimination. |
-| [`OutQMeta::push_slow`](<https://github.com/lmmx/mibz2/blob/master/src/open/outq.rs#L532>) | [src/open/outq.rs:532](<https://github.com/lmmx/mibz2/blob/master/src/open/outq.rs#L532>) | Allocates a new queue chunk inside the block's output buffer when a per-byte queue fills. |
+| [`OutQMeta::push_slow`](<https://github.com/lmmx/mibz2/blob/master/src/open/outq.rs#L560>) | [src/open/outq.rs:560](<https://github.com/lmmx/mibz2/blob/master/src/open/outq.rs#L560>) | Allocates a new queue chunk inside the block's output buffer when a per-byte queue fills. |
 | [`extra::sparse`](<https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/extension/count.rs#L37>) | [research/composition-probes/carried-facts/extension/count.rs:37](<https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/extension/count.rs#L37>) | Research census. Compare certified bursts with width-16 conservative bounds. |
 
 ## Cost decomposition
@@ -4338,11 +4338,11 @@ Wiring is orchestrated by `wire_fwd_edges` and `wire_xor_edges` in `src/open.rs`
 
 | Function | Source | Role |
 | --- | --- | --- |
-| [`wire_fwd_edges`](<https://github.com/lmmx/mibz2/blob/master/src/open.rs#L1984>) | [src/open.rs:1984](<https://github.com/lmmx/mibz2/blob/master/src/open.rs#L1984>) | Wires forward-only `links[row] = (next_row, word_code)` entries from sealed bands and Pass 1 queues. |
-| [`wire_xor_edges`](<https://github.com/lmmx/mibz2/blob/master/src/open.rs#L1942>) | [src/open.rs:1942](<https://github.com/lmmx/mibz2/blob/master/src/open.rs#L1942>) | Wires bidirectional XOR links (`prev ^ next`) for large blocks whose word codes don't fit the forward walks. |
-| [`Reader::wire`](<https://github.com/lmmx/mibz2/blob/master/src/open/outq.rs#L1155>) | [src/open/outq.rs:1155](<https://github.com/lmmx/mibz2/blob/master/src/open/outq.rs#L1155>) | Drains per-byte `OutQ16` rank queues across chunks and writes forward links in 4/8-wide batches. |
-| [`XorReader::wire_xor`](<https://github.com/lmmx/mibz2/blob/master/src/open/outq.rs#L1073>) | [src/open/outq.rs:1073](<https://github.com/lmmx/mibz2/blob/master/src/open/outq.rs#L1073>) | 4-wide XOR edge writer (`cell_xor_4x`) matching queue ranks against band destinations. |
-| [`fill_fwd_8`](<https://github.com/lmmx/mibz2/blob/master/src/open/outq.rs#L692>) | [src/open/outq.rs:692](<https://github.com/lmmx/mibz2/blob/master/src/open/outq.rs#L692>) | Unrolled 8-row forward link pack writing `(dst, code)` pairs without per-row branches. |
+| [`wire_fwd_edges`](<https://github.com/lmmx/mibz2/blob/master/src/open.rs#L2004>) | [src/open.rs:2004](<https://github.com/lmmx/mibz2/blob/master/src/open.rs#L2004>) | Wires forward-only `links[row] = (next_row, word_code)` entries from sealed bands and Pass 1 queues. |
+| [`wire_xor_edges`](<https://github.com/lmmx/mibz2/blob/master/src/open.rs#L1962>) | [src/open.rs:1962](<https://github.com/lmmx/mibz2/blob/master/src/open.rs#L1962>) | Wires bidirectional XOR links (`prev ^ next`) for large blocks whose word codes don't fit the forward walks. |
+| [`Reader::wire`](<https://github.com/lmmx/mibz2/blob/master/src/open/outq.rs#L1184>) | [src/open/outq.rs:1184](<https://github.com/lmmx/mibz2/blob/master/src/open/outq.rs#L1184>) | Drains per-byte `OutQ16` rank queues across chunks and writes forward links in 4/8-wide batches. |
+| [`XorReader::wire_xor`](<https://github.com/lmmx/mibz2/blob/master/src/open/outq.rs#L1099>) | [src/open/outq.rs:1099](<https://github.com/lmmx/mibz2/blob/master/src/open/outq.rs#L1099>) | 4-wide XOR edge writer (`cell_xor_4x`) matching queue ranks against band destinations. |
+| [`fill_fwd_8`](<https://github.com/lmmx/mibz2/blob/master/src/open/outq.rs#L718>) | [src/open/outq.rs:718](<https://github.com/lmmx/mibz2/blob/master/src/open/outq.rs#L718>) | Unrolled 8-row forward link pack writing `(dst, code)` pairs without per-row branches. |
 | [`scatter`](<https://github.com/lmmx/mibz2/blob/master/research/composition-probes/rank-gap-streams/intervals/scatter.rs#L94>) | [research/composition-probes/rank-gap-streams/intervals/scatter.rs:94](<https://github.com/lmmx/mibz2/blob/master/research/composition-probes/rank-gap-streams/intervals/scatter.rs#L94>) | Research kernel. Emit exact-width or padded two-letter links with one destination per interval. |
 | [`FlatQ16::issue`](<https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/trials/width.rs#L49>) | [research/composition-probes/carried-facts/trials/width.rs:49](<https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/trials/width.rs#L49>) | Research overlay. Clip a solved interval at saved epoch cursors while issuing width tickets. |
 | [`Widths::wire`](<https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/trials/width.rs#L99>) | [research/composition-probes/carried-facts/trials/width.rs:99](<https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/trials/width.rs#L99>) | Research overlay. Consume the three classes with exact, bounded fills. |
@@ -4582,12 +4582,12 @@ Both the single-thread/streaming route (`phase1_setup`) and the 10T direct defer
 
 | Function | Source | Role |
 | --- | --- | --- |
-| [`Arena::run_out_u16_const_bits`](<https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L1606>) | [src/open/out\_tail\_tour.rs:1606](<https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L1606>) | Default since v0.5.35 when a row index takes 17 or 18 bits: 12-lane interleaved pointer-chase kernel, compiled once per width, writing 32-step quanta of 16-bit word codes to tour pages. |
-| [`Arena::run_out_u16_v2_fast`](<https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L1480>) | [src/open/out\_tail\_tour.rs:1480](<https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L1480>) | Fallback for every row-index width other than 17 or 18 bits: the 8-lane kernel, with the width as a run-time argument and the same 32-step quanta and tour pages. |
-| [`Arena::phase1_setup`](<https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L929>) | [src/open/out\_tail\_tour.rs:929](<https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L929>) | Checks the block and calls `chase_pages` with the tour pages at the end of the output buffer. Used by every route but `decode_parallel`'s. |
-| [`Arena::chase_pages`](<https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L967>) | [src/open/out\_tail\_tour.rs:967](<https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L967>) | Places the 96 anchors and their sentinels in `links`, picks the 12-lane or the 8-lane kernel, and puts the links back. |
-| [`trace_cycle`](<https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L1958>) | [src/open/out\_tail\_tour.rs:1958](<https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L1958>) | Follows `follower` from segment 0 to give the 96 segments in the order of the text, or refuses if they are not one cycle. |
-| [`Program::record`](<https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour/program.rs#L99>) | [src/open/out\_tail\_tour/program.rs:99](<https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour/program.rs#L99>) | Runs `chase_pages` into a separate page buffer for `decode_parallel`, which spells the block later, straight into its place in the result. |
+| [`Arena::run_out_u16_const_bits`](<https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L1632>) | [src/open/out\_tail\_tour.rs:1632](<https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L1632>) | Default since v0.5.35 when a row index takes 17 or 18 bits: 12-lane interleaved pointer-chase kernel, compiled once per width, writing 32-step quanta of 16-bit word codes to tour pages. |
+| [`Arena::run_out_u16_v2_fast`](<https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L1510>) | [src/open/out\_tail\_tour.rs:1510](<https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L1510>) | Fallback for every row-index width other than 17 or 18 bits: the 8-lane kernel, with the width as a run-time argument and the same 32-step quanta and tour pages. |
+| [`Arena::phase1_setup`](<https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L964>) | [src/open/out\_tail\_tour.rs:964](<https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L964>) | Checks the block and calls `chase_pages` with the tour pages at the end of the output buffer. Used by every route but `decode_parallel`'s. |
+| [`Arena::chase_pages`](<https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L1002>) | [src/open/out\_tail\_tour.rs:1002](<https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L1002>) | Places the 96 anchors and their sentinels in `links`, picks the 12-lane or the 8-lane kernel, and puts the links back. |
+| [`trace_cycle`](<https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L1980>) | [src/open/out\_tail\_tour.rs:1980](<https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L1980>) | Follows `follower` from segment 0 to give the 96 segments in the order of the text, or refuses if they are not one cycle. |
+| [`Program::record`](<https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour/program.rs#L187>) | [src/open/out\_tail\_tour/program.rs:187](<https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour/program.rs#L187>) | Runs `chase_pages` into a separate page buffer for `decode_parallel`, which spells the block later, straight into its place in the result. |
 | [`count::cache`](<https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/count.rs#L162>) | [research/composition-probes/carried-facts/count.rs:162](<https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/count.rs#L162>) | Research model. Replay canonical visit addresses without interleaving or prefetch. |
 
 ## Cost decomposition
@@ -4724,11 +4724,11 @@ In-place spelling, pair loops, and evacuation live in `src/open/out_tail_tour.rs
 
 | Function | Source | Role |
 | --- | --- | --- |
-| [`Arena::spell_direct_no_settle`](<https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L1190>) | [src/open/out\_tail\_tour.rs:1190](<https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L1190>) | Single-thread in-place speller writing directly into the block output buffer before separate RLE1/CRC. |
-| [`Arena::spell_direct_settle`](<https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L1328>) | [src/open/out\_tail\_tour.rs:1328](<https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L1328>) | 10T streaming speller fusing 8 KiB L1-resident page settlement (`PageSettlement::settle`) into spelling. |
-| [`spell_codes_fast`](<https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L773>) | [src/open/out\_tail\_tour.rs:773](<https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L773>) | Default inner loop since v0.5.35 (`spell-inline-long`): one code at a time, with `LONG` words copied in place, by AVX2 where the CPU has it. It replaced the 2x pair loop `spell_codes_until_long`. |
-| [`evacuate_to_edges_u16`](<https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L1140>) | [src/open/out\_tail\_tour.rs:1140](<https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L1140>) | Copies remaining tour code pages into `edges` when the growing spelled output approaches the tour tail. |
-| [`Program::emit`](<https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour/program.rs#L140>) | [src/open/out\_tail\_tour/program.rs:140](<https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour/program.rs#L140>) | Deferred-tour speller used by `decode_parallel` (`10t_direct`), writing straight into the contiguous output and folding the CRC over 32 KiB tiles. |
+| [`Arena::spell_direct_no_settle`](<https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L1220>) | [src/open/out\_tail\_tour.rs:1220](<https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L1220>) | Single-thread in-place speller writing directly into the block output buffer before separate RLE1/CRC. |
+| [`Arena::spell_direct_settle`](<https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L1358>) | [src/open/out\_tail\_tour.rs:1358](<https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L1358>) | 10T streaming speller fusing 8 KiB L1-resident page settlement (`PageSettlement::settle`) into spelling. |
+| [`spell_codes_fast`](<https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L808>) | [src/open/out\_tail\_tour.rs:808](<https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L808>) | Default inner loop since v0.5.35 (`spell-inline-long`): one code at a time, with `LONG` words copied in place, by AVX2 where the CPU has it. It replaced the 2x pair loop `spell_codes_until_long`. |
+| [`evacuate_to_edges_u16`](<https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L1170>) | [src/open/out\_tail\_tour.rs:1170](<https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L1170>) | Copies remaining tour code pages into `edges` when the growing spelled output approaches the tour tail. |
+| [`Program::emit`](<https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour/program.rs#L260>) | [src/open/out\_tail\_tour/program.rs:260](<https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour/program.rs#L260>) | Deferred-tour speller used by `decode_parallel` (`10t_direct`), writing straight into the contiguous output and folding the CRC over 32 KiB tiles. |
 | [`interior::visit`](<https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/trials/interior.rs#L104>) | [research/composition-probes/carried-facts/trials/interior.rs:104](<https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/trials/interior.rs#L104>) | Research overlay. Map a clean LONG occurrence to complete groups outside both seams. |
 
 ## Cost decomposition
@@ -4870,7 +4870,7 @@ Fused 8 KiB settlement lives in `PageSettlement::settle` (`src/open/out_tail_tou
 
 | Function | Source | Role |
 | --- | --- | --- |
-| [`PageSettlement::settle`](<https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L151>) | [src/open/out\_tail\_tour.rs:151](<https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L151>) | Fused 8 KiB L1-resident settlement trying single-pass clean-RLE1+CRC before falling back to expansion. |
+| [`PageSettlement::settle`](<https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L186>) | [src/open/out\_tail\_tour.rs:186](<https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L186>) | Fused 8 KiB L1-resident settlement trying single-pass clean-RLE1+CRC before falling back to expansion. |
 | [`clmul_update_clean_rle1_avx2`](<https://github.com/lmmx/mibz2/blob/master/src/crc.rs#L280>) | [src/crc.rs:280](<https://github.com/lmmx/mibz2/blob/master/src/crc.rs#L280>) | AVX2 + PCLMULQDQ kernel folding 64 bytes per iteration into 4 CRC lanes while checking for 4-byte quartets. |
 | [`rle::unrle_avx2_2load`](<https://github.com/lmmx/mibz2/blob/master/src/rle.rs#L105>) | [src/rle.rs:105](<https://github.com/lmmx/mibz2/blob/master/src/rle.rs#L105>) | Standalone 2-load AVX2 RLE1 expander used on the 1T calling-thread path and fallback blocks. |
 | [`interval_rle::edited_length`](<https://github.com/lmmx/mibz2/blob/master/src/open/interval_rle.rs#L387>) | [src/open/interval\_rle.rs:387](<https://github.com/lmmx/mibz2/blob/master/src/open/interval_rle.rs#L387>) | Computes exact post-RLE1 block length before the chase, from the return words and their bands, for `10t_direct`. |
@@ -22425,7 +22425,7 @@ mibz2's development is recorded in dated entries in [docs/journal/](<https://git
 
 Every work the [development journal](<https://lmmx.github.io/mibz2/background/journals/index.md>) cites, generated from [docs/journal/](<https://github.com/lmmx/mibz2/tree/master/docs/journal>) on each build of this site. A work is found by its arXiv number, DOI, Electronic Journal of Combinatorics article or publisher record, and by author and year where a curated record names it. Titles, authors and years come from the journal's own text and inventories, from the identifier (an arXiv number's year, an EJC volume's), or from the curated records in [bibliography.toml](<https://github.com/lmmx/mibz2/blob/master/docs/journal/bibliography.toml>), which say where each was checked. Nothing else is filled in.
 
-222 works cited and 528 screened, from 66 journal entries.
+234 works cited and 528 screened, from 68 journal entries.
 
 ## What the research used
 
@@ -22446,6 +22446,8 @@ Works the journal reads, discusses or relies on, newest first.
 
 - **A Deterministic Linear Time Algorithm for Minimum Spanning Tree**. Sanjeev Khanna, Aaron Putterman, Junkai Song (2026). arXiv preprint. [arXiv:2611.31187](<https://arxiv.org/abs/2611.31187>)  
   Cited in [2026-11-24-algorithm-level](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-11-24-algorithm-level.md>).
+- **Bayesian Calibration of Computer Experiments and Extrapolation**. (2026). arXiv preprint. [arXiv:2611.29567](<https://arxiv.org/abs/2611.29567>)  
+  Cited in [2026-12-29-performance-theory-gaps](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-29-performance-theory-gaps>).
 - **Bijective BWT Based Compression Schemes**. Golnaz Badkobeh, Hideo Bannai, Tomohiro I, Dominik Köppl (2026). Theory of Computing Systems. [doi:10.1007/978-3-031-72200-4\_2](<https://doi.org/10.1007/978-3-031-72200-4_2>) · [doi:10.1007/s00224-025-10235-w](<https://doi.org/10.1007/s00224-025-10235-w>) · [arXiv:2406.16475](<https://arxiv.org/abs/2406.16475>)  
   Cited in [monodromy](<https://github.com/lmmx/mibz2/tree/master/docs/journal/monodromy>).
 - **Bounding the Average Move Structure Query for Faster and Smaller RLBWT Permutations**. Nathaniel K. Brown, Ben Langmead (2026). LIPIcs 371, SEA 2026, 9:1–9:15. [doi:10.4230/lipics.sea.2026.9](<https://doi.org/10.4230/lipics.sea.2026.9>) · [arXiv:2602.11029](<https://arxiv.org/abs/2602.11029>)  
@@ -22464,6 +22466,8 @@ Works the journal reads, discusses or relies on, newest first.
   Cited in [2026-11-24-algorithm-level](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-11-24-algorithm-level.md>).
 - **From the Lyndon factorization to the canonical inverse Lyndon factorization: Back and forth**. Paola Bonizzoni, Clelia De Felice, Rocco Zaccagnino, Rosalba Zizza (2026). Computability. [doi:10.1177/22113568251406824](<https://doi.org/10.1177/22113568251406824>) · [arXiv:2404.17969](<https://arxiv.org/abs/2404.17969>)  
   Cited in [monodromy](<https://github.com/lmmx/mibz2/tree/master/docs/journal/monodromy>).
+- **Improving Efficiency of GPU Kernel Optimization Agents using a DSL and Speed-of-Light Guidance**. (2026). arXiv preprint. [arXiv:2603.29010](<https://arxiv.org/abs/2603.29010>)  
+  Cited in [2026-12-29-performance-theory-gaps](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-29-performance-theory-gaps>).
 - **Min-Plus Products and Dynamic Programming with Few Violations of the Adjacent Monge Inequalities**. Yanqiao Chen (2026). arXiv preprint. [arXiv:2611.34733](<https://arxiv.org/abs/2611.34733>)  
   Cited in [2026-11-30-permutation-arxiv-leads](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-11-30-permutation-arxiv-leads>).
 - **Monotone Enumeration of Minimal Unique Substrings in Compressed Space**. Tomohiro I, Dominik Köppl (2026). arXiv preprint. [arXiv:2612.07135](<https://arxiv.org/abs/2612.07135>)  
@@ -22476,6 +22480,8 @@ Works the journal reads, discusses or relies on, newest first.
   Cited in [2026-12-05-algebra-of-computational-structures](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-05-algebra-of-computational-structures>).
 - **Patching leaky tunnels in BWTs**. P. Bonizzoni, D. Cozzi, T. Gagie, Y. Gao, … (2026).  
   Cited in [2026-10-27-bwt-inversion-literature](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-bwt-inversion-literature.md>), [2026-10-27-literature-triage](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-literature-triage.md>).
+- **Prior Knowledge or Search?**. (2026). arXiv preprint. [arXiv:2605.19782](<https://arxiv.org/abs/2605.19782>)  
+  Cited in [2026-12-29-performance-theory-gaps](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-29-performance-theory-gaps>).
 - **Reportable Shortcuts with RLBWTs**. Travis Gagie (2026). arXiv preprint. [arXiv:2609.06596](<https://arxiv.org/abs/2609.06596>)  
   Cited in [2026-10-27-bwt-inversion-literature](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-bwt-inversion-literature.md>), [2026-10-27-literature-triage](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-literature-triage.md>).
 - **Revisiting (Bijective) Burrows-Wheeler Transform Space-Time Trade-Off Constructions**. Dominik Köppl, Tomohiro I (2026). arXiv preprint. [arXiv:2611.02969](<https://arxiv.org/abs/2611.02969>)  
@@ -22571,6 +22577,8 @@ Works the journal reads, discusses or relies on, newest first.
   Cited in [2026-11-24-algorithm-level](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-11-24-algorithm-level.md>).
 - **Unveiling the Connection Between the Lyndon Factorization and the Canonical Inverse Lyndon Factorization via a Border Property**. Paola Bonizzoni, Clelia De Felice, Brian Riccardi, Rocco Zaccagnino, Rosalba Zizza (2024). LIPIcs 306, MFCS 2024, 31:1–31:14. [doi:10.4230/lipics.mfcs.2024.31](<https://doi.org/10.4230/lipics.mfcs.2024.31>) · [arXiv:2406.18473](<https://arxiv.org/abs/2406.18473>)  
   Cited in [monodromy](<https://github.com/lmmx/mibz2/tree/master/docs/journal/monodromy>).
+- *Title not recorded.* (2024). arXiv preprint. [arXiv:2411.07211](<https://arxiv.org/abs/2411.07211>)  
+  Cited in [2026-12-29-performance-interfaces](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-29-performance-interfaces>).
 - **A new class of string transformations for compressed text indexing**. Raffaele Giancarlo, Giovanni Manzini, Antonio Restivo, Giovanna Rosone, Marinella Sciortino (2023). Information and Computation. [doi:10.1016/j.ic.2023.105068](<https://doi.org/10.1016/j.ic.2023.105068>) · [arXiv:2205.05643](<https://arxiv.org/abs/2205.05643>)  
   Cited in [monodromy](<https://github.com/lmmx/mibz2/tree/master/docs/journal/monodromy>).
 - **Collapsing the Hierarchy of Compressed Data Structures: Suffix Arrays in Optimal Compressed Space**. D. Kempa, T. Kociumaka (2023).  
@@ -22587,6 +22595,8 @@ Works the journal reads, discusses or relies on, newest first.
   Cited in [2026-10-27-bwt-inversion-literature](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-bwt-inversion-literature.md>), [2026-10-27-literature-triage](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-literature-triage.md>).
 - **V-Words, Lyndon Words and Substring circ-UMFFs**. Jacqueline W. Daykin, Neerja Mhaskar, W. F. Smyth (2023). Combinatorial Optimization and Applications (LNCS). [doi:10.1007/978-3-031-49611-0\_34](<https://doi.org/10.1007/978-3-031-49611-0_34>)  
   Cited in [monodromy](<https://github.com/lmmx/mibz2/tree/master/docs/journal/monodromy>).
+- *Title not recorded.* (2023). arXiv preprint. [arXiv:2307.05938](<https://arxiv.org/abs/2307.05938>)  
+  Cited in [2026-12-29-performance-theory-gaps](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-29-performance-theory-gaps>).
 - **Algorithms for efficient sensitive search and sample comparison on petabase-scale genomics data**. H. Mustafa (2022).  
   Cited in [2026-10-27-bwt-inversion-literature](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-bwt-inversion-literature.md>), [2026-10-27-literature-triage](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-literature-triage.md>).
 - **Combinatorial Exploration: An algorithmic framework for enumeration**. Michael H. Albert, Christian Bean, Anders Claesson, Émile Nadeau, Jay Pantone, Henning Ulfarsson (2022). arXiv preprint. [arXiv:2202.07715](<https://arxiv.org/abs/2202.07715>)  
@@ -22597,6 +22607,8 @@ Works the journal reads, discusses or relies on, newest first.
   Cited in [2026-10-27-bwt-inversion-literature](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-bwt-inversion-literature.md>), [2026-10-27-literature-triage](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-literature-triage.md>).
 - **FM-indexing grammars induced by suffix sorting for long patterns**. J. J. Deng, W. K. Hon, D. Köppl, … (2022).  
   Cited in [2026-10-27-bwt-inversion-literature](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-bwt-inversion-literature.md>), [2026-10-27-literature-triage](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-literature-triage.md>).
+- **Ji et al., AutoLifter**. (2022). arXiv preprint. [arXiv:2202.12193](<https://arxiv.org/abs/2202.12193>)  
+  Cited in [2026-12-29-performance-interfaces](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-29-performance-interfaces>).
 - **Linear construction of a left Lyndon tree**. Golnaz Badkobeh, Maxime Crochemore (2022). Information and Computation. [doi:10.1016/j.ic.2022.104884](<https://doi.org/10.1016/j.ic.2022.104884>)  
   Cited in [monodromy](<https://github.com/lmmx/mibz2/tree/master/docs/journal/monodromy>).
 - **Lyndon Arrays Simplified**. Jonas Ellert (2022). LIPIcs 244, ESA 2022, 48:1–48:14. [doi:10.4230/lipics.esa.2022.48](<https://doi.org/10.4230/lipics.esa.2022.48>)  
@@ -22705,18 +22717,24 @@ Works the journal reads, discusses or relies on, newest first.
   Cited in [2026-12-08-exchange](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-08-exchange>).
 - **Block Sorting-Based Transformations on Words: Beyond the Magic BWT**. Raffaele Giancarlo, Giovanni Manzini, Antonio Restivo, Giovanna Rosone, Marinella Sciortino (2018). Developments in Language Theory (LNCS). [doi:10.1007/978-3-319-98654-8\_1](<https://doi.org/10.1007/978-3-319-98654-8_1>)  
   Cited in [monodromy](<https://github.com/lmmx/mibz2/tree/master/docs/journal/monodromy>).
+- **Decompressing Lempel-Ziv Compressed Text**. (2018). arXiv preprint. [arXiv:1802.10347](<https://arxiv.org/abs/1802.10347>)  
+  Cited in [2026-12-29-performance-interfaces](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-29-performance-interfaces>).
 - **Fully-Functional Suffix Trees and Optimal Text Searching in BWT-runs Bounded Space**. Travis Gagie, Gonzalo Navarro, Nicola Prezza (2018). arXiv preprint. [arXiv:1809.02792](<https://arxiv.org/abs/1809.02792>)  
   Cited in [2026-10-27-literature-reading](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-literature-reading.md>), [monodromy](<https://github.com/lmmx/mibz2/tree/master/docs/journal/monodromy>).
 - **Hall sets, Lazard sets and comma-free codes**. Dominique Perrin, Christophe Reutenauer (2018). Discrete Mathematics. [doi:10.1016/j.disc.2017.08.034](<https://doi.org/10.1016/j.disc.2017.08.034>) · [arXiv:1609.05438](<https://arxiv.org/abs/1609.05438>)  
   Cited in [monodromy](<https://github.com/lmmx/mibz2/tree/master/docs/journal/monodromy>).
 - **Inverse Lyndon words and inverse Lyndon factorizations of words**. Paola Bonizzoni, Clelia De Felice, Rocco Zaccagnino, Rosalba Zizza (2018). Advances in Applied Mathematics. [doi:10.1016/j.aam.2018.08.005](<https://doi.org/10.1016/j.aam.2018.08.005>) · [arXiv:1705.10277](<https://arxiv.org/abs/1705.10277>)  
   Cited in [monodromy](<https://github.com/lmmx/mibz2/tree/master/docs/journal/monodromy>).
+- **Learning to Optimize Tensor Programs**. (2018). arXiv preprint. [arXiv:1805.08166](<https://arxiv.org/abs/1805.08166>)  
+  Cited in [2026-12-29-performance-interfaces](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-29-performance-interfaces>).
 - **Local Decodability of the Burrows-Wheeler Transform**. Sandip Sinha, Omri Weinstein (2018). arXiv preprint. [arXiv:1808.03978](<https://arxiv.org/abs/1808.03978>)  
   Cited in [2026-11-24-algorithm-level](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-11-24-algorithm-level.md>).
 - **Nyldon words**. Émilie Charlier, Manon Philibert, Manon Stipulanti (2018). arXiv preprint. [arXiv:1804.09735](<https://arxiv.org/abs/1804.09735>)  
   Cited in [monodromy](<https://github.com/lmmx/mibz2/tree/master/docs/journal/monodromy>).
 - **On Undetected Redundancy in the Burrows-Wheeler Transform**. U. Baier (2018). [arXiv:1804.01937](<https://arxiv.org/abs/1804.01937>)  
   Cited in [2026-10-27-bwt-inversion-literature](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-bwt-inversion-literature.md>), [2026-10-27-literature-reading](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-literature-reading.md>), [2026-10-27-literature-triage](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-literature-triage.md>).
+- **Relational Cost Analysis for Functional-Imperative Programs — Qu et al**. (2018). arXiv preprint. [arXiv:1812.04090](<https://arxiv.org/abs/1812.04090>)  
+  Cited in [2026-12-29-performance-interfaces](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-29-performance-interfaces>).
 - **Relaxing wheeler graphs for indexing reads**. T. Gagie, G. Gourdel, G. Manzini, G. Navarro, J. Simpson (2018).  
   Cited in [2026-10-27-bwt-inversion-literature](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-bwt-inversion-literature.md>).
 - **Software Prefetching for Indirect Memory Accesses**. Sam Ainsworth, Timothy M. Jones (2018). ACM Transactions on Computer Systems. [doi:10.1109/cgo.2017.7863749](<https://doi.org/10.1109/cgo.2017.7863749>) · [doi:10.1145/3319393](<https://doi.org/10.1145/3319393>)  
@@ -22745,6 +22763,8 @@ Works the journal reads, discusses or relies on, newest first.
   Cited in [2026-10-27-bwt-inversion-literature](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-bwt-inversion-literature.md>), [2026-10-27-literature-triage](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-literature-triage.md>).
 - **Lazy Lempel-Ziv Factorization Algorithms**. J. Kärkkäinen, D. Kempa, S. J. Puglisi (2016).  
   Cited in [2026-10-27-bwt-inversion-literature](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-bwt-inversion-literature.md>), [2026-10-27-literature-triage](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-literature-triage.md>).
+- **Multi-Information Source Optimization**. (2016). arXiv preprint. [arXiv:1603.00389](<https://arxiv.org/abs/1603.00389>)  
+  Cited in [2026-12-29-performance-interfaces](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-29-performance-interfaces>), [2026-12-29-performance-theory-gaps](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-29-performance-theory-gaps>).
 - **Multiple mixing and parabolic divergence in smooth area-preserving flows on higher genus surfaces**. Adam Kanigowski, Joanna Kułaga-Przymus, Corinna Ulcigrai (2016). arXiv preprint. [arXiv:1606.09189](<https://arxiv.org/abs/1606.09189>)  
   Cited in [2026-12-08-exchange](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-08-exchange>).
 - **Space-Efficient Construction of Compressed Indexes in Deterministic Linear Time**. J. Ian Munro, Gonzalo Navarro, Yakov Nekrich (2016). arXiv preprint. [arXiv:1607.04346](<https://arxiv.org/abs/1607.04346>)  
@@ -22879,6 +22899,8 @@ Works the journal reads, discusses or relies on, newest first.
   Cited in [2026-12-05-algebra-of-computational-structures](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-05-algebra-of-computational-structures>).
 - **Ho et al. (2013)**. (year unknown). [pmc.ncbi.nlm.nih.gov](<https://pmc.ncbi.nlm.nih.gov/articles/PMC4230489>)  
   Cited in [2026-12-11-gliding-research-relay](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-11-gliding-research-relay.md>).
+- **Ordinal optimisation and simulation**. (year unknown). [doi:10.1057/palgrave.jors.2600906](<https://doi.org/10.1057/palgrave.jors.2600906>)  
+  Cited in [2026-12-29-performance-theory-gaps](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-29-performance-theory-gaps>).
 - **P. Berk et al**. (year unknown). [www.cambridge.org](<https://www.cambridge.org/core/services/aop-cambridge-core/content/view/37C2F96CAB5E86B4120EBC847BAFA745/S014338572610282Xa.pdf/on_the_ergodicity_of_antisymmetric_skew_products_with_singularities_and_its_applications.pdf>)  
   Cited in [2026-12-08-exchange](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-08-exchange>).
 - **Performance Assertion Checking**. (year unknown). [doi:10.1145/168619.168630](<https://doi.org/10.1145/168619.168630>)  
@@ -22887,6 +22909,8 @@ Works the journal reads, discusses or relies on, newest first.
   Cited in [2026-12-02-pandedup-kmer-spectra-and-flat-spelling](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-02-pandedup-kmer-spectra-and-flat-spelling.md>).
 - **Publisher and contents**. (year unknown). [www.cambridge.org](<https://www.cambridge.org/core/books/algebraic-combinatorics-on-words/F0C477102253C41503EB7D6AE7C0F367>) · [www.cambridge.org](<https://www.cambridge.org/core/books/applied-combinatorics-on-words/C64AAEDFA9A2EFE97671453EADE29E6C>) · [www.cambridge.org](<https://www.cambridge.org/core/books/combinatorics-on-words/6FEBB4FCCB43895CCEFA8D69A0983374>)  
   Cited in [2026-12-05-algebra-of-computational-structures](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-05-algebra-of-computational-structures>).
+- **Qu et al., Relational cost analysis in a functional-imperative setting**. (year unknown). [www.cambridge.org](<https://www.cambridge.org/core/journals/journal-of-functional-programming/article/relational-cost-analysis-in-a-functionalimperative-setting/048CDEF0960FBB8C42704284E684CB1E>)  
+  Cited in [2026-12-29-performance-interfaces](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-29-performance-interfaces>).
 - *Title not recorded.* (year unknown). [doi:10.1145/3776667](<https://doi.org/10.1145/3776667>)  
   Cited in [2026-12-20-cegis-superoptimisation-and-lean-costs](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-cegis-superoptimisation-and-lean-costs.md>).
 - *Title not recorded.* (year unknown). [ems.press](<https://ems.press/content/serial-article-files/29679>)  

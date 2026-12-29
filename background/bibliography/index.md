@@ -2,7 +2,7 @@
 
 Every work the [development journal](<https://lmmx.github.io/mibz2/background/journals/index.md>) cites, generated from [docs/journal/](<https://github.com/lmmx/mibz2/tree/master/docs/journal>) on each build of this site. A work is found by its arXiv number, DOI, Electronic Journal of Combinatorics article or publisher record, and by author and year where a curated record names it. Titles, authors and years come from the journal's own text and inventories, from the identifier (an arXiv number's year, an EJC volume's), or from the curated records in [bibliography.toml](<https://github.com/lmmx/mibz2/blob/master/docs/journal/bibliography.toml>), which say where each was checked. Nothing else is filled in.
 
-222 works cited and 528 screened, from 66 journal entries.
+234 works cited and 528 screened, from 68 journal entries.
 
 ## What the research used
 
@@ -23,6 +23,8 @@ Works the journal reads, discusses or relies on, newest first.
 
 - **A Deterministic Linear Time Algorithm for Minimum Spanning Tree**. Sanjeev Khanna, Aaron Putterman, Junkai Song (2026). arXiv preprint. [arXiv:2611.31187](<https://arxiv.org/abs/2611.31187>)  
   Cited in [2026-11-24-algorithm-level](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-11-24-algorithm-level.md>).
+- **Bayesian Calibration of Computer Experiments and Extrapolation**. (2026). arXiv preprint. [arXiv:2611.29567](<https://arxiv.org/abs/2611.29567>)  
+  Cited in [2026-12-29-performance-theory-gaps](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-29-performance-theory-gaps>).
 - **Bijective BWT Based Compression Schemes**. Golnaz Badkobeh, Hideo Bannai, Tomohiro I, Dominik Köppl (2026). Theory of Computing Systems. [doi:10.1007/978-3-031-72200-4\_2](<https://doi.org/10.1007/978-3-031-72200-4_2>) · [doi:10.1007/s00224-025-10235-w](<https://doi.org/10.1007/s00224-025-10235-w>) · [arXiv:2406.16475](<https://arxiv.org/abs/2406.16475>)  
   Cited in [monodromy](<https://github.com/lmmx/mibz2/tree/master/docs/journal/monodromy>).
 - **Bounding the Average Move Structure Query for Faster and Smaller RLBWT Permutations**. Nathaniel K. Brown, Ben Langmead (2026). LIPIcs 371, SEA 2026, 9:1–9:15. [doi:10.4230/lipics.sea.2026.9](<https://doi.org/10.4230/lipics.sea.2026.9>) · [arXiv:2602.11029](<https://arxiv.org/abs/2602.11029>)  
@@ -41,6 +43,8 @@ Works the journal reads, discusses or relies on, newest first.
   Cited in [2026-11-24-algorithm-level](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-11-24-algorithm-level.md>).
 - **From the Lyndon factorization to the canonical inverse Lyndon factorization: Back and forth**. Paola Bonizzoni, Clelia De Felice, Rocco Zaccagnino, Rosalba Zizza (2026). Computability. [doi:10.1177/22113568251406824](<https://doi.org/10.1177/22113568251406824>) · [arXiv:2404.17969](<https://arxiv.org/abs/2404.17969>)  
   Cited in [monodromy](<https://github.com/lmmx/mibz2/tree/master/docs/journal/monodromy>).
+- **Improving Efficiency of GPU Kernel Optimization Agents using a DSL and Speed-of-Light Guidance**. (2026). arXiv preprint. [arXiv:2603.29010](<https://arxiv.org/abs/2603.29010>)  
+  Cited in [2026-12-29-performance-theory-gaps](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-29-performance-theory-gaps>).
 - **Min-Plus Products and Dynamic Programming with Few Violations of the Adjacent Monge Inequalities**. Yanqiao Chen (2026). arXiv preprint. [arXiv:2611.34733](<https://arxiv.org/abs/2611.34733>)  
   Cited in [2026-11-30-permutation-arxiv-leads](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-11-30-permutation-arxiv-leads>).
 - **Monotone Enumeration of Minimal Unique Substrings in Compressed Space**. Tomohiro I, Dominik Köppl (2026). arXiv preprint. [arXiv:2612.07135](<https://arxiv.org/abs/2612.07135>)  
@@ -53,6 +57,8 @@ Works the journal reads, discusses or relies on, newest first.
   Cited in [2026-12-05-algebra-of-computational-structures](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-05-algebra-of-computational-structures>).
 - **Patching leaky tunnels in BWTs**. P. Bonizzoni, D. Cozzi, T. Gagie, Y. Gao, … (2026).  
   Cited in [2026-10-27-bwt-inversion-literature](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-bwt-inversion-literature.md>), [2026-10-27-literature-triage](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-literature-triage.md>).
+- **Prior Knowledge or Search?**. (2026). arXiv preprint. [arXiv:2605.19782](<https://arxiv.org/abs/2605.19782>)  
+  Cited in [2026-12-29-performance-theory-gaps](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-29-performance-theory-gaps>).
 - **Reportable Shortcuts with RLBWTs**. Travis Gagie (2026). arXiv preprint. [arXiv:2609.06596](<https://arxiv.org/abs/2609.06596>)  
   Cited in [2026-10-27-bwt-inversion-literature](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-bwt-inversion-literature.md>), [2026-10-27-literature-triage](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-literature-triage.md>).
 - **Revisiting (Bijective) Burrows-Wheeler Transform Space-Time Trade-Off Constructions**. Dominik Köppl, Tomohiro I (2026). arXiv preprint. [arXiv:2611.02969](<https://arxiv.org/abs/2611.02969>)  
@@ -148,6 +154,8 @@ Works the journal reads, discusses or relies on, newest first.
   Cited in [2026-11-24-algorithm-level](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-11-24-algorithm-level.md>).
 - **Unveiling the Connection Between the Lyndon Factorization and the Canonical Inverse Lyndon Factorization via a Border Property**. Paola Bonizzoni, Clelia De Felice, Brian Riccardi, Rocco Zaccagnino, Rosalba Zizza (2024). LIPIcs 306, MFCS 2024, 31:1–31:14. [doi:10.4230/lipics.mfcs.2024.31](<https://doi.org/10.4230/lipics.mfcs.2024.31>) · [arXiv:2406.18473](<https://arxiv.org/abs/2406.18473>)  
   Cited in [monodromy](<https://github.com/lmmx/mibz2/tree/master/docs/journal/monodromy>).
+- *Title not recorded.* (2024). arXiv preprint. [arXiv:2411.07211](<https://arxiv.org/abs/2411.07211>)  
+  Cited in [2026-12-29-performance-interfaces](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-29-performance-interfaces>).
 - **A new class of string transformations for compressed text indexing**. Raffaele Giancarlo, Giovanni Manzini, Antonio Restivo, Giovanna Rosone, Marinella Sciortino (2023). Information and Computation. [doi:10.1016/j.ic.2023.105068](<https://doi.org/10.1016/j.ic.2023.105068>) · [arXiv:2205.05643](<https://arxiv.org/abs/2205.05643>)  
   Cited in [monodromy](<https://github.com/lmmx/mibz2/tree/master/docs/journal/monodromy>).
 - **Collapsing the Hierarchy of Compressed Data Structures: Suffix Arrays in Optimal Compressed Space**. D. Kempa, T. Kociumaka (2023).  
@@ -164,6 +172,8 @@ Works the journal reads, discusses or relies on, newest first.
   Cited in [2026-10-27-bwt-inversion-literature](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-bwt-inversion-literature.md>), [2026-10-27-literature-triage](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-literature-triage.md>).
 - **V-Words, Lyndon Words and Substring circ-UMFFs**. Jacqueline W. Daykin, Neerja Mhaskar, W. F. Smyth (2023). Combinatorial Optimization and Applications (LNCS). [doi:10.1007/978-3-031-49611-0\_34](<https://doi.org/10.1007/978-3-031-49611-0_34>)  
   Cited in [monodromy](<https://github.com/lmmx/mibz2/tree/master/docs/journal/monodromy>).
+- *Title not recorded.* (2023). arXiv preprint. [arXiv:2307.05938](<https://arxiv.org/abs/2307.05938>)  
+  Cited in [2026-12-29-performance-theory-gaps](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-29-performance-theory-gaps>).
 - **Algorithms for efficient sensitive search and sample comparison on petabase-scale genomics data**. H. Mustafa (2022).  
   Cited in [2026-10-27-bwt-inversion-literature](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-bwt-inversion-literature.md>), [2026-10-27-literature-triage](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-literature-triage.md>).
 - **Combinatorial Exploration: An algorithmic framework for enumeration**. Michael H. Albert, Christian Bean, Anders Claesson, Émile Nadeau, Jay Pantone, Henning Ulfarsson (2022). arXiv preprint. [arXiv:2202.07715](<https://arxiv.org/abs/2202.07715>)  
@@ -174,6 +184,8 @@ Works the journal reads, discusses or relies on, newest first.
   Cited in [2026-10-27-bwt-inversion-literature](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-bwt-inversion-literature.md>), [2026-10-27-literature-triage](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-literature-triage.md>).
 - **FM-indexing grammars induced by suffix sorting for long patterns**. J. J. Deng, W. K. Hon, D. Köppl, … (2022).  
   Cited in [2026-10-27-bwt-inversion-literature](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-bwt-inversion-literature.md>), [2026-10-27-literature-triage](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-literature-triage.md>).
+- **Ji et al., AutoLifter**. (2022). arXiv preprint. [arXiv:2202.12193](<https://arxiv.org/abs/2202.12193>)  
+  Cited in [2026-12-29-performance-interfaces](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-29-performance-interfaces>).
 - **Linear construction of a left Lyndon tree**. Golnaz Badkobeh, Maxime Crochemore (2022). Information and Computation. [doi:10.1016/j.ic.2022.104884](<https://doi.org/10.1016/j.ic.2022.104884>)  
   Cited in [monodromy](<https://github.com/lmmx/mibz2/tree/master/docs/journal/monodromy>).
 - **Lyndon Arrays Simplified**. Jonas Ellert (2022). LIPIcs 244, ESA 2022, 48:1–48:14. [doi:10.4230/lipics.esa.2022.48](<https://doi.org/10.4230/lipics.esa.2022.48>)  
@@ -282,18 +294,24 @@ Works the journal reads, discusses or relies on, newest first.
   Cited in [2026-12-08-exchange](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-08-exchange>).
 - **Block Sorting-Based Transformations on Words: Beyond the Magic BWT**. Raffaele Giancarlo, Giovanni Manzini, Antonio Restivo, Giovanna Rosone, Marinella Sciortino (2018). Developments in Language Theory (LNCS). [doi:10.1007/978-3-319-98654-8\_1](<https://doi.org/10.1007/978-3-319-98654-8_1>)  
   Cited in [monodromy](<https://github.com/lmmx/mibz2/tree/master/docs/journal/monodromy>).
+- **Decompressing Lempel-Ziv Compressed Text**. (2018). arXiv preprint. [arXiv:1802.10347](<https://arxiv.org/abs/1802.10347>)  
+  Cited in [2026-12-29-performance-interfaces](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-29-performance-interfaces>).
 - **Fully-Functional Suffix Trees and Optimal Text Searching in BWT-runs Bounded Space**. Travis Gagie, Gonzalo Navarro, Nicola Prezza (2018). arXiv preprint. [arXiv:1809.02792](<https://arxiv.org/abs/1809.02792>)  
   Cited in [2026-10-27-literature-reading](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-literature-reading.md>), [monodromy](<https://github.com/lmmx/mibz2/tree/master/docs/journal/monodromy>).
 - **Hall sets, Lazard sets and comma-free codes**. Dominique Perrin, Christophe Reutenauer (2018). Discrete Mathematics. [doi:10.1016/j.disc.2017.08.034](<https://doi.org/10.1016/j.disc.2017.08.034>) · [arXiv:1609.05438](<https://arxiv.org/abs/1609.05438>)  
   Cited in [monodromy](<https://github.com/lmmx/mibz2/tree/master/docs/journal/monodromy>).
 - **Inverse Lyndon words and inverse Lyndon factorizations of words**. Paola Bonizzoni, Clelia De Felice, Rocco Zaccagnino, Rosalba Zizza (2018). Advances in Applied Mathematics. [doi:10.1016/j.aam.2018.08.005](<https://doi.org/10.1016/j.aam.2018.08.005>) · [arXiv:1705.10277](<https://arxiv.org/abs/1705.10277>)  
   Cited in [monodromy](<https://github.com/lmmx/mibz2/tree/master/docs/journal/monodromy>).
+- **Learning to Optimize Tensor Programs**. (2018). arXiv preprint. [arXiv:1805.08166](<https://arxiv.org/abs/1805.08166>)  
+  Cited in [2026-12-29-performance-interfaces](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-29-performance-interfaces>).
 - **Local Decodability of the Burrows-Wheeler Transform**. Sandip Sinha, Omri Weinstein (2018). arXiv preprint. [arXiv:1808.03978](<https://arxiv.org/abs/1808.03978>)  
   Cited in [2026-11-24-algorithm-level](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-11-24-algorithm-level.md>).
 - **Nyldon words**. Émilie Charlier, Manon Philibert, Manon Stipulanti (2018). arXiv preprint. [arXiv:1804.09735](<https://arxiv.org/abs/1804.09735>)  
   Cited in [monodromy](<https://github.com/lmmx/mibz2/tree/master/docs/journal/monodromy>).
 - **On Undetected Redundancy in the Burrows-Wheeler Transform**. U. Baier (2018). [arXiv:1804.01937](<https://arxiv.org/abs/1804.01937>)  
   Cited in [2026-10-27-bwt-inversion-literature](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-bwt-inversion-literature.md>), [2026-10-27-literature-reading](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-literature-reading.md>), [2026-10-27-literature-triage](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-literature-triage.md>).
+- **Relational Cost Analysis for Functional-Imperative Programs — Qu et al**. (2018). arXiv preprint. [arXiv:1812.04090](<https://arxiv.org/abs/1812.04090>)  
+  Cited in [2026-12-29-performance-interfaces](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-29-performance-interfaces>).
 - **Relaxing wheeler graphs for indexing reads**. T. Gagie, G. Gourdel, G. Manzini, G. Navarro, J. Simpson (2018).  
   Cited in [2026-10-27-bwt-inversion-literature](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-bwt-inversion-literature.md>).
 - **Software Prefetching for Indirect Memory Accesses**. Sam Ainsworth, Timothy M. Jones (2018). ACM Transactions on Computer Systems. [doi:10.1109/cgo.2017.7863749](<https://doi.org/10.1109/cgo.2017.7863749>) · [doi:10.1145/3319393](<https://doi.org/10.1145/3319393>)  
@@ -322,6 +340,8 @@ Works the journal reads, discusses or relies on, newest first.
   Cited in [2026-10-27-bwt-inversion-literature](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-bwt-inversion-literature.md>), [2026-10-27-literature-triage](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-literature-triage.md>).
 - **Lazy Lempel-Ziv Factorization Algorithms**. J. Kärkkäinen, D. Kempa, S. J. Puglisi (2016).  
   Cited in [2026-10-27-bwt-inversion-literature](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-bwt-inversion-literature.md>), [2026-10-27-literature-triage](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-literature-triage.md>).
+- **Multi-Information Source Optimization**. (2016). arXiv preprint. [arXiv:1603.00389](<https://arxiv.org/abs/1603.00389>)  
+  Cited in [2026-12-29-performance-interfaces](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-29-performance-interfaces>), [2026-12-29-performance-theory-gaps](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-29-performance-theory-gaps>).
 - **Multiple mixing and parabolic divergence in smooth area-preserving flows on higher genus surfaces**. Adam Kanigowski, Joanna Kułaga-Przymus, Corinna Ulcigrai (2016). arXiv preprint. [arXiv:1606.09189](<https://arxiv.org/abs/1606.09189>)  
   Cited in [2026-12-08-exchange](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-08-exchange>).
 - **Space-Efficient Construction of Compressed Indexes in Deterministic Linear Time**. J. Ian Munro, Gonzalo Navarro, Yakov Nekrich (2016). arXiv preprint. [arXiv:1607.04346](<https://arxiv.org/abs/1607.04346>)  
@@ -456,6 +476,8 @@ Works the journal reads, discusses or relies on, newest first.
   Cited in [2026-12-05-algebra-of-computational-structures](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-05-algebra-of-computational-structures>).
 - **Ho et al. (2013)**. (year unknown). [pmc.ncbi.nlm.nih.gov](<https://pmc.ncbi.nlm.nih.gov/articles/PMC4230489>)  
   Cited in [2026-12-11-gliding-research-relay](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-11-gliding-research-relay.md>).
+- **Ordinal optimisation and simulation**. (year unknown). [doi:10.1057/palgrave.jors.2600906](<https://doi.org/10.1057/palgrave.jors.2600906>)  
+  Cited in [2026-12-29-performance-theory-gaps](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-29-performance-theory-gaps>).
 - **P. Berk et al**. (year unknown). [www.cambridge.org](<https://www.cambridge.org/core/services/aop-cambridge-core/content/view/37C2F96CAB5E86B4120EBC847BAFA745/S014338572610282Xa.pdf/on_the_ergodicity_of_antisymmetric_skew_products_with_singularities_and_its_applications.pdf>)  
   Cited in [2026-12-08-exchange](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-08-exchange>).
 - **Performance Assertion Checking**. (year unknown). [doi:10.1145/168619.168630](<https://doi.org/10.1145/168619.168630>)  
@@ -464,6 +486,8 @@ Works the journal reads, discusses or relies on, newest first.
   Cited in [2026-12-02-pandedup-kmer-spectra-and-flat-spelling](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-02-pandedup-kmer-spectra-and-flat-spelling.md>).
 - **Publisher and contents**. (year unknown). [www.cambridge.org](<https://www.cambridge.org/core/books/algebraic-combinatorics-on-words/F0C477102253C41503EB7D6AE7C0F367>) · [www.cambridge.org](<https://www.cambridge.org/core/books/applied-combinatorics-on-words/C64AAEDFA9A2EFE97671453EADE29E6C>) · [www.cambridge.org](<https://www.cambridge.org/core/books/combinatorics-on-words/6FEBB4FCCB43895CCEFA8D69A0983374>)  
   Cited in [2026-12-05-algebra-of-computational-structures](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-05-algebra-of-computational-structures>).
+- **Qu et al., Relational cost analysis in a functional-imperative setting**. (year unknown). [www.cambridge.org](<https://www.cambridge.org/core/journals/journal-of-functional-programming/article/relational-cost-analysis-in-a-functionalimperative-setting/048CDEF0960FBB8C42704284E684CB1E>)  
+  Cited in [2026-12-29-performance-interfaces](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-29-performance-interfaces>).
 - *Title not recorded.* (year unknown). [doi:10.1145/3776667](<https://doi.org/10.1145/3776667>)  
   Cited in [2026-12-20-cegis-superoptimisation-and-lean-costs](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-cegis-superoptimisation-and-lean-costs.md>).
 - *Title not recorded.* (year unknown). [ems.press](<https://ems.press/content/serial-article-files/29679>)  
