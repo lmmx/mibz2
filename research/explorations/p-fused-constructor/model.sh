@@ -21,7 +21,17 @@ for s in "$@"; do
     input=$(file "$s")
     echo "$expected  $input" | sha256sum -c -
     "$bin/run" bits "$input" | cmp - "$work/lists/$s.bits"
-    "$bin/run" check "$input" <(bzip2 -dc "$input") >"$out/$s.check"
+    oracle=$work/lists/$s.raw
+    if [[ ! -e $oracle ]]; then
+        bzip2 -dc "$input" >"$oracle.tmp"
+        mv "$oracle.tmp" "$oracle"
+    fi
+    case $s in
+        wikidata) raw=3f075e30f4f8c73414150655afbf57caa2647c7927e743fc0635b4912d65cdaf ;;
+        h06) raw=a9ba1a83d73c0844342c7aa369b6cd30a3b6a5f62d0f08a53f465355360b8db3 ;;
+    esac
+    echo "$raw  $oracle" | sha256sum -c -
+    "$bin/run" check "$input" "$oracle" >"$out/$s.check"
     WARM=1 python3 -B "$here/plan.py" "$s" "$work/lists" model |
     while read -r kind key args; do
         grep -qsF "$key"$'\t' "$out/model.tsv" || echo "$arm $kind $key $args"

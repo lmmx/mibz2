@@ -83,3 +83,39 @@ exact padding 0.993 vs excess 1.931. Confirmed table churn and double
 header reading remain costs on valid artificial files. The unchanged V6
 rules treat these as diagnostics. B now tests borrowing rank strips,
 preserving the LONG table threshold and the other caller's fallback.
+
+## V6 allocation, corpora and builder replay
+
+10:30 UTC. Both compressed pins and independent decoded SHA-256s match
+(receipts/corpora.txt, *.blocks). October 431 blocks, 233 full. h06 142,
+136 full. The repository windows example (built with 1.90 solely to
+reconstruct data) checked every CRC and independently produced identical
+October bytes. Measurements use the pinned 1.99.1 compiler. Each frozen
+pair is present. The original plan selects only full blocks by bit offset,
+skipping intervening tiny blocks. Whole-file checks include the tiny ones.
+
+429 one-worker files (421 generated, six registered ordinary guards, two
+Wikidata streams). Maximum +3.403864% on empty. V5 +7.25% reproduced by
+the same counter. Raw G/one.tsv includes two impossible wrapped refusal
+deltas (-48 bytes on bad-112 and bad-138). Do not interpret as allocations.
+The counter subtracts process-wide live bytes at thread entry. Reran ALL
+129 refusals S/G/S, one process per file (isolated.py). All agree on held
+bytes (106 zero, 23 at 117818), S attempt peaks repeat exactly. Those
+two G peaks are 48 bytes higher in isolation and still below the gate.
+The later fallback peaks vary even between S runs, as in Q-fused-build.
+The V5 multiworker reconstructions give G median/max percent differences
++0.598/+0.127, +0.120/+0.065, +0.093/+0.121 at 2,4,10. The 4-worker
+handoff maximum +22.31% despite median -2.58% deserves overlap checks.
+No verdict inferred for the missing historical generated fixtures.
+
+H omits speculative second-level stores when no root closes and fills
+only outstanding shorter codes. Even on a skipped length the next code
+boundary must advance. Standalone Quick under Callgrind, used tables of
+full blocks only, G→H 5,911,308→5,739,263 Ir on October (-2.91%),
+3,485,400→3,389,921 on h06 (-2.74%). Conditional mispredictions rise
+by 1,276 and 1,673. All reachable entries agree with the plain builder
+on both files and 21,504 generated length vectors. Separate whole-stream
+probe G/instructions.txt includes tiny blocks and different code layout.
+Next T tries draining equal-length tail octets, P combines C with the
+archived b2v9 position patch. Neither H's local win nor P's earlier price
+is end-to-end evidence. No approval, registration or hardware action.

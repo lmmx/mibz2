@@ -68,7 +68,71 @@ def borrow(src):
     change(src / "open/endpoint/out_scratch_flat/retained.rs",
            "directly into `image` (`edges[3*ns..5*ns]`)", "directly into `image` (two words per strip)")
 
-ARMS = {"G": [], "C": [cap], "B": [cap, borrow]}
+def skip(src):
+    """Skip speculative writes for empty second-level groups."""
+    p = src / "joined/fast.rs"
+    change(p, "            // SAFETY of the pointers: `w`", """            // This length has not closed a root, or the cell budget
+            // truncated it to zero roots. Carry the canonical boundary
+            // forward. Leave i at the first outstanding shorter code.
+            if r == w {
+                from = to;
+                continue;
+            }
+            // SAFETY of the pointers: `w`""")
+    change(p, """            // shorter codes under the first of these entries: mostly none to two
+            let stop = if r == w { i } else { at[l] as usize };
+            for _ in 0..2 {
+                let k = *keys.add(i);
+                let go = usize::from(i < stop);
+                let n = go << ((l as u32).wrapping_sub(u32::from(k)) & 31);
+                fill(sub.add(o), k, n);
+                (i, o) = (i + go, o + n);
+            }""", """            // Only shorter codes still awaiting a completed root.
+            let stop = at[l] as usize;""")
+    change(p, """            let n = if r == w {
+                0
+            } else {
+                ((r as u32) << 10).min(to) - from >> (20 - l)
+            } as usize;""", """            let n = ((((r as u32) << 10).min(to) - from) >> (20 - l)) as usize;""")
+
+def position(src):
+    import hashlib
+    patch = HERE.parent / "compressed-front-end/join/patches/other-branch/b2v9.patch"
+    assert hashlib.sha256(patch.read_bytes()).hexdigest() == "95076854acc4473b16db6cc428d4aa20772b71e1a86833bba5dff0549063f83b"
+    guarded.v5.join.apply(patch, src.parent)
+
+def tails(src):
+    """Drain eight identical trailing lengths at once, retaining >=3 scalar symbols."""
+    p = src / "joined/fast.rs"
+    change(p, "    let keys = z.keys.as_mut_ptr();", """    // Bzip2 tables often end in a long run of equally rare symbols.
+    // They occupy the end of their length's bucket in symbol order.
+    // Leave its lower part and all other buckets to the two-ended loop.
+    let mut remaining = alpha;
+    let mut upper = [0u32; 24];
+    upper.copy_from_slice(&at[1..25]);
+    while remaining >= 11 {
+        let f = remaining - 8;
+        let l = z.lens[f];
+        if z.lens[f..remaining] != [l; 8] {
+            break;
+        }
+        let end = upper[l as usize] as usize;
+        let start = end - 8;
+        let initial = L::cell(0, 0) as u32 + f as u32 * L::STEP + l as u32;
+        for (j, slot) in z.keys[start..end].iter_mut().enumerate() {
+            *slot = (initial + j as u32 * L::STEP) as u16;
+        }
+        upper[l as usize] = start as u32;
+        remaining = f;
+    }
+    let keys = z.keys.as_mut_ptr();""")
+    change(p, "let (mut lo, mut hi) = ([0u32; 24], [0u32; 24]);", "let (mut lo, mut hi) = ([0u32; 24], upper);")
+    change(p, "        std::ptr::copy_nonoverlapping(at.as_ptr().add(1), hi.as_mut_ptr(), 24);\n", "")
+    change(p, "let (mut f, mut g) = (len, len.add(alpha - 1));", "let (mut f, mut g) = (len, len.add(remaining - 1));")
+    change(p, "first + (alpha as u32 - 1) * L::STEP", "first + (remaining as u32 - 1) * L::STEP")
+
+ARMS = {"G": [], "C": [cap], "B": [cap, borrow],
+        "H": [cap, skip], "P": [cap, position], "T": [cap, skip, tails]}
 
 def make(tree, arm, apart=False):
     assert not tree.exists()
