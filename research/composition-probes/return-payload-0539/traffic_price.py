@@ -9,7 +9,7 @@ def cg(p,extra=()):
         c.update(data=c['DLmr']+c['DLmw'],d1=c['D1mr']+c['D1mw'])
         return c
     r={k:get(re.search('^'+k+': (.*)$',s,re.M).group(1)) for k in ('totals','summary')}
-    items=['::construction_through_edit','ranks::front','::construct_ranks','::try_program_ranks','::chase_pages','::emit','::attempt_budget', '::seat_strips', '::induced_out_scratch_flat_with','::wire_fwd_edges','::plan_block','::emit_pages','::attempt_with','::eliminate_narrow_bm8_avx2','::spell_inline_long_avx2','::run_out_u16_const_bits']
+    items=['::direct_addresses','::construction_through_edit','ranks::front','::construct_ranks','::try_program_ranks','::chase_pages','::emit','::attempt_budget', '::seat_strips', '::induced_out_scratch_flat_with','::wire_fwd_edges','::plan_block','::emit_pages','::attempt_with','::eliminate_narrow_bm8_avx2','::spell_inline_long_avx2','::run_out_u16_const_bits']
     for item in [*items,*extra]:
         c=collections.Counter()
         for num in set(re.findall(r'^[c]?fn=\((\d+)\) [^\n]*'+re.escape(item)+r'(?:::\<.*\>)?$',s,re.M)):

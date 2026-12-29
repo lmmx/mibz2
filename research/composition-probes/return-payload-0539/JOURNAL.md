@@ -480,3 +480,28 @@ At 6 and 16 instructions, 74.56M Ir room paid. At 9 and 36 instructions
 only 16.04M. The optimistic gate passes. The other case would lose.
 The raw whole, program, emit, and later trace in these harnesses include
 an artificial inverse translation and validation. Do not score those.
+
+## H3s. Stop after direct emission
+
+All 13.58M pre and post units exact, including the actual encoded
+pages and the two ordinary fallbacks. 57810 direct address parts,
+1035 old parts (the two counts need not sum to the old number of
+AVX calls, which excludes careful tails). The ordinary capture in the
+same job clears book eligibility even after a refused ranked attempt.
+The vector prefix uses a checked window and has space for any short
+suffix of at most 256 times 15 B after its last extended command.
+
+Serial pairs 0.789–1.236, median whole 0.944 but emit 1.012. Inclusive
+attempt +8.52% Ir, +2.36% LL fills and +20.94% predicted conditional
+misses. Inclusive emit_pages has 2.92M fewer data reads, but +70.38M
+Ir and +985441 predicted conditional misses. Neither thought experiment
+predicted actual code. Extra checks, long copies and the extra long
+class are real costs. No component funds another writer. End H.
+
+## Checkpoint
+
+Readback in 1c559f697 (#4162) now confirms the pinned FRAMES evidence
+and the records guard at 1.0127. No src changes versus cb1d3f1.
+No adoption or new timing attributed here. Any later registration
+must account for the separate 0.5.40 work, B5, the tight records
+margin and the address-space and reuse obligations in that readback.

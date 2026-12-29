@@ -1,5 +1,8 @@
 if framed:
-    if arm.startswith('fh'):exec((d/'chart_stage.py').read_text())
+    if arm=='fh3s':
+        exec((d/'chart_patch.py').read_text())
+        exec((d/'address_finish.py').read_text())
+    elif arm.startswith('fh'):exec((d/'chart_stage.py').read_text())
     elif arm!='fr':exec((d/'after_frames.py').read_text())
 elif arm=='dump':
     before(op,'let heads = ranks.queues.heads.as_ref()?;', 'dump_fixture(&self.open, ranks, work, bits);')

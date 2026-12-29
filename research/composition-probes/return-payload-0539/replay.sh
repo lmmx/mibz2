@@ -109,3 +109,11 @@ for arm in fhm fh3; do
 done
 python3 "$D/paired.py" "$W" fh3 "$W/fh3" train fhm
 python3 "$D/chart_price.py" "$W"
+bash "$D/export.sh" fh3s 2>"$W/fh3s.export.log"
+grep -E '^(address|admitted),' "$W/fh3s.export.log" >"$W/fh3s-extents.csv"
+cmp "$W"/fh3{,s}-extents.csv
+"$W/independent" "$W" train fh3s
+for mode in probe direct; do python3 "$D/stage.py" "$W" fh3s "$mode"; done
+bash "$D/traffic.sh" fh3s "$W/cg-fh3s"
+python3 "$D/paired.py" "$W" fh3s "$W/fh3s" train fr
+python3 "$D/traffic_price.py" "$W"/cg-{fr,fh3s}.cg.gz
