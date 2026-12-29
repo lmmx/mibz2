@@ -302,3 +302,16 @@ walk the edited graph, consume each unique used page and name and compare
 with the same answer. Read the header checksum directly at any bit
 alignment. C3 training passed, including 6647 edit bytes. This is
 independent software evidence, not a separate human or adoption review.
+
+## E2s. Reject the packed product
+
+117 ordered page sequences and all bytes agree. The real 48-byte
+products shrink reads in emit from 59,808,690 to 48,331,676. But
+extracting the exceptions more than doubles simulated conditional
+misses there (×2.118), adding 9.68% instructions. The inclusive
+attempt costs +3.75% instructions and +1.37% LL data fills. Median
+paired serial emit +11.88%, whole +2.43%, with very wide dispersion.
+Neither rescue threshold passed. Stop. See raw/e2s*, export-e2s,
+cg-e2s. The separate independent verifier also rejected all six direct
+mutations to primary, successor, pre-edit label, program code, edited
+dictionary and final answer for C3, with the expected reason (negative.txt).

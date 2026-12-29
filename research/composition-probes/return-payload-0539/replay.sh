@@ -62,3 +62,6 @@ bash "$D/packet.sh" e1 "$W"
 bash "$D/packet.sh" e2 "$W"
 rustc --edition=2021 -O "$D/independent.rs" -o "$W/independent"
 "$W/independent" "$W" train c3
+bash "$D/export.sh" e2s 2> "$W/e2s-extents.csv"
+bash "$D/packet_test.sh" "$W"
+python3 "$D/blind_faults.py" "$W" train c3
