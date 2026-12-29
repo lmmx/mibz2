@@ -7,4 +7,4 @@ expires = "2026-12-29T17:01:49+00:00"
 owned_paths = ["src/open.rs", "src/open/endpoint/out_scratch_flat.rs", "src/open/interval_rle.rs", "src/open/out_tail_tour.rs", "src/open/out_tail_tour/program.rs", "src/open/out_tail_tour/program/checks.rs", "src/open/outq.rs", "src/placed/contiguous.rs", "src/placed/contiguous/budget.rs", "src/placed/contiguous/budget/pooled_budget_tests.rs", "src/placed/contiguous/frames.rs", "src/runs/ranks.rs"]
 mechanisms = ["frame-demand-production"]
 base = "cb1d3f1beb1ce35c269798c526f4488a40e6f488"
-released = false
+released = true
