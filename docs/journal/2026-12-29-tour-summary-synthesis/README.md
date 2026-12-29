@@ -192,4 +192,140 @@ A fresh independent reviewer executed `adversarial_audit.py` against all existin
 | Iter 2 | `8d780e213` | `autolifter.py`, `morita.py`, `results/iter2_synthesis/` |
 | Iter 3 | `600c4fa88` | `pricing.py`, `results/iter3_pricing/` |
 | Iter 4 | `e724eb67a` | Independent `adversarial_audit.py`, pre/post-fix reports, `morita.py` & `pricing.py` fixes, `run_all.py` |
-| Iter 5 | *(this commit)* | Technical journal (`README.md`) and separate explanation (`for-louis.md`) |
+| Iter 5 | `cfba8ab6a` | Technical journal (`README.md`) and separate explanation (`for-louis.md`) |
+| Sync | `f454f7bb2` | Clean merge of `origin/master@2791a628` (v0.5.40) into `research/tour-summary-synthesis-lab` |
+| Iter 6 | `f3fa20793` | Pre-implementation upper bounds & frozen 15% E2E gate (`intra_block_bounds.py`, `results/iter6_bounds/`) |
+| Iter 7 | `599d6fc7b` | Zero-unsafe Rust prototype (`proto/`), Open fixtures, `default`+`jcc32` VM screens, Org3 K=1 dissection, adversarial C5 tests |
+| Iter 8 | *(this commit)* | Independent adversarial audit (`audit_intra_block.py`, `results/iter8_audit/`), journal §§9–13, `for-louis.md` Part II, reviewed handoff |
+
+---
+
+## 9. Continuation on v0.5.40: Intra-Block Parallel Decoder Organizations (Iteration 6)
+
+Starting from `research/tour-summary-synthesis-lab@cfba8ab6` merged cleanly onto **v0.5.40** (`origin/master@2791a628`, merge `f454f7bb2`), Iterations 6–8 test whether `Hybrid(QF4 | TwoTrackNF)`, its exact compositional summaries, and $O(1)$ promotion actually enable a materially different **intra-block parallel decoder organization** — rather than merely substituting the summary into the existing fused serial RLE1 path (whose ceiling is `14.523 core-ms ×4` = `3.631 ms ×1`, `0.36%` of `par_fused`).
+
+- **Strict scope separation:** Zero edits to any cross-stage storage-plan file (`src/open/out_tail_tour.rs`, `src/open/out_tail_tour/*`, `src/placed/*`, `src/open/interval_rle.rs`), verified by `git diff origin/master` (0 lines). Only an off-by-default read-only extraction hook (`feature = "tour-lab-snapshot"`) was added to `Cargo.toml`, `src/lib.rs`, and `src/open.rs`. No production merge and no unregistered physical i9 run.
+- **Frozen pre-implementation gate (`intra_block_bounds.py`, `results/iter6_bounds/bounds_report.json`):** Prototype and VM-screen *only* candidate organizations with a realistic end-to-end wall reduction of **$\ge 15\%$** on an actual critical path against the strongest v0.5.40 baseline (`OpenCells`/`out_tail_tour` for Open, `Segmented`/`Cooperative<K>` for non-Open, `par_fused` `99.1 ms` / `decode_parallel` `127.8 ms` for 10T multi-block), charging construction, live storage, movement, and synchronization together while retaining full `C5_ClippedTourRLE1` exactness (`r0 > 0`, `repeat_cycle`, `take n`, `RunUnfinished`).
+
+### Pre-Implementation Organization Ledger (All Rejected Approaches Preserved)
+
+| ID | Organization & Partitioning Scheme | Target Regime / Baseline | Charged Costs (Const / Storage / Move / Sync) | Realistic E2E Upper Bound | Pre-Impl Verdict |
+|---|---|---|---|---:|---|
+| `Org0` | Drop-in `Hybrid` substitution into serial fused RLE1 | 10T / 1T Open (`out_tail_tour`) | `19.2 + 14.5 us/blk` vs `15.6 us/blk` ceiling | `0.36%` (net regression) | **`REJECTED_PRE_IMPL`** |
+| `Org1` | Multi-block 10T intra-block cut-glue (tail-drain + steady team split) | 10T Wikidata ×4 (`par_fused 99.1 ms`, `decode_parallel 127.8 ms`) | Steady-state 10×1 already fits `15.5 < 20 MiB` L3 (`tail_factor = 0.998`); sharpens `in-block-cut-glue-species` `0.71 → 0.43 ms` | `0.44%` (`0.34%` vs `decode_parallel`) | **`REJECTED_PRE_IMPL`** |
+| `Org2` | Open parallel **DirectFold**: fold L1d `14.7 KiB` `Hybrid` word-dict during parallel chase (`N=96` anchors), resolve exact byte offsets, spell directly to contiguous output (zero 900 KiB staging) | Single/few-block Open (`B < P`, `out_tail_tour`) | Word-dict build + `164K` row folds (`~162 KiB` scratch), 0 staging copy, 2 barriers | `18–26%` paper bound (before real x86 fold cost) | `PASS_TO_PROTOTYPE` |
+| `Org3A` | Open parallel **FusedSpec Contiguous**: parallel 8-lane chase + L1d-hot spell + speculative idle settle + `N=96` summaries + GF(2) CRC combine + head-only repair + parallel contiguous copy | Single/few-block Open (`B < P`, `out_tail_tour`) | `~906–980 KiB` staging, 2 barriers, `~195 us` parallel copy | `18–26%` (K=4) | `PASS_TO_PROTOTYPE` |
+| `Org3B` | Open parallel **FusedSpec Vectored**: same as `Org3A` with zero-copy vectored slice delivery (`IoSlice` / chunk callback) | Single/few-block Open (`B < P`, `out_tail_tour`) | `~906–980 KiB` staging, 1 barrier, `0` copy | `20–30%` (K=4) | `PASS_TO_PROTOTYPE` |
+| `Org4` | Band-level composition **without** chasing (`edges`-free shortcut) | Open blocks | Mathematically obstructed by `labelled-band-composition` power fragmentation ($B_k \to m$ within $\sim 32$ steps) + cycle-position blindness before chase | Obstructed | **`REJECTED_PRE_IMPL`** |
+| `Org5` | Non-Open `Cooperative<K>` **Cut-Cocycle**: parallel LF build from `mtf::CHECKPOINT = 16384` + parallel 32-segment walk + fused reverse + speculative settle + GF(2) CRC combine | Non-Open single-block (`Segmented 1T` / `Cooperative<2/4>`) | `~4.4–5.4 MiB` scratch, parallel walk + settle + copy | Up to `16–29%` on Nov-2026 baseline (before 0.5.40 AVX2 re-check) | `PASS_TO_PROTOTYPE` |
+| `Org6` | Fine-grained `N=450` anchor pipeline (`2 KiB` segments) | Single-block Open | `4.7×` higher glue/barrier/anchor overhead than `N=96` with negligible extra `QF4` gain | Strictly dominated by `N=96` | **`REJECTED_PRE_IMPL`** |
+
+---
+
+## 10. Zero-Unsafe Rust Prototype & Dual-Build VM Screen (Iteration 7)
+
+The prototype crate `research/synthesis/tour-summary-lab/proto/` (`#![forbid(unsafe_code)]`, verified zero `unsafe` blocks) implements exact `TwoTrackNF` (16 B `u32`-aligned), 28-bit `QF4` + `HybridSummary` (8 B / 4 B incremental + cold pool), `FiveCase` (32 B `u32`-aligned), branchless precomputed GF(2) CRC-32 shift-combine (`crc_shift_zeros`, `crc_repeat_raw`), fused AVX2+PCLMULQDQ speculative settle (`crc::try_update_clean_rle1_with` + `rle::unrle` + `crc::update_with`), $O(\sigma)$ head-only seam repair without tail CRC rescan, a persistent zero-unsafe `SpinBarrier` worker team (`0.11–0.13 us` at `K=2`, `0.31–1.01 us` at `K=4`), and a zero-unsafe `AtomicContigWriter` (`Vec<AtomicU64>`).
+
+**VM hardware disclosure (`lscpu`):** Intel Xeon @ 2.00 GHz (Skylake/Cascade Lake, AVX2 + AVX-512 + PCLMULQDQ), 4 vCPUs = **2 physical cores × 2 SMT threads** (`2 × 64 KiB` L1d, `2 × 2 MiB` L2). Every benchmark was executed on **both** `default` release and `jcc32` (`-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp`) builds, with 100% byte-for-byte + CRC-32 parity asserted on every timed run (`results/iter7_screen/vm_screen_{default,jcc32}.json`, `org3_dissection_{default,jcc32}.json`).
+
+### 10.1 Real x86-64 Monoid Microbenchmark: Refuting Paper Estimates & The Sequential Promotion Trap
+
+Measuring `W = 3,553` band-dictionary words across `114,024` operations refutes the unmeasured Iteration 3 paper estimates (`qf4 = 2.0 ns, 2T = 6.0 ns, 5C = 15.0 ns`) and reveals two decisive real-hardware effects:
+
+| $p_{\mathrm{QF}}$ (Wikidata meaning) | `Hyb` Table (KiB) | `SEQ(1188)` `default` (`Hyb` / `2T` / `5C` ns) | `SEQ(1188)` `jcc32` (`Hyb` / `2T` / `5C` ns) | `TREE4` `default` (`Hyb` / `2T` / `5C` ns) | `TREE4` `jcc32` (`Hyb` / `2T` / `5C` ns) |
+|---|---:|---|---|---|---|
+| `100.00%` (quartet-free) | `13.88` | `10.26 / 16.23 / 10.02` | `9.09 / 16.89 / 9.64` | `6.15 / 11.91 / 2.95` | `6.48 / 13.30 / 2.86` |
+| `99.96%` (per-row rate) | `13.91` | `13.49 / 17.29 / 10.49` | `12.66 / 17.39 / 9.59` | `6.27 / 13.50 / 3.08` | `6.18 / 13.56 / 2.92` |
+| **`98.55%` (per-word rate)** | `14.69` | **`20.13 / 16.79 / 10.10`** | **`20.67 / 17.03 / 9.77`** | `7.02 / 13.94 / 3.11` | `6.84 / 13.13 / 2.88` |
+| `94.69%` (1 KiB chunks) | `16.83` | `23.08 / 17.98 / 10.28` | `21.24 / 17.63 / 9.50` | `9.05 / 13.67 / 3.88` | `8.23 / 13.71 / 2.95` |
+| `67.40%` (crossover) | `31.97` | `24.08 / 21.83 / 10.42` | `22.17 / 21.05 / 9.65` | `17.73 / 16.46 / 3.23` | `15.97 / 16.32 / 2.98` |
+| `0.00%` (all promoted) | `69.39` | `18.15 / 17.06 / 9.76` | `19.70 / 18.01 / 9.72` | `15.18 / 12.61 / 2.89` | `16.47 / 13.52 / 3.04` |
+
+1. **Branchless `FiveCase` Dominance:** `FiveCase` (32 B, 111 KiB) executes 5 branchless byte-table lookups + 5 integer adds with zero tag/modulo mispredictions, achieving **`2.86–3.88 ns`** on `TREE4` and **`9.34–10.49 ns`** on `SEQ(1188)` across *every* $p_{\mathrm{QF}} \in [0,1]$ — **`2.2–6.0×` faster than `Hybrid(QF4|2T)`** on `TREE4`.
+2. **Sequential Promotion Trap:** In left-to-right folding across 1,188-word segments at Wikidata's word-level rate $p_{\mathrm{QF}} = 98.55\%$, $(0.9855)^{1188} \approx 2.9 \times 10^{-8}$, so the running accumulator promotes after $\sim 70$ words and then pays tag dispatch + `qf4_promote_to_twotrack` + `TwoTrackNF::compose` on the remaining $\sim 1{,}118$ words: **`Hybrid` (`20.1–20.7 ns`) LOSES to plain `TwoTrackNF` (`16.8–17.0 ns`, `0.82–0.83×`)**. Only short-span/bottom-up `TREE4` reduction (`6.8–7.0 ns` vs `13.1–13.9 ns`, `1.92–1.99×`) or $p_{\mathrm{QF}} \ge 99.96\%$ lets `Hybrid` beat `TwoTrackNF` in compute speed.
+
+### 10.2 Open-Route VM Screen (`open_wikidata_like`, `open_rle_moderate` — 2 Full 900 KiB Open Blocks Each)
+
+Deterministic Open fixtures (`generate_fixtures.py`, `fixtures/manifest.json`): `open_wikidata_like.bz2` ($n = 1{,}789{,}553$, $m = 163{,}840$, `QF4 = 114/192 = 59%` on `N=96` anchors) and `open_rle_moderate.bz2` ($n = 1{,}786{,}743$, $m = 164{,}351$, `QF4 = 28/192 = 15%`). Baseline is exact shipped v0.5.40 `out_tail_tour` (1T): `1,223.5 us` back / `3,587.0 us` E2E (`default`) and `1,229.8 us` back / `3,663.7 us` E2E (`jcc32`) on `open_wikidata_like`; `1,326.6 / 2,939.6 us` (`default`) and `1,267.5 / 2,846.4 us` (`jcc32`) on `open_rle_moderate`.
+
+| Arm (all `#![forbid(unsafe_code)]`) | $K$ | `open_wikidata_like` `default` back (E2E) | `open_wikidata_like` `jcc32` back (E2E) | `open_rle_moderate` `default` back (E2E) | `open_rle_moderate` `jcc32` back (E2E) | Scratch (KiB) |
+|---|---:|---|---|---|---|---:|
+| **0.5.40 `out_tail_tour` (unsafe 1T)** | `1` | `1,223.5 us` (`1.000×`) | `1,229.8 us` (`1.000×`) | `1,326.6 us` (`1.000×`) | `1,267.5 us` (`1.000×`) | — |
+| `Org2_DirectFold_Hybrid` | `1 / 2 / 4` | `4,481 / 3,395 / 2,113` (`+24.8%` E2E) | `3,993 / 2,372 / 2,111` (`+24.1%` E2E) | `5,080 / 3,052 / 1,712` (`+13.1%` E2E) | `4,844 / 2,845 / 1,944` (`+23.8%` E2E) | `162–163` |
+| `Org2_Ablation_TwoTrack` | `1 / 2 / 4` | `5,111 / 3,581 / 2,194` (`+27.1%` E2E) | `4,611 / 2,541 / 2,004` (`+21.1%` E2E) | `4,853 / 2,855 / 1,681` (`+12.0%` E2E) | `4,810 / 3,480 / 2,451` (`+41.6%` E2E) | `167–168` |
+| `Org3A_FusedSpec_Contig_Hybrid` | `1 / 2 / 4` | `2,340 / 2,418 / 1,239` (`+0.4%` E2E) | `1,969 / 2,187 / 1,650` (`+11.5%` E2E) | `2,354 / 1,394 / 1,023` (`-10.3%` E2E) | `2,084 / 1,333 / 1,504` (`+8.3%` E2E) | `906–980` |
+| `Org3A_Ablation_TwoTrack` | `1 / 2 / 4` | `2,336 / 1,625 / 1,083` (`-3.9%` E2E) | `1,955 / 1,449 / 1,622` (`+10.7%` E2E) | `2,395 / 1,479 / 1,213` (`-3.9%` E2E) | `2,053 / 1,320 / 1,585` (`+11.1%` E2E) | `907–980` |
+| **`Org3B_FusedSpec_Vectored_Hybrid`** | `1 / 2 / 4` | `1,975 / 1,217 /` **`947.2`** (**`-7.7%` E2E**) | `1,845 / 1,118 /` **`809.1`** (**`-11.5%` E2E**) | `2,165 / 1,400 /` **`1,001.7`** (**`-11.0%` E2E**) | `1,723 / 2,037 /` **`1,220.5`** (`-1.7%` E2E) | `906–980` |
+
+- **`Org2_DirectFold` — `REJECTED_VM_SCREEN`:** Every `Org2` arm is `+12.0%..+127.7%` slower E2E than 0.5.40 `out_tail_tour` across both builds (**Compute-vs-Copy Inversion**: 164K per-row monoid folds cost `~2.5 ms` of serial CPU work to avoid a `~195 us` parallel copy!).
+- **`Org3A/3B` K=1 Sub-Stage Dissection (`org3_dissection_{default,jcc32}.json`):**
+
+| Corpus / Build (`0.5.40 out_tail_tour` 1T) | Variant | `prep` | `chase` | `spell` (safe) | `settle` | `glue` (branchless GF(2)) | `copy` | `vectored` / `contig` total |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| `open_wikidata_like` `default` (`1,090.6 us`) | `Hybrid(QF4\|2T)` | `59.3` | `282.4` | `1,333.1` | **`394.4`** | `34.8` | `197.0` | `2,104.0` / `2,301.0 us` |
+| `open_wikidata_like` `default` (`1,090.6 us`) | **`TwoTrackNF`** | `60.8` | `270.9` | `1,439.1` | **`395.5`** | `35.8` | `193.1` | `2,202.1` / `2,395.3 us` |
+| `open_wikidata_like` `jcc32` (`1,024.6 us`) | `Hybrid(QF4\|2T)` | `58.4` | `271.1` | `937.7` | **`366.4`** | `30.8` | `196.0` | `1,664.4` / `1,860.4 us` |
+| `open_wikidata_like` `jcc32` (`1,024.6 us`) | **`TwoTrackNF`** | `53.8` | `263.5` | `1,053.7` | **`365.7`** | `33.1` | `192.8` | `1,769.7` / `1,962.4 us` |
+| `open_rle_moderate` `default` (`1,109.0 us`) | `Hybrid(QF4\|2T)` | `58.3` | `274.0` | `1,275.6` | `464.1` | `36.6` | `190.2` | `2,108.5` / `2,298.8 us` |
+| `open_rle_moderate` `default` (`1,109.0 us`) | **`TwoTrackNF`** | `58.1` | `274.6` | `1,267.2` | **`443.2`** | `36.1` | `189.5` | `2,079.2` / `2,268.6 us` |
+| `open_rle_moderate` `jcc32` (`1,094.6 us`) | `Hybrid(QF4\|2T)` | `60.9` | `277.4` | `1,073.0` | `488.3` | `37.0` | `209.5` | `1,936.7` / `2,146.2 us` |
+| `open_rle_moderate` `jcc32` (`1,094.6 us`) | **`TwoTrackNF`** | `57.2` | `275.3` | `952.5` | **`433.8`** | `34.0` | `191.9` | `1,752.7` / `1,944.7 us` |
+
+**Two decisive mechanisms exposed by the dissection:**
+1. **Why `Hybrid(QF4|TwoTrackNF)` adds ZERO net gain in `Org3`:** `Org3` summarizes only `N = 96` coarse segments (`96 × 16 B = 1.5 KiB` for plain `TwoTrackNF`, negligible vs `906–980 KiB` staging) and performs **zero** monoid compositions. Building `TwoTrackNF` via `from_bytes_given_idle` after 0.5.40's AVX2 `rle::unrle` + PCLMULQDQ `crc::update_with` inspects only the first $\sigma \le 15$ bytes (~20 ns/segment). Consequently, `Hybrid` and `TwoTrackNF` **tie within `1.1 us` (`0.3%`)** at `QF4 = 59%`, and **`TwoTrackNF` beats `Hybrid` by `21–55 us`** at `QF4 = 15%` (avoiding aborted `try_update_clean_rle1_with` scans on quartet-bearing segments).
+2. **Why `Org3B` already beats 0.5.40 `out_tail_tour` by `-22.6..-34.2%` back-half even in 100% safe Rust — and its exact `out_tail_tour`-grade ceiling:** Making `gf2_mat_vec` branchless cut serial `glue_us` $7.5\times$ (`216–263 us → 30.8–36.1 us`, only `15–18 us/block`). Safe bounds-checked `spell_u16_codes_fast` alone accounts for `938–1,333 us` (`91–122%` of the *entire* shipped unsafe `out_tail_tour` back-half!).
+
+### 10.3 Non-Open VM Screen (`Org5_CoopNonOpen_CutCocycle` — 5 Real Corpora × 2 Builds = 60 Arms)
+
+| Corpus | 0.5.40 `Seg1T` / `Coop2` / `Coop4` back (`default`) | Serial `RLE1+CRC` E2E Share (`default` / `jcc32`) | `QF4` Segs | Repaired Seams | Best `Org5` E2E Ratio vs Best 0.5.40 Baseline |
+|---|---|---:|---:|---:|---:|
+| `text` (2 blks) | `7,473 / 6,181 / 5,805 us` | **`4.89% / 5.05%`** | `2/64 (3%)` | `10` | `1.151×` (+15.1%) / `1.306×` (+30.6%) |
+| `runs` (1 blk, 5 MB out) | `1,605 / 1,582 / 1,550 us` | `29.23% / 31.93%` | **`0/32 (0%)`** | **`26/32 (81%)`** | `1.301×` (+30.1%) / `1.416×` (+41.6%) |
+| `pattern` (2 blks) | `4,106 / 3,736 / 4,137 us` | **`3.53% / 3.38%`** | `64/64 (100%)` | `0` | `1.178×` (+17.8%) / `0.953×` (-4.7%) |
+| `records` (2 blks) | `7,609 / 15,005 / 9,053 us` | **`0.82% / 0.69%`** | `62/64 (97%)` | `0` | `1.144×` (+14.4%) / `1.035×` (+3.5%) |
+| `random` (2 blks) | `7,908 / 7,440 / 8,650 us` | **`0.72% / 0.74%`** | `63/64 (98%)` | `0` | `1.106×` (+10.6%) / `1.031×` (+3.1%) |
+
+**`Org5` — `REJECTED_VM_SCREEN`:** In v0.5.40, AVX2 RLE1 + PCLMULQDQ CRC-32 has already compressed the serial RLE1+CRC stage to `0.7–5.1%` of E2E on `text`, `pattern`, `records`, and `random` (down from `16.1%` in the Nov 2026 pre-AVX2 dissection), leaving no critical path to shorten. On `runs` (`29–32%` E2E), `QF4` hits `0%`, `81%` of seams require head repair, and `5.3 MiB` of staging movement swamps the `655–684 us` serial stage.
+
+---
+
+## 11. Independent Adversarial Audit (Iteration 8)
+
+`research/synthesis/tour-summary-lab/audit_intra_block.py` (`results/iter8_audit/audit_report.json`) independently verified all 7 audit invariants with zero failures:
+1. `scope_separation`: `git diff origin/master` across `src/open/out_tail_tour.rs`, `src/open/out_tail_tour/`, `src/placed/`, and `src/open/interval_rle.rs` has **0 changed lines**.
+2. `proto_zero_unsafe`: all 4 files in `proto/src/` declare `#![forbid(unsafe_code)]` with 0 `unsafe` hits.
+3. `arithmetic_default` & `arithmetic_jcc32`: 0 E2E/ratio/ordering discrepancies across all Open and non-Open arms.
+4. `monoid_microbench_audit`: confirms the Sequential Promotion Trap at `p_QF = 98.55%` and `FiveCase` dominance across all `TREE4` points on both builds.
+5. `org3_dissection_and_projections`: confirms `Hybrid` vs `TwoTrackNF` `settle_us` parity (`-1.12 us` / `+0.78 us` on `open_wikidata_like`, `+20.88 us` / `+54.58 us` loss for `Hybrid` on `open_rle_moderate`) and derives hardware-grounded projections below.
+6. `rejection_audit`: confirms `Org2` (`>= 1.12×` E2E everywhere) and `Org5` (never clears `15%` E2E gate anywhere across 60 arms).
+7. **Reproducibility & correctness suites:** `cargo test --lib` (`364 passed; 0 failed`), `cargo check --lib --features tour-lab-snapshot`, `cargo test --manifest-path research/synthesis/tour-summary-lab/proto/Cargo.toml --release` (`5 passed; 0 failed`, including adversarial `C5` `r0 > 0`, mid-quartet `take n`, `repeat_cycle` + `crc_repeat_raw`, and `RunUnfinished` parity vs `mibz2::rle::unrle`), and `python3 research/synthesis/tour-summary-lab/run_all.py` (`6/6` passed).
+
+---
+
+## 12. Reviewed Qualification Handoff & Final Decision Verdict
+
+### Primary Question Verdict: **`FALSIFIED` for `Hybrid(QF4 | TwoTrackNF)` + $O(1)$ Promotion**
+
+- **`Hybrid(QF4 | TwoTrackNF)` and its $O(1)$ promotion do NOT enable a materially better intra-block parallel decoder organization in v0.5.40:**
+  - The only organization exercising its fine-grained L1d table (`14.7 KiB`) and $O(1)$ promotion (`Org2_DirectFold`) is defeated on real x86-64 hardware by the **Sequential Promotion Trap** and **Compute-vs-Copy Inversion** (`1.12–2.28×` E2E).
+  - The one organization that *does* shorten a real critical path (`Org3A`/`Org3B` on single/few-block Open latency) operates at coarse `N = 96` segment granularity with zero compositions, where plain 16 B **`TwoTrackNF`** (`1.5 KiB` total, built via `from_bytes_given_idle` in ~20 ns/segment) ties `Hybrid` within `1 us` at `QF4 = 59%` and **beats `Hybrid` by `21–55 us`** at `QF4 = 15%`.
+  - **Production verdict on `Hybrid(QF4|TwoTrackNF)`:** **DO NOT PROMOTE.**
+
+### Scoped Qualification Handoff Candidate: **`Org3A`/`Org3B` with Plain `TwoTrackNF` + Branchless GF(2) CRC-32 Combine (Single/Few-Block Open Latency ONLY, $B < P$ Cores)**
+
+Using the measured serial fixed overhead (`prep + glue = 87–97 us` across 2 blocks = `43–48 us/blk`) and `out_tail_tour`-grade parallelizable work (`baseline_0540_back - prep`, plus `copy` for `Org3A`), porting `out_tail_tour`'s unsafe 12-lane `const BITS` chase + unsafe `spell_codes_fast` into `Org3` with **plain 16 B `TwoTrackNF`** projects:
+
+| Corpus (2 full Open blks) | Build | `K=2` (`90%` eff) `Org3B` / `Org3A` E2E red | **`K=4` (`85%` eff) `Org3B` / `Org3A` E2E red** | `K=8` (`78%` eff) `Org3B` / `Org3A` E2E red |
+|---|---|---:|---:|---:|
+| `open_wikidata_like` (`front = 2.4 ms`, `back = 1.0–1.1 ms`) | `default` / `jcc32` | `12.2% / 9.1%` · `11.5% / 8.4%` | **`20.0% / 18.4%` · `18.9% / 17.2%`** | `24.0% / 23.1%` · `22.6% / 21.7%` |
+| `open_rle_moderate` (`front = 1.6 ms`, `back = 1.1 ms`) | `default` / `jcc32` | `15.8% / 12.0%` · `16.0% / 12.0%` | **`25.9% / 23.9%` · `26.1% / 24.0%`** | `31.1% / 30.0%` · `31.3% / 30.2%` |
+
+Both `Org3B` (vectored) and `Org3A` (contiguous) clear the **`>= 15%` E2E gate at $K \ge 4$ physical cores** when decoding fewer Open blocks than available cores ($B < P$), while requiring **zero** `Hybrid(QF4|2T)` machinery.
+
+**Mandatory prerequisites before any future production qualification (not started here):**
+1. **Strict scope guard:** Engage *only* when $B < P$ (single-block / few-block latency; never on saturated multi-block 10T throughput where `par_fused` already achieves `tail_factor = 0.998`).
+2. **B5 memory-safety review:** Porting `out_tail_tour`'s unsafe 12-lane `const BITS` chase and unsafe `spell_codes_fast` (plus direct slice writes replacing `AtomicContigWriter` in `Org3A`) requires full B5 proofs and `miri` coverage.
+3. **Storage-plan coordination:** Coordinate cleanly with the separate cross-stage storage-plan work on `out_tail_tour` before touching `src/open/out_tail_tour*` or `src/placed/*`.
+4. **C5 edge-case & fallback parity:** Preserve exact fallback to serial `out_tail_tour` / `OpenCells` whenever `m < ANCHORS`, `trace_cycle_from_root` detects a disconnected/short cycle, `r0 > 0` requires interior start clipping, or terminal `cur_st.is_pending()` reports `Error::RunUnfinished`.
+5. **Physical i9 registration:** Register and run a dedicated single-block / 2-block Open latency benchmark on the i9-10900K (comparing `default` and `jcc32` against shipped v0.5.40 `out_tail_tour` 1T and `par_fused` on 1–2 blocks).
+

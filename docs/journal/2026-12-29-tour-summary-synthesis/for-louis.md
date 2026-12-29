@@ -74,3 +74,32 @@ All numbers below were independently audited by a fresh adversarial reviewer (`a
    Here we tested the method on consecutive tour summaries (spelling, byte-slicing, quartet-freeness, RLE1). That validated the CEGAR + AutoLifter + Morita machinery and produced a genuine improvement over `cut-cocycle-decoder`, **but** the remaining gap to 10 GB/s lives upstream in *reducing the $m = 26.6\text{M}$ dependent chase hops directly from run-space before `edges` exists* (`2026-12-19-atlas-paper-priced-candidates.md`). Applying this same witness-cached synthesis loop to **run-space contraction summaries** (or to `upigz`'s symbolic DEFLATE window-rank summaries, where the algebra is directly on the critical path!) is the natural next test of whether mechanized representation discovery can move wall time, not just algebraic size.
 4. **Formal Lean 4 proof export:**
    Right now `QF4` and its promotion law are exhaustively checked in Python (372,075 state checks + 29,964 pair checks + 10,000 associativity triples), not yet proved in `research/lean-bwt/`. Because `qf4_eval` and `qf4_promote_to_twotrack` are tiny finite case splits over $1 \le h, t \le 3$, exporting a zero-`sorry` Lean theorem connecting `QF4` to `ChaseSpelling.unrleList` would be short (~150 lines) and completely straightforward if we ever adopt it into a reusable library.
+
+---
+
+## 5. Part II (Iterations 6–8): What Real x86-64 Hardware Actually Showed
+
+In Iterations 6–8, we moved off paper estimates onto **v0.5.40** (`origin/master@2791a628`) and asked the hard engineering question: *does `Hybrid(QF4 | TwoTrackNF)` + $O(1)$ promotion actually unlock a materially faster intra-block parallel decoder organization?* We priced seven candidate organizations before writing a line of Rust, built a 100% safe-Rust (`#![forbid(unsafe_code)]`) persistent-team prototype for the three designs that cleared the pre-implementation `15%` E2E gate (`Org2`, `Org3A/3B`, `Org5`), screened them on both `default` and `jcc32` builds on this VM (2 physical Xeon cores × 2 SMT threads), dissected every sub-stage to the microsecond, and audited every number independently.
+
+### Four Surprises Real Hardware Taught Us
+
+1. **The paper combine speeds were upside-down — branchless `FiveCase` is the fastest composer on x86-64, and `Hybrid` hits a Sequential Promotion Trap:**
+   - In Iteration 3, we guessed `QF4 = 2 ns`, `TwoTrack = 6 ns`, `FiveCase = 15 ns`. On real Xeon hardware, **branchless `FiveCase` (32 B) runs at `2.9–3.1 ns` in tree reductions and `9.5–10.5 ns` sequentially across *every* quartet rate** — `2.2–6.0×` faster than `Hybrid(QF4|2T)`! Five branchless table lookups + five adds love an out-of-order CPU; tag checks and modulo-5 branches don't.
+   - Worse, when you fold 1,188 words sequentially left-to-right at Wikidata's word-level quartet-free rate (`98.55%`), the accumulator hits a quartet after ~70 words, promotes, and then pays promotion + `TwoTrackNF` compose on the remaining ~1,118 words: **`Hybrid` (`20.1–20.7 ns`) actually loses to plain `TwoTrackNF` (`16.8–17.0 ns`)**! `Hybrid` only beats `TwoTrackNF` in speed on short-span tree reductions (`6.8–7.0 ns` vs `13.1–13.9 ns`) or `>= 99.96%` quartet-free streams.
+
+2. **Folding summaries during the chase (`Org2`) costs 12× more than the copy it saves:**
+   - `Org2_DirectFold` was the one organization genuinely designed around `Hybrid`'s `14.7 KiB` L1d word table: fold word summaries during parallel chasing to learn exact byte offsets and skip the 900 KiB staging buffer. On real hardware, folding 164,000 rows costs `~2.5 ms` of serial CPU work to avoid a `~195 us` parallel `memcpy`, making `Org2` `1.12–2.28×` slower E2E than shipped 0.5.40 `out_tail_tour`.
+
+3. **In Non-Open (`Org5`), v0.5.40's AVX2 RLE1 + PCLMULQDQ CRC-32 already killed the bottleneck:**
+   - Back in November 2026, serial RLE1+CRC was `16.1%` of `text` E2E. In v0.5.40, it is only **`4.9–5.1%` on `text`**, `3.4–3.5%` on `pattern`, and **`0.7–0.8%` on `records`/`random`**. On `runs` (`29–32%` E2E), `QF4` hits `0%`, `81%` of seams need repair, and moving 5 MB of staging swamps the `655 us` serial stage. Every `Org5` arm fails the `15%` E2E gate.
+
+4. **Intra-block parallel Open (`Org3A`/`Org3B`) *does* work for single/few-block latency — but plain `TwoTrackNF` is all you need, NOT `Hybrid(QF4|2T)`:**
+   - Once we made our GF(2) CRC-32 shift-combine loop branchless (`glue_us` dropped $7.5\times$ from `216–263 us` to **`31–36 us`** across 2 blocks), even our **100% safe-Rust** `Org3B` (`K=4`) beat shipped unsafe 0.5.40 `out_tail_tour` by **`-22.6%` (`default`) / `-34.2%` (`jcc32`) on back-half** (`-7.7%` / `-11.5%` E2E on `open_wikidata_like`, `-11.0%` E2E on `open_rle_moderate` default) — despite our safe bounds-checked speller alone taking `938–1,333 us` (more than the entire shipped unsafe `out_tail_tour`!).
+   - Porting `out_tail_tour`'s unsafe 12-lane chase + unsafe speller under B5 review projects **`-17%..-26%` E2E at `K=4` physical cores** (clearing the `15%` gate) whenever a caller decodes fewer Open blocks than available cores ($B < P$).
+   - **The clean ablation punchline:** Because `Org3` only summarizes `96` coarse segments (`1.5 KiB` total for plain `TwoTrackNF`, zero compositions, ~20 ns/segment via `from_bytes_given_idle`), **`Hybrid(QF4|2T)` tied plain `TwoTrackNF` within `1 us` at `QF4 = 59%` and lost by `21–55 us` at `QF4 = 15%`**!
+
+### Bottom Line for Decision-Making
+
+- **`Hybrid(QF4 | TwoTrackNF)` + $O(1)$ promotion as an intra-block parallel decoder enabler:** **Falsified — do not promote.** Its real value stays purely algorithmic (compact storage when $p_{\mathrm{QF}} > 50\%$ standalone / $> 25\%$ incremental, and short-span tree reduction), not as a speed win in mibz2's decoder.
+- **Scoped handoff worth considering *only* if single/few-block Open latency ($B < P$ cores) becomes a priority:** `Org3A`/`Org3B` using **plain 16 B `TwoTrackNF`** (`from_bytes_given_idle`) + **branchless GF(2) CRC-32 combine** + ported `out_tail_tour` unsafe chase/spell (under full B5 review and coordinated with the separate cross-stage storage-plan work, then verified on a registered physical i9 latency run). For 10T multi-block throughput (`par_fused`), do nothing here — block-level parallelism already saturates all cores (`0.44%` ceiling).
+

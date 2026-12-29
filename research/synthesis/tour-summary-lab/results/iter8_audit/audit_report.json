@@ -1,0 +1,335 @@
+{
+  "audit_version": "iter8_adversarial_v1",
+  "scope_separation": {
+    "passed": true,
+    "checked_paths": [
+      "src/open/out_tail_tour.rs",
+      "src/open/out_tail_tour",
+      "src/placed",
+      "src/open/interval_rle.rs"
+    ],
+    "diff_line_count": 0
+  },
+  "proto_zero_unsafe": {
+    "passed": true,
+    "files_checked": [
+      "research/synthesis/tour-summary-lab/proto/src/coop_nonopen.rs",
+      "research/synthesis/tour-summary-lab/proto/src/main.rs",
+      "research/synthesis/tour-summary-lab/proto/src/monoid.rs",
+      "research/synthesis/tour-summary-lab/proto/src/open_par.rs"
+    ],
+    "missing_forbid": [],
+    "unsafe_hits": []
+  },
+  "arithmetic_default": {
+    "passed": true,
+    "error_count": 0,
+    "errors": []
+  },
+  "arithmetic_jcc32": {
+    "passed": true,
+    "error_count": 0,
+    "errors": []
+  },
+  "monoid_microbench_audit": {
+    "passed": true,
+    "by_build": {
+      "default": {
+        "passed": true,
+        "seq_promotion_trap_at_word_p9855": true,
+        "seq_p9855_ns": {
+          "hybrid_ns": 20.132,
+          "twotrack_ns": 16.792,
+          "fivecase_ns": 10.095,
+          "hyb_vs_2t": 0.834,
+          "hyb_vs_5c": 0.501
+        },
+        "seq_p9996_ns": {
+          "hybrid_ns": 13.492,
+          "twotrack_ns": 17.293,
+          "fivecase_ns": 10.493,
+          "hyb_vs_2t": 1.282,
+          "hyb_vs_5c": 0.778
+        },
+        "tree4_p9855_ns": {
+          "hybrid_ns": 7.022,
+          "twotrack_ns": 13.942,
+          "fivecase_ns": 3.106,
+          "hyb_vs_2t": 1.986,
+          "hyb_vs_5c": 0.442
+        },
+        "tree4_p6740_ns": {
+          "hybrid_ns": 17.732,
+          "twotrack_ns": 16.464,
+          "fivecase_ns": 3.233,
+          "hyb_vs_2t": 0.929,
+          "hyb_vs_5c": 0.182
+        },
+        "fivecase_dominates_all_tree4": true,
+        "hybrid_beats_2t_on_tree4_high_qf": true
+      },
+      "jcc32": {
+        "passed": true,
+        "seq_promotion_trap_at_word_p9855": true,
+        "seq_p9855_ns": {
+          "hybrid_ns": 20.669,
+          "twotrack_ns": 17.026,
+          "fivecase_ns": 9.773,
+          "hyb_vs_2t": 0.824,
+          "hyb_vs_5c": 0.473
+        },
+        "seq_p9996_ns": {
+          "hybrid_ns": 12.661,
+          "twotrack_ns": 17.389,
+          "fivecase_ns": 9.585,
+          "hyb_vs_2t": 1.373,
+          "hyb_vs_5c": 0.757
+        },
+        "tree4_p9855_ns": {
+          "hybrid_ns": 6.835,
+          "twotrack_ns": 13.127,
+          "fivecase_ns": 2.878,
+          "hyb_vs_2t": 1.921,
+          "hyb_vs_5c": 0.421
+        },
+        "tree4_p6740_ns": {
+          "hybrid_ns": 15.966,
+          "twotrack_ns": 16.32,
+          "fivecase_ns": 2.984,
+          "hyb_vs_2t": 1.022,
+          "hyb_vs_5c": 0.187
+        },
+        "fivecase_dominates_all_tree4": true,
+        "hybrid_beats_2t_on_tree4_high_qf": true
+      }
+    }
+  },
+  "org3_dissection_and_projections": {
+    "passed": true,
+    "by_build": {
+      "default": {
+        "open_wikidata_like": {
+          "passed": true,
+          "baseline_0540_back_us": 1090.56,
+          "front_us": 2363.51,
+          "hybrid_settle_us": 394.37,
+          "twotrack_settle_us": 395.49,
+          "hybrid_minus_twotrack_settle_us": -1.12,
+          "glue_us_twotrack": 35.78,
+          "safe_spell_us": 1333.12,
+          "safe_spell_frac_of_0540_back": 1.222,
+          "measured_safe_org3b_k4_back_ratio": 0.7742,
+          "measured_safe_org3b_k4_e2e_ratio": 0.923,
+          "out_tail_tour_grade_projections": {
+            "K2_eff90": {
+              "org3b_vectored_back_us": 668.7,
+              "org3b_vectored_back_red_pct": 38.7,
+              "org3b_vectored_e2e_red_pct": 12.2,
+              "org3a_contig_back_us": 776.0,
+              "org3a_contig_back_red_pct": 28.8,
+              "org3a_contig_e2e_red_pct": 9.1
+            },
+            "K4_eff85": {
+              "org3b_vectored_back_us": 399.5,
+              "org3b_vectored_back_red_pct": 63.4,
+              "org3b_vectored_e2e_red_pct": 20.0,
+              "org3a_contig_back_us": 456.3,
+              "org3a_contig_back_red_pct": 58.2,
+              "org3a_contig_e2e_red_pct": 18.4
+            },
+            "K8_eff78": {
+              "org3b_vectored_back_us": 261.6,
+              "org3b_vectored_back_red_pct": 76.0,
+              "org3b_vectored_e2e_red_pct": 24.0,
+              "org3a_contig_back_us": 292.6,
+              "org3a_contig_back_red_pct": 73.2,
+              "org3a_contig_e2e_red_pct": 23.1
+            }
+          }
+        },
+        "open_rle_moderate": {
+          "passed": true,
+          "baseline_0540_back_us": 1108.99,
+          "front_us": 1612.99,
+          "hybrid_settle_us": 464.09,
+          "twotrack_settle_us": 443.21,
+          "hybrid_minus_twotrack_settle_us": 20.88,
+          "glue_us_twotrack": 36.13,
+          "safe_spell_us": 1275.63,
+          "safe_spell_frac_of_0540_back": 1.15,
+          "measured_safe_org3b_k4_back_ratio": 0.7551,
+          "measured_safe_org3b_k4_e2e_ratio": 0.8895,
+          "out_tail_tour_grade_projections": {
+            "K2_eff90": {
+              "org3b_vectored_back_us": 678.1,
+              "org3b_vectored_back_red_pct": 38.9,
+              "org3b_vectored_e2e_red_pct": 15.8,
+              "org3a_contig_back_us": 783.3,
+              "org3a_contig_back_red_pct": 29.4,
+              "org3a_contig_e2e_red_pct": 12.0
+            },
+            "K4_eff85": {
+              "org3b_vectored_back_us": 403.3,
+              "org3b_vectored_back_red_pct": 63.6,
+              "org3b_vectored_e2e_red_pct": 25.9,
+              "org3a_contig_back_us": 459.0,
+              "org3a_contig_back_red_pct": 58.6,
+              "org3a_contig_e2e_red_pct": 23.9
+            },
+            "K8_eff78": {
+              "org3b_vectored_back_us": 262.6,
+              "org3b_vectored_back_red_pct": 76.3,
+              "org3b_vectored_e2e_red_pct": 31.1,
+              "org3a_contig_back_us": 293.0,
+              "org3a_contig_back_red_pct": 73.6,
+              "org3a_contig_e2e_red_pct": 30.0
+            }
+          }
+        }
+      },
+      "jcc32": {
+        "open_wikidata_like": {
+          "passed": true,
+          "baseline_0540_back_us": 1024.63,
+          "front_us": 2433.95,
+          "hybrid_settle_us": 366.44,
+          "twotrack_settle_us": 365.66,
+          "hybrid_minus_twotrack_settle_us": 0.78,
+          "glue_us_twotrack": 33.12,
+          "safe_spell_us": 937.65,
+          "safe_spell_frac_of_0540_back": 0.915,
+          "measured_safe_org3b_k4_back_ratio": 0.6579,
+          "measured_safe_org3b_k4_e2e_ratio": 0.8852,
+          "out_tail_tour_grade_projections": {
+            "K2_eff90": {
+              "org3b_vectored_back_us": 626.2,
+              "org3b_vectored_back_red_pct": 38.9,
+              "org3b_vectored_e2e_red_pct": 11.5,
+              "org3a_contig_back_us": 733.3,
+              "org3a_contig_back_red_pct": 28.4,
+              "org3a_contig_e2e_red_pct": 8.4
+            },
+            "K4_eff85": {
+              "org3b_vectored_back_us": 372.4,
+              "org3b_vectored_back_red_pct": 63.7,
+              "org3b_vectored_e2e_red_pct": 18.9,
+              "org3a_contig_back_us": 429.1,
+              "org3a_contig_back_red_pct": 58.1,
+              "org3a_contig_e2e_red_pct": 17.2
+            },
+            "K8_eff78": {
+              "org3b_vectored_back_us": 242.5,
+              "org3b_vectored_back_red_pct": 76.3,
+              "org3b_vectored_e2e_red_pct": 22.6,
+              "org3a_contig_back_us": 273.3,
+              "org3a_contig_back_red_pct": 73.3,
+              "org3a_contig_e2e_red_pct": 21.7
+            }
+          }
+        },
+        "open_rle_moderate": {
+          "passed": true,
+          "baseline_0540_back_us": 1094.64,
+          "front_us": 1578.97,
+          "hybrid_settle_us": 488.34,
+          "twotrack_settle_us": 433.76,
+          "hybrid_minus_twotrack_settle_us": 54.58,
+          "glue_us_twotrack": 33.99,
+          "safe_spell_us": 1073.03,
+          "safe_spell_frac_of_0540_back": 0.98,
+          "measured_safe_org3b_k4_back_ratio": 0.9629,
+          "measured_safe_org3b_k4_e2e_ratio": 0.9835,
+          "out_tail_tour_grade_projections": {
+            "K2_eff90": {
+              "org3b_vectored_back_us": 667.6,
+              "org3b_vectored_back_red_pct": 39.0,
+              "org3b_vectored_e2e_red_pct": 16.0,
+              "org3a_contig_back_us": 774.2,
+              "org3a_contig_back_red_pct": 29.3,
+              "org3a_contig_e2e_red_pct": 12.0
+            },
+            "K4_eff85": {
+              "org3b_vectored_back_us": 396.3,
+              "org3b_vectored_back_red_pct": 63.8,
+              "org3b_vectored_e2e_red_pct": 26.1,
+              "org3a_contig_back_us": 452.8,
+              "org3a_contig_back_red_pct": 58.6,
+              "org3a_contig_e2e_red_pct": 24.0
+            },
+            "K8_eff78": {
+              "org3b_vectored_back_us": 257.5,
+              "org3b_vectored_back_red_pct": 76.5,
+              "org3b_vectored_e2e_red_pct": 31.3,
+              "org3a_contig_back_us": 288.2,
+              "org3a_contig_back_red_pct": 73.7,
+              "org3a_contig_e2e_red_pct": 30.2
+            }
+          }
+        }
+      }
+    }
+  },
+  "rejection_audit": {
+    "passed": true,
+    "pre_impl_verdicts": {
+      "Org0_SerialRLE1Subst": "REJECTED_PRE_IMPL",
+      "Org1_MultiBlock_10T_CutGlue": "REJECTED_PRE_IMPL",
+      "Org2_OpenPar_DirectFold": "PASS_TO_PROTOTYPE",
+      "Org3A_OpenPar_FusedSpec_Contig": "PASS_TO_PROTOTYPE",
+      "Org3B_OpenPar_FusedSpec_Vectored": "PASS_TO_PROTOTYPE",
+      "Org4_BandLevelComposition_NoChase": "REJECTED_PRE_IMPL",
+      "Org5_CoopNonOpen_CutCocycle": "PASS_TO_PROTOTYPE",
+      "Org6_FineGrained_N450_Pipeline": "REJECTED_PRE_IMPL"
+    },
+    "org2_all_arms_slower_than_1_10x_e2e": true,
+    "org2_min_e2e_ratio": [
+      "default",
+      "open_rle_moderate",
+      "Org2_Ablation_TwoTrack",
+      4,
+      1.1204
+    ],
+    "org5_fails_15pct_e2e_gate_everywhere": true,
+    "org5_best_e2e_ratio_across_all_60_arms": [
+      "jcc32",
+      "pattern",
+      "Org5_CoopCutCocycle_Vectored_Hybrid",
+      4,
+      0.953
+    ],
+    "nonopen_serial_rle_crc_e2e_pct": {
+      "text": {
+        "default": 4.89,
+        "jcc32": 5.05
+      },
+      "runs": {
+        "default": 29.23,
+        "jcc32": 31.93
+      },
+      "pattern": {
+        "default": 3.53,
+        "jcc32": 3.38
+      },
+      "records": {
+        "default": 0.82,
+        "jcc32": 0.69
+      },
+      "random": {
+        "default": 0.72,
+        "jcc32": 0.74
+      }
+    }
+  },
+  "final_verdicts": {
+    "hybrid_qf4_twotrack_as_intra_block_enabler": "FALSIFIED",
+    "Org0_SerialRLE1Subst": "REJECTED_PRE_IMPL",
+    "Org1_MultiBlock_10T_CutGlue": "REJECTED_PRE_IMPL",
+    "Org2_OpenPar_DirectFold": "REJECTED_VM_SCREEN",
+    "Org4_BandLevelComposition_NoChase": "REJECTED_PRE_IMPL",
+    "Org5_CoopNonOpen_CutCocycle": "REJECTED_VM_SCREEN",
+    "Org6_FineGrained_N450_Pipeline": "REJECTED_PRE_IMPL",
+    "Org3A_Org3B_PlainTwoTrack_SingleFewBlock_OpenLatency": "SCOPED_LATENCY_HANDOFF_CANDIDATE",
+    "production_merge_earned": false
+  },
+  "all_checks_passed": true
+}
