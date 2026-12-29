@@ -4,6 +4,8 @@
 
 **Archive** — [Verbatim reply](chat.md) · [Python model and generator](tour_plan.py) · [Generated Rust and tests](tour_variants.rs) · [upigz investigation](https://github.com/lmmx/upigz/tree/master/docs/journal/2026-12-29-storage-effects)
 
+**Follow-up** — [Five effects for a fallback that might still read the links](effect-quantales.md) · [Finite checks](quantale_check.py)
+
 The transcript retains its original chat links. The adjacent files above are the originals. The transcript reports 12,960 Python comparisons and a reconstruction of the first regression column. The generated Rust was uncompiled at the time of the exchange. The proposals below have no new benchmark or proof results.
 
 ## The decision worth deriving
