@@ -79,6 +79,12 @@ jobs:
           if ! git diff --quiet "$BASE_SHA" HEAD -- frontier/tools/ tests/test_experiment_lifecycle.py .github/workflows/frontier.yml; then
             python3 tests/test_experiment_lifecycle.py
           fi
+          if ! git diff --quiet "$BASE_SHA" HEAD -- frontier/tools/forecast_receipt.py frontier/tools/experiment_lifecycle.py bench/ab-validation-inputs.json bench/await-submit.sh tests/test_forecast_receipt.py .github/workflows/frontier.yml; then
+            python3 tests/test_forecast_receipt.py
+          fi
+          if ! git diff --quiet "$BASE_SHA" HEAD -- bench/guardrail_screen.py bench/test_guardrail_screen.py frontier/tools/forecast_receipt.py .github/workflows/frontier.yml; then
+            python3 bench/test_guardrail_screen.py
+          fi
           if ! git diff --quiet "$BASE_SHA" HEAD -- frontier/tools/ tests/test_health.py docs/site/assets/javascripts/health.js .github/workflows/frontier.yml .github/workflows/swarm-health.yml; then
             python3 tests/test_health.py
           fi

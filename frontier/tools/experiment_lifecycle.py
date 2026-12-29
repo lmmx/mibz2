@@ -173,7 +173,27 @@ def validate_registration(plan):
             "investigation_budget_seconds must be finite, at most "
             f"{MAX_INVESTIGATION_SECONDS}, and cover this experiment's budget"
         )
+    if "forecast_receipt" in plan:
+        errs.extend(_validate_forecast_receipt(plan["forecast_receipt"], plan))
     return errs
+
+
+def _validate_forecast_receipt(receipt, plan):
+    """Validate an optional embedded forecast_receipt using sibling forecast_receipt.py."""
+    import importlib.util
+    import pathlib
+    import sys
+
+    mod = sys.modules.get("forecast_receipt")
+    if mod is None:
+        path = pathlib.Path(__file__).resolve().parent / "forecast_receipt.py"
+        if not path.exists():
+            return ["forecast_receipt: validator frontier/tools/forecast_receipt.py unavailable"]
+        spec = importlib.util.spec_from_file_location("forecast_receipt", path)
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules["forecast_receipt"] = mod
+        spec.loader.exec_module(mod)
+    return [f"forecast_receipt: {err}" for err in mod.validate_receipt(receipt, plan=plan)]
 
 
 def bundle_roles(commits_txt):

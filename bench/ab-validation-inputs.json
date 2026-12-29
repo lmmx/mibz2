@@ -6,6 +6,7 @@
   "examples/ab.rs",
   "rust-toolchain.toml",
   "frontier/tools/experiment_lifecycle.py",
+  "frontier/tools/forecast_receipt.py",
   "bench/ab_recipe_ci.py",
   ".github/workflows/ab-recipe-validation.yml"
  ],

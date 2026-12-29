@@ -196,7 +196,10 @@ fi
 if [[ $housing == podman ]]; then
   runner_dir=$(mktemp -d /tmp/housing-runner.XXXXXX)
   runner_commit=$(git rev-parse "$def_branch")
-  git archive "$def_branch" bench frontier/tools/experiment_lifecycle.py | tar -x -C "$runner_dir" \
+  archive_paths=(bench frontier/tools/experiment_lifecycle.py)
+  git cat-file -e "$def_branch:frontier/tools/forecast_receipt.py" 2>/dev/null \
+    && archive_paths+=(frontier/tools/forecast_receipt.py)
+  git archive "$def_branch" "${archive_paths[@]}" | tar -x -C "$runner_dir" \
     || { echo "REFUSED: could not snapshot the trusted runner at $def_branch; nothing was run"; exit 5; }
   say "housing: podman; trusted runner $def_branch at ${runner_commit:0:12}"
 fi
