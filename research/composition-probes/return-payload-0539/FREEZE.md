@@ -579,3 +579,23 @@ including FRAMES, F1, J0 and J1 in the original cyclic protocol. Use
 the C incidence checks, thresholds and summaries. Six serial pairs
 each for J0 against F1 and J1 against FRAMES and J0. No credit for
 assembly, allocation, or faults outside the full fresh call.
+
+## J shared capacity challenge before any odd windows
+
+Do not trust a per-worker cache split. 256 KiB and 16 MiB separate
+J1 from FRAMES by less than 1.4%. Run the unchanged direct binaries
+(stock, pinned FRAMES, F1 and J1), 10 requested workers together on
+the VM under Callgrind, with 20 MiB, 20 ways, 64-byte lines. One full
+even stream per arm. Use fair scheduling and two different emulation
+quanta (25000 then 100000 basic blocks, reverse order in the second
+group). Request dirty eviction counters. Preserve output, route,
+instructions and process totals. Compare totals rather than a parent
+call which omits children. Same input reading and post-hash in each.
+No use of emulator time. This does not price coherence or per-core
+caches, OS clearing or an i9 schedule. Compare the direction of the
+stock to FRAMES calibration against #4162. If the calibration is off
+or the serial effect weakens, diagnose it instead of scaling it up.
+A positive direction in both quanta with at least 5% fewer data fills
+vs FRAMES and <=2% extra work supports a traffic handoff, subject to
+whole fresh evidence. Require <1.05x median peak. No physical promotion
+yet. A separate replay or counter audit may refute a marginal result.

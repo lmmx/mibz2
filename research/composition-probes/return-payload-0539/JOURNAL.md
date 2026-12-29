@@ -593,3 +593,20 @@ a vector directly or extending one. Give the vector to the new column,
 or explicitly extend its owned vector. No assertions changed. The same
 isolated source now passes cargo check --tests (one dead-code warning
 for the test push helper in the non-test library).
+
+### J | serial time does not carry across
+
+In the 16 MiB model J1 reduces LL data fills by 1.00%. In six paired
+serial processes the median constructor and whole ratios are 0.82751
+and 0.84688 against FRAMES, but 0.89182 and 1.04188 against J0.
+J0/F1 0.95035 and 0.90753. Emission moves even though the code and
+product are intended to be identical. Do not attribute this wall
+difference to a particular stage.
+
+All 12 balanced W4 even ×8 groups complete. Per new process, J1 sees
+685 fewer minor faults [618,759] than FRAMES and a median peak ratio
+0.99729. Against F1 only 32 fewer [−131,203]. Whole geometric ratios
+0.99856 [0.77333,1.27550] vs FRAMES, 1.02603 [0.81747,1.27302] vs
+F1 and 1.10666 [0.84185,1.41774] vs J0. Neither fresh result resolves
+the sign of speed. Need to see if sharing destroys the 2 MiB effect
+before deciding on the physical question.

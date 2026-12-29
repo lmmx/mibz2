@@ -130,3 +130,15 @@ for arm in fi1 fi2; do
     # The address partition of the original is binary-specific.
     python3 "$D/instr.py" "$D/raw/$arm"
 done
+for arm in fj0 fj1; do
+    bash "$D/export.sh" "$arm" 2>"$W/$arm.export.log"
+    grep '^column,' "$W/$arm.export.log" >"$W/$arm-column.csv"
+    "$W/independent" "$W" train "$arm"
+    for mode in probe direct; do python3 "$D/stage.py" "$W" "$arm" "$mode"; done
+    bash "$D/traffic.sh" "$arm" "$W/cg-$arm"
+    for size in 262144 16777216; do
+        bash "$D/traffic.sh" "$arm" "$W/cg-$arm-$size" "$size"
+    done
+done
+for tag in '' -262144 -16777216; do python3 "$D/column_price.py" "$W" "$tag"; done
+bash "$D/j_times.sh" "$W"

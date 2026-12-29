@@ -1,0 +1,10 @@
+fj0 0c794714a78495a5c323d09baec4486b94f3822709d87ea1341e65b33f20431f
+fj1 0b43dd4bf3c9d2e4f7bc7f1647e92f043784fd3e1c5ac2369fcb6e7a73801d54
+0 setup=0.87504 induce=0.87407 seal=1.10562 wire=0.84594 build=0.84300 constructor=0.84454 program=0.79248 emit=0.98195 whole=0.83785
+1 setup=0.79834 induce=0.85094 seal=0.76896 wire=0.59428 build=0.66564 constructor=0.68448 program=0.67429 emit=1.04844 whole=0.87897
+2 setup=0.86590 induce=1.07586 seal=0.92236 wire=0.95714 build=0.93388 constructor=0.93909 program=0.97138 emit=1.18163 whole=1.11799
+3 setup=0.86045 induce=1.11338 seal=1.04978 wire=1.19051 build=1.16335 constructor=1.17488 program=1.01251 emit=1.19686 whole=1.04646
+4 setup=0.84850 induce=1.14735 seal=1.16907 wire=1.10517 build=1.00363 constructor=1.00542 program=1.20514 emit=1.32412 whole=1.28575
+5 setup=0.92551 induce=0.59908 seal=1.05225 wire=0.76400 build=0.80453 constructor=0.82167 program=0.88679 emit=1.09061 whole=1.03730
+median setup=0.86317 induce=0.97497 seal=1.05101 wire=0.90154 build=0.88844 constructor=0.89182 program=0.92908 emit=1.13612 whole=1.04188
+117 tape 16147261 overlap 14724033 ratio 0.9118594788304963 links 54321104
