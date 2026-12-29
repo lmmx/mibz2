@@ -125,3 +125,15 @@ the following under a new approved investigation.
    fallback mismatch, learner/holdout leak or missing measurement means
    no qualification. Require independent approval, exact-head readiness
    and separate registered authority before any hardware action.
+
+The final [stock receipt](raw/lines-stock.txt) was completed and
+[reduced](raw/lines-stock-price.txt) through the frozen models. For a
+restart with the same intermediate, the local scratch name was
+`/workspace/scratch/lines-stock.zst`. Check its **decompressed**
+[SHA-256](raw/lines-stock.sha256) and use command
+`python3 "$D/line_price.py" - "$D/raw" stock` for the archived
+aggregate alone. If using the other three traces in a fresh output
+directory, copy the completed stock CSV to that directory and use
+the scorer's dash mode on all four after reducing the new three. Never
+run a replay into the archive. [SHA256SUMS](SHA256SUMS) covers every
+raw receipt, including the setup failures.

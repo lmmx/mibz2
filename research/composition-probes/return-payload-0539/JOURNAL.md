@@ -738,3 +738,18 @@ are also identical. The reader-only comparison inside J1 includes
 953 successful first blocks, 25 ends, 538 failures, 51725749 symbols
 and 29928 position-256 patches. Same bit cursor and overrun. These are
 finite differentials. The held-out and physical questions remain open.
+
+### Final stock receipt
+
+The already-running stock Lackey call reached both marker stores, passed
+the post-call FNV, used ten workers and returned all 105300105 bytes.
+382 full counter intervals and one tail. Between boundaries 1154284744
+instructions, 240367285 loads, 158165730 stores and 2621589 modifies.
+417137838 line encounters before folding adjacent repeats, 306959420
+compact records. The 2455675360-byte uncompressed intermediate has
+SHA-256 4ad26811b0c21d3931dd3a6e909f905c886f0b2a2e32fd7b2f6561a8caed872d.
+The branch keeps interval counts, route, hashes and the replayable
+reduction. Compressed intermediate remains in scratch. The outer loop
+was deliberately stopped by its existing non-overwrite guard on the
+next path. The temporary directory used for that guard was removed.
+No subsequent arm started, so there is no new relative comparison.
