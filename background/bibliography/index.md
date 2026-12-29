@@ -2,7 +2,7 @@
 
 Every work the [development journal](<https://lmmx.github.io/mibz2/background/journals/index.md>) cites, generated from [docs/journal/](<https://github.com/lmmx/mibz2/tree/master/docs/journal>) on each build of this site. A work is found by its arXiv number, DOI, Electronic Journal of Combinatorics article or publisher record, and by author and year where a curated record names it. Titles, authors and years come from the journal's own text and inventories, from the identifier (an arXiv number's year, an EJC volume's), or from the curated records in [bibliography.toml](<https://github.com/lmmx/mibz2/blob/master/docs/journal/bibliography.toml>), which say where each was checked. Nothing else is filled in.
 
-234 works cited and 528 screened, from 68 journal entries.
+238 works cited and 528 screened, from 69 journal entries.
 
 ## What the research used
 
@@ -85,6 +85,8 @@ Works the journal reads, discusses or relies on, newest first.
   Cited in [2026-11-20-run-network](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-11-20-run-network.md>).
 - **Toggle Tree: A New Data Structure for Efficient Parallel Graph Processing**. Xinjian Jiang, Youzhe Liu, Yan Gu, Yihan Sun (2026). arXiv preprint. [arXiv:2611.33738](<https://arxiv.org/abs/2611.33738>)  
   Cited in [2026-11-30-permutation-arxiv-leads](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-11-30-permutation-arxiv-leads>).
+- **Weft paper**. (2026). arXiv preprint. [arXiv:2612.40002](<https://arxiv.org/abs/2612.40002>)  
+  Cited in [2026-12-29-exo-and-weft](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-29-exo-and-weft>).
 - *Title not recorded.* (2026). arXiv preprint. [arXiv:2605.10379](<https://arxiv.org/abs/2605.10379>)  
   Cited in [2026-12-19-lean-formalisation-and-anneal](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-lean-formalisation-and-anneal.md>).
 - *Title not recorded.* (2026). arXiv preprint. [arXiv:2605.16142](<https://arxiv.org/abs/2605.16142>)  
@@ -139,12 +141,18 @@ Works the journal reads, discusses or relies on, newest first.
   Cited in [2026-10-27-bwt-inversion-literature](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-bwt-inversion-literature.md>), [2026-10-27-literature-triage](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-literature-triage.md>).
 - **Algorithms for Galois Words: Detection, Factorization, and Rotation**. Diptarama Hendrian, Dominik Köppl, Ryo Yoshinaka, Ayumi Shinohara (2024). LIPIcs 296, CPM 2024, 18:1–18:16. [doi:10.4230/lipics.cpm.2024.18](<https://doi.org/10.4230/lipics.cpm.2024.18>) · [arXiv:2403.02636](<https://arxiv.org/abs/2403.02636>)  
   Cited in [monodromy](<https://github.com/lmmx/mibz2/tree/master/docs/journal/monodromy>).
+- **Complete Fusion for Stateful Streams**. (2024). arXiv preprint. [arXiv:2412.15768](<https://arxiv.org/abs/2412.15768>)  
+  Cited in [2026-12-29-exo-and-weft](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-29-exo-and-weft>).
 - **Computing the LCP Array of a Labeled Graph**. Jarno N. Alanko, Davide Cenzato, Nicola Cotumaccio, Sung-Hwan Kim, Giovanni Manzini, Nicola Prezza (2024). LIPIcs 296, CPM 2024, 1:1–1:15. [doi:10.4230/lipics.cpm.2024.1](<https://doi.org/10.4230/lipics.cpm.2024.1>)  
   Cited in [monodromy](<https://github.com/lmmx/mibz2/tree/master/docs/journal/monodromy>).
 - **Constructing and indexing the bijective and extended Burrows–Wheeler transform**. Hideo Bannai, Juha Kärkkäinen, Dominik Köppl, Marcin Piątkowski (2024). Information and Computation. [doi:10.1016/j.ic.2024.105153](<https://doi.org/10.1016/j.ic.2024.105153>)  
   Cited in [monodromy](<https://github.com/lmmx/mibz2/tree/master/docs/journal/monodromy>).
+- **Exo 2: Growing a Scheduling Language**. (2024). arXiv preprint. [arXiv:2411.07211](<https://arxiv.org/abs/2411.07211>)  
+  Cited in [2026-12-29-exo-and-weft](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-29-exo-and-weft>), [2026-12-29-performance-interfaces](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-29-performance-interfaces>).
 - **Faster computation of Whitney stratifications and their minimization**. Martin Helmer, Rafael Mohr (2024). arXiv preprint. [arXiv:2406.17122](<https://arxiv.org/abs/2406.17122>)  
   Cited in [2026-11-24-algorithm-level](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-11-24-algorithm-level.md>).
+- **Finch: Sparse and Structured Tensor Programming with Control Flow**. (2024). arXiv preprint. [arXiv:2404.16730](<https://arxiv.org/abs/2404.16730>)  
+  Cited in [2026-12-29-exo-and-weft](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-29-exo-and-weft>).
 - **Massively Parallel Inverse Block-sorting Transforms for bzip2 Decompression on GPUs**. André Weißenberger, Bertil Schmidt (2024). Proceedings of the 53rd International Conference on Parallel Processing. [doi:10.1145/3673038.3673067](<https://doi.org/10.1145/3673038.3673067>)  
   Cited in [2026-10-27-research-synthesis](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-research-synthesis.md>).  
   GPU inverse BWT and MTF for bzip2. Its source was inspected in the 27 October research synthesis; the paper itself has not been read.
@@ -154,8 +162,8 @@ Works the journal reads, discusses or relies on, newest first.
   Cited in [2026-11-24-algorithm-level](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-11-24-algorithm-level.md>).
 - **Unveiling the Connection Between the Lyndon Factorization and the Canonical Inverse Lyndon Factorization via a Border Property**. Paola Bonizzoni, Clelia De Felice, Brian Riccardi, Rocco Zaccagnino, Rosalba Zizza (2024). LIPIcs 306, MFCS 2024, 31:1–31:14. [doi:10.4230/lipics.mfcs.2024.31](<https://doi.org/10.4230/lipics.mfcs.2024.31>) · [arXiv:2406.18473](<https://arxiv.org/abs/2406.18473>)  
   Cited in [monodromy](<https://github.com/lmmx/mibz2/tree/master/docs/journal/monodromy>).
-- *Title not recorded.* (2024). arXiv preprint. [arXiv:2411.07211](<https://arxiv.org/abs/2411.07211>)  
-  Cited in [2026-12-29-performance-interfaces](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-29-performance-interfaces>).
+- **Verifying Peephole Rewriting in SSA Compiler IRs**. (2024). arXiv preprint. [arXiv:2407.03685](<https://arxiv.org/abs/2407.03685>)  
+  Cited in [2026-12-29-exo-and-weft](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-29-exo-and-weft>).
 - **A new class of string transformations for compressed text indexing**. Raffaele Giancarlo, Giovanni Manzini, Antonio Restivo, Giovanna Rosone, Marinella Sciortino (2023). Information and Computation. [doi:10.1016/j.ic.2023.105068](<https://doi.org/10.1016/j.ic.2023.105068>) · [arXiv:2205.05643](<https://arxiv.org/abs/2205.05643>)  
   Cited in [monodromy](<https://github.com/lmmx/mibz2/tree/master/docs/journal/monodromy>).
 - **Collapsing the Hierarchy of Compressed Data Structures: Suffix Arrays in Optimal Compressed Space**. D. Kempa, T. Kociumaka (2023).  
@@ -185,7 +193,7 @@ Works the journal reads, discusses or relies on, newest first.
 - **FM-indexing grammars induced by suffix sorting for long patterns**. J. J. Deng, W. K. Hon, D. Köppl, … (2022).  
   Cited in [2026-10-27-bwt-inversion-literature](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-bwt-inversion-literature.md>), [2026-10-27-literature-triage](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-literature-triage.md>).
 - **Ji et al., AutoLifter**. (2022). arXiv preprint. [arXiv:2202.12193](<https://arxiv.org/abs/2202.12193>)  
-  Cited in [2026-12-29-performance-interfaces](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-29-performance-interfaces>).
+  Cited in [2026-12-29-exo-and-weft](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-29-exo-and-weft>), [2026-12-29-performance-interfaces](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-29-performance-interfaces>).
 - **Linear construction of a left Lyndon tree**. Golnaz Badkobeh, Maxime Crochemore (2022). Information and Computation. [doi:10.1016/j.ic.2022.104884](<https://doi.org/10.1016/j.ic.2022.104884>)  
   Cited in [monodromy](<https://github.com/lmmx/mibz2/tree/master/docs/journal/monodromy>).
 - **Lyndon Arrays Simplified**. Jonas Ellert (2022). LIPIcs 244, ESA 2022, 48:1–48:14. [doi:10.4230/lipics.esa.2022.48](<https://doi.org/10.4230/lipics.esa.2022.48>)  
