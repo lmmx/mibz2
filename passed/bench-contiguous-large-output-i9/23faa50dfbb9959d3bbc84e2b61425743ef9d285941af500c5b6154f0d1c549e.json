@@ -1,0 +1,43 @@
+{
+ "at": "2026-12-29T21:07:50Z",
+ "commit": "890a4995d6308810b284d26f51cb4c3237af0146",
+ "components": {
+  "bench": "37d456d4375d7e86cb52813386e43697b9d53f923664a6755981ce37388beed5",
+  "build": {
+   "Cargo.lock": "a62b0bd30321ee2664fa3aa5ca09bab33038adec",
+   "Cargo.toml": "4d14cdfb3a3324ff3c19252179b4aa79e8e42834",
+   "benches": "a22d2879f0cfe3f20918740caca569929a016947",
+   "build.rs": "absent",
+   "examples": "f183f85231dd184c19f67151360e8286931a7c99",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7",
+   "src": "ee0d7dafc7208e4f49661285bb23fc626e839777",
+   "tests": "0eba696d163a1c90ce1ec7b238318e60db943fe8"
+  },
+  "definition": "7e7840072e0409d1ffc02737d79d6e5163027e934cc201985a12aaad0639f49a",
+  "entry": "42985a62fff62389eed2fab3fbfb2a6e50051805c423777c9c9ade7bddf480fa",
+  "listed": {
+   "frontier/tools": "fe4015fd5172fb3f516c0a4aabbcc16fd3b938ae1cc036638c0e989760dc7271"
+  },
+  "paths": {
+   "research/composition-probes/contiguous-large-output": "ce0925c6a35dddcdfb7a1c1477aa5f7cc3c1b9ab"
+  },
+  "plan": "9f036e8a08b86e5c16a1da0f894d0303c4341f1e",
+  "preamble": "27cd5a2bc7224343284d6b26cdb30b0bc753f464c4f88fb186abdf5f2b866ea4",
+  "queue_rows": "5b3e04d6585536ba413e9fd499f242ed5e4edc8204a8687fcf302bf4f90d56f6",
+  "shared": {
+   ".github/workflows/ab-recipe-validation.yml": "f67df270ed8727d4b770df0734b7c709553edac6",
+   "Cargo.lock": "a62b0bd30321ee2664fa3aa5ca09bab33038adec",
+   "Cargo.toml": "4d14cdfb3a3324ff3c19252179b4aa79e8e42834",
+   "bench/ab_recipe_ci.py": "0edd737e5a8bb76fb0b427737dd98ea7efc63707",
+   "examples/ab.rs": "b0a09e0fe2ddb9c8dc432e3ff5f86df714cd6c18",
+   "frontier/tools/experiment_lifecycle.py": "fab9a8ce231b235e899cedf3b3032c8429b08f42",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7"
+  },
+  "version": 1
+ },
+ "full": false,
+ "key": "23faa50dfbb9959d3bbc84e2b61425743ef9d285941af500c5b6154f0d1c549e",
+ "recipe": "bench-contiguous-large-output-i9",
+ "run_id": "52610887331",
+ "run_url": "https://github.com/lmmx/mibz2/actions/runs/52610887331"
+}
