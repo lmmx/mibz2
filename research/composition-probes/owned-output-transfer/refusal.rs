@@ -29,6 +29,36 @@ mod injected {
         crate::demand_zero::try_zeroed(n)
     }
 
+    fn malformed(data: &[u8], n: &str) {
+        for variant in ["first_crc", "final_crc", "extra_candidate"] {
+            let mut bad = data.to_vec();
+            let end = bad.len();
+            match variant {
+                "first_crc" => bad[10] ^= 0x40,
+                "final_crc" => bad[end - 3] ^= 1,
+                _ => bad.extend_from_slice(b"BZh91AY&SY"),
+            }
+            // Prove the speculative path actually ran on malformed input.
+            let bits = candidates(&bad, 4).unwrap();
+            let model = Decode::new(&bad, &bits, 1).unwrap();
+            let b = budget(&bad, &bits, &model.levels, 4).unwrap();
+            assert!(b.capacity < b.suggested && b.suggested <= MAX_OUTPUT);
+            let serial = crate::decode_parallel(&bad, 1).unwrap_err();
+            for failures in [0, 1] {
+                reset(failures, false);
+                assert!(attempt_budget(&bad, 4, MAX_OUTPUT).is_none());
+                let calls = history();
+                assert_eq!(calls[0], b.suggested);
+                if failures == 1 {
+                    assert_eq!(calls[1], b.capacity);
+                }
+                reset(failures, false);
+                assert_eq!(crate::decode_parallel(&bad, 4).unwrap_err(), serial);
+            }
+            println!("{n} {variant} first_request={} {serial:?}", b.suggested);
+        }
+    }
+
     #[test]
     fn transfer_refusal() {
         let root = PathBuf::from(env::var_os("TRANSFER_FIXTURES").unwrap());
@@ -62,6 +92,7 @@ mod injected {
             reset(2, false);
             assert!(attempt_budget(&data, 4, MAX_OUTPUT).is_none());
             assert_eq!(history(), [b.suggested, b.capacity]);
+            malformed(&data, name);
         }
         // An actual, bounded output must never turn the prediction into permission.
         let data = fs::read(root.join("events.bz2")).unwrap();

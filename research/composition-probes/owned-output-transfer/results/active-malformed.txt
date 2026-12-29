@@ -1,0 +1,12 @@
+events first_crc first_request=90703125 Error { kind: BlockCrc { stored: 1871885329, computed: 798143505 }, block: Some(0), bit: Some(32) }
+events final_crc first_request=90703125 Error { kind: StreamCrc { stored: 4184820332, computed: 4184828524 }, block: Some(100), bit: Some(27670285) }
+events extra_candidate first_request=90703125 Error { kind: Truncated, block: Some(100), bit: Some(27670400) }
+alerts first_crc first_request=68027343 Error { kind: BlockCrc { stored: 517572762, computed: 1591314586 }, block: Some(0), bit: Some(32) }
+alerts final_crc first_request=68027343 Error { kind: StreamCrc { stored: 1605167239, computed: 1605134471 }, block: Some(75), bit: Some(19587783) }
+alerts extra_candidate first_request=68027343 Error { kind: Truncated, block: Some(75), bit: Some(19587896) }
+trail first_crc first_request=239456250 Error { kind: BlockCrc { stored: 1255870638, computed: 182128814 }, block: Some(0), bit: Some(32) }
+trail final_crc first_request=239456250 Error { kind: StreamCrc { stored: 2258233241, computed: 2258232729 }, block: Some(264), bit: Some(40078625) }
+trail extra_candidate first_request=240363281 Error { kind: Truncated, block: Some(264), bit: Some(40078744) }
+decoy first_crc first_request=294785156 Error { kind: BlockCrc { stored: 4039874015, computed: 2966132191 }, block: Some(0), bit: Some(32) }
+decoy final_crc first_request=294785156 Error { kind: StreamCrc { stored: 1277356874, computed: 1277422410 }, block: Some(325), bit: Some(25408784) }
+decoy extra_candidate first_request=295692187 Error { kind: Truncated, block: Some(325), bit: Some(25408896) }

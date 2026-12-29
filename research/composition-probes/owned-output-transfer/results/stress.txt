@@ -1,0 +1,8 @@
+base 442 cases, 400 errors, 42 direct accepts, 18 pairs of independently mutable outputs
+ring 442 cases, 400 errors, 42 direct accepts, 18 pairs of independently mutable outputs
+coverage 442 cases, 400 errors, 42 direct accepts, 18 pairs of independently mutable outputs
+ring+coverage 442 cases, 400 errors, 42 direct accepts, 18 pairs of independently mutable outputs
+5d6002d691af98add82d2ebf03043e9f0ff85df69b9eed87de333d942bee8a81  base.txt
+5d6002d691af98add82d2ebf03043e9f0ff85df69b9eed87de333d942bee8a81  coverage.txt
+5d6002d691af98add82d2ebf03043e9f0ff85df69b9eed87de333d942bee8a81  ring+coverage.txt
+5d6002d691af98add82d2ebf03043e9f0ff85df69b9eed87de333d942bee8a81  ring.txt

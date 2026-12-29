@@ -67,3 +67,10 @@ of the combined candidate is [recorded here](results/refusal.txt).
 
 These checks exercise recoverable errors. They give no guarantee against
 a later out-of-memory abort after an apparently successful reservation.
+
+A separate [malformed-input extension](results/active-malformed.txt)
+corrupted the first stored CRC, the last combined CRC, and added an
+extra plausible candidate to each of the four inputs. All 12 still
+requested the new larger estimate. With and without denying the first
+allocation, the attempt refused and the public recovery matched the
+serial error down to block and bit.

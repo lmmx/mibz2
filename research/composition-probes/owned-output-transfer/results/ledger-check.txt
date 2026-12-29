@@ -1,0 +1,23 @@
+643 receipts, 12 distinct binaries, complete rotations, exact lengths, zero major faults
+r1-park x1 park handoff 37954216 7046515 faults 57021 56802 ticks 109 116 passes
+r1-park x1 hint handoff 37954216 5514144 faults 57021 56297 ticks 109 147 STOP ticks
+r1-slack events slack growth 6983486 0 faults 25122 25022 ticks 36 39 passes
+r2-tape x1 park handoff 37629554 6670159 faults 57082 56679 ticks 84 76 control
+r2-tape x1 exchange handoff 37629554 13330539 faults 57082 57068 ticks 84 84 STOP dominated by park
+r2-tape x1 prefix handoff 37629554 6745578 faults 57082 56665 ticks 84 71 passes
+r2-growth events slack growth 6983484 0 faults 25125 25025 ticks 22 21 control
+r2-growth events envelope growth 6983484 0 faults 25125 24851 ticks 22 20 passes
+r3-tape x1 prefix handoff 38646195 6971432 faults 57025 56800 ticks 82 85 control
+r3-tape x1 inline64 handoff 38646195 13847774 faults 57025 56341 ticks 82 105 STOP ticks
+r3-tape x1 inline192 handoff 38646195 6937615 faults 57025 56121 ticks 82 90 passes
+r4-tape x1 inline192 handoff 37255106 6847424 faults 57037 56125 ticks 198 173 control
+r4-tape x1 ring handoff 37255106 6975749 faults 57037 56119 ticks 198 185 passes
+r4-growth lead coverage growth 142480000 0 faults 87905 70554 ticks 264 274 passes
+r4-growth events coverage growth 6983484 0 faults 24831 25025 ticks 31 32 passes
+r4-growth decoy coverage growth 0 0 faults 18193 18341 ticks 27 29 guard
+r5 x1 joint handoff 38532753 6879979 faults 57110 56099 ticks 112 102 passes
+r5 lead joint growth 142480000 0 faults 87930 70542 ticks 166 157 passes
+r5 events joint growth 6983486 0 faults 24996 25022 ticks 26 24 passes
+held ring eligible for proposal, no CPU flag on x4 or d1200
+held coverage eligible for proposal, no CPU flag on x4 or d1200
+held joint eligible for proposal, no CPU flag on x4 or d1200
