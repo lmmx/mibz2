@@ -125,3 +125,13 @@ and a way to pay edits, validation and dictionary without spending that
 margin before building a consumer. B2 remains an optimistic pass. If
 necessary measure the actual dictionary deployment and physical counted
 weight before that decision. No discount for a hidden suffix.
+
+## Last B repair
+
+B2's disassembly extracts vector lanes individually. Use a flat gather
+expression from an immutable frame in 8-wide batches targeted at
+skylake, with the deployment certificate compressed into the word number.
+Only lookup needed for newly paired bytes should be two shifts and masks.
+No full prefix template. Recheck the exact B2 words against unmodified
+links. Compare same-build wire. Keep the raw-net rule. If both costs pass,
+charge deployment and weighted tally before deciding.

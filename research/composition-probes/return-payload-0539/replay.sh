@@ -17,3 +17,7 @@ python3 "$D/stage.py" "$W" jump1 probe -Ctarget-cpu=x86-64-v3
 echo m,root,bits,round,arm,wire,ns,all,cut > "$W/jump1.csv"
 taskset -c 2 "$W/jump1-probe" "$W/train.bz2" "$W/train.ref" 1 > "$W/jumpcheck.csv" 2>> "$W/jump1.csv"
 python3 "$D/jump_price.py" "$W/jump1.csv"
+python3 "$D/stage.py" "$W" jump34 probe -Ctarget-cpu=x86-64-v3
+echo m,root,bits,round,arm,wire,ns,all,cut > "$W/jump34.csv"
+taskset -c 2 "$W/jump34-probe" "$W/train.bz2" "$W/train.ref" 1 > "$W/jumpcheck.csv" 2>> "$W/jump34.csv"
+python3 "$D/jump_price.py" "$W/jump34.csv"

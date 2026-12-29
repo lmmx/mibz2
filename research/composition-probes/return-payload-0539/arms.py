@@ -7,3 +7,15 @@ elif arm.startswith("jump"):
     shutil.copy(d/"jump.rs",src/"open/jump.rs")
 else:
     raise ValueError(arm)
+if arm=='jump34':
+    append(src/'open/outq.rs',(d/'parts.rs').read_text())
+    j=src/'open/jump.rs'
+    append(j,(d/'fuse.rs').read_text())
+    s=j.read_text().replace('1 << bits];','(1 << bits).max(65536)];').replace('[0, 1, 2]', '[0,3,4]').replace('[2, 1, 0]','[4,3,0]')
+    s=s[:s.index('            super::wire_fwd_edges')] + '''
+            if arm==3 {fused::<false>(r,out,bands,cursors,bits,&mut v)}
+            else if arm==4 {fused::<true>(r,out,bands,cursors,bits,&mut v)}
+            else {''' +s[s.index('super::wire_fwd_edges'):s.index('            let u = Instant::now();')]+'''}
+            let u=Instant::now();
+            '''+s[s.index('let result = if arm'):]
+    j.write_text(s)

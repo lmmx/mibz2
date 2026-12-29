@@ -103,3 +103,16 @@ and 96 tagging/untagging pairs. B2 also needs a second 4m destination.
 Time includes pin arithmetic and restoration but excludes workspace
 allocation and weighted verification. No speedup claim. The A1 dump
 explains the word comparisons since the unedited <256 book is literal.
+
+## B3 and B4. Fuse during rank drain, stop
+
+Integrated the pull into the real ranked queue reader. Initialize the
+graph once with a nonliteral, poison the 96 pins and preserve their flag
+only on eligible writes. Suppress no source that already emits a pair.
+A newly written pair absorbs an earlier singleton, so no two pairs can
+overlap. Hence all hits now count. Ascending B3 and descending B4 skip
+26.42% and 27.50%. One fill, one write and eligible anchor reads and
+gathers cost 3.14 and 3.22 times stock, even without counting.
+0.322/0.336 net under generous scaling fail, and raw increments exceed
+1.65 ns/row. All per-row and pinned checks pass. The second field of
+timers in the fused arms already includes all candidate work.
