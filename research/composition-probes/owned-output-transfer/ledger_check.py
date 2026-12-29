@@ -176,5 +176,31 @@ def decisions(m):
         print("held", a, "eligible for proposal, no CPU flag on x4 or d1200")
 
 
+def paired():
+    """Sensitivity only, using within-round deltas instead of differences of medians."""
+    rows = {
+        (r["name"], r["arm"], r["round"]): r
+        for r in map(json.loads, (ROOT / "held.jsonl").read_text().splitlines())
+    }
+    print("base-minus-arm: minimum/median/maximum/count-positive (9 calls)")
+    for n in SCHEDULE["held"][1].split():
+        for arm in ("ring", "coverage", "joint"):
+
+            def get(field, a, i):
+                r = rows[n, a, i]
+                if field == "growth_B":
+                    return r["eager"] + 2 * r["prefix"]
+                if field == "handoff_B":
+                    return r["tape"] + 2 * r["copies"] + r["extra1"] + r["extra2"]
+                return r[field]
+
+            out = []
+            for k in ("handoff_B", "growth_B", "faults", "ticks", "construct"):
+                d = sorted(get(k, "base", i) - get(k, arm, i) for i in range(9))
+                out.append(f"{k}={d[0]}/{d[4]}/{d[-1]}/{sum(x > 0 for x in d)}")
+            print(n, arm, *out)
+
+
 if __name__ == "__main__":
     decisions(examine())
+    paired()

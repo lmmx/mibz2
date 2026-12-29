@@ -1,0 +1,25 @@
+base-minus-arm: minimum/median/maximum/count-positive (9 calls)
+x4 ring handoff_B=128331999/135477240/152865176/9 growth_B=0/0/0/0 faults=699/986/1584/9 ticks=-165/9/458/5 construct=-40475/-1479/38483/4
+x4 coverage handoff_B=-5038228/1430630/16130129/6 growth_B=0/0/0/0 faults=-358/101/260/7 ticks=-107/36/429/5 construct=-78610/-325/43316/3
+x4 joint handoff_B=126622180/134715777/152764340/9 growth_B=0/0/0/0 faults=569/918/1378/9 ticks=-250/63/454/5 construct=-45835/938/39702/6
+d1200 ring handoff_B=80343356/83997707/89989989/9 growth_B=0/0/0/0 faults=390/852/1223/9 ticks=-130/59/160/5 construct=-57306/-2464/47980/3
+d1200 coverage handoff_B=-5583342/1881743/8447426/5 growth_B=0/0/0/0 faults=-507/2/854/5 ticks=-69/58/231/7 construct=-41956/-2356/47218/4
+d1200 joint handoff_B=80651518/85108740/93059072/9 growth_B=0/0/0/0 faults=386/1107/1664/9 ticks=-239/-15/174/4 construct=-124063/-1149/47481/3
+alerts ring handoff_B=-1450464/-31200/1489440/4 growth_B=-495715/0/495715/3 faults=-369/3/407/6 ticks=-6/1/3/5 construct=-11079376/-3463746/3010090/2
+alerts coverage handoff_B=-1655808/473088/2365440/5 growth_B=8236408/8732119/8732123/9 faults=-309/248/617/6 ticks=-19/-3/4/3 construct=4408820/4836964/13350860/9
+alerts joint handoff_B=-1687008/-31200/2334240/4 growth_B=8236408/8732119/8732123/9 faults=-309/129/746/5 ticks=-35/0/8/3 construct=4408552/4837861/13350836/9
+trail ring handoff_B=-2673920/-520448/1122048/2 growth_B=0/0/528000/1 faults=-606/23/471/7 ticks=-17/9/168/6 construct=-87209787/9488049/272864981/5
+trail coverage handoff_B=-2053120/1231872/2874368/8 growth_B=148648000/148648000/149176000/9 faults=17566/19529/19546/9 ticks=11/43/192/9 construct=86917456/146586229/372829367/9
+trail joint handoff_B=-2984192/-931072/3175168/3 growth_B=148648000/148648000/149176000/9 faults=17635/18178/19344/9 ticks=-18/21/190/8 construct=86914980/146584870/372831117/9
+decoy ring handoff_B=-3038240/-2167328/2187232/1 growth_B=0/0/0/0 faults=-752/-528/609/2 ticks=-6/-2/23/3 construct=-3724/361/24613/6
+decoy coverage handoff_B=-2903040/-2032128/1161216/2 growth_B=0/0/0/0 faults=-757/-537/318/3 ticks=-8/-1/24/2 construct=-21697/262/22212/5
+decoy joint handoff_B=-3038240/-715808/2767840/3 growth_B=0/0/0/0 faults=-758/-146/766/3 ticks=-23/-1/24/4 construct=-1522/-313/27369/3
+mixed ring handoff_B=-2912/-2912/-2912/0 growth_B=-8192000/0/8192000/2 faults=-547/34/720/6 ticks=-18/0/14/4 construct=-4879071/6028/3802509/5
+mixed coverage handoff_B=0/0/0/0 growth_B=-8192000/0/8192000/1 faults=-716/-12/508/4 ticks=-2/2/11/6 construct=-11176591/-1475405/3281933/3
+mixed joint handoff_B=-2912/-2912/-2912/0 growth_B=-8192000/0/8192000/1 faults=-732/-6/530/4 ticks=-4/0/16/4 construct=-3323394/581826/3272063/5
+stair ring handoff_B=-79872/-79872/-79872/0 growth_B=-21569600/0/0/0 faults=-2893/65/657/5 ticks=-11/7/126/5 construct=-22731412/643/363184/5
+stair coverage handoff_B=0/0/0/0 growth_B=0/0/0/0 faults=-385/1/1222/5 ticks=-24/16/123/5 construct=-260965/35829/368642/6
+stair joint handoff_B=-79872/-79872/-79872/0 growth_B=0/0/0/0 faults=-1006/303/1162/6 ticks=-62/13/132/5 construct=-2123471/9401/356581/5
+boundary ring handoff_B=-333000/-333000/-333000/0 growth_B=0/0/0/0 faults=-15/6/19/6 ticks=-6/0/2/3 construct=-1317557/-22820/1487/2
+boundary coverage handoff_B=0/0/0/0 growth_B=0/0/0/0 faults=-17/-12/29/2 ticks=-1/0/12/3 construct=-3297640/1773/33689/6
+boundary joint handoff_B=-333000/-333000/-333000/0 growth_B=0/0/0/0 faults=2/14/31/9 ticks=-8/0/11/3 construct=-505537/-878/26966/3

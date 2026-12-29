@@ -1,0 +1,16 @@
+base default
+233 cases, 220 errors, 13 direct successes
+base jcc32
+233 cases, 220 errors, 13 direct successes
+ring default
+233 cases, 220 errors, 13 direct successes
+ring jcc32
+233 cases, 220 errors, 13 direct successes
+coverage default
+233 cases, 220 errors, 13 direct successes
+coverage jcc32
+233 cases, 220 errors, 13 direct successes
+ring+coverage default
+233 cases, 220 errors, 13 direct successes
+ring+coverage jcc32
+233 cases, 220 errors, 13 direct successes

@@ -1,0 +1,8 @@
+base default 2 controls, 4 bad acks and 3 wrong outputs checked
+base jcc32 2 controls, 4 bad acks and 3 wrong outputs checked
+ring default 2 controls, 4 bad acks and 3 wrong outputs checked
+ring jcc32 2 controls, 4 bad acks and 3 wrong outputs checked
+coverage default 2 controls, 4 bad acks and 3 wrong outputs checked
+coverage jcc32 2 controls, 4 bad acks and 3 wrong outputs checked
+ring+coverage default 2 controls, 4 bad acks and 3 wrong outputs checked
+ring+coverage jcc32 2 controls, 4 bad acks and 3 wrong outputs checked
