@@ -11,4 +11,4 @@ question = "Can a safe change to the initialization and lifetime of direct outpu
 draws_on = ["research/composition-probes/owned-huge-first-touch@cb1d3f1beb1ce35c269798c526f4488a40e6f488", "research/explorations/contended-first-touch@cb1d3f1beb1ce35c269798c526f4488a40e6f488"]
 checkpoint = "research/owned-output-transfer"
 base = "cb1d3f1beb1ce35c269798c526f4488a40e6f488"
-released = false
+released = true
