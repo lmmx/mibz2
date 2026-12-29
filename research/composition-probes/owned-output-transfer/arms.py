@@ -42,3 +42,75 @@ def apply(arm,edit,C,B):
             let expanded = (capacity >= 8 << 20 && guess <= reserve)
                 .then(|| crate::demand_zero::try_zeroed(guess)).flatten();
             expanded.or_else(|| crate::demand_zero::try_zeroed(capacity)).or_else(|| {''')
+    if arm in ('exchange','prefix'):
+        edit(C,'struct Decoder {','''struct Decoder {
+    idle: Vec<u8>,''')
+        if arm=='exchange':
+            edit(C,'        let s = &mut self.scratch;', '''        if self.idle.len() > buf.pre.len() {
+            mem::swap(&mut self.idle, &mut buf.pre);
+        }
+        let s = &mut self.scratch;''')
+            pre='''if n <= 4096 && buf.pre.len() > 65536 && self.idle.len() <= 65536 {
+                mem::swap(&mut self.idle, &mut buf.pre);
+            }'''
+        else:
+            edit(C,'struct Buffer {','''struct Buffer {
+    used: Option<usize>,''')
+            edit(C,'        let s = &mut self.scratch;', '''        buf.used = None;
+        let mut preserve = false;
+        let s = &mut self.scratch;''')
+            pre='''preserve = n <= 4096 && buf.pre.len() > 65536;
+            if preserve {
+                mem::swap(&mut self.idle, &mut buf.pre);
+            }'''
+            edit(C,'        self.syms = b.syms;\n        Some(Plan {','''        if preserve && buf.pre.len() <= 4096 {
+            let count = buf.pre.len();
+            self.idle.get_mut(..count)?.copy_from_slice(&buf.pre);
+            mem::swap(&mut self.idle, &mut buf.pre);
+            buf.used = Some(count);
+        }
+        self.syms = b.syms;
+        Some(Plan {''')
+            # Present a bounded logical view to every finish path.
+            edit(C,'        if let Some(sum) = self.settled_crc {','''        let pre = self.pre.get(..self.used.unwrap_or(self.pre.len()))?;
+        if let Some(sum) = self.settled_crc {''')
+            for old,new in [('if self.pre.len() != dst.len()', 'if pre.len() != dst.len()'),
+                            ('dst.copy_from_slice(&self.pre);','dst.copy_from_slice(pre);')]:
+                # Both settled and literal paths have this line.
+                for context in ([('self.settled_crc {','return None;'),('self.runs.is_empty() {','return None;')] if old.startswith('if') else []):
+                    part=context[0]+'\n            '+old
+                    edit(C,part,part.replace(old,new))
+            for next_line in ['return Some(sum);','return Some(sum);']:
+                pass
+            edit(C,'dst.copy_from_slice(&self.pre);\n            return Some(sum);\n        }\n        #[cfg', 'dst.copy_from_slice(pre);\n            return Some(sum);\n        }\n        #[cfg')
+            edit(C,'dst.copy_from_slice(&self.pre);','dst.copy_from_slice(pre);')
+            edit(C,'!crc::update_with(!0, &self.pre, k)','!crc::update_with(!0, pre, k)')
+            for expr in ['src..from','src..src + SHORT','src..']:
+                edit(C,'self.pre.get('+expr+')','pre.get('+expr+')')
+        for line in ['buf.pre.reserve(n.saturating_sub(buf.pre.len()));',
+                     'if s.inverse.invert_in_place(&mut s.ll, &s.counts, ptr) {']:
+            edit(C,line,pre+'\n            '+line)
+    if arm=='envelope':
+        edit(B,'struct Budget {','''struct Budget {
+    nominal: usize,''')
+        edit(B,'let mut weight = 0usize;','''let mut weight = 0usize;
+    let mut nominal = 0usize;''')
+        edit(B,'let estimate = if first && next', '''if !first || !next {
+            nominal = nominal.saturating_add(level as usize * 100_000);
+        }
+        let estimate = if first && next''')
+        edit(B,'Some(Budget { capacity, workers })','Some(Budget { nominal, capacity, workers })')
+        edit(B,'first: impl FnOnce(usize) -> Option<Vec<u8>>','first: impl FnOnce(usize, usize) -> Option<Vec<u8>>')
+        edit(B,'first(shape.capacity.min(limit))?', 'first(shape.capacity.min(limit), shape.nominal)?')
+        edit(B,'|capacity| {','''|capacity, nominal| {
+            let guess = nominal.saturating_add(nominal / 128);
+            if capacity >= 8 << 20 && capacity < nominal
+                && guess <= reserve && guess - capacity <= (capacity / 4).min(64 << 20)
+            {
+                if let Some(dst) = crate::demand_zero::try_zeroed(guess) {
+                    return Some(dst);
+                }
+            }''')
+        for size in ['capacity.min(reserve)','capacity.min(reserve).min(limit)']:
+            line='|capacity| crate::demand_zero::try_zeroed('+size+')'
+            edit(B,line,line.replace('|capacity|','|capacity, _|'))

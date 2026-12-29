@@ -17,10 +17,10 @@ def edit(file, old, new):
     f.write_text(s.replace(old,new))
 
 def trace():
-    edit(B,'let mut dst = first(shape.capacity.min(limit))?;', '''let born=std::time::Instant::now();
-    let mut dst = first(shape.capacity.min(limit))?;
+    edit(B,'let mut dst = first(shape.capacity.min(limit))?;' if a.arm!='envelope' else 'let mut dst = first(shape.capacity.min(limit), shape.nominal)?;', '''let born=std::time::Instant::now();
+    let mut dst = first(shape.capacity.min(limit)NOMINAL)?;
     let mut construct=born.elapsed().as_nanos();
-    let initial=dst.len(); let mut epochs=1usize;''')
+    let initial=dst.len(); let mut epochs=1usize;'''.replace('NOMINAL',', shape.nominal' if a.arm=='envelope' else ''))
     growth='grow_toward(&mut dst, at, want, grown.max(want).min(limit), &mut extend)?;'
     edit(B,growth,'let tick=std::time::Instant::now(); epochs+=1; '+growth+' construct+=tick.elapsed().as_nanos();')
     edit(B,'dst.shrink_to_fit();','''let shrink=std::time::Instant::now();
@@ -54,7 +54,7 @@ pub fn counts(){eprintln!("counts {:?}",COUNTS.each_ref().map(|c|c.load(std::syn
 if __name__=='__main__':
     p=argparse.ArgumentParser()
     p.add_argument('work',type=Path)
-    p.add_argument('arm',choices='base park park64 hint hint2 slack both'.split())
+    p.add_argument('arm',choices='base park park64 hint hint2 slack both exchange prefix envelope'.split())
     p.add_argument('--trace',action='store_true')
     a=p.parse_args()
     work=a.work.resolve()
@@ -72,4 +72,6 @@ pub fn admitted(d:&[u8],n:usize)->Option<(Vec<u8>,usize)>{decode_parallel_direct
 """)
     from arms import apply
     apply(a.arm,edit,C,B)
-    if a.trace: trace()
+    if a.trace:
+        trace()
+        if a.arm=='prefix': edit(C,'buf.used = Some(count);','crate::meter(9,count); buf.used = Some(count);')
