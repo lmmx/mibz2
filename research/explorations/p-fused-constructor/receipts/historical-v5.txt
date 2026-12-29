@@ -1,0 +1,31 @@
+Original one-warm V5 rows, no new measurement. G alias FIN, A alias FINA below.
+73993b7fda4cfd44a1c793e5024bd4dee02a53f5078f2303309366986b54d641  join/results/S/model.tsv
+3840542bad9ed75c29c4f659b3c5810ad817f9d60851f4a273c6c1be0be05c0c  fused/results/meter/FIN/model.tsv
+ccac8acef38547c8d0d614b1ade00b38d9a1761bc42794ca02c3c485e9acab73  fused/results/meter/FINA/model.tsv
+wikidata 233 full blocks; 15 pairs
+S total 4071047.5 saved 0.0 median 0.0 range 0.0..0.0 file 0.0 loop open vsG +748402.6 instructions 9897872.7 constructor 1974777.9 rep 73941.3
+  cost vs S by stage +0.0 +0.0 +0.0 +0.0 +0.0 +0.0 +0.0 +0.0
+G total 3322644.9 saved 748402.6 median 675872.5 range 596872.5..1214453.0 file 728164.4 loop 160348.3 vsG +0.0 instructions 7937511.4 constructor 1974800.1 rep 75036.0
+  cost vs S by stage +39017.3 -799386.9 -399.2 +7068.7 +216.1 +3352.5 +1513.4 +215.4
+  model: clears model lines
+A total 3489065.3 saved 581982.2 median 528922.0 range 475360.0..904661.5 file 567816.1 loop open vsG +166420.4 instructions 7932114.5 constructor 1974799.1 rep 75036.0
+  cost vs S by stage -230412.6 -353966.2 -493.6 +1272.3 +540.9 +740.8 +192.7 +143.5
+h06 136 full blocks; 17 pairs
+S total 6466774.1 saved 0.0 median 0.0 range 0.0..0.0 file 0.0 loop open vsG +1259201.0 instructions 15609072.9 constructor 2373004.8 rep 53400.8
+  cost vs S by stage +0.0 +0.0 +0.0 +0.0 +0.0 +0.0 +0.0 +0.0
+G total 5207573.0 saved 1259201.0 median 1285252.0 range 1007710.0..1312122.0 file 1251162.6 loop 319014.1 vsG +0.0 instructions 12137462.3 constructor 2372977.1 rep 53400.8
+  cost vs S by stage +86038.8 -1361128.6 -300.5 +9729.8 -122.7 +4504.3 +1889.1 +188.7
+A total 5530180.7 saved 936593.3 median 950229.5 range 763076.0..972463.5 file 932148.5 loop open vsG +322607.7 instructions 12154553.9 constructor 2372976.1 rep 53400.8
+  cost vs S by stage -369479.8 -571011.8 +72.1 +1805.0 +219.2 +680.0 +983.1 +138.9
+wikidata 15 pairs, 233 full blocks
+total sample 748402.6 median 675872.5 range 596872.5..1214453.0 file fit 728164.4
+loop sample 166420.4 median 140673.5 range 121261.0..309791.5 file fit 160348.3
+guarded minus stock per stage 39017.3 -799386.9 -399.2 7068.7 216.1 3352.5 1513.4 215.4
+h06 17 pairs, 136 full blocks
+total sample 1259201.0 median 1285252.0 range 1007710.0..1312122.0 file fit 1251162.6
+loop sample 322607.7 median 327978.5 range 244634.0..344877.5 file fit 319014.1
+guarded minus stock per stage 86038.8 -1361128.6 -300.5 9729.8 -122.7 4504.3 1889.1 188.7
+wikidata: 15 pairs, sample mean 67226 literals 110462 symbols, saved 748.4; 233 full blocks, mean 64985 and 107171: by literals 730.0, by symbols 725.7, by both 728.2
+h06: 17 pairs, sample mean 121913 literals 184342 symbols, saved 1259.2; 136 full blocks, mean 120784 and 183651: by literals 1247.9, by symbols 1254.6, by both 1251.2
+wikidata: 15 pairs, sample mean 67226 literals 110462 symbols, saved 166.4; 233 full blocks, mean 64985 and 107171: by literals 160.7, by symbols 159.4, by both 160.3
+h06: 17 pairs, sample mean 121913 literals 184342 symbols, saved 322.6; 136 full blocks, mean 120784 and 183651: by literals 318.9, by symbols 321.2, by both 319.0

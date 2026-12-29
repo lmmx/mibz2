@@ -154,3 +154,45 @@ in the full model. TA disables only speculation in T. First run of the
 stock damage harness chose empty.bz2 as a block source and panicked
 in the generator. Discard that partial run. Use a fixed list of
 block-bearing streams for damage, retain empty among direct checks.
+
+## Next comparisons, frozen at 10:41 UTC
+
+Two combinations with T. K tests an out-of-line rank constructor and
+tighter growth. X adds the pinned b2v9 code, but pays for gap projection
+only out of existing space. Its own recovery algorithm already handles
+an arena too short for projection. Use the same growth rule in both,
+request an additional eighth on growth above 65536 words, exact on the
+initial request. This bounds the number of reallocations on a long
+sequence of slightly larger blocks. No promise of lower peak until
+measured. In both, limit the plain fallback too. Each strip except
+possibly the leading and final runs needs at least four run digits,
+and one primary split can add a record. The old row bound's BATCH/4
+slack also suffices after a continuing batch. A fourth spare remains.
+
+Test K/X against T and P on measured stage 3 instructions and retained
+bytes, then original gates as above. One price per grid, no searching
+over compiler flags or pad sizes. Attribute projection separately.
+Check the reservation on runs of minimum strip width across the
+narrow limit, primary splits and mixed block sizes under guard pages.
+
+## Price replay and a constructor target
+
+10:46 UTC. Recomputed the 32 archived V5 pairs through audit.py and
+the two original scorers on the recovered census. Aliases G=FIN,
+A=FINA **only** in historical-v5.txt. The same 748402.6 sample, 160348.3
+loop and +7068.7 wiring. The historical narrative's 730k for the
+file-wide total is the literals-only fit. Both predictors give 728164.4.
+P on the initial 429 files also peaks at +3.403864% on empty. Extend
+coverage in singles.py to every independently decodable block. Separating
+blocks is important because the output allocation can hide cold peaks.
+
+First measured pair 11+12 of G, after 7+9 as warmup (profile.sh G
+wikidata 1). Of about 4.27M constructor instructions in Callgrind,
+212462 belong to scan_long_word_flags. The flags test scans one spelling
+for runs of four identical bytes strictly before its final byte. Test
+Z = K with a safe Rust reduction over independent comparisons at 16
+consecutive starts. Keep the exact suffix handling. Compare with a naive
+window oracle on boundaries, generated words, runs and special byte values.
+No target flags, new unsafe or ISA requirements. Look for a real stage 3
+reduction over K, not just smaller generated code. Charge any effects on
+the downstream stages in the same 32-pair model if the screen succeeds.

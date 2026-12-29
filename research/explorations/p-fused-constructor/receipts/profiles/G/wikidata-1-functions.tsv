@@ -1,0 +1,25 @@
+Ir	function
+1994506	<mibz2::open::endpoint::out_scratch_flat::FlatSliceElim<mibz2::open::endpoint::Narrow>>::eliminate_narrow_bm8_avx2
+1735590	<mibz2::open::Kernel>::induced_out_scratch_flat_with::<mibz2::open::endpoint::Narrow>
+212462	mibz2::open::interval_rle::scan_long_word_flags
+192464	mibz2::open::endpoint::out_scratch_flat::put_cold_bm8
+109480	0x0000000000162880
+9633	0x0000000000162120
+8494	0x0000000000163280
+2320	mibz2::open::endpoint::out_scratch_flat::begin_inline_reset
+2272	<mibz2::placed::contiguous::Decode>::epoch::{closure#0}
+332	0x00000000000a0fe0
+228	<mibz2::open::out_tail_tour::program::Program>::capture
+217	0x00000000000a20c0
+160	mibz2::meter::turn
+156	realloc
+133	<alloc::raw_vec::RawVecInner>::finish_grow
+72	<alloc::raw_vec::RawVec<mibz2::open::interval_rle::SuffixBand>>::grow_one
+56	<mibz2::Kernels>::detect
+54	mibz2::meter::stage
+52	mibz2::open::wire_fwd_edges::<1008, 1024>
+50	<mibz2::open::out_tail_tour::program::Program>::record
+41	malloc
+40	0x000000000009eaf0
+32	mibz2::meter::request
+8	<mibz2::meter::Stage as core::ops::drop::Drop>::drop

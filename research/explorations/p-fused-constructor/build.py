@@ -174,9 +174,69 @@ def fold(src):
     change(p, "let (mut f, mut g) = (len, len.add(alpha - 1));", "let (mut f, mut g) = (len, len.add(prefix - 1));")
     change(p, "first + (alpha as u32 - 1) * L::STEP", "first + (prefix as u32 - 1) * L::STEP")
 
+def tighter(src):
+    """Upper bound for both dense and fallback paths, with one batch of slack."""
+    p = src / "joined/dense.rs"
+    change(p, """        // records (see 'many'). Each symbol can begin at most one strip.
+        // A split at the primary row can add one more. Replays rewind,""",
+        """        // records (see 'many'). As in the row bound, strip literals
+        // are at least five symbols apart. Each has four run digits or
+        // more, as even three RUNBs add just 14 rows. At most the last
+        // can borrow digits from the next batch. Allow BATCH / 4.
+        // A split at the primary row can add one more. Replays rewind,""")
+    change(p, "NARROW_STRIPS + 4 + BATCH + 4", "NARROW_STRIPS + 4 + BATCH / 4 + 4")
+    change(p, """                self.strips
+                    .extend(&r[..end.offset_from(r.as_ptr()) as usize]);""",
+           """                self.strips
+                    .extend(&r[..end.offset_from(r.as_ptr()) as usize]);
+                // Match the batch limit. long_runs can miss only the
+                // initial run, the final one and a primary split.
+                if self.strips.len() > 3 * (NARROW_STRIPS + 4) {
+                    return None;
+                }""")
+
+def growth(src):
+    p = src / "open.rs"
+    change(p, "    fn construct_ranks(", "    #[inline(never)]\n    fn construct_ranks(")
+    change(p, """        if self.edges.len() < need {
+            self.edges.resize(need, 0);
+        }
+        self""",
+           """        if self.edges.len() < need {
+            // A slightly bigger successive block need not double the
+            // retained arena. Keep geometric growth past 64K words.
+            let cap = self.edges.capacity();
+            if cap >= 65_536 && need > cap {
+                let target = need.max(cap + cap / 8);
+                self.edges.reserve_exact(target - self.edges.len());
+            }
+            self.edges.resize(need, 0);
+        }
+        self""")
+
+def reuse(src):
+    p = src / "open.rs"
+    change(p, """        let mut need = (5 * ns + 4 * Self::nodes_most(ns)).max(m as usize);
+        if self.rle_meta.enabled {
+            need = need.max(5 * ns + endpoint::PROJECT_WORDS);
+        }""", """        // project_gaps is optional. recover_positions uses the
+        // ordinary arena and does not need the two arrays of gaps.
+        let need = (5 * ns + 4 * Self::nodes_most(ns)).max(m as usize);""")
+    for name in ("endpoint.rs", "endpoint/out_scratch_flat.rs"):
+        p = src / "open" / name
+        s = p.read_text()
+        lines = s.splitlines(keepends=True)
+        at, = [i for i,line in enumerate(lines) if "use " in line and "PROJECT_WORDS" in line]
+        assert lines[at-1].startswith("#[cfg(")
+        p.write_text("".join(lines[:at-1] + lines[at+1:]))
+    p = src / "open/endpoint/out_scratch_flat/retained.rs"
+    change(p, "pub(in crate::open) const PROJECT_WORDS", "#[cfg(test)]\nconst PROJECT_WORDS")
+
 ARMS = {"G": [], "C": [cap], "B": [cap, borrow],
         "H": [cap, skip], "P": [cap, position], "T": [cap, skip, tails],
-        "U": [cap, skip, fold]}
+        "U": [cap, skip, fold],
+        "K": [cap, skip, tails, tighter, growth],
+        "X": [cap, skip, tails, tighter, position, reuse, growth]}
 
 def make(tree, arm, apart=False):
     assert not tree.exists()
