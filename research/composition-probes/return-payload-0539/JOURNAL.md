@@ -452,3 +452,15 @@ makes the semantic width and addressing question real but leaves
 rewriting the bands and serving RLE out. The nominal representation
 plus standalone map is 1.354 times the ordinary book. H3 earns the
 integrated price, no writer yet.
+
+## H3. Failed integrated check, do not price
+
+The first integration passes libbzip2 exact output, CRC and the independent
+LF verifier (105300105 bytes, 210 blocks, 117 programs with 13580276
+visits). But post-edit cmp fails at byte 38125956. Block 52 starts at
+222 extended words, fits the address space and only overflows *during*
+editing. Returning None then takes the fallback front and a different
+page layout. Block 61 also takes the original path early (positioned
+eligibility is stricter than final geometry). Preserve this version
+and receipts. Restore the exact original graph *inside* the priced
+boundary on a late overflow. Count actual admissions again.
