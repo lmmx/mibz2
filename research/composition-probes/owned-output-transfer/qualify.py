@@ -10,7 +10,7 @@ import tempfile
 from pathlib import Path
 
 from fixtures import sha
-from identity import verify
+from identity import binaries, verify
 from score import ARMS, INPUTS, LAYOUTS, gate_plan, read, require, timing_plan, verdict
 from stage import PIN, ROOT
 
@@ -111,6 +111,7 @@ def main():
     local = a.mode == "rehearse"
     info = {"mode": "rehearsal"} if local else host()
     verify(a.bins)
+    binaries(a.bins)
     a.out.mkdir()
     (a.out / "machine.json").write_text(json.dumps(info, indent=2))
     for n, (digest, ref, size) in INPUTS.items():
@@ -118,18 +119,6 @@ def main():
             sha(a.inputs / (n + ".bz2")) == digest and sha(a.inputs / (n + ".raw")) == ref,
             "fixture " + n,
         )
-    for arm in ARMS:
-        for layout in LAYOUTS:
-            home = a.bins / arm
-            sums = (home / layout / "SHA256SUMS").read_text().splitlines()
-            require(
-                sums
-                == [
-                    sha(home / layout / k) + "  " + layout + "/" + k
-                    for k in ("transfer", "transfer_audit")
-                ],
-                "binary identity",
-            )
     # Audit every frozen implementation separately before a physical run.
     with (a.out / "audit.txt").open("x") as f:
         for arm in ARMS:

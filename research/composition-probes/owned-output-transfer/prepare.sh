@@ -1,8 +1,8 @@
 #!/bin/bash
 # Local inputs only. Requires git object bench-data at the pinned revision.
 set -euo pipefail
-cd "$(dirname "$0")"
 out=$(realpath -m "$1")
+cd "$(dirname "$0")"
 mkdir "$out"
 ref=21f17ee6f953542e4b5af5fb3642739f47c90245
 root=$(git rev-parse --show-toplevel)
