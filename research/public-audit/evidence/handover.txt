@@ -1,0 +1,21 @@
+B214 bench-u8h-adopt-i9-pattern/20261215T065726Z-cad805c2070c-batch-0002.tar.gz {'baseline': '89435dc27bfd004a79a9740e9a4b1abf148b7b07', 'candidate': '0bcf0b196ddc83678f5d6b85af3fe4761e4cb4f4'}
+B217 bench-u8h-adopt-i9-runs/20261215T062018Z-cad805c2070c-batch-0002.tar.gz {'baseline': '89435dc27bfd004a79a9740e9a4b1abf148b7b07', 'candidate': '0bcf0b196ddc83678f5d6b85af3fe4761e4cb4f4'}
+B220 bench-u8h-adopt-i9-text/20261215T053627Z-cad805c2070c-batch-0002.tar.gz {'baseline': '89435dc27bfd004a79a9740e9a4b1abf148b7b07', 'candidate': '0bcf0b196ddc83678f5d6b85af3fe4761e4cb4f4'}
+B223 bench-u8h-adopt-i9/20261215T043518Z-cad805c2070c-batch-0002.tar.gz {'baseline': '89435dc27bfd004a79a9740e9a4b1abf148b7b07', 'candidate': '0bcf0b196ddc83678f5d6b85af3fe4761e4cb4f4'}
+B214 pattern 1 1.0014 0.9850 1.0181
+B214 pattern 8 1.0119 0.9820 1.0428
+B214 pattern 12 1.0083 0.9764 1.0412
+B217 runs 1 0.9983 0.9828 1.0141
+B217 runs 8 1.0025 0.9779 1.0276
+B217 runs 12 0.9864 0.9600 1.0136
+B220 text 1 0.9860 0.9706 1.0016
+B220 text 4 0.9766 0.9627 0.9906
+B220 text 8 0.9921 0.9773 1.0072
+B220 text 10 1.0061 0.9865 1.0261
+B220 text 12 1.0115 0.9953 1.0281
+B223 wikidata 1 0.9956 0.9846 1.0066
+B223 wikidata 4 0.9915 0.9242 1.0637
+B223 wikidata 8 1.0114 0.9491 1.0777
+B223 wikidata 10 0.9622 0.9403 0.9845
+B223 wikidata 12 0.9779 0.9552 1.0012
+1152 trials. Geometric mean and paired log t-interval. All output fingerprints match.

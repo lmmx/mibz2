@@ -1,0 +1,859 @@
+diff --git a/docs/scripts/render_stages.py b/docs/scripts/render_stages.py
+index 27a7dfc88..2fd97af2e 100644
+--- a/docs/scripts/render_stages.py
++++ b/docs/scripts/render_stages.py
+@@ -940,22 +940,34 @@ def render_stage_cost_table(
+     # Part C: For induction, add the A / B / V6 / Z lineage table from lineage-233.tsv
+     if st["id"] == "induction":
+         lines.append("")
+-        lines.append("### Elimination lineage: fixed algorithm (`A`, `B`, `V6`) vs algorithmic batching (`Z`)")
++        lines.append("### Elimination lineage on the same 233 arenas")
+         lines.append("")
+-        lines.append("| Arm | Abstract steps / batches | VM 233-block total | VM vs `A` | VM ns/step | Mechanism |")
++        lines.append(
++            "These are four experimental loops. Each time is a sum of per-block VM medians. "
++            "Divide by the original step count for every row, including Z. The "
++            "[harness](https://github.com/lmmx/mibz2/blob/master/research/cost-map/lineage-check/src/main.rs#L1106-L1202) "
++            "checks live lists and tape contents. For A, B and V6 it also compares event counts "
++            "and a trace hash. Z groups steps differently."
++        )
++        lines.append("")
++        lines.append("| Arm | Steps or batches | Sum of medians | Relative to `A` | ns per original step | Mechanism |")
+         lines.append("|---|---|---:|---:|---:|---|")
+         mechs = {
+-            "A": "Bounds-checked slices, 32-bit link loads, inlined `put`.",
+-            "B": "Unchecked indexing; exact same 2,668,970-step trace; exposes 16b/32b STLF on i9.",
+-            "V6": "16-bit link loads + register-hoisted tails/widths + outlined `put_slow`; identical trace.",
+-            "Z": "Zorich batching: −38.4% batches/splices (`1,644,702`), same `1,647,746` puts, +24.6% slower vs `B`.",
++            "A": "Bounds-checked slices. Read two 16-bit links in one 32-bit word.",
++            "B": "Unchecked indexing.",
++            "V6": "Read 16-bit links separately. Carry tails and widths as local variables.",
++            "Z": (
++                f"Batch strict wins. {fmt_int(lineage['Z']['z_splices'])} splices and "
++                f"{fmt_int(lineage['Z']['puts'])} joins of nonempty words. "
++                f"{lineage['Z']['total_ms'] / lineage['B']['total_ms']:.3f}× B's time."
++            ),
+         }
+         for code in ("A", "B", "V6", "Z"):
+             arm = lineage[code]
+             cnt = (
+                 f"{fmt_int(arm['z_batches'])} batches ({fmt_int(arm['steps'])} inner)"
+                 if code == "Z"
+-                else f"{fmt_int(arm['steps'])} steps (exact match)"
++                else f"{fmt_int(arm['steps'])} steps"
+             )
+             lines.append(
+                 f"| **{arm['label']}** | {cnt} | {arm['total_ms']:.2f} ms | "
+@@ -1028,7 +1040,9 @@ def render_rust_table(
+ def render_levers_table(st: dict) -> str:
+     """Render a stage page levers tried (kept/killed/candidate) table."""
+     lines = [
+-        "| Lever | Status | Change | Measured outcome | Record |",
++        "| Lever | Status | Change | Result or estimate | Record |"
++        if st["id"] == "huffman"
++        else "| Lever | Status | Change | Measured outcome | Record |",
+         "|---|---|---|---|---|",
+     ]
+     for lv in st["levers"]:
+diff --git a/docs/scripts/test_render_stages.py b/docs/scripts/test_render_stages.py
+index b2cf8b3bf..0a659afd5 100644
+--- a/docs/scripts/test_render_stages.py
++++ b/docs/scripts/test_render_stages.py
+@@ -52,6 +52,18 @@ class RenderStagesTests(unittest.TestCase):
+         self.assertEqual(stats["long_occurrences"]["sum"], 1_708_133)
+         self.assertEqual(stats["long_spells"]["sum"], 1_707_792)
+
++    def test_huffman_names_and_batch_denominators(self) -> None:
++        """A function name alone misses a misattributed owner. A batch need not splice."""
++        blocks, errors = rs.build_blocks()
++        self.assertEqual(errors, [])
++        table = blocks["huffman-rust-table"]
++        self.assertIn("`Reg::refill`", table)
++        self.assertIn("`Huff::fill_triples`", table)
++        self.assertNotIn("BitReader::", table)
++        self.assertIn("1,644,702 batches", blocks["induction-cost-table"])
++        self.assertIn("1,644,693 splices", blocks["induction-cost-table"])
++        self.assertIn("1,647,746 joins", blocks["induction-cost-table"])
++
+     def test_chase_schedule(self) -> None:
+         """The lane replay gives the turn count recorded in the film's EVIDENCE.md."""
+         block = json.loads(rs.FILM_BLOCK.read_text())
+diff --git a/docs/site/assets/examples/abc.bz2 b/docs/site/assets/examples/abc.bz2
+new file mode 100644
+index 0000000000000000000000000000000000000000..6bffb08f544cc360cfed602dfe471df46d48d2f4
+GIT binary patch
+literal 166
+xcmZ>Y%CIzaj8qGbOzGKO%)r3F$Y8;s&;Vo%C}0v$l)4jpQskkN<0PZEX8^Wn3>E+Y
+
+literal 0
+HcmV?d00001
+
+diff --git a/docs/site/assets/examples/lookahead.svg b/docs/site/assets/examples/lookahead.svg
+new file mode 100644
+index 000000000..d47147bf1
+--- /dev/null
++++ b/docs/site/assets/examples/lookahead.svg
+@@ -0,0 +1,50 @@
++<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="348" viewBox="0 0 1040 348" role="img" aria-labelledby="t d">
++<title id="t">Ten bits in sight, eight used</title>
++<desc id="d">Both lines show the same eighteen bits. One is dark, zero hollow. The first window covers positions zero through nine. Braces divide the first eight into groups of three, two and three. The second window begins at position eight. Its first two ones were already visible. A third one completes the end code. Seven bits of trailer are still untouched.</desc>
++<rect width="1040" height="348" rx="20" fill="#fbfaf4"/>
++<rect x="468" y="19" width="104" height="305" rx="12" fill="#ffc259" stroke="none" stroke-width="0"/>
++<rect x="46" y="35" width="532" height="82" rx="16" fill="none" stroke="#00695e" stroke-width="5"/>
++<rect x="61" y="54" width="34" height="44" rx="5" fill="#17354a" stroke="#17354a" stroke-width="4"/>
++<rect x="113" y="54" width="34" height="44" rx="5" fill="#17354a" stroke="#17354a" stroke-width="4"/>
++<rect x="165" y="54" width="34" height="44" rx="5" fill="#fbfaf4" stroke="#17354a" stroke-width="4"/>
++<rect x="217" y="54" width="34" height="44" rx="5" fill="#17354a" stroke="#17354a" stroke-width="4"/>
++<rect x="269" y="54" width="34" height="44" rx="5" fill="#fbfaf4" stroke="#17354a" stroke-width="4"/>
++<rect x="321" y="54" width="34" height="44" rx="5" fill="#17354a" stroke="#17354a" stroke-width="4"/>
++<rect x="373" y="54" width="34" height="44" rx="5" fill="#17354a" stroke="#17354a" stroke-width="4"/>
++<rect x="425" y="54" width="34" height="44" rx="5" fill="#fbfaf4" stroke="#17354a" stroke-width="4"/>
++<rect x="477" y="54" width="34" height="44" rx="5" fill="#17354a" stroke="#17354a" stroke-width="4"/>
++<rect x="529" y="54" width="34" height="44" rx="5" fill="#17354a" stroke="#17354a" stroke-width="4"/>
++<rect x="581" y="54" width="34" height="44" rx="5" fill="#c4cfd3" stroke="#c4cfd3" stroke-width="4"/>
++<rect x="633" y="54" width="34" height="44" rx="5" fill="#fbfaf4" stroke="#c4cfd3" stroke-width="4"/>
++<rect x="685" y="54" width="34" height="44" rx="5" fill="#fbfaf4" stroke="#c4cfd3" stroke-width="4"/>
++<rect x="737" y="54" width="34" height="44" rx="5" fill="#fbfaf4" stroke="#c4cfd3" stroke-width="4"/>
++<rect x="789" y="54" width="34" height="44" rx="5" fill="#c4cfd3" stroke="#c4cfd3" stroke-width="4"/>
++<rect x="841" y="54" width="34" height="44" rx="5" fill="#fbfaf4" stroke="#c4cfd3" stroke-width="4"/>
++<rect x="893" y="54" width="34" height="44" rx="5" fill="#c4cfd3" stroke="#c4cfd3" stroke-width="4"/>
++<rect x="945" y="54" width="34" height="44" rx="5" fill="#c4cfd3" stroke="#c4cfd3" stroke-width="4"/>
++<path fill="none" stroke="#00695e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" d="M58 134v13h144v-13"/>
++<path fill="none" stroke="#00695e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" d="M214 134v13h92v-13"/>
++<path fill="none" stroke="#00695e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" d="M318 134v13h144v-13"/>
++<rect x="462" y="203" width="532" height="82" rx="16" fill="none" stroke="#00695e" stroke-width="5"/>
++<rect x="61" y="222" width="34" height="44" rx="5" fill="#c4cfd3" stroke="#c4cfd3" stroke-width="4"/>
++<rect x="113" y="222" width="34" height="44" rx="5" fill="#c4cfd3" stroke="#c4cfd3" stroke-width="4"/>
++<rect x="165" y="222" width="34" height="44" rx="5" fill="#fbfaf4" stroke="#c4cfd3" stroke-width="4"/>
++<rect x="217" y="222" width="34" height="44" rx="5" fill="#c4cfd3" stroke="#c4cfd3" stroke-width="4"/>
++<rect x="269" y="222" width="34" height="44" rx="5" fill="#fbfaf4" stroke="#c4cfd3" stroke-width="4"/>
++<rect x="321" y="222" width="34" height="44" rx="5" fill="#c4cfd3" stroke="#c4cfd3" stroke-width="4"/>
++<rect x="373" y="222" width="34" height="44" rx="5" fill="#c4cfd3" stroke="#c4cfd3" stroke-width="4"/>
++<rect x="425" y="222" width="34" height="44" rx="5" fill="#fbfaf4" stroke="#c4cfd3" stroke-width="4"/>
++<rect x="477" y="222" width="34" height="44" rx="5" fill="#17354a" stroke="#17354a" stroke-width="4"/>
++<rect x="529" y="222" width="34" height="44" rx="5" fill="#17354a" stroke="#17354a" stroke-width="4"/>
++<rect x="581" y="222" width="34" height="44" rx="5" fill="#17354a" stroke="#17354a" stroke-width="4"/>
++<rect x="633" y="222" width="34" height="44" rx="5" fill="#fbfaf4" stroke="#17354a" stroke-width="4"/>
++<rect x="685" y="222" width="34" height="44" rx="5" fill="#fbfaf4" stroke="#17354a" stroke-width="4"/>
++<rect x="737" y="222" width="34" height="44" rx="5" fill="#fbfaf4" stroke="#17354a" stroke-width="4"/>
++<rect x="789" y="222" width="34" height="44" rx="5" fill="#17354a" stroke="#17354a" stroke-width="4"/>
++<rect x="841" y="222" width="34" height="44" rx="5" fill="#fbfaf4" stroke="#17354a" stroke-width="4"/>
++<rect x="893" y="222" width="34" height="44" rx="5" fill="#17354a" stroke="#17354a" stroke-width="4"/>
++<rect x="945" y="222" width="34" height="44" rx="5" fill="#17354a" stroke="#17354a" stroke-width="4"/>
++<path fill="none" stroke="#00695e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" d="M474 302v13h144v-13"/>
++<path fill="none" stroke="#91410f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" d="M494 135v42m-9-9l9 9 9-9"/>
++<path fill="none" stroke="#91410f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" d="M546 135v42m-9-9l9 9 9-9"/>
++</svg>
+diff --git a/docs/site/assets/examples/many-escapes.bz2 b/docs/site/assets/examples/many-escapes.bz2
+new file mode 100644
+index 0000000000000000000000000000000000000000..810b9095e77d10db2f23e57e34ed0158f7a0db37
+GIT binary patch
+literal 419
+zcmZ>Y%CIzaj8qGblx^U9&cMJ>|DO<8z;HkXs1Pskz$?qZz{t?xpdi4(!Zb)242^@!
+QJ&cUvMXnYB6F`vy0N;{JaR2}S
+
+literal 0
+HcmV?d00001
+
+diff --git a/docs/site/stages/huffman.md b/docs/site/stages/huffman.md
+index 801ab77f7..016aa393c 100644
+--- a/docs/site/stages/huffman.md
++++ b/docs/site/stages/huffman.md
+@@ -4,7 +4,16 @@ description: "Stage 1 of mibz2: canonical Huffman decoding, its bit-buffer depen
+
+ # 1. Huffman decoding
+
+-Every bzip2 block begins with a header declaring which byte values appear in the block, up to six canonical Huffman codebooks, and a sequence of move-to-front-coded *selectors* that choose which codebook governs each group of fifty symbols. Huffman decoding walks the compressed bit stream from left to right, switching tables at selector boundaries and unpacking variable-length prefix codes into move-to-front indices until it encounters the block's end-of-block symbol (`EOB`). Because a block's end in the bit stream is known only after its symbols have been decoded—unless a parallel path speculatively hunts for the 48-bit block magic first—this stage is the one inherently sequential phase of streaming decompression.
++Where does the next block start? The header doesn't give the length of
++this one in bits. It tells us which byte values occur, gives us two to six
++canonical Huffman codebooks and says which book to use for each group of
++fifty symbols. Read the codes until one says `EOB` (end of block). The
++last group can finish part way through.
++
++For a stream we can do that in order and pass each block on as we find
++its end. With the bytes in memory we can look ahead for likely starts.
++[The same 48 bits](../reference/rust.md) can turn up among the codes
++themselves. We'll still have to check where the preceding block ends.
+
+ <!-- stages:begin huffman-summary -->
+ | Wikidata | Quantity |
+@@ -15,70 +24,184 @@ Every bzip2 block begins with a header declaring which byte values appear in the
+ | **Same run series, 10T stream / direct** | **13.9%** / **9.6%** |
+ | **i9 Top-Down Level 1, 1T** | Ret 48.0% · BadSpec 14.9% · FE 4.9% · BE 32.2% |
+ | **i9 planner headroom** (model, x4, [assumptions](index.md#cost-planner-headroom-and-paths-to-10-gbs)) | **41.5 ms** 1T (1.27→0.85 ns/huff_sym) / **52.2 ms** 10T CPU (1.45→0.93 ns/huff_sym; [#3759](https://github.com/lmmx/mibz2/pull/3759)) |
+-| **Atlas role** | **None** |
++| **Atlas role** | **Before row matching** |
+ <!-- stages:end huffman-summary -->
+
+ ## What the stage does
+
+-In plain terms, the scanner reads compressed bits into a 64-bit register, peeks at the top ten bits, and indexes a small L1-resident lookup table. Because bzip2's most frequent symbols—especially `RUNA` and `RUNB`, which encode runs of zeros in the move-to-front stream—are often only two or three bits wide, mibz2 packs up to three complete symbols into a single ten-bit lookup entry. On Wikidata, each ten-bit probe decodes slightly more than two symbols on average. Codes longer than ten bits fall through to a cold canonical-length decoder, and consecutive fifty-symbol groups that share the same selector are coalesced so the hot loop runs across a whole selector run before re-checking table state.
+-
+-Since release 0.5.29, the scanner hands each block's symbols to downstream workers in a compact one-byte-per-symbol buffer (`SymBuf`) accompanied by a sparse list of positions where symbol `256` appears (since `EOB` terminates the block and only alphabet size 258 ever emits symbol `256` before it). Cutting the handover payload in half reduced cache pressure between the scanner and its workers across every thread count.
+-
+-<aside class="il-gloss" markdown>**Why the scanner sets the streaming ceiling.** Herein sits the serial bottleneck that bounds `StreamDecoder` on ten cores: eight workers decode blocks in parallel, yet one scanner thread must unpack every block's Huffman stream in order so blocks enter the pipeline without false magic matches. Even though Huffman is a modest share of total CPU cycles across all cores, its wall time on that single core directly caps peak streaming throughput.</aside>
++Suppose five symbols have codes `00`, `01`, `10`, `110` and `111`,
++in that order. Number them from zero. The last one ends the block.
++How many symbols can we read from the first ten bits, `1101011011`?
++
++We have `110`, `10`, `110` and two bits left over. That gives us 3, 2
++and 3. Both `110` and `111` begin with those last two bits. Which is it?
++
++![The same bits on two lines. The first ten-bit window contains three complete codes of lengths three, two and three. Its last two bits are the first two of the next window. The next bit is a one, completing 111.](../assets/examples/lookahead.svg)
++
++A filled square is a one. In each box of ten, trace just the codes with
++brackets under them. The second box starts **eight** places along. We see
++those two ones again, then a third. We can stop here. Seven bits of the
++stream trailer are already in view and we haven't used any of them.
++
++The scanner keeps bits in a 64-bit buffer. We could split those ten
++bits up again every time we see them. There are only 1,024 possibilities,
++so we do it once when we build the table. For short codes one lookup can
++then give us both the symbols and how far to move the window. How much
++work is worth doing up front? The builder uses the length of the selector
++list as a guide.
++
++| Declared selectors in the block | Most symbols the builder tries to pack | First lookup in this example | Bits used |
++|---|---:|---|---:|
++| 1 to 63 | 1 | `3` | 3 |
++| 64 to 1,023 | 2 | `3 2` | 5 |
++| 1,024 or more | 3 | `3 2 3` | 8 |
++
++The picture comes from [this block](../assets/examples/abc.bz2).
++It decodes to `abc`. One selector would do. We've deliberately given
++it 1,024 to show how the third setting works on a stream short enough
++to draw. The decoder reads all the selectors from the header and stops
++using them as soon as it sees `EOB`.
++
++How do those numbers get us letters? The table alone can't tell us.
++Symbols 0 and 1 (`RUNA` and `RUNB`) tell us how many zeros to put back. Each other
++symbol before `EOB` selects a nonzero rank, one less than the symbol.
++Here we have ranks 2, 1, 2. We need a list to look them up in.
++
++### Which table?
++
++The selectors themselves are move-to-front coded. Start with the table
++numbers in order. Read a position, take the table there and move it to
++the front. After the first choice a zero means the same table again.
++That's a different list from the one we'll use for the bytes.
++
++We can decode consecutive groups with the same table as one run. Near
++the end of the input the [dispatcher](https://github.com/lmmx/mibz2/blob/v0.5.39/src/block.rs#L204-L250)
++can split the run to check for truncation a group at a time. With
++multi-symbol entries the main loop tries four lookups per batch. A
++single-symbol table can do five. At the end of a run we take whole
++entries while there's room for three symbols, then one symbol at a time.
++Otherwise the next table might have a different meaning for the very
++same bits.
++
++### What crosses to a worker?
++
++Since release 0.5.29 the scanner can hand over one byte per symbol in
++`SymBuf`. It leaves off `EOB`. With all 256 byte values in use, the last
++nonzero rank has symbol number 256. How can that fit in a byte? Put 255
++there and keep a list of positions to correct. We can still test for
++a run digit by asking whether the byte is 0 or 1.
++
++With $s$ symbols before the end and $k$ such positions that's $s+4k$
++bytes of payload. The public `u16` vector takes $2(s+1)$ including the
++end. On Wikidata $k=0$ throughout. For the other extreme, start the last
++column with the bytes 255 down to 128, then 0, then 127 down to 1.
++Mark row zero. All but the 0 come from the back of the changing list.
++In [that block](../assets/examples/many-escapes.bz2) we have 255
++corrections. The compact payload takes 1,276 bytes against 514. Neither
++figure counts spare capacity in a reused buffer.
+
+ ## The mathematics
+
+-A bzip2 codebook on an alphabet $\Sigma = \{0, 1, \dots, \alpha - 1\}$ (with $\alpha \le 258$: `RUNA` $= 0$, `RUNB` $= 1$, literals $2, \dots, \alpha - 2$, and `EOB` $= \alpha - 1$) is specified solely by its codeword bit-lengths $\ell : \Sigma \to \{1, \dots, 20\}$ satisfying the Kraft–McMillan equality
++With $a$ byte values in use we need $\alpha=a+2$ symbols, numbered
++$0$ through $\alpha-1$. Rank zero gets two digits, ranks $1$ to $a-1$
++get one symbol each and we need an end code. The header gives a length
++$\ell(s)$ from 1 to 20 bits for each symbol.
++
++A code of length two reserves a quarter of all sufficiently long bit
++strings as possible continuations. No other code can start with it. Add
++the shares up and we get the Kraft–McMillan inequality
+
+ $$
+-\sum_{s \in \Sigma} 2^{-\ell(s)} = 1.
++\sum_{s=0}^{\alpha-1} 2^{-\ell(s)} \le 1.
+ $$
+
++Our five codes use all the space. A decoder can also read an incomplete
++table. In the first block of [this file](../assets/examples/two-blocks.bz2)
++all 91 codes have length eight. That uses only $91/256$ of the space.
++
+ Canonical [Huffman coding](https://en.wikipedia.org/wiki/Canonical_Huffman_code){ .il-ref } orders symbols by $(\ell(s), s)$ and assigns each code of length $k$ an integer in $[b_k, b_k + c_k)$, where $c_k = |\{s : \ell(s) = k\}|$ and the first code of length $k$ satisfies the recurrence
+
+ $$
+ b_1 = 0, \qquad b_{k+1} = 2\,(b_k + c_k).
+ $$
+
+-Decoding a bit stream $B \in \{0,1\}^*$ from bit offset $p$ advances a sequential state transition on the remaining bits. Using a $W$-bit root table ($W = 10$ in mibz2) with greedy multi-symbol packing up to $K = 3$ symbols, each table entry at $W$-bit prefix $u = \mathrm{peek}_W(B, p)$ returns a tuple $(s_1, \dots, s_r, d)$ with $r \in \{1, \dots, K\}$ and $d = \sum_{j=1}^r \ell(s_j) \le W$, or a slow-path marker when the leading symbol has $\ell(s_1) > W$. The bit position updates strictly serially:
++Why double? Cross off the $c_k$ codes we just used. Appending either
++a zero or a one to each remaining prefix gives us twice as many slots
++at the next length. In our example $b_2=0$, $c_2=3$ and $b_3=6$, which
++is `110` in binary. There are two codes of that length, so the other
++one is `111`.
++
++For an ordinary packed entry consuming $r$ whole codes, the next bit
++position is
+
+ $$
+-p_{t+1} = p_t + d\bigl(\mathrm{peek}_W(B, p_t)\bigr).
++p_{t+1}=p_t+\sum_{j=1}^r \ell(s_j),\qquad
++1\le r\le 3,\qquad \sum_{j=1}^r \ell(s_j)\le 10.
+ $$
+
+-Because $p_{t+1}$ depends directly on the bits consumed by the lookup at $p_t$, no subsequent lookup in the same stream can compute its table index until the previous load and shift complete. On Skylake-derived cores this recurrence forms an irreducible 7-cycle loop-carried chain (`shr` 1 cycle + L1 table load 5 cycles + BMI2 `shlx` 1 cycle), plus one cycle per four-lookup batch to refill the bit buffer.
++`EOB` and 256 have separate handling. A longer code can use a second
++table indexed by more bits. There's also a fallback that tries lengths
++in order. On one copy of Wikidata in 0.5.39 the second table handled all 170,098
++codes longer than ten bits before the end symbols. None needed the
++length-by-length fallback.
++
++The number we add to $p_t$ comes back from the lookup. In this loop we
++can't form the next index until we have it. The [Skylake estimate](https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-hot-loop-chain-huffman.md)
++allows a cycle to shift right, five for an indexed load hitting L1 and
++one for a variable shift left. Seven cycles is a model of that chain
++in one build. Changing how many codes a lookup buys changes the cost per
++symbol even if the chain stays just as long.
+
+ ## Formal statements in Lean
+
+-[`research/lean-bwt/`](https://github.com/lmmx/mibz2/tree/master/research/lean-bwt) ([Proving what unsafe Rust takes on trust](../blog/2026-12-19-proving-what-unsafe-rust-takes-on-trust.md)) formalises BWT inversion starting from the decoded [last column](../blog/2026-12-08-taking-a-bwt-apart.md) $L$. Huffman decoding lies strictly upstream of that boundary: proving canonical Huffman decoding correct against libbzip2's bitstream grammar would compose directly before `WordIET.ofColumn` without altering any existing theorem.
++[`research/lean-bwt/`](https://github.com/lmmx/mibz2/tree/master/research/lean-bwt) ([Proving what unsafe Rust takes on trust](../blog/2026-12-19-proving-what-unsafe-rust-takes-on-trust.md)) formalises BWT inversion starting from the decoded [last column](../blog/2026-12-08-taking-a-bwt-apart.md) $L$. We have yet to produce that column. A proof of the packed
++decoder would have to agree with single-code decoding on the symbols
++**and** the bit position. We'd still need to undo the zero runs and
++move-to-front coding to get $L$. The two `CarriedFacts` definitions below take
++traces as input. Neither verifies the decoder.
+
+ <!-- stages:begin huffman-lean-table -->
+ | Declaration | Kind | Source | Role |
+ |---|---|---|---|
+-| [`LeanBwt.WordIET.ofColumn`](https://lmmx.github.io/mibz2/lean/LeanBwt/IET.html#LeanBwt.WordIET.ofColumn) | `def` | [IET.lean:280](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/IET.lean#L280) | Formal boundary: Lean begins at the decoded BWT column L; Huffman sits upstream of the proof. |
+-| [`LeanBwt.CarriedFacts.coissued`](https://lmmx.github.io/mibz2/lean/LeanBwt/CarriedFacts.html#LeanBwt.CarriedFacts.coissued) | `def` | [CarriedFacts.lean:40](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/CarriedFacts.lean#L40) | Count fast entries whose first two symbols could share one MTF action. |
+-| [`LeanBwt.CarriedFacts.signatures`](https://lmmx.github.io/mibz2/lean/LeanBwt/CarriedFacts.html#LeanBwt.CarriedFacts.signatures) | `def` | [CarriedFacts.lean:30](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/CarriedFacts.lean#L30) | Compare all root inputs across adjacent blocks and at a ten-block stride. |
++| [`LeanBwt.WordIET.ofColumn`](https://lmmx.github.io/mibz2/lean/LeanBwt/IET.html#LeanBwt.WordIET.ofColumn) | `def` | [IET.lean:280](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/IET.lean#L280) | Construct the word exchange from a supplied last column. |
++| [`LeanBwt.CarriedFacts.coissued`](https://lmmx.github.io/mibz2/lean/LeanBwt/CarriedFacts.html#LeanBwt.CarriedFacts.coissued) | `def` | [CarriedFacts.lean:40](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/CarriedFacts.lean#L40) | On a supplied trace, count entries, multiple emissions and eligible pairs whose first two symbols both lie in 2 to 9. The last count requires an end symbol at most 240. |
++| [`LeanBwt.CarriedFacts.signatures`](https://lmmx.github.io/mibz2/lean/LeanBwt/CarriedFacts.html#LeanBwt.CarriedFacts.signatures) | `def` | [CarriedFacts.lean:30](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/CarriedFacts.lean#L30) | Compare three supplied signatures. The experiment compares the first table here with the last table one and ten blocks back. |
+ <!-- stages:end huffman-lean-table -->
+
+ ## Rust implementation
+
+-The hot path splits across four modules: stream-level orchestration in `src/stream.rs`, header and selector-run dispatch in `src/block.rs`, table construction and the four-lookup batch loop in `src/huff.rs`, and the register-carried bit buffer in `src/bits.rs`.
++At one thread [`decode`](https://github.com/lmmx/mibz2/blob/v0.5.39/src/lib.rs#L1378-L1407)
++calls the scanner itself. On the streaming parallel path a scanner can
++stay busy feeding several workers. Follow the same symbols through
++`src/stream.rs`, `src/block.rs`, `src/huff.rs` and `src/bits.rs`.
+
+ <!-- stages:begin huffman-rust-table -->
+ | Function | Source | Role |
+ |---|---|---|
+-| [`Scanner::next_compact`](https://github.com/lmmx/mibz2/blob/master/src/stream.rs#L221) | [src/stream.rs:221](https://github.com/lmmx/mibz2/blob/master/src/stream.rs#L221) | Streaming entry point on the dedicated scanner thread (1T and 10T streaming). |
+-| [`read_item_compact_with_scratch`](https://github.com/lmmx/mibz2/blob/master/src/block.rs#L709) | [src/block.rs:709](https://github.com/lmmx/mibz2/blob/master/src/block.rs#L709) | Reads one block header, selector list, code lengths, and compact 1-byte symbol stream. |
+-| [`decode_runs_bmi2`](https://github.com/lmmx/mibz2/blob/master/src/block.rs#L256) | [src/block.rs:256](https://github.com/lmmx/mibz2/blob/master/src/block.rs#L256) | BMI2 target-feature wrapper dispatching coalesced selector runs into `Huff::decode_run`. |
+-| [`Huff::fill_lut`](https://github.com/lmmx/mibz2/blob/master/src/huff.rs#L521) | [src/huff.rs:521](https://github.com/lmmx/mibz2/blob/master/src/huff.rs#L521) | Builds the 10-bit root lookup table packing up to K=3 symbols per entry. |
+-| [`Huff::decode_run`](https://github.com/lmmx/mibz2/blob/master/src/huff.rs#L735) | [src/huff.rs:735](https://github.com/lmmx/mibz2/blob/master/src/huff.rs#L735) | Hot loop executing the pipelined 4-lookup batch over the register-resident bit buffer. |
+-| [`BitReader::refill`](https://github.com/lmmx/mibz2/blob/master/src/bits.rs#L32) | [src/bits.rs:32](https://github.com/lmmx/mibz2/blob/master/src/bits.rs#L32) | Refills the 64-bit MSB-first bit buffer from the compressed byte stream. |
+-| [`facts::front`](https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/collect.rs#L68) | [research/composition-probes/carried-facts/collect.rs:68](https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/collect.rs#L68) | Research census. Recover repaired symbols, actual table transitions and signatures before the worker. |
++| [`Scanner::next_compact`](https://github.com/lmmx/mibz2/blob/master/src/stream.rs#L221) | [src/stream.rs:221](https://github.com/lmmx/mibz2/blob/master/src/stream.rs#L221) | Find the next item using compact storage. Also called by the sequential decoder. |
++| [`read_item_compact_with_scratch`](https://github.com/lmmx/mibz2/blob/master/src/block.rs#L709) | [src/block.rs:709](https://github.com/lmmx/mibz2/blob/master/src/block.rs#L709) | Read a block header and symbols, or the end of the stream and its CRC. |
++| [`decode_runs_bmi2`](https://github.com/lmmx/mibz2/blob/master/src/block.rs#L256) | [src/block.rs:256](https://github.com/lmmx/mibz2/blob/master/src/block.rs#L256) | On supported x86 builds, select BMI2 code for the run loop. |
++| [`Huff::fill_lut`](https://github.com/lmmx/mibz2/blob/master/src/huff.rs#L521) | [src/huff.rs:521](https://github.com/lmmx/mibz2/blob/master/src/huff.rs#L521) | Fill the ten-bit root with individual symbols, special entries and, when enabled, pairs. |
++| [`Huff::fill_triples`](https://github.com/lmmx/mibz2/blob/master/src/huff.rs#L436) | [src/huff.rs:436](https://github.com/lmmx/mibz2/blob/master/src/huff.rs#L436) | Upgrade eligible pairs where a third code fits. |
++| [`Huff::decode_run`](https://github.com/lmmx/mibz2/blob/master/src/huff.rs#L735) | [src/huff.rs:735](https://github.com/lmmx/mibz2/blob/master/src/huff.rs#L735) | Decode up to the run limit. Stop early at the end code or an error. |
++| [`Huff::decode_entry_slow`](https://github.com/lmmx/mibz2/blob/master/src/huff.rs#L903) | [src/huff.rs:903](https://github.com/lmmx/mibz2/blob/master/src/huff.rs#L903) | Handle special cases, including a second lookup for long codes and a possible length-by-length fallback. |
++| [`Reg::refill`](https://github.com/lmmx/mibz2/blob/master/src/bits.rs#L32) | [src/bits.rs:32](https://github.com/lmmx/mibz2/blob/master/src/bits.rs#L32) | Refill the 64-bit buffer, most significant bit first. |
++| [`front`](https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/collect.rs#L68) | [research/composition-probes/carried-facts/collect.rs:68](https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/collect.rs#L68) | Research collector in a separate worker. Recover symbol 256, log the runs and compare table signatures. |
+ <!-- stages:end huffman-rust-table -->
+
+ ## Cost decomposition
+
+-Across the 233 Open Wikidata blocks, `huff_syms` alone explains nearly all block-to-block variance in scan time ($R^2 = 0.978$) with an intercept indistinguishable from zero. The small positive residual correlation with `bands_long` reflects blocks with skewed symbol-length distributions that hit the slow table path slightly more often.
++Across the 233 Open Wikidata blocks, `huff_syms` alone explains nearly
++all the block-to-block variance in the VM scan times ($R^2=0.978$).
++The fitted intercept is $-4.4$ µs (ordinary least-squares standard error
++$2.9$ µs). Even the shortest of these blocks has plenty of codes.
++Extrapolating to zero symbols won't tell us what a header costs.
++
++Which blocks took longer than the fit suggests? The residuals correlate
++with the number of long codes ($r=0.31$). They also correlate with
++`bands_long` ($r=0.33$), a count we won't make until several stages later.
++Both may tell us something about the input. We can't read the cost of a
++slow lookup off either correlation.
+
+ <!-- stages:begin huffman-cost-table -->
+ ### Hardware counters on Intel Core i9-10900K
+@@ -104,41 +227,61 @@ One observation per block. The VM entries use stage medians. RMSE is the root me
+
+ ### Inside the stage
+
+-The 19 December critical-path screen disassembled `Huff::decode_run` and isolated two distinct regimes inside the stage: the pipelined four-lookup batch running at the hardware latency floor of the serial shift-lookup chain, and a fixed overhead paid at every coalesced selector-run boundary. That screen fitted the overhead by regression. Re-encoding each block with its groups sorted by table, so that only the boundaries go, has since [measured it directly at about 30 ns](https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-24-huffman-ceilings-reconciled.md).
++We know how many symbols are in a full group. We don't know how many
++lookups we'll need. Every time we finish with a table, we have to get
++the stopping point right.
++
++The [regrouping experiment](https://github.com/lmmx/mibz2/blob/f3237c27/research/explorations/selector-boundary-price/regroup.rs#L150-L185)
++took the groups in each block and sorted them by table, keeping the
++last group apart. Same codes, same total bit count, different order.
++That left 1,884 runs in place of 189,117. A useful control kept the new
++order and restored the old cuts within each table, still keeping the last
++group apart. On the default VM build the sums of block minima were
++38.04 ms for the original order, 32.83 ms
++after sorting and merging, and 37.73 ms with the cuts restored. Most
++of the saving disappears when the decoder has to stop again.
+
+ <!-- stages:begin huffman-substage-table -->
+-From the 19 December critical-path screen of `Huff::decode_run` on 431 Wikidata blocks (24,978,868 symbols, 12.0M root lookups) and 52 text blocks (18,443,704 symbols); the boundary price is from the 24 December regrouping control on the same corpora.
++One Wikidata copy, 431 blocks, 24,978,868 symbols before the end codes. The [instruction counts](https://github.com/lmmx/mibz2/blob/2c2f5bb8cd790fc3614e26c9af8db7816be555a7/research/explorations/hot-loop-chain-huffman/results/path-shares-wikidata.txt) are from Callgrind. The [default](https://github.com/lmmx/mibz2/blob/f3237c2778f7ef9648af172f6e8048f100c5e2f4/research/explorations/selector-boundary-price/results/default-final.txt) and [JCC-32B](https://github.com/lmmx/mibz2/blob/f3237c2778f7ef9648af172f6e8048f100c5e2f4/research/explorations/selector-boundary-price/results/jcc32-final.txt) timings are separate VM runs.
+
+ | Component | Count or share | Evidence or mechanism |
+ |---|---|---|
+-| 4-lookup pipelined batch (`decode_run` hot loop) | 93.2% of 12.0M root lookups (2.08 syms/lookup); 84.1% of instructions | 7 cycles/lookup (29 cycles/batch of 4); ~1.05–1.15 ns/symbol on VM |
+-| Selector-run boundaries (entry, 12-sym guard, two scalar tail loops) | Mean 132 symbols per coalesced run; 14–19% of Wikidata Huffman time | About 30 ns per coalesced run on a VM (27.5–30.3 ns by block minima), mostly the loop exit waiting for the lookup chain. Replaces the fitted 43–59 ns. |
+-| Slow table entries & run tails | 6.8% of root lookups; 15.9% of instructions | Cold `decode_entry_slow` / `decode_slow` path |
++| Four-lookup batch | 93.2% of root lookups and 84.1% of simulated kernel instructions | Over the whole kernel, 2.08 symbols per root lookup, counting lookups that find the end |
++| Runs of one table | 499,822 groups used, 189,117 runs, 132 symbols per run on average | Original less regrouped, per original run, from sums of block minima. About 28 and 29 ns in the two builds |
++| Outside the four-lookup batch | 6.8% of root lookups | Includes single-symbol batches and tails. Special entries can also occur inside a batch. |
+ <!-- stages:end huffman-substage-table -->
+
+ ## Permutation atlas role
+
+-**Atlas role: None.** Huffman decoding neither defines nor consumes a permutation. It translates variable-length prefix codes into a flat sequence of move-to-front indices and marks the exact end of each block in the bit stream.
++The permutation atlas follows **rows**. At this point we have a changing
++order of codebooks, but no row matching yet. First we need the bytes
++of the last column.
+
+ ## Levers tried
+
+-The three kept levers established the register-resident bit buffer, compact one-byte symbol handover, and the 10-bit $K \le 3$ multi-symbol lookup table. Nine subsequent variants tested on the 19 December critical-path screen—six removing off-chain stack traffic and three unifying selector-run boundaries into one loop—all failed to beat the verbatim loop because the register file is already saturated and the 7-cycle serial lookup chain pins throughput. The 24 December round then attacked the run boundary and the chain with new mechanisms, and none made a Wikidata decode measurably faster.
++Making each lookup cheaper, reading more symbols per lookup and
++crossing fewer run boundaries are three different bets. Check what
++the experiment timed. A kernel fed captured runs skips the header.
++A whole scan has to build the tables. A whole decode has to finish
++the blocks as well. Ratios below compare elapsed times with the
++baseline of each experiment. For paired VM builds the default comes
++first, then JCC-32B.
+
+ <!-- stages:begin huffman-levers-table -->
+-| Lever | Status | Change | Measured outcome | Record |
++| Lever | Status | Change | Result or estimate | Record |
+ |---|---|---|---|---|
+-| Bit buffer in a local register (`BitState`) | **Kept** | Moved bit buffer and live-bit count out of `&mut BitReader` into local registers inside `decode_run`. | −13% Huffman stage time on Intel, −5% on AMD. | [Huffman bit buffer post](../blog/2026-11-05-huffman-bit-buffer.md) |
+-| Compact 1-byte symbol handover (`SymBuf`) | **Kept** | Scanner hands workers 1 byte per symbol plus a sparse list of 256-valued escapes instead of 2 bytes per symbol (v0.5.29). | −2.2% Wikidata 10T wall (0.978x), −4–5% text 8T, lower RSS. | [PR #3399](https://github.com/lmmx/mibz2/pull/3399) |
+-| 10-bit root LUT with K≤3 multi-symbol packing + BMI2 `shlx` | **Kept** | Packed up to three short symbols into one 32-bit entry of the 10-bit L1-resident table (2.08 syms/lookup on Wikidata). | Shipped baseline; 7 cycles/lookup on Skylake. | [src/huff.rs](https://github.com/lmmx/mibz2/blob/master/src/huff.rs#L521) |
+-| Wider root LUTs (>10-bit) and larger multi-symbol tables | **Killed** | Enlarged lookup width to cut lookup count. | Spilled L1d cache or failed whole-decoder gate. | [Huffman hot-loop journal](https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-hot-loop-chain-huffman.md) |
+-| Off-chain spill & tail cleanups (V1–V6) | **Killed** | Outlined slow step, `shrx` index, hoisted refill limit, one-loop tail (cut batch `rsp` refs 3→1). | 0.986x–1.006x across default & JCC-32B; loop is pinned by the 7-cycle serial bit-buffer chain. | [Huffman hot-loop journal](https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-hot-loop-chain-huffman.md) |
+-| Cross-run unified batch pipeline (V7–V9) | **Killed** | Merged selector-run boundaries into one loop with `c <= left` checks. | 1.010x–1.091x slower: cut per-run tax 59→34 ns, but three extra live values spilled table/batch pointers and raised per-symbol cost 1.05→1.39 ns. | [Huffman hot-loop journal](https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-hot-loop-chain-huffman.md) |
+-| Crossover roots and shared symbols | **Stopped** | H1–H4 pair adjacent roots, carry same-lookup move tags, expose a sign plane or reuse a previous canonical table. | On the split worker, 6,688 crossover roots cost more than the saved lookups. No full signature matched at either stride. Tags and rebasing also lost on paper. | [Handoff screen](https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-astra-codesign.md#c16--rank-the-full-set-and-the-24-less-explored-designs) |
+-| Overrun a run's end, then rewind or bridge it | **Stopped** | Whole batches past the run's end with an exact rewind (#3971); branch-free saturating steps over the end (#3976). | Rewind 0.996x / 1.006x, bridge 1.055x / 1.053x (default / JCC-32B). With the run's batch count supplied free the rewind reaches only 0.973x. | [Reconciled ceilings](https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-24-huffman-ceilings-reconciled.md) |
+-| Exactly two symbols a lookup | **Stopped** | Each 50-symbol group takes 25 lookups: no count, tail or run-end branch. | 1.033x / 1.037x: 2.98 pairs a group miss the 10-bit root, at about 23 ns each. | [PR #3983](https://github.com/lmmx/mibz2/pull/3983) |
+-| Finding positions off the root-table chain | **Stopped** | Four-codeword jumps by byte shuffle (#3974), a one-byte stride table (#3977), a byte-stepped boundary automaton (#3986). | 1.91x, 1.064x and 1.110x (default build). Free lookup positions would save 46–47% of Huffman time; the automaton gains only on runs far longer than Wikidata's. | [Reconciled ceilings](https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-24-huffman-ceilings-reconciled.md) |
+-| Selectors several to a byte shuffle | **Stopped** | One `pshufb` of the group list opens up to four runs. | Reader 0.50x, whole scan 0.988x / 0.983x against a 0.98 bar; decode level. | [PR #3984](https://github.com/lmmx/mibz2/pull/3984) |
+-| 11-bit root for tables with many long codes | **Candidate** | A table with at least 4% of its Kraft mass past 10 bits, and at least 256 selectors, gets an 11-bit root. | VM scan 0.89–0.98x on executables and libraries, level on Wikidata and text. Not adopted: safety review and i9 run outstanding. | [PR #3988](https://github.com/lmmx/mibz2/pull/3988) |
++| Local bit buffer (`Reg`) | **Kept** | Carry local state across lookups and pass it by value to the cold path. | Wikidata 1T on the 8370C, scanner time 0.871× and whole wall 0.973×. The post reports 0.950× for scanner time on the EPYC 9V74. | [Huffman bit buffer post](../blog/2026-11-05-huffman-bit-buffer.md) |
++| Compact symbol handover (`SymBuf`) | **Kept** | Use one byte per symbol plus positions for 256 internally. Shipped in 0.5.29. | i9 adoption trial, 24 pairs per cell. Wikidata 10T wall 0.962× (95% interval 0.940–0.985), text 8T 0.992× (0.977–1.007). | [Adoption results](https://github.com/lmmx/mibz2/blob/cb1d3f1beb1ce35c269798c526f4488a40e6f488/research/composition-probes/u8-handover-production/README.md#L156-L198) |
++| Ten-bit root with up to three symbols | **Kept** | Pack a count, symbols and a shift distance into one 32-bit entry. | 4 KiB for the 1,024 root slots per table. The 2.08 symbols per lookup above include tails. | [Table builder](https://github.com/lmmx/mibz2/blob/5678c94bf682455c91e78ab06d4fd605a5ea2119/src/huff.rs#L420-L441) |
++| Larger tables | **Earlier trials** | Trade a larger working set and more setup for fewer lookups. | An eleven-bit root doubles the space for root slots. The 19 December comparison held the width at ten. See the selective trial below. | [Huffman hot-loop journal](https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-hot-loop-chain-huffman.md) |
++| Off-chain spill & tail cleanups (V1–V6) | **Killed** | Try outlining a slow step, changing how we get the index, moving the refill limit or simplifying the tail. | 0.9859–1.0061× for the Wikidata kernel over six variants and two builds. | [VM screens](https://github.com/lmmx/mibz2/tree/2c2f5bb8cd790fc3614e26c9af8db7816be555a7/research/explorations/hot-loop-chain-huffman/results) |
++| Cross-run unified batch pipeline (V7–V9) | **Killed** | Keep the batch going across runs, checking how many symbols fit. | 1.0098–1.0753× on Wikidata. The 1.0906× result was on text. | [VM screens](https://github.com/lmmx/mibz2/tree/2c2f5bb8cd790fc3614e26c9af8db7816be555a7/research/explorations/hot-loop-chain-huffman/results) |
++| Crossover roots and shared symbols | **Stopped** | Try pairs of tables, tags for nearby moves, a sign bit or reuse of a previous table. | Cost model on 233 blocks. 6,688 ordered table pairs counting each pair once per block. No full signature match at either stride. No decoder speedup measured here. | [Trace and model](https://github.com/lmmx/mibz2/blob/cb1d3f1beb1ce35c269798c526f4488a40e6f488/research/composition-probes/carried-facts/price.py#L125-L163) |
++| Overrun a run's end, then rewind or bridge it | **Stopped** | Run a batch past the boundary and rewind it. The bridge experiment instead limits how far each step can go. | Rewind W4a 0.9962× / 1.0064× on 215 held-out blocks. Supplying the count free gives 0.9740× / 0.9729×. Bridge 1.0546× / 1.0532× on 431 blocks. | [Rewind results](https://github.com/lmmx/mibz2/tree/bc989e75bc645206ff3da39cabd77443ae6010c4/research/composition-probes/huff-run-end-rewind/results) |
++| Schedule two symbols per lookup | **Stopped** | Plan 25 pairs per full group. A pair that overflows the root needs extra work. | F60 1.0331× / 1.0367× on the 215 held-out Wikidata blocks. The 23 ns per overflow estimate comes from fitting a different variant, G2000. | [Trial and fits](https://github.com/lmmx/mibz2/tree/a4b2384480774e3e1e048a6ace445bd66531d499/research/composition-probes/fixed-trip-group-lookups/results) |
++| Finding positions off the root-table chain | **Stopped** | Try four-codeword jumps, a stride table or a byte-stepped automaton. | Default build, separate screens. Jump P 1.9121× (431 blocks), stride S1 1.0635× (215), automaton B34 1.1104× (431). The last gets its tables for free. | [Reconciled ceilings](https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-24-huffman-ceilings-reconciled.md) |
++| Selectors several to a byte shuffle | **Stopped** | Use a byte shuffle to decode several selectors together. | Wikidata v2 scan 0.9877× / 0.9834×. Whole decode 1.0006× / 1.0013×, both intervals include one. | [Library timings](https://github.com/lmmx/mibz2/tree/eac2d8292874db1ce230625fd7649f997fe2d520/research/composition-probes/selector-shuffle-front/results) |
++| 11-bit root for tables with many long codes | **Experimental** | With triples enabled, widen a table used by at least 256 selectors if at least 41 of 1,024 prefixes remain after the short codes. | Default VM scan, port column. 0.8904× on cc1, 0.9261× on libs, 0.9957× on text, 1.0004× on Wikidata. Absent from 0.5.39. | [Port results](https://github.com/lmmx/mibz2/blob/4015cc52d8a9a8dcc83cffe0e6e5770f72d8dbf9/research/composition-probes/heavy-tail-huff-tables/results/port-default.txt) |
+ <!-- stages:end huffman-levers-table -->
+
+ ## External primitive catalogue
+@@ -149,9 +292,14 @@ _No external catalogue arms mapped to this stage._
+
+ ## Open questions
+
+-1. **Knowing a run's lookup count before decoding it.** Selector-run boundaries take 14–19% of Wikidata Huffman time on a VM, mostly because the loop's exit waits for the lookup chain to deliver the symbol count. Supplying each run's batch count and end state would recover 11–15%, but an oracle that is given the count and still pays for its rewind recovers under 3%. Can the count come from anywhere cheaper than the chain? The [reconciled ceilings](https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-24-huffman-ceilings-reconciled.md) give the budget by route. No i9 figure exists yet.
+-2. **Parallel bitstream scanning without speculative waste (`10t_par_fused`, Rank 1 in [#3759](https://github.com/lmmx/mibz2/pull/3759)).** In shipped `10t_stream`, the single scanner takes `147.4 ms` wall (`5.62 GB/s`), and even at its core-projector floor (`92.5 ms`, `0.93 ns/sym`, `52.2 ms` 10T headroom) a single scanner cannot reach the `83.88 ms` (`10 GB/s`) wall target. Composing `10t_direct`'s parallel `magic_scan` + `huffman_scan` with `10t_stream`'s L1-hot `spell_settle` and recycled buffers is the `#3759` cost planner's #1 lever (**5.62 → 7.62–7.93 GB/s** with zero new per-stage kernels), removing the single-scanner bottleneck so downstream worker gains can reach 10T wall.
+-3. **Formalising bzip2's canonical Huffman front end in Lean.** Defining `decodeCanonical` and proving exact agreement with the packed $K \le 3$ lookup table would close the upstream gap before [`WordIET.ofColumn`](https://lmmx.github.io/mibz2/lean/LeanBwt/IET.html#LeanBwt.WordIET.ofColumn).
++1. **Can we predict how many lookups a run will take?** Giving the rewind experiment the batch count for free still left it paying for the rewind. Can we get the count more cheaply than doing the lookups and avoid the rewind too?
++2. **How far ahead can we scan?** The [0.5.33 cost planner](index.md#cost-planner-headroom-and-paths-to-10-gbs) put the scanner at 147.4 ms and the streaming decode at 149.2 ms (5.62 GB/s). Even its optimistic 92.6 ms for Huffman work on one core exceeds the 83.88 ms budget for 10 GB/s. Combining a parallel search and scan with recycled buffers gave 7.93 GB/s under perfect sharing. The in-memory reader in 0.5.39 can already combine those techniques. What would it cost to do this with only part of the input in hand?
++3. **Which bits can we promise to leave alone?** Can we prove in Lean that packing, changing tables and checking the last group all leave the decoder exactly where a single-code reader would stop?
++
++Back to `3 2 3`. Start with `abc`. Move the byte at rank 2 to the
++front, then the byte now at rank 1, then the one at rank 2. We got `c`,
++`a`, `b`. That's the last column. In the next stage we'll see how the
++same byte can turn up thousands of times for a handful of codes.
+
+ ---
+
+diff --git a/docs/site/stages/index.md b/docs/site/stages/index.md
+index baeff03a1..794c03f0c 100644
+--- a/docs/site/stages/index.md
++++ b/docs/site/stages/index.md
+@@ -11,15 +11,19 @@ data in the same cache.
+
+ The [cost map](../blog/2026-12-19-costs-defined-by-the-proof.md) compares
+ these counts with measured time. Read the fit alongside each estimate. For
+-example, the Pass 1 fit has $R^2=0.714$ on the sampled blocks. A fitted price
+-per record is an estimate for that build and workload. The headroom figures
++example, counting records alone gives $R^2=0.573$ for Pass 1. Counting
++retained rows and strips as well gives $0.714$ on the same blocks. A price
++per record belongs to a particular fit, build and workload. The headroom figures
+ ask what a lower price would save if the rest stayed the same.
+
+-A run and a record aren't interchangeable. A run of 128 identical bytes
+-in the last column takes two records. A block that takes the column path
+-can contain runs without making any records. Of 431 blocks in this sample,
+-48 take that path, 150 make records and use another inverse, and 233 reach
+-Open.
++A run and a record aren't interchangeable. Where the decoder writes
++records, 128 identical bytes in the last column take two. In the 0.5.33
++counting run, 48 of 431 blocks took the column path, 150 made records and
++used another inverse, and 233 reached Open. With 0.5.39's default features
++the [front of the decoder](https://github.com/lmmx/mibz2/blob/v0.5.39/src/lib.rs#L728-L775)
++can prepare Open's retained ranks without writing those records at all.
++Enabling the `census` feature to count them switches off this shortcut on
++the calling thread.
+
+ For a first look without the machinery, [the film](../concepts/film.md) follows one small text from its packed block to the finished letters in twenty narrated minutes, and its page says which of its plain words stands for which term here.
+
+@@ -146,7 +150,7 @@ avoid asking it to do that work.
+ <!-- stages:begin overview-stage-table -->
+ | # | Stage | Count | VM, one thread | i9 1T share | i9 10T stream | i9 10T direct | Largest Top-Down share (1T) | Atlas role |
+ |---:|---|---|---|---:|---:|---:|---|---|
+-| 1 | [Huffman](huffman.md) | `huff_syms` | 2.63 ns/sym ($R^2=0.978$) | 11.2% | 13.9% | 9.6% | Retiring (48%) | None |
++| 1 | [Huffman](huffman.md) | `huff_syms` | 2.63 ns/sym ($R^2=0.978$) | 11.2% | 13.9% | 9.6% | Retiring (48%) | Before row matching |
+ | 2 | [MTF & runs](mtf-and-runs.md) | `mtf_runs` | 4.62 ns/record ($R^2=0.978$) | 9.7% | 11.9% | 8.8% | Retiring (80%) | Minor (outside main BWT atlas) |
+ | 3 | [Pass 1](pass-1.md) | `mtf_runs` | 1.53 ns/record + 0.16 ns/retained row + 22.5 ns/strip ($R^2=0.714$) | 10.6% | 11.9% | 9.4% | Retiring (64%) | Edge (defines the permutation implicitly) |
+ | 4 | [Induction](induction.md) | `steps` | 38.2 ns/step including setup and sealing ($R^2=0.959$) | 15.0% | 18.2% | 14.4% | Retiring (57%) | Constructor |
+@@ -304,8 +308,16 @@ reason to try parallel scanning. In 0.5.39 the [in-memory reader](../getting-sta
+ can already combine a parallel search with workers that settle as they spell.
+
+ There's a useful check on this way of thinking. [Batching](induction.md)
+-consecutive wins cut the count of operations. Price each batch as one old
+-step and the predicted kernel time is 0.62 times the old time. The observed
++consecutive wins sounds promising. The step trace has 2,668,970 steps. Count
++each maximal run of strict wins on the same side once, and each other step
++once, and you get 1,644,697. The [experimental loop](https://github.com/lmmx/mibz2/blob/master/research/cost-map/results/lineage-233.tsv)
++actually made 1,644,702 batches. Nine were spirals. The other 1,644,693
++were counted as splices. It still joined two nonempty words 1,647,746
++times. A call to `put` with an empty word doesn't count towards that total.
++
++Price each batch as one old step and the predicted kernel time is 0.62
++times the old time. Add up the per-block VM medians for the two unchecked
++loops and we get 57.55 ms with batching (Z), 46.20 ms without (B). The
+ ratio was **1.25**. Now we have a new question to ask of a batch. What
+ still has to happen *inside* it? The [retrospective](https://github.com/lmmx/mibz2/blob/master/research/cost-map/results/retrospective-validation.json)
+ includes cases where the sign came out right and the size was still off.
+diff --git a/docs/site/stages/induction.md b/docs/site/stages/induction.md
+index b5a6e0943..fc09a0a74 100644
+--- a/docs/site/stages/induction.md
++++ b/docs/site/stages/induction.md
+@@ -165,14 +165,16 @@ One observation per block. The VM entries use stage medians. RMSE is the root me
+ | induction total (VM 1T) (441.6 µs) | `steps` | **0.9586** | 19.4 µs (4.4%) · +0.8% | `steps` 38.2 ns |
+ | induction total (VM 1T) (441.6 µs) | `3 cases (bw, tw, eq)` | **0.9846** | 11.8 µs (2.7%) · -0.4% | `bot_wins` 51.0 ns, `top_wins` 17.0 ns, `equal` 53.9 ns |
+
+-### Elimination lineage: fixed algorithm (`A`, `B`, `V6`) vs algorithmic batching (`Z`)
++### Elimination lineage on the same 233 arenas
+
+-| Arm | Abstract steps / batches | VM 233-block total | VM vs `A` | VM ns/step | Mechanism |
++These are four experimental loops. Each time is a sum of per-block VM medians. Divide by the original step count for every row, including Z. The [harness](https://github.com/lmmx/mibz2/blob/master/research/cost-map/lineage-check/src/main.rs#L1106-L1202) checks live lists and tape contents. For A, B and V6 it also compares event counts and a trace hash. Z groups steps differently.
++
++| Arm | Steps or batches | Sum of medians | Relative to `A` | ns per original step | Mechanism |
+ |---|---|---:|---:|---:|---|
+-| **A (verbatim)** | 2,668,970 steps (exact match) | 60.83 ms | 1.000× | 22.79 | Bounds-checked slices, 32-bit link loads, inlined `put`. |
+-| **B (unchecked)** | 2,668,970 steps (exact match) | 46.20 ms | 0.760× | 17.31 | Unchecked indexing; exact same 2,668,970-step trace; exposes 16b/32b STLF on i9. |
+-| **V6 (reg-hoist 16-bit)** | 2,668,970 steps (exact match) | 38.86 ms | 0.639× | 14.56 | 16-bit link loads + register-hoisted tails/widths + outlined `put_slow`; identical trace. |
+-| **Z (Zorich batch)** | 1,644,702 batches (2,668,970 inner) | 57.55 ms | 0.946× | 21.56 | Zorich batching: −38.4% batches/splices (`1,644,702`), same `1,647,746` puts, +24.6% slower vs `B`. |
++| **A (verbatim)** | 2,668,970 steps | 60.83 ms | 1.000× | 22.79 | Bounds-checked slices. Read two 16-bit links in one 32-bit word. |
++| **B (unchecked)** | 2,668,970 steps | 46.20 ms | 0.760× | 17.31 | Unchecked indexing. |
++| **V6 (reg-hoist 16-bit)** | 2,668,970 steps | 38.86 ms | 0.639× | 14.56 | Read 16-bit links separately. Carry tails and widths as local variables. |
++| **Z (Zorich batch)** | 1,644,702 batches (2,668,970 inner) | 57.55 ms | 0.946× | 21.56 | Batch strict wins. 1,644,693 splices and 1,647,746 joins of nonempty words. 1.246× B's time. |
+ <!-- stages:end induction-cost-table -->
+
+ ### Inside the stage
+diff --git a/research/cost-map/results/stage-pages-data.json b/research/cost-map/results/stage-pages-data.json
+index e5c2910a7..a7fdc5efc 100644
+--- a/research/cost-map/results/stage-pages-data.json
++++ b/research/cost-map/results/stage-pages-data.json
+@@ -17,28 +17,28 @@
+       "primary_unit": "symbol",
+       "primary_model": "huff_syms",
+       "atlas": {
+-        "role": "None",
+-        "permutations": "No permutation lives here. The stage unpacks canonical Huffman codes from the bit stream into 1-byte move-to-front indices (plus a sparse escape list for symbol 256) and ends at the block boundary."
++        "role": "Before row matching",
++        "permutations": "Selectors move table numbers to the front. BWT row matching needs the last column first."
+       },
+-      "substage_note": "From the 19 December critical-path screen of `Huff::decode_run` on 431 Wikidata blocks (24,978,868 symbols, 12.0M root lookups) and 52 text blocks (18,443,704 symbols); the boundary price is from the 24 December regrouping control on the same corpora.",
++      "substage_note": "One Wikidata copy, 431 blocks, 24,978,868 symbols before the end codes. The [instruction counts](https://github.com/lmmx/mibz2/blob/2c2f5bb8cd790fc3614e26c9af8db7816be555a7/research/explorations/hot-loop-chain-huffman/results/path-shares-wikidata.txt) are from Callgrind. The [default](https://github.com/lmmx/mibz2/blob/f3237c2778f7ef9648af172f6e8048f100c5e2f4/research/explorations/selector-boundary-price/results/default-final.txt) and [JCC-32B](https://github.com/lmmx/mibz2/blob/f3237c2778f7ef9648af172f6e8048f100c5e2f4/research/explorations/selector-boundary-price/results/jcc32-final.txt) timings are separate VM runs.",
+       "substage_rows": [
+         {
+-          "part": "4-lookup pipelined batch (`decode_run` hot loop)",
+-          "share_or_count": "93.2% of 12.0M root lookups (2.08 syms/lookup); 84.1% of instructions",
+-          "price_or_metric": "7 cycles/lookup (29 cycles/batch of 4); ~1.05–1.15 ns/symbol on VM",
+-          "source": "docs/journal/2026-12-19-hot-loop-chain-huffman.md"
++          "part": "Four-lookup batch",
++          "share_or_count": "93.2% of root lookups and 84.1% of simulated kernel instructions",
++          "price_or_metric": "Over the whole kernel, 2.08 symbols per root lookup, counting lookups that find the end",
++          "source": "https://github.com/lmmx/mibz2/blob/2c2f5bb8cd790fc3614e26c9af8db7816be555a7/research/explorations/hot-loop-chain-huffman/results/path-shares-wikidata.txt"
+         },
+         {
+-          "part": "Selector-run boundaries (entry, 12-sym guard, two scalar tail loops)",
+-          "share_or_count": "Mean 132 symbols per coalesced run; 14–19% of Wikidata Huffman time",
+-          "price_or_metric": "About 30 ns per coalesced run on a VM (27.5–30.3 ns by block minima), mostly the loop exit waiting for the lookup chain. Replaces the fitted 43–59 ns.",
+-          "source": "docs/journal/2026-12-24-huffman-ceilings-reconciled.md"
++          "part": "Runs of one table",
++          "share_or_count": "499,822 groups used, 189,117 runs, 132 symbols per run on average",
++          "price_or_metric": "Original less regrouped, per original run, from sums of block minima. About 28 and 29 ns in the two builds",
++          "source": "https://github.com/lmmx/mibz2/blob/f3237c2778f7ef9648af172f6e8048f100c5e2f4/research/explorations/selector-boundary-price/results/default-final.txt"
+         },
+         {
+-          "part": "Slow table entries & run tails",
+-          "share_or_count": "6.8% of root lookups; 15.9% of instructions",
+-          "price_or_metric": "Cold `decode_entry_slow` / `decode_slow` path",
+-          "source": "docs/journal/2026-12-19-hot-loop-chain-huffman.md"
++          "part": "Outside the four-lookup batch",
++          "share_or_count": "6.8% of root lookups",
++          "price_or_metric": "Includes single-symbol batches and tails. Special entries can also occur inside a batch.",
++          "source": "https://github.com/lmmx/mibz2/blob/2c2f5bb8cd790fc3614e26c9af8db7816be555a7/research/explorations/hot-loop-chain-huffman/results/path-shares-wikidata.txt"
+         }
+       ],
+       "lean_symbols": [
+@@ -47,21 +47,21 @@
+           "kind": "def",
+           "file": "research/lean-bwt/LeanBwt/IET.lean",
+           "line": 280,
+-          "role": "Formal boundary: Lean begins at the decoded BWT column L; Huffman sits upstream of the proof."
++          "role": "Construct the word exchange from a supplied last column."
+         },
+         {
+           "name": "LeanBwt.CarriedFacts.coissued",
+           "kind": "def",
+           "file": "research/lean-bwt/LeanBwt/CarriedFacts.lean",
+           "line": 40,
+-          "role": "Count fast entries whose first two symbols could share one MTF action."
++          "role": "On a supplied trace, count entries, multiple emissions and eligible pairs whose first two symbols both lie in 2 to 9. The last count requires an end symbol at most 240."
+         },
+         {
+           "name": "LeanBwt.CarriedFacts.signatures",
+           "kind": "def",
+           "file": "research/lean-bwt/LeanBwt/CarriedFacts.lean",
+           "line": 30,
+-          "role": "Compare all root inputs across adjacent blocks and at a ten-block stride."
++          "role": "Compare three supplied signatures. The experiment compares the first table here with the last table one and ten blocks back."
+         }
+       ],
+       "rust_functions": [
+@@ -69,141 +69,153 @@
+           "name": "Scanner::next_compact",
+           "file": "src/stream.rs",
+           "line": 221,
+-          "role": "Streaming entry point on the dedicated scanner thread (1T and 10T streaming)."
++          "role": "Find the next item using compact storage. Also called by the sequential decoder."
+         },
+         {
+           "name": "read_item_compact_with_scratch",
+           "file": "src/block.rs",
+           "line": 709,
+-          "role": "Reads one block header, selector list, code lengths, and compact 1-byte symbol stream."
++          "role": "Read a block header and symbols, or the end of the stream and its CRC."
+         },
+         {
+           "name": "decode_runs_bmi2",
+           "file": "src/block.rs",
+           "line": 256,
+-          "role": "BMI2 target-feature wrapper dispatching coalesced selector runs into `Huff::decode_run`."
++          "role": "On supported x86 builds, select BMI2 code for the run loop."
+         },
+         {
+           "name": "Huff::fill_lut",
+           "file": "src/huff.rs",
+           "line": 521,
+-          "role": "Builds the 10-bit root lookup table packing up to K=3 symbols per entry."
++          "role": "Fill the ten-bit root with individual symbols, special entries and, when enabled, pairs."
++        },
++        {
++          "name": "Huff::fill_triples",
++          "file": "src/huff.rs",
++          "line": 436,
++          "role": "Upgrade eligible pairs where a third code fits."
+         },
+         {
+           "name": "Huff::decode_run",
+           "file": "src/huff.rs",
+           "line": 735,
+-          "role": "Hot loop executing the pipelined 4-lookup batch over the register-resident bit buffer."
++          "role": "Decode up to the run limit. Stop early at the end code or an error."
+         },
+         {
+-          "name": "BitReader::refill",
++          "name": "Huff::decode_entry_slow",
++          "file": "src/huff.rs",
++          "line": 903,
++          "role": "Handle special cases, including a second lookup for long codes and a possible length-by-length fallback."
++        },
++        {
++          "name": "Reg::refill",
+           "file": "src/bits.rs",
+           "line": 32,
+-          "role": "Refills the 64-bit MSB-first bit buffer from the compressed byte stream."
++          "role": "Refill the 64-bit buffer, most significant bit first."
+         },
+         {
+-          "name": "facts::front",
++          "name": "front",
+           "file": "research/composition-probes/carried-facts/collect.rs",
+           "line": 68,
+-          "role": "Research census. Recover repaired symbols, actual table transitions and signatures before the worker."
++          "role": "Research collector in a separate worker. Recover symbol 256, log the runs and compare table signatures."
+         }
+       ],
+       "levers": [
+         {
+-          "lever": "Bit buffer in a local register (`BitState`)",
++          "lever": "Local bit buffer (`Reg`)",
+           "status": "Kept",
+-          "change": "Moved bit buffer and live-bit count out of `&mut BitReader` into local registers inside `decode_run`.",
+-          "outcome": "−13% Huffman stage time on Intel, −5% on AMD.",
++          "change": "Carry local state across lookups and pass it by value to the cold path.",
++          "outcome": "Wikidata 1T on the 8370C, scanner time 0.871× and whole wall 0.973×. The post reports 0.950× for scanner time on the EPYC 9V74.",
+           "record_label": "Huffman bit buffer post",
+           "record_url": "../blog/2026-11-05-huffman-bit-buffer.md"
+         },
+         {
+-          "lever": "Compact 1-byte symbol handover (`SymBuf`)",
++          "lever": "Compact symbol handover (`SymBuf`)",
+           "status": "Kept",
+-          "change": "Scanner hands workers 1 byte per symbol plus a sparse list of 256-valued escapes instead of 2 bytes per symbol (v0.5.29).",
+-          "outcome": "−2.2% Wikidata 10T wall (0.978x), −4–5% text 8T, lower RSS.",
+-          "record_label": "PR #3399",
+-          "record_url": "https://github.com/lmmx/mibz2/pull/3399"
++          "change": "Use one byte per symbol plus positions for 256 internally. Shipped in 0.5.29.",
++          "outcome": "i9 adoption trial, 24 pairs per cell. Wikidata 10T wall 0.962× (95% interval 0.940–0.985), text 8T 0.992× (0.977–1.007).",
++          "record_label": "Adoption results",
++          "record_url": "https://github.com/lmmx/mibz2/blob/cb1d3f1beb1ce35c269798c526f4488a40e6f488/research/composition-probes/u8-handover-production/README.md#L156-L198"
+         },
+         {
+-          "lever": "10-bit root LUT with K≤3 multi-symbol packing + BMI2 `shlx`",
++          "lever": "Ten-bit root with up to three symbols",
+           "status": "Kept",
+-          "change": "Packed up to three short symbols into one 32-bit entry of the 10-bit L1-resident table (2.08 syms/lookup on Wikidata).",
+-          "outcome": "Shipped baseline; 7 cycles/lookup on Skylake.",
+-          "record_label": "src/huff.rs",
+-          "record_url": "https://github.com/lmmx/mibz2/blob/master/src/huff.rs#L521"
++          "change": "Pack a count, symbols and a shift distance into one 32-bit entry.",
++          "outcome": "4 KiB for the 1,024 root slots per table. The 2.08 symbols per lookup above include tails.",
++          "record_label": "Table builder",
++          "record_url": "https://github.com/lmmx/mibz2/blob/5678c94bf682455c91e78ab06d4fd605a5ea2119/src/huff.rs#L420-L441"
+         },
+         {
+-          "lever": "Wider root LUTs (>10-bit) and larger multi-symbol tables",
+-          "status": "Killed",
+-          "change": "Enlarged lookup width to cut lookup count.",
+-          "outcome": "Spilled L1d cache or failed whole-decoder gate.",
++          "lever": "Larger tables",
++          "status": "Earlier trials",
++          "change": "Trade a larger working set and more setup for fewer lookups.",
++          "outcome": "An eleven-bit root doubles the space for root slots. The 19 December comparison held the width at ten. See the selective trial below.",
+           "record_label": "Huffman hot-loop journal",
+           "record_url": "https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-hot-loop-chain-huffman.md"
+         },
+         {
+           "lever": "Off-chain spill & tail cleanups (V1–V6)",
+           "status": "Killed",
+-          "change": "Outlined slow step, `shrx` index, hoisted refill limit, one-loop tail (cut batch `rsp` refs 3→1).",
+-          "outcome": "0.986x–1.006x across default & JCC-32B; loop is pinned by the 7-cycle serial bit-buffer chain.",
+-          "record_label": "Huffman hot-loop journal",
+-          "record_url": "https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-hot-loop-chain-huffman.md"
++          "change": "Try outlining a slow step, changing how we get the index, moving the refill limit or simplifying the tail.",
++          "outcome": "0.9859–1.0061× for the Wikidata kernel over six variants and two builds.",
++          "record_label": "VM screens",
++          "record_url": "https://github.com/lmmx/mibz2/tree/2c2f5bb8cd790fc3614e26c9af8db7816be555a7/research/explorations/hot-loop-chain-huffman/results"
+         },
+         {
+           "lever": "Cross-run unified batch pipeline (V7–V9)",
+           "status": "Killed",
+-          "change": "Merged selector-run boundaries into one loop with `c <= left` checks.",
+-          "outcome": "1.010x–1.091x slower: cut per-run tax 59→34 ns, but three extra live values spilled table/batch pointers and raised per-symbol cost 1.05→1.39 ns.",
+-          "record_label": "Huffman hot-loop journal",
+-          "record_url": "https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-hot-loop-chain-huffman.md"
++          "change": "Keep the batch going across runs, checking how many symbols fit.",
++          "outcome": "1.0098–1.0753× on Wikidata. The 1.0906× result was on text.",
++          "record_label": "VM screens",
++          "record_url": "https://github.com/lmmx/mibz2/tree/2c2f5bb8cd790fc3614e26c9af8db7816be555a7/research/explorations/hot-loop-chain-huffman/results"
+         },
+         {
+           "lever": "Crossover roots and shared symbols",
+           "status": "Stopped",
+-          "change": "H1–H4 pair adjacent roots, carry same-lookup move tags, expose a sign plane or reuse a previous canonical table.",
+-          "outcome": "On the split worker, 6,688 crossover roots cost more than the saved lookups. No full signature matched at either stride. Tags and rebasing also lost on paper.",
+-          "record_label": "Handoff screen",
+-          "record_url": "https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-astra-codesign.md#c16--rank-the-full-set-and-the-24-less-explored-designs"
++          "change": "Try pairs of tables, tags for nearby moves, a sign bit or reuse of a previous table.",
++          "outcome": "Cost model on 233 blocks. 6,688 ordered table pairs counting each pair once per block. No full signature match at either stride. No decoder speedup measured here.",
++          "record_label": "Trace and model",
++          "record_url": "https://github.com/lmmx/mibz2/blob/cb1d3f1beb1ce35c269798c526f4488a40e6f488/research/composition-probes/carried-facts/price.py#L125-L163"
+         },
+         {
+           "lever": "Overrun a run's end, then rewind or bridge it",
+           "status": "Stopped",
+-          "change": "Whole batches past the run's end with an exact rewind (#3971); branch-free saturating steps over the end (#3976).",
+-          "outcome": "Rewind 0.996x / 1.006x, bridge 1.055x / 1.053x (default / JCC-32B). With the run's batch count supplied free the rewind reaches only 0.973x.",
+-          "record_label": "Reconciled ceilings",
+-          "record_url": "https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-24-huffman-ceilings-reconciled.md"
++          "change": "Run a batch past the boundary and rewind it. The bridge experiment instead limits how far each step can go.",
++          "outcome": "Rewind W4a 0.9962× / 1.0064× on 215 held-out blocks. Supplying the count free gives 0.9740× / 0.9729×. Bridge 1.0546× / 1.0532× on 431 blocks.",
++          "record_label": "Rewind results",
++          "record_url": "https://github.com/lmmx/mibz2/tree/bc989e75bc645206ff3da39cabd77443ae6010c4/research/composition-probes/huff-run-end-rewind/results"
+         },
+         {
+-          "lever": "Exactly two symbols a lookup",
++          "lever": "Schedule two symbols per lookup",
+           "status": "Stopped",
+-          "change": "Each 50-symbol group takes 25 lookups: no count, tail or run-end branch.",
+-          "outcome": "1.033x / 1.037x: 2.98 pairs a group miss the 10-bit root, at about 23 ns each.",
+-          "record_label": "PR #3983",
+-          "record_url": "https://github.com/lmmx/mibz2/pull/3983"
++          "change": "Plan 25 pairs per full group. A pair that overflows the root needs extra work.",
++          "outcome": "F60 1.0331× / 1.0367× on the 215 held-out Wikidata blocks. The 23 ns per overflow estimate comes from fitting a different variant, G2000.",
++          "record_label": "Trial and fits",
++          "record_url": "https://github.com/lmmx/mibz2/tree/a4b2384480774e3e1e048a6ace445bd66531d499/research/composition-probes/fixed-trip-group-lookups/results"
+         },
+         {
+           "lever": "Finding positions off the root-table chain",
+           "status": "Stopped",
+-          "change": "Four-codeword jumps by byte shuffle (#3974), a one-byte stride table (#3977), a byte-stepped boundary automaton (#3986).",
+-          "outcome": "1.91x, 1.064x and 1.110x (default build). Free lookup positions would save 46–47% of Huffman time; the automaton gains only on runs far longer than Wikidata's.",
++          "change": "Try four-codeword jumps, a stride table or a byte-stepped automaton.",
++          "outcome": "Default build, separate screens. Jump P 1.9121× (431 blocks), stride S1 1.0635× (215), automaton B34 1.1104× (431). The last gets its tables for free.",
+           "record_label": "Reconciled ceilings",
+           "record_url": "https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-24-huffman-ceilings-reconciled.md"
+         },
+         {
+           "lever": "Selectors several to a byte shuffle",
+           "status": "Stopped",
+-          "change": "One `pshufb` of the group list opens up to four runs.",
+-          "outcome": "Reader 0.50x, whole scan 0.988x / 0.983x against a 0.98 bar; decode level.",
+-          "record_label": "PR #3984",
+-          "record_url": "https://github.com/lmmx/mibz2/pull/3984"
++          "change": "Use a byte shuffle to decode several selectors together.",
++          "outcome": "Wikidata v2 scan 0.9877× / 0.9834×. Whole decode 1.0006× / 1.0013×, both intervals include one.",
++          "record_label": "Library timings",
++          "record_url": "https://github.com/lmmx/mibz2/tree/eac2d8292874db1ce230625fd7649f997fe2d520/research/composition-probes/selector-shuffle-front/results"
+         },
+         {
+           "lever": "11-bit root for tables with many long codes",
+-          "status": "Candidate",
+-          "change": "A table with at least 4% of its Kraft mass past 10 bits, and at least 256 selectors, gets an 11-bit root.",
+-          "outcome": "VM scan 0.89–0.98x on executables and libraries, level on Wikidata and text. Not adopted: safety review and i9 run outstanding.",
+-          "record_label": "PR #3988",
+-          "record_url": "https://github.com/lmmx/mibz2/pull/3988"
++          "status": "Experimental",
++          "change": "With triples enabled, widen a table used by at least 256 selectors if at least 41 of 1,024 prefixes remain after the short codes.",
++          "outcome": "Default VM scan, port column. 0.8904× on cc1, 0.9261× on libs, 0.9957× on text, 1.0004× on Wikidata. Absent from 0.5.39.",
++          "record_label": "Port results",
++          "record_url": "https://github.com/lmmx/mibz2/blob/4015cc52d8a9a8dcc83cffe0e6e5770f72d8dbf9/research/composition-probes/heavy-tail-huff-tables/results/port-default.txt"
+         }
+       ]
+     },

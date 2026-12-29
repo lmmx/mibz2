@@ -1,4 +1,4 @@
-"""Cross the bitstream, historical probe, actual 0.5.39 route, and two math walks.
+"""Cross the bitstream, historical probe, 0.5.39 census path, and two math walks.
 
 No assumption that runs at different points in this pipeline count the same thing.
 Each step is checked on its own population. Pass the output from independent.cpp

@@ -1,0 +1,54 @@
+Callgrind printed addresses total 12007087 unitemised 6679
+Historical Callgrind hot sites, all sites, fraction, symbols/lookup 11200925 12013766 0.9323408663028729 2.0791871591306172
+Simulated instruction fraction 0.8412070559742475
+Wikidata only, default and JCC-32B. First matching arm in each file.
+Variants [1, 2, 3, 4, 5, 6] 0.9859 1.0061
+Variants [7, 8, 9] 1.0098 1.0753
+default
+Paired S/O, C/O 0.8213 0.9652
+Sum of block minima in ms, O S C 38.041 32.832 37.734
+ns per original run, per removed run 27.543795639736228 27.82095036665543
+Same regrouped order C-S per original run 25.920461936261685
+Bridge, 431 blocks 1.0546
+Rewind, rewind with free count, fixed F60, 215 blocks 0.9962 0.974 1.0331
+wikidata.bz2 scan   base 37.577 ms cand/base 0.9877 CI95 [0.9866, 0.9886] 88/94
+wikidata.bz2 decode base 293.533 ms cand/base 1.0006 CI95 [0.9978, 1.0024] 5/12
+jcc32
+Paired S/O, C/O 0.8581 0.9931
+Sum of block minima in ms, O S C 37.945 32.456 37.636
+ns per original run, per removed run 29.02436058101597 29.316413239119157
+Same regrouped order C-S per original run 27.390451413675134
+Bridge, 431 blocks 1.0532
+Rewind, rewind with free count, fixed F60, 215 blocks 1.0064 0.9729 1.0367
+wikidata.bz2 scan   base 37.603 ms cand/base 0.9834 CI95 [0.9821, 0.9848] 82/92
+wikidata.bz2 decode base 280.669 ms cand/base 1.0013 CI95 [0.9983, 1.0178] 5/13
+Default P, S1, B34 1.9121 1.0635 1.1104
+Port column default
+cc1.bz2 0.8904
+libs.bz2 0.9261
+text.bz2 0.9957
+wikidata.bz2 1.0004
+Port column jcc
+cc1.bz2 0.9062
+libs.bz2 0.9230
+text.bz2 0.9967
+wikidata.bz2 0.9966
+Split worker. Sums over per-block observations, including ordered adjacent table pairs distinct within each block.
+selector_runs 189117
+seams 188686
+transitions 6705
+same1 0
+same10 0
+fast 11588219
+multiple 9547618
+near_pairs 1710112
+priced subset selector_runs 188898
+priced subset seams 188665
+priced subset transitions 6688
+priced subset same1 0
+priced subset same10 0
+priced subset fast 11580122
+priced subset multiple 9547618
+priced subset near_pairs 1710112
+Intel 8370C scan [0.871, 0.8605, 0.8815] from five pairs, using two repeats within each run
+Separate one-thread wall observations, 10 pairs [0.9726, 0.9569, 0.9885]

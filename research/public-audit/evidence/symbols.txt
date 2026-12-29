@@ -1,0 +1,25 @@
+All distinct, mark 0, first eight L [255, 254, 253, 252, 251, 250, 249, 248]
+u16 bytes including EOB 514 symbols before EOB 256 256s 255 compact payload bytes 1276
+abc: L b'cab' Huffman [3, 2, 3, 4] bits 11010110111 window 1101011011 after eight 111
+1 declared selectors, first body bit 212 end bit 223
+63 declared selectors, first body bit 274 end bit 285
+64 declared selectors, first body bit 275 end bit 286
+1023 declared selectors, first body bit 1234 end bit 1245
+1024 declared selectors, first body bit 1235 end bit 1246
+CPython bz2 and 0.5.39 wheel decoding agree on all six. Surplus selectors here deliberately unused.
+full u16 symbols 257 eob 257 256s 255 end 3272 CRC 1d800ee7
+abc1 u16 symbols 4 eob 4 256s 0 end 223 CRC 648cbb73
+abc63 u16 symbols 4 eob 4 256s 0 end 285 CRC 648cbb73
+abc64 u16 symbols 4 eob 4 256s 0 end 286 CRC 648cbb73
+abc1023 u16 symbols 4 eob 4 256s 0 end 1245 CRC 648cbb73
+abc1024 u16 symbols 4 eob 4 256s 0 end 1246 CRC 648cbb73
+full compact len 256 positions 255 wide bytes 514 compact bytes 1276 position capacity 256
+abc1 compact len 3 positions 0 wide bytes 8 compact bytes 3 position capacity 256
+abc63 compact len 3 positions 0 wide bytes 8 compact bytes 3 position capacity 256
+abc64 compact len 3 positions 0 wide bytes 8 compact bytes 3 position capacity 256
+abc1023 compact len 3 positions 0 wide bytes 8 compact bytes 3 position capacity 256
+abc1024 compact len 3 positions 0 wide bytes 8 compact bytes 3 position capacity 256
+K=1 1101011011 emits [3], consumes 3 bits
+K=2 1101011011 emits [3, 2], consumes 5 bits
+K=3 1101011011 emits [3, 2, 3], consumes 8 bits
+1024 prefixes x 3 settings agree with sequential parsing

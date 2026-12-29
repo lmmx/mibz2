@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="348" viewBox="0 0 1040 348" role="img" aria-labelledby="t d">
+<title id="t">Ten bits in sight, eight used</title>
+<desc id="d">Both lines show the same eighteen bits. One is dark, zero hollow. The first window covers positions zero through nine. Braces divide the first eight into groups of three, two and three. The second window begins at position eight. Its first two ones were already visible. A third one completes the end code. Seven bits of trailer are still untouched.</desc>
+<rect width="1040" height="348" rx="20" fill="#fbfaf4"/>
+<rect x="468" y="19" width="104" height="305" rx="12" fill="#ffc259" stroke="none" stroke-width="0"/>
+<rect x="46" y="35" width="532" height="82" rx="16" fill="none" stroke="#00695e" stroke-width="5"/>
+<rect x="61" y="54" width="34" height="44" rx="5" fill="#17354a" stroke="#17354a" stroke-width="4"/>
+<rect x="113" y="54" width="34" height="44" rx="5" fill="#17354a" stroke="#17354a" stroke-width="4"/>
+<rect x="165" y="54" width="34" height="44" rx="5" fill="#fbfaf4" stroke="#17354a" stroke-width="4"/>
+<rect x="217" y="54" width="34" height="44" rx="5" fill="#17354a" stroke="#17354a" stroke-width="4"/>
+<rect x="269" y="54" width="34" height="44" rx="5" fill="#fbfaf4" stroke="#17354a" stroke-width="4"/>
+<rect x="321" y="54" width="34" height="44" rx="5" fill="#17354a" stroke="#17354a" stroke-width="4"/>
+<rect x="373" y="54" width="34" height="44" rx="5" fill="#17354a" stroke="#17354a" stroke-width="4"/>
+<rect x="425" y="54" width="34" height="44" rx="5" fill="#fbfaf4" stroke="#17354a" stroke-width="4"/>
+<rect x="477" y="54" width="34" height="44" rx="5" fill="#17354a" stroke="#17354a" stroke-width="4"/>
+<rect x="529" y="54" width="34" height="44" rx="5" fill="#17354a" stroke="#17354a" stroke-width="4"/>
+<rect x="581" y="54" width="34" height="44" rx="5" fill="#c4cfd3" stroke="#c4cfd3" stroke-width="4"/>
+<rect x="633" y="54" width="34" height="44" rx="5" fill="#fbfaf4" stroke="#c4cfd3" stroke-width="4"/>
+<rect x="685" y="54" width="34" height="44" rx="5" fill="#fbfaf4" stroke="#c4cfd3" stroke-width="4"/>
+<rect x="737" y="54" width="34" height="44" rx="5" fill="#fbfaf4" stroke="#c4cfd3" stroke-width="4"/>
+<rect x="789" y="54" width="34" height="44" rx="5" fill="#c4cfd3" stroke="#c4cfd3" stroke-width="4"/>
+<rect x="841" y="54" width="34" height="44" rx="5" fill="#fbfaf4" stroke="#c4cfd3" stroke-width="4"/>
+<rect x="893" y="54" width="34" height="44" rx="5" fill="#c4cfd3" stroke="#c4cfd3" stroke-width="4"/>
+<rect x="945" y="54" width="34" height="44" rx="5" fill="#c4cfd3" stroke="#c4cfd3" stroke-width="4"/>
+<path fill="none" stroke="#00695e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" d="M58 134v13h144v-13"/>
+<path fill="none" stroke="#00695e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" d="M214 134v13h92v-13"/>
+<path fill="none" stroke="#00695e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" d="M318 134v13h144v-13"/>
+<rect x="462" y="203" width="532" height="82" rx="16" fill="none" stroke="#00695e" stroke-width="5"/>
+<rect x="61" y="222" width="34" height="44" rx="5" fill="#c4cfd3" stroke="#c4cfd3" stroke-width="4"/>
+<rect x="113" y="222" width="34" height="44" rx="5" fill="#c4cfd3" stroke="#c4cfd3" stroke-width="4"/>
+<rect x="165" y="222" width="34" height="44" rx="5" fill="#fbfaf4" stroke="#c4cfd3" stroke-width="4"/>
+<rect x="217" y="222" width="34" height="44" rx="5" fill="#c4cfd3" stroke="#c4cfd3" stroke-width="4"/>
+<rect x="269" y="222" width="34" height="44" rx="5" fill="#fbfaf4" stroke="#c4cfd3" stroke-width="4"/>
+<rect x="321" y="222" width="34" height="44" rx="5" fill="#c4cfd3" stroke="#c4cfd3" stroke-width="4"/>
+<rect x="373" y="222" width="34" height="44" rx="5" fill="#c4cfd3" stroke="#c4cfd3" stroke-width="4"/>
+<rect x="425" y="222" width="34" height="44" rx="5" fill="#fbfaf4" stroke="#c4cfd3" stroke-width="4"/>
+<rect x="477" y="222" width="34" height="44" rx="5" fill="#17354a" stroke="#17354a" stroke-width="4"/>
+<rect x="529" y="222" width="34" height="44" rx="5" fill="#17354a" stroke="#17354a" stroke-width="4"/>
+<rect x="581" y="222" width="34" height="44" rx="5" fill="#17354a" stroke="#17354a" stroke-width="4"/>
+<rect x="633" y="222" width="34" height="44" rx="5" fill="#fbfaf4" stroke="#17354a" stroke-width="4"/>
+<rect x="685" y="222" width="34" height="44" rx="5" fill="#fbfaf4" stroke="#17354a" stroke-width="4"/>
+<rect x="737" y="222" width="34" height="44" rx="5" fill="#fbfaf4" stroke="#17354a" stroke-width="4"/>
+<rect x="789" y="222" width="34" height="44" rx="5" fill="#17354a" stroke="#17354a" stroke-width="4"/>
+<rect x="841" y="222" width="34" height="44" rx="5" fill="#fbfaf4" stroke="#17354a" stroke-width="4"/>
+<rect x="893" y="222" width="34" height="44" rx="5" fill="#17354a" stroke="#17354a" stroke-width="4"/>
+<rect x="945" y="222" width="34" height="44" rx="5" fill="#17354a" stroke="#17354a" stroke-width="4"/>
+<path fill="none" stroke="#00695e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" d="M474 302v13h144v-13"/>
+<path fill="none" stroke="#91410f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" d="M494 135v42m-9-9l9 9 9-9"/>
+<path fill="none" stroke="#91410f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" d="M546 135v42m-9-9l9 9 9-9"/>
+</svg>

@@ -1,0 +1,10 @@
+0.5.39 ab run. One functional round, not a timing comparison. Seven inputs, 42 successful child processes.
+Each set contains mibz2, pbz2 and lbzip2 at thread requests 1 and 4. Output hash is the harness fingerprint.
+Compressed SHA-256, input, output bytes, output hash, runs
+22924f5b3187645f97653ae4923df14d2597816c2e57f2c7228bc844119c4a9e onebyte 20000000 263ce790704607c5 6
+0f07e2a274b9189677c0f22fd3fc8d15f17324b1f49e651a321239321d4e1407 pattern 19600000 f83ded83d55cc011 6
+10d444e6204289af739688e54a348940d7915957172ea65035b08b72dfdc3f18 random 8000000 1babb3d0a3067133 6
+ff8b5f6ed3dd44459908a01a588f6979b2544c6a444c9520741a2aa96c391f8c records 9600000 4599c7f300345f3f 6
+af3be4d130faf312fe087baee037ca0d802dcf9cd6aefeefe9d9373b25a92fb8 runs 10000235 be4a032f8c306f41 6
+dfdb0c7c4c1fc17ec6f317c4be87aba1cfbc9aa3fc25a6ef81779f56e13b034c text 15875364 8cb1062a73036501 6
+82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915 wikidata 209700196 a8830caee5c511a6 6

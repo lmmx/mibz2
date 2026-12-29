@@ -1,0 +1,12 @@
+all 431 {'multi_batch': 11201021, 'single_batch': 8295, 'multi_tail': 545754, 'single_tail': 258696, 'ones': 2295619, 'pairs': 6129703, 'triples': 3417915, 'subptr': 170331, 'eobfast': 198, 'canonical_fallback': 0}
+Total root entries 12013766 pre-end symbols 24978868 per root entry 2.0791871591306172
+Share in multi-symbol batch 0.9323488571360554
+Greedy estimate ignoring batch ends 11941334
+Actual lengths >10 170098
+Used groups and runs 499822 189117
+Open 233 {'multi_batch': 11201021, 'single_batch': 0, 'multi_tail': 545754, 'single_tail': 258696, 'ones': 2287522, 'pairs': 6129703, 'triples': 3417915, 'subptr': 170331, 'eobfast': 0, 'canonical_fallback': 0}
+Total root entries 12005471 pre-end symbols 24970771 per root entry 2.0799492997817413
+Share in multi-symbol batch 0.9329930495854765
+Greedy estimate ignoring batch ends 11933237
+Actual lengths >10 170098
+Used groups and runs 499534 188898

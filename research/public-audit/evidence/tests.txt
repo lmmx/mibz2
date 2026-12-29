@@ -1,0 +1,323 @@
+v0.5.39 x86_64 Linux. Output extracts. No changes to Rust sources or tests.
+rustc 1.99.1 --locked, doctests then --lib --tests with profile.test.opt-level=1
+   Doc-tests mibz2
+
+running 3 tests
+test src/parallel.rs - parallel::StreamDecoder::next_block (line 1042) - compile ... ok
+test src/lib.rs - (line 10) - compile ... ok
+test src/lib.rs - Kernels (line 203) - compile fail ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.73s
+rustc 1.99.1 defaults, test opt-level 1
+test block::tests::alpha_258_sym256_eob_truncation_and_overrun ... ok
+test bits::tests::reads_bits_at_any_offset ... ok
+test bits::tests::state_in_a_local_reads_the_bits ... ok
+test block::tests::delta_lut_matches_bitwise_decode ... ok
+test block::tests::miri_compact_decode_and_pos256_edges ... ok
+test block::tests::compact_decode_runs_parity_against_u16 ... ok
+test block::tests::miri_selectors_and_lengths_read_as_reference ... ok
+test block::tests::miri_decode_runs_scalar_exact ... ok
+test block::tests::bmi2_and_scalar_decode_runs_match_exactly ... ok
+test block::tests::single_write_build_is_bit_identical_to_reference ... ok
+test block::tests::table_decodes_as_libbzip2 ... ok
+test block::tests::selectors_and_lengths_read_as_reference ... ok
+test block::tests::symbols_read_as_in_memory ... ok
+test bwt::tests::room_walk_crafted_permutations has been running for over 60 seconds
+test parallel::plan_tests::the_policy_here ... FAILED
+test bwt::tests::room_walk_crafted_permutations ... ok
+5 cores of 4 CPUs
+test result: FAILED. 353 passed; 1 failed; 7 ignored; 0 measured; 0 filtered out; finished in 3448.42s
+Same test binary restricted to CPUs 0 through 3, failing test alone
+
+running 1 test
+test parallel::plan_tests::the_policy_here ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 360 filtered out; finished in 0.00s
+
+rustc 1.90.0 defaults, normal test profile
+test bits::tests::reads_bits_at_any_offset ... ok
+test bits::tests::state_in_a_local_reads_the_bits ... ok
+test block::tests::delta_lut_matches_bitwise_decode ... ok
+test block::tests::alpha_258_sym256_eob_truncation_and_overrun ... ok
+test block::tests::compact_decode_runs_parity_against_u16 ... ok
+test block::tests::miri_decode_runs_scalar_exact ... ok
+test block::tests::miri_compact_decode_and_pos256_edges ... ok
+test block::tests::miri_selectors_and_lengths_read_as_reference ... ok
+test block::tests::bmi2_and_scalar_decode_runs_match_exactly ... ok
+test block::tests::table_decodes_as_libbzip2 ... ok
+test block::tests::single_write_build_is_bit_identical_to_reference ... ok
+test block::tests::selectors_and_lengths_read_as_reference ... ok
+test block::tests::symbols_read_as_in_memory ... ok
+test bwt::tests::room_walk_crafted_permutations has been running for over 60 seconds
+test parallel::plan_tests::the_policy_here ... FAILED
+test bwt::tests::room_walk_crafted_permutations ... ok
+5 cores of 4 CPUs
+test result: FAILED. 353 passed; 1 failed; 7 ignored; 0 measured; 0 filtered out; finished in 5352.32s
+Same test binary restricted to CPUs 0 through 3, failing test alone
+
+running 1 test
+test parallel::plan_tests::the_policy_here ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 360 filtered out; finished in 0.00s
+
+rustc 1.90.0 --no-default-features, normal test profile
+test bits::tests::reads_bits_at_any_offset ... ok
+test block::tests::alpha_258_sym256_eob_truncation_and_overrun ... ok
+test block::tests::delta_lut_matches_bitwise_decode ... ok
+test block::tests::miri_compact_decode_and_pos256_edges ... ok
+test block::tests::miri_decode_runs_scalar_exact ... ok
+test block::tests::miri_selectors_and_lengths_read_as_reference ... ok
+test bits::tests::state_in_a_local_reads_the_bits ... ok
+test block::tests::compact_decode_runs_parity_against_u16 ... ok
+test block::tests::bmi2_and_scalar_decode_runs_match_exactly ... ok
+test block::tests::single_write_build_is_bit_identical_to_reference ... ok
+test block::tests::selectors_and_lengths_read_as_reference ... ok
+test block::tests::table_decodes_as_libbzip2 ... ok
+test block::tests::symbols_read_as_in_memory ... ok
+test bwt::tests::room_walk_crafted_permutations has been running for over 60 seconds
+test parallel::plan_tests::the_policy_here ... FAILED
+test bwt::tests::room_walk_crafted_permutations ... ok
+5 cores of 4 CPUs
+test result: FAILED. 301 passed; 1 failed; 2 ignored; 0 measured; 0 filtered out; finished in 1572.88s
+Same test binary restricted to CPUs 0 through 3, failing test alone
+
+running 1 test
+test parallel::plan_tests::the_policy_here ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 303 filtered out; finished in 0.00s
+
+Separate integration run, 1.99.1 plus CPUs 0 through 3. 27 targets (including targets with no active tests).
+    Finished `test` profile [optimized + debuginfo] target(s) in 1.19s
+     Running tests/admission.rs
+running 3 tests
+test a_short_high_entropy_block_takes_the_column ... ok
+test text_and_entity_records_take_the_records ... ok
+test full_blocks_decide_as_the_bound_decides ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/cells.rs
+running 5 tests
+test cells_arbitrary_columns_and_corruption ... ok
+test cells_corpora_and_structured_words ... ok
+test cells_long_writer_decoder_parity ... ok
+test cells_real_decoder_admission_reach ... ok
+test cells_keeps_text_random_and_records_on_shipped_route ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/cells_default.rs
+running 2 tests
+test public_defaults_pinned_corpus_parity ... ignored, requires seven hash-verified corpus files; untimed pre-benchmark check
+test public_defaults_admission_periods_origins_errors_and_reuse ... ok
+test result: ok. 1 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out
+     Running tests/cooperative.rs
+running 4 tests
+test errors_as_the_default_kernel ... ok
+test multi_stream ... ok
+test every_level_and_shape ... ok
+test three_teams_of_three_as_planned ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/corpus.rs
+running 2 tests
+test readers_on_short_reads_and_failing_sources ... ok
+test every_entry_point ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/cpu_identity.rs
+running 4 tests
+test no_dependency_reads_cpu_identity ... ok
+test the_machine_facts_hold_no_identity ... ok
+test the_scanner_finds_identity ... ok
+test the_library_reads_no_cpu_identity ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/decode.rs
+running 14 tests
+test bad_header_fields ... ok
+test block_ranges ... ok
+test block_size_levels ... ok
+test corrupted_tables_and_selectors ... ok
+test corrupted_symbols ... ok
+test crc_errors ... ok
+test every_level_and_shape ... ok
+test multi_stream ... ok
+test oversized_runs ... ok
+test parallel_any_chunking ... ok
+test randomised_blocks_refused ... ok
+test reader_stops_early ... ok
+test truncation_and_trailing_bytes ... ok
+test crafted_blocks_match_libbzip2 ... ok
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/dose.rs
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/ideal_construction_lanes.rs
+running 1 test
+test default_build_decodes_admitted_fixtures_without_ideal_construction ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/ideal_oracles.rs
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/in_place.rs
+running 7 tests
+test a_kernel_that_falls_back_changes_nothing ... ok
+test a_scratch_reused_after_an_error_decodes_exactly ... ok
+test errors_end_as_the_separate_buffer_path_does ... ok
+test a_scratch_reused_across_levels_and_short_blocks ... ok
+test segmented_in_place_equals_segmented_into_its_own_buffer ... ok
+test the_parallel_decoder_in_place ... ok
+test every_sample_decodes_exactly_in_place ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/induction_trace.rs
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/kernel_routes.rs
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/kernels.rs
+running 3 tests
+test detect_is_the_cpu ... ok
+test new_unchecked_round_trips ... ok
+test restrict_only_removes ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/lazy_admission.rs
+running 3 tests
+test corrupt_input_the_same_errors ... ok
+test newly_admitted_blocks_decode_the_same ... ok
+test every_corpus_the_same_bytes ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/lazy_workers.rs
+running 1 test
+test both_kernels_one_output_at_every_thread_count ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/mtf_checkpoints.rs
+running 3 tests
+test edge_cases_at_every_limit ... ok
+test runs_on_checkpoints ... ok
+test every_shape ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/mtf_kernels.rs
+running 4 tests
+test corrupt_runs_and_limits ... ok
+test random_streams ... ok
+test every_index_and_row_edge ... ok
+test real_blocks ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/phase.rs
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/phase_off.rs
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/pinned_trim_dispatch.rs
+running 1 test
+test pinned_trim_dispatch ... ignored, the pinned trim workstation recipe supplies the affinity and requested thread count
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out
+     Running tests/pipelined.rs
+running 12 tests
+test a_bad_orig_ptr ... ok
+test an_mtf_error_after_a_small_block ... ok
+test an_mtf_error_on_the_prefetched_block ... ok
+test dropped_mid_stream ... ok
+test a_block_crc_in_the_middle ... ok
+test one_block_and_none ... ok
+test other_plans_take_the_plain_path ... ok
+test small_blocks_among_large_and_streams ... ok
+test small_blocks_keep_the_pipeline_primed ... ok
+test every_level_and_shape ... ok
+test truncated ... ok
+test the_corpora ... ok
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/read_api.rs
+running 7 tests
+test empty_stream_read_to_end_and_string ... ok
+test mid_stream_crc_error_keeps_preceding_blocks_and_is_sticky ... ok
+test multi_stream_and_prepopulated_buffers ... ok
+test partial_read_and_fill_buf_then_read_to_end ... ok
+test read_to_string_invalid_utf8_rolls_back_cleanly ... ok
+test expansive_single_block_and_multiblock_parity ... ok
+test truncated_stream_returns_invalid_data_and_preserves_string_prefix ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/reader_panic.rs
+running 1 test
+test a_panicking_source ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/recalibrate_arms.rs
+running 4 tests
+test the_kernel_arms_differ_in_the_kernel ... ok
+test the_neighbours_differ_in_one_worker ... ok
+test the_window_arms_differ_in_the_window ... ok
+test the_shipped_and_untrimmed_arms_are_the_defaults ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/service.rs
+running 10 tests
+test a_bad_orig_ptr ... ok
+test an_mtf_error ... ok
+test dropped_and_cancelled ... ok
+test a_block_crc_in_the_middle ... ok
+test injected_panics ... ok
+test one_block_and_none ... ok
+test small_blocks_among_large_and_streams ... ok
+test every_level_and_shape ... ok
+test truncated ... ok
+test the_corpora ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/service_default.rs
+running 4 tests
+test custom_windows_scale_to_the_teams ... ok
+test errors_through_the_entry_points ... ok
+test the_entry_points_reach_the_service_core ... ok
+test the_existing_plan_otherwise ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+27 binaries, 93 passed, 0 failed, 2 ignored
+Separate runs with inputs for the two ignored integration tests and one ignored unit test
+22924f5b3187645f97653ae4923df14d2597816c2e57f2c7228bc844119c4a9e  onebyte.bz2
+0f07e2a274b9189677c0f22fd3fc8d15f17324b1f49e651a321239321d4e1407  pattern.bz2
+10d444e6204289af739688e54a348940d7915957172ea65035b08b72dfdc3f18  random.bz2
+ff8b5f6ed3dd44459908a01a588f6979b2544c6a444c9520741a2aa96c391f8c  records.bz2
+af3be4d130faf312fe087baee037ca0d802dcf9cd6aefeefe9d9373b25a92fb8  runs.bz2
+dfdb0c7c4c1fc17ec6f317c4be87aba1cfbc9aa3fc25a6ef81779f56e13b034c  text.bz2
+82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915  wikidata.bz2
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+onebyte.bz2: OK
+pattern.bz2: OK
+random.bz2: OK
+records.bz2: OK
+runs.bz2: OK
+text.bz2: OK
+wikidata.bz2: OK
+0b820d14299af637bf7f644d172f5efe91ad59e169cf2a50bd0962f5c89ce08e  x4.bz2
+Request 1, affinity 0-3, four CPUs of quota
+running 1 test
+dispatch Workers(1) 1 4 eager
+test pinned_trim_dispatch ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+Request 2, affinity 0-3, four CPUs of quota
+running 1 test
+dispatch Workers(2) 2 8 lazy
+test pinned_trim_dispatch ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+Request 4, affinity 0-3, four CPUs of quota
+running 1 test
+dispatch Workers(4) 4 16 lazy
+test pinned_trim_dispatch ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+Request 8, affinity 0-3, four CPUs of quota
+running 1 test
+dispatch Workers(8) 8 32 lazy
+test pinned_trim_dispatch ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+Request 10, affinity 0-3, four CPUs of quota
+running 1 test
+dispatch Workers(10) 10 40 lazy
+test pinned_trim_dispatch ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 1 test
+PUBLIC_DEFAULT_PARITY wikidata 209700196 bytes
+PUBLIC_DEFAULT_PARITY onebyte 20000000 bytes
+PUBLIC_DEFAULT_PARITY pattern 19600000 bytes
+PUBLIC_DEFAULT_PARITY random 8000000 bytes
+PUBLIC_DEFAULT_PARITY records 9600000 bytes
+PUBLIC_DEFAULT_PARITY runs 10000235 bytes
+PUBLIC_DEFAULT_PARITY text 15875364 bytes
+test public_defaults_pinned_corpus_parity ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out
+running 1 test
+wikidata x4: 838800784 output bytes, 932 programs accepted
+test parallel::plan_tests::wikidata_x4_programs_accepted ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 360 filtered out

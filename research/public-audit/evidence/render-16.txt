@@ -1,0 +1,12 @@
+Rendered 9 stage pages (1 updated).
+OK: 9 stage pages match research/cost-map/results/ and named Rust functions resolve.
+.............
+----------------------------------------------------------------------
+Ran 13 tests in 6.996s
+
+OK
+Build started
+No issues found
+Build finished in 30.95s
+27562 internal links checked
+131 pages checked for unrendered Markdown

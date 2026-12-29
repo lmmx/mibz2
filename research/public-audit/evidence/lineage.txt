@@ -1,0 +1,11 @@
+431 rows identical to the published file a2e6ba3ed0952f82b91c20df1d41951c2d93dddc1a89245bdb96e98445a857cf
+arenas f4bc076edd86a17b25189fe1869cf610c5f1acccbc0f32079e96d90974516ed6
+AUDIT PASSED: A == B == V6 exact step/trace/state/tape on 233/233 blocks; Z exact state/tape on 233/233 blocks!
+TOTALS (233 blocks): steps=2668970 z_batches=1644702 (61.62%) z_spirals=9 z_splices=1644693 z_prev_reads=9614216 puts=1647746
+A B V6 compared full vectors (kind, removed width, put). First 16 fields for all 233 blocks match.
+model 1644697 batch count difference by block [(157, 2), (164, 2), (268, 1)]
+Archived per-block medians only. Sum ms, ratio to A, ratio to B, ns per original step
+a 60.826296 1.0 1.316577 22.790176
+b 46.200343 0.759546 1.0 17.310177
+v6 38.860003 0.638868 0.841119 14.559925
+z 57.553138 0.946188 1.24573 21.563801

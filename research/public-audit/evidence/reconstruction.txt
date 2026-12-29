@@ -49,3 +49,26 @@ Open
  de facto n/m 7.892990408121839
 Rows with at least one used code longer than 10 bits 233 longest 16
 No trace of speculative table execution is inferred from these counts.
+All comparisons Counter({'sweep': 87841, 'costs': 5126, 'distance': 1631, 'log': 233, 'tour': 233})
+Review Counter() {}
+Arrows checked over all block and limit choices 332053230
+Ordinary row steps over all those choices 2726069606
+Extremal segment lengths across 233 x 96 anchors 1 13190
+steps 2668970
+init_nodes 1802974
+final_nodes 816102
+bot_wins 632144
+top_wins 1049954
+equal 986872
+self_close 0
+puts 1647746
+put_bytes 32908218
+zorich_batches 1644697
+bands 827858
+bands_short 262001
+bl_16 106866
+ls_16 1708133
+lb_16 170461048
+inner_checked_long 341
+num_pages 115382
+evac_codes 8143545

@@ -1,0 +1,186 @@
+Incorrect first diagnostic. Built with defaults plus census and kernel-hits, test compiled separately with only kernel-hits set. Evidence of diagnostic effects only.
+running 2 tests
+test damaged_streams_match_the_sequential_decoder_at_the_cell ... case 0: byte 10621021: refused
+case 1: byte 11649109: refused
+case 2: byte 52822: refused
+case 3: byte 6155566: refused
+case 4: byte 7354152: refused
+case 5: byte 3783988: refused
+case 6: byte 11099456: refused
+case 7: byte 3942328: refused
+case 8: byte 6033551: refused
+case 9: byte 9769679: refused
+case 10: byte 9473654: refused
+case 11: byte 3077535: refused
+ok
+test shipped_routes_and_their_sstar_kernels ... == factorial engine: pooled::par_fused::decode_into_with_stats
+   OpenConstruct          233
+   RankSkipProgram        0
+   RankSkipWide           0
+   RankBuilt              233
+   RankFallback           0
+   ElimBm8                233
+   ElimNarrow             0
+   ElimGeneral            0
+   ElimSpiral             0
+   WalkSettle             233
+   WalkSettleIneligible   0
+   SettleV6Avx2           22355
+   SettleV6Scalar         30
+   ProgramCaptured        0
+   MagicAvx2              190
+   MagicScalar            0
+== decode_parallel (direct contiguous route)
+   OpenConstruct          1
+   RankSkipProgram        0
+   RankSkipWide           0
+   RankBuilt              233
+   RankFallback           0
+   ElimBm8                233
+   ElimNarrow             0
+   ElimGeneral            0
+   ElimSpiral             0
+   WalkSettle             0
+   WalkSettleIneligible   0
+   SettleV6Avx2           0
+   SettleV6Scalar         0
+   ProgramCaptured        233
+   MagicAvx2              190
+   MagicScalar            0
+== BzReader::parallel_in_memory, lent (par_fused pool)
+   OpenConstruct          233
+   RankSkipProgram        0
+   RankSkipWide           0
+   RankBuilt              233
+   RankFallback           0
+   ElimBm8                233
+   ElimNarrow             0
+   ElimGeneral            0
+   ElimSpiral             0
+   WalkSettle             233
+   WalkSettleIneligible   0
+   SettleV6Avx2           22355
+   SettleV6Scalar         30
+   ProgramCaptured        0
+   MagicAvx2              190
+   MagicScalar            0
+== BzReader::parallel, lent (stream decoder)
+   OpenConstruct          233
+   RankSkipProgram        0
+   RankSkipWide           0
+   RankBuilt              233
+   RankFallback           0
+   ElimBm8                233
+   ElimNarrow             0
+   ElimGeneral            0
+   ElimSpiral             0
+   WalkSettle             233
+   WalkSettleIneligible   0
+   SettleV6Avx2           22355
+   SettleV6Scalar         30
+   ProgramCaptured        0
+   MagicAvx2              0
+   MagicScalar            0
+
+thread 'shipped_routes_and_their_sstar_kernels' (334881) panicked at tests/kernel_routes.rs:183:9:
+assertion `left == right` failed
+  left: 1
+ right: 233
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    shipped_routes_and_their_sstar_kernels
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4319.76s
+
+
+Corrected. Rustc 1.99.1. cargo test --release --locked --features kernel-hits --test kernel_routes -- --nocapture --test-threads 1
+x86_64 AVX2 and CLMUL. Four CPUs in affinity. The test substitutes its ten-core machine for the API choices.
+running 2 tests
+test damaged_streams_match_the_sequential_decoder_at_the_cell ... case 0: byte 10621021: refused
+case 1: byte 11649109: refused
+case 2: byte 52822: refused
+case 3: byte 6155566: refused
+case 4: byte 7354152: refused
+case 5: byte 3783988: refused
+case 6: byte 11099456: refused
+case 7: byte 3942328: refused
+case 8: byte 6033551: refused
+case 9: byte 9769679: refused
+case 10: byte 9473654: refused
+case 11: byte 3077535: refused
+ok
+test shipped_routes_and_their_sstar_kernels ... == factorial engine: pooled::par_fused::decode_into_with_stats
+   OpenConstruct          1
+   RankSkipProgram        0
+   RankSkipWide           0
+   RankBuilt              233
+   RankFallback           0
+   ElimBm8                233
+   ElimNarrow             0
+   ElimGeneral            0
+   ElimSpiral             0
+   WalkSettle             233
+   WalkSettleIneligible   0
+   SettleV6Avx2           22355
+   SettleV6Scalar         30
+   ProgramCaptured        0
+   MagicAvx2              190
+   MagicScalar            0
+== decode_parallel (direct contiguous route)
+   OpenConstruct          1
+   RankSkipProgram        0
+   RankSkipWide           0
+   RankBuilt              233
+   RankFallback           0
+   ElimBm8                233
+   ElimNarrow             0
+   ElimGeneral            0
+   ElimSpiral             0
+   WalkSettle             0
+   WalkSettleIneligible   0
+   SettleV6Avx2           0
+   SettleV6Scalar         0
+   ProgramCaptured        233
+   MagicAvx2              190
+   MagicScalar            0
+== BzReader::parallel_in_memory, lent (par_fused pool)
+   OpenConstruct          1
+   RankSkipProgram        0
+   RankSkipWide           0
+   RankBuilt              233
+   RankFallback           0
+   ElimBm8                233
+   ElimNarrow             0
+   ElimGeneral            0
+   ElimSpiral             0
+   WalkSettle             233
+   WalkSettleIneligible   0
+   SettleV6Avx2           22355
+   SettleV6Scalar         30
+   ProgramCaptured        0
+   MagicAvx2              190
+   MagicScalar            0
+== BzReader::parallel, lent (stream decoder)
+   OpenConstruct          1
+   RankSkipProgram        0
+   RankSkipWide           0
+   RankBuilt              233
+   RankFallback           0
+   ElimBm8                233
+   ElimNarrow             0
+   ElimGeneral            0
+   ElimSpiral             0
+   WalkSettle             233
+   WalkSettleIneligible   0
+   SettleV6Avx2           22355
+   SettleV6Scalar         30
+   ProgramCaptured        0
+   MagicAvx2              0
+   MagicScalar            0
+ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 77.22s
