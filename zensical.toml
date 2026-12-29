@@ -79,6 +79,7 @@ nav = [
   ] },
   { "Blog" = [
     "blog/index.md",
+    { "Pricing by following values through memory" = "blog/2026-12-29-pricing-an-implementation-by-following-its-values-through-memory.md" },
     { "How bzip2 decompression works: the film" = "blog/2026-12-26-how-bzip2-decompression-works-a-film.md" },
     { "Using what the last stage already knew" = "blog/2026-12-26-using-what-the-last-stage-already-knew.md" },
     { "Scaling first-return induction down" = "blog/2026-12-26-scaling-first-return-induction-down.md" },
@@ -371,6 +372,7 @@ is the Markdown version of a page of https://lmmx.github.io/mibz2/.
 ]
 "Optional" = [
   { "blog/index.md" = "What mibz2's experiments are finding, and where they go next." },
+  { "blog/2026-12-29-pricing-an-implementation-by-following-its-values-through-memory.md" = "Tracking value lifetimes tells us when memory can be reused and what work that entails, so we can check and price alternatives on paper from the same description." },
   { "blog/2026-12-26-how-bzip2-decompression-works-a-film.md" = "A twenty-minute film follows one short text through bzip2's sort and back again, and shows how mibz2 reaches the end in six hops instead of thirty-three steps." },
   { "blog/2026-12-26-using-what-the-last-stage-already-knew.md" = "The early stages of a bzip2 decoder kept rediscovering facts that a previous stage had already established, and mibz2 no longer pays for three of them." },
   { "blog/2026-12-26-scaling-first-return-induction-down.md" = "Open decodes a block from the first returns of a small part of its rows, and bringing it to two threads cuts their Wikidata time by two fifths." },

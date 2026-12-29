@@ -12,8 +12,9 @@ and packages a bounded physical i9-10900K qualification recipe.
 `src/open/endpoint/out_scratch_flat/retained.rs` has **0 diff lines** against `0.5.40`
 (`2791a628`).
 
-**Status:** Dry-run validated and reviewed. **No production merge, no workstation queue
-edit (`bench/workstation-queue.txt` untouched), and no physical i9 run performed.**
+**Status:** PASS on the i9 on 29 December 2026: Wikidata x4 0.9287 [0.9258, 0.9316] of stock's time, no guard or
+memory loss (`results/i9.md`). The text below is the registration as it stood before the run, apart from one
+correction: public `decode_parallel` takes the direct route from 8 physical cores, not 6.
 
 ## Exact Pins
 
@@ -125,7 +126,7 @@ Deterministic 1-worker `decode_direct_within` counts (`S0540-D` -> `Z0540-D`):
 
 ### 0.5.40 Paired Fresh-Process VM Screen (`results/paired-16r-summary.txt`, `results/paired-16r.jsonl`)
 16 balanced rounds (4 four-round cycles), fresh processes calling `decode_direct_within`
-directly (required on this 4-core VM because public `decode_parallel` routes `< 6` physical
+directly (required on this 4-core VM because public `decode_parallel` routes `< 8` physical
 cores to `par_fused`, whereas the 10-core i9 routes `decode_parallel(..., 10)` to
 `decode_direct_within`), in both `D` (default) and `J` (JCC32) code layouts:
 
