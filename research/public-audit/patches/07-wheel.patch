@@ -1,0 +1,141 @@
+diff --git a/docs/site/getting-started/installation.md b/docs/site/getting-started/installation.md
+index b47cb9069..fc89c9b0f 100644
+--- a/docs/site/getting-started/installation.md
++++ b/docs/site/getting-started/installation.md
+@@ -18,8 +18,18 @@ or with uv:
+ uv add mibz2
+ ```
+ 
+-Wheels are built for Linux (x86-64, aarch64), macOS (x86-64, arm64) and Windows (x64).
+-Each uses the stable ABI (abi3), so one wheel covers every Python version from 3.10.
++The 0.5.39 wheels use CPython's stable ABI (`cp310-abi3`). A wheel
++can serve several CPython versions from 3.10 on the same platform.
++
++| System | Wheels |
++|---|---|
++| Linux | x86-64 with glibc 2.17 or later, aarch64 with glibc 2.28 or later |
++| macOS | Intel from 10.12, Apple silicon from 11 |
++| Windows | x64 |
++
++See the [files for this release](https://pypi.org/project/mibz2/0.5.39/#files)
++for the exact tags. A free-threaded build or a different platform may
++require a build from source.
+ 
+ ## Rust
+ 
+diff --git a/docs/site/getting-started/quickstart.md b/docs/site/getting-started/quickstart.md
+index 85c9da1aa..987575d05 100644
+--- a/docs/site/getting-started/quickstart.md
++++ b/docs/site/getting-started/quickstart.md
+@@ -67,7 +67,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
+     let same = mibz2::decode_parallel(&data, 4)?;
+     assert_eq!(text, same);
+ 
+-    // any Read, as a Read/BufRead: on this thread, or block-parallel on a request for 4 threads
++    // The feeder takes ownership of this file (Read + Send + 'static).
+     let mut out = Vec::new();
+     mibz2::BzReader::parallel(std::fs::File::open("file.bz2")?, 4).read_to_end(&mut out)?;
+     assert_eq!(out, text);
+@@ -76,7 +76,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
+ ```
+ 
+ `BzReader` also implements `std::io::BufRead` (`fill_buf` lends each decoded block
+-directly, saving a copy when reading lines or slices). A bad stream is an `mibz2::Error`
+-(its `kind`, `block` and `bit`), or from a `BzReader` an `io::Error` of kind
++directly, saving a copy when reading lines or slices). On bad input, `decode` returns an `mibz2::Error` with a kind
++and, when known, a block number and bit position. `BzReader` reports
++a format error as an `io::Error` of kind
+ `InvalidData` wrapping it. The [Rust reference](../reference/rust.md) lists the rest: the
+ push decoder, the block scanner and the decoding of a range of blocks.
+diff --git a/docs/site/reference/api/mibz2.md b/docs/site/reference/api/mibz2.md
+index e834db5bb..2c47df133 100644
+--- a/docs/site/reference/api/mibz2.md
++++ b/docs/site/reference/api/mibz2.md
+@@ -20,4 +20,22 @@ b'onetwo'
+ b'two'
+ ```
+ 
++The output limit is per call. Set it to zero and the decoder can keep
++your input without reading the header. Here `B` is only the first byte
++of `BZh`. Give the decoder a chance to use it before sending more.
++
++```pycon
++>>> d = mibz2.BZ2Decompressor()
++>>> d.decompress(b"B", max_length=0), d.needs_input
++(b'', False)
++>>> d.decompress(b""), d.needs_input
++(b'', True)
++>>> d.decompress(pair[1:]), d.eof
++(b'one', True)
++```
++
++Use bytes or a bytearray. Unlike CPython 3.12's `bz2.BZ2Decompressor`,
++this decoder doesn't accept a `memoryview`, and `needs_input` can
++change at a different point when you limit the output.
++
+ ::: mibz2
+diff --git a/python/mibz2/__init__.py b/python/mibz2/__init__.py
+index d143ad8c6..62e970fa9 100644
+--- a/python/mibz2/__init__.py
++++ b/python/mibz2/__init__.py
+@@ -1,8 +1,8 @@
+ """mibz2: a fast bzip2 decoder, block-parallel and multi-chain within each block.
+ 
+ - [`decompress`][mibz2.decompress]: a whole .bz2 in memory, decoded.
+-- [`BZ2Decompressor`][mibz2.BZ2Decompressor]: an incremental push decompressor matching
+-  ``bz2.BZ2Decompressor`` semantics.
++- [`BZ2Decompressor`][mibz2.BZ2Decompressor]: a stream decoded a chunk at a time.
++  Supply bytes or a bytearray. A second stream needs a new decoder.
+ - [`open`][mibz2.open]: a .bz2 file (a path or a binary file object) read as a
+   buffered binary file (``"rb"``) or text file (``"rt"``), decoded as it is read.
+ 
+diff --git a/python/mibz2/_mibz2.pyi b/python/mibz2/_mibz2.pyi
+index 099d19a13..e93571cff 100644
+--- a/python/mibz2/_mibz2.pyi
++++ b/python/mibz2/_mibz2.pyi
+@@ -8,10 +8,9 @@ class DecodeError(ValueError):
+ def decompress(data: bytes | bytearray, threads: int | None = None) -> bytes:
+     """Decode a whole .bz2 (its streams one after another), every CRC checked.
+ 
+-    It runs on every CPU this process may use, or on ``threads``, as the Rust crate's
+-    ``Plan::for_threads`` spends them: a block a worker (past the physical cores on 8
+-    to 10 of them, one a core; on the i9-10900K, one a core but one), or teams of 2
+-    sharing each block (from 11 threads on 11 or more cores, or past the cores on 6 or 7).
++    With ``threads=None`` the decoder asks for the parallelism available
++    to this process. Zero and one decode on the calling thread. Larger
++    requests let the decoder choose how to share the work.
+ 
+     Raises
+     ------
+@@ -47,7 +46,15 @@ class TextReader:
+     def __next__(self) -> str: ...
+ 
+ class BZ2Decompressor:
+-    """Incremental bzip2 decompressor matching ``bz2.BZ2Decompressor`` semantics."""
++    """Decode one stream, a chunk at a time.
++
++    Give ``decompress`` bytes or a bytearray. Set ``max_length`` to limit
++    the bytes returned by this call. With a limit of zero it can keep
++    input without processing it. While ``needs_input`` is false and
++    ``eof`` is false, call again with empty bytes and a positive limit
++    or no limit. Once ``eof`` is true, ``unused_data`` holds any bytes
++    supplied after the stream. A further call raises ``EOFError``.
++    """
+ 
+     def __init__(self) -> None: ...
+     def decompress(self, data: bytes | bytearray, max_length: int = -1) -> bytes: ...
+diff --git a/src/python.rs b/src/python.rs
+index c7bf2d710..27d300d9b 100644
+--- a/src/python.rs
++++ b/src/python.rs
+@@ -1657,8 +1657,8 @@ impl DecompressorState {
+     }
+ }
+ 
+-/// Incremental push bzip2 decompressor matching `bz2.BZ2Decompressor` semantics
+-/// (`decompress(data, max_length=-1)`, `eof`, `needs_input`, `unused_data`).
++/// Decode one stream from bytes or a bytearray. With a zero output limit the decoder
++/// can buffer input without processing it. Check `eof` before using `needs_input`.
+ #[pyclass(module = "mibz2._mibz2")]
+ struct BZ2Decompressor {
+     state: Mutex<DecompressorState>,

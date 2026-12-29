@@ -1,0 +1,354 @@
+diff --git a/README.md b/README.md
+index 6593818c2..707960aed 100644
+--- a/README.md
++++ b/README.md
+@@ -151,27 +151,22 @@ and each has its own error:
+ 
+ ## How it works
+ 
+-- **The scanner.** One thread reads each block's header and Huffman-coded symbols in
+-  order. This is the one sequential phase: a block's end is known only once they are read.
+-  It is roughly a tenth of a decode on well-compressed text, more on poorly compressible
+-  data.
+-- **The workers.** Each worker finishes a block: move-to-front (emitting run records on
+-  compressible blocks), the inverse BWT, RLE1 (undone in place on the worker's output
+-  buffer) and the CRC.
+-- **The reader** takes the blocks in order.
+-- **Memory is bounded:** at most `slots` blocks are in flight (`SLOTS_PER_THREAD = 4`
+-  per thread by default), unread decoded bytes on plain workers are capped at
+-  `READY_BYTES` (12 MiB), and buffers are reused.
+-- **The walk:**
+-  - Compressible blocks invert from run records via `bwt::Cells` (calling thread and `< 8`
+-    workers) or `bwt::OpenCells` (open-return interval-exchange elimination with
+-    `LazyCells` fallback, from 8 workers).
+-  - Every other block falls back to `bwt::Segmented` (`walk_back_room` /
+-    `walk_segments_room`): 512 pseudo-random rows flagged in the T-vector as segment
+-    starts, 32 lanes walking segments in lockstep `room`-round passes with prefetching,
+-    and segments joined in order (blocks under 64 KiB are walked plainly).
+-
+-  Both routes equal the plain walk on every block, lists of several cycles included.
++A streaming scanner reads a block's header and Huffman symbols in order.
++While it finds the next boundary, workers undo move-to-front, invert the
++BWT, expand the initial runs and check the bytes. The reader delivers
++blocks in order. It reuses buffers. The 12 MiB unread threshold slows the
++scanner while allowing enough work ahead to feed the workers.
++
++With the whole input in memory, workers can also look for possible
++block starts in parallel. [How it works](https://lmmx.github.io/mibz2/concepts/how-it-works/)
++explains how the decoder checks those guesses.
++
++Inside a block, suppose six consecutive rows all move down nine places,
++then up twelve. They all move up three places. We can make that shortcut
++once and keep the two bytes in reading order. [The film](https://lmmx.github.io/mibz2/concepts/film/#joining)
++shows how this works. Open uses longer runs in practice. When a full
++table is needed, `bwt::Segmented` can split it into 512 segments and walk
++32 at once. Below 65,536 rows that kernel uses a plain walk.
+ 
+ ## Prior work
+ 
+@@ -240,17 +235,12 @@ scale (8–20 MB each), level 9:
+ | runs | 263× | 250 | 1,434 | 594 | 797 | 666 |
+ | records | 1.0× | 8 | 32 | 27 | 9 | 31 |
+ 
+-What the table shows:
+-
+-- **Text and random data:** 2.5–4× libbzip2 on one thread.
+-- **A short pattern repeated** was the one case slower than libbzip2 under the original
+-  segmented walk (0.67× on one thread), since its walk is cache-resident and prefetchable
+-  so the segmented bookkeeping only added overhead; current releases choose run-compressed
+-  inversion per block (`Cells` / `OpenCells`) with `Segmented` fallback.
+-- **Poorly compressible binary records** do not scale past one thread. The sequential
+-  Huffman scanner is most of their decode. Random bytes scale 2.9×.
+-- **Data of near-infinite ratio** (one byte, runs) is bound by copying its output, at
+-  0.7–2 GB/s.
++On that build, text and random data reached about 2.5 and 3.9 times
++libbzip2's single-thread rate. The seven-byte pattern compressed by a
++factor of 17,563, yet ran at only 0.67 times libbzip2's rate. Compression
++ratio alone won't tell you the speedup. Even the direction of the change
++from one to four threads differed between the pattern and the one-byte case.
++
+ - On the Wikidata dump's own blocks (its JSON, 12–21×), this decoder is 2.0–2.3× lbzip2
+   on one thread (`docs/journal/2026-10-27-bz2-decoder.md`). Against other decoders, on
+   the dump's blocks at 4 threads, pbz2 0.2.0 takes 1.06× its time (a tie on the CI slice,
+diff --git a/docs/site/reference/api/mibz2.md b/docs/site/reference/api/mibz2.md
+index 8e3010697..e834db5bb 100644
+--- a/docs/site/reference/api/mibz2.md
++++ b/docs/site/reference/api/mibz2.md
+@@ -1,7 +1,23 @@
+ ---
+-description: "The mibz2 Python package: decompress, open, BZ2Reader and DecodeError."
++description: "The mibz2 Python package: decompress, open, BZ2Reader, BZ2Decompressor and DecodeError."
+ ---
+ 
+ # mibz2
+ 
++If two streams follow one another, `decompress` returns their combined
++output. The incremental decoder stops at the end of the first stream.
++Give the remaining bytes to a new decoder.
++
++```pycon
++>>> import bz2, mibz2
++>>> pair = bz2.compress(b"one") + bz2.compress(b"two")
++>>> mibz2.decompress(pair)
++b'onetwo'
++>>> first = mibz2.BZ2Decompressor()
++>>> first.decompress(pair), first.eof
++(b'one', True)
++>>> mibz2.BZ2Decompressor().decompress(first.unused_data)
++b'two'
++```
++
+ ::: mibz2
+diff --git a/docs/site/reference/rust.md b/docs/site/reference/rust.md
+index 1ac8c17b7..8f02b3343 100644
+--- a/docs/site/reference/rust.md
++++ b/docs/site/reference/rust.md
+@@ -5,6 +5,9 @@ description: "The mibz2 Rust crate: decode, decode_parallel, BzReader, StreamDec
+ # mibz2 (Rust)
+ 
+ The crate's API documentation is on [docs.rs](https://docs.rs/mibz2).
++`BzReader::new` can read a borrowed slice. The parallel reader moves the
++source to a feeder thread, so it requires `Read + Send + 'static`. For
++example, pass a file or a `Cursor<Vec<u8>>` that owns its bytes.
+ 
+ | API | what |
+ |---|---|
+diff --git a/python/mibz2/__init__.py b/python/mibz2/__init__.py
+index a6c586724..d143ad8c6 100644
+--- a/python/mibz2/__init__.py
++++ b/python/mibz2/__init__.py
+@@ -4,7 +4,7 @@
+ - [`BZ2Decompressor`][mibz2.BZ2Decompressor]: an incremental push decompressor matching
+   ``bz2.BZ2Decompressor`` semantics.
+ - [`open`][mibz2.open]: a .bz2 file (a path or a binary file object) read as a
+-  buffered binary file (``"rb"``) or UTF-8 text file (``"rt"``), decoded as it is read.
++  buffered binary file (``"rb"``) or text file (``"rt"``), decoded as it is read.
+ 
+ Every block's CRC is checked before any of that block's bytes are returned, and each
+ stream's combined CRC is checked at the stream's end. Bytes read from a stream before
+@@ -98,12 +98,9 @@ class BZ2Reader(io.RawIOBase):
+     source
+         A path, or a binary file object open for reading (its ``read`` is called).
+     threads
+-        Decoding threads: ``1`` decodes on the reading thread; more decode blocks at
+-        once, as the Rust crate's ``Plan::for_threads`` spends them: worker threads, a
+-        block each (past the physical cores on 8 to 10 of them, one a core; on the
+-        i9-10900K, one a core but one), or teams of 2 sharing each block (from 11 threads
+-        on 11 or more cores, or past the cores on 6 or 7).
+-        ``None`` (the default) asks for every CPU this process may use.
++        Zero or one decodes on the reading thread. Larger requests let the
++        decoder share work across workers or teams. The actual worker count
++        depends on the machine. The default asks for the available parallelism.
+ 
+     Raises
+     ------
+@@ -111,8 +108,8 @@ class BZ2Reader(io.RawIOBase):
+         From a read, when the input is not valid bzip2 data: a block whose CRC does not
+         match (none of its bytes are returned), a stream whose combined CRC does not
+         match (raised by the read that reaches the stream's end), or a malformed or
+-        truncated stream. The error says which block and bit it was found at, which is
+-        where decoding failed and need not be where the input was damaged.
++        truncated stream. The message includes the block and bit when known.
++        The point of detection can be later than the damage.
+     """
+ 
+     def __init__(self, source: Source, threads: int | None = None) -> None:
+@@ -166,8 +163,8 @@ class BZ2Reader(io.RawIOBase):
+     def verified(self) -> bool:
+         """True once a read has reached the end and every block's and stream's CRC matched.
+ 
+-        Until then, the bytes read so far have each passed their block's CRC, but the
+-        stream's combined CRC has not yet been checked.
++        Until then, the bytes read so far have each passed their block's CRC, but a
++        stream checksum error may still be reported.
+         """
+         return self._reader.verified
+ 
+@@ -527,7 +524,8 @@ def open(  # noqa: A001
+     threads
+         Decoding threads, as for [`BZ2Reader`][mibz2.BZ2Reader].
+     encoding
+-        Text encoding (only valid when ``mode="rt"``).
++        Text encoding for ``"rt"``. By default this follows Python's UTF-8 mode
++        or the preferred locale encoding. Pass ``encoding="utf-8"`` to be explicit.
+     errors
+         Unicode error handler (only valid when ``mode="rt"``).
+     newline
+diff --git a/src/bwt.rs b/src/bwt.rs
+index eb2a64bb6..7fda3c735 100644
+--- a/src/bwt.rs
++++ b/src/bwt.rs
+@@ -232,7 +232,7 @@ impl InverseBwt for Plain {
+ }
+ 
+ /// The segmented walk in passes (`walk_segments_room`), the plain one for a short block:
+-/// the default
++/// the default type parameter of `Scratch` and a fallback for run-based kernels.
+ #[derive(Default)]
+ pub struct Segmented {
+     tt: TVector,
+diff --git a/src/lib.rs b/src/lib.rs
+index c9056cfa9..03d0359f8 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -1,7 +1,7 @@
+-//! A bzip2 decoder built for memory-level parallelism: block-parallel like lbzip2, and
+-//! within a block, its inverse BWT walked as 12 interleaved chains, so a core keeps a
+-//! dozen of the walk's cache-missing loads in flight instead of one. Byte for byte
+-//! libbzip2's output, every block's and stream's CRC checked, on any x86-64 or aarch64
++//! A block-parallel bzip2 decoder. Within a block, shortcuts through runs can
++//! reduce the number of dependent lookups. Interleaving several walks lets a
++//! core overlap the waits. Full decodes check block and stream CRCs.
++//! The library runs on an x86-64 or aarch64
+ //! CPU. The SIMD kernels (AVX2 and PCLMULQDQ on x86-64, NEON and PMULL on little-endian
+ //! aarch64) are chosen at run time, each with a portable scalar twin. No dependencies beyond std.
+ //!
+@@ -14,7 +14,7 @@
+ //! let text = mibz2::decode(&data)?;
+ //! let same = mibz2::decode_parallel(&data, 4)?;
+ //! # assert_eq!(text, same);
+-//! // any `Read`, as a `Read`: on this thread, or block-parallel
++//! // a file as a `Read`, as a `Read`: on this thread, or block-parallel
+ //! let mut out = Vec::new();
+ //! mibz2::BzReader::parallel(std::fs::File::open("file.bz2")?, 4).read_to_end(&mut out)?;
+ //! // the blocks without decoding them, then any range of whole blocks, on any thread
+@@ -39,18 +39,20 @@
+ //!
+ //! # How a block is decoded
+ //!
+-//! 1. its header and Huffman-coded symbols (`block`), the one sequential part: a block's
+-//!    end is known only once its symbols are read, so one thread reads them in order;
+-//! 2. RUNA/RUNB and move-to-front (`mtf`; AVX2 for the move);
+-//! 3. the T-vector, by a counting sort (`bwt::build`);
+-//! 4. the inverse BWT's walk, as 12 interleaved chains joined in order
+-//!    (`bwt::walk_segments`: the walk is bound by a load's latency, not by bandwidth);
+-//!    phases 3 and 4 sit behind `bwt::InverseBwt`;
++//! 1. Read the header and Huffman symbols. A streaming scanner finds each end
++//!    this way. With the whole input available, workers can try candidate block
++//!    starts in parallel and check the chain afterwards.
++//! 2. Undo RUNA/RUNB and move-to-front to recover the last column. We can
++//!    work with runs or queue retained ranks without writing out the column.
++//! 3. Construct a way to find the next row. On some blocks, Open can do this
++//!    for a subset of rows and record what to write between visits.
++//! 4. Walk the table and spell the bytes. A large segmented fallback table
++//!    uses 32 lanes. Open's paged tour can use eight or twelve.
+ //! 5. RLE1 undone (`rle`; AVX2) and the block's CRC (`crc`; PCLMULQDQ), checked against
+ //!    the CRC the block stores.
+ //!
+-//! In parallel, phases 2-5 run on worker threads, a block each (`parallel`), and the
+-//! blocks come out in order. Each stream's combined CRC is checked at its end.
++//! When streaming in parallel the scanner can move on while workers finish
++//! earlier blocks. The blocks come out in order. Each stream's combined CRC is checked at its end.
+ //!
+ //! # Prior work
+ //!
+@@ -407,8 +409,8 @@ impl fmt::Display for ErrorKind {
+     }
+ }
+ 
+-/// An error, and where: the block (counted from the input's first, across its streams)
+-/// and the bit of the input it starts at
++/// An error with optional block and bit positions. A whole-stream decode counts
++/// blocks across streams from zero. A range counts from its first block.
+ #[derive(Clone, Debug, PartialEq, Eq)]
+ pub struct Error {
+     pub kind: ErrorKind,
+@@ -453,7 +455,7 @@ impl From<Error> for std::io::Error {
+ }
+ 
+ /// A worker's buffers, kept from block to block (about 6 MB for Segmented at 900 kB).
+-/// The low-level default remains Segmented; calling-thread convenience APIs use Cells.
++/// The low-level default remains Segmented; calling-thread convenience APIs route each block.
+ pub struct Scratch<I: bwt::InverseBwt = bwt::Segmented> {
+     /// the MTF stage's output, the BWT's last column; for a kernel that inverts in place
+     /// (`InverseBwt::invert_in_place`), then the inverse BWT's output too
+@@ -1403,9 +1405,9 @@ pub fn decode(data: &[u8]) -> Result<Vec<u8>, Error> {
+     }
+ }
+ 
+-/// A whole .bz2 decoded on `threads` threads (at least 1), in order, spent as
+-/// `StreamDecoder::new` plans them. The output is assembled on the calling thread while a
+-/// helper thread first-touches it ahead of the copies (`whole`)
++/// Decode all streams in order, requesting at least one thread.
++/// On eligible machines try direct placement into one contiguous result.
++/// Otherwise, or if the attempt declines, assemble blocks from [`StreamDecoder::new`].
+ pub fn decode_parallel(data: &[u8], threads: usize) -> Result<Vec<u8>, Error> {
+     if let Some((out, _)) = decode_parallel_direct(data, threads) {
+         return Ok(out);
+@@ -1457,9 +1459,8 @@ pub(crate) fn decode_parallel_shaped(
+     })
+ }
+ 
+-/// `decode` with the kernels `k` and the inverse-BWT kernel `I`: `bwt::Cells` is
+-/// the calling-thread default; `bwt::Segmented` is its fallback and reference,
+-/// and `bwt::Plain` is the plain walk.
++/// Decode on this thread with the supplied kernels and a fixed inverse-BWT
++/// implementation. [`decode`] instead chooses the route per block.
+ pub fn decode_with<I: bwt::InverseBwt>(data: &[u8], k: Kernels) -> Result<Vec<u8>, Error> {
+     let mut sc = stream::Scanner::new(stream::SliceSource(data));
+     let mut out = Vec::new();
+diff --git a/src/python.rs b/src/python.rs
+index 9a93b5939..c7bf2d710 100644
+--- a/src/python.rs
++++ b/src/python.rs
+@@ -1770,7 +1770,7 @@ impl BZ2Decompressor {
+ }
+ 
+ /// A whole .bz2 (its streams one after another) decoded, every block's and stream's CRC
+-/// checked: on all the CPUs this process may use, or on `threads`
++/// checked. The default asks for the available parallelism. Zero and one use the calling thread.
+ #[pyfunction]
+ #[pyo3(signature = (data, threads=None))]
+ fn decompress<'py>(
+diff --git a/src/read.rs b/src/read.rs
+index f89b38600..b80767e09 100644
+--- a/src/read.rs
++++ b/src/read.rs
+@@ -761,7 +761,7 @@ pub struct BlockSpan {
+ }
+ 
+ /// The blocks of a .bz2 in memory, found by reading each block's header and Huffman
+-/// symbols (about a tenth of a decode's work; no block is decoded further, so no block
++/// symbols (no block is decoded further, so no block
+ /// CRC is checked here, but each stream's combined CRC is checked against its blocks'
+ /// stored CRCs). Each span can then be decoded by `decode_blocks`, on any thread.
+ pub fn scan(data: &[u8]) -> Scan<'_> {
+diff --git a/src/runs.rs b/src/runs.rs
+index 8e552a6ad..687af6277 100644
+--- a/src/runs.rs
++++ b/src/runs.rs
+@@ -1855,7 +1855,7 @@ unsafe fn finish_neon<S: Copy + Into<usize>>(
+ }
+ 
+ /// The block's LF table from its records (as `front` left them in `r`, for a block of `n`
+-/// rows) into `tt`: `P[i] = L[i] | LF(i) << 8`, with LF(i) = C(L[i]) + the copies of L[i]
++/// rows) into `tt`: `P[i] = L[i] | LF(i) << 8`, where `LF(i)` is `C(L[i])` plus the copies of `L[i]`
+ /// before row i. Returns false, `tt` left empty, unless the records tile the block.
+ ///
+ /// **Why it needs no sort.** A run of L at rows p..p + len, of byte c with k copies of c
+diff --git a/docs/site/stages/settle.md b/docs/site/stages/settle.md
+index ba1ac5149..9064d5dea 100644
+--- a/docs/site/stages/settle.md
++++ b/docs/site/stages/settle.md
+@@ -93,7 +93,7 @@ Fused 8 KiB settlement lives in `PageSettlement::settle` (`src/open/out_tail_tou
+ | [`rle::unrle_avx2_2load`](https://github.com/lmmx/mibz2/blob/master/src/rle.rs#L105) | [src/rle.rs:105](https://github.com/lmmx/mibz2/blob/master/src/rle.rs#L105) | Standalone 2-load AVX2 RLE1 expander used on the 1T calling-thread path and fallback blocks. |
+ | [`interval_rle::edited_length`](https://github.com/lmmx/mibz2/blob/master/src/open/interval_rle.rs#L393) | [src/open/interval_rle.rs:393](https://github.com/lmmx/mibz2/blob/master/src/open/interval_rle.rs#L393) | Computes exact post-RLE1 block length before the chase, from the return words and their bands, for `10t_direct`. |
+ | [`crc::clmul_update`](https://github.com/lmmx/mibz2/blob/master/src/crc.rs#L136) | [src/crc.rs:136](https://github.com/lmmx/mibz2/blob/master/src/crc.rs#L136) | Standalone 4-lane PCLMULQDQ CRC-32 kernel (12.0 Skylake port-5 cycles per 64 B). |
+-| [`decode_block_compact`](https://github.com/lmmx/mibz2/blob/master/src/lib.rs#L665) | [src/lib.rs:665](https://github.com/lmmx/mibz2/blob/master/src/lib.rs#L665) | 1T calling-thread path that still calls `invert_runs` followed by separate `finish` (`rle::unrle` + `crc::crc32`). |
++| [`decode_block_compact`](https://github.com/lmmx/mibz2/blob/master/src/lib.rs#L667) | [src/lib.rs:667](https://github.com/lmmx/mibz2/blob/master/src/lib.rs#L667) | 1T calling-thread path that still calls `invert_runs` followed by separate `finish` (`rle::unrle` + `crc::crc32`). |
+ | [`interior::skip`](https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/trials/interior.rs#L152) | [research/composition-probes/carried-facts/trials/interior.rs:152](https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/trials/interior.rs#L152) | Research overlay. Check that each skipped group and its surrounding bytes contain no quartet. |
+ | [`interior::audit_call`](https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/margins/audit.rs#L29) | [research/composition-probes/carried-facts/margins/audit.rs:29](https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/margins/audit.rs#L29) | Untimed check. Compare each vector call against a scalar search on the original bytes and verify every skipped comparison group. |
+ <!-- stages:end settle-rust-table -->
+diff --git a/research/cost-map/results/stage-pages-data.json b/research/cost-map/results/stage-pages-data.json
+index 923999f6d..e5c2910a7 100644
+--- a/research/cost-map/results/stage-pages-data.json
++++ b/research/cost-map/results/stage-pages-data.json
+@@ -1649,7 +1649,7 @@
+         {
+           "name": "decode_block_compact",
+           "file": "src/lib.rs",
+-          "line": 665,
++          "line": 667,
+           "role": "1T calling-thread path that still calls `invert_runs` followed by separate `finish` (`rle::unrle` + `crc::crc32`)."
+         },
+         {

@@ -1,0 +1,289 @@
+diff --git a/docs/scripts/render_stages.py b/docs/scripts/render_stages.py
+index e73fae0d7..c201a154a 100644
+--- a/docs/scripts/render_stages.py
++++ b/docs/scripts/render_stages.py
+@@ -589,7 +589,7 @@ def format_primary_price(st: dict, summary: dict) -> str:
+         return f"{fmt_ns(m['beta']['mtf_runs'])} ns/run ($R^2={m['r2']:.3f}$)"
+     if sid == "pass-1":
+         m = cm["models"]["mtf_runs + m + strips"]
+-        return f"{fmt_ns(m['beta']['mtf_runs'])} ns/run + {fmt_ns(m['beta']['strips'])} ns/strip ($R^2={m['r2']:.3f}$)"
++        return f"{fmt_ns(m['beta']['mtf_runs'])} ns/run + {fmt_ns(m['beta']['m'])} ns/retained row + {fmt_ns(m['beta']['strips'])} ns/strip ($R^2={m['r2']:.3f}$)"
+     if sid == "induction":
+         m = cm["models"]["steps"]
+         elim = summary["stages"]["elimination (VM 1T in-ctx)"]["models"]["steps"]
+diff --git a/docs/site/benchmarks/alternatives.md b/docs/site/benchmarks/alternatives.md
+index 9bbb1f3dd..3a674b362 100644
+--- a/docs/site/benchmarks/alternatives.md
++++ b/docs/site/benchmarks/alternatives.md
+@@ -12,8 +12,9 @@ Loading the chart…
+ </div>
+ 
+ mibz2 beside other bzip2 decoders on master's latest recorded commit, decoded in the
+-same rounds on one runner ([methodology](index.md)). A ratio above 1× is the alternative
+-taking longer (or more memory) than mibz2: there, mibz2 is faster. These are
++same rounds on one runner ([methodology](index.md)). A time ratio above 1× means the
++alternative took longer. A memory ratio above 1× means it used more
++memory. Neither ratio determines the other. These are
+ decoder-level results; end-to-end pipeline results are in
+ [wikidata-pq's tracker](https://lmmx.github.io/wikidata-pq/guide/bench-history/).
+ 
+diff --git a/docs/site/benchmarks/index.md b/docs/site/benchmarks/index.md
+index 30c2673fc..bf63741ec 100644
+--- a/docs/site/benchmarks/index.md
++++ b/docs/site/benchmarks/index.md
+@@ -4,16 +4,20 @@ description: "How mibz2's CI benchmark measures the decoder: the corpora, the ro
+ 
+ # Benchmarks
+ 
+-mibz2's speed is measured on GitHub's runners by the Benchmark workflow
+-(`.github/workflows/bench.yml`), with the A/B harness `examples/ab.rs` and
+-`bench/report.py`. Nothing about performance is decided on a developer's machine.
++The Benchmark workflow runs on GitHub runners, using `examples/ab.rs`
++and `bench/report.py`. The release comparisons also include separate
++workstation runs. Check which machine and which API a figure describes.
+ 
+ - [History](history.md): master's figures over its commits.
+ - [Alternatives](alternatives.md): the latest master commit against the other
+   bzip2 decoders: pbz2, lbzip2, indexed_bzip2, fbz, the `lbzip2` crate, libbzip2 and
+   libbz2-rs.
+ 
+-These are decoder-level results: one process decoding one file, nothing else.
++The harness verifies the output. For a command such as lbzip2 it reads
++that output through a pipe. An in-process reader supplies bytes directly.
++The comparison includes the difference in delivery. It cannot isolate the
++speed of the inverse BWT.
++
+ End-to-end results, the decoder inside a pipeline, are in
+ [wikidata-pq's benchmark history](https://lmmx.github.io/wikidata-pq/guide/bench-history/).
+ 
+@@ -21,8 +25,8 @@ End-to-end results, the decoder inside a pipeline, are in
+ 
+ | event | arms | result |
+ |---|---|---|
+-| a pull request that touches the decoder, the harness, the corpora or the bench | its head and its base (the merge base with master), both built on the runner | one comment on the pull request, edited in place on every push |
+-| a push to master | mibz2 and the [alternatives](alternatives.md) | the commit's result on the `bench-results` branch, and these pages |
++| a pull request labelled `ready` with changes matching the workflow paths | its head and its base (the merge base with master), both built on the runner | one comment on the pull request, edited in place on every push |
++| a push to master matching the workflow paths | mibz2 and the [alternatives](alternatives.md) | the commit's result on the `bench-results` branch, and these pages |
+ | the Actions tab | either: a base commit given, as a pull request; none, as master | the run's summary, not recorded |
+ 
+ Pull requests never run the alternatives: their runs are the head against the base
+diff --git a/docs/site/concepts/film.md b/docs/site/concepts/film.md
+index 0ee5254e7..a783e13ff 100644
+--- a/docs/site/concepts/film.md
++++ b/docs/site/concepts/film.md
+@@ -140,7 +140,9 @@ The hops of one walk still depend on one another. We know 96 starting rows in ad
+ 
+ A tenth of the steps is not a tenth of the time. In version 0.5.33, the last with published shares, preparing the shortcuts took 29% of one thread's cycles, and following them and writing the words 26%. The rest goes on unpacking the codes, expanding repeats and checking the sum, and those jobs still have to be done. ([The stages and their cost](../stages/index.md)) When mibz2 first used the method, in version 0.5.7, it decoded Wikidata 7 to 11% faster than 0.5.6 on eight threads or more.
+ 
+-Because the preparation is not free, mibz2 counts a block's runs before it begins. Up to 10 runs for every 100 rows it goes ahead, and up to 21 if few enough rows would be kept; the real block has 6.3. Prose has about 14, but they are so short that two rows in five would be kept. Such a block is walked row by row, in 32 places at once, and so is one with fewer than 1.6 runs for every 100 rows, as a safeguard.
++The decoder has to decide whether to do this work. Take the record path in Open. One run can span several records. This block has 51,184 maximal runs but 56,386 records, about 6.3 per hundred rows.
++
++Below one record per 64 rows, Open declines. From there to just under ten records per hundred it can go ahead. From ten to just under 21, it also limits the numbers of retained rows and strips. At 21 or more it declines. Other routes are available when Open declines. Even a very compressible block can take one of them.
+ 
+ ## Three ways to call it {#three-ways}
+ 
+@@ -159,13 +161,12 @@ The third call, **`decode_parallel`**, returns one contiguous result. All of it
+ |---|---|---|---|
+ | **you have** | a pipe, a socket or a file | a whole `.bz2`, read or mapped to memory | the whole `.bz2`, and room for the result |
+ | **memory** | a few blocks per thread | a few blocks per thread | the whole result |
+-| **first bytes** | after 4 MiB of input, or at its end | after a search for block marks | when all is done |
+-| **limited by** | one thread, in order | your cores | cores and new memory |
++| **first bytes** | after enough input for a checked block (the feeder reads in 4 MiB chunks or to EOF) | after a checked block is ready in order | when all is done |
+ | **in Python** | `mibz2.open` | Rust only | `mibz2.decompress` |
+ 
+ For one thread there are `BzReader::new` and `decode`, and for data that your program pushes in there is `StreamDecoder`, whose `next_block` lends you each block.
+ 
+-Only on x86-64 Linux, as a rule with eight or more cores, do the second and third call search for the marks; elsewhere they read in order, like the first. [Which API should I use?](../getting-started/which-api.md) compares the calls at more length. Its speeds time the whole program, so they are lower than the film's. The [quickstart](../getting-started/quickstart.md) has code.
++The film shows the paths on one workstation. In 0.5.39 the reader pool and direct output have different CPU, affinity and thread requirements. The reader pool can run even on one pinned core. [Which API should I use?](../getting-started/which-api.md) compares the calls at more length. Its speeds time the whole program, so they are lower than the film's. The [quickstart](../getting-started/quickstart.md) has code.
+ 
+ ## Fewer steps {#fewer-steps}
+ 
+diff --git a/docs/site/concepts/how-it-works.md b/docs/site/concepts/how-it-works.md
+index dbf53e626..5bf3847b7 100644
+--- a/docs/site/concepts/how-it-works.md
++++ b/docs/site/concepts/how-it-works.md
+@@ -26,7 +26,7 @@ queue retained ranks as it goes, saving the separate sweep in job 3.
+ 2. **[MTF and runs](../stages/mtf-and-runs.md)** undoes move-to-front (keeping the top 32 symbols in two vector registers) and bijective base-2 RLE2, emitting compact two-byte `(byte, run_len)` records directly without materialising the up to 900,000-byte column $L$.
+ 3. **[Pass 1](../stages/pass-1.md)** sweeps those run records once: short ("thin") runs of width $\le 16$ are stored sixteen-at-a-stroke via AVX2 into per-byte `OutQ16` rank queues carved out of the block's own output buffer, while long ("thick") runs become strips for induction.
+ 4. **[Induction and elimination](../stages/induction.md)** builds an open-complement discrete interval exchange and repeatedly eliminates thick strips from the right end (`WordIET.step`), replacing the full $n$-row permutation by its first-return map onto the $m$ retained rows (including the marked row) while collecting skipped bytes into return words on a flat tape.
+-5. **[Wiring](../stages/wiring.md)** pairs the sealed bands from induction with Pass 1's per-byte rank queues to write out the navigable `4 B × m` links array (forward edges, or bidirectional XOR edges when a block's word codes are too many for the forward walks).
++5. **[Wiring](../stages/wiring.md)** pairs the sealed bands from induction with Pass 1's per-byte rank queues to write out the links. A packed entry uses four bytes. Wide entries need extra storage.
+ 6. **[The tour's chase](../stages/chase.md)** cuts the tour into 96 segments at anchors in the links array and runs interleaved pointer-chasing lanes in lockstep, overlapping dependent walks while recording the cycle's 16-bit word codes into tour pages. Since v0.5.35 there are twelve lanes (`run_out_u16_const_bits`) when a retained row's index takes 17 or 18 bits, as on 99.6% of Open Wikidata blocks, and eight (`run_out_u16_v2_fast`) at any other width.
+ 7. **[Spelling](../stages/spelling.md)** walks the chased tour pages linearly, expanding literals, inline words ($\le 16$ B), and `LONG` flat-tape slices into the decoded pre-RLE1 bytes (evacuating remaining tour pages into `edges` when in-place output catches up).
+ 8. **[Settle](../stages/settle.md)** expands any four-byte RLE1 quartets and verifies the MSB-first IEEE CRC-32. The streaming worker can do this in chunks of about 8 KiB as it spells. The calling-thread route can finish the block in separate passes.
+diff --git a/docs/site/stages/index.md b/docs/site/stages/index.md
+index 45c0cadba..c1a3596f4 100644
+--- a/docs/site/stages/index.md
++++ b/docs/site/stages/index.md
+@@ -105,7 +105,12 @@ The figure below decomposes a complete decode of the four-copy Wikidata benchmar
+ </figure>
+ <!-- stages:end overview-stacked-svg -->
+ 
+-Comparing the three bars immediately exposes the two largest structural contrasts in the shipped v0.5.33 decoder. First, fusing RLE1 and CRC into L1-resident tiles cuts the combined cycle cost of spelling, RLE1, and CRC by nearly half between the single-thread calling path and the ten-thread streaming path, even though the streaming workers share L3 cache across cores. Second, moving from streaming to direct contiguous placement shifts more than a billion backend-bound cycles into `spelling` and `wiring` because first-touch kernel zero-page faults land on whichever thread first writes each destination page.
++Add spelling, RLE1 and CRC before comparing paths. A fused loop has only one
++counter entry for work that used to have three. Together these jobs took about
++2.03 billion cycles on the calling thread and 1.14 billion in the streaming
++run. That difference is a useful lead. The thread count, scheduling and buffer
++reuse changed too. To measure the saving from fusion alone we'd need to switch
++it on and off on the same path.
+ 
+ ## Stage-by-stage cost map and atlas roles
+ 
+@@ -116,7 +121,7 @@ Every stage page follows the same eight-part template: a plain-language account,
+ |---:|---|---|---|---:|---:|---:|---|---|
+ | 1 | [Huffman](huffman.md) | `huff_syms` | 2.63 ns/sym ($R^2=0.978$) | 11.2% | 13.9% | 9.6% | Backend (32%) | None |
+ | 2 | [MTF & runs](mtf-and-runs.md) | `mtf_runs` | 4.62 ns/run ($R^2=0.978$) | 9.7% | 11.9% | 8.8% | Retiring (80%) | Minor (outside main BWT atlas) |
+-| 3 | [Pass 1](pass-1.md) | `mtf_runs` | 1.53 ns/run + 22.5 ns/strip ($R^2=0.714$) | 10.6% | 11.9% | 9.4% | BadSpec (18%) | Edge (defines the permutation implicitly) |
++| 3 | [Pass 1](pass-1.md) | `mtf_runs` | 1.53 ns/run + 0.16 ns/retained row + 22.5 ns/strip ($R^2=0.714$) | 10.6% | 11.9% | 9.4% | BadSpec (18%) | Edge (defines the permutation implicitly) |
+ | 4 | [Induction](induction.md) | `steps` | 38.2 ns/step total; 21.5 elim ($R^2=0.959$) | 15.0% | 18.2% | 14.4% | BadSpec (28%) | Constructor |
+ | 5 | [Wiring](wiring.md) | `bands` | 0.39 ns/row + 17.0 ns/band ($R^2=0.984$) | 3.7% | 4.6% | 5.5% | BadSpec (42%) | Constructor |
+ | 6 | [Chase](chase.md) | `m` | i9 2.69 (1T) / 3.09 (10T) ns/row ($R^2=0.973$) | 12.6% | 14.2% | 11.5% | Backend (55%) | Consumer |
+diff --git a/docs/site/stages/induction.md b/docs/site/stages/induction.md
+index 878d04dba..3ff26ea5f 100644
+--- a/docs/site/stages/induction.md
++++ b/docs/site/stages/induction.md
+@@ -25,7 +25,7 @@ Induction is the algorithmic heart of [Open](../blog/2026-11-19-open-returns.md)
+ Induction runs in three consecutive sub-stages inside `induced_out_scratch_flat_with`:
+ 
+ 1. **Arena construction (`elim_construct`):** builds the doubly linked *open-complement* auxiliary interval exchange. Each thick strip becomes a piece carrying its single byte `[c]` on both the domain list (`top`) and the image list (`bot`), while each gap of retained thin rows becomes a zero-word terminal piece placed at the left end of the active prefix. Total initial width is $m + n$.
+-2. **Right-end elimination (`elimination`):** repeatedly inspects the rightmost piece $x$ of `top` (width $w_x$) and the rightmost piece $y$ of `bot` (width $w_y$). Because both pieces end at the same right boundary $M$, the shorter piece sits entirely inside the suffix $[M - \min(w_x, w_y), M)$ being removed. The loop cuts that suffix away, updates at most two doubly linked list pointers, concatenates the composed return word $\mathrm{word}(x) \mathbin{\Vert} \mathrm{word}(y)$ onto the flat tape (`FlatTape::put`), and repeats until the active prefix reaches total width $m$. Repeated same-winner strict steps with a large width ratio are contracted algebraically via `power` (Euclidean spirals).
++2. **Right-end elimination (`elimination`):** repeatedly inspects the rightmost piece $x$ of `top` (width $w_x$) and the rightmost piece $y$ of `bot` (width $w_y$). Because both pieces end at the same right boundary $M$, the shorter piece sits entirely inside the suffix $[M - \min(w_x, w_y), M)$ being removed. The loop cuts that suffix away, updates the affected list neighbours, concatenates the composed return word $\mathrm{word}(x) \mathbin{\Vert} \mathrm{word}(y)$ onto the flat tape (`FlatTape::put`), and repeats until the active prefix reaches total width $m$. Repeated same-winner strict steps with a large width ratio are contracted algebraically via `power` (Euclidean spirals).
+ 3. **Sealing (`elim_seal`):** walks the surviving bottom list (`assign_bottom`), deduplicates short inline return words (up to 16 bytes) and long flat-tape words into the block's word dictionary, and emits the sealed *bands* that [wiring](wiring.md) connects to Pass 1's per-byte queues.
+ 
+ <aside class="il-gloss" markdown>**Why identical abstract counts can move hardware time by 62%.** Herein lies the sharpest lesson of [Costs defined by the proof](../blog/2026-12-19-costs-defined-by-the-proof.md). Across variants `A` (verbatim), `B` (unchecked), `V6` (register-hoisted 16-bit links), and `V6b` (direct link stores), every single elimination step, branch choice, and tape write is bit-for-bit identical—yet kernel time drops nearly 30% from removing partial store-to-load forwarding and stack spills, while an un-folded `fill(0)` in `V6`'s arena construction emits 1.8 million `memset` calls and cancels 85% of that loop win in full context.</aside>
+@@ -115,7 +115,7 @@ In [Section 9 of the Anneal trial journal](https://github.com/lmmx/mibz2/blob/ma
+ - **Plan C (`put_cold_raw`):** verifies the straight-line raw-pointer rewrite of `FlatSlice::put` (`read_unaligned`, `write_unaligned`, `copy`) for UB-freedom, non-panic, and `WordInTape` across both overflow and write paths.
+ - **Statement-only `WordIET` bridge (`proof/Bridge.lean`, excluded from `request.json`):** 301 lines defining `ArenaRepresentsWordIET` and stating `eliminate_narrow_iter_refines_wordIET_step` across all four cases (`3` `sorry`s remaining, kept outside `Proof.lean` so the verified receipt stays untainted).
+ 
+-*Scope note:* elimination-chain V6 is not yet in `master`'s `src/` (PR #3724 received a `STOP` verdict on the i9 before `V6b`), so this proof covers shipped code only if V6/V6b merges.
++The [experimental receipt](https://github.com/lmmx/mibz2/blob/ad6bd04c0/research/explorations/elimination-chain-production/anneal/receipt.json) covers 18 selected bodies in an extracted crate under the stated MIR assumptions. The [functional bridge](https://github.com/lmmx/mibz2/blob/ad6bd04c0/research/explorations/elimination-chain-production/anneal/proof/Bridge.lean#L223-L295) still has three unproved statements. The [Lean mirror](https://github.com/lmmx/mibz2/blob/v0.5.39/research/lean-bwt/LeanBwt/AnnealBridge.lean#L340-L363) connects two mathematical descriptions. Establishing that a shipped Rust loop implements those descriptions is a separate obligation.
+ 
+ ## Rust implementation
+ 
+@@ -135,9 +135,9 @@ The shipped Narrow and Wide flat-tape elimination constructor lives in `src/open
+ 
+ ## Cost decomposition
+ 
+-Across the 233 Open Wikidata blocks, `steps` alone explains $96.2\%$ of elimination-loop time, and splitting steps into the three occurring `StepKind` branches (`bot_wins`, `top_wins`, `equal`, since `self_close = 0` on Wikidata) raises explained variance to **$98.6\%$** with a near-zero intercept. Notice why `top_wins` is five times cheaper per step than `bot_wins` or `equal`: in Open's auxiliary layout, `top_wins` skips empty-word concatenations (`FlatTape::put`) far more often than the other two branches. On the physical i9, induction is retiring-capable (IPC 2.67 at 1T) yet loses roughly 28% of pipeline slots to Bad Speculation.
++Across the 233 Open Wikidata blocks, `steps` alone explains $96.2\%$ of elimination-loop time, and splitting steps into the three occurring `StepKind` branches (`bot_wins`, `top_wins`, `equal`, since `self_close = 0` on Wikidata) raises explained variance to **$98.6\%$** with a near-zero intercept. The fitted coefficient for `top_wins` is about a fifth of the one for `bot_wins`. One possible explanation is that joining an empty word can just return the other handle. To test it, count empty operands and bytes copied by branch. The regression has only the three branch counts. On the physical i9, induction is retiring-capable (IPC 2.67 at 1T) yet loses roughly 28% of pipeline slots to Bad Speculation.
+ 
+-<aside class="il-gloss" markdown>**Why worker-side induction gains do not reach the wall in `10t_stream`.** Even though induction is the largest worker stage on the ten-thread streaming path (18.2% of total cycles), `StreamDecoder` runs a single serial scanner thread that takes **147.4 ms** out of **149.2 ms** median wall (`145.5 ms` in `huffman_scan` alone). Because that single scanner binds wall time, worker-side sensitivity is $\kappa = 0$: cutting induction cycles frees worker headroom without shortening `10t_stream` wall time (confirmed in `#3747`, where 10T stream measured `0.9958× [0.9577, 1.0353]` against the [#3759 cost planner's](https://github.com/lmmx/mibz2/pull/3759) `1.0000×` prediction). Induction's `89.0 ms` of 10T CPU headroom (`59.1 ms` `elimination` + `18.6 ms` `elim_seal` + `11.3 ms` `elim_construct`) translates to 10T wall savings only once scanning is parallelised (`10t_par_fused`, where $\kappa \approx 0.104$).</aside>
++<aside class="il-gloss" markdown>**How much can a faster worker save?** In the measured streaming run the scanner was busy for almost the whole decode. If it stays on the critical path, finishing a block sooner can leave a worker waiting for input. The planner models that case with zero wall-time saving. The measured time ratio of 0.9958 (interval 0.9577 to 1.0353) is consistent with that prediction and with small gains or losses. It cannot establish exactly zero effect.</aside>
+ 
+ <!-- stages:begin induction-cost-table -->
+ ### Hardware counters on Intel Core i9-10900K
+diff --git a/docs/site/stages/pass-1.md b/docs/site/stages/pass-1.md
+index 265bb0c2c..30322bd3b 100644
+--- a/docs/site/stages/pass-1.md
++++ b/docs/site/stages/pass-1.md
+@@ -18,7 +18,7 @@ three remaining rows as a separate thin run would change which rows survive.
+ | Dimension | Measured value (Wikidata x4 / 233 Open blocks) |
+ |---|---|
+ | **Abstract count** | `mtf_runs` — 16,320,934 total (mean 70,047/block, CV 0.305) |
+-| **Fitted unit price** | 1.53 ns/run + 22.5 ns/strip ($R^2=0.714$) |
++| **Fitted unit price** | 1.53 ns/run + 0.16 ns/retained row + 22.5 ns/strip ($R^2=0.714$) |
+ | **i9 cycle share (1T)** | **10.6%** (637.0 M cycles, 0.759 cyc/B, IPC 2.66) |
+ | **i9 cycle share (10T stream / direct)** | **11.9%** / **9.4%** |
+ | **i9 Top-Down L1 (1T default)** | Ret 64.4% · BadSpec 17.6% · FE 2.7% · BE 15.3% |
+@@ -91,7 +91,15 @@ Pass 1 lives in `src/open.rs` (`construct_first_slot8`, `process_chunk_slot8_avx
+ 
+ ## Cost decomposition
+ 
+-Pass 1 is retiring-capable on the i9 (64.4% Retiring at 1T, 66.3% at 10T streaming) and carries the largest unexplained residual in the per-block cost map ($R^2 = 0.714$, intercept $+23.4\%$). That intercept (`pass1_out_zero_byte = 0.045 ns/B`) reflects single-threaded `decode-1t`, where runt blocks shrink `Scratch::ll` and force `out.resize(n + 16, 0)` to refill `170.96 MB` (`0.815 B/B`, `6.38%` Ir), together with queue-chunk management and thick-vs-thin branching. It does not apply as a full-buffer fill to `10t_par_fused`, where pooled buffers keep their length (`0.037 B/B` cold+warm, `0.0016 B/B` steady state; [#3840](https://github.com/lmmx/mibz2/pull/3840)); `research/cost-map/plan.py` now charges `pass1_out_zero_byte` using path-specific counts.
++The VM fit uses three counts. It estimates 1.53 ns per record, 0.16 ns per
++retained row and 22.5 ns per strip, plus 60.4 µs per block. That last term is
++the intercept. The fit doesn't tell us which work it pays for.
++
++We can count bytes cleared separately. In [the buffer study](https://github.com/lmmx/mibz2/pull/3840)
++a short block could shrink the length of the calling thread's scratch buffer.
++Growing it again meant filling bytes with zeroes. The pooled path kept its
++buffers long. The measured fill per output byte was 0.815 bytes on the
++calling path and 0.0016 bytes in steady state on the pooled path.
+ 
+ <!-- stages:begin pass-1-cost-table -->
+ ### Hardware counters on Intel Core i9-10900K
+diff --git a/docs/site/stages/settle.md b/docs/site/stages/settle.md
+index 05d4872df..ba1ac5149 100644
+--- a/docs/site/stages/settle.md
++++ b/docs/site/stages/settle.md
+@@ -20,7 +20,11 @@ Before the bzip2 encoder applies the Burrows–Wheeler transform, it applies a s
+ 
+ ## What the stage does
+ 
+-On real text such as Wikidata JSON, four consecutive identical bytes are rare (only ~52 quartets per 900 KiB block on average), so more than four fifths of 8 KiB chunks contain no RLE1 run at all. How much settle costs depends dramatically on *when* it touches those bytes:
++Try splitting `!!!!` and its count across two words. The first word alone
++can't tell us whether there are four exclamation marks or six. The count
++could even be zero. This is why spelling has to pass information across
++word and chunk boundaries. Where we expand the runs also changes how soon
++we read back the bytes we just wrote.
+ 
+ - **Fused L1-hot settlement (`10t_stream`, `PageSettlement::settle`):** every time [spelling](spelling.md) completes an ~8 KiB chunk (median 9,158 bytes), while those bytes still sit hot in private L1 data cache, `clmul_update_clean_rle1_avx2` scans 64 bytes per iteration with AVX2 quartet comparisons *while simultaneously folding those same 64 bytes into four PCLMULQDQ CRC-32 lanes*. On 84.6% of calls, no quartet is found and both RLE1 and CRC finish in a single L1 pass. Only when a quartet hits (15.1% of calls) does settle fall back to `find_runs`, run-length expansion, and `crc::update_with`.
+ - **Separate cold passes (`1t`, `decode_block_compact`):** on the single-thread calling path in v0.5.33, `decode_block_compact` finishes spelling the whole 900 KiB block first and then calls `finish` (`rle::unrle` followed by `crc::crc32`) as two separate sweeps over an L3-resident buffer. That single architectural gap makes `rle1` + `crc` the costliest pair of stages at one thread (**20.5% of all 1T cycles**), costing 2.03 G cycles together with `spelling` against 1.14 G cycles for fused `spell_settle` at ten threads.
+@@ -36,7 +40,11 @@ $$
+ \mathrm{unrle}\bigl(x, x, x, x, k\bigr) = x^{\,4 + k}.
+ $$
+ 
+-Notice that a five-byte frame with $k = 0$ actually *shrinks* the stream from 5 bytes to 4, whereas $k \ge 2$ expands it by $k - 1$ bytes (so on a 900 KiB block of all-zero quartets, `out_bytes` can expand well past $n$). Across the 233 Open Wikidata blocks, total pre-RLE1 bytes $n = 209{,}697{,}662$ expand slightly negatively to `out_bytes` $= 209{,}691{,}304$ because $k = 0$ quartets outnumber long runs.
++A five-byte frame contributes $k-1$ extra bytes. Zero shortens it by one,
++one leaves its length unchanged and two adds one. Across the 233 Open
++Wikidata blocks the 12,026 count bytes sum to 5,668. So 209,697,662 input
++bytes here become 209,691,304 output bytes. Merely counting how often a
++run gets shorter would miss the size of the expansions.
+ 
+ **bzip2 CRC-32.** Unlike zlib/Ethernet's LSB-first reflected CRC-32, bzip2 computes an MSB-first (non-reflected) polynomial remainder over $\mathbb{F}_2[x]$ with the IEEE 802.3 generator polynomial
+ 
+@@ -92,7 +100,11 @@ Fused 8 KiB settlement lives in `PageSettlement::settle` (`src/open/out_tail_tou
+ 
+ ## Cost decomposition
+ 
+-Across the 233 Open Wikidata blocks, `rle1` and `crc` show near-zero cross-block $R^2$ (`0.0002` and `0.0047`) for a purely statistical reason: every full Wikidata block has $n \approx 900{,}000$ (`CV = 0.000`), so there is no cross-block variance in the denominator for a linear regression to explain. Their *level* scales directly with $n$, and their *price per byte* is pure memory hierarchy: re-streaming a cold 900 KiB buffer from L3/DRAM at 1T takes 1.232 G cycles (`rle1` 1.014 G + `crc` 0.217 G), whereas folding them inside L1-hot 8 KiB tiles in `10t_stream` drops the combined cost of `spelling + rle1 + crc` from 2.032 G to 1.139 G cycles (−44%). Inside `m3`'s physical i9 settled-walk fit, each RLE1 quartet adds **31.7 ns** at 1T (`26.6 ns` at 10T).
++The 233 Open blocks are almost the same size. That makes them a poor test
++of how time varies with block size. The near-zero fits for `rle1` and `crc`
++do not tell us either operation is free. Together they used about 1.23
++billion cycles on the calling path. On the streaming path much of that
++work is counted with spelling.
+ 
+ <!-- stages:begin settle-cost-table -->
+ ### Hardware counters on Intel Core i9-10900K
+diff --git a/docs/site/stages/wiring.md b/docs/site/stages/wiring.md
+index 53f257846..e45578c7c 100644
+--- a/docs/site/stages/wiring.md
++++ b/docs/site/stages/wiring.md
+@@ -20,11 +20,23 @@ When [induction](induction.md) finishes, the compressed first-return permutation
+ 
+ ## What the stage does
+ 
+-Wiring iterates over every sealed band emitted by induction. Each band spans some count of retained rows and carries a single word code (either a literal byte, an inline word index, or a `LONG` word handle). Using `Reader::wire` (for forward-only links) or `XorReader::wire_xor` (for bidirectional XOR links, used only for blocks of 65,536 kept rows or more whose word codes need more bits than the forward walks allow), the stage drains the matching number of retained row ranks from the corresponding byte's `OutQ16` queue in Pass 1's output buffer and writes one 4-byte entry `links[row]` per retained row.
+-
+-On the forward path, `fill_fwd_8` processes eight rows at a time without per-row bounds checks whenever a queue chunk has enough entries left; on the XOR path, `cell_xor_4x` XORs both endpoints into four cells at a stroke so a walker can traverse a cycle in either direction using a single link word per row. [The tour's chase](chase.md) takes forward links only. Wiring is the smallest of the eight stages by cycle share on the single-thread and streaming paths, yet it suffers the highest branch-miss rate in the entire decoder because band widths vary unpredictably across the 3,553 bands of an average Wikidata block.
+-
+-<aside class="il-gloss" markdown>**Why a 3.7% stage has a 12.5% branch-miss rate.** Wiring performs very few instructions per output byte (`0.43 Insns/B`), so almost every branch is either a band-width loop exit or a queue-chunk boundary check. On the i9, 42% of wiring's single-thread pipeline slots go to Bad Speculation—and in `10t_direct`, first-touch allocation and cache contention push its backend bound to 48% and halve its IPC from 1.55 to 1.02.</aside>
++Induction has grouped together rows that share a word. The walk needs to
++look up one particular row. Wiring connects the two. For each band, take
++the corresponding ranks from the byte's queue and pair each destination
++with the code for the word to write.
++
++If there are 89,874 retained rows we need 17 bits for a rank. That leaves
++15 of the 32 bits for a code in a forward link. A code that needs a 16th
++bit won't fit. The general constructor can allocate a second array for
++wide entries. Its XOR route instead requires a **non-wide** entry, a queue,
++at least 65,536 rows and a failed fit for the slab walk. Given the previous
++rank, XORing it out of the pair of neighbours recovers the next one.
++
++On the forward path, `fill_fwd_8` processes eight rows at a time without per-row bounds checks whenever a queue chunk has enough entries left; on the XOR path, `cell_xor_4x` XORs both endpoints into four cells at a stroke so a walker can traverse a cycle in either direction using a single link word per row. [The tour's chase](chase.md) takes forward links only. In the measured single-thread build wiring used 3.7% of cycles and about
++12.5% of its branches were mispredicted. These have different denominators.
++Variable band widths and queue boundaries are candidates to investigate.
++The counters alone don't assign misses to individual branches. Wiring IPC
++fell from 1.55 on the streaming path to 1.02 on the direct path, about a third.
+ 
+ ### What a band is, exactly
+ 
+@@ -52,7 +64,7 @@ $$
+ \end{aligned}
+ $$
+ 
+-Two Lean theorems certify that wiring is exact and bijective: `WordIET.eval_flip_eval` proves $S.\mathrm{eval}(S^{\mathrm{flip}}.\mathrm{eval}(k)) = k$ for every $k < m$, and `WordIET.toPerm` packages $S.\mathrm{eval}$ and $S^{\mathrm{flip}}.\mathrm{eval}$ into a verified bijection $\mathrm{Equiv.Perm}(\mathrm{Fin}\,m)$. In Rust, each sealed band supplies the source interval and word code, while the drained `OutQ16` rank supplies $\mathrm{startOf}(S.\mathrm{top}, b) + \delta$, materialising the lookup array `links[k] = (Ψ_m(k), code(k))` (or the XOR pair `prev(k) ⊕ next(k)`).
++In the mathematical model, `WordIET.eval_flip_eval` proves $S.\mathrm{eval}(S^{\mathrm{flip}}.\mathrm{eval}(k)) = k$ for every $k < m$, and `WordIET.toPerm` packages $S.\mathrm{eval}$ and $S^{\mathrm{flip}}.\mathrm{eval}$ into a verified bijection $\mathrm{Equiv.Perm}(\mathrm{Fin}\,m)$. These facts specify a target for the Rust writes. They do not check the array stores. In Rust, each sealed band supplies the source interval and word code, while the drained `OutQ16` rank supplies $\mathrm{startOf}(S.\mathrm{top}, b) + \delta$, materialising the lookup array `links[k] = (Ψ_m(k), code(k))` (or the XOR pair `prev(k) ⊕ next(k)`).
+ 
+ One further fact is proved about the retained map: on two rows of one F-bucket whose successors are both retained (the one-byte, literal rows) $\Psi_m$ is strictly increasing (`psi_m_strictMono_on_literal_bucket`). On the 233 blocks that is 0 descents in 21,571,902 adjacent literal pairs, and 99.4% of them advance the queue rank by exactly one, which is why literal bands are long runs and why every descent of $\Psi_m$ involves a non-literal row. The census of how this order decays under composition is in the [closure-decay atlas entry](https://github.com/lmmx/mibz2/blob/master/frontier/atlas/products/2026-12-22-closure-decay.md).
+ 

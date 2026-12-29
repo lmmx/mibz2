@@ -1,0 +1,25 @@
+Distribution 0.5.39 CPython 3.12.14 x86_64
+Wheel Python, stub and marker identical to entry tree
+Public names ['BZ2Decompressor', 'BZ2Reader', 'DecodeError', 'decompress', 'open']
+bytes whole, incremental, stdlib incremental ('bytes', 3200) ('bytes', 3200) ('bytes', 3200)
+bytearray whole, incremental, stdlib incremental ('bytes', 3200) ('bytes', 3200) ('bytes', 3200)
+memoryview whole, incremental, stdlib incremental TypeError TypeError ('bytes', 3200)
+threads None ('bytes', 3200)
+threads 0 ('bytes', 3200)
+threads 1 ('bytes', 3200)
+threads 2 ('bytes', 3200)
+threads -1 OverflowError
+r in context, temporary ('bytes', 3200) ('bytes', 3200)
+rb in context, temporary ('bytes', 3200) ('bytes', 3200)
+rt in context, temporary ('str', 3200) ValueError
+wb in context, temporary ValueError ValueError
+reader verified, start, one byte, all 1 [False, False, True]
+reader verified, start, one byte, all 2 [False, False, True]
+max_length -1 prefixes 100 handoff differences 0 first []
+max_length 0 prefixes 100 handoff differences 47 first [(1, (0, False, False, 0), (0, False, True, 0))]
+max_length 1 prefixes 100 handoff differences 1 first [(47, (1, False, False, 0), (1, False, True, 0))]
+max_length 3200 prefixes 100 handoff differences 53 first [(47, (3200, False, False, 0), (3200, False, True, 0))]
+max_length 3201 prefixes 100 handoff differences 0 first []
+mibz2._mibz2 extra call EOFError
+_bz2 extra call EOFError
+Candidate Python and stub AST equal after stripping docstrings

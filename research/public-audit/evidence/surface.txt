@@ -1,0 +1,10 @@
+Rendered crate items and members 432 with documentation 268
+Candidate declarations equal. Changed docs:
+bwt/struct.Segmented.html src/bwt.rs#L237-L240
+fn.decode_parallel.html src/lib.rs#L1409-L1414
+fn.decode_with.html src/lib.rs#L1463-L1486
+fn.scan.html src/read.rs#L767-L773
+index.html src/lib.rs#L1-L1604
+runs/fn.fill.html src/runs.rs#L1875-L1912
+struct.Error.html src/lib.rs#L413-L417
+struct.Scratch.html src/lib.rs#L457-L479
