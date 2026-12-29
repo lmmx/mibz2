@@ -280,3 +280,16 @@ removable charge. Require >=20% reduction in page storage. Check the
 Keep a rescue only with a way to eliminate a dominant cost. Up to three
 constructor experiments, two actual consumer variants. No contribution
 to a physical forecast from a free transformation.
+
+## E2. Safe masked table with a real provider
+
+C3 reserves at least 2^18 initialized link slots on ordinary large
+positioned blocks. Admit the fixed-width safe representation only
+when the table is already long enough. Match both E widths on that
+exact C3, original walk as control, same packet and order. Use the
+sum of per-block median paired net as the decisive sensitivity to
+the very noisy totals. Require >=7.791 ms for E2 (or one new way to
+eliminate a material conversion charge). Keep E1 marginal. If either
+the latter test passes or the estimated net after charging a plausible
+conversion in the prior work units crosses 3%, price the real spelling
+on one packet arm through CRC. Otherwise stop.

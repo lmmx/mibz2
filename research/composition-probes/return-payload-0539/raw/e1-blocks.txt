@@ -1,0 +1,8 @@
+stock sum median within block 14.8023525
+safe sum median within block 17.0460905
+pack sum median within block 19.6792345
+full sum median within block 25.9642545
+free sum median within block 16.1576075
+headroom sum median within block 10.385643
+increment sum median within block 3.7908125
+net sum median within block 5.587009

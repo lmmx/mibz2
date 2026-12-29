@@ -260,3 +260,22 @@ Inclusive construct_ranks retired-model instructions +13.92% and
 conditional misses +26.55%. This is extra discovery and repair work,
 not only VM variance. End the D forms. Neither 36% aligned contacts
 nor a fifth of BM8 removed make the front of this approach free.
+
+## E1. Carry the low-byte column and paired nibbles
+
+All 117 edited blocks use 17 or 18 index bits. Ordered page identities,
+tail lengths, every label, follower cycle and links after restoration
+exact against the live stock walk. 10,974,498 ordinary literals, 134
+other single-byte outputs. 429,856 quanta consume 20,633,088 B counting
+partial padding vs 27,160,552 B used (−24.03%). Fixed allocation
+−8,249,856 B. The ideal 16-code span replaces 9,059,289 singleton
+stores. This need not remove as many machine operations.
+
+Against stock, median over the ten paired totals shows 8.621 ms net
+headroom vs the 7.791 ms screen. But the range is −11.18 to +20.40.
+The separate medians of headroom and incremental cost give 8.882
+minus 1.410 = 7.472, and summing per-block paired medians gives only
+5.587. The historical literal ceiling is 6.069 ms even before paying.
+This is a marginal optimistic pass. There is no credible speedup yet.
+See if the table C3 already reserves eliminates the chain's safe
+index checks before downstream spend.

@@ -58,3 +58,4 @@ for name in seams partial; do
 done
 python3 "$D/seam_price.py" "$W/seams.csv"
 bash "$D/measure_d.sh" d3 "$W"
+bash "$D/packet.sh" e1 "$W"
