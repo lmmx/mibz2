@@ -22425,7 +22425,7 @@ mibz2's development is recorded in dated entries in [docs/journal/](<https://git
 
 Every work the [development journal](<https://lmmx.github.io/mibz2/background/journals/index.md>) cites, generated from [docs/journal/](<https://github.com/lmmx/mibz2/tree/master/docs/journal>) on each build of this site. A work is found by its arXiv number, DOI, Electronic Journal of Combinatorics article or publisher record, and by author and year where a curated record names it. Titles, authors and years come from the journal's own text and inventories, from the identifier (an arXiv number's year, an EJC volume's), or from the curated records in [bibliography.toml](<https://github.com/lmmx/mibz2/blob/master/docs/journal/bibliography.toml>), which say where each was checked. Nothing else is filled in.
 
-238 works cited and 528 screened, from 69 journal entries.
+242 works cited and 528 screened, from 70 journal entries.
 
 ## What the research used
 
@@ -22595,6 +22595,8 @@ Works the journal reads, discusses or relies on, newest first.
   Cited in [monodromy](<https://github.com/lmmx/mibz2/tree/master/docs/journal/monodromy>).
 - **Effective Whitney Stratification of Real Algebraic Varieties**. Martin Helmer, Anton Leykin, Vidit Nanda (2023). arXiv preprint. [arXiv:2307.05427](<https://arxiv.org/abs/2307.05427>)  
   Cited in [2026-11-24-algorithm-level](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-11-24-algorithm-level.md>).
+- **Gordon and Yun, Definitions 3–4**. (2023). arXiv preprint. [arXiv:2307.15777](<https://arxiv.org/abs/2307.15777>)  
+  Cited in [2026-12-29-storage-effects](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-29-storage-effects>).
 - **Lyndon Arrays in Sublinear Time**. Hideo Bannai, Jonas Ellert (2023). LIPIcs 274, ESA 2023, 14:1–14:16. [doi:10.4230/lipics.esa.2023.14](<https://doi.org/10.4230/lipics.esa.2023.14>)  
   Cited in [monodromy](<https://github.com/lmmx/mibz2/tree/master/docs/journal/monodromy>).
 - **Rapidgzip: Parallel Decompression and Seeking in Gzip Files Using Cache Prefetching**. Maximilian Knespel, Holger Brunst (2023). arXiv preprint. [arXiv:2308.08955](<https://arxiv.org/abs/2308.08955>)  
@@ -22729,6 +22731,8 @@ Works the journal reads, discusses or relies on, newest first.
   Cited in [2026-12-29-performance-interfaces](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-29-performance-interfaces>).
 - **Fully-Functional Suffix Trees and Optimal Text Searching in BWT-runs Bounded Space**. Travis Gagie, Gonzalo Navarro, Nicola Prezza (2018). arXiv preprint. [arXiv:1809.02792](<https://arxiv.org/abs/1809.02792>)  
   Cited in [2026-10-27-literature-reading](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-literature-reading.md>), [monodromy](<https://github.com/lmmx/mibz2/tree/master/docs/journal/monodromy>).
+- **Gordon’s TOPLAS formulation**. (2018). arXiv preprint. [arXiv:1808.02010](<https://arxiv.org/abs/1808.02010>)  
+  Cited in [2026-12-29-storage-effects](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-29-storage-effects>).
 - **Hall sets, Lazard sets and comma-free codes**. Dominique Perrin, Christophe Reutenauer (2018). Discrete Mathematics. [doi:10.1016/j.disc.2017.08.034](<https://doi.org/10.1016/j.disc.2017.08.034>) · [arXiv:1609.05438](<https://arxiv.org/abs/1609.05438>)  
   Cited in [monodromy](<https://github.com/lmmx/mibz2/tree/master/docs/journal/monodromy>).
 - **Inverse Lyndon words and inverse Lyndon factorizations of words**. Paola Bonizzoni, Clelia De Felice, Rocco Zaccagnino, Rosalba Zizza (2018). Advances in Applied Mathematics. [doi:10.1016/j.aam.2018.08.005](<https://doi.org/10.1016/j.aam.2018.08.005>) · [arXiv:1705.10277](<https://arxiv.org/abs/1705.10277>)  
@@ -22827,6 +22831,8 @@ Works the journal reads, discusses or relies on, newest first.
   Interleave several traversals of one inversion on one thread, so out-of-order execution keeps their loads in flight. This is mibz2's walk; what is new in mibz2 is finding the traversals in a bzip2 file that carries no metadata for them (bz2-decoder entry, 27 October). Precopy was tried and closed: +118% and +6% at four threads (the binding census, 5 November). The super-alphabet (an LF² table) remains untested as published.
 - **Algorithms for Combinatorial Systems: Well-Founded Systems and Newton Iterations**. Carine Pivoteau, Bruno Salvy, Michele Soria (2011). arXiv preprint. [arXiv:1109.2688](<https://arxiv.org/abs/1109.2688>)  
   Cited in [2026-12-05-algebra-of-computational-structures](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-05-algebra-of-computational-structures>).
+- **Atkey’s amortised resource analysis**. (2011). arXiv preprint. [arXiv:1104.1998](<https://arxiv.org/abs/1104.1998>)  
+  Cited in [2026-12-29-storage-effects](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-29-storage-effects>).
 - **Fast \\(q\\)-gram Mining on SLP Compressed Strings**. Keisuke Goto, Hideo Bannai, Shunsuke Inenaga, Masayuki Takeda (2011). arXiv preprint. [arXiv:1103.3114](<https://arxiv.org/abs/1103.3114>)  
   Cited in [2026-12-08-exchange](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-08-exchange>).
 - **Faster Radix Sort via Virtual Memory and Write-Combining**. Jan Wassenberg, Peter Sanders (2010). arXiv preprint. [arXiv:1008.2849](<https://arxiv.org/abs/1008.2849>)  
@@ -22913,6 +22919,8 @@ Works the journal reads, discusses or relies on, newest first.
   Cited in [2026-12-08-exchange](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-08-exchange>).
 - **Performance Assertion Checking**. (year unknown). [doi:10.1145/168619.168630](<https://doi.org/10.1145/168619.168630>)  
   Cited in [2026-12-17-performance-described-by-a-program](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-17-performance-described-by-a-program.md>), [2026-12-17-performance-model-proposal](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-17-performance-model-proposal.md>).
+- **Polymorphic Iterable Sequential Effect Systems**. (year unknown). [doi:10.1145/3450272](<https://doi.org/10.1145/3450272>)  
+  Cited in [2026-12-29-storage-effects](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-29-storage-effects>).
 - **prefix-free parsing**. (year unknown). [pmc.ncbi.nlm.nih.gov](<https://pmc.ncbi.nlm.nih.gov/articles/PMC6534911>)  
   Cited in [2026-12-02-pandedup-kmer-spectra-and-flat-spelling](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-02-pandedup-kmer-spectra-and-flat-spelling.md>).
 - **Publisher and contents**. (year unknown). [www.cambridge.org](<https://www.cambridge.org/core/books/algebraic-combinatorics-on-words/F0C477102253C41503EB7D6AE7C0F367>) · [www.cambridge.org](<https://www.cambridge.org/core/books/applied-combinatorics-on-words/C64AAEDFA9A2EFE97671453EADE29E6C>) · [www.cambridge.org](<https://www.cambridge.org/core/books/combinatorics-on-words/6FEBB4FCCB43895CCEFA8D69A0983374>)  
