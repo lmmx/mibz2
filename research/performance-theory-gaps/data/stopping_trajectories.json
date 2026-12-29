@@ -1,0 +1,167 @@
+{
+  "description": "Recovered multi-attempt investigation trajectories in mibz2 for retrospective stopping-policy replay. Every attempt has primary-source provenance, ordered sequence index, pre-attempt forecast (where available), local/VM proxy outcome, physical i9 outcome (where run), stage headroom pct, i9 minutes spent, and whether it produced an adopted or ship-directed gain.",
+  "trajectories": [
+    {
+      "id": "whole_output_fresh_memory",
+      "name": "Fresh-output memory provisioning & 2 KiB frame pool (Dec 22-29)",
+      "mechanism_family": "output_memory",
+      "stage_headroom_pct": 17.0,
+      "source": "frontier/deltas/2026-12-22-fresh-output-matched.md .. 2026-12-29-frame-demand-repeat-readback.md",
+      "attempts": [
+        {"idx": 1, "name": "direct-prefault-r2 (block-sized)", "forecast_pct": 3.0, "op_class": "new", "level": "i9", "i9_min": 10.45, "progress": false, "adopted": false, "gain_pct": -3.73, "switched_mechanism": false},
+        {"idx": 2, "name": "direct-prefault-128k", "forecast_pct": 6.0, "op_class": "new", "level": "i9", "i9_min": 16.50, "progress": false, "adopted": false, "gain_pct": 0.89, "switched_mechanism": false},
+        {"idx": 3, "name": "contended-first-touch diagnostic", "forecast_pct": 0.0, "op_class": "new", "level": "i9", "i9_min": 5.87, "progress": false, "adopted": false, "gain_pct": 0.0, "switched_mechanism": true},
+        {"idx": 4, "name": "ten-worker-mem-traffic A2 page tape", "forecast_pct": 2.2, "op_class": "new", "level": "i9", "i9_min": 51.77, "progress": false, "adopted": false, "gain_pct": -0.44, "switched_mechanism": true},
+        {"idx": 5, "name": "frame-pool (lazy pages + 2 KiB frames)", "forecast_pct": 1.12, "op_class": "new", "level": "i9", "i9_min": 12.15, "progress": true, "adopted": false, "gain_pct": 7.50, "switched_mechanism": true},
+        {"idx": 6, "name": "frame-demand-repeat (on-demand 2 KiB frames)", "forecast_pct": 7.22, "op_class": "recombined", "level": "i9", "i9_min": 11.43, "progress": true, "adopted": true, "gain_pct": 7.30, "switched_mechanism": false}
+      ]
+    },
+    {
+      "id": "stream_source_pool",
+      "name": "Streaming whole-block pool PR #3923 (Dec 23-28)",
+      "mechanism_family": "streaming_pool",
+      "stage_headroom_pct": 25.0,
+      "source": "frontier/deltas/2026-12-24-overnight-i9-readbacks.md .. 2026-12-28-stream-shared-readback.md",
+      "attempts": [
+        {"idx": 1, "name": "stream-source-pool (uncapped)", "forecast_pct": 15.0, "op_class": "new", "level": "i9", "i9_min": 24.22, "progress": false, "adopted": false, "gain_pct": 24.6, "switched_mechanism": false},
+        {"idx": 2, "name": "stream-pool-gate (C=6 cap)", "forecast_pct": 24.0, "op_class": "recombined", "level": "i9", "i9_min": 41.15, "progress": false, "adopted": false, "gain_pct": 19.5, "switched_mechanism": true},
+        {"idx": 3, "name": "stream-pool-predict (first-header)", "forecast_pct": 23.0, "op_class": "recombined", "level": "i9", "i9_min": 24.10, "progress": true, "adopted": false, "gain_pct": 20.3, "switched_mechanism": true},
+        {"idx": 4, "name": "stream-dispatch (full dispatch)", "forecast_pct": 16.5, "op_class": "recombined", "level": "i9", "i9_min": 78.12, "progress": false, "adopted": false, "gain_pct": 24.1, "switched_mechanism": false},
+        {"idx": 5, "name": "stream-placement (text returned)", "forecast_pct": 11.5, "op_class": "recombined", "level": "i9", "i9_min": 93.03, "progress": false, "adopted": false, "gain_pct": 21.9, "switched_mechanism": true},
+        {"idx": 6, "name": "stream-shared (shared cores ACCEPT)", "forecast_pct": 22.0, "op_class": "recombined", "level": "i9", "i9_min": 90.58, "progress": true, "adopted": true, "gain_pct": 21.7, "switched_mechanism": true}
+      ]
+    },
+    {
+      "id": "atlas_hill_climb_3814",
+      "name": "Atlas hill-climb kernel & i9 campaign (#3814, Dec 20-21)",
+      "mechanism_family": "composition",
+      "stage_headroom_pct": 25.0,
+      "source": "docs/journal/2026-12-20-atlas-hill-climb.md; frontier/deltas/2026-12-21-atlas-stack-i9-readback.md",
+      "attempts": [
+        {"idx": 1, "name": "B1/B2 MTF fast-paths", "forecast_pct": 1.5, "op_class": "new", "level": "vm_kernel", "i9_min": 0.0, "progress": false, "adopted": false, "gain_pct": -5.0, "switched_mechanism": false},
+        {"idx": 2, "name": "D2/D3/D13 tagged/SoA elim", "forecast_pct": 2.0, "op_class": "new", "level": "vm_kernel", "i9_min": 0.0, "progress": false, "adopted": false, "gain_pct": -10.1, "switched_mechanism": true},
+        {"idx": 3, "name": "G2/G1/G1b spell slot-len", "forecast_pct": 0.87, "op_class": "new", "level": "vm_kernel", "i9_min": 0.0, "progress": false, "adopted": false, "gain_pct": -1.9, "switched_mechanism": true},
+        {"idx": 4, "name": "A2/A6 huff overshoot & 2-blk", "forecast_pct": 1.94, "op_class": "new", "level": "vm_kernel", "i9_min": 0.0, "progress": false, "adopted": false, "gain_pct": -3.1, "switched_mechanism": true},
+        {"idx": 5, "name": "I1b AVX2 magic_scan", "forecast_pct": 1.51, "op_class": "new", "level": "i9", "i9_min": 2.14, "progress": true, "adopted": true, "gain_pct": 1.42, "switched_mechanism": true},
+        {"idx": 6, "name": "D1 BM8 elim (+D9)", "forecast_pct": 1.41, "op_class": "new", "level": "i9", "i9_min": 2.14, "progress": true, "adopted": true, "gain_pct": 0.95, "switched_mechanism": true},
+        {"idx": 7, "name": "D5 fused seal+wire", "forecast_pct": 0.35, "op_class": "new", "level": "i9", "i9_min": 2.14, "progress": false, "adopted": false, "gain_pct": -1.75, "switched_mechanism": true},
+        {"idx": 8, "name": "H2 settle-v6 CLMUL+prefix", "forecast_pct": 0.59, "op_class": "new", "level": "i9", "i9_min": 2.14, "progress": true, "adopted": true, "gain_pct": 1.67, "switched_mechanism": true}
+      ]
+    },
+    {
+      "id": "elimination_chain",
+      "name": "Elimination chain (Zorich -> V6 -> V6b -> P33/H33, Dec 18-21)",
+      "mechanism_family": "elimination",
+      "stage_headroom_pct": 9.1,
+      "source": "docs/journal/2026-12-19-v6-in-context.md; research/cost-map/results/retrospective-validation.json",
+      "attempts": [
+        {"idx": 1, "name": "Zorich batching (#3696)", "forecast_pct": 3.56, "op_class": "new", "level": "vm_kernel", "i9_min": 0.0, "progress": false, "adopted": false, "gain_pct": -1.32, "switched_mechanism": false},
+        {"idx": 2, "name": "V6 narrow elim (fill(0))", "forecast_pct": 0.35, "op_class": "recombined", "level": "i9", "i9_min": 37.14, "progress": false, "adopted": false, "gain_pct": 0.76, "switched_mechanism": true},
+        {"idx": 3, "name": "V6b direct link stores", "forecast_pct": 1.55, "op_class": "recombined", "level": "i9", "i9_min": 37.14, "progress": true, "adopted": true, "gain_pct": 1.46, "switched_mechanism": false},
+        {"idx": 4, "name": "P33/H33 bounded 33B pairs", "forecast_pct": -0.01, "op_class": "recombined", "level": "i9", "i9_min": 16.83, "progress": false, "adopted": false, "gain_pct": -0.29, "switched_mechanism": true}
+      ]
+    },
+    {
+      "id": "retained_to_front_ranks",
+      "name": "Retained ranks -> Front ranks -> Settled front ranks (Dec 20-26)",
+      "mechanism_family": "retained_ranks",
+      "stage_headroom_pct": 12.5,
+      "source": "frontier/deltas/2026-12-20-retained-rank-transfer.md .. 2026-12-26-settled-front-ranks-adopt-readback.md",
+      "attempts": [
+        {"idx": 1, "name": "#3786 A1 retained-ranks on split-flatq", "forecast_pct": 3.71, "op_class": "new", "level": "i9", "i9_min": 4.79, "progress": true, "adopted": true, "gain_pct": 3.71, "switched_mechanism": false},
+        {"idx": 2, "name": "#3812/#3824 retained-ranks on worker-stack", "forecast_pct": 3.78, "op_class": "recombined", "level": "i9", "i9_min": 20.76, "progress": true, "adopted": true, "gain_pct": 2.41, "switched_mechanism": false},
+        {"idx": 3, "name": "#3940 front-ranks i9 screen", "forecast_pct": 3.75, "op_class": "new", "level": "i9", "i9_min": 19.05, "progress": true, "adopted": false, "gain_pct": 4.00, "switched_mechanism": true},
+        {"idx": 4, "name": "#3940 front-ranks adopt", "forecast_pct": 4.00, "op_class": "recombined", "level": "i9", "i9_min": 29.48, "progress": true, "adopted": true, "gain_pct": 3.90, "switched_mechanism": false},
+        {"idx": 5, "name": "#4027 settled-front-ranks adopt (BzReader)", "forecast_pct": 4.00, "op_class": "recombined", "level": "i9", "i9_min": 64.58, "progress": true, "adopted": true, "gain_pct": 8.30, "switched_mechanism": true}
+      ]
+    },
+    {
+      "id": "strip_constructor_lb64",
+      "name": "One-pass strip constructor + LB64 (#4111, Dec 26)",
+      "mechanism_family": "strip_constructor",
+      "stage_headroom_pct": 8.0,
+      "source": "frontier/deltas/2026-12-26-strip-constructor-lb64-readback.md",
+      "attempts": [
+        {"idx": 1, "name": "H81 strip constructor", "forecast_pct": 2.1, "op_class": "new", "level": "i9", "i9_min": 10.76, "progress": true, "adopted": true, "gain_pct": 0.82, "switched_mechanism": false},
+        {"idx": 2, "name": "b2v9 strip constructor", "forecast_pct": 2.3, "op_class": "new", "level": "i9", "i9_min": 10.76, "progress": true, "adopted": false, "gain_pct": 0.76, "switched_mechanism": false},
+        {"idx": 3, "name": "LB64 width-class spelling", "forecast_pct": 1.0, "op_class": "new", "level": "i9", "i9_min": 10.76, "progress": false, "adopted": false, "gain_pct": -4.11, "switched_mechanism": true}
+      ]
+    },
+    {
+      "id": "law_aware_mathematics_3821",
+      "name": "Law-aware mathematics kernel suite (#3821, Dec 20)",
+      "mechanism_family": "simd_kernel_suite",
+      "stage_headroom_pct": 15.0,
+      "source": "docs/journal/2026-12-20-law-aware-mathematics.md; research/cost-map/results/calibration-record-2026-12-20.tsv",
+      "attempts": [
+        {"idx": 1, "name": "A1_B9_u32_2blk (huff)", "forecast_pct": 2.76, "op_class": "new", "level": "vm_kernel", "i9_min": 0.0, "progress": false, "adopted": false, "gain_pct": -3.0, "switched_mechanism": false},
+        {"idx": 2, "name": "A1_B10_u16_2blk (huff)", "forecast_pct": 2.51, "op_class": "new", "level": "vm_kernel", "i9_min": 0.0, "progress": false, "adopted": false, "gain_pct": -15.2, "switched_mechanism": false},
+        {"idx": 3, "name": "A2_ymmmtf_2blk_alg", "forecast_pct": 2.60, "op_class": "new", "level": "vm_kernel", "i9_min": 0.0, "progress": false, "adopted": false, "gain_pct": -7.0, "switched_mechanism": true},
+        {"idx": 4, "name": "A2_ymmmtf_2blk_tbl", "forecast_pct": 2.60, "op_class": "new", "level": "vm_kernel", "i9_min": 0.0, "progress": false, "adopted": false, "gain_pct": -0.88, "switched_mechanism": false},
+        {"idx": 5, "name": "B1_elim2_z2_symm", "forecast_pct": 1.53, "op_class": "new", "level": "vm_kernel", "i9_min": 0.0, "progress": false, "adopted": false, "gain_pct": -3.28, "switched_mechanism": true},
+        {"idx": 6, "name": "B3_pass1_avx2_scan", "forecast_pct": 1.29, "op_class": "new", "level": "vm_kernel", "i9_min": 0.0, "progress": false, "adopted": false, "gain_pct": -10.0, "switched_mechanism": true},
+        {"idx": 7, "name": "C1_spell16_avx2", "forecast_pct": 1.61, "op_class": "new", "level": "vm_kernel", "i9_min": 0.0, "progress": false, "adopted": false, "gain_pct": -0.3, "switched_mechanism": true},
+        {"idx": 8, "name": "C2_cluster96_barrier", "forecast_pct": 2.06, "op_class": "new", "level": "vm_kernel", "i9_min": 0.0, "progress": false, "adopted": false, "gain_pct": -1.8, "switched_mechanism": true},
+        {"idx": 9, "name": "C1_spell8_xmm (Batch 0 i9 DROP)", "forecast_pct": 0.18, "op_class": "new", "level": "i9", "i9_min": 10.7, "progress": false, "adopted": false, "gain_pct": -3.20, "switched_mechanism": false}
+      ]
+    },
+    {
+      "id": "big_leaps_3815",
+      "name": "Big Leaps L05-R / L07-R / L14-R (#3815, Dec 20)",
+      "mechanism_family": "big_leaps",
+      "stage_headroom_pct": 20.0,
+      "source": "docs/journal/2026-12-20-big-leaps.md; research/cost-map/results/calibration-record-2026-12-20.tsv",
+      "attempts": [
+        {"idx": 1, "name": "L05-R DirectBandScatter", "forecast_pct": 6.83, "op_class": "new", "level": "vm_kernel", "i9_min": 0.0, "progress": false, "adopted": false, "gain_pct": -24.6, "switched_mechanism": false},
+        {"idx": 2, "name": "L07-R 4-lane Barrett CLMUL", "forecast_pct": 2.26, "op_class": "new", "level": "vm_kernel", "i9_min": 0.0, "progress": false, "adopted": false, "gain_pct": -6.0, "switched_mechanism": true},
+        {"idx": 3, "name": "L14-R 6-lane chase + XMM MTF", "forecast_pct": 4.10, "op_class": "new", "level": "vm_kernel", "i9_min": 0.0, "progress": false, "adopted": false, "gain_pct": -4.0, "switched_mechanism": true}
+      ]
+    },
+    {
+      "id": "carried_facts_3791",
+      "name": "Carried-facts cross-stage handoffs (#3791/#3794, Dec 20)",
+      "mechanism_family": "elim_seal_wiring",
+      "stage_headroom_pct": 8.0,
+      "source": "docs/journal/2026-12-20-astra-codesign.md; frontier/deltas/2026-12-20-width-queue-transfer.md",
+      "attempts": [
+        {"idx": 1, "name": "R1 clean-word interior certs (VM)", "forecast_pct": 0.71, "op_class": "new", "level": "vm_kernel", "i9_min": 0.0, "progress": false, "adopted": false, "gain_pct": -5.65, "switched_mechanism": false},
+        {"idx": 2, "name": "W1 three width queues (i9)", "forecast_pct": 0.78, "op_class": "new", "level": "i9", "i9_min": 4.76, "progress": false, "adopted": false, "gain_pct": -0.29, "switched_mechanism": true}
+      ]
+    },
+    {
+      "id": "ten_worker_memory_local",
+      "name": "Ten-worker memory traffic 12 local variants + A2 i9 (#4104, Dec 26)",
+      "mechanism_family": "output_memory",
+      "stage_headroom_pct": 17.0,
+      "source": "frontier/deltas/2026-12-26-ten-worker-memory-traffic.md; research/composition-probes/ten-worker-memory-traffic/LEDGER.md",
+      "attempts": [
+        {"idx": 1, "name": "A1 smaller queue chunks", "forecast_pct": 0.5, "op_class": "new", "level": "vm_kernel", "i9_min": 0.0, "progress": false, "adopted": false, "gain_pct": -0.5, "switched_mechanism": false},
+        {"idx": 2, "name": "B1 read strips in place", "forecast_pct": 0.8, "op_class": "new", "level": "vm_kernel", "i9_min": 0.0, "progress": false, "adopted": false, "gain_pct": -1.2, "switched_mechanism": true},
+        {"idx": 3, "name": "C1 keep cuts table", "forecast_pct": 0.6, "op_class": "new", "level": "vm_kernel", "i9_min": 0.0, "progress": false, "adopted": false, "gain_pct": -0.8, "switched_mechanism": true},
+        {"idx": 4, "name": "A2 separate page tape (i9)", "forecast_pct": 2.2, "op_class": "new", "level": "i9", "i9_min": 51.77, "progress": false, "adopted": false, "gain_pct": -0.44, "switched_mechanism": true}
+      ]
+    },
+    {
+      "id": "fallback_forward_table_4110",
+      "name": "Fallback two-byte forward table (#4110, Dec 26-27)",
+      "mechanism_family": "fallback_table",
+      "stage_headroom_pct": 35.0,
+      "source": "frontier/deltas/2026-12-26-forward-fallback-adopt-readback.md; 2026-12-27-fallback-crossover-readback.md",
+      "attempts": [
+        {"idx": 1, "name": "forward-fallback-adopt (always on)", "forecast_pct": 14.0, "op_class": "new", "level": "i9", "i9_min": 26.10, "progress": false, "adopted": false, "gain_pct": 27.7, "switched_mechanism": false},
+        {"idx": 2, "name": "fallback-crossover (3/4 block gate)", "forecast_pct": 24.0, "op_class": "recombined", "level": "i9", "i9_min": 58.83, "progress": false, "adopted": false, "gain_pct": 16.2, "switched_mechanism": true}
+      ]
+    },
+    {
+      "id": "direct_lifecycle_4113",
+      "name": "Direct lifecycle shared thread scope & t16 (#4113, Dec 27)",
+      "mechanism_family": "parallel_scheduling",
+      "stage_headroom_pct": 10.0,
+      "source": "frontier/deltas/2026-12-27-direct-lifecycle-readback.md",
+      "attempts": [
+        {"idx": 1, "name": "t16 16 KiB emit tile", "forecast_pct": 0.4, "op_class": "new", "level": "i9", "i9_min": 25.55, "progress": false, "adopted": false, "gain_pct": 0.03, "switched_mechanism": false},
+        {"idx": 2, "name": "life shared thread scope", "forecast_pct": 0.6, "op_class": "new", "level": "i9", "i9_min": 25.55, "progress": false, "adopted": false, "gain_pct": 1.56, "switched_mechanism": true}
+      ]
+    }
+  ]
+}
