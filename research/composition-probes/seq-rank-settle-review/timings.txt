@@ -1,0 +1,26 @@
+# Printed summaries, 4-CPU Xeon VM at 2.30 GHz, CPU 2. Raw samples were not kept.
+## trial = c8bd0071's lazy overlay (producer c92ce3b1) over stock; control = a copy of stock; rss is the trial's
+default L1        n=15 base    139.8 ms  trial 1.0224 [1.0140, 1.0360]  control 0.9999 [0.9808, 1.0173]  rss 1.016 (+280 KiB)
+default L2        n=15 base    103.7 ms  trial 1.1703 [1.1616, 1.2163]  control 0.9969 [0.9901, 1.0081]  rss 1.014 (+252 KiB)
+default L3        n=15 base     86.9 ms  trial 0.9621 [0.9448, 0.9958]  control 1.0013 [0.9930, 1.0111]  rss 1.000 (+0 KiB)
+default L4        n=15 base     84.1 ms  trial 0.9009 [0.8846, 0.9277]  control 1.0025 [0.9879, 1.0354]  rss 1.000 (+0 KiB)
+default L9        n=15 base     69.8 ms  trial 0.9053 [0.8872, 0.9142]  control 1.0100 [0.9807, 1.0411]  rss 1.000 (+0 KiB)
+jcc     L1        n=15 base    142.0 ms  trial 1.0258 [0.9747, 1.0352]  control 0.9892 [0.9600, 0.9936]  rss 1.013 (+240 KiB)
+jcc     L2        n=15 base    111.3 ms  trial 1.1726 [1.1486, 1.2212]  control 1.0103 [0.9712, 1.0348]  rss 1.014 (+260 KiB)
+jcc     L3        n=15 base     92.6 ms  trial 0.9560 [0.9128, 0.9703]  control 0.9902 [0.9407, 1.0074]  rss 1.000 (+0 KiB)
+default wikidata  n=12 base    251.4 ms  trial 0.9109 [0.8691, 0.9285]  control 0.9943 [0.9564, 1.0085]  rss 1.014 (+368 KiB)
+jcc     wikidata  n=12 base    244.2 ms  trial 0.9209 [0.9078, 0.9741]  control 1.0016 [0.9906, 1.0390]  rss 1.012 (+304 KiB)
+default pattern   n=60 base    116.2 ms  trial 0.9979 [0.9897, 1.0062]  control 1.0037 [0.9959, 1.0099]  rss 1.000 (+0 KiB)
+jcc     pattern   n=60 base    131.2 ms  trial 1.0010 [0.9979, 1.0047]  control 1.0027 [0.9979, 1.0095]  rss 1.000 (+0 KiB)
+jcc     distinct  n=4 base   5140.1 ms  trial 0.9337 [0.8706, 1.0624]  control 0.9966 [0.9401, 1.0059]  rss 1.002 (+464 KiB)
+## REPAIRED = the same overlay with ranks.rs from #3940 at 0918f871, over stock; rss is REPAIRED's
+default L1        n=12 base    149.0 ms  trial 1.0051 [0.9684, 1.0421]  REPAIRED 0.8720 [0.8529, 0.9288]  rss 1.040 (+724 KiB)
+default L2        n=12 base    109.1 ms  trial 1.1744 [1.1504, 1.2983]  REPAIRED 0.9029 [0.8624, 1.0017]  rss 1.041 (+740 KiB)
+default L3        n=12 base    114.4 ms  trial 0.9287 [0.9120, 1.0208]  REPAIRED 0.9716 [0.9115, 1.0125]  rss 1.000 (+0 KiB)
+default L9        n=12 base     95.1 ms  trial 0.8942 [0.8528, 0.9205]  REPAIRED 0.9073 [0.8762, 0.9571]  rss 1.000 (+0 KiB)
+default wikidata  n=12 base    344.3 ms  trial 0.9064 [0.9009, 0.9172]  REPAIRED 0.9283 [0.9159, 0.9457]  rss 1.033 (+872 KiB)
+jcc     L1        n=12 base    160.6 ms  trial 1.0121 [0.9688, 1.0354]  REPAIRED 0.8633 [0.8557, 0.9114]  rss 1.049 (+892 KiB)
+jcc     L2        n=12 base    108.8 ms  trial 1.2022 [1.1572, 1.2258]  REPAIRED 0.8744 [0.8688, 0.9037]  rss 1.050 (+900 KiB)
+## the repaired producer over the c92ce3b1 one; control = a copy of the c92ce3b1 build
+default wikidata  n=20 c92c    243.2 ms  repaired-over-c92c 1.0373 [0.9956, 1.0470]  control 1.0108 [0.9868, 1.0666]  rss 1.018 (+480 KiB)
+jcc     wikidata  n=20 c92c    260.9 ms  repaired-over-c92c 1.0158 [0.9853, 1.0403]  control 0.9852 [0.9529, 1.0175]  rss 1.025 (+656 KiB)
