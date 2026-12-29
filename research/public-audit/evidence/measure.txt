@@ -1,0 +1,131 @@
+release-0534-apis/run-20261220T205027Z b3abc0040d69f116b230e5870513524262754acbc326e67a7a0b8fadc9ab754c 1536
+mibz2-whole 2.81 2.88 3.14 3.16 0.37 0.38 match
+mibz2-inmem 4.74 5.22 5.65 5.67 0.69 0.67 match
+mibz2-inmem-lent 4.99 5.43 5.74 5.95 0.70 0.69 match
+mibz2 4.83 4.91 5.49 5.50 0.78 0.81 match
+mibz2-mem-lent 4.40 4.52 4.96 5.02 0.76 0.75 match
+mibz2-file 0.70 0.72 0.74 0.72 0.48 0.47 match
+mibz2-file-inmem 0.70 0.71 0.73 0.73 0.44 0.43 match
+mibz2-file-whole 0.64 0.65 0.67 0.68 0.25 0.25 match
+rows in order: Wikidata x1, x4, text. Each pair base then candidate, GB/s by median process wall
+release-scaling/run-20261227T220253Z f38af608b82fc23188842f453319b1dd6ab499fb6db007aaf81711ebc99dd97d 240
+corpus threads arm rounds median GB/s process and (if available) api / geomean paired time ratios to first arm
+wikidata 1 mibz2 10 0.990/1.00000
+wikidata 1 mibz2@base 10 0.931/1.06989
+wikidata 1 lbzip2 10 0.084/11.88649
+wikidata 2 mibz2 10 1.748/1.00000
+wikidata 2 mibz2@base 10 1.666/1.05181
+wikidata 2 lbzip2 10 0.157/11.16498
+wikidata 4 mibz2 10 3.204/1.00000
+wikidata 4 mibz2@base 10 3.009/1.05412
+wikidata 4 lbzip2 10 0.294/10.73867
+wikidata 8 mibz2 10 5.216/1.00000
+wikidata 8 mibz2@base 10 5.216/1.00222
+wikidata 8 lbzip2 10 0.408/12.80076
+wikidata 10 mibz2 10 5.343/1.00000
+wikidata 10 mibz2@base 10 5.329/1.00707
+wikidata 10 lbzip2 10 0.410/13.02074
+wikidata 12 mibz2 10 4.676/1.00000
+wikidata 12 mibz2@base 10 4.614/1.06911
+wikidata 12 lbzip2 10 0.412/11.49684
+wikidata 16 mibz2 10 4.564/1.00000
+wikidata 16 mibz2@base 10 4.645/0.96472
+wikidata 16 lbzip2 10 0.419/10.51034
+wikidata 20 mibz2 10 4.574/1.00000
+wikidata 20 mibz2@base 10 4.634/0.97682
+wikidata 20 lbzip2 10 0.426/10.26937
+release-scaling/decode-parallel-20261227T221429Z 1fcb6cd035d538aacb6cf5603ac35f79bf9ddff2cb5940c3ccfd605919e26100 160
+corpus threads arm rounds median GB/s process and (if available) api / geomean paired time ratios to first arm
+wikidata 1 mibz2-whole 10 0.488/1.00000 0.521/1.00000
+wikidata 1 mibz2-whole@base 10 0.501/0.97990 0.535/0.97922
+wikidata 2 mibz2-whole 10 1.191/1.00000 1.425/1.00000
+wikidata 2 mibz2-whole@base 10 1.157/1.03090 1.372/1.04201
+wikidata 4 mibz2-whole 10 1.841/1.00000 2.514/1.00000
+wikidata 4 mibz2-whole@base 10 1.775/1.03860 2.383/1.05426
+wikidata 8 mibz2-whole 10 2.530/1.00000 4.092/1.00000
+wikidata 8 mibz2-whole@base 10 2.564/0.98972 4.087/1.00429
+wikidata 10 mibz2-whole 10 2.364/1.00000 4.358/1.00000
+wikidata 10 mibz2-whole@base 10 2.379/1.00518 4.438/0.98404
+wikidata 12 mibz2-whole 10 2.896/1.00000 5.754/1.00000
+wikidata 12 mibz2-whole@base 10 2.956/1.02441 5.759/1.03034
+wikidata 16 mibz2-whole 10 2.939/1.00000 5.740/1.00000
+wikidata 16 mibz2-whole@base 10 2.935/1.00250 5.708/1.01358
+wikidata 20 mibz2-whole 10 2.917/1.00000 5.741/1.00000
+wikidata 20 mibz2-whole@base 10 2.925/0.97292 5.712/0.97973
+release-scaling/decode-parallel-20261227T224630Z 471ae5e990841ccb75e416f2ce63a35f50c948a971d043961c1660fda338ebf0 96
+corpus threads arm rounds median GB/s process and (if available) api / geomean paired time ratios to first arm
+wikidata 10 mibz2-whole 12 3.219/1.00000 5.830/1.00000
+wikidata 10 mibz2-whole@base 12 3.146/1.01649 5.721/1.02149
+wikidata 20 mibz2-whole 12 3.185/1.00000 5.741/1.00000
+wikidata 20 mibz2-whole@base 12 3.202/1.00175 5.778/1.00463
+wikidata-x4 10 mibz2-whole 12 3.671/1.00000 6.736/1.00000
+wikidata-x4 10 mibz2-whole@base 12 3.628/1.01104 6.644/1.02493
+wikidata-x4 20 mibz2-whole 12 3.637/1.00000 6.739/1.00000
+wikidata-x4 20 mibz2-whole@base 12 3.617/1.00351 6.641/1.00794
+release-scaling/in-memory-20261227T222128Z fedca519bcdbe3ccafacf6e598c577ac4fec4c90c10dfbb36613533898a2c1ac 640
+corpus threads arm rounds median GB/s process and (if available) api / geomean paired time ratios to first arm
+wikidata 1 mibz2-inmem 10 1.001/1.00000
+wikidata 1 mibz2-inmem-lent 10 1.028/0.99290
+wikidata 1 mibz2-mem 10 0.566/1.76701
+wikidata 1 mibz2-mem-lent 10 0.578/1.72792
+wikidata 2 mibz2-inmem 10 1.832/1.00000
+wikidata 2 mibz2-inmem-lent 10 1.896/0.96185
+wikidata 2 mibz2-mem 10 1.680/1.08969
+wikidata 2 mibz2-mem-lent 10 1.742/1.04896
+wikidata 4 mibz2-inmem 10 3.118/1.00000
+wikidata 4 mibz2-inmem-lent 10 3.180/0.99121
+wikidata 4 mibz2-mem 10 2.882/1.09595
+wikidata 4 mibz2-mem-lent 10 2.913/1.08023
+wikidata 8 mibz2-inmem 10 4.755/1.00000
+wikidata 8 mibz2-inmem-lent 10 4.999/0.99286
+wikidata 8 mibz2-mem 10 4.284/1.11922
+wikidata 8 mibz2-mem-lent 10 4.351/1.09273
+wikidata 10 mibz2-inmem 10 4.854/1.00000
+wikidata 10 mibz2-inmem-lent 10 5.229/0.95180
+wikidata 10 mibz2-mem 10 4.369/1.11370
+wikidata 10 mibz2-mem-lent 10 4.401/1.10557
+wikidata 12 mibz2-inmem 10 4.782/1.00000
+wikidata 12 mibz2-inmem-lent 10 5.108/0.92762
+wikidata 12 mibz2-mem 10 4.342/1.09233
+wikidata 12 mibz2-mem-lent 10 4.328/1.14763
+wikidata 16 mibz2-inmem 10 4.793/1.00000
+wikidata 16 mibz2-inmem-lent 10 5.229/0.91286
+wikidata 16 mibz2-mem 10 4.267/1.12714
+wikidata 16 mibz2-mem-lent 10 4.293/1.13088
+wikidata 20 mibz2-inmem 10 4.777/1.00000
+wikidata 20 mibz2-inmem-lent 10 5.191/0.92369
+wikidata 20 mibz2-mem 10 4.258/1.11913
+wikidata 20 mibz2-mem-lent 10 4.254/1.12895
+wikidata-x4 1 mibz2-inmem 10 1.030/1.00000
+wikidata-x4 1 mibz2-inmem-lent 10 1.064/0.96826
+wikidata-x4 1 mibz2-mem 10 0.621/1.66765
+wikidata-x4 1 mibz2-mem-lent 10 0.638/1.63231
+wikidata-x4 2 mibz2-inmem 10 1.942/1.00000
+wikidata-x4 2 mibz2-inmem-lent 10 1.999/0.96699
+wikidata-x4 2 mibz2-mem 10 1.806/1.07565
+wikidata-x4 2 mibz2-mem-lent 10 1.862/1.04363
+wikidata-x4 4 mibz2-inmem 10 3.470/1.00000
+wikidata-x4 4 mibz2-inmem-lent 10 3.491/1.00386
+wikidata-x4 4 mibz2-mem 10 3.286/1.06240
+wikidata-x4 4 mibz2-mem-lent 10 3.317/1.06559
+wikidata-x4 8 mibz2-inmem 10 5.779/1.00000
+wikidata-x4 8 mibz2-inmem-lent 10 5.976/0.97063
+wikidata-x4 8 mibz2-mem 10 5.138/1.12265
+wikidata-x4 8 mibz2-mem-lent 10 5.154/1.12191
+wikidata-x4 10 mibz2-inmem 10 5.755/1.00000
+wikidata-x4 10 mibz2-inmem-lent 10 6.477/0.88873
+wikidata-x4 10 mibz2-mem 10 5.212/1.10729
+wikidata-x4 10 mibz2-mem-lent 10 5.221/1.10462
+wikidata-x4 12 mibz2-inmem 10 5.773/1.00000
+wikidata-x4 12 mibz2-inmem-lent 10 6.381/0.91783
+wikidata-x4 12 mibz2-mem 10 5.165/1.13343
+wikidata-x4 12 mibz2-mem-lent 10 5.187/1.11588
+wikidata-x4 16 mibz2-inmem 10 5.809/1.00000
+wikidata-x4 16 mibz2-inmem-lent 10 6.428/0.91860
+wikidata-x4 16 mibz2-mem 10 5.133/1.17710
+wikidata-x4 16 mibz2-mem-lent 10 5.152/1.12678
+wikidata-x4 20 mibz2-inmem 10 5.749/1.00000
+wikidata-x4 20 mibz2-inmem-lent 10 6.250/0.92044
+wikidata-x4 20 mibz2-mem 10 5.132/1.20040
+wikidata-x4 20 mibz2-mem-lent 10 5.137/1.14871
+Open rows checked 233 17/18-bit 232

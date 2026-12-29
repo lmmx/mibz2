@@ -1,0 +1,203 @@
+diff --git a/docs/site/concepts/couriers.md b/docs/site/concepts/couriers.md
+index c75066c78..3276678d6 100644
+--- a/docs/site/concepts/couriers.md
++++ b/docs/site/concepts/couriers.md
+@@ -4,8 +4,10 @@ description: "mibz2's premise, memory-level parallelism in the inverse BWT, expl
+ 
+ # Why 32 couriers beat one: understanding memory-level parallelism
+ 
+-Most of a bzip2 decode is one loop, the inverse Burrows–Wheeler transform's walk, and that
+-loop spends most of its time waiting for memory. mibz2 doesn't make memory any faster. It
++In the ordinary inverse Burrows–Wheeler transform, a single loop can
++dominate the decode. This page follows the full-table walk on large blocks.
++[Open](how-it-works.md) applies the same idea to a shorter table, with
++different lane counts. mibz2 doesn't make memory any faster. It
+ keeps many of the walk's memory requests in flight at once, so the waits overlap. That is
+ **memory-level parallelism** (MLP), and it is the library's basic premise.
+ 
+@@ -28,10 +30,9 @@ That is the ordinary inverse BWT:
+   larger than most cores' L2 cache.
+ - **The walk.** Start at the block's primary index. Each step loads the current row's
+   entry, writes its byte, and takes the next row from the same entry. The next row is
+-  anywhere in the table, so the load usually misses the cache.
++  potentially anywhere in the table. A jump to a cold cache line can mean a long wait.
+ - **The wait.** The step after can't start until that load returns, because its address
+-  is in the load's result. A chain of dependent loads keeps one miss in flight, and the
+-  core idles through each one.
++  is in the load's result. That chain has to wait. What else could the core do meanwhile?
+ 
+ <figure class="cr-fig">
+ <svg viewBox="0 0 640 130" role="img" aria-label="One courier: a short step, then a long wait for the next address, the core idle during each wait"><text x="86" y="41" class="cr-t" text-anchor="end">courier 1</text><text x="86" y="77" class="cr-t" text-anchor="end">the core</text><rect x="96" y="66" width="528" height="16" class="cr-idle"/><rect x="96" y="30" width="5.5" height="16" class="cr-work"/><rect x="102.5" y="30" width="168.5" height="16" class="cr-wait"/><rect x="96" y="66" width="5.5" height="16" class="cr-work"/><rect x="272" y="30" width="5.5" height="16" class="cr-work"/><rect x="278.5" y="30" width="168.5" height="16" class="cr-wait"/><rect x="272" y="66" width="5.5" height="16" class="cr-work"/><rect x="448" y="30" width="5.5" height="16" class="cr-work"/><rect x="454.5" y="30" width="168.5" height="16" class="cr-wait"/><rect x="448" y="66" width="5.5" height="16" class="cr-work"/><text x="186.8" y="22" class="cr-t" text-anchor="middle">waiting for the next address (a cache miss)</text><text x="113.5" y="98" class="cr-t">idle: nothing to do until the address comes back</text><path d="M98.8 86v8" class="cr-mark"/><text x="92" y="98" class="cr-t" text-anchor="end">a step</text><text x="624" y="124" class="cr-t" text-anchor="end">time →</text></svg>
+diff --git a/docs/site/concepts/how-it-works.md b/docs/site/concepts/how-it-works.md
+index c372cab75..dbf53e626 100644
+--- a/docs/site/concepts/how-it-works.md
++++ b/docs/site/concepts/how-it-works.md
+@@ -4,30 +4,41 @@ description: "How mibz2's threads, eight-stage Open pipeline, deferred direct pl
+ 
+ # How it works
+ 
+-*Updated for v0.5.33 and the [stage-by-stage cost map](../stages/index.md) (previously synced at v0.5.18).*
+-
+-mibz2 decodes bzip2 streams byte for byte as libbzip2 1.0.8 defines them, checking every block CRC and stream CRC while running blocks in parallel across CPU cores and exploiting memory-level parallelism within each block. For the full mathematical, hardware-counter, and proof-anchored breakdown of each phase, start at [Decoder stages](../stages/index.md).
++A bzip2 block has a start marker and no length field. As the symbols arrive
++we can find out where the next block begins. Inside the block we have a
++similar problem on a much smaller scale. Once we have reconstructed the last
++column, each lookup tells us where the next byte comes from. We can overlap
++several walks, and sometimes we can shorten the walk itself.
+ 
+ ## The eight-stage Open pipeline
+ 
+-On compressible blocks—such as structured text and JSON dumps, which make up the primary Wikidata workload—mibz2 runs [Open](../blog/2026-11-19-open-returns.md) (`bwt::OpenCells`), avoiding a full per-row T-vector altogether. Each block passes through eight stages:
++The [film](film.md) shows how to turn a run of equal bytes into a group
++of rows that all move by the same offset. [Open](../blog/2026-11-19-open-returns.md)
++uses those groups to build a smaller table. Building it takes work. The
++decoder looks at the symbols and run records for each block, so even two
++blocks in one file can take different routes.
++
++Here are the eight jobs on the Open route. The [measurements](../stages/index.md)
++separate them in an older build. In 0.5.39 the move-to-front decoder can
++queue retained ranks as it goes, saving the separate sweep in job 3.
+ 
+ 1. **[Huffman decoding](../stages/huffman.md)** unpacks canonical Huffman codes from the bit stream via a 10-bit $K \le 3$ root table and hands downstream workers a compact one-byte-per-symbol buffer (`SymBuf`) with a sparse escape list for symbol `256` (shipped in v0.5.29).
+-2. **[MTF and runs](../stages/mtf-and-runs.md)** undoes move-to-front (keeping the top 32 symbols in two vector registers) and bijective base-2 RLE2, emitting compact two-byte `(byte, run_len)` records directly without materialising the 900 KiB column $L$.
++2. **[MTF and runs](../stages/mtf-and-runs.md)** undoes move-to-front (keeping the top 32 symbols in two vector registers) and bijective base-2 RLE2, emitting compact two-byte `(byte, run_len)` records directly without materialising the up to 900,000-byte column $L$.
+ 3. **[Pass 1](../stages/pass-1.md)** sweeps those run records once: short ("thin") runs of width $\le 16$ are stored sixteen-at-a-stroke via AVX2 into per-byte `OutQ16` rank queues carved out of the block's own output buffer, while long ("thick") runs become strips for induction.
+-4. **[Induction and elimination](../stages/induction.md)** builds an open-complement discrete interval exchange and repeatedly eliminates thick strips from the right end (`WordIET.step`), replacing the full $n$-row permutation by its first-return map onto the $m$ retained thin rows while collecting skipped bytes into return words on a flat tape.
++4. **[Induction and elimination](../stages/induction.md)** builds an open-complement discrete interval exchange and repeatedly eliminates thick strips from the right end (`WordIET.step`), replacing the full $n$-row permutation by its first-return map onto the $m$ retained rows (including the marked row) while collecting skipped bytes into return words on a flat tape.
+ 5. **[Wiring](../stages/wiring.md)** pairs the sealed bands from induction with Pass 1's per-byte rank queues to write out the navigable `4 B × m` links array (forward edges, or bidirectional XOR edges when a block's word codes are too many for the forward walks).
+-6. **[The tour's chase](../stages/chase.md)** cuts the tour into 96 segments at anchors in the links array and runs interleaved pointer-chasing lanes in lockstep, hiding L2/L3 cache latency while recording the cycle's 16-bit word codes into tour pages. Since v0.5.35 there are twelve lanes (`run_out_u16_const_bits`) when a retained row's index takes 17 or 18 bits, as on 99.6% of Open Wikidata blocks, and eight (`run_out_u16_v2_fast`) at any other width.
++6. **[The tour's chase](../stages/chase.md)** cuts the tour into 96 segments at anchors in the links array and runs interleaved pointer-chasing lanes in lockstep, overlapping dependent walks while recording the cycle's 16-bit word codes into tour pages. Since v0.5.35 there are twelve lanes (`run_out_u16_const_bits`) when a retained row's index takes 17 or 18 bits, as on 99.6% of Open Wikidata blocks, and eight (`run_out_u16_v2_fast`) at any other width.
+ 7. **[Spelling](../stages/spelling.md)** walks the chased tour pages linearly, expanding literals, inline words ($\le 16$ B), and `LONG` flat-tape slices into the decoded pre-RLE1 bytes (evacuating remaining tour pages into `edges` when in-place output catches up).
+-8. **[Settle](../stages/settle.md)** expands any four-byte RLE1 quartets and verifies the MSB-first IEEE CRC-32. On ten-thread streaming workers (`StreamDecoder`), settlement is fused into 8 KiB L1-hot chunks during spelling (`PageSettlement::settle`), cutting the combined cycle cost of spelling, RLE1, and CRC by 44% compared with the separate passes still used by single-thread `mibz2::decode`.
++8. **[Settle](../stages/settle.md)** expands any four-byte RLE1 quartets and verifies the MSB-first IEEE CRC-32. The streaming worker can do this in chunks of about 8 KiB as it spells. The calling-thread route can finish the block in separate passes.
+ 
+ ## Threads
+ 
+-How those eight stages are scheduled across cores depends on the entry point and thread count:
++- **Calling thread.** Rust's `decode`, `BzReader::new` and `decode_blocks` route each block through `SeqRouted`. Even a very repetitive block can have too few run records for Open. Below one record per 64 rows, the ordinary calling-thread run route goes to Cells.
++- **Streaming.** With `BzReader::parallel`, the scanner reads Huffman symbols in order. Workers can finish out of order. The reader waits for the next block due. Four slots per requested thread is the starting window. The plan can scale it down. The 12 MiB ready threshold applies backpressure while keeping work available for the workers. It doesn't bound total memory.
++- **Input in memory, output a block at a time.** `BzReader::parallel_in_memory` can share the search for possible block starts across a pool. The actual chain of blocks decides which results to deliver. Outside the pool's supported configurations it can use the streaming reader.
++- **Whole output.** To write blocks side by side we need their lengths *after* expanding the counts. On eligible machines `decode_parallel` tries direct placement. A plan can work out a length before spelling the bytes. If the attempt declines, the streaming assembly path decides the result, including any error.
+ 
+-- **Single-threaded (`decode`, `BzReader::new`, `decode_blocks`).** All eight stages run sequentially on the calling thread through `decode_block_compact`. Open runs `try_run` → `try_walk_direct` (`spell_direct_no_settle`), followed by separate `rle::unrle` and `crc::crc32` passes (`finish`).
+-- **Streaming parallel (`StreamDecoder`, `BzReader::parallel`).** One dedicated **scanner** thread decodes each block's header and compact Huffman stream in order—finding block boundaries exactly without searching for block magic, so an accidental magic inside payload data is never mistaken for a block—and hands `SymBuf` items to a pool of independent **workers** (eight workers plus one scanner on a ten-core i9-10900K, chosen by `Plan::for_threads` from live topology and L3 cache size). Each worker runs stages 2 through 8 with fused L1-hot `spell_settle`, and the **reader** consumes finished blocks in order, surfacing any block error only once every earlier block has been read. Memory stays bounded by `SLOTS_PER_THREAD = 4` in-flight slots, recycled output pools, and a `READY_BYTES` (12 MiB) unread cap.
+-- **Direct whole-output parallel (`decode_parallel` on high thread counts, v0.5.31–v0.5.33).** When decoding an entire in-memory `.bz2` slice with ten or more unpinned threads on desktop hardware (outputs up to 1 GiB before v0.5.36, which decodes larger ones once too), `placed::contiguous::budget::attempt_budget` locates candidate 48-bit block magics in parallel (`magic_scan`), letting every worker decode Huffman streams concurrently. For admissible Open blocks, workers run the **deferred interval tour** (`interval_rle::edited_length` → `Program::record` → `Program::emit`, v0.5.33) to learn each block's exact post-RLE1 length before the chase and spell directly into the caller's contiguous output slice with CRC folded in 32 KiB tiles. Any speculative mismatch or refusal falls back seamlessly to the verified streaming path.
++The last two decisions differ. For example, on Linux x86-64 with the required kernels, unlimited CPU quota and shared affinity over ten physical cores, eight requested threads can qualify for the reader pool. Direct placement requires at least ten there. See [Which API should I use?](../getting-started/which-api.md).
+ 
+ ## Fallback BWT walks
+ 
+@@ -40,9 +51,9 @@ Not every bzip2 block benefits from Open's thick-strip elimination. mibz2 routes
+ 
+ Open's core inversion algorithm is backed by two separate machine-checked [Lean 4](https://lean-lang.org/){ .il-ref } developments ([Proving what unsafe Rust takes on trust](../blog/2026-12-19-proving-what-unsafe-rust-takes-on-trust.md)) and an empirical cost model ([Costs defined by the proof](../blog/2026-12-19-costs-defined-by-the-proof.md)):
+ 
+-- **Mathematical correctness & abstract costs (`research/lean-bwt/`):** Six zero-`sorry` modules over [Mathlib](https://github.com/leanprover-community/mathlib4) prove that `WordIET.ofColumn` equals $\mathrm{LF}_L$, that right-end `WordIET.step` preserves the discrete [Poincaré](https://en.wikipedia.org/wiki/Poincar%C3%A9_recurrence_theorem){ .il-ref } first-return map and return words across all four cases, that `tourReadout` recovers every non-empty block (including periodic and malformed columns), and that exact conservation laws link steps, removed rows, interval drops, tour length, and spelled bytes.
++- **Mathematical correctness & abstract costs (`research/lean-bwt/`):** Six zero-`sorry` modules over [Mathlib](https://github.com/leanprover-community/mathlib4) prove that `WordIET.ofColumn` equals $\mathrm{LF}_L$, that right-end `WordIET.step` preserves the discrete [Poincaré](https://en.wikipedia.org/wiki/Poincar%C3%A9_recurrence_theorem){ .il-ref } first-return map and return words across all four cases, that, given the representation and start hypotheses, `tourReadout` agrees with the reference walk even on an arbitrary column, that a genuine BWT with its primary row gives back its source (including periodic input), and that exact conservation laws link steps, removed rows, interval drops, tour length, and spelled bytes.
+ - **Unsafe loop memory safety (Anneal, [Section 9](https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-anneal-trial.md#9-full-eliminate_narrow-loop-proof-plans-ac-and-wordiet-bridge-statement)):** On research branch `research/anneal-elimination-chain-v6` (`ad6bd04c0`), all 18/18 callable bodies of the extracted Narrow elimination kernel—including `put_cold_raw`, `join_word`, all four branch helpers, and the full `eliminate_narrow_raw` loop—are verified against Rust MIR across 16,327 zero-`sorry` Lean lines (proving `step_out_of_range()` unreachable; untainted `con-ron` replay; covers shipped code only if V6/V6b merges).
+-- **Hardware cost map & planner (`research/cost-map/`, [PR #3759](https://github.com/lmmx/mibz2/pull/3759)):** Joining those Lean-defined counts block by block against Intel Core i9-10900K counters splits algorithmic work from machine price per unit across every stage, prices microarchitectural headroom (`i9-floors.json`), and validates candidate interventions before implementation—see [Decoder stages](../stages/index.md) for the live tables and [Lean API docs](https://lmmx.github.io/mibz2/lean/LeanBwt.html) for the formal definitions.
++- **Hardware cost map & planner (`research/cost-map/`, [PR #3759](https://github.com/lmmx/mibz2/pull/3759)):** Joining those Lean-defined counts block by block against Intel Core i9-10900K counters splits algorithmic work from machine price per unit across every stage, prices microarchitectural headroom (`i9-floors.json`), and suggests which interventions to test—see [Decoder stages](../stages/index.md) for the live tables and [Lean API docs](https://lmmx.github.io/mibz2/lean/LeanBwt.html) for the formal definitions.
+ 
+ ## SIMD kernels and portability
+ 
+@@ -50,4 +61,4 @@ Open's core inversion algorithm is backed by two separate machine-checked [Lean
+ 
+ - **x86-64:** BMI2 (`shlx`/`shrx`/`bzhi`) for Huffman decoding and MTF bitmask walks; AVX2 for MTF run-record generation (`front_avx2_u8`), Pass 1 sixteen-at-a-stroke queue stores (`process_chunk_slot8_avx2`), 2-load RLE1 expansion (`unrle_avx2_2load`), and fused clean-RLE1+CRC scanning; PCLMULQDQ (SSE4.1/SSSE3) for four-lane CRC-32 folding.
+ - **aarch64:** NEON twins for MTF and RLE1, and PMULL for hardware CRC-32 folding.
+-- **Portable core:** Induction, wiring, the tour's chase, spelling, and the 32-chain segmented walk are portable Rust (with an AVX2 path for `LONG` copies in spelling, on by default since v0.5.35, and one in wiring), so their algorithmic gains hold across both x86-64 and aarch64.
++- **Portable core:** Induction, wiring, the tour's chase, spelling, and the 32-chain segmented walk are portable Rust (with an AVX2 path for `LONG` copies in spelling, on by default since v0.5.35, and one in wiring), but the timings on the i9 do not predict the gain on another processor.
+diff --git a/docs/site/index.md b/docs/site/index.md
+index 9cfd93b44..1044ad5f1 100644
+--- a/docs/site/index.md
++++ b/docs/site/index.md
+@@ -16,16 +16,20 @@ description: "A bzip2 decoder built for memory-level parallelism."
+ 
+ </div>
+ 
+-mibz2 decodes bzip2. It is block-parallel, as lbzip2 is. Within a block, its inverse BWT
+-is walked as 32 interleaved chains, so a core keeps many of the walk's cache-missing loads
+-in flight instead of one.
++mibz2 decodes bzip2. It is block-parallel, as lbzip2 is. Within a block,
++undoing the Burrows–Wheeler transform takes a walk through a table. Each lookup
++gives us a byte and the address of the next lookup.
+ 
+ Think of a courier who learns each address only on arriving at the last one: the bike is
+ fast, but most of the time goes on waiting to find out where to go next. That is the
+-ordinary inverse BWT. mibz2 runs 32 such delivery chains through one dispatch centre, so
+-while one waits for its next address, the others move. None of them travels faster; the
+-waits overlap. [Why 32 couriers beat one](concepts/couriers.md) explains the idea, where
+-it stops paying, and what has been measured.
++ordinary inverse BWT. On a large full table,
++mibz2 can follow 32 chains on one core. None of them travels faster. The waits
++overlap. [Why 32 couriers beat one](concepts/couriers.md) explains how.
++
++Can we leave out some stops altogether? Where many rows make the same move,
++we can work out shortcuts for them together. One lookup can then give us a
++whole word. We still have to look up the next word, so it pays to have several
++walks on the go here too. [Watch nine steps become one](concepts/film.md#first-return).
+ 
+ - Its output is byte for byte libbzip2's, and every block CRC and stream CRC is checked.
+ - It runs on any x86-64 or aarch64 CPU. Its SIMD kernels (AVX2, PCLMULQDQ) are chosen at
+diff --git a/docs/site/stages/index.md b/docs/site/stages/index.md
+index 79c3410ce..45c0cadba 100644
+--- a/docs/site/stages/index.md
++++ b/docs/site/stages/index.md
+@@ -4,17 +4,24 @@ description: "How a bzip2 block travels through mibz2's eight decoding stages, w
+ 
+ # Decoder stages
+ 
+-A compressed `.bz2` block arrives as a stream of canonical Huffman codes and leaves as verified, byte-exact output matching libbzip2. Between those two boundaries, mibz2's fastest route ([Open](../blog/2026-11-19-open-returns.md)) executes eight distinct stages: [Huffman decoding](huffman.md), [MTF and runs](mtf-and-runs.md), [Pass 1](pass-1.md), [induction and elimination](induction.md), [wiring](wiring.md), [the tour's chase](chase.md), [spelling](spelling.md), and [settle](settle.md). Each stage has its own mathematical contract, its own Rust hot loop, and its own hardware bottleneck.
++Each page follows one job in the Open decoder. A job can be easy to count and
++hard to time. A join through six rows and a join through six thousand rows
++each count once. They need not copy the same number of bytes or find their
++data in the same cache.
+ 
+-Understanding why mibz2 decodes Wikidata at nearly six gigabytes a second on ten cores—yet still sits short of its ten-gigabyte-a-second research destination—requires separating two questions that raw benchmarks conflate. The first is algorithmic: how many abstract units of work (symbols, runs, elimination steps, retained rows, or output bytes) does the input force any implementation of this algorithm to perform? The second is machine-level: how many nanoseconds or cycles does a given compiled loop and processor spend per unit? As [Costs defined by the proof](../blog/2026-12-19-costs-defined-by-the-proof.md) established by joining mibz2's [Lean 4](https://lean-lang.org/){ .il-ref } formalisation with Intel Core i9-10900K hardware counters, within any fixed binary the abstract counts explain almost all block-to-block variation in stage time, so each stage's cost is its abstract count multiplied by a machine price per unit.
++The [cost map](../blog/2026-12-19-costs-defined-by-the-proof.md) compares
++these counts with measured time. Read the fit alongside each estimate. For
++example, the Pass 1 fit has $R^2=0.714$ on the sampled blocks. A fitted price
++per run is an estimate for that build and workload. The headroom figures
++ask what a lower price would save if the rest stayed the same.
+ 
+ For a first look without the machinery, [the film](../concepts/film.md) follows one small text from its packed block to the finished letters in twenty narrated minutes, and its page says which of its plain words stands for which term here.
+ 
+-<aside class="il-gloss" markdown>**Generated figures, never typed twice.** Herein every cycle share, abstract count, regression slope, source line link, and lever table across this section is rendered directly from data files under `research/cost-map/results/` by `docs/scripts/render_stages.py`. The documentation build checks that every page agrees with the data files and that every linked Lean declaration and Rust function still sits at its cited line, so new hardware measurements update the site mechanically rather than drifting apart.</aside>
++<aside class="il-gloss" markdown>**Reading the figures.** The cycle split below is for 0.5.33. The abstract counts cover 233 Open blocks of one Wikidata copy. The cycle experiment used four copies. In 0.5.39 some paths combine jobs that were measured separately. The build checks the generated sections against the cost-map files. Prose, proof scope and whether a path runs by default need separate checks.</aside>
+ 
+ ## Stacked decomposition of a full decode
+ 
+-The figure below decomposes a complete decode of the four-copy Wikidata benchmark (`wikidata-x4.bz2`) across the three execution paths measured in [the i9 stage-counter readback](https://github.com/lmmx/mibz2/pull/3718). At one thread, `mibz2::decode` runs every stage sequentially on the calling thread, including separate RLE1 expansion and CRC-32 passes over the decoded block. At ten threads on the streaming path (`StreamDecoder`), one dedicated scanner thread decodes Huffman symbols while eight workers finish blocks in parallel and fuse RLE1 checking with CRC-32 inside L1-resident tiles during spelling (`spell_settle`). At ten threads on the direct whole-output path (`decode_parallel`), workers spell straight into the contiguous destination buffer through the deferred interval tour, paying kernel first-touch page faults inside `spelling` while eliminating per-block copies.
++The figure below decomposes a complete decode of the four-copy Wikidata benchmark (`wikidata-x4.bz2`) across the three execution paths measured in [the i9 stage-counter readback](https://github.com/lmmx/mibz2/pull/3718). In that build, at one thread, `mibz2::decode` runs every stage sequentially on the calling thread, including separate RLE1 expansion and CRC-32 passes over the decoded block. At ten threads on the streaming path (`StreamDecoder`), one dedicated scanner thread decodes Huffman symbols while eight workers finish blocks in parallel and fuse RLE1 checking with CRC-32 inside L1-resident tiles during spelling (`spell_settle`). At ten threads on the direct whole-output path (`decode_parallel`), workers spell straight into the contiguous destination buffer through the deferred interval tour, paying kernel first-touch page faults inside `spelling` while eliminating per-block copies.
+ 
+ <!-- stages:begin overview-stacked-svg -->
+ <figure class="bf-fig">
+diff --git a/docs/site/stages/mtf-and-runs.md b/docs/site/stages/mtf-and-runs.md
+index 0cec3dc7b..e05d5a440 100644
+--- a/docs/site/stages/mtf-and-runs.md
++++ b/docs/site/stages/mtf-and-runs.md
+@@ -6,7 +6,7 @@ description: "Stage 2 of mibz2: move-to-front decoding and RLE2 run expansion, i
+ 
+ A bzip2 encoder does not feed the Burrows–Wheeler [last column](../blog/2026-12-08-taking-a-bwt-apart.md) $L$ straight into Huffman coding. Because $L$ contains long stretches of identical bytes and strong local recency bias, bzip2 first passes $L$ through a move-to-front (MTF) transform, which turns every equal-byte run into a streak of zeros, and then encodes each streak of zeros in bijective base 2 using two special symbols, `RUNA` and `RUNB` (known as RLE2). Stage 2 undoes both transforms at once and, on compressible blocks, emits compact two-byte [run records](../blog/2026-11-08-bwt-runs-from-mtf-codes.md) `(byte, run_len)` directly—skipping the step of writing out a full 900 KiB byte column altogether.
+ 
+-**Since 0.5.38, `decode_parallel` usually goes one step further.** With AVX2, at least eight physical cores and at least as many threads as cores, this stage writes no run records either: it queues each run's ranks for the [Open kernel](../blog/2026-11-19-open-returns.md) itself, and [Pass 1](pass-1.md) is skipped ([#3940](https://github.com/lmmx/mibz2/pull/3940)). Since 0.5.39 the readers do the same, with AVX2, whatever the number of threads or cores ([#4027](https://github.com/lmmx/mibz2/pull/4027)). The rest of this page describes the stage that writes records, which every block the new front declines still uses.
++**Since 0.5.38, `decode_parallel` can go one step further.** On eligible blocks on the direct route, this stage writes no run records either: it queues each run's ranks for the [Open kernel](../blog/2026-11-19-open-returns.md) itself, and [Pass 1](pass-1.md) is skipped ([#3940](https://github.com/lmmx/mibz2/pull/3940)). Since 0.5.39 the readers do the same, on eligible blocks across thread counts ([#4027](https://github.com/lmmx/mibz2/pull/4027)). The rest of this page describes the stage that writes records, which every block the new front declines still uses.
+ 
+ <!-- stages:begin mtf-and-runs-summary -->
+ | Dimension | Measured value (Wikidata x4 / 233 Open blocks) |
+diff --git a/docs/site/stages/pass-1.md b/docs/site/stages/pass-1.md
+index 759657c31..6fceaa102 100644
+--- a/docs/site/stages/pass-1.md
++++ b/docs/site/stages/pass-1.md
+@@ -6,7 +6,13 @@ description: "Stage 3 of mibz2: Pass 1 symbol counting, BWT column layout, thick
+ 
+ With the run records of the Burrows–Wheeler last column $L$ in hand, the decoder enters Open's inversion pipeline. A classical bzip2 decoder would now write out a full $4n$-byte navigation table assigning every single row $i \in [0, n)$ its Last-to-First successor $\mathrm{LF}(i)$. Open refuses to pay that cost on compressible text. Instead, Pass 1 makes a single linear sweep over the run records, splitting the column into two classes: short ("thin") runs of at most sixteen rows, whose retained rank coordinates are appended to per-byte queues inside the block's own output buffer, and long ("thick") runs wider than sixteen rows, which are recorded as compact strips for [induction and elimination](induction.md).
+ 
+-**Since 0.5.38, `decode_parallel` usually skips this stage.** With AVX2, at least eight physical cores and at least as many threads as cores, its [move-to-front stage](mtf-and-runs.md) queues the ranks and lists the strips itself, because it already knows each run's byte, width and position when it would have written the record. There is then no run record to write and no sweep to read it back. On an i9-10900K with ten threads, four Wikidata copies took 0.96 of the time against the same source without it ([#3940](https://github.com/lmmx/mibz2/pull/3940)). Since 0.5.39 the readers skip it too, with AVX2, whatever the number of threads or cores ([#4027](https://github.com/lmmx/mibz2/pull/4027)). Blocks the new front declines still run Pass 1 as described here, and the measurements on this page are of that separate stage.
++**Since 0.5.38, `decode_parallel` can skip the separate sweep.** On eligible blocks on the direct route, its [move-to-front stage](mtf-and-runs.md) queues the ranks and lists the strips itself, because it already knows each run's byte, width and position when it would have written the record. There is then no run record to write and no sweep to read it back. On an i9-10900K with ten threads, four Wikidata copies took 0.96 of the time against the same source without it ([#3940](https://github.com/lmmx/mibz2/pull/3940)). Since 0.5.39 the readers skip it too, on eligible blocks across thread counts ([#4027](https://github.com/lmmx/mibz2/pull/4027)). Blocks the new front declines still run Pass 1 as described here, and the measurements on this page are of that separate stage.
++
++The rank path checks more than AVX2. On x86-64 it also checks BMI2, LZCNT
++and POPCNT, the symbol count and whether symbol 256 needs an escape.
++If you see the same byte 130 times in succession, the ordinary record path
++can write widths 127 and 3. That is **one** maximal run. Classifying the
++three remaining rows as a separate thin run would change which rows survive.
+ 
+ <!-- stages:begin pass-1-summary -->
+ | Dimension | Measured value (Wikidata x4 / 233 Open blocks) |

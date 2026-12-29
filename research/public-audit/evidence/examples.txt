@@ -1,0 +1,14 @@
+audit README.md Rust OK
+Python NameError: name 'compressed' is not defined
+audit docs/site/getting-started/quickstart.md Rust OK
+audit docs/site/reference/rust.md Rust OK
+candidate README.md Rust OK
+Python OK
+candidate docs/site/getting-started/quickstart.md Rust OK
+candidate docs/site/reference/rust.md Rust OK
+t=1 window=4 whole, loan, push OK
+t=2 window=8 whole, loan, push OK
+t=4 window=16 whole, loan, push OK
+t=10 window=40 whole, loan, push OK
+8 spans appended across 2 streams
+altered block 1: scan yielded span, later StreamCrc. Range BlockCrc at 0. Reader InvalidData at 1 after 99981 bytes

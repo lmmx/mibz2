@@ -1,0 +1,248 @@
+diff --git a/README.md b/README.md
+index fe49407cc..6593818c2 100644
+--- a/README.md
++++ b/README.md
+@@ -7,10 +7,9 @@
+ [![MIT OR Apache-2.0](https://img.shields.io/crates/l/mibz2.svg)](https://github.com/lmmx/mibz2/blob/master/LICENSE-MIT)
+ 
+ A bzip2 decoder built for memory-level parallelism. It is block-parallel like lbzip2.
+-Within a block, compressible blocks invert straight from move-to-front run records
+-(`Cells` and `OpenCells`), and all other blocks fall back to a T-vector walked as 32
+-interleaved chains, keeping many of the walk's cache-missing loads in flight instead of
+-one.
++Within a block, each step of the ordinary inverse BWT tells us where to look next.
++mibz2 can turn long runs in the last column into shortcuts. It can also follow
++several chains on one core, so one lookup can be under way while another waits.
+ 
+ - Its output is byte for byte libbzip2's, and every block CRC and stream CRC is checked.
+ - It runs on any x86-64 or aarch64 CPU. Its SIMD kernels (AVX2, PCLMULQDQ) are chosen at
+@@ -33,13 +32,13 @@ pip install mibz2   # Python 3.10+ (abi3 wheels: Linux x86-64 and aarch64, macOS
+ 
+ - **Every block's CRC is checked before any of that block's bytes are returned.** A block
+   whose CRC does not match returns none of its bytes: the error comes instead.
+-- **Each stream's combined CRC is checked at the stream's end.** The bytes of a stream's
+-  blocks are returned as each block is verified, before the stream's own CRC has been
+-  read. A streaming caller has the whole stream verified only once a read reaches its end
++- **Each stream's combined CRC is checked at the stream's end.** A reader can
++  return verified blocks before reporting a bad stream checksum.
++  A streaming caller has the whole input verified only once a read reaches its end
+   without an error; until then what it has read is provisional (in Python,
+   `BZ2Reader.verified`).
+-- **An error says where decoding failed** (`Error { block, bit }`): which block, and the
+-  bit it starts at. A damaged bit can be found later than where it lies, since the input
++- **An error says where decoding failed** (`Error { kind, block, bit }`). The block and bit are optional.
++  A damaged bit can be found later than where it lies, since the input
+   is only known to be wrong once something it encodes fails a check.
+ - **bzip2 1.0 and later output is decoded** (libbzip2 1.0.8's format). Randomised blocks,
+   written only by bzip2 0.9.0 and earlier, are refused with their own error (see
+@@ -50,7 +49,9 @@ pip install mibz2   # Python 3.10+ (abi3 wheels: Linux x86-64 and aarch64, macOS
+ ```python
+ import mibz2
+ 
+-data = mibz2.decompress(open("file.bz2", "rb").read())  # a whole .bz2, on every CPU
++with open("file.bz2", "rb") as source:
++    compressed = source.read()
++data = mibz2.decompress(compressed)
+ data = mibz2.decompress(compressed, threads=1)           # or on one thread
+ 
+ # a path or a binary file object, decoded as it is read (a buffered binary file)
+@@ -76,9 +77,12 @@ let same = mibz2::decode_parallel(&data, 4)?;
+ // any Read, as a Read: on this thread, or block-parallel on 4 worker threads
+ let mut out = Vec::new();
+ mibz2::BzReader::new(std::fs::File::open("file.bz2")?).read_to_end(&mut out)?;
++assert_eq!(out, text);
++out.clear();
+ mibz2::BzReader::parallel(std::fs::File::open("file.bz2")?, 4).read_to_end(&mut out)?;
++assert_eq!(out, same);
+ 
+-// the block boundaries (each block's header and Huffman symbols read, nothing decoded),
++// the block boundaries (headers and Huffman symbols read, no output produced),
+ // then any range of whole blocks decoded on its own, on any thread: a caller's own
+ // parallelism, or a sweep over block-aligned segments
+ for span in mibz2::scan(&data) {
+@@ -93,37 +97,24 @@ for span in mibz2::scan(&data) {
+ 
+ | API | what |
+ |---|---|
+-| `decode`, `decode_parallel(data, threads)` | a whole .bz2 in memory (on this thread with `bwt::Cells`, or parallel via `StreamDecoder::new`) |
++| `decode`, `decode_parallel(data, threads)` | a whole .bz2 in memory (on this thread with per-block routing, or in parallel with a guarded direct write and a streaming fallback) |
+ | `BzReader::new(r)`, `with_kernels(r, kernels)`, `BzReader::parallel(r, threads)`, `parallel_with(r, threads, slots, kernels)`, `parallel_planned(r, plan, slots, kernels)` | a `Read` and `BufRead` adaptor (`fill_buf` lends the current decoded block directly); a bad stream is an `io::Error` (`InvalidData`) wrapping `mibz2::Error` |
+-| `StreamDecoder::new(threads, slots, kernels)`, `planned(plan, slots, kernels)` | the push form: `write` compressed chunks from one thread (reusing buffers via `spare`), `read` decoded bytes from another, or borrow them a block at a time without a copy with `next_block` (a `BlockGuard` that returns its buffer to the decoder when dropped), `close`, `cancel`; at most `slots` blocks in flight |
+-| `scan(data)` → `BlockSpan { index, start_bit, end_bit, crc, stream, level }` | block boundaries, without decoding |
++| `StreamDecoder::new(threads, slots, kernels)`, `planned(plan, slots, kernels)` | the push form: `write` compressed chunks from one thread (reusing buffers via `spare`), `read` decoded bytes from another, or borrow them a block at a time without a copy with `next_block` (a `BlockGuard` that returns its buffer to the decoder when dropped), `close`, `cancel`; a block window based on `slots` and the plan |
++| `scan(data)` → `BlockSpan { index, start_bit, end_bit, crc, stream, level }` | reads headers and Huffman symbols, checks combined CRCs from stored CRCs at stream ends, produces no decoded bytes |
+ | `decode_blocks(data, start_bit, end_bit, level, kernels, out)` → `Range` | a range of whole blocks, each CRC checked; `combine(...)` computes a stream's combined CRC |
+ | `Error { kind: ErrorKind, block, bit }` | what is wrong with the input, and where |
+ | `Kernels::detect()`, `Kernels::scalar()`, `restrict(avx2, clmul)`, `unsafe new_unchecked(avx2, clmul)`; `avx2()`, `clmul()` | the SIMD kernels, or the portable ones, or fewer; safe code cannot claim a feature the CPU lacks |
+-| `bwt::InverseBwt` (`Cells`, `OpenCells`, `LazyCells`, `Segmented`, `Plain`, `Cooperative<K>`), `decode_with::<I>`, `StreamDecoder::with_inverse::<I>` | the inverse-BWT kernel, swappable and timeable as part of the whole decoder (`Cells` is the calling-thread and `< 8`-worker default; `OpenCells` runs from 8 workers; `Segmented` is the multi-chain fallback and `Scratch`'s default parameter) |
+-
+-**How the threads are spent** (`Plan::for_threads`, the default for `decode_parallel`,
+-`BzReader::parallel`, `StreamDecoder::new` and Python's `threads`, whose default `None` is every
+-CPU the process may use):
+-- **Below 6 physical cores, or where the topology can't be read:** one block a worker thread.
+-- **Up to 10 threads, each with a physical core of its own:** one block a worker thread.
+-- **More threads than physical cores, on 8 to 10 of them:** one block a worker, one worker a
+-  core. The other hardware threads stay idle: on the i9-10900K, workers on a core's second
+-  hardware thread were slower, not faster.
+-  - **On the i9-10900K itself:** at 10 threads or more, eight `OpenCells` workers unpinned
+-    (six at exactly 10 threads, seven at exactly 12), and six at 10 threads when pinned one
+-    CPU per core, with the window scaled to them; at 4 to 7 threads
+-    unpinned, the plan's workers also run `OpenCells`. This is the profile measured; another
+-    CPU, even one of the same shape, keeps the generic plan.
+-- **Otherwise** (11 or more threads on 11 or more cores, or more threads than cores on 6 or 7
+-  of them): teams of 2 threads sharing each block, as many as fit the L3.
+-
+-From 8 workers (`LAZY_FROM_THREADS`), each worker switches from `Cells` to `OpenCells`
+-(open-return interval-exchange elimination with `LazyCells` fallback), which keeps less
+-working memory per block when many workers contend for shared L3 cache. The window, the
+-blocks in flight (`SLOTS_PER_THREAD`, 4 per thread asked for), is scaled to the teams or
+-trimmed workers the plan runs, and plain workers also cap unread decoded bytes at
+-`READY_BYTES` (12 MiB).
++| `bwt::InverseBwt` (`Cells`, `OpenCells`, `LazyCells`, `Segmented`, `Plain`, `Cooperative<K>`), `decode_with::<I>`, `StreamDecoder::with_inverse::<I>` | the inverse-BWT kernel, swappable and timeable as part of the whole decoder (`decode` routes between `OpenCells` and `Cells` per block. `Segmented` is the multi-chain fallback and `Scratch`'s default parameter) |
++
++**How the threads are spent.** A thread count is a request. The streaming
++decoder chooses workers or teams and can adjust the worker count and block
++window for the available cores. A worker can run `OpenCells` even with just
++two threads requested. Blocks still come out in order.
++
++With the whole input in memory, `BzReader::parallel_in_memory` can look for
++block starts in parallel and lend you one decoded block at a time. Use
++`decode_parallel` if you want the whole result in one buffer. See
++[Which API should I use?](https://lmmx.github.io/mibz2/getting-started/which-api/).
+ 
+ The output is the same on every plan: only the speed can differ. To choose another plan, pass it
+ explicitly: `BzReader::parallel_planned(r, plan, slots, kernels)` or
+diff --git a/docs/site/concepts/checks.md b/docs/site/concepts/checks.md
+index a5db6433f..ad46fc60a 100644
+--- a/docs/site/concepts/checks.md
++++ b/docs/site/concepts/checks.md
+@@ -12,10 +12,15 @@ before an error are exactly the stream's up to the bad block.
+ 
+ ## Stream CRCs, at the stream's end
+ 
+-Each stream's combined CRC is checked at the stream's end. The bytes of a stream's blocks
+-are returned as each block is verified, before the stream's own CRC has been read. So a
+-streaming caller has the whole stream verified only once a read reaches its end without
+-an error: until then, what it has read is provisional.
++Each stream's combined CRC is checked at the stream's end. A reader can return every byte of a stream and still report a checksum error on
++the next read. For example, damage only the combined CRC of a one-block stream.
++The block still passes its own check. Counting the expected bytes won't catch
++the damage. Read through to EOF and handle any error before accepting the result.
++
++The scanner can read ahead of the caller. A whole-buffer decode returns an error
++instead of a partial result. Rust's `scan` checks the combination of the stored
++block CRCs as it reaches each trailer. Only decoding a block checks those stored
++bits against its bytes.
+ 
+ In Python, [`BZ2Reader.verified`][mibz2.BZ2Reader.verified] turns true only when a read
+ returns the end with every block's and stream's CRC matched.
+@@ -23,7 +28,9 @@ returns the end with every block's and stream's CRC matched.
+ ## Where an error was found
+ 
+ An error says where decoding failed: in Rust `Error { kind, block, bit }`, in Python the
+-`DecodeError` message. That is which block, and the bit it starts at. A damaged bit can be
++`DecodeError` message. The block and bit are optional. For example, a bad file header can give a bit
++position without a block number. A stream checksum error can point at the
++trailer, one block past the last data block. A damaged bit can be
+ found later than where it lies, since the input is only known to be wrong once something
+ it encodes fails a check.
+ 
+diff --git a/docs/site/getting-started/quickstart.md b/docs/site/getting-started/quickstart.md
+index 5e355b9ca..85c9da1aa 100644
+--- a/docs/site/getting-started/quickstart.md
++++ b/docs/site/getting-started/quickstart.md
+@@ -16,7 +16,7 @@ with bz2.open("sample.bz2", "wb") as f:
+         f.write(f"line {i}\n".encode())
+ ```
+ 
+-A whole file in memory, decoded on every CPU this process may use, or on one thread:
++A whole file in memory, decoded with the default thread request, or on one thread:
+ 
+ ```pycon
+ >>> import mibz2
+@@ -43,7 +43,7 @@ every block's and stream's CRC matched:
+ ```
+ 
+ A bad input raises `mibz2.DecodeError`, a `ValueError`, from `decompress` or from the
+-read at which it is found. The message says which block and bit decoding failed at:
++read at which it is found. The message gives the block and bit when known.
+ 
+ ```pycon
+ >>> damaged = bytearray(compressed)
+@@ -67,9 +67,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
+     let same = mibz2::decode_parallel(&data, 4)?;
+     assert_eq!(text, same);
+ 
+-    // any Read, as a Read/BufRead: on this thread, or block-parallel on 4 workers
++    // any Read, as a Read/BufRead: on this thread, or block-parallel on a request for 4 threads
+     let mut out = Vec::new();
+     mibz2::BzReader::parallel(std::fs::File::open("file.bz2")?, 4).read_to_end(&mut out)?;
++    assert_eq!(out, text);
+     Ok(())
+ }
+ ```
+diff --git a/docs/site/getting-started/which-api.md b/docs/site/getting-started/which-api.md
+index 6f608e660..aaaed2bca 100644
+--- a/docs/site/getting-started/which-api.md
++++ b/docs/site/getting-started/which-api.md
+@@ -15,13 +15,15 @@ mibz2 has four ways to decode on many threads. They produce the same bytes and r
+ 
+ ## Recommendations
+ 
+-**Whole input, whole output: `decode_parallel`.** If the compressed file fits in memory and you need all of the decoded bytes at once, this is the fastest route: it decodes blocks on every thread and assembles the output in place, a helper thread first-touching it ahead of the copies. Python's `mibz2.decompress` is this function.
++**Whole input, whole output: `decode_parallel`.** If the compressed file fits in memory and you need all of the decoded bytes at once, use this function. With the right CPU features and enough shared cores it first tries to write the blocks straight into one buffer. If the attempt is unavailable or declines, the streaming decoder supplies blocks to copy into the result. Python's `mibz2.decompress` uses `decode` for one effective thread and `decode_parallel` otherwise.
+ 
+-**Whole input, streamed output: `BzReader::parallel_in_memory`.** When the input is already in memory (a `Vec<u8>`, an `Arc<[u8]>`, a memory map) but the output is too large to hold, or you consume it as it arrives, this reader holds only the blocks in flight. With the whole input at hand it can decode out of order on the whole-block pool, and falls back to the streaming reader where that is not the measured choice, byte for byte and error for error the same. Since 0.5.36 the pool also runs at low thread counts: 1 to 5 threads on exactly that many CPUs, one a core, and 2 or 3 threads on 8 or more unrestricted cores. There, in 0.5.39, one Wikidata copy takes 44%, 9% and 10% less time than the streaming reader at 1, 2 and 4 pinned threads on the reference workstation. (In 0.5.36 the lead at 2 threads was 43%; 0.5.37 made the streaming reader itself much faster there.) Text can use more CPU for a smaller gain (11% less time for 57% more CPU at 3 unrestricted threads); use `BzReader::parallel` over a `std::io::Cursor` where CPU matters more.
++**Why having the input matters.** A block starts with a 48-bit marker (`0x314159265359`, from π) but has no length field. A streaming scanner reads Huffman symbols to find the end. With the input in memory workers can search different parts of it at once. The same bits can occur inside a block, so a match only suggests a start. The decoder still has to follow the blocks in order and check the result.
++
++**Whole input, streamed output: `BzReader::parallel_in_memory`.** When the input is already in memory (a `Vec<u8>`, an `Arc<[u8]>`, a memory map) but the output is too large to hold, or you consume it as it arrives, this reader holds only the blocks in flight. With the whole input at hand it can decode out of order on the whole-block pool, and falls back to the streaming reader where that is not the measured choice, byte for byte and error for error the same. Since 0.5.36 the pool also runs at low thread counts: 1 to 5 threads on exactly that many CPUs, one a core, and 2 or 3 threads on 8 or more unrestricted cores. On the reference workstation with 0.5.39, one Wikidata copy took about 43%, 8% and 9% less wall time than the streaming reader over the same in-memory input at 1, 2 and 4 pinned threads respectively (geometric mean of ten paired time ratios). For the paired runs see [the 0.5.39 measurements](https://github.com/lmmx/mibz2/blob/e9c79a00e281b4e285669cf3a2bdac055ed39603/release-scaling/in-memory-20261227T222128Z.tar.gz). Text can use more CPU for a smaller gain. Consider `BzReader::parallel` over a `std::io::Cursor` where CPU matters more.
+ 
+ **Streamed input: `BzReader::parallel`.** For a file, pipe or socket read in order, this is the general reader: `Read` and `BufRead`, at most four blocks per thread in flight. Python's `mibz2.open` is this reader (with `threads=1`, the single-threaded `BzReader::new`).
+ 
+-**Lent blocks: no copy at all.** Both readers lend the current decoded block through `BufRead::fill_buf`: read it, `consume` it, and the buffer goes back to the decoder. The push decoder `StreamDecoder` does the same explicitly: `next_block` returns a `BlockGuard` borrowing one decoded block, and dropping it returns the buffer. Use these when you hash, scan or forward the output and never need it contiguous.
++**Lent blocks save the copy into your buffer.** Both readers lend the current decoded block through `BufRead::fill_buf`: read it, `consume` it, and the buffer goes back to the decoder. The push decoder `StreamDecoder` does the same explicitly: `next_block` returns a `BlockGuard` borrowing one decoded block, and dropping it returns the buffer. Use these when you hash, scan or forward the output and never need it contiguous.
+ 
+ **One thread:** `mibz2::decode` and `BzReader::new` decode on the calling thread.
+ 
+@@ -43,10 +45,10 @@ Release 0.5.34 against 0.5.33 on the project's reference workstation (Intel Core
+ Two notes on reading it:
+ 
+ - `decode_parallel`'s time includes allocating and filling a fresh output buffer the size of the whole output. The readers never pay that cost, because they reuse a few block-sized buffers. If you need the whole output in one `Vec`, the cost is part of the job.
+-- File to file, writing the output dominates, so all three routes land within a few percent of each other. Choose by memory: the streaming reader holds only the blocks in flight.
++- File to file, the three rates are close on Wikidata. On text the streaming reader reached 0.47 GB/s and the whole-output route 0.25 GB/s. These totals alone cannot tell us how much time went on writing.
+ 
+ In 0.5.34 the in-memory reader's lent form is 2.5% slower on text than in 0.5.33, and file to file through the in-memory reader peaks 10.5 MiB higher on highly repetitive input. Both are accepted trade-offs of its new default route (the CHANGELOG has the details).
+ 
+ ## Cargo features
+ 
+-Everything above is the default build. Its default features (`par-fused`, `out-scratch-flat` and the others `Cargo.toml` lists under `default`) are not experimental: they ship, and these numbers measure them. The features whose `Cargo.toml` comment says research or never a default (for example `memory-lever`, `dose`, `retained-ranks`, `spell-inline-long`) stay opt-in. Each is a kernel or route still being measured against the default on the reference workstation. One becomes a default only when it passes the project's performance policy across the benchmark corpora, and until then its behaviour and API may change between releases.
++In 0.5.39 the default build includes `retained-ranks`, `front-ranks` and `settled-ranks` alongside `par-fused` and `out-scratch-flat`. The default `worker-kernel-stack` also enables `chase-wide-const-bits`. See the [release manifest](https://github.com/lmmx/mibz2/blob/v0.5.39/Cargo.toml) for the full list. Research features such as `dose` and `memory-lever` are opt-in. The table above measures older releases with their own defaults.
+diff --git a/docs/site/reference/rust.md b/docs/site/reference/rust.md
+index a9681bf9e..1ac8c17b7 100644
+--- a/docs/site/reference/rust.md
++++ b/docs/site/reference/rust.md
+@@ -8,17 +8,17 @@ The crate's API documentation is on [docs.rs](https://docs.rs/mibz2).
+ 
+ | API | what |
+ |---|---|
+-| `decode`, `decode_parallel` | a whole .bz2 in memory (on this thread with `bwt::Cells`, or parallel via `StreamDecoder::new`) |
++| `decode`, `decode_parallel` | a whole .bz2 in memory (on this thread with per-block routing, or in parallel with a guarded direct write and a streaming fallback) |
+ | `BzReader::new`, `with_kernels`,<br>`parallel`, `parallel_with`,<br>`parallel_planned`,<br>`parallel_in_memory` | a `Read` and `BufRead` adaptor (`fill_buf` lends the current decoded block directly; `parallel_in_memory` takes the whole input in memory and streams the output: see [Which API should I use?](../getting-started/which-api.md)); `parallel` defaults to `SLOTS_PER_THREAD` (4) blocks per thread; a bad stream is an `io::Error` (`InvalidData`) wrapping `mibz2::Error` |
+-| `StreamDecoder::new`, `planned` | the push form: `write` compressed chunks from one thread (reusing buffers via `spare`), `read` decoded bytes from another, or borrow them a block at a time without a copy with `next_block` (a `BlockGuard` that returns its buffer to the decoder when dropped), `close`, `cancel`; at most `slots` blocks in flight (`Plan::for_threads` chooses workers or cooperative teams) |
+-| `scan` → `BlockSpan` | block boundaries (`index`, `start_bit`, `end_bit`, `crc`, `stream`, `level`), without decoding |
+-| `decode_blocks` → `Range`, `combine` | a range of whole blocks, each CRC checked; `combine` computes a stream's combined CRC from its blocks' |
+-| `Error { kind, block, bit }` | what is wrong with the input (`ErrorKind`), and where |
++| `StreamDecoder::new`, `planned` | the push form: `write` compressed chunks from one thread (reusing buffers via `spare`), `read` decoded bytes from another, or borrow them a block at a time without a copy with `next_block` (a `BlockGuard` that returns its buffer to the decoder when dropped), `close`, `cancel`; a block window based on `slots` and the plan (`Plan::for_threads` chooses workers or cooperative teams) |
++| `scan` → `BlockSpan` | reads headers and Huffman symbols to find boundaries (`index`, `start_bit`, `end_bit`, `crc`, `stream`, `level`). Exhaust the iterator to check combined CRCs against stored block CRCs. Decode the blocks to check their bytes. |
++| `decode_blocks` → `Range`, `combine` | appends whole blocks to `out`, checking each block CRC. Error block numbers start at zero within this range. `combine` computes a stream's combined CRC from its blocks' |
++| `Error { kind, block, bit }` | what is wrong with the input (`ErrorKind`), and where known. Block and bit are optional. |
+ | `Kernels::detect`, `scalar`,<br>`restrict`, `new_unchecked` | runtime SIMD selection (`avx2()`, `clmul()`), portable fallback, or feature narrowing; safe code cannot claim a feature the CPU lacks |
+-| `bwt::InverseBwt`,<br>`decode_with::<I>`,<br>`StreamDecoder::with_inverse::<I>` | swappable inverse-BWT kernels: `Cells` (calling-thread and `< 8`-worker default), `OpenCells` (from 8 workers), `LazyCells`, `Segmented` (32-chain fallback and `Scratch` default), `Plain`, and `Cooperative<K>` |
++| `bwt::InverseBwt`,<br>`decode_with::<I>`,<br>`StreamDecoder::with_inverse::<I>` | swappable inverse-BWT kernels: `Cells`, `OpenCells` (also used by untrimmed default workers at 2–7 threads), `LazyCells`, `Segmented` (32-chain fallback and `Scratch` default), `Plain`, and `Cooperative<K>` |
+ 
+ ```rust
+-// the block boundaries (each block's header and Huffman symbols read, nothing decoded),
++// the block boundaries (headers and Huffman symbols read, no output produced),
+ // then any range of whole blocks decoded on its own, on any thread
+ let data = std::fs::read("file.bz2")?;
+ for span in mibz2::scan(&data) {
