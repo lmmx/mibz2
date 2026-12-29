@@ -1,0 +1,16 @@
+id = "frame-demand-production"
+title = "Allocate shared frames on first demand in the contiguous decoder"
+kind = "build"
+zone = "striated"
+needs = ["shell", "rust", "repo-write"]
+priority = 1
+status = "open"
+owned_paths = ["src/open.rs", "src/open/endpoint/out_scratch_flat.rs", "src/open/interval_rle.rs", "src/open/out_tail_tour.rs", "src/open/out_tail_tour/program.rs", "src/open/out_tail_tour/program/checks.rs", "src/open/outq.rs", "src/placed/contiguous.rs", "src/placed/contiguous/budget.rs", "src/placed/contiguous/budget/pooled_budget_tests.rs", "src/placed/contiguous/frames.rs", "src/runs/ranks.rs"]
+mechanisms = ["frame-demand-production"]
+needs_louis = ""
+question = "Can the winning frames arm of #4161 be extracted exactly onto master with all ordinary decoder and fallback contracts intact?"
+why = "The archived FRAMES verdict at b169c1d qualifies lower fresh Wikidata ×4 latency on the i9. The research branch also contains two other arms and experimental machinery."
+stop_test = "Require exact frozen score replay and full src identity from 87e6831d on b1ae85b5. Hold for any drift, safety objection or parity failure. No tuning, physical repeat, merge or release."
+done_when = "Hand off an unmerged production PR with the measured source, B5 evidence, independent review, guard readback and exact-head CI."
+premises = ["docs/team/PERFORMANCE-POLICY.md", "docs/team/RULES.md"]
+links = ["https://github.com/lmmx/mibz2/pull/4161", "https://github.com/lmmx/mibz2/commit/b169c1dca201a825b390085b890259f48bd84e94"]
