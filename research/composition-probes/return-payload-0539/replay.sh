@@ -89,3 +89,5 @@ for size in 262144 16777216; do
     for arm in fr fz f1; do bash "$D/traffic.sh" "$arm" "$W/cg-$arm-$size" "$size"; done
     python3 "$D/traffic_price.py" "$W"/cg-{fr,fz,f1}-$size.cg.gz
 done
+bash "$D/incoming.sh" "$W"
+python3 "$D/incoming_price.py" "$W/incoming"

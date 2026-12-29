@@ -381,3 +381,29 @@ nibble representation measured on 0.5.31 (regword-elim-split-literal-osf/
 nibbles). The 0.5.39 request here charges it on C3's existing padded
 links, with paired nibbles and a new safe merged spelling. That loss
 confirms the prior stop even under a favourable storage assumption.
+
+## G1 and G2. A backward constructor with contiguous band transfers
+
+The earlier LF controls looked up bands at run pace. Here each 256-slot
+chunk is assigned when the old one cannot take a whole run. The front
+writes the address at U[i] instead of i at Q[x]. G1 writes u32 and
+G2 writes low u16 and closes all active chunks on a high-bit change,
+retaining the boundary in i. The replay shares the chunk maker and uses
+an independent rank-epoch boundary plus 16 spare slots in the scattered
+G0 control. All 7,081,402 thin input events reconstructed from Q + strip
+barriers, lengths <=16. All 13,580,276 pre-edit commands checked in
+both directions per repetition, slot uniqueness, full reachability, root
+and conservation exact. The first one-round sanity output is also kept.
+
+Savings by sum of within-block paired medians +11.778 and +7.845 ms.
+The sum-first sensitivity capped on control wire is +11.945, +8.699.
+G1 spends 116.81 MB nominal intermediate space vs 92.19 in G0,
+G2 spends 99.25 MB despite the narrower names, due to 4.03M slots of
+slack. These are sums over blocks, excluding the fixed tables and unused
+capacity of the reusable harness allocations. Raw front Ir falls by
+22.40 / 35.20M. But even leaving edit and output free of any surcharge,
+the wire costs 39.79 / 56.64M vs the actual 30.29M allowance. Net
+12.90 / 8.85M. The control's negative capped net in incoming.txt
+is the amount of its price disallowed. Reject both. G2 loses 16.85M
+vs G1 in link conversion, and it retains another 2,346,496 slots
+on 16-bit epoch changes. Try to recover that part.

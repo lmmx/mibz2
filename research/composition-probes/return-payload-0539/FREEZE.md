@@ -381,3 +381,15 @@ displaced wire is capped at the actual measured wire price (11.58 ms,
 30.29M Ir). A symmetric imitation exceeding either price is not credit.
 A provider must pass the integrated construction screen with RLE before
 writer spend. Stop on failure unless a named cost can be removed.
+
+## G3. Displacements within thin runs
+
+G1 vs G2 identifies a real charge for 64K name-window boundaries.
+Try eliminating them with a signed constant disposition X−i for the
+entire run. Refresh if a cursor has gone stale (>32768 ranks behind).
+Require that every fresh name fits before using it (positive distance
+cannot increase within the chunk). Store one broadcast i16, recover
+via addition of the source index and upper tag together. No search
+or boundary in a copy. Same G0, same gate. Any refusal is counted
+as zero improvement, with the wasted attempt debited. One experiment.
+Stop this orientation on failure. Even a pass needs a real RLE service.
