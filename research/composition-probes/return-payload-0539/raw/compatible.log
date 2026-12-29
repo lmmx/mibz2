@@ -1,0 +1,91 @@
+fr --no-default-features
+    Checking mibz2 v0.5.39 (/workspace/scratch/src-fr-compatible)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.26s
+fj1 --no-default-features
+    Checking mibz2 v0.5.39 (/workspace/scratch/src-fj1-compatible)
+warning: unused import: `Ordering::Relaxed`
+  --> src/placed/contiguous.rs:22:37
+   |
+22 | use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
+   |                                     ^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `mibz2` (lib) generated 1 warning (run `cargo fix --lib -p mibz2` to apply 1 suggestion)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.55s
+fr --no-default-features --features out-scratch-flat
+    Checking mibz2 v0.5.39 (/workspace/scratch/src-fr-compatible)
+warning: variable does not need to be mutable
+   --> src/open/endpoint/out_scratch_flat.rs:566:13
+    |
+566 |         let mut removed_mass = 0u32;
+    |             ----^^^^^^^^^^^^
+    |             |
+    |             help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: associated items `pages` and `tape_in` are never used
+   --> src/open/out_tail_tour/program.rs:77:19
+    |
+ 49 | impl Program {
+    | ------------ associated items in this implementation
+...
+ 77 |     pub(crate) fn pages(m: usize) -> usize {
+    |                   ^^^^^
+...
+113 |     pub(in crate::open) fn tape_in(
+    |                            ^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `mibz2` (lib) generated 2 warnings (run `cargo fix --lib -p mibz2` to apply 1 suggestion)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.58s
+fj1 --no-default-features --features out-scratch-flat
+    Checking mibz2 v0.5.39 (/workspace/scratch/src-fj1-compatible)
+warning: unused import: `Ordering::Relaxed`
+  --> src/placed/contiguous.rs:22:37
+   |
+22 | use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
+   |                                     ^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> src/open/endpoint/out_scratch_flat.rs:581:13
+    |
+581 |         let mut removed_mass = 0u32;
+    |             ----^^^^^^^^^^^^
+    |             |
+    |             help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: associated items `pages` and `tape_in` are never used
+   --> src/open/out_tail_tour/program.rs:77:19
+    |
+ 49 | impl Program {
+    | ------------ associated items in this implementation
+...
+ 77 |     pub(crate) fn pages(m: usize) -> usize {
+    |                   ^^^^^
+...
+113 |     pub(in crate::open) fn tape_in(
+    |                            ^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `mibz2` (lib) generated 3 warnings (run `cargo fix --lib -p mibz2` to apply 2 suggestions)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.12s
+fr --no-default-features --features front-ranks
+    Checking mibz2 v0.5.39 (/workspace/scratch/src-fr-compatible)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.96s
+fj1 --no-default-features --features front-ranks
+    Checking mibz2 v0.5.39 (/workspace/scratch/src-fj1-compatible)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.21s
+fr 
+    Checking mibz2 v0.5.39 (/workspace/scratch/src-fr-compatible)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.89s
+fj1 
+    Checking mibz2 v0.5.39 (/workspace/scratch/src-fj1-compatible)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.26s

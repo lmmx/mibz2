@@ -5,6 +5,7 @@ out=$1
 for q in 25000 100000; do
     list=(stock fr f1 fj1)
     if ((q==100000)); then list=(fj1 f1 fr stock); fi
+    if [[ -n ${RP_ARM:-} ]]; then list=("$RP_ARM"); fi
     for arm in "${list[@]}"; do
         f="$out/shared-$q-$arm"
         test ! -e "$f.cg.gz"

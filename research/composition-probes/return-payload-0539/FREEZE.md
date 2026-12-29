@@ -651,3 +651,15 @@ truncations, damaged flags, CRCs, and deterministic bit changes. Require
 the same raw direct take/decline or fallback, status including error
 and bytes as matching controls. Record every disagreement. Any new
 safety issue or mismatch blocks a handoff as ready.
+
+## C3 transfer check
+
+The two emulator schedules disagree on even the sign of J1 and agree
+clearly on FRAMES. Before crediting C3 compare its existing identical
+direct executable in both of the same W10 challenges. Use the original
+stock and FRAMES receipts, same process scope. C3 must remove 10% of
+stock LL data in both, with at most 2% Ir penalty, and 5% of FRAMES if
+it is to justify replacing the pending frame protocol. Keep a
+stock-relative lead separate if it does not clear the latter. Use only
+matched widths and verify the hash. After this the only path to a
+new nomination over FRAMES is a distinct paid representation.

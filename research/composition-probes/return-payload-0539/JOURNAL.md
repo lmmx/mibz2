@@ -666,3 +666,23 @@ default suite under quota-matched affinity.
 The independent Rust cache accounting and Python ordered dictionaries
 agree on all counters, including conflicting sets and all three eviction
 and clearing policies. Three invalid binary streams per test refused.
+
+### Review, recovery from complete overwrites
+
+compat.py reconstructs exactly #4163 at the pinned head for the control.
+It also applies the three small diffs to a copy of J1 with loan entry
+and reader restricted to the x86_64 front-ranks configuration. In this
+copy both arms build minimal, flat only, front-ranks and default. Two
+J1 configurations without front-ranks additionally warn about an unused
+Relaxed import. No claims about speed or about the minimal build of
+the original. The isolated defaults still use the measured tree.
+
+A separate harness asserts the loan uses the very pointer read by the
+front. At (1) handoff, (2) after wire and (3) after edit, fill the whole
+arena with a5 and return None. For each cut 117/117 transfers on real
+Open jobs force 117 rereads. The same worker then plans the block again
+with its actual refused flag, still correct. Also interposed the flag
+before handoff and before the entire job, and tried 0, 1, 150, 696
+frames against 2371. The first three never retire a column, 696 retires
+all. Each of ten settings returned 420 exact blocks with the expected
+checksum and libbzip2 bytes (one pass plus one immediate reuse).

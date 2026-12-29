@@ -55,6 +55,8 @@ elif mode in ('probe','export'):
         crate::put(23,&f);
     }''')
     append(lib,(d/'probe.rs').read_text())
+elif mode=='loan':
+    pass
 elif mode=='cache':
     exec((d/'markers.py').read_text())
 elif mode=='direct':
@@ -68,6 +70,7 @@ if mode=='export' and not framed:
     append(tour,(d/'review_export.rs').read_text())
 if arm!='stock':
     exec((d/'arms.py').read_text())
+if mode=='loan':exec((d/'loan_stage.py').read_text())
 if mode=='tree':
     print(tree)
     sys.exit(0)

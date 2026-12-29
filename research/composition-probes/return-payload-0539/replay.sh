@@ -153,3 +153,18 @@ bash "$D/line_run.sh" "$W" stock fr f1 fj1
 rustc --edition 2021 -O "$D/replay_lines.rs" -o "$W/replay-lines"
 python3 "$D/cache_check.py" "$W"
 python3 "$D/line_price.py" "$W" "$W" stock fr f1 fj1
+for arm in fr fj1; do
+    python3 "$D/stage.py" "$W" "$arm" tree
+    # The original J1 minimal failure is intentional evidence.
+    if (cd "$W/src-$arm-tree" && CARGO_TARGET_DIR="$W/check-min-$arm" cargo check --offline --locked --no-default-features -j1); then
+        test "$arm" = fr
+    else
+        test "$arm" = fj1
+    fi
+    python3 "$D/compat.py" "$W" "$arm"
+done
+bash "$D/features.sh"
+bash "$D/isolated_test.sh" fj1 "$W"
+python3 "$D/stage.py" "$W" fj1 loan
+"$W/fj1-loan" "$W"
+bash "$D/c_shared.sh" "$W"
