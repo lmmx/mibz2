@@ -1,0 +1,4 @@
+turns-near 7096233
+turns-far 62670638
+pads-exact 173362772
+pads-excess 335917784

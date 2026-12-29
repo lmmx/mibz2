@@ -54,3 +54,32 @@ instead of copying into the rank arena, and improving the domain/image
 emission loops. For Huffman, measure Quick::build independently and test
 reducing suffix scratch/redundant work. All builds are generated outside
 the checkout. Decisions on these changed mechanisms do not amend V6.
+
+## C, capacity bounded by continuation (first screen)
+
+10:23 UTC. Built C from G by changing only strip_words. L9 falls from
+53,457 to 23,900 records plus two words. At a continuing batch boundary
+the existing many check bounds the previous count at 21,848. The first
+batch starts with at most two. One record per symbol suffices, since
+strips selects a subset of batch literals. Replaying a cut rewinds to
+the same pointer and partitions those sets. One primary split adds at
+most one record. Allow four extra records, then two words of overstore.
+Small levels keep the already tighter row-based limit. No assembly or
+pointer operations changed. This tightens an allocation argument around
+unsafe code and needs boundary tests and review.
+
+The October stream reconstructed by inputs.py matches the manifest.
+receipts/{S,G,C}/early.txt are split-ARM with RETAINED=1, 1 1, the named
+guarded/cases.py files and Wikidata. This counts heap requests in the
+attempt including output, then live bytes at the final successful take
+under the pool lock before the decoder and pool are dropped. On Wikidata
+G peak 247535691, idle 247417913. C saves exactly 354684 at both points.
+On the old witness G and C both peak at 3069975 vs 3065640 for S.
+This is a screen. No claim about the full campaign yet.
+
+Callgrind 3.22, split binaries, 1 worker, full process Ir including startup
+(see diagnose.sh, challenges.txt). G/S near turns 1.032 vs far 1.521,
+exact padding 0.993 vs excess 1.931. Confirmed table churn and double
+header reading remain costs on valid artificial files. The unchanged V6
+rules treat these as diagnostics. B now tests borrowing rank strips,
+preserving the LONG table threshold and the other caller's fallback.
