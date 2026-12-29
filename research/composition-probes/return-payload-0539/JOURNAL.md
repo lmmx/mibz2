@@ -315,3 +315,22 @@ Neither rescue threshold passed. Stop. See raw/e2s*, export-e2s,
 cg-e2s. The separate independent verifier also rejected all six direct
 mutations to primary, successor, pre-edit label, program code, edited
 dictionary and final answer for C3, with the expected reason (negative.txt).
+
+## Checkpoint. The counterfactual changed
+
+During this investigation the existing, separately registered #4161
+trial returned. Read its archived result directly, verified the bundle
+and import hashes (frame_control.py, raw/frame-control.json). Its verdict
+FRAMES, pooled ×4 ratio .92704 [.92493,.92916], −9.040 ms, −287.40 MB
+reads, −376.12 MB writes, −5149.5 faults. These numbers belong to that
+trial, superseding the *pending* status above. This is neither our trial
+nor our implementation. Do not add any C2/C3 or stand-alone lazy saving.
+The trial's base and cb1d3f1 have identical src. Use the exact imported
+FRAMES against all subsequent composition candidates. No hardware access
+or change to the owner's status or registration.
+
+FRAMES already spends queues on page codes and pools vectors. It retains
+a standalone Words loan and clears resized links. This leaves an
+independent question about the *temporary phrase object*. A loan lasts
+from before seating to after edit although its contents die at seal.
+C1 had a distinct locality effect against stock. Test whether it survives.

@@ -309,3 +309,21 @@ and >=3% fewer inclusive attempt instructions or >=10% fewer LL data fills
 to keep. Rescue only if a material measured charge can be removed and
 at least one of those work thresholds passes. Do not treat changing
 the hot-loop layout as a rescue.
+
+## F. Temporary phrases over links after frame demand
+
+Pin FRAMES per raw/frame-control.json. Constructor tests as before on even
+windows. F1 abolishes the separate word loan on large positioned blocks.
+Place scratch beyond the full node bound in the links, with an initialized
+zero-on-demand allocation sized for both uses. F2 may move to the live
+bound after positioning if the physical placement leaves a material hole.
+Never change non-positioned code, dictionary policy, queue exchange,
+scheduling or entropy. Refuse on any semantic divergence from FRAMES, check
+the pre-edit object and all post-edit pages. No new writer. Require >=20%
+fewer 2 MiB simulated LL data fills in constructor (or >=10% lower median
+time) or >=10% fewer inclusive attempt fills on an otherwise work-neutral
+path for further spend. A <=2% instruction regression is work-neutral.
+Separate the effect of zero provisioning using its own control as needed.
+Do not attribute relative cache traces to DRAM. A targeted rescue needs
+measured support from a component. W4 development screening for surviving
+arms as for C3. No held-out data yet.
