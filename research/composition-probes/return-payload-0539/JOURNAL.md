@@ -505,3 +505,47 @@ and the records guard at 1.0127. No src changes versus cb1d3f1.
 No adoption or new timing attributed here. Any later registration
 must account for the separate 0.5.40 work, B5, the tight records
 margin and the address-space and reuse obligations in that readback.
+
+## I1. One record, two live positions, one reverse reference
+
+The gap projection emits this structure directly. Tails of the active
+orders, A on L and B on F, now have distinct slot names. Each A position
+has three words, holding the B name, width, two predecessors and payload.
+Word zero in slot k belongs to B at k and names its partner A. Initially
+A and B names agree. For unequal widths, the surviving frontier's two
+names become the just-consumed A and B tails. Its occurrence behind
+the product cannot be consulted from that side while the product
+remains. If reached via depletion of this side's order it must also
+be the opposite frontier by equality of remaining mass, handled before
+any use of a stale record. More directly, on each unequal step the
+next load is the distinct predecessor of the exhausted position. That
+cannot be the newly reused position. Both frontier fields of the
+survivor are authoritative in registers. A tie leaves no survivor.
+The final B walk writes forward A links in the unused high halves
+of the inverse index. A and B are both out of active mass on exit.
+The new code is safe Rust. A 14-bit address is admitted only under
+both the original worst-case count and an already present array.
+
+Independent explicit lists, uncompressed path vectors and payloads at
+every meeting and final node agree. 257039 A-first, 504330 B-first,
+387869 ties, no self encounters. 309148 surviving nodes. All exports
+including RLE and pages unchanged. A separate unit-permutation check
+does not implement the meeting algorithm. For two to seven slots, widths
+one or two, every permutation at every shared internal cut, 2748842
+checks including 1298304 with disjoint cycles, no mismatch. The original
+test unwrapped a deliberate worst-case extra beyond this enumeration.
+The disconnected 1 vs 32768 rotation exhausts flat storage. The amended
+test derives the exact last successful stop, 524031, and requires that
+specific refusal. Other wide and cold cases match.
+
+Serial induction ratio 1.196, through edit 1.138. Inclusive induction
+Ir 236401691 (+4.94%) despite 4361538 fewer stores. The new meet
+including B settlement uses 133.49M Ir. Replayed with instruction
+addresses, same total, exactly reconstructed. 14.89M of its own
+35.40M data references go through the stack. The composition region
+alone is 49.51M Ir, 20.77M references plus 8.49M Ir in cold callees.
+Of 821236 nonempty joins, 738838 use the two overlapping copies.
+In the fast case the emitted code spills two 16-byte halves and
+loads them back, in addition to saves around lengths and publication.
+At 36.0% of even the 41.40M stock loop references the stack charge
+earns one repair. Keep the rejection on the original.

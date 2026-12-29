@@ -529,3 +529,16 @@ of three I constructors, including any direct projection redesign.
 Count H3's fixed integration as the same construction, not as a second
 price of a rejected form. That leaves eight construction designs
 before I. Retain all failed prices, no adoption evidence.
+
+## I2. An immutable live prefix and direct overlap copies
+
+Target I1's measured temporary state. Only the first m and n bytes of
+the operands are live. Both end before the new position. Transfer the
+first operand to that position before even loading the second operand,
+which can overlap the first write only in its ignored suffix. Use safe
+fixed-width copy_within, a typed guarded extent, position in a register
+and the same exact cold join. Keep the indexed representation, exact
+physical locations, 32-byte transfer, controls and checks. Require the
+same overall gate as I1. No third I price unless it passes or at least
+20% of the stock loop references vanish with no inclusive induction Ir
+regression, supporting a specifically named further removal.
