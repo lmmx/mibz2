@@ -1,0 +1,14 @@
+{
+  "open_wikidata_like.bz2": {
+    "raw_bytes": 1790000,
+    "compressed_bytes": 62967,
+    "raw_sha256": "bb587f37054a65efb1059946c8073ad4710b9a442f75a01405b72050ff244688",
+    "comp_sha256": "189855e79381acee7d73ad8b5de7e4b21fce15b17052e281543d33049cb15b20"
+  },
+  "open_rle_moderate.bz2": {
+    "raw_bytes": 1790000,
+    "compressed_bytes": 63841,
+    "raw_sha256": "c91293cb87e47c9ebc59b7cfcf2ac38dfb58963f5b5be59411535255a8b93727",
+    "comp_sha256": "d8a0e55665589a5a519637a1a3b5750fcd76f8363f253276e46d4e2e399f5179"
+  }
+}

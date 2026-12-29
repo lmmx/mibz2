@@ -4036,3 +4036,234 @@ mod retained_e2e_tests {
         }
     }
 }
+
+#[cfg(feature = "tour-lab-snapshot")]
+pub mod tour_lab_snapshot {
+    use super::{out_tail_tour, Kernel, INLINE, LIMIT};
+    use crate::block;
+    use crate::bwt::OpenCells;
+    use crate::{crc, mtf, rle, runs, stream, ErrorKind, Kernels};
+
+    #[derive(Clone)]
+    pub struct OpenBlockGraph {
+        pub block_idx: usize,
+        pub edges: Vec<u32>,
+        pub inline16: Vec<[u8; INLINE]>,
+        pub lens: Vec<u8>,
+        pub spelling: Vec<u8>,
+        pub m: usize,
+        pub n: usize,
+        pub mark: u32,
+        pub bits: u32,
+        pub has_predecessor: bool,
+        pub has_extra: bool,
+        pub bands: usize,
+        pub expected_crc: u32,
+        pub expected_out: Vec<u8>,
+        pub raw_bwt_out: Vec<u8>,
+        pub huff_ns: u64,
+        pub mtf_runs_ns: u64,
+        pub construct_wire_ns: u64,
+    }
+
+    #[derive(Clone)]
+    pub struct NonOpenBlockData {
+        pub block_idx: usize,
+        pub n: usize,
+        pub orig_ptr: u32,
+        pub expected_crc: u32,
+        pub expected_out: Vec<u8>,
+        pub ll: Vec<u8>,
+        pub counts: [u32; 256],
+        pub checkpoints: Vec<[u32; 256]>,
+        pub takes_runs: bool,
+        pub huff_ns: u64,
+        pub mtf_ns: u64,
+    }
+
+    /// Opaque wrapper around shipped `out_tail_tour::Arena` (keeps `out_tail_tour.rs` untouched).
+    #[derive(Default)]
+    pub struct ShippedTourArena(out_tail_tour::Arena);
+
+    /// Run shipped 0.5.40 `out_tail_tour::Arena::try_walk_settle` on a fresh copy of `g.edges`.
+    pub fn run_shipped_out_tail_tour(
+        g: &OpenBlockGraph,
+        arena: &mut ShippedTourArena,
+        edges_scratch: &mut Vec<u32>,
+        out: &mut Vec<u8>,
+        rle_runs: &mut Vec<rle::Run>,
+        k: Kernels,
+    ) -> Option<u32> {
+        edges_scratch.clear();
+        edges_scratch.extend_from_slice(&g.edges);
+        out.clear();
+        out.resize(g.n + INLINE, 0);
+        match arena.0.try_walk_settle(
+            edges_scratch,
+            !g.has_predecessor && !g.has_extra,
+            g.mark,
+            g.bits,
+            &g.inline16,
+            &g.lens,
+            &g.spelling,
+            g.n,
+            out,
+            rle_runs,
+            k,
+        ) {
+            out_tail_tour::SettleOutcome::Finished(c) => Some(c),
+            _ => None,
+        }
+    }
+
+    /// Extract all Open-admitted blocks from a `.bz2` stream using 0.5.40's exact
+    /// Huffman -> MTF/Runs -> `Kernel::construct_and_record` pipeline.
+    pub fn extract_open_blocks(bz2_data: &[u8], k: Kernels) -> Vec<OpenBlockGraph> {
+        let mut out_graphs = Vec::new();
+        let mut sc = stream::Scanner::new(stream::SliceSource(bz2_data));
+        let mut syms = block::SymBuf::default();
+        let mut r = runs::Runs::default();
+        let mut kernel = Kernel::default();
+        let mut scratch_out = Vec::new();
+
+        loop {
+            let t0 = std::time::Instant::now();
+            let ev = match sc.next_compact(syms) {
+                Ok(e) => e,
+                Err(_) => break,
+            };
+            let huff_ns = t0.elapsed().as_nanos() as u64;
+            match ev {
+                stream::CompactEvent::Block { index, symbols, .. } => {
+                    let t1 = std::time::Instant::now();
+                    if let Ok(n) = runs::front_compact(&symbols, &mut r, k) {
+                        let mtf_runs_ns = t1.elapsed().as_nanos() as u64;
+                        let recs = r.records();
+                        if n > 0 && (symbols.orig_ptr as usize) < n {
+                            if let Some(cap) = OpenCells::cap(recs.len(), n, symbols.orig_ptr) {
+                                let inj = r.is_injective() || super::records_injective(recs);
+                                scratch_out.clear();
+                                let t2 = std::time::Instant::now();
+                                if let Some((stats, mark, ebits)) = kernel
+                                    .construct_and_record::<true, true>(
+                                        recs,
+                                        inj,
+                                        n as u32,
+                                        symbols.orig_ptr,
+                                        LIMIT,
+                                        cap,
+                                        &mut scratch_out,
+                                        k.avx2,
+                                    )
+                                {
+                                    let construct_wire_ns = t2.elapsed().as_nanos() as u64;
+                                    let edges = kernel.edges[..stats.retained].to_vec();
+                                    let inline16 = kernel.inline16.clone();
+                                    let lens = kernel.lens.clone();
+                                    let spelling = kernel.spelling.clone();
+                                    let has_predecessor = kernel.predecessor.is_some();
+                                    let has_extra = !kernel.extra.is_empty();
+                                    let mut raw_bwt_out = Vec::new();
+                                    kernel.walk(n, stats.retained, mark, ebits, &mut raw_bwt_out);
+                                    raw_bwt_out.truncate(n);
+                                    let mut expected_out = Vec::with_capacity(n);
+                                    let rle_ok: Result<(), ErrorKind> =
+                                        rle::unrle(&raw_bwt_out, &mut expected_out, k);
+                                    if rle_ok.is_ok()
+                                        && crc::crc32(&expected_out, k) == symbols.crc
+                                    {
+                                        out_graphs.push(OpenBlockGraph {
+                                            block_idx: index as usize,
+                                            edges,
+                                            inline16,
+                                            lens,
+                                            spelling,
+                                            m: stats.retained,
+                                            n,
+                                            mark,
+                                            bits: ebits,
+                                            has_predecessor,
+                                            has_extra,
+                                            bands: stats.bands,
+                                            expected_crc: symbols.crc,
+                                            expected_out,
+                                            raw_bwt_out,
+                                            huff_ns,
+                                            mtf_runs_ns,
+                                            construct_wire_ns,
+                                        });
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    syms = symbols.syms;
+                }
+                stream::CompactEvent::Done => break,
+            }
+        }
+        out_graphs
+    }
+
+    /// Extract blocks with MTF + checkpoints for non-Open cooperative/segmented benchmarking.
+    pub fn extract_nonopen_blocks(
+        bz2_data: &[u8],
+        max_blocks: usize,
+        k: Kernels,
+    ) -> Vec<NonOpenBlockData> {
+        let mut out_blocks = Vec::new();
+        let mut sc = stream::Scanner::new(stream::SliceSource(bz2_data));
+        let mut syms = block::SymBuf::default();
+        loop {
+            if out_blocks.len() >= max_blocks {
+                break;
+            }
+            let t0 = std::time::Instant::now();
+            let ev = match sc.next_compact(syms) {
+                Ok(e) => e,
+                Err(_) => break,
+            };
+            let huff_ns = t0.elapsed().as_nanos() as u64;
+            match ev {
+                stream::CompactEvent::Block { index, symbols, .. } => {
+                    let mut ll = Vec::new();
+                    let mut counts = [0u32; 256];
+                    let mut checkpoints = Vec::new();
+                    let t1 = std::time::Instant::now();
+                    if let Ok(n) =
+                        mtf::mtf_checkpoints_compact(&symbols, &mut ll, &mut counts, &mut checkpoints, k)
+                    {
+                        let mtf_ns = t1.elapsed().as_nanos() as u64;
+                        let mut tt = crate::bwt::TVector::default();
+                        crate::bwt::build(&ll, &counts, &mut tt);
+                        let mut raw = Vec::new();
+                        crate::bwt::walk(&tt, symbols.orig_ptr, &mut raw);
+                        let mut expected_out = Vec::with_capacity(n);
+                        if rle::unrle(&raw, &mut expected_out, k).is_ok()
+                            && crc::crc32(&expected_out, k) == symbols.crc
+                        {
+                            out_blocks.push(NonOpenBlockData {
+                                block_idx: index as usize,
+                                n,
+                                orig_ptr: symbols.orig_ptr,
+                                expected_crc: symbols.crc,
+                                expected_out,
+                                ll,
+                                counts,
+                                checkpoints,
+                                takes_runs: runs::takes_runs_compact(&symbols),
+                                huff_ns,
+                                mtf_ns,
+                            });
+                        }
+                    }
+                    syms = symbols.syms;
+                }
+                stream::CompactEvent::Done => break,
+            }
+        }
+        out_blocks
+    }
+}
+
+

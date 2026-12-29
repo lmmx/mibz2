@@ -186,6 +186,9 @@ pub use coop::wait_stats;
 pub use coop::walk_stats;
 pub use parallel::{BlockGuard, StreamDecoder};
 pub use read::{scan, BlockSpan, BzReader, Scan};
+#[cfg(feature = "tour-lab-snapshot")]
+#[doc(hidden)]
+pub use open::tour_lab_snapshot;
 
 use std::fmt;
 

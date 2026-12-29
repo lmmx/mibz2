@@ -1,0 +1,7 @@
+{
+  "build": "jcc32",
+  "dissections": [
+    {"corpus": "open_wikidata_like", "baseline_0540_back_us": 1024.63, "hybrid": {"anchor_prep_us": 58.37, "chase_us": 271.09, "spell_us": 937.65, "settle_us": 366.44, "glue_us": 30.80, "copy_us": 196.00, "vectored_total_us": 1664.36, "contig_total_us": 1860.36, "qf4_segs": 114, "total_segs": 192, "repaired_seams": 4}, "twotrack": {"anchor_prep_us": 53.75, "chase_us": 263.45, "spell_us": 1053.67, "settle_us": 365.66, "glue_us": 33.12, "copy_us": 192.75, "vectored_total_us": 1769.65, "contig_total_us": 1962.41, "qf4_segs": 0, "total_segs": 192, "repaired_seams": 11}},
+    {"corpus": "open_rle_moderate", "baseline_0540_back_us": 1094.64, "hybrid": {"anchor_prep_us": 60.93, "chase_us": 277.44, "spell_us": 1073.03, "settle_us": 488.34, "glue_us": 36.99, "copy_us": 209.52, "vectored_total_us": 1936.72, "contig_total_us": 2146.24, "qf4_segs": 28, "total_segs": 192, "repaired_seams": 13}, "twotrack": {"anchor_prep_us": 57.23, "chase_us": 275.31, "spell_us": 952.45, "settle_us": 433.76, "glue_us": 33.99, "copy_us": 191.92, "vectored_total_us": 1752.74, "contig_total_us": 1944.66, "qf4_segs": 0, "total_segs": 192, "repaired_seams": 14}}
+  ]
+}

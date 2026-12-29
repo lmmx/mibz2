@@ -295,6 +295,9 @@ atlas-stack = [
 # the factorial's frozen confirmation run is read, then remove or re-register.
 elim-pair33 = ["out-scratch-flat"]
 spell-xmm8 = ["spell-inline-long"]
+# Research only (`research/tour-summary-synthesis-lab`): read-only snapshot of constructed Open
+# graphs and shipped `out_tail_tour` harness for intra-block parallel prototyping. Off by default.
+tour-lab-snapshot = ["out-scratch-flat"]
 
 [dev-dependencies]
 # The oracle and the test streams' encoder: libbzip2 1.0.8, built from its bundled source
