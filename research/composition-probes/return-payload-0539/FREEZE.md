@@ -393,3 +393,43 @@ via addition of the source index and upper tag together. No search
 or boundary in a copy. Same G0, same gate. Any refusal is counted
 as zero improvement, with the wasted attempt debited. One experiment.
 Stop this orientation on failure. Even a pass needs a real RLE service.
+
+## H. Addresses that carry the output advance
+
+The shipped 16-byte short path (fr-direct) spends 11 dynamic x86
+instructions on a non-exit visit including address scaling, a width load
+and a comparison (raw/fr-spell.asm). closure-addresses gave the reader
+a length prefix on the *earlier* LF closures. SelfDesc16 put the length
+in the record. The split-literal and SWAR4 failures discourage branching
+on individual literal runs. Here the start address itself has a prescribed
+residue. A fast key advances by its low nibble, load the 16 bytes starting
+at the key. No shift, independent length, or prefix read. A zero nibble
+names a long or empty word by a separate namespace. An original letter
+uses key 16a+1. Test the following constructor before writing a reader.
+
+H1. Walk the actual dictionaries, greedily align the short *start*
+to the required residue. Long payload in a second arena at 64-byte
+boundaries, 32-bit length there, bounded load padding. A name k for a
+long word reads at 4k. H2 if padding or name budget fails. Reuse
+the existing long column, with a compact offset pair per extended name.
+Price occupied space including padding, map, edits and live ordinary
+dictionary, never crediting the retirement of a provider still required.
+Train only. Verify every emitted name maps to the original successor
+and bytes, reserve the all-ones stop. Allow an optimistic replay from
+the *real edited dictionary* to get a bound, then price any integration
+on the actual construction with RLE lookups and rollback. Reject at
+<90% visit coverage or if it forces a full extra per-row translation.
+A third construction only if an identified address or cost issue
+has a specific remedy.
+
+For a writer to be funded require through-edit work with addressable
+products and exact sparse edits. Give away all stock costs **except**
+a minimum of six instructions per non-long visit (read name, extract
+length, source, store, advance output, loop) and a minimum of sixteen
+per longer one. Show the other, less optimistic case of 9 per short
+and 36 per long. Use the observed charge in spell_inline_long_avx2
+and the real occupancy. Require at least 33.55M net Ir optimistic,
+without assuming free chase, page faults or CRC, and a second check
+on hot actual unmodified spelling time with >=7.791 ms net room after
+the construction surcharge. Neither deletion is a forecast. Gate any
+real emitter separately.
