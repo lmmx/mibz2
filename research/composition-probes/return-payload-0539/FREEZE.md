@@ -632,3 +632,22 @@ This is data-only. Compare signs and scale with W10 Callgrind and
 the FRAMES observations. No resurrection from a failed time or shared
 gate on the basis of simulation. Use the measurements to prioritize
 a distinct elimination with plausible room over FRAMES.
+
+## Review of the loans, before compatibility checks
+
+A correct rejection should still be reproducible. On isolated source
+only, check the default Cargo suite, minimal build, feature guards,
+fallback and the new PR #4163 checks. Do not measure another constructor
+by adjusting code here. Keep raw tree failures. Use a separate feature
+repair if required. Do not run the ignored ×4 test until qualification
+and holdout choices are frozen.
+
+Exercise reread after the ranked decoder has overwritten its symbols,
+including a deliberately refused edit via the existing witness, and a
+following job on the same worker and shelf. Independently verify bytes
+and CRCs against libbzip2. Exercise short tapes, misleading markers,
+periodic inputs, valid and invalid selector and position-256 material,
+truncations, damaged flags, CRCs, and deterministic bit changes. Require
+the same raw direct take/decline or fallback, status including error
+and bytes as matching controls. Record every disagreement. Any new
+safety issue or mismatch blocks a handoff as ready.

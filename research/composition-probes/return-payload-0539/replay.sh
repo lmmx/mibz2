@@ -150,3 +150,6 @@ python3 -c "import bz2;open('$W/abc.bz2','wb').write(bz2.compress(b'abc'))"
 valgrind --tool=lackey --log-fd=1 --trace-mem=yes --basic-counts=no --fair-sched=yes --scheduling-quantum=25000 "$W/stock-cache" "$W/abc.bz2" - 1 10 1 >"$W/abc.lackey"
 python3 "$D/line_check.py" "$W"
 bash "$D/line_run.sh" "$W" stock fr f1 fj1
+rustc --edition 2021 -O "$D/replay_lines.rs" -o "$W/replay-lines"
+python3 "$D/cache_check.py" "$W"
+python3 "$D/line_price.py" "$W" "$W" stock fr f1 fj1

@@ -652,3 +652,17 @@ pricing, then checked the compact stream by byte expansion over the
 small decode and 200000 generated accesses (crossings, loads, stores,
 modifies). Retain the first write even after many copies of a read.
 Five ill-formed traces refused.
+
+### Review preflight
+
+The ungated J1 Cargo library on this four-CPU-quota, five-CPU-affinity VM
+has 361 pass, seven ignored and one failure. The host topology assertion
+read five cores of four CPUs. The very same executable, pinned to CPUs
+0-3, passes that assertion. In addition J1's minimal build failed to find
+the flat-tour module. FRAMES minimal passes. No change to measured J1.
+Develop a separate cfg-gated loan for compatibility and run the full
+default suite under quota-matched affinity.
+
+The independent Rust cache accounting and Python ordered dictionaries
+agree on all counters, including conflicting sets and all three eviction
+and clearing policies. Three invalid binary streams per test refused.

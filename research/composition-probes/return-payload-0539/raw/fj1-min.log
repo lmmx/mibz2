@@ -1,0 +1,17 @@
+    Checking mibz2 v0.5.39 (/workspace/scratch/src-fj1-tree)
+error[E0433]: cannot find `out_tail_tour` in `open`
+    --> src/placed/contiguous.rs:358:34
+     |
+ 358 |             let raw=crate::open::out_tail_tour::edges_as_bytes_mut(&mut self.bank);
+     |                                  ^^^^^^^^^^^^^ could not find `out_tail_tour` in `open`
+     |
+note: found an item that was configured out
+    --> src/open.rs:3495:9
+     |
+3494 | #[cfg(feature = "out-scratch-flat")]
+     |       ---------------------------- the item is gated behind the `out-scratch-flat` feature
+3495 | pub mod out_tail_tour;
+     |         ^^^^^^^^^^^^^
+
+For more information about this error, try `rustc --explain E0433`.
+error: could not compile `mibz2` (lib) due to 1 previous error
