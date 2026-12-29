@@ -96,3 +96,7 @@ python3 -B "$j/replay.py" "$tmp/windows/wikidata-20261019" --tsv | diff -u "$j/b
 A successful comparison produces no diff. Omit `--tsv` and the pipe for a readable summary. Inputs and code were inspected at [b859ecf](https://github.com/lmmx/mibz2/tree/b859ecf365b591de409bae952431dfe3477b04b1).
 
 **Ledger conventions.** Block IDs and page ordinals are zero-based. `page_at`, `plain_at` and `settled_at` locate the three crossings. `first_page` is the earlier of the plain and settled pages. `shift` is the settled cursor displacement at the settled crossing, also checked at the earlier page if different. `count` is the number of valid codes on that earlier page. Margins are spare bytes in the plain coordinate system, so subtract the shift to obtain the settled margin. `long_index1` is one-based, with length and post-word margin for the triggering long word where applicable. The last three columns are predicted settled EVAC records and bytes. `prev_flag` repeats the old inverse test using the plain count.
+
+## Follow-up
+
+[When can we reuse an evacuation count?](../2026-12-29-evacuation-contract/README.md) derives the policy distinction and the page information needed to reproduce these three observations. It checks all 233 blocks and identifies a two-block regression test.
