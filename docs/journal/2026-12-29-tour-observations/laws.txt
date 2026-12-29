@@ -1,0 +1,29 @@
+5 maps, 125 law triples, 5 least stars, 25 residual queries
+I 0001
+K 0101
+R 0011
+A 0111
+F 1111
+961 pairs of nonempty branch sets
+decorated queries against direct prefixes 108242
+envelope law triples including undefinedness 17576
+equality join fails under prefix [15] (3, -1, ())
+finite-set law triples 3375
+separated hit effect, exit correlation and routed maximum work
+equal geometry and totals, distinct LONG prefixes [((6, -3, ((20, 3),)), (7, 5, 208), (1, 0, 8)), ((6, -3, ((20, 3),)), (7, 5, 208), (4, 2, 80))]
+three archived Rust bodies matched, stale plan blocked on interface iteration
+archived: 4 plans, 3 admitted, 12 ordered event comparisons
+save/restore coverage combinations: 1386
+reject bare retry ('edges', 0): need ('edges', 0), found ('codes', 0)
+reject one byte short ('edges', 513): need ('edges', 513), found ('codes', 513)
+reject wrong origin ('edges', 0): need ('edges', 0), found ('edges', 1)
+reject backup clobbered ('edges', 0): need ('edges', 0), found ('codes', 0)
+reject restore too soon ('edges', 0): need ('codes', 0), found ('edges', 0)
+reject restore too late ('edges', 0): need ('edges', 0), found ('codes', 0)
+dstl round trip: 2827 records, 3598 bytes
+LONG visits, probed, affected blocks 1708133 1707792 30
+backup slack 41 512
+backup slack 165 -506
+backup slack 166 34
+backup slack 301 512
+backup slack 425 512
