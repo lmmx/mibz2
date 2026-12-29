@@ -204,3 +204,27 @@ Cache sensitivity: C3 process LL data ratios 0.9582/0.7867/0.9832 at
 the chase itself still misses on 4.84 million data reads (stock 4.92).
 At 16 MiB a handful of extra first writes to the repositioned pages are
 visible. Neither number tells us dirty writeback or uncore traffic.
+
+## D1. Signed widths suppress 136427 equal contacts
+
+Store a matched image's ordinal in its domain's vacant high width half,
+withhold that B entry and keep every A link through gap insertion. Once
+closed, unlink the recorded A cells. An empty B link stays zero on every
+interior vertex. The unique B survivor follows high halves to the unique
+A survivor, writing the original letters in traversal order, exactly
+the reverse of the forward strip chain. The latter takes the former's
+place in B. Equal-contact cycles have no surviving B and write nothing.
+Positive and negative lists are untouched elsewhere. The tape bound is
+one byte per strip. Decline on a long escape or missing positive order.
+Each link half in a dead cell is still in range. All written words point
+below the tape ceiling. No change to unchecked reads, joins or spelling.
+
+117 successful projections. The independent stable-sort, binary-search,
+two-ring and phrase checker ran before induction. It saw 56,547 open
+chains (192,974 bytes), 26,118,972 extra coordinates suppressed. Both
+complete exports identical. 1,149,238 → 969,076 meetings (−15.68%),
+more than one per suppressed contact, 16.147 → 15.611 MB tape. Setup
+ratio 1.387, induction 0.817, through wire 1.041. Inclusive constructor
+instructions +1.69%, conditional misses +23.91% in Callgrind. The
+missing work reappears in deciding where the matches are. Reject D1,
+keep one direct-lookup test under its 8% condition.

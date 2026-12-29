@@ -226,3 +226,15 @@ to four forms including any substantially different generalization
 that enables a larger target. Include all extra lookups, stitches,
 label traffic, exact export parity, Ir and LL. No downstream conversion
 credit. Stop on exhaustion or no remaining large lever.
+
+## D2. Let the tape stand in for the merge cursor
+
+D1 meets the repair condition. The new setup is the loss. A strip is at
+least 17 rows before the mark is cut, so one 16-row cell can only see
+extra starts around the retained primary. Index the last start in each
+cell with u16 in unwritten tape bytes. Check coordinate and width for
+every hit, including stale entries for untouched cells, and decline any
+hit but the final one at a collision. Keep the paid D1 gate. No hash
+search or fill. Refuse to the unmodified recovery method on short tape.
+A separate structural census may justify generalization only with a new
+source of >=20% BM8 savings in total and a credible construction plan.

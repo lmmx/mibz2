@@ -50,3 +50,4 @@ for size in 262144 16777216; do
     python3 "$D/traffic_price.py" "$W"/cg-{stock,c1,c2,c3}-$size.cg.gz
 done
 python3 "$D/guards.py" "$W"
+bash "$D/measure_d.sh" d1 "$W"

@@ -1,0 +1,12 @@
+stock 06323ecc424030f1560ec62818f9b1ee9644e6fa8485e844383bcccd587cc9e5
+d1 7d2a0edf15908018e9aaf89eea39e544d3e811cc04b9eb672dd02afec94b04ce
+0 setup=0.99082 induce=0.74706 seal=0.81792 wire=0.81053 build=0.94792 constructor=0.96232 program=0.89687 emit=0.79127 whole=0.86887
+1 setup=1.23628 induce=0.85014 seal=0.86309 wire=0.90936 build=0.94298 constructor=0.93902 program=0.91779 emit=0.93656 whole=0.98551
+2 setup=1.63222 induce=0.94444 seal=1.26890 wire=1.74009 build=1.71086 constructor=1.73906 program=1.92747 emit=1.50228 whole=1.65356
+3 setup=1.34354 induce=0.71684 seal=1.09730 wire=1.26174 build=1.12275 constructor=1.12495 program=1.15712 emit=1.04773 whole=1.15467
+4 setup=1.77453 induce=0.78469 seal=0.97481 wire=1.12434 build=1.13456 constructor=1.14991 program=1.25004 emit=1.21469 whole=1.17419
+5 setup=1.43037 induce=0.87582 seal=0.86242 wire=0.83784 build=0.95942 constructor=0.97521 program=0.90603 emit=0.88559 whole=0.94546
+median setup=1.38696 induce=0.81742 seal=0.91895 wire=1.01685 build=1.04108 constructor=1.05008 program=1.03746 emit=0.99214 whole=1.07009
+117 tape 16147261 overlap 14724033 ratio 0.9118594788304963 links 54321104
+stock steps=1149238 common=9103052 tape=16147261 nodes=697017 bands=315840 codes=197678
+d1 steps=969076 common=35222024 tape=15611417 nodes=697017 bands=315840 codes=197678
