@@ -1,0 +1,34 @@
+{
+  "M1_QF3_literal_morita": {
+    "left_right_fold_agreements": 1092,
+    "distinct_states_checked": 88,
+    "wri_roundtrip_checks": 1092,
+    "max_wri_literal_bytes": 6,
+    "homomorphism_pair_checks": 14400,
+    "associativity_triple_checks": 1728,
+    "periodic_power_checks": 200,
+    "verdict": "PASS_EXACT_O1_LITERAL"
+  },
+  "M2_QF4_symbolic_token_morita": {
+    "literal_byte_obstruction": "Proved Omega(L): no O(1)-byte literal string has length L",
+    "wri_roundtrip_checks": 1011,
+    "max_wri_symbolic_tokens": 6,
+    "homomorphism_pair_checks": 14400,
+    "seam_promotions_verified": 918,
+    "direct_oracle_state_eval_checks": 67779,
+    "periodic_power_state_checks": 816,
+    "giant_L_1e12_seam_promotion_verified": true,
+    "giant_L_1e12_wri_tokens": [
+      6,
+      5
+    ],
+    "periodic_aa_1e9_exact_run": "('run', 97, 2000000000)",
+    "periodic_aaba_1e9_stays_qf4": "('qf4', 4000000000, 97, 98, 97, 2, 1, False)",
+    "verdict": "PASS_EXACT_O1_SYMBOLIC"
+  },
+  "M3_range_precondition_and_nav": {
+    "out_of_range_qf4_rejected": true,
+    "nav_single_edge_wri_verified": true,
+    "verdict": "PASS"
+  }
+}

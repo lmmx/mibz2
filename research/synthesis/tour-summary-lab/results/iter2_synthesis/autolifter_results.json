@@ -1,0 +1,1540 @@
+[
+  {
+    "task_name": "L1a_QuartetFree_FAILED_no_mono",
+    "target_atoms": [
+      "has_quartet"
+    ],
+    "grammar_atoms": [
+      "head_byte",
+      "head_run_cap3",
+      "tail_byte",
+      "tail_run_cap3"
+    ],
+    "status": "IMPOSSIBLE_IN_GRAMMAR",
+    "lifted_atoms": null,
+    "total_bits": null,
+    "packed_bytes": null,
+    "cegis_iterations": 1,
+    "spurious_overfits_caught": [],
+    "rounds": [
+      {
+        "round": 1,
+        "component_eliminated": "has_quartet",
+        "known_before": [
+          "has_quartet"
+        ],
+        "conflict_count": 1,
+        "sample_conflict": {
+          "goal": "has_quartet",
+          "pair_a": [
+            "gen_empty_words@0+1",
+            "gen_empty_words@1+1"
+          ],
+          "pair_a_bytes": [
+            "b'a'",
+            "b''"
+          ],
+          "pair_b": [
+            "syn_seam_quartet@2+1",
+            "syn_seam_quartet@3+1"
+          ],
+          "pair_b_bytes": [
+            "b'aa'",
+            "b'aa'"
+          ],
+          "out_a": "False",
+          "out_b": "True"
+        },
+        "pruned_by_obs_covering": [
+          "head_byte",
+          "tail_byte",
+          "tail_run_cap3"
+        ],
+        "chosen_aux": [
+          "head_run_cap3"
+        ]
+      },
+      {
+        "round": 2,
+        "component_eliminated": "has_quartet",
+        "known_before": [
+          "has_quartet",
+          "head_run_cap3"
+        ],
+        "conflict_count": 8,
+        "sample_conflict": {
+          "goal": "has_quartet",
+          "pair_a": [
+            "bwt_a6_per@0+1",
+            "bwt_a6_per@0+1"
+          ],
+          "pair_a_bytes": [
+            "b'a'",
+            "b'a'"
+          ],
+          "pair_b": [
+            "bwt_unfin1@0+1",
+            "bwt_unfin1@1+1"
+          ],
+          "pair_b_bytes": [
+            "b'\\x00\\x01\\x01\\x01'",
+            "b'\\x01'"
+          ],
+          "out_a": "False",
+          "out_b": "True"
+        },
+        "pruned_by_obs_covering": [
+          "head_byte"
+        ],
+        "chosen_aux": [
+          "tail_byte"
+        ]
+      },
+      {
+        "round": 3,
+        "component_eliminated": "has_quartet",
+        "known_before": [
+          "has_quartet",
+          "head_run_cap3",
+          "tail_byte"
+        ],
+        "conflict_count": 7,
+        "sample_conflict": {
+          "goal": "has_quartet",
+          "pair_a": [
+            "syn_mono_sep@4+1",
+            "syn_mono_sep@0+1"
+          ],
+          "pair_a_bytes": [
+            "b'a'",
+            "b'aa'"
+          ],
+          "pair_b": [
+            "syn_seam_quartet@1+2",
+            "syn_seam_quartet@3+1"
+          ],
+          "pair_b_bytes": [
+            "b'baa'",
+            "b'aa'"
+          ],
+          "out_a": "False",
+          "out_b": "True"
+        },
+        "pruned_by_obs_covering": [],
+        "chosen_aux": [
+          "tail_run_cap3",
+          "head_byte"
+        ]
+      },
+      {
+        "round": 4,
+        "component_eliminated": "head_run_cap3",
+        "known_before": [
+          "has_quartet",
+          "head_run_cap3",
+          "tail_byte",
+          "tail_run_cap3",
+          "head_byte"
+        ],
+        "conflict_count": 9,
+        "sample_conflict": {
+          "goal": "head_run_cap3",
+          "pair_a": [
+            "s_3_3@0+1",
+            "s_3_3@1+1"
+          ],
+          "pair_a_bytes": [
+            "b'b'",
+            "b'b'"
+          ],
+          "pair_b": [
+            "s_3_4@0+2",
+            "s_3_4@0+1"
+          ],
+          "pair_b_bytes": [
+            "b'bab'",
+            "b'b'"
+          ],
+          "out_a": "2",
+          "out_b": "1"
+        },
+        "pruned_by_obs_covering": [],
+        "chosen_aux": null
+      }
+    ],
+    "minimality_verified": false,
+    "minimality_witnesses": {},
+    "impossibility_witness": {
+      "goal": "head_run_cap3",
+      "pair_a": [
+        "s_3_3@0+1",
+        "s_3_3@1+1"
+      ],
+      "pair_a_bytes": [
+        "b'b'",
+        "b'b'"
+      ],
+      "pair_b": [
+        "s_3_4@0+2",
+        "s_3_4@0+1"
+      ],
+      "pair_b_bytes": [
+        "b'bab'",
+        "b'b'"
+      ],
+      "out_a": "2",
+      "out_b": "1"
+    }
+  },
+  {
+    "task_name": "L1b_QuartetFree_SYNTHESIZED",
+    "target_atoms": [
+      "has_quartet"
+    ],
+    "grammar_atoms": [
+      "head_byte",
+      "head_run_cap3",
+      "head_run_cap4",
+      "tail_byte",
+      "tail_run_cap3",
+      "tail_run_cap4",
+      "is_mono_short",
+      "all_same",
+      "byte_len",
+      "next_after_head_byte"
+    ],
+    "status": "SYNTHESIZED",
+    "lifted_atoms": [
+      "has_quartet",
+      "all_same",
+      "tail_run_cap3",
+      "tail_byte",
+      "head_run_cap3",
+      "head_byte"
+    ],
+    "total_bits": 22,
+    "packed_bytes": 3,
+    "cegis_iterations": 1,
+    "spurious_overfits_caught": [],
+    "rounds": [
+      {
+        "round": 1,
+        "component_eliminated": "has_quartet",
+        "known_before": [
+          "has_quartet"
+        ],
+        "conflict_count": 1,
+        "sample_conflict": {
+          "goal": "has_quartet",
+          "pair_a": [
+            "gen_empty_words@0+1",
+            "gen_empty_words@1+1"
+          ],
+          "pair_a_bytes": [
+            "b'a'",
+            "b''"
+          ],
+          "pair_b": [
+            "syn_seam_quartet@2+1",
+            "syn_seam_quartet@3+1"
+          ],
+          "pair_b_bytes": [
+            "b'aa'",
+            "b'aa'"
+          ],
+          "out_a": "False",
+          "out_b": "True"
+        },
+        "pruned_by_obs_covering": [
+          "head_byte",
+          "head_run_cap3",
+          "head_run_cap4",
+          "tail_byte",
+          "tail_run_cap3",
+          "tail_run_cap4",
+          "is_mono_short",
+          "byte_len"
+        ],
+        "chosen_aux": [
+          "all_same"
+        ]
+      },
+      {
+        "round": 2,
+        "component_eliminated": "has_quartet",
+        "known_before": [
+          "has_quartet",
+          "all_same"
+        ],
+        "conflict_count": 4,
+        "sample_conflict": {
+          "goal": "has_quartet",
+          "pair_a": [
+            "bwt_a6_per@0+1",
+            "bwt_a6_per@0+1"
+          ],
+          "pair_a_bytes": [
+            "b'a'",
+            "b'a'"
+          ],
+          "pair_b": [
+            "syn_seam_quartet@2+1",
+            "syn_seam_quartet@3+1"
+          ],
+          "pair_b_bytes": [
+            "b'aa'",
+            "b'aa'"
+          ],
+          "out_a": "False",
+          "out_b": "True"
+        },
+        "pruned_by_obs_covering": [
+          "head_byte",
+          "head_run_cap3",
+          "head_run_cap4",
+          "tail_byte",
+          "tail_run_cap4",
+          "byte_len",
+          "next_after_head_byte"
+        ],
+        "chosen_aux": [
+          "tail_run_cap3"
+        ]
+      },
+      {
+        "round": 3,
+        "component_eliminated": "has_quartet",
+        "known_before": [
+          "has_quartet",
+          "all_same",
+          "tail_run_cap3"
+        ],
+        "conflict_count": 9,
+        "sample_conflict": {
+          "goal": "has_quartet",
+          "pair_a": [
+            "syn_seam_quartet@2+1",
+            "syn_seam_quartet@3+1"
+          ],
+          "pair_a_bytes": [
+            "b'aa'",
+            "b'aa'"
+          ],
+          "pair_b": [
+            "syn_qf_nextbyte@2+1",
+            "syn_qf_nextbyte@3+1"
+          ],
+          "pair_b_bytes": [
+            "b'bb'",
+            "b'aa'"
+          ],
+          "out_a": "True",
+          "out_b": "False"
+        },
+        "pruned_by_obs_covering": [
+          "head_byte",
+          "head_run_cap4",
+          "byte_len",
+          "next_after_head_byte"
+        ],
+        "chosen_aux": [
+          "tail_byte"
+        ]
+      },
+      {
+        "round": 4,
+        "component_eliminated": "has_quartet",
+        "known_before": [
+          "has_quartet",
+          "all_same",
+          "tail_run_cap3",
+          "tail_byte"
+        ],
+        "conflict_count": 3,
+        "sample_conflict": {
+          "goal": "has_quartet",
+          "pair_a": [
+            "syn_seam_quartet@3+1",
+            "syn_seam_quartet@0+1"
+          ],
+          "pair_a_bytes": [
+            "b'aa'",
+            "b'ab'"
+          ],
+          "pair_b": [
+            "syn_seam_quartet@2+1",
+            "syn_seam_quartet@3+2"
+          ],
+          "pair_b_bytes": [
+            "b'aa'",
+            "b'aaab'"
+          ],
+          "out_a": "False",
+          "out_b": "True"
+        },
+        "pruned_by_obs_covering": [
+          "head_byte",
+          "head_run_cap4",
+          "byte_len",
+          "next_after_head_byte"
+        ],
+        "chosen_aux": [
+          "head_run_cap3"
+        ]
+      },
+      {
+        "round": 5,
+        "component_eliminated": "head_run_cap3",
+        "known_before": [
+          "has_quartet",
+          "all_same",
+          "tail_run_cap3",
+          "tail_byte",
+          "head_run_cap3"
+        ],
+        "conflict_count": 2,
+        "sample_conflict": {
+          "goal": "head_run_cap3",
+          "pair_a": [
+            "bwt_rle_counts@1+1",
+            "bwt_rle_counts@0+1"
+          ],
+          "pair_a_bytes": [
+            "b'A'",
+            "b'\\x00BAAAA\\xffA'"
+          ],
+          "pair_b": [
+            "bwt_rle_counts@2+1",
+            "bwt_rle_counts@1+2"
+          ],
+          "pair_b_bytes": [
+            "b'A'",
+            "b'A\\x00BAAAA\\xffA'"
+          ],
+          "out_a": "1",
+          "out_b": "2"
+        },
+        "pruned_by_obs_covering": [
+          "byte_len",
+          "next_after_head_byte"
+        ],
+        "chosen_aux": [
+          "head_byte"
+        ]
+      }
+    ],
+    "minimality_verified": true,
+    "minimality_witnesses": {
+      "all_same": {
+        "goal": "tail_run_cap3",
+        "pair_a": [
+          "bwt_a6_per@0+1",
+          "bwt_a6_per@0+1"
+        ],
+        "pair_a_bytes": [
+          "b'a'",
+          "b'a'"
+        ],
+        "pair_b": [
+          "bwt_aabaab_per@0+1",
+          "bwt_aabaab_per@2+2"
+        ],
+        "pair_b_bytes": [
+          "b'a'",
+          "b'aba'"
+        ],
+        "out_a": "2",
+        "out_b": "1"
+      },
+      "tail_run_cap3": {
+        "goal": "has_quartet",
+        "pair_a": [
+          "bwt_aabaab_per@2+2",
+          "bwt_aabaab_per@2+1"
+        ],
+        "pair_a_bytes": [
+          "b'aba'",
+          "b'ab'"
+        ],
+        "pair_b": [
+          "s_4_2@0+2",
+          "s_4_2@0+1"
+        ],
+        "pair_b_bytes": [
+          "b'abaaa'",
+          "b'ab'"
+        ],
+        "out_a": "False",
+        "out_b": "True"
+      },
+      "tail_byte": {
+        "goal": "has_quartet",
+        "pair_a": [
+          "syn_seam_quartet@0+2",
+          "syn_seam_quartet@2+1"
+        ],
+        "pair_a_bytes": [
+          "b'abb'",
+          "b'aa'"
+        ],
+        "pair_b": [
+          "vtR_1_63@0+1",
+          "vtR_1_63@1+1"
+        ],
+        "pair_b_bytes": [
+          "b'abaa'",
+          "b'aa'"
+        ],
+        "out_a": "False",
+        "out_b": "True"
+      },
+      "head_run_cap3": {
+        "goal": "has_quartet",
+        "pair_a": [
+          "bwt_aabaab_per@0+1",
+          "bwt_aabaab_per@2+1"
+        ],
+        "pair_a_bytes": [
+          "b'a'",
+          "b'ab'"
+        ],
+        "pair_b": [
+          "vtL_0_55@0+1",
+          "vtL_0_55@1+1"
+        ],
+        "pair_b_bytes": [
+          "b'a'",
+          "b'aaab'"
+        ],
+        "out_a": "False",
+        "out_b": "True"
+      },
+      "head_byte": {
+        "goal": "has_quartet",
+        "pair_a": [
+          "s_2_4@0+1",
+          "s_2_4@1+1"
+        ],
+        "pair_a_bytes": [
+          "b'aaa'",
+          "b'ab'"
+        ],
+        "pair_b": [
+          "vtL_2_70@0+1",
+          "vtL_2_70@1+1"
+        ],
+        "pair_b_bytes": [
+          "b'aaa'",
+          "b'baab'"
+        ],
+        "out_a": "True",
+        "out_b": "False"
+      }
+    },
+    "impossibility_witness": null
+  },
+  {
+    "task_name": "L2a_QF4_RLE1_FAILED_no_nextbyte",
+    "target_atoms": [
+      "byte_len"
+    ],
+    "grammar_atoms": [
+      "head_byte",
+      "head_run_cap3",
+      "tail_byte",
+      "tail_run_cap3",
+      "is_mono_short",
+      "all_same",
+      "idle_rle_exit",
+      "idle_rle_len"
+    ],
+    "status": "IMPOSSIBLE_IN_GRAMMAR",
+    "lifted_atoms": null,
+    "total_bits": null,
+    "packed_bytes": null,
+    "cegis_iterations": 1,
+    "spurious_overfits_caught": [],
+    "rounds": [
+      {
+        "round": 1,
+        "component_eliminated": "rle1_idle_action",
+        "known_before": [
+          "byte_len"
+        ],
+        "conflict_count": 250,
+        "sample_conflict": {
+          "goal": "rle1_idle_action",
+          "pair_a": [
+            "bwt_banana_m3@0+1",
+            "bwt_banana_m3@2+1"
+          ],
+          "pair_a_bytes": [
+            "b'ab'",
+            "b'an'"
+          ],
+          "pair_b": [
+            "bwt_banana_m3@1+1",
+            "bwt_banana_m3@0+1"
+          ],
+          "pair_b_bytes": [
+            "b'an'",
+            "b'ab'"
+          ],
+          "out_a": "((110, 1), 4)",
+          "out_b": "((98, 1), 4)"
+        },
+        "pruned_by_obs_covering": [],
+        "chosen_aux": null
+      }
+    ],
+    "minimality_verified": false,
+    "minimality_witnesses": {},
+    "impossibility_witness": {
+      "goal": "rle1_idle_action",
+      "pair_a": [
+        "syn_qf_nextbyte@3+1",
+        "syn_qf_nextbyte@0+1"
+      ],
+      "pair_a_bytes": [
+        "b'aa'",
+        "b'aaba'"
+      ],
+      "pair_b": [
+        "s_1_7@0+1",
+        "s_1_7@1+1"
+      ],
+      "pair_b_bytes": [
+        "b'aa'",
+        "b'aaca'"
+      ],
+      "out_a": "((97, 1), 103)",
+      "out_b": "((97, 1), 104)"
+    }
+  },
+  {
+    "task_name": "L2b_QF4_RLE1_SYNTHESIZED_seam_exact",
+    "target_atoms": [
+      "byte_len"
+    ],
+    "grammar_atoms": [
+      "head_byte",
+      "head_run_cap3",
+      "tail_byte",
+      "tail_run_cap3",
+      "is_mono_short",
+      "all_same",
+      "next_after_head_byte",
+      "rle_twotrack",
+      "rle_fivecase"
+    ],
+    "status": "SYNTHESIZED",
+    "lifted_atoms": [
+      "byte_len",
+      "tail_byte",
+      "next_after_head_byte",
+      "head_run_cap3",
+      "tail_run_cap3",
+      "head_byte"
+    ],
+    "total_bits": 60,
+    "packed_bytes": 8,
+    "cegis_iterations": 4,
+    "spurious_overfits_caught": [
+      {
+        "cegis_iter": 1,
+        "overfit_lifted": [
+          "byte_len",
+          "tail_byte",
+          "next_after_head_byte",
+          "head_run_cap3"
+        ],
+        "verifier_counterexample": {
+          "goal": "rle1_idle_action",
+          "pair_a": [
+            "vtL_5_65@0+1",
+            "vtL_5_65@1+1"
+          ],
+          "pair_a_bytes": [
+            "b'ab'",
+            "b'abbb'"
+          ],
+          "pair_b": [
+            "bwt_abab_per@0+1",
+            "bwt_abab_per@0+2"
+          ],
+          "pair_b_bytes": [
+            "b'ab'",
+            "b'abab'"
+          ],
+          "out_a": "((98, 3), 6)",
+          "out_b": "((98, 1), 6)"
+        }
+      },
+      {
+        "cegis_iter": 2,
+        "overfit_lifted": [
+          "byte_len",
+          "tail_byte",
+          "next_after_head_byte",
+          "tail_run_cap3"
+        ],
+        "verifier_counterexample": {
+          "goal": "rle1_idle_action",
+          "pair_a": [
+            "syn_qf_nextbyte@3+1",
+            "syn_qf_nextbyte@0+1"
+          ],
+          "pair_a_bytes": [
+            "b'aa'",
+            "b'aaba'"
+          ],
+          "pair_b": [
+            "vtL_1_64@0+1",
+            "vtL_1_64@1+1"
+          ],
+          "pair_b_bytes": [
+            "b'aa'",
+            "b'abba'"
+          ],
+          "out_a": "((97, 1), 103)",
+          "out_b": "((97, 1), 6)"
+        }
+      },
+      {
+        "cegis_iter": 3,
+        "overfit_lifted": [
+          "byte_len",
+          "tail_byte",
+          "next_after_head_byte",
+          "head_run_cap3",
+          "tail_run_cap3"
+        ],
+        "verifier_counterexample": {
+          "goal": "rle1_idle_action",
+          "pair_a": [
+            "vtL_8_11@0+1",
+            "vtL_8_11@1+1"
+          ],
+          "pair_a_bytes": [
+            "b'\\x00\\x00'",
+            "b'\\x00\\x00\\x01'"
+          ],
+          "pair_b": [
+            "vtL_8_49@0+1",
+            "vtL_8_49@1+1"
+          ],
+          "pair_b_bytes": [
+            "b'\\x00\\x00'",
+            "b'\\x02\\x02\\x01'"
+          ],
+          "out_a": "(None, 5)",
+          "out_b": "((1, 1), 5)"
+        }
+      }
+    ],
+    "rounds": [
+      {
+        "round": 1,
+        "component_eliminated": "rle1_idle_action",
+        "known_before": [
+          "byte_len"
+        ],
+        "conflict_count": 250,
+        "sample_conflict": {
+          "goal": "rle1_idle_action",
+          "pair_a": [
+            "bwt_banana_m3@0+1",
+            "bwt_banana_m3@2+1"
+          ],
+          "pair_a_bytes": [
+            "b'ab'",
+            "b'an'"
+          ],
+          "pair_b": [
+            "bwt_banana_m3@1+1",
+            "bwt_banana_m3@0+1"
+          ],
+          "pair_b_bytes": [
+            "b'an'",
+            "b'ab'"
+          ],
+          "out_a": "((110, 1), 4)",
+          "out_b": "((98, 1), 4)"
+        },
+        "pruned_by_obs_covering": [
+          "is_mono_short",
+          "rle_fivecase"
+        ],
+        "chosen_aux": [
+          "tail_byte",
+          "next_after_head_byte"
+        ]
+      },
+      {
+        "round": 2,
+        "component_eliminated": "rle1_idle_action",
+        "known_before": [
+          "byte_len",
+          "tail_byte",
+          "next_after_head_byte"
+        ],
+        "conflict_count": 5,
+        "sample_conflict": {
+          "goal": "rle1_idle_action",
+          "pair_a": [
+            "vtL_8_11@0+1",
+            "vtL_8_11@1+1"
+          ],
+          "pair_a_bytes": [
+            "b'\\x00\\x00'",
+            "b'\\x00\\x00\\x01'"
+          ],
+          "pair_b": [
+            "vtL_8_49@0+1",
+            "vtL_8_49@1+1"
+          ],
+          "pair_b_bytes": [
+            "b'\\x00\\x00'",
+            "b'\\x02\\x02\\x01'"
+          ],
+          "out_a": "(None, 5)",
+          "out_b": "((1, 1), 5)"
+        },
+        "pruned_by_obs_covering": [
+          "rle_fivecase"
+        ],
+        "chosen_aux": [
+          "head_run_cap3",
+          "tail_run_cap3",
+          "head_byte"
+        ]
+      }
+    ],
+    "minimality_verified": true,
+    "minimality_witnesses": {
+      "tail_byte": {
+        "goal": "rle1_idle_action",
+        "pair_a": [
+          "vtL_5_64@0+1",
+          "vtL_5_64@1+1"
+        ],
+        "pair_a_bytes": [
+          "b'ab'",
+          "b'abba'"
+        ],
+        "pair_b": [
+          "bwt_abab_per@0+1",
+          "bwt_abab_per@0+2"
+        ],
+        "pair_b_bytes": [
+          "b'ab'",
+          "b'abab'"
+        ],
+        "out_a": "((97, 1), 6)",
+        "out_b": "((98, 1), 6)"
+      },
+      "next_after_head_byte": {
+        "goal": "rle1_idle_action",
+        "pair_a": [
+          "syn_qf_nextbyte@3+1",
+          "syn_qf_nextbyte@0+1"
+        ],
+        "pair_a_bytes": [
+          "b'aa'",
+          "b'aaba'"
+        ],
+        "pair_b": [
+          "s_1_7@0+1",
+          "s_1_7@1+1"
+        ],
+        "pair_b_bytes": [
+          "b'aa'",
+          "b'aaca'"
+        ],
+        "out_a": "((97, 1), 103)",
+        "out_b": "((97, 1), 104)"
+      },
+      "head_run_cap3": {
+        "goal": "rle1_idle_action",
+        "pair_a": [
+          "syn_qf_nextbyte@3+1",
+          "syn_qf_nextbyte@0+1"
+        ],
+        "pair_a_bytes": [
+          "b'aa'",
+          "b'aaba'"
+        ],
+        "pair_b": [
+          "vtL_1_64@0+1",
+          "vtL_1_64@1+1"
+        ],
+        "pair_b_bytes": [
+          "b'aa'",
+          "b'abba'"
+        ],
+        "out_a": "((97, 1), 103)",
+        "out_b": "((97, 1), 6)"
+      },
+      "tail_run_cap3": {
+        "goal": "rle1_idle_action",
+        "pair_a": [
+          "vtL_5_65@0+1",
+          "vtL_5_65@1+1"
+        ],
+        "pair_a_bytes": [
+          "b'ab'",
+          "b'abbb'"
+        ],
+        "pair_b": [
+          "bwt_abab_per@0+1",
+          "bwt_abab_per@0+2"
+        ],
+        "pair_b_bytes": [
+          "b'ab'",
+          "b'abab'"
+        ],
+        "out_a": "((98, 3), 6)",
+        "out_b": "((98, 1), 6)"
+      },
+      "head_byte": {
+        "goal": "rle1_idle_action",
+        "pair_a": [
+          "vtL_8_11@0+1",
+          "vtL_8_11@1+1"
+        ],
+        "pair_a_bytes": [
+          "b'\\x00\\x00'",
+          "b'\\x00\\x00\\x01'"
+        ],
+        "pair_b": [
+          "vtL_8_49@0+1",
+          "vtL_8_49@1+1"
+        ],
+        "pair_b_bytes": [
+          "b'\\x00\\x00'",
+          "b'\\x02\\x02\\x01'"
+        ],
+        "out_a": "(None, 5)",
+        "out_b": "((1, 1), 5)"
+      }
+    },
+    "impossibility_witness": null
+  },
+  {
+    "task_name": "L3a_GeneralRLE1_FAILED_boundary_only",
+    "target_atoms": [
+      "idle_rle_exit",
+      "idle_rle_len"
+    ],
+    "grammar_atoms": [
+      "byte_len",
+      "has_quartet",
+      "head_byte",
+      "head_run_cap4",
+      "tail_byte",
+      "tail_run_cap4",
+      "is_mono_short",
+      "all_same",
+      "next_after_head_byte"
+    ],
+    "status": "IMPOSSIBLE_IN_GRAMMAR",
+    "lifted_atoms": null,
+    "total_bits": null,
+    "packed_bytes": null,
+    "cegis_iterations": 4,
+    "spurious_overfits_caught": [
+      {
+        "cegis_iter": 1,
+        "overfit_lifted": [
+          "idle_rle_exit",
+          "idle_rle_len",
+          "next_after_head_byte"
+        ],
+        "verifier_counterexample": {
+          "goal": "idle_rle_exit",
+          "pair_a": [
+            "vtL_3_71@0+1",
+            "vtL_3_71@1+1"
+          ],
+          "pair_a_bytes": [
+            "b'b'",
+            "b'baba'"
+          ],
+          "pair_b": [
+            "vtL_3_72@0+1",
+            "vtL_3_72@1+1"
+          ],
+          "pair_b_bytes": [
+            "b'b'",
+            "b'bbba'"
+          ],
+          "out_a": "(97, 1)",
+          "out_b": "None"
+        }
+      },
+      {
+        "cegis_iter": 2,
+        "overfit_lifted": [
+          "idle_rle_exit",
+          "idle_rle_len",
+          "head_run_cap4",
+          "next_after_head_byte"
+        ],
+        "verifier_counterexample": {
+          "goal": "idle_rle_exit",
+          "pair_a": [
+            "vtL_8_11@0+1",
+            "vtL_8_11@1+1"
+          ],
+          "pair_a_bytes": [
+            "b'\\x00\\x00'",
+            "b'\\x00\\x00\\x01'"
+          ],
+          "pair_b": [
+            "vtL_8_49@0+1",
+            "vtL_8_49@1+1"
+          ],
+          "pair_b_bytes": [
+            "b'\\x00\\x00'",
+            "b'\\x02\\x02\\x01'"
+          ],
+          "out_a": "None",
+          "out_b": "(1, 1)"
+        }
+      },
+      {
+        "cegis_iter": 3,
+        "overfit_lifted": [
+          "idle_rle_exit",
+          "idle_rle_len",
+          "head_byte",
+          "head_run_cap4",
+          "next_after_head_byte"
+        ],
+        "verifier_counterexample": {
+          "goal": "idle_rle_len",
+          "pair_a": [
+            "vtL_9_17@0+1",
+            "vtL_9_17@1+1"
+          ],
+          "pair_a_bytes": [
+            "b'\\x00\\x00\\x00'",
+            "b'\\x00\\x01\\x00\\x00\\x00\\x00\\x00\\x02'"
+          ],
+          "pair_b": [
+            "vtL_9_19@0+1",
+            "vtL_9_19@1+1"
+          ],
+          "pair_b_bytes": [
+            "b'\\x00\\x00\\x00'",
+            "b'\\x00\\x01\\x01\\x01\\x01\\x00\\x00\\x02'"
+          ],
+          "out_a": "10",
+          "out_b": "11"
+        }
+      }
+    ],
+    "rounds": [
+      {
+        "round": 1,
+        "component_eliminated": "idle_rle_exit",
+        "known_before": [
+          "idle_rle_exit",
+          "idle_rle_len"
+        ],
+        "conflict_count": 2,
+        "sample_conflict": {
+          "goal": "idle_rle_exit",
+          "pair_a": [
+            "s_3_6@0+1",
+            "s_3_6@1+1"
+          ],
+          "pair_a_bytes": [
+            "b'b'",
+            "b'aaba'"
+          ],
+          "pair_b": [
+            "vtL_3_72@0+1",
+            "vtL_3_72@1+1"
+          ],
+          "pair_b_bytes": [
+            "b'b'",
+            "b'bbba'"
+          ],
+          "out_a": "(97, 1)",
+          "out_b": "None"
+        },
+        "pruned_by_obs_covering": [
+          "next_after_head_byte"
+        ],
+        "chosen_aux": [
+          "head_byte"
+        ]
+      },
+      {
+        "round": 2,
+        "component_eliminated": "idle_rle_exit",
+        "known_before": [
+          "idle_rle_exit",
+          "idle_rle_len",
+          "head_byte"
+        ],
+        "conflict_count": 1,
+        "sample_conflict": {
+          "goal": "idle_rle_exit",
+          "pair_a": [
+            "vtL_3_71@0+1",
+            "vtL_3_71@1+1"
+          ],
+          "pair_a_bytes": [
+            "b'b'",
+            "b'baba'"
+          ],
+          "pair_b": [
+            "vtL_3_72@0+1",
+            "vtL_3_72@1+1"
+          ],
+          "pair_b_bytes": [
+            "b'b'",
+            "b'bbba'"
+          ],
+          "out_a": "(97, 1)",
+          "out_b": "None"
+        },
+        "pruned_by_obs_covering": [],
+        "chosen_aux": [
+          "head_run_cap4"
+        ]
+      },
+      {
+        "round": 3,
+        "component_eliminated": "idle_rle_len",
+        "known_before": [
+          "idle_rle_exit",
+          "idle_rle_len",
+          "head_byte",
+          "head_run_cap4"
+        ],
+        "conflict_count": 4,
+        "sample_conflict": {
+          "goal": "idle_rle_len",
+          "pair_a": [
+            "syn_qf_nextbyte@3+1",
+            "syn_qf_nextbyte@0+1"
+          ],
+          "pair_a_bytes": [
+            "b'aa'",
+            "b'aaba'"
+          ],
+          "pair_b": [
+            "s_1_7@0+1",
+            "s_1_7@1+1"
+          ],
+          "pair_b_bytes": [
+            "b'aa'",
+            "b'aaca'"
+          ],
+          "out_a": "103",
+          "out_b": "104"
+        },
+        "pruned_by_obs_covering": [],
+        "chosen_aux": null
+      }
+    ],
+    "minimality_verified": false,
+    "minimality_witnesses": {},
+    "impossibility_witness": {
+      "goal": "idle_rle_len",
+      "pair_a": [
+        "vtL_9_17@0+1",
+        "vtL_9_17@1+1"
+      ],
+      "pair_a_bytes": [
+        "b'\\x00\\x00\\x00'",
+        "b'\\x00\\x01\\x00\\x00\\x00\\x00\\x00\\x02'"
+      ],
+      "pair_b": [
+        "vtL_9_19@0+1",
+        "vtL_9_19@1+1"
+      ],
+      "pair_b_bytes": [
+        "b'\\x00\\x00\\x00'",
+        "b'\\x00\\x01\\x01\\x01\\x01\\x00\\x00\\x02'"
+      ],
+      "out_a": "10",
+      "out_b": "11"
+    }
+  },
+  {
+    "task_name": "L3b_GeneralRLE1_SYNTHESIZED_hybrid_vs_2t_vs_5c",
+    "target_atoms": [
+      "idle_rle_exit",
+      "idle_rle_len"
+    ],
+    "grammar_atoms": [
+      "byte_len",
+      "rle_qf4",
+      "rle_hybrid_qf4_2t",
+      "rle_twotrack",
+      "rle_fivecase"
+    ],
+    "status": "SYNTHESIZED",
+    "lifted_atoms": [
+      "idle_rle_exit",
+      "idle_rle_len",
+      "rle_hybrid_qf4_2t"
+    ],
+    "total_bits": 80,
+    "packed_bytes": 10,
+    "cegis_iterations": 1,
+    "spurious_overfits_caught": [],
+    "rounds": [
+      {
+        "round": 1,
+        "component_eliminated": "idle_rle_len",
+        "known_before": [
+          "idle_rle_exit",
+          "idle_rle_len"
+        ],
+        "conflict_count": 3,
+        "sample_conflict": {
+          "goal": "idle_rle_len",
+          "pair_a": [
+            "syn_qf_nextbyte@3+1",
+            "syn_qf_nextbyte@0+1"
+          ],
+          "pair_a_bytes": [
+            "b'aa'",
+            "b'aaba'"
+          ],
+          "pair_b": [
+            "s_1_7@0+1",
+            "s_1_7@1+1"
+          ],
+          "pair_b_bytes": [
+            "b'aa'",
+            "b'aaca'"
+          ],
+          "out_a": "103",
+          "out_b": "104"
+        },
+        "pruned_by_obs_covering": [
+          "rle_qf4",
+          "rle_twotrack",
+          "rle_fivecase"
+        ],
+        "chosen_aux": [
+          "rle_hybrid_qf4_2t"
+        ]
+      }
+    ],
+    "minimality_verified": true,
+    "minimality_witnesses": {
+      "rle_hybrid_qf4_2t": {
+        "goal": "idle_rle_exit",
+        "pair_a": [
+          "s_3_6@0+1",
+          "s_3_6@1+1"
+        ],
+        "pair_a_bytes": [
+          "b'b'",
+          "b'aaba'"
+        ],
+        "pair_b": [
+          "vtL_3_72@0+1",
+          "vtL_3_72@1+1"
+        ],
+        "pair_b_bytes": [
+          "b'b'",
+          "b'bbba'"
+        ],
+        "out_a": "(97, 1)",
+        "out_b": "None"
+      }
+    },
+    "impossibility_witness": null
+  },
+  {
+    "task_name": "L4a_ByteSlice_FAILED_no_step_count",
+    "target_atoms": [
+      "exit_row",
+      "byte_len"
+    ],
+    "grammar_atoms": [
+      "entry_row",
+      "first_word_len",
+      "last_word_len",
+      "closes_cycle"
+    ],
+    "status": "IMPOSSIBLE_IN_GRAMMAR",
+    "lifted_atoms": null,
+    "total_bits": null,
+    "packed_bytes": null,
+    "cegis_iterations": 4,
+    "spurious_overfits_caught": [
+      {
+        "cegis_iter": 1,
+        "overfit_lifted": [
+          "exit_row",
+          "byte_len",
+          "first_word_len"
+        ],
+        "verifier_counterexample": {
+          "goal": "endpoint_with_steps",
+          "pair_a": [
+            "adv_multi_empty@1+1",
+            "adv_multi_empty@2+1"
+          ],
+          "pair_a_bytes": [
+            "b'a'",
+            "b'b'"
+          ],
+          "pair_b": [
+            "gen_empty_words@0+2",
+            "gen_empty_words@2+1"
+          ],
+          "pair_b_bytes": [
+            "b'a'",
+            "b'b'"
+          ],
+          "out_a": "(3, 2, 2)",
+          "out_b": "(3, 3, 2)"
+        }
+      },
+      {
+        "cegis_iter": 2,
+        "overfit_lifted": [
+          "exit_row",
+          "byte_len",
+          "first_word_len",
+          "last_word_len"
+        ],
+        "verifier_counterexample": {
+          "goal": "endpoint_with_steps",
+          "pair_a": [
+            "adv_multi_empty@0+1",
+            "adv_multi_empty@1+1"
+          ],
+          "pair_a_bytes": [
+            "b''",
+            "b'a'"
+          ],
+          "pair_b": [
+            "adv_multi_empty@3+2",
+            "adv_multi_empty@1+1"
+          ],
+          "pair_b_bytes": [
+            "b''",
+            "b'a'"
+          ],
+          "out_a": "(2, 2, 1)",
+          "out_b": "(2, 3, 1)"
+        }
+      },
+      {
+        "cegis_iter": 3,
+        "overfit_lifted": [
+          "exit_row",
+          "byte_len",
+          "first_word_len",
+          "entry_row"
+        ],
+        "verifier_counterexample": {
+          "goal": "endpoint_with_steps",
+          "pair_a": [
+            "adv_empty_fixedpt@0+1",
+            "adv_empty_fixedpt@0+1"
+          ],
+          "pair_a_bytes": [
+            "b''",
+            "b''"
+          ],
+          "pair_b": [
+            "adv_empty_fixedpt@0+1",
+            "adv_empty_fixedpt@0+2"
+          ],
+          "pair_b_bytes": [
+            "b''",
+            "b''"
+          ],
+          "out_a": "(0, 2, 0)",
+          "out_b": "(0, 3, 0)"
+        }
+      }
+    ],
+    "rounds": [
+      {
+        "round": 1,
+        "component_eliminated": "endpoint_with_steps",
+        "known_before": [
+          "exit_row",
+          "byte_len"
+        ],
+        "conflict_count": 18,
+        "sample_conflict": {
+          "goal": "endpoint_with_steps",
+          "pair_a": [
+            "adv_empty_fixedpt@0+1",
+            "adv_empty_fixedpt@0+1"
+          ],
+          "pair_a_bytes": [
+            "b''",
+            "b''"
+          ],
+          "pair_b": [
+            "adv_empty_fixedpt@0+1",
+            "adv_empty_fixedpt@0+2"
+          ],
+          "pair_b_bytes": [
+            "b''",
+            "b''"
+          ],
+          "out_a": "(0, 2, 0)",
+          "out_b": "(0, 3, 0)"
+        },
+        "pruned_by_obs_covering": [],
+        "chosen_aux": null
+      }
+    ],
+    "minimality_verified": false,
+    "minimality_witnesses": {},
+    "impossibility_witness": {
+      "goal": "endpoint_with_steps",
+      "pair_a": [
+        "adv_empty_fixedpt@0+1",
+        "adv_empty_fixedpt@0+1"
+      ],
+      "pair_a_bytes": [
+        "b''",
+        "b''"
+      ],
+      "pair_b": [
+        "adv_empty_fixedpt@0+1",
+        "adv_empty_fixedpt@0+2"
+      ],
+      "pair_b_bytes": [
+        "b''",
+        "b''"
+      ],
+      "out_a": "(0, 2, 0)",
+      "out_b": "(0, 3, 0)"
+    }
+  },
+  {
+    "task_name": "L4b_ByteSlice_SYNTHESIZED",
+    "target_atoms": [
+      "exit_row",
+      "byte_len"
+    ],
+    "grammar_atoms": [
+      "entry_row",
+      "step_count",
+      "first_word_len",
+      "last_word_len",
+      "closes_cycle"
+    ],
+    "status": "SYNTHESIZED",
+    "lifted_atoms": [
+      "exit_row",
+      "byte_len",
+      "step_count"
+    ],
+    "total_bits": 96,
+    "packed_bytes": 12,
+    "cegis_iterations": 2,
+    "spurious_overfits_caught": [
+      {
+        "cegis_iter": 1,
+        "overfit_lifted": [
+          "exit_row",
+          "byte_len",
+          "first_word_len"
+        ],
+        "verifier_counterexample": {
+          "goal": "endpoint_with_steps",
+          "pair_a": [
+            "adv_multi_empty@1+1",
+            "adv_multi_empty@2+1"
+          ],
+          "pair_a_bytes": [
+            "b'a'",
+            "b'b'"
+          ],
+          "pair_b": [
+            "gen_empty_words@0+2",
+            "gen_empty_words@2+1"
+          ],
+          "pair_b_bytes": [
+            "b'a'",
+            "b'b'"
+          ],
+          "out_a": "(3, 2, 2)",
+          "out_b": "(3, 3, 2)"
+        }
+      }
+    ],
+    "rounds": [
+      {
+        "round": 1,
+        "component_eliminated": "endpoint_with_steps",
+        "known_before": [
+          "exit_row",
+          "byte_len"
+        ],
+        "conflict_count": 16,
+        "sample_conflict": {
+          "goal": "endpoint_with_steps",
+          "pair_a": [
+            "gen_empty_words@0+1",
+            "gen_empty_words@1+1"
+          ],
+          "pair_a_bytes": [
+            "b'a'",
+            "b''"
+          ],
+          "pair_b": [
+            "gen_empty_words@3+2",
+            "gen_empty_words@1+1"
+          ],
+          "pair_b_bytes": [
+            "b'a'",
+            "b''"
+          ],
+          "out_a": "(2, 2, 1)",
+          "out_b": "(2, 3, 1)"
+        },
+        "pruned_by_obs_covering": [
+          "entry_row"
+        ],
+        "chosen_aux": [
+          "step_count"
+        ]
+      }
+    ],
+    "minimality_verified": true,
+    "minimality_witnesses": {
+      "step_count": {
+        "goal": "endpoint_with_steps",
+        "pair_a": [
+          "syn_qf_nextbyte@0+1",
+          "syn_qf_nextbyte@1+1"
+        ],
+        "pair_a_bytes": [
+          "b'aaba'",
+          "b'aaca'"
+        ],
+        "pair_b": [
+          "bwt_banana_m3@0+2",
+          "bwt_banana_m3@1+2"
+        ],
+        "pair_b_bytes": [
+          "b'aban'",
+          "b'anab'"
+        ],
+        "out_a": "(2, 2, 8)",
+        "out_b": "(2, 4, 8)"
+      }
+    },
+    "impossibility_witness": null
+  }
+]
