@@ -1,0 +1,51 @@
+Verified one-to-one 431 stream blocks, 233 Open identities, 233 full marked cycles.
+Routes (records, Open) Counter({(1, 1): 233, (1, 0): 150, (0, 0): 48})
+Potential cap-127 records on the 48 column routes 464
+Actual historical total records (one copy) 16326954
+Column compact symbols include EOB only in selection length, symbol 256 total [0]
+Census fields words, longest [0, 0] . Longest reconstructed word 8693
+m minimum, median, maximum 65112 101980 231600
+one copy
+  huff_syms 24978868
+  wide 170098
+  packed_model 11941334
+  zero_digits 9830783
+  zero_ranks 194558472
+  maximal_runs 15148086
+  mtf_runs 16327418
+  n 209706557
+  m 26576381
+  strips 755025
+  thick_p 7
+  hops 26576381
+  rle1_runs 12029
+  zero_k 10752
+  one_k 463
+  sum_k 5668
+  out_bytes 209700196
+ final change -6361
+ selector thresholds Counter({3: 233, 1: 198})
+ de facto n/m 7.890711568290656
+Open
+  huff_syms 24970771
+  wide 170098
+  packed_model 11933237
+  zero_digits 9829169
+  zero_ranks 194556060
+  maximal_runs 15141602
+  mtf_runs 16320934
+  n 209697662
+  m 26567581
+  strips 755021
+  thick_p 7
+  hops 26567581
+  rle1_runs 12026
+  zero_k 10749
+  one_k 463
+  sum_k 5668
+  out_bytes 209691304
+ final change -6358
+ selector thresholds Counter({3: 233})
+ de facto n/m 7.892990408121839
+Rows with at least one used code longer than 10 bits 233 longest 16
+No trace of speculative table execution is inferred from these counts.

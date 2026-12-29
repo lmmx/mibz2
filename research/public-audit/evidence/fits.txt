@@ -1,0 +1,12 @@
+m3 default-w1 (233, 25)
+m3 jcc32-w1 (233, 25)
+m3 default-w10 (233, 25)
+m3 jcc32-w10 (233, 25)
+62 models 0 outside numeric tolerance
+Huffman residual association checks on original 233 rows
+wide correlation 0.30561456336708875 with added predictor R² 0.9827120902018717
+runs_of_selectors correlation 0.1503928613282096 with added predictor R² 0.9821628976830337
+packed_model correlation 0.01271602761542793 with added predictor R² 0.9785996778441494
+selectors correlation -0.00017938539056227962 with added predictor R² 0.9778085012003163
+longest correlation 0.0039218609534610515 with added predictor R² 0.9777750909898101
+bands_long correlation 0.32717817965750196 with added predictor R² 0.9809526871396441

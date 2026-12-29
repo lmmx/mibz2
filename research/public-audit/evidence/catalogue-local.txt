@@ -1,0 +1,31 @@
+Local release-mode functional check, pinned compiler 1.99.1, default catalogue kernels, an audit-local set of corpora. No local timings used for the i9 model.
+test test_chase_k8_matches_two_k4 ... ok
+test test_chase_k8_high_bit_index_panics - should panic ... ok
+test test_compact_u8_and_u32_exhaustive_and_stress ... ok
+test test_crc32_bzip2_boundaries_and_seeds ... ok
+test test_direct_simd_entry_points_when_supported ... ok
+test test_huff_x2_zero_len_panics - should panic ... ok
+test test_nibble_classify_all_bytes_and_boundaries ... ok
+test test_periodic_repeat_corrupt_table_panics - should panic ... ok
+test test_count_eq_u8_boundaries_and_stress ... ok
+test test_periodic_repeat_fill_all_periods_1_to_15 ... ok
+test test_prefix_xor_exhaustive_and_stress ... ok
+test test_mtf_front_shift_ssse3_exhaustive_and_stream ... ok
+test test_prefix_sums_and_bigrams ... ok
+test test_remaining_reference_primitives ... ok
+test test_bitmask_to_indices_exhaustive_and_stress ... ok
+test test_run_lanes_scatter_boundaries_and_stress ... ok
+test test_run_lanes_scatter_malformed_counts_panics - should panic ... ok
+test test_reference_only_algorithms_sanity ... ok
+test test_streamvbyte_roundtrip_and_bounds ... ok
+test test_select64_pdep_pext_stress ... ok
+test test_wildcopy_bytes_with_slack ... ok
+test test_wildcopy_short_dst_panics - should panic ... ok
+test test_streamvbyte_truncated_panics_safely - should panic ... ok
+test test_rle1_quartet_scan_boundaries_and_stress ... ok
+test test_zero_run_scan_exhaustive_and_stress ... ok
+test test_real_corpora_bytes_if_present ... ok
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.63s
+exact: 233 blocks
+Arms completed with one CLI round
+b2i_bmi1,b2i_ref,chase_k4,chase_k8_gather,cmp32_avx2,cmp32_ref,cmp8_ref,cmp8_ssse3,count0_avx2,count0_ref,crc_pclmul,crc_ref,hist_tiled,mtf_ref,mtf_ssse3,nib_avx2,nib_ref,p1_gap_ref,p1_thist_ref,pbig_ref,pbig_sse2,pdep_bmi2,pdep_ref,pext_bmi2,pext_ref,psum_avx2,psum_ref,pxor_clmul,pxor_ref,rank512,repeat_ref,repeat_ssse3,rle1_avx2,rle1_ref,run_lanes_ref,run_lanes_sse2,segscan_ref,sel64_bmi2,sel64_ref,svb_ref,svb_ssse3,trans256,wavelet_step,wildcopy_avx2,wildcopy_ref,zr_avx2,zr_ref

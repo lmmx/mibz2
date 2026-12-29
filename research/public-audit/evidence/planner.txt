@@ -1,0 +1,28 @@
+1t core wall ms (7) 1134.801
+1t planner wall ms 21 samples 1120.161 0.7488216283195005 GB/s
+10t_stream core wall ms (7) 150.029
+10t_stream planner wall ms 18 samples 149.1575 5.623591063137958 GB/s
+10t_direct core wall ms (7) 193.839
+10t_direct planner wall ms 21 samples 193.562 4.333499261218628 GB/s
+10t_stream_scanner_ms 147.3734475
+10t_stream_active_cpu_ms 1036.5175596365498
+10t_parallel_fused_base_cpu_ms 1058.0806086365499
+10t_parallel_fused_base_wall_ideal_ms 105.80806086365499
+10t_parallel_fused_base_gb_s_ideal 7.927569763147674
+10gbs_target_wall_ms 83.8800784
+10gbs_realistic_cpu_budget_ms 796.8607448
+cpu_cut_needed_realistic_ms 261.21986383654985
+Scanner reciprocal in units of decoded GB/s 5.691668331230428
+VM allocation of combined i9 induction stage {'elim_construct': 0.18439312018786794, 'elimination': 0.6134366002319557, 'elim_seal': 0.20217027958017642}
+1 conditional saving ms 564.7765731269361 scenario ms 554.0760798730639 GB/s at perfect division 1.5138729399619004
+10 conditional saving ms 407.1218465955442 scenario ms 653.3211930410057 GB/s at perfect division 12.839026086015133
+10T savings fraction required under stated 5% margin 0.6416257590226032
+baseline_L16_I16 16 16 - 110.04
+best_L_at_I16_1tf_adj 20 16 944.79 109.41
+best_L_at_I16_10pf_adj 20 16 109.41 109.41
+best_L_at_I16_hist_bidi 24 16 0.9896 109.62
+best_I_at_L16_1tf_adj 16 24 948.39 110.26
+best_2d_1tf_adj 20 24 942.54 109.78
+best_2d_10pf_adj 20 16 109.41 109.41
+Historical records 18 including 11 wall ratio pairs.
+Not a blind holdout. Kernel, stage and wall changes are different comparisons.

@@ -1,0 +1,5 @@
+Raw stage-counters-i9/run-20261219T092751Z.tar.gz 4577168d1fb0ba427a527c4dd491bf61e6a1be7771332537c1bdc1f4fef92333
+140 stage-role comparisons, 15 fields each. Absolute tolerance 0.00051 in printed units.
+Review {}
+L1 refers here to the first level of Top-Down analysis. Retiring and front-end fractions use pass A, issue and recovery pass B, SMT correction per readback/rescore_smt.py lines 30-42.
+A sum of per-thread elapsed times does not measure end-to-end latency. Percent denominators are sums of stage cycle medians by role.

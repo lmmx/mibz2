@@ -1,0 +1,95 @@
+arm	build	track	unit	denom	ms	ns_per_unit	baseline	median_time_ratio	compared_in_verify_exactness	stages	record
+b2i_bmi1	default	bitmask_bmi2	word64	236710	6.217	26.2653	pxor_ref	44.8929	b2i_ref	pass-1 mtf-and-runs settle	matches
+b2i_bmi1	jcc32	bitmask_bmi2	word64	236710	6.274	26.5046	pxor_ref	45.2149	b2i_ref	pass-1 mtf-and-runs settle	matches
+b2i_ref	default	bitmask_bmi2	word64	236710	8.449	35.6943	pxor_ref	61.0141	b2i_bmi1	pass-1 mtf-and-runs settle	matches
+b2i_ref	jcc32	bitmask_bmi2	word64	236710	7.792	32.9176	pxor_ref	56.1855	b2i_bmi1	pass-1 mtf-and-runs settle	matches
+chase_k4	default	bwt_chase_succinct	row	3817472	1.718	0.45	pbig_ref	0.3683	-	chase fallback-bwt	matches
+chase_k4	jcc32	bwt_chase_succinct	row	3817472	1.721	0.4509	pbig_ref	0.3687	-	chase fallback-bwt	matches
+chase_k8_gather	default	bwt_chase_succinct	row	3817472	3.63	0.951	pbig_ref	0.7785	-	chase fallback-bwt	matches
+chase_k8_gather	jcc32	bwt_chase_succinct	row	3817472	3.634	0.952	pbig_ref	0.7781	-	chase fallback-bwt	matches
+cmp32_avx2	default	runs_scan	run	15141602	4.262	0.2815	psum_ref	0.7899	cmp32_ref	pass-1 induction wiring	matches
+cmp32_avx2	jcc32	runs_scan	run	15141602	4.333	0.2861	psum_ref	0.7998	cmp32_ref	pass-1 induction wiring	matches
+cmp32_ref	default	runs_scan	run	15141602	12.929	0.8539	psum_ref	2.3911	cmp32_avx2	pass-1 induction wiring	matches
+cmp32_ref	jcc32	runs_scan	run	15141602	13.028	0.8604	psum_ref	2.4013	cmp32_avx2	pass-1 induction wiring	matches
+cmp8_ref	default	runs_scan	run	15141602	11.556	0.7632	psum_ref	2.142	cmp8_ssse3	pass-1 settle induction	matches
+cmp8_ref	jcc32	runs_scan	run	15141602	12.065	0.7968	psum_ref	2.2242	cmp8_ssse3	pass-1 settle induction	matches
+cmp8_ssse3	default	runs_scan	run	15141602	2.643	0.1746	psum_ref	0.4889	cmp8_ref	pass-1 settle induction	matches
+cmp8_ssse3	jcc32	runs_scan	run	15141602	2.731	0.1804	psum_ref	0.5044	cmp8_ref	pass-1 settle induction	matches
+count0_avx2	default	mtf_bytes	byte	209697662	10.401	0.0496	mtf_ref	0.1417	count0_ref	pass-1 mtf-and-runs settle	matches
+count0_avx2	jcc32	mtf_bytes	byte	209697662	10.404	0.0496	mtf_ref	0.1395	count0_ref	pass-1 mtf-and-runs settle	matches
+count0_ref	default	mtf_bytes	byte	209697662	24.452	0.1166	mtf_ref	0.3331	count0_avx2	pass-1 mtf-and-runs settle	matches
+count0_ref	jcc32	mtf_bytes	byte	209697662	24.353	0.1161	mtf_ref	0.3269	count0_avx2	pass-1 mtf-and-runs settle	matches
+crc_pclmul	default	settle_spell	byte	209697662	13.085	0.0624	crc_ref	0.0358	crc_ref	settle	matches
+crc_pclmul	jcc32	settle_spell	byte	209697662	13.208	0.063	crc_ref	0.0363	crc_ref	settle	matches
+crc_ref	default	settle_spell	byte	209697662	365.531	1.7431	crc_ref	1.0	crc_pclmul	settle	matches
+crc_ref	jcc32	settle_spell	byte	209697662	363.692	1.7344	crc_ref	1.0	crc_pclmul	settle	matches
+hist_tiled	default	mtf_bytes	byte	209697662	74.225	0.354	mtf_ref	1.0099	-	pass-1 wiring fallback-bwt	matches
+hist_tiled	jcc32	mtf_bytes	byte	209697662	73.926	0.3525	mtf_ref	0.9919	-	pass-1 wiring fallback-bwt	matches
+mtf_ref	default	mtf_bytes	sym	15141602	73.388	4.8468	mtf_ref	1.0	mtf_ssse3	mtf-and-runs	matches
+mtf_ref	jcc32	mtf_bytes	sym	15141602	74.559	4.9241	mtf_ref	1.0	mtf_ssse3	mtf-and-runs	matches
+mtf_ssse3	default	mtf_bytes	sym	15141602	42.982	2.8386	mtf_ref	0.585	mtf_ref	mtf-and-runs	matches
+mtf_ssse3	jcc32	mtf_bytes	sym	15141602	43.093	2.846	mtf_ref	0.5779	mtf_ref	mtf-and-runs	matches
+nib_avx2	default	mtf_bytes	byte	209697662	13.116	0.0625	mtf_ref	0.1785	nib_ref	pass-1 mtf-and-runs settle	matches
+nib_avx2	jcc32	mtf_bytes	byte	209697662	12.936	0.0617	mtf_ref	0.1735	nib_ref	pass-1 mtf-and-runs settle	matches
+nib_ref	default	mtf_bytes	byte	209697662	84.55	0.4032	mtf_ref	1.152	nib_avx2	pass-1 mtf-and-runs settle	matches
+nib_ref	jcc32	mtf_bytes	byte	209697662	84.468	0.4028	mtf_ref	1.1328	nib_avx2	pass-1 mtf-and-runs settle	matches
+p1_gap_ref	default	runs_scan	run	15141602	11.305	0.7466	psum_ref	2.0936	-	pass-1 induction	matches
+p1_gap_ref	jcc32	runs_scan	run	15141602	12.993	0.8581	psum_ref	2.3965	-	pass-1 induction	matches
+p1_thist_ref	default	runs_scan	run	15141602	11.188	0.7389	psum_ref	2.0721	-	pass-1 induction	matches
+p1_thist_ref	jcc32	runs_scan	run	15141602	11.192	0.7391	psum_ref	2.066	-	pass-1 induction	matches
+pbig_ref	default	bwt_chase_succinct	elem	15269888	4.661	0.3053	pbig_ref	1.0	pbig_sse2	pass-1 wiring fallback-bwt	matches
+pbig_ref	jcc32	bwt_chase_succinct	elem	15269888	4.669	0.3058	pbig_ref	1.0	pbig_sse2	pass-1 wiring fallback-bwt	matches
+pbig_sse2	default	bwt_chase_succinct	elem	15269888	3.849	0.2521	pbig_ref	0.8271	pbig_ref	pass-1 wiring fallback-bwt	matches
+pbig_sse2	jcc32	bwt_chase_succinct	elem	15269888	3.898	0.2552	pbig_ref	0.8342	pbig_ref	pass-1 wiring fallback-bwt	matches
+pdep_bmi2	default	bitmask_bmi2	word64	236710	0.105	0.4425	pxor_ref	0.7562	pdep_ref	mtf-and-runs pass-1 induction wiring	matches
+pdep_bmi2	jcc32	bitmask_bmi2	word64	236710	0.107	0.4533	pxor_ref	0.7685	pdep_ref	mtf-and-runs pass-1 induction wiring	matches
+pdep_ref	default	bitmask_bmi2	word64	236710	9.576	40.4553	pxor_ref	69.1429	pdep_bmi2	mtf-and-runs pass-1 induction wiring	matches
+pdep_ref	jcc32	bitmask_bmi2	word64	236710	9.589	40.509	pxor_ref	69.1019	pdep_bmi2	mtf-and-runs pass-1 induction wiring	matches
+pext_bmi2	default	bitmask_bmi2	word64	236710	0.105	0.444	pxor_ref	0.7587	pext_ref	mtf-and-runs pass-1 induction wiring	matches
+pext_bmi2	jcc32	bitmask_bmi2	word64	236710	0.108	0.4543	pxor_ref	0.774	pext_ref	mtf-and-runs pass-1 induction wiring	matches
+pext_ref	default	bitmask_bmi2	word64	236710	9.686	40.9179	pxor_ref	69.9257	pext_bmi2	mtf-and-runs pass-1 induction wiring	matches
+pext_ref	jcc32	bitmask_bmi2	word64	236710	9.691	40.9421	pxor_ref	69.8417	pext_bmi2	mtf-and-runs pass-1 induction wiring	matches
+psum_avx2	default	runs_scan	run	15141602	4.486	0.2963	psum_ref	0.8303	psum_ref	pass-1 induction wiring fallback-bwt	matches
+psum_avx2	jcc32	runs_scan	run	15141602	4.555	0.3008	psum_ref	0.8382	psum_ref	pass-1 induction wiring fallback-bwt	matches
+psum_ref	default	runs_scan	run	15141602	5.399	0.3566	psum_ref	1.0	psum_avx2	pass-1 induction wiring fallback-bwt	matches
+psum_ref	jcc32	runs_scan	run	15141602	5.422	0.3581	psum_ref	1.0	psum_avx2	pass-1 induction wiring fallback-bwt	matches
+pxor_clmul	default	bitmask_bmi2	word64	236710	0.065	0.273	pxor_ref	0.4682	pxor_ref	pass-1 mtf-and-runs settle	matches
+pxor_clmul	jcc32	bitmask_bmi2	word64	236710	0.066	0.2802	pxor_ref	0.4776	pxor_ref	pass-1 mtf-and-runs settle	matches
+pxor_ref	default	bitmask_bmi2	word64	236710	0.139	0.5851	pxor_ref	1.0	pxor_clmul	pass-1 mtf-and-runs settle	matches
+pxor_ref	jcc32	bitmask_bmi2	word64	236710	0.139	0.5862	pxor_ref	1.0	pxor_clmul	pass-1 mtf-and-runs settle	matches
+rank512	default	bwt_chase_succinct	query	954368	4.837	5.068	pbig_ref	1.0372	-	induction wiring pass-1	matches
+rank512	jcc32	bwt_chase_succinct	query	954368	4.829	5.0602	pbig_ref	1.0352	-	induction wiring pass-1	matches
+repeat_ref	default	settle_spell	byte	209697662	515.331	2.4575	crc_ref	1.4095	repeat_ssse3	spelling settle	matches
+repeat_ref	jcc32	settle_spell	byte	209697662	476.032	2.2701	crc_ref	1.3085	repeat_ssse3	spelling settle	matches
+repeat_ssse3	default	settle_spell	byte	209697662	5.267	0.0251	crc_ref	0.0144	repeat_ref	spelling settle	matches
+repeat_ssse3	jcc32	settle_spell	byte	209697662	5.251	0.025	crc_ref	0.0144	repeat_ref	spelling settle	matches
+rle1_avx2	default	settle_spell	byte	209697662	110.91	0.5289	crc_ref	0.3034	rle1_ref	settle	matches
+rle1_avx2	jcc32	settle_spell	byte	209697662	112.706	0.5375	crc_ref	0.3097	rle1_ref	settle	matches
+rle1_ref	default	settle_spell	byte	209697662	199.551	0.9516	crc_ref	0.5458	rle1_avx2	settle	matches
+rle1_ref	jcc32	settle_spell	byte	209697662	197.937	0.9439	crc_ref	0.5442	rle1_avx2	settle	matches
+run_lanes_ref	default	bwt_chase_succinct	byte	209697662	219.117	1.0449	pbig_ref	47.0381	run_lanes_sse2	fallback-bwt wiring	matches
+run_lanes_ref	jcc32	bwt_chase_succinct	byte	209697662	220.839	1.0531	pbig_ref	47.3078	run_lanes_sse2	fallback-bwt wiring	matches
+run_lanes_sse2	default	bwt_chase_succinct	byte	209697662	83.233	0.3969	pbig_ref	17.8503	run_lanes_ref	fallback-bwt wiring	matches
+run_lanes_sse2	jcc32	bwt_chase_succinct	byte	209697662	78.534	0.3745	pbig_ref	16.8364	run_lanes_ref	fallback-bwt wiring	matches
+segscan_ref	default	runs_scan	run	15141602	9.745	0.6436	psum_ref	1.8046	-	pass-1 induction wiring	matches
+segscan_ref	jcc32	runs_scan	run	15141602	9.81	0.6479	psum_ref	1.8103	-	pass-1 induction wiring	matches
+sel64_bmi2	default	bitmask_bmi2	word64	236710	0.451	1.9056	pxor_ref	3.2465	sel64_ref	induction wiring mtf-and-runs	matches
+sel64_bmi2	jcc32	bitmask_bmi2	word64	236710	0.406	1.7163	pxor_ref	2.9273	sel64_ref	induction wiring mtf-and-runs	matches
+sel64_ref	default	bitmask_bmi2	word64	236710	0.176	0.7446	pxor_ref	1.2721	sel64_bmi2	induction wiring mtf-and-runs	matches
+sel64_ref	jcc32	bitmask_bmi2	word64	236710	0.191	0.8063	pxor_ref	1.3755	sel64_bmi2	induction wiring mtf-and-runs	matches
+svb_ref	default	runs_scan	run	15141602	66.343	4.3815	psum_ref	12.2896	svb_ssse3	pass-1 induction wiring spelling	matches
+svb_ref	jcc32	runs_scan	run	15141602	66.363	4.3828	psum_ref	12.248	svb_ssse3	pass-1 induction wiring spelling	matches
+svb_ssse3	default	runs_scan	run	15141602	3.641	0.2405	psum_ref	0.6748	svb_ref	pass-1 induction wiring spelling	matches
+svb_ssse3	jcc32	runs_scan	run	15141602	3.802	0.2511	psum_ref	0.7023	svb_ref	pass-1 induction wiring spelling	matches
+trans256	default	bwt_chase_succinct	elem	15269888	12.787	0.8374	pbig_ref	2.7453	-	fallback-bwt wiring	matches
+trans256	jcc32	bwt_chase_succinct	elem	15269888	12.955	0.8484	pbig_ref	2.7739	-	fallback-bwt wiring	matches
+wavelet_step	default	bwt_chase_succinct	query	954368	5.177	5.425	pbig_ref	1.1091	-	induction fallback-bwt	matches
+wavelet_step	jcc32	bwt_chase_succinct	query	954368	5.204	5.4531	pbig_ref	1.1141	-	induction fallback-bwt	matches
+wildcopy_avx2	default	settle_spell	byte	209697662	12.48	0.0595	crc_ref	0.0341	wildcopy_ref	spelling settle	matches
+wildcopy_avx2	jcc32	settle_spell	byte	209697662	12.77	0.0609	crc_ref	0.0351	wildcopy_ref	spelling settle	matches
+wildcopy_ref	default	settle_spell	byte	209697662	11.87	0.0566	crc_ref	0.0325	wildcopy_avx2	spelling settle	matches
+wildcopy_ref	jcc32	settle_spell	byte	209697662	12.101	0.0577	crc_ref	0.0333	wildcopy_avx2	spelling settle	matches
+zr_avx2	default	mtf_bytes	byte	209697662	11.074	0.0528	mtf_ref	0.151	zr_ref	mtf-and-runs pass-1	matches
+zr_avx2	jcc32	mtf_bytes	byte	209697662	11.104	0.053	mtf_ref	0.1487	zr_ref	mtf-and-runs pass-1	matches
+zr_ref	default	mtf_bytes	byte	209697662	83.701	0.3992	mtf_ref	1.1406	zr_avx2	mtf-and-runs pass-1	matches
+zr_ref	jcc32	mtf_bytes	byte	209697662	83.693	0.3991	mtf_ref	1.1228	zr_avx2	mtf-and-runs pass-1	matches

@@ -1,0 +1,2 @@
+Rendered 632 distinct names 632 read back 632
+Counter({('theorem', 'standard'): 285, ('def', 'standard'): 279, ('instance', 'standard'): 32, ('structure', 'standard'): 21, ('noncomputable def', 'standard'): 7, ('inductive', 'standard'): 4, ('abbrev', 'standard'): 3, ('noncomputable abbrev', 'standard'): 1})

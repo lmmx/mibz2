@@ -1,0 +1,7 @@
+Fixture code from sample pin and plan pin compared to entry tree
+0433206d058fda135d22db0497c87ee52273f94e
+ea8c2507632f04596a8d4730fce7c827ccb862a0
+19 declared pairs in verify_exactness. One u64 accumulator per arm across blocks.
+Denominators {'word64': 236710, 'run': 15141602, 'byte': 209697662, 'sym': 15141602, 'elem': 15269888, 'query': 954368, 'row': 3817472}
+94 cells located. Outside rounding allowance 0
+Not a member of the harness pair list chase_k4, chase_k8_gather, hist_tiled, p1_gap_ref, p1_thist_ref, rank512, segscan_ref, trans256, wavelet_step
