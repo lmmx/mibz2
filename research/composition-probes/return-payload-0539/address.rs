@@ -89,18 +89,45 @@ impl Address {
         }
         self.active = true;
     }
-    pub(super) fn edited(&mut self, o: &mut Kernel, bits: u32) -> Option<()> {
+    pub(super) fn edited(&mut self, o: &mut Kernel, m: usize, bits: u32) -> Option<()> {
         if !self.active {
             return Some(());
         }
         // edited_length appends exactly one word per modified source row.
         let saved = self.keys.len();
         assert_eq!(saved + o.rle_meta.revert.len(), o.lens.len());
+        let long = o.spelling.len();
+        for i in saved..o.lens.len() {
+            if self.add(o, i).is_none() {
+                self.keys.truncate(saved);
+                o.spelling.truncate(long);
+                let mut rev = [u16::MAX; 16384];
+                for (i, &k) in self.keys.iter().enumerate() {
+                    rev[k as usize] = i as u16;
+                }
+                let mask = (1 << bits) - 1;
+                // Reconstruct ordinary wire, then reapply original edit indices.
+                for &(x, e) in &o.rle_meta.revert {
+                    o.edges[x] = e;
+                }
+                for e in &mut o.edges[..m] {
+                    *e = (*e & mask) | (u32::from(rev[(*e >> bits) as usize]) << bits);
+                }
+                for b in &mut o.bands {
+                    *b = Band::new(b.end(), b.dst(), u32::from(rev[b.code() as usize]));
+                }
+                for (j, &(x, e)) in o.rle_meta.revert.iter().enumerate() {
+                    o.edges[x] = (e & mask) | (((saved + j) as u32) << bits);
+                }
+                self.active = false;
+                return Some(());
+            }
+        }
         for i in saved..o.lens.len() {
             let x = o.rle_meta.revert[i - saved].0;
             let e = o.edges[x];
             assert_eq!((e >> bits) as usize, i);
-            let k = self.add(o, i)?;
+            let k = u32::from(self.keys[i]);
             o.edges[x] = (e & ((1 << bits) - 1)) | (k << bits);
         }
         Some(())

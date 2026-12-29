@@ -465,3 +465,25 @@ Use the observed 193530725 Ir of the old spell path times exact admitted
 visit share in the optimistic accounting, measured difference in entire
 named constructor Ir. Use the measured actual hot full writer on E2's
 same real blocks for the second check. No transfer across machines.
+
+The integrated H3 correction pays for *all* failed name allocation
+and reconstitution, including a full inverse pass on a refused
+block, ahead of the pricing boundary. Credit zero spelling savings
+on catch-up and refused blocks. Count at actual end of editing.
+Require 90% and no full extra per-row translation on accepted blocks.
+No adjustment to any threshold. Within-block median per arm per
+pair over three scored visits, sum blocks, median paired delta.
+
+## H3s. One real page writer with direct addresses
+
+Keep the fully paid H3 with the two refusals. Remove the harness undo.
+Leave chunking, page pursuit and CRC tiles unchanged. Index an initialized
+32784-byte book with a masked name and use a 16-byte transfer. Within
+a fixed output prefix prove safety for even the largest possible nibble
+on each remaining short word. Recheck the bound on each extended command
+and transition to exact copies near the output end. No new unsafe.
+Require whole attempt Ir at least 3% below pinned FRAMES, or 10% fewer
+simulated LL fills, and a 3% serial time win in six paired processes to
+keep. Confirm the same ordinary ordinal exports after decoding the stored
+commands, plus end-to-end equality. A second writer only if some measured
+component saves >=33.55M Ir and a specific offsetting cost can be removed.

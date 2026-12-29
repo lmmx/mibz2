@@ -98,3 +98,14 @@ bash "$D/shape.sh" "$W" 1
 bash "$D/shape.sh" "$W" 2
 python3 "$D/hwidth.py" "$W/train.fr.edited" >"$W/h-width.csv"
 bash "$D/shape.sh" "$W" 3
+# H3. Overflow trial lives at 07f1bbd36. Here use the corrected version.
+bash "$D/export.sh" fh3 2>"$W/fh3.export.log"
+grep -E '^(address|admitted),' "$W/fh3.export.log" >"$W/fh3-extents.csv"
+"$W/independent" "$W" train fh3
+for arm in fhm fh3; do
+    python3 "$D/stage.py" "$W" "$arm" probe
+    python3 "$D/stage.py" "$W" "$arm" direct
+    bash "$D/traffic.sh" "$arm" "$W/cg-$arm"
+done
+python3 "$D/paired.py" "$W" fh3 "$W/fh3" train fhm
+python3 "$D/chart_price.py" "$W"

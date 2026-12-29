@@ -464,3 +464,19 @@ page layout. Block 61 also takes the original path early (positioned
 eligibility is stricter than final geometry). Preserve this version
 and receipts. Restore the exact original graph *inside* the priced
 boundary on a late overflow. Count actual admissions again.
+
+## H3 through edit
+
+Matched non-inline builder, shelf through actual RLE, training runs, all
+pre + post exports now identical in ordinal coordinates. Both refusals
+pay through this point, including restoring the one late overflow.
+115/117 eligible, 13341710 visits (98.2433%), of which 1087396 extended.
+Old plus new preparation raises the book from 7.45 to 12.28 MB over
+admitted blocks (logical length, auxiliary capacity still extra). Builder
++24650902 Ir (+9.26%), +82089 simulated LL fills (+9.52%) and +129739
+predicted conditional misses. Extremely noisy VM timing, 0.92 through
+20.00 ms paired surcharge. Median 12.36 ms against 30.65 ms hot deletion.
+At 6 and 16 instructions, 74.56M Ir room paid. At 9 and 36 instructions
+only 16.04M. The optimistic gate passes. The other case would lose.
+The raw whole, program, emit, and later trace in these harnesses include
+an artificial inverse translation and validation. Do not score those.

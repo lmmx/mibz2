@@ -1,0 +1,16 @@
+refused 52 148456
+refused 61 90110
+admissions 115 short 12254314 extended 1087396 coverage 0.982432904898251 retained plus remap nominal bytes (accepted) 12284033 vs 7448467
+fhm calls=117 Ir=266252780 Dr=55015717 Dw=45540113 d1=4175286 DLmr=19883 DLmw=842655 data=862538 Bcm=2168383
+fh3 calls=117 Ir=290903682 Dr=61390896 Dw=49576785 d1=4335769 DLmr=20703 DLmw=923924 data=944627 Bcm=2298122
+builder surcharge Ir=24650902 Dr=6375179 Dw=4036672 d1=160483 DLmr=820 DLmw=81269 data=82089 Bcm=129739
+Ir budget 6 16 ceiling 74555830.34881455
+Ir budget 9 36 ceiling 16044968.348814547
+0 control,price,delta ms 40.339812 48.756339 8.416527
+1 control,price,delta ms 44.496483 53.900139 9.403656
+2 control,price,delta ms 33.493244 53.497467 20.004223
+3 control,price,delta ms 49.469203 64.791456 15.322253
+4 control,price,delta ms 48.10968 49.029896 0.920216
+5 control,price,delta ms 45.698686 63.417898 17.719212
+hot full deletion ms 30.6488355 construct delta ms 12.3629545 headroom ms 18.285881
+writer gate True

@@ -21,7 +21,7 @@ change(tour,"queues: Option<PrefixQueues<'_, Q>>,", """queues: Option<PrefixQueu
         address:Option<&super::super::address::Address>,""")
 change(tour,'edited_length::<ORDERED, Q>(o, n, m, root, bits, queues)','edited_length::<ORDERED, Q>(o, n, m, root, bits, queues,address)')
 change(op,'''let end = Program::edit::<true, _>(&mut self.open, n, m, root, bits, Some(queues))?;''','''let end = Program::edit::<true, _>(&mut self.open,n,m,root,bits,Some(queues),plan.address.active.then_some(&plan.address))?;
-        plan.address.edited(&mut self.open,bits)?;''')
+        plan.address.edited(&mut self.open,m,bits)?;''')
 rr=src/'open/interval_rle.rs'
 append(rr,'''
 #[derive(Clone,Copy)]
@@ -57,6 +57,7 @@ change(rr,'let len = if code < 256 {', '''let len = if let Some(a)=inline16.addr
         } else if code < 256 {''')
 change(rr,'if e >> self.bits >= 256 {','if !self.inline.literal(e>>self.bits) {',2)
 if mode=='export':
+    after(op,"plan.address.edited(&mut self.open,m,bits)?;",'eprintln!("admitted,{},{},{},{},{}",m,u8::from(plan.address.active),plan.address.ext.len(),self.open.spelling.len(),plan.address.size());')
     change(op,'dump_fixture(&self.open, ranks, &lent.used[..], bits);','''dump_fixture(&self.open, ranks, &lent.used[..], bits, &plan.address);
         eprintln!("address,{},{},{},{},{},{}", ranks.m, u8::from(plan.address.active), plan.address.small.len(),plan.address.ext.len(), self.open.spelling.len(),plan.address.size());''')
     change(op,'r: &crate::runs::ranks::Ranks, out: &Q, bits: u32) {','''r: &crate::runs::ranks::Ranks, out: &Q, bits: u32,book:&address::Address) {

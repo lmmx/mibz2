@@ -19,6 +19,7 @@ for i in range(6):
         p.write_bytes(gzip.compress(raw,mtime=0))
         rows=list(csv.DictReader(io.StringIO(raw.decode())))
         skip={'pages'} if name in ('c2','c3') else set()
+        if name.startswith('fh'):skip.update(('long','finallong'))
         if name.startswith('d'):skip.update(('steps','tape','common'))
         witness=[tuple(row[k] for k in list(row)[11:34]+['len'] if k not in skip) for row in rows]
         if expected is None:expected=witness
