@@ -172,3 +172,5 @@ python3 "$D/blind_faults.py" "$W" train fj1
 rustc --edition 2021 -O "$D/reach.rs" -o "$W/reach"
 "$W/reach" "$W/train.fr.edited" >"$W/reach.csv"
 python3 "$D/reach.py" "$W/reach.csv"
+python3 "$D/damage.py" "$W" >"$W/damage.csv"
+bash "$D/damage.sh" "$W" stock fr c3 fj1

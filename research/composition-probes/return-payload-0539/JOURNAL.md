@@ -721,3 +721,20 @@ of output. Each statistic uses the actual edited labels within one
 block only. There is no free index, readiness information, unaligned
 probe, copy, CRC or elimination of chase. No online version was built
 or costed. Preserve this as a censored observation without a forecast.
+
+### Last running parity panel
+
+damage.py recuts four large training blocks without changing their bit
+payloads. Adds the widened fixture, periodic, dense, 256-byte alphabet,
+long RLE1, boundary and mixed streams. Compares clean streams and
+duplicates to Python bz2 and lbzip2, then changes primary positions,
+headers, flags, CRCs, tail lengths and random bytes. 1639 inputs, 1520
+distinct. Each of stock, FRAMES, C3 and J1: 3278 calls at one and four
+requested workers, 110 successes, 3168 errors, 64 independent clean
+oracles. All output bytes, route counts and exact debug errors compare
+identically, SHA-256 91963d212e3f0cc430a0e6abc25dd0148e27e3dc5e547b1ceefdef3c6b4d3863
+of the full length-framed record for each arm. The raw CSV streams
+are also identical. The reader-only comparison inside J1 includes
+953 successful first blocks, 25 ends, 538 failures, 51725749 symbols
+and 29928 position-256 patches. Same bit cursor and overrun. These are
+finite differentials. The held-out and physical questions remain open.
