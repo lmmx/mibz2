@@ -1165,8 +1165,11 @@ mod tests {
                     m += w;
                 }
             }
-            for a in 0..10 {
-                assert_eq!(r.queues.ranks(&used[..], a, r.thin.0[a] as usize), q[a]);
+            for (a, expected) in q.iter().enumerate().take(10) {
+                assert_eq!(
+                    &r.queues.ranks(&used[..], a, r.thin.0[a] as usize),
+                    expected
+                );
             }
             used.rotate_left(1);
         }
@@ -1185,6 +1188,12 @@ mod tests {
             ])),
             None
         );
+
+        // A queue-to-tape exchange must actually recycle the returned frames.
+        let count = used.len();
+        let mut tape = Vec::new();
+        assert!(frames.swap(&mut used, &mut tape, &mut spare, count, count));
+        assert_eq!(tape.len(), count);
     }
 
     /// A malformed block may exceed its claimed row limit before the final
