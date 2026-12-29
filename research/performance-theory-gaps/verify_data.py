@@ -32,7 +32,8 @@ def fit_origin(pairs: list[tuple[float, float]]) -> tuple[float, float]:
 
 def verify_audit() -> dict:
     audit_path = DATA / "forecast_shrink_audit.tsv"
-    rows = list(csv.DictReader(audit_path.open(), delimiter="\t"))
+    with audit_path.open() as fh:
+        rows = list(csv.DictReader(fh, delimiter="\t"))
     assert len(rows) == 33, f"Expected 33 audit rows (11 rec + 8 new + 6 later + 8 omitted), got {len(rows)}"
 
     orig_rec = [(float(r["orig_forecast"]), float(r["orig_measured"])) for r in rows if r["group"] == "recombined"]
@@ -89,7 +90,8 @@ def verify_audit() -> dict:
 
 def verify_ledger() -> dict:
     ledger_path = DATA / "forecast_readback_ledger.tsv"
-    rows = list(csv.DictReader(ledger_path.open(), delimiter="\t"))
+    with ledger_path.open() as fh:
+        rows = list(csv.DictReader(fh, delimiter="\t"))
     seen_ids = set()
     valid_classes = {"new", "recombined"}
     valid_tiers = {"paper_only", "count_or_sim", "vm_or_kernel", "prior_i9_component", "prior_i9_same_arm"}
@@ -145,6 +147,13 @@ def verify_trajectories() -> dict:
     tj_path = DATA / "stopping_trajectories.json"
     obj = json.loads(tj_path.read_text())
     trajs = obj["trajectories"]
+    for t in trajs:
+        idxs = [a["idx"] for a in t["attempts"]]
+        assert idxs == list(range(1, len(idxs) + 1)), f"Non-contiguous idx in {t['id']}: {idxs}"
+        for a in t["attempts"]:
+            req = a.get("requires_idx")
+            if req is not None:
+                assert 1 <= req < a["idx"], f"Invalid requires_idx={req} on {t['id']} idx={a['idx']}"
     total_attempts = sum(len(t["attempts"]) for t in trajs)
     total_adopted = sum(sum(1 for a in t["attempts"] if a["adopted"]) for t in trajs)
     total_i9_min = sum(sum(a["i9_min"] for a in t["attempts"]) for t in trajs)
