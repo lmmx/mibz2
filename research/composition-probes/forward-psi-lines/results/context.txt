@@ -1,0 +1,6 @@
+text-x8 49619800 31b3149e653eefc5bd33c04482c0d3c41bf2ab115b772fff306e61e5bbc3a355
+pool median ms wall CPU 84.030 740.000
+pool-c6 median ms wall CPU 69.691 465.000
+pattern 100400000 c0d7a6d4cccdb34571d9bcd4bfd47527708d278aaaa0f2f3ce778a2292e29691
+pool median ms wall CPU 99.832 930.000
+pool-c6 median ms wall CPU 83.203 505.000

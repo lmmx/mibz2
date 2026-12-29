@@ -1,0 +1,96 @@
+scalar-default constructor skylake 3cd0293b8a9b13bdddc80da5c3fae0f7a45290694cb43ff407e155d9da540326
+0000000000050680 <mibz2::open::wire_fwd_edges_aa::<1008, 1024>>: ymm 33 gather 0 min 0 add 0
+50a50:	c4 a2 7d 33 4c 45 00 	vpmovzxwd 0x0(%rbp,%r8,2),%ymm1
+000000000007c330 <mibz2::open::radix::paid::wire::<1008, 1024>>: ymm 106 gather 3 min 3 add 6
+7cc7c:	c4 e2 6d 90 1c 8a    	vpgatherdd %ymm2,(%rdx,%ymm1,4),%ymm3
+7cc82:	c4 e2 7d 58 d0       	vpbroadcastd %xmm0,%ymm2
+7cc87:	c5 ed fe c9          	vpaddd %ymm1,%ymm2,%ymm1
+7cc8b:	c4 e2 75 3b cb       	vpminud %ymm3,%ymm1,%ymm1
+7cc90:	c5 f5 fe ce          	vpaddd %ymm6,%ymm1,%ymm1
+7cc94:	48 8b 4c 24 30       	mov    0x30(%rsp),%rcx
+7cc99:	c4 c1 7e 7f 4c 8d 00 	vmovdqu %ymm1,0x0(%r13,%rcx,4)
+7cca0:	4c 89 f1             	mov    %r14,%rcx
+7cca3:	41 83 e4 0e          	and    $0xe,%r12d
+7cca7:	49 01 c3             	add    %rax,%r11
+7ccaa:	4d 85 f6             	test   %r14,%r14
+7ccad:	0f 84 c7 00 00 00    	je     7cd7a <mibz2::open::radix::paid::wire::<1008, 1024>+0xa4a>
+7ccb3:	c5 f9 6e cf          	vmovd  %edi,%xmm1
+7ccb7:	c4 e2 79 79 c9       	vpbroadcastw %xmm1,%xmm1
+7ccbc:	c4 e2 7d 58 c0       	vpbroadcastd %xmm0,%ymm0
+7ccc1:	31 c0                	xor    %eax,%eax
+7ccc3:	66 66 66 66 2e 0f 1f 	data16 data16 data16 cs nopw 0x0(%rax,%rax,1)
+7ccca:	84 00 00 00 00 00
+00000000000611f0 <<mibz2::open::out_tail_tour::program::Program>::emit>: ymm 0 gather 0 min 0 add 0
+0000000000079080 <<mibz2::open::out_tail_tour::Arena>::run_out_u16_const_bits::<17, 12>>: ymm 64 gather 1 min 0 add 0
+scalar-jcc32 constructor skylake 4a196eb86819c6d31cb6f8b4d7e72529b9c74c36e4c9fca6b748fb3f43206815
+00000000000510c0 <mibz2::open::wire_fwd_edges_aa::<1008, 1024>>: ymm 33 gather 0 min 0 add 0
+514b0:	c4 a2 7d 33 4c 45 00 	vpmovzxwd 0x0(%rbp,%r8,2),%ymm1
+000000000007e560 <mibz2::open::radix::paid::wire::<1008, 1024>>: ymm 106 gather 3 min 3 add 6
+7eefb:	c4 e2 6d 90 1c 8a    	vpgatherdd %ymm2,(%rdx,%ymm1,4),%ymm3
+7ef01:	c4 e2 7d 58 d0       	vpbroadcastd %xmm0,%ymm2
+7ef06:	c5 ed fe c9          	vpaddd %ymm1,%ymm2,%ymm1
+7ef0a:	c4 e2 75 3b cb       	vpminud %ymm3,%ymm1,%ymm1
+7ef0f:	c5 f5 fe ce          	vpaddd %ymm6,%ymm1,%ymm1
+7ef13:	48 8b 4c 24 30       	mov    0x30(%rsp),%rcx
+7ef18:	c4 c1 7e 7f 4c 8d 00 	vmovdqu %ymm1,0x0(%r13,%rcx,4)
+7ef1f:	4c 89 f1             	mov    %r14,%rcx
+7ef22:	41 83 e4 0e          	and    $0xe,%r12d
+7ef26:	49 01 c3             	add    %rax,%r11
+7ef29:	4d 85 f6             	test   %r14,%r14
+7ef2c:	0f 84 cc 00 00 00    	je     7effe <mibz2::open::radix::paid::wire::<1008, 1024>+0xa9e>
+7ef32:	c5 f9 6e cf          	vmovd  %edi,%xmm1
+7ef36:	c4 e2 79 79 c9       	vpbroadcastw %xmm1,%xmm1
+7ef3b:	c4 e2 7d 58 c0       	vpbroadcastd %xmm0,%ymm0
+7ef40:	31 c0                	xor    %eax,%eax
+7ef42:	66 66 66 66 66 2e 0f 	data16 data16 data16 data16 cs nopw 0x0(%rax,%rax,1)
+7ef49:	1f 84 00 00 00 00 00
+00000000000624c0 <<mibz2::open::out_tail_tour::program::Program>::emit>: ymm 0 gather 0 min 0 add 0
+000000000007b0c0 <<mibz2::open::out_tail_tour::Arena>::run_out_u16_const_bits::<17, 12>>: ymm 64 gather 1 min 0 add 0
+vector-default constructor skylake ad0e7d1f093172b650b72f010a1f938e46e99592b5710d963c46041537e589eb
+0000000000050b10 <mibz2::open::wire_fwd_edges_aa::<1008, 1024>>: ymm 33 gather 0 min 0 add 0
+50ee0:	c4 a2 7d 33 4c 45 00 	vpmovzxwd 0x0(%rbp,%r8,2),%ymm1
+0000000000075030 <mibz2::open::radix::paid::wire::<1008, 1024>>: ymm 71 gather 1 min 1 add 2
+75915:	c4 c2 5d 90 1c 92    	vpgatherdd %ymm4,(%r10,%ymm2,4),%ymm3
+7591b:	c5 f5 fe d2          	vpaddd %ymm2,%ymm1,%ymm2
+7591f:	c4 e2 65 3b d2       	vpminud %ymm2,%ymm3,%ymm2
+75924:	c5 ed fe d5          	vpaddd %ymm5,%ymm2,%ymm2
+75928:	c4 c1 7e 7f 14 bb    	vmovdqu %ymm2,(%r11,%rdi,4)
+7592e:	48 83 c7 08          	add    $0x8,%rdi
+75932:	49 83 c7 f8          	add    $0xfffffffffffffff8,%r15
+75936:	48 83 c1 10          	add    $0x10,%rcx
+7593a:	48 39 c8             	cmp    %rcx,%rax
+7593d:	75 b1                	jne    758f0 <mibz2::open::radix::paid::wire::<1008, 1024>+0x8c0>
+7593f:	48 89 d0             	mov    %rdx,%rax
+75942:	48 8b b4 24 18 01 00 	mov    0x118(%rsp),%rsi
+75949:	00
+7594a:	49 89 df             	mov    %rbx,%r15
+7594d:	48 b9 f0 ff ff ff ff 	movabs $0x7ffffffffffffff0,%rcx
+75954:	ff ff 7f
+75957:	48 8d 51 0e          	lea    0xe(%rcx),%rdx
+7595b:	48 21 c2             	and    %rax,%rdx
+000000000006d730 <<mibz2::open::out_tail_tour::program::Program>::emit>: ymm 0 gather 0 min 0 add 0
+0000000000071e40 <<mibz2::open::out_tail_tour::Arena>::run_out_u16_const_bits::<17, 12>>: ymm 64 gather 1 min 0 add 0
+vector-jcc32 constructor skylake 847301a37729b1f4ca8ea5df00910eaed200b9e5bc0d8356e12e0f16940f1b88
+0000000000051500 <mibz2::open::wire_fwd_edges_aa::<1008, 1024>>: ymm 33 gather 0 min 0 add 0
+518f0:	c4 a2 7d 33 4c 45 00 	vpmovzxwd 0x0(%rbp,%r8,2),%ymm1
+0000000000076980 <mibz2::open::radix::paid::wire::<1008, 1024>>: ymm 71 gather 1 min 1 add 2
+772a5:	c4 c2 5d 90 1c 92    	vpgatherdd %ymm4,(%r10,%ymm2,4),%ymm3
+772ab:	c5 f5 fe d2          	vpaddd %ymm2,%ymm1,%ymm2
+772af:	c4 e2 65 3b d2       	vpminud %ymm2,%ymm3,%ymm2
+772b4:	c5 ed fe d5          	vpaddd %ymm5,%ymm2,%ymm2
+772b8:	c4 c1 7e 7f 14 bb    	vmovdqu %ymm2,(%r11,%rdi,4)
+772be:	48 83 c7 08          	add    $0x8,%rdi
+772c2:	49 83 c7 f8          	add    $0xfffffffffffffff8,%r15
+772c6:	48 83 c1 10          	add    $0x10,%rcx
+772ca:	48 39 c8             	cmp    %rcx,%rax
+772cd:	75 b1                	jne    77280 <mibz2::open::radix::paid::wire::<1008, 1024>+0x900>
+772cf:	48 89 d0             	mov    %rdx,%rax
+772d2:	48 8b b4 24 18 01 00 	mov    0x118(%rsp),%rsi
+772d9:	00
+772da:	49 89 df             	mov    %rbx,%r15
+772dd:	48 b9 f0 ff ff ff ff 	movabs $0x7ffffffffffffff0,%rcx
+772e4:	ff ff 7f
+772e7:	48 8d 51 0e          	lea    0xe(%rcx),%rdx
+772eb:	48 21 c2             	and    %rax,%rdx
+000000000006ed40 <<mibz2::open::out_tail_tour::program::Program>::emit>: ymm 0 gather 0 min 0 add 0
+00000000000735c0 <<mibz2::open::out_tail_tour::Arena>::run_out_u16_const_bits::<17, 12>>: ymm 64 gather 1 min 0 add 0

@@ -1,0 +1,10 @@
+{
+ "kind": "release",
+ "release": "0.5.36",
+ "date": "2026-12-24",
+ "cpu": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "cores": 10,
+ "cpus": 20,
+ "rounds": 10,
+ "method": "One release build (0.5.36), its harness's in-memory arms paired round by round: each time is the reader's own span, building it over input already in memory and delivering every byte (ab's last_byte_s - read_s), every byte hashed as it is delivered."
+}

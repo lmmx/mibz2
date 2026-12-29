@@ -1,0 +1,56 @@
+000000000008e9e0 <mibz2::bwt::forward::steps>:
+   8e9e0:	push   %rbx
+   8e9e1:	mov    %rdx,%r9
+   8e9e4:	shl    $0x5,%r9
+   8e9e8:	sub    %rdx,%r9
+   8e9eb:	sub    %rdx,%r9
+   8e9ee:	cmp    %r9,%r8
+   8e9f1:	jb     8ea5a <mibz2::bwt::forward::steps+0x7a>
+   8e9f3:	shl    $0x2,%rdx
+   8e9f7:	xor    %r9d,%r9d
+   8e9fa:	nopw   0x0(%rax,%rax,1)
+   8ea00:	mov    %r9,%rax
+   8ea03:	inc    %r9
+   8ea06:	xor    %r10d,%r10d
+   8ea09:	nopl   0x0(%rax)
+   8ea10:	cmp    %r8,%rax
+   8ea13:	jae    8ea72 <mibz2::bwt::forward::steps+0x92>
+   8ea15:	mov    (%rsi,%r10,1),%r11d
+   8ea19:	mov    %r11d,%ebx
+   8ea1c:	and    $0xfffff,%ebx
+   8ea22:	and    $0xfffe0,%r11d
+   8ea29:	mov    0x3c(%rdi,%r11,2),%r11d
+   8ea2e:	mov    %r11b,(%rcx,%rax,1)
+   8ea32:	shr    $0x8,%r11d
+   8ea36:	movzwl (%rdi,%rbx,2),%ebx
+   8ea3a:	add    %r11d,%ebx
+   8ea3d:	mov    %ebx,(%rsi,%r10,1)
+   8ea41:	prefetcht0 (%rdi,%rbx,2)
+   8ea45:	add    $0x4,%r10
+   8ea49:	add    $0x1e,%rax
+   8ea4d:	cmp    %r10,%rdx
+   8ea50:	jne    8ea10 <mibz2::bwt::forward::steps+0x30>
+   8ea52:	cmp    $0x1e,%r9
+   8ea56:	jne    8ea00 <mibz2::bwt::forward::steps+0x20>
+   8ea58:	pop    %rbx
+   8ea59:	ret
+   8ea5a:	lea    -0x76df1(%rip),%rdi        # 17c70 <mibz2::block::DELTA_LUT+0x1080>
+   8ea61:	lea    0x71070(%rip),%rdx        # ffad8 <__frame_dummy_init_array_entry+0x3858>
+   8ea68:	mov    $0x44,%esi
+   8ea6d:	call   35fd0 <core::panicking::panic>
+   8ea72:	lea    0x71077(%rip),%rdx        # ffaf0 <__frame_dummy_init_array_entry+0x3870>
+   8ea79:	mov    %rax,%rdi
+   8ea7c:	mov    %r8,%rsi
+   8ea7f:	call   35fe1 <core::panicking::panic_bounds_check>
+   8ea84:	int3
+   8ea85:	int3
+   8ea86:	int3
+   8ea87:	int3
+   8ea88:	int3
+   8ea89:	int3
+   8ea8a:	int3
+   8ea8b:	int3
+   8ea8c:	int3
+   8ea8d:	int3
+   8ea8e:	int3
+   8ea8f:	int3

@@ -1,0 +1,164 @@
+{
+ "historical": {
+  "history_ms": 108.072,
+  "rank_ms": 94.494,
+  "gap_ms": 13.578
+ },
+ "measured_gap_ms": [
+  13.62220308695652,
+  13.090790485031171,
+  14.153615688881867
+ ],
+ "not_reproduced_ms": -0.044203086956519755,
+ "reproduced": true,
+ "parts_ms": {
+  "decoder source, at #3789's cell": {
+   "ms": [
+    2.0793478260869565,
+    0.8231005433104075,
+    3.3355951088635054
+   ],
+   "resolved": true
+  },
+  "api": {
+   "ms": [
+    0.5334619565217394,
+    0.1056962136288605,
+    0.9612276994146184
+   ],
+   "resolved": true
+  },
+  "consumer": {
+   "ms": [
+    10.051451086956522,
+    9.64364955783267,
+    10.459252616080374
+   ],
+   "resolved": true
+  },
+  "state": {
+   "ms": [
+    -1.2010090579710144,
+    -1.6135208931889513,
+    -0.7884972227530775
+   ],
+   "resolved": true
+  },
+  "cpus": {
+   "ms": [
+    -1.0909257246376804,
+    -1.5369831181513436,
+    -0.6448683311240174
+   ],
+   "resolved": true
+  },
+  "harness at History's end": {
+   "ms": [
+    0.09815217391304101,
+    -0.29701486725601656,
+    0.49331921508209853
+   ],
+   "resolved": false
+  },
+  "harness at #3789's end": {
+   "ms": [
+    2.601659608695652,
+    1.6748594823554723,
+    3.528459735035831
+   ],
+   "resolved": true
+  },
+  "starting from idle CPUs, at History's end": {
+   "ms": [
+    0.5500652173913052,
+    0.07704648402313674,
+    1.0230839507594736
+   ],
+   "resolved": true
+  }
+ },
+ "public_minus_internal_ms": {
+  "ends warm all": [
+   0.10926086956521638,
+   -1.0927373059877468,
+   1.3112590451181796
+  ],
+  "ends warm core": [
+   0.030869565217390104,
+   -0.34815672721030755,
+   0.40989585764508774
+  ],
+  "ends fresh all": [
+   1.7933478260869569,
+   0.3563007638813669,
+   3.2303948882925466
+  ],
+  "ends fresh core": [
+   0.9369565217391316,
+   0.5989195379011156,
+   1.2749935055771475
+  ],
+  "hash warm all": [
+   -0.32182608695652176,
+   -1.47864437068433,
+   0.8349921967712866
+  ],
+  "hash warm core": [
+   0.18213043478260993,
+   -0.22712840529545608,
+   0.5913892748606759
+  ],
+  "hash fresh all": [
+   0.9868043478260857,
+   -0.5456317688592751,
+   2.5192404645114466
+  ],
+  "hash fresh core": [
+   0.8218260869565243,
+   0.5851644834223724,
+   1.0584876904906761
+  ]
+ },
+ "decoder_source_at_historys_cell_ms": [
+  2.213608695652175,
+  1.638802202101395,
+  2.788415189202955
+ ],
+ "master_minus_0538_ms": {
+  "decoder-only (#3789's cell)": [
+   -3.3159565217391282,
+   -4.741277194665424,
+   -1.8906358488128323
+  ],
+  "full hash (History's cell)": [
+   -2.389065217391305,
+   -2.8026078893194484,
+   -1.9755225454631615
+  ]
+ },
+ "median_ms": {
+  "history-idle": 108.17600000000002,
+  "history": 107.78999999999999,
+  "clock": 94.361993,
+  "rank-D.internal.ends.warm.all": 96.7105,
+  "rank-D.public.hash.fresh.core": 105.07,
+  "stock-D.internal.ends.warm.all": 95.4645,
+  "stock-D.public.hash.fresh.core": 105.363,
+  "v38-D.internal.ends.warm.all": 98.835,
+  "v38-D.internal.ends.warm.core": 98.871,
+  "v38-D.internal.ends.fresh.all": 96.958,
+  "v38-D.internal.ends.fresh.core": 97.0,
+  "v38-D.internal.hash.warm.all": 108.531,
+  "v38-D.internal.hash.warm.core": 108.432,
+  "v38-D.internal.hash.fresh.all": 107.6255,
+  "v38-D.internal.hash.fresh.core": 106.9285,
+  "v38-D.public.ends.warm.all": 99.0245,
+  "v38-D.public.ends.warm.core": 98.95349999999999,
+  "v38-D.public.ends.fresh.all": 97.957,
+  "v38-D.public.ends.fresh.core": 97.7695,
+  "v38-D.public.hash.warm.all": 108.8735,
+  "v38-D.public.hash.warm.core": 108.783,
+  "v38-D.public.hash.fresh.all": 107.987,
+  "v38-D.public.hash.fresh.core": 107.8095
+ }
+}

@@ -1,0 +1,23 @@
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+binary: rustc
+commit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67
+commit-date: 2026-10-13
+host: x86_64-unknown-linux-gnu
+release: 1.99.1
+LLVM version: 23.1.1
+strip-clock 49290713af964161f9f7fb50c3e2ed13ae83981cf93eb5428a8a84cd521774fe
+0000000000041f40 <mibz2::bwt::room_segments::<32, 1, true>>: 1362 {'shr': 16, 'prefetcht0': 11, 'cmovb': 1, 'tzcnt': 1}
+   test   %edx,%edx | js     42ca8 <mibz2::bwt::room_segments::<32, 1, true>+0xd68> | mov    %dl,-0x300(%rax) | shr    $0x8,%edx | mov    %edx,0x80(%rsp,%rcx,4) | prefetcht0 (%r14,%rdx,4) | mov    0x84(%rsp,%rcx,4),%edx
+00000000000547f0 <mibz2::runs::fill_avx2_trusted>: 67 {'vpbroadcastd': 2, 'movzwl': 1, 'movzbl': 1, 'shr': 1, 'vpaddd': 2, 'vmovdqu': 1}
+   vmovd  %ebx,%xmm2 | vpbroadcastd %xmm2,%ymm2 | vpaddd %ymm0,%ymm2,%ymm2 | vmovdqu %ymm2,(%rax,%rsi,4) | add    $0x8,%rsi | vpaddd %ymm1,%ymm2,%ymm2 | cmp    %r9,%rsi
+000000000006f530 <<mibz2::bwt::Segmented as mibz2::bwt::InverseBwt>::invert_runs>: 496 {'imul': 4, 'movzbl': 3}
+000000000008c7e0 <<mibz2::bwt::forward::Forward>::build::<false>>: 561 {'shr': 4, 'cmovb': 2, 'movzwl': 1, 'movzbl': 1, 'imul': 2}
+000000000008d0f0 <<mibz2::bwt::forward::Forward>::walk>: 1271 {'shr': 19, 'movzwl': 12, 'movzbl': 4, 'imul': 2}
+000000000008e9e0 <mibz2::bwt::forward::steps>: 55 {'shr': 1, 'movzwl': 1, 'prefetcht0': 1}
+   mov    %r11b,(%rcx,%rax,1) | shr    $0x8,%r11d | movzwl (%rdi,%rbx,2),%ebx | add    %r11d,%ebx | mov    %ebx,(%rsi,%r10,1) | prefetcht0 (%rdi,%rbx,2) | add    $0x4,%r10
+000000000008ebb0 <<mibz2::bwt::forward::Forward>::plan>: 175 {'movzwl': 1, 'imul': 3, 'shr': 1}
+000000000008ee50 <<mibz2::bwt::forward::Forward>::scatter>: 173 {'movzwl': 2, 'movzbl': 1, 'shr': 1}
+000000000008f130 <<mibz2::bwt::forward::Forward>::expand>: 173 {'movzbl': 2, 'imul': 1, 'shr': 3}
+000000000008f3f0 <<mibz2::bwt::forward::Forward>::exits>: 419 {'movzbl': 1, 'imul': 6, 'shr': 11}
+000000000008faf0 <<alloc::raw_vec::RawVec<mibz2::bwt::forward::Mark>>::grow_one>: 40 {}
+000000000008fb60 <<alloc::raw_vec::RawVec<mibz2::bwt::forward::Piece>>::grow_one>: 40 {}

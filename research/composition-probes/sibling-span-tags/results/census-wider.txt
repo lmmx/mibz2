@@ -1,0 +1,3 @@
+blocks 233 bytes 209697662 visits 26567581 policy wider
+twelve lanes: link reads 18400492 (0.6926) spelled 17212876 (0.6479) copies 1187616 copied visits 9354705 bytes copied 56234287 (0.2682) records 1189786 useless 11186 starts 1328799 shrinks 1027523 copy k log2 [0, 597079, 307601, 138156, 58072, 84987, 1324, 397]
+text order: link reads 18342591 (0.6904) spelled 17147947 (0.6454) copies 1194644 copied visits 9419634 bytes copied 56506979 (0.2695) records 1194648 useless 24 starts 1324459 shrinks 1022843 copy k log2 [0, 603959, 309129, 136716, 55957, 87060, 1394, 429]

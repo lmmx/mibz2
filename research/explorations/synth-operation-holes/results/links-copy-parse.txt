@@ -1,0 +1,21 @@
+# corpora/wikidata.bz2, 4 pieces from piece 0
+piece  bytes   lex-parse v  bytes/phrase  LZ77 z  bytes/phrase  adjacent-row a  bytes/phrase   (Open: 7.89 bytes a visit)
+    0  900000        19844         45.35   20071         44.84           51215         17.57
+    1  900000        20874         43.12   21194         42.46           53015         16.98
+    2  900000        21664         41.54   21936         41.03           54527         16.51
+    3  900000        22820         39.44   23046         39.05           56939         15.81
+all   3600000        85202         42.25   86247         41.74          215696         16.69
+# corpora/wikidata.bz2, 4 pieces from piece 77
+piece  bytes   lex-parse v  bytes/phrase  LZ77 z  bytes/phrase  adjacent-row a  bytes/phrase   (Open: 7.89 bytes a visit)
+    0  900000        21161         42.53   21425         42.01           55042         16.35
+    1  900000        21676         41.52   21919         41.06           55864         16.11
+    2  900000        19835         45.37   20146         44.67           51937         17.33
+    3  900000        20424         44.07   20732         43.41           52442         17.16
+all   3600000        83096         43.32   84222         42.74          215285         16.72
+# corpora/wikidata.bz2, 4 pieces from piece 155
+piece  bytes   lex-parse v  bytes/phrase  LZ77 z  bytes/phrase  adjacent-row a  bytes/phrase   (Open: 7.89 bytes a visit)
+    0  900000        20765         43.34   21010         42.84           52699         17.08
+    1  900000        21190         42.47   21479         41.90           54445         16.53
+    2  900000        20916         43.03   21161         42.53           52890         17.02
+    3  900000        20827         43.21   21066         42.72           53016         16.98
+all   3600000        83698         43.01   84716         42.49          213050         16.90

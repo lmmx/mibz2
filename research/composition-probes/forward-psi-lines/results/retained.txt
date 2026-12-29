@@ -1,0 +1,12 @@
+One worker. Columns in bytes after rows and used_forward.
+mixed i rows used_forward forward_capacity tt_capacity both seg.bufs_capacity ll_capacity
+mixed 0 899950 true 2380158 0 2380158 915310 899950
+mixed 1 899948 false 2380158 3599824 5979982 3041236 899950
+mixed 2 899950 true 2380158 3599824 5979982 3041236 899950
+mixed 3 99992 false 2380158 3599824 5979982 3041236 899950
+mixed 4 899948 false 2380158 3599824 5979982 3041236 899950
+mixed 5 899950 true 2380158 3599824 5979982 3041236 899950
+mixed 6 899948 false 2380158 3599824 5979982 3041236 899950
+mixed 7 899950 true 2380158 3599824 5979982 3041236 899950
+test trace::tests::forward_retained_after_refusal ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 337 filtered out; finished in 0.87s

@@ -1,0 +1,8 @@
+trial 0 checked serial 89 parallel 101 transcript 64836b3e1d61f2414d48eb777351f17ad27ebcfbcc8e558bfb719336df21e123
+trial 1 checked serial 90 parallel 100 transcript 64836b3e1d61f2414d48eb777351f17ad27ebcfbcc8e558bfb719336df21e123
+trial 2 checked serial 89 parallel 101 transcript 64836b3e1d61f2414d48eb777351f17ad27ebcfbcc8e558bfb719336df21e123
+trial 3 checked serial 89 parallel 101 transcript 64836b3e1d61f2414d48eb777351f17ad27ebcfbcc8e558bfb719336df21e123
+trial 4 checked serial 89 parallel 101 transcript 64836b3e1d61f2414d48eb777351f17ad27ebcfbcc8e558bfb719336df21e123
+variable 1-16.bz2 4 [1, 0, 1, 1, 1] ['FAILED 0 InvalidData', 'FAILED 0 InvalidData'] calls [(), ('OK 240019 1891 160012',)]
+variable 1-17.bz2 0 [2, 3, 2, 2, 2] ['FAILED 899981 InvalidData', 'FAILED 899981 InvalidData'] calls [('OK 200016 1576 160012', 'OK 240019 1891 160012', 'OK 899981 7090 299993'), ('OK 200016 1576 160012', 'OK 899981 7090 299993')]
+Attribution check failed at cancel.py line 97 in 1d7b404a5. Late worker on file 1-16 counted under next serial case.

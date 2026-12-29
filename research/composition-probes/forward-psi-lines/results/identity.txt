@@ -1,0 +1,26 @@
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+binary: rustc
+commit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67
+commit-date: 2026-10-13
+host: x86_64-unknown-linux-gnu
+release: 1.99.1
+LLVM version: 23.1.1
+base-clock f6c09f7c31f65889bc2625196eeb261f98822b88db6c8cb3f62a81f908f8c04f
+0000000000040b70 <mibz2::bwt::room_segments::<32, 1, true>>: 1362 {'shr': 16, 'prefetcht0': 11, 'cmovb': 1, 'tzcnt': 1}
+   test   %edx,%edx | js     418d8 <mibz2::bwt::room_segments::<32, 1, true>+0xd68> | mov    %dl,-0x300(%rax) | shr    $0x8,%edx | mov    %edx,0x80(%rsp,%rcx,4) | prefetcht0 (%r14,%rdx,4) | mov    0x84(%rsp,%rcx,4),%edx
+0000000000053190 <mibz2::runs::fill_avx2_trusted>: 67 {'vpbroadcastd': 2, 'movzwl': 1, 'movzbl': 1, 'shr': 1, 'vpaddd': 2, 'vmovdqu': 1}
+   vmovd  %ebx,%xmm2 | vpbroadcastd %xmm2,%ymm2 | vpaddd %ymm0,%ymm2,%ymm2 | vmovdqu %ymm2,(%rax,%rsi,4) | add    $0x8,%rsi | vpaddd %ymm1,%ymm2,%ymm2 | cmp    %r9,%rsi
+000000000006ddb0 <<mibz2::bwt::Segmented as mibz2::bwt::InverseBwt>::invert_runs>: 430 {'imul': 3, 'movzbl': 2}
+historical-clock 926cbe4f801a2f3867115f479804dc9734a3e573d03990578c3d3211a70a0dd5
+0000000000041db0 <mibz2::bwt::room_segments::<32, 1, true>>: 1362 {'shr': 16, 'prefetcht0': 11, 'cmovb': 1, 'tzcnt': 1}
+   test   %edx,%edx | js     42b18 <mibz2::bwt::room_segments::<32, 1, true>+0xd68> | mov    %dl,-0x300(%rax) | shr    $0x8,%edx | mov    %edx,0x80(%rsp,%rcx,4) | prefetcht0 (%r14,%rdx,4) | mov    0x84(%rsp,%rcx,4),%edx
+00000000000543d0 <mibz2::runs::fill_avx2_trusted>: 67 {'vpbroadcastd': 2, 'movzwl': 1, 'movzbl': 1, 'shr': 1, 'vpaddd': 2, 'vmovdqu': 1}
+   vmovd  %ebx,%xmm2 | vpbroadcastd %xmm2,%ymm2 | vpaddd %ymm0,%ymm2,%ymm2 | vmovdqu %ymm2,(%rax,%rsi,4) | add    $0x8,%rsi | vpaddd %ymm1,%ymm2,%ymm2 | cmp    %r9,%rsi
+000000000006f220 <<mibz2::bwt::Segmented as mibz2::bwt::InverseBwt>::invert_runs>: 882 {'imul': 6, 'movzwl': 2, 'movzbl': 3, 'shr': 8}
+000000000008cb20 <<mibz2::bwt::legacy::Ctor>::build::<false>>: 1619 {'imul': 9, 'shr': 18, 'cmovb': 10, 'movzwl': 2, 'movzbl': 21, 'tzcnt': 1}
+000000000008e890 <<mibz2::bwt::legacy::C30<false>>::room>: 1439 {'shr': 24, 'movzwl': 12, 'movzbl': 3, 'prefetcht0': 21, 'cmovb': 1, 'tzcnt': 2, 'imul': 1}
+   shl    $0x5,%edi | and    $0x1ffffe0,%edi | and    $0x1f,%esi | or     %edi,%esi | mov    %esi,0x504(%rsp,%rcx,4) | prefetcht0 (%r12,%rsi,4) | lea    0x40(%rbp),%rsi
+0000000000090740 <<alloc::raw_vec::RawVec<mibz2::bwt::legacy::RawG>>::grow_one>: 40 {}
+00000000000907b0 <<mibz2::bwt::legacy::W<false>>::finish>: 58 {'movzbl': 1, 'movzwl': 1}
+0000000000090880 <<mibz2::bwt::legacy::W<false>>::refill>: 74 {'shr': 3, 'imul': 1}
+00000000000909a0 <<mibz2::bwt::legacy::W<false>>::finish_slow>: 386 {'shr': 2, 'imul': 1, 'movzwl': 4}

@@ -1,0 +1,18 @@
+[
+ {"file": "wikidata", "threads": 1, "point": 0.9992, "lo": 0.9853, "hi": 1.0132},
+ {"file": "wikidata", "threads": 2, "point": 0.993, "lo": 0.9804, "hi": 1.0058},
+ {"file": "wikidata", "threads": 4, "point": 0.9581, "lo": 0.9144, "hi": 1.004},
+ {"file": "wikidata", "threads": 8, "point": 0.9577, "lo": 0.948, "hi": 0.9676},
+ {"file": "wikidata", "threads": 10, "point": 0.959, "lo": 0.9503, "hi": 0.9677},
+ {"file": "wikidata", "threads": 12, "point": 0.9504, "lo": 0.9059, "hi": 0.997},
+ {"file": "wikidata", "threads": 16, "point": 0.9358, "lo": 0.8972, "hi": 0.976},
+ {"file": "wikidata", "threads": 20, "point": 0.9635, "lo": 0.95, "hi": 0.9773},
+ {"file": "text", "threads": 1, "point": 1.004, "lo": 0.9916, "hi": 1.0166},
+ {"file": "text", "threads": 2, "point": 0.9681, "lo": 0.8698, "hi": 1.0775},
+ {"file": "text", "threads": 4, "point": 0.9907, "lo": 0.9699, "hi": 1.0119},
+ {"file": "text", "threads": 8, "point": 1.031, "lo": 1.001, "hi": 1.0619},
+ {"file": "text", "threads": 10, "point": 0.9862, "lo": 0.9574, "hi": 1.0158},
+ {"file": "text", "threads": 12, "point": 0.9744, "lo": 0.9237, "hi": 1.0279},
+ {"file": "text", "threads": 16, "point": 0.9864, "lo": 0.9531, "hi": 1.0209},
+ {"file": "text", "threads": 20, "point": 0.9988, "lo": 0.9468, "hi": 1.0535}
+]

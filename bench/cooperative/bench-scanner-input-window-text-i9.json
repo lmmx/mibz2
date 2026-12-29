@@ -1,0 +1,63 @@
+{
+ "schema": 2,
+ "purpose": "comparative-development",
+ "investigation": "scanner-adaptive-seam-composed",
+ "investigation_budget_seconds": 3600,
+ "roles": {
+  "candidate": "43139885e143101ef378fd3ae5ce3941a78f68fe",
+  "baseline": "3d04bf96f99eb750170f74fd52e3543ee1a74136"
+ },
+ "note": "Registered, frozen before its data, 25 December 2026: research/composition-probes/scanner-input-window/text-recheck/README.md. The one re-run that PERFORMANCE-POLICY section 2 allows a flagged primary loss: text at two threads, which refused bench-scanner-input-window-i9 (STOP, 1.096 [1.013, 1.186] over 16 rounds). Same pair, files, placement and settle as that run, 640 paired rounds. Scored by text-recheck/score.py. Dispatch only at a pin where git diff --quiet <candidate> <pin> -- src Cargo.toml Cargo.lock build.rs rust-toolchain.toml examples/ab.rs holds.",
+ "batches": 8,
+ "rounds_per_batch": 80,
+ "warmups": 1,
+ "batch_seconds": 300,
+ "budget_seconds": 2080,
+ "measure": {
+  "ab": "target/release/examples/ab",
+  "prepare": [
+   "cargo",
+   "build",
+   "--release",
+   "--example",
+   "ab",
+   "--locked"
+  ],
+  "arms": [
+   "window@research/composition-probes/scanner-input-window/child.sh",
+   "copied@research/composition-probes/scanner-input-window/child.sh"
+  ],
+  "threads": [
+   2
+  ],
+  "files": {
+   "research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2": "ef63d4698aefd577c00dd38396ddfcf7673e4f96835c69aafb953d785ae6d3ed"
+  },
+  "args": [
+   "--settle",
+   "1",
+   "--spread",
+   "--prespin-ms",
+   "100",
+   "--sysfs-state"
+  ],
+  "settle": {
+   "seconds": 60,
+   "interval": 1
+  },
+  "telemetry": false,
+  "regime": {
+   "equal": [
+    "env.cpus_allowed",
+    "env.cores",
+    "env.core_cpus",
+    "env.cpu_quota.state",
+    "env.cpu_quota.cpus",
+    "env.machine.cpufreq_driver",
+    "env.machine.governor",
+    "env.machine.epp",
+    "env.machine.turbo"
+   ]
+  }
+ }
+}

@@ -1,0 +1,66 @@
+default 31d23cf1aaee03deae6933f2607c0c5bb4609f153ddfe1695cfd5326c536b6bf
+<mibz2::open::Kernel>::induced_out_scratch_flat 1883 ymm 39
+5118f:	e8 ac cd 04 00       	call   9df40 <<mibz2::open::Kernel>::induced_out_scratch_flat>
+<mibz2::open::endpoint::out_scratch_flat::FlatSliceElim<mibz2::open::endpoint::Narrow>>::eliminate_narrow_bm8_avx2 358 ymm 4
+94884:	e8 07 53 01 00       	call   a9b90 <<mibz2::open::endpoint::out_scratch_flat::FlatSliceElim<mibz2::open::endpoint::Narrow>>::eliminate_narrow_bm8_avx2>
+a9d80:	c4 a1 7c 10 04 19    	vmovups (%rcx,%r11,1),%ymm0
+mibz2::open::drive::cells::trace::<false> 181 ymm 0
+d7fab:	e8 90 3a fa ff       	call   7ba40 <mibz2::open::drive::cells::trace::<false>>
+<mibz2::open::drive::cells::inline::Chart>::compile 137 ymm 0
+7ba5d:	e8 9e 53 00 00       	call   80e00 <<mibz2::open::drive::cells::inline::Chart>::compile>
+<mibz2::open::drive::cells::inline::Chart>::compile::{closure#0} 189 ymm 12
+80f09:	e8 12 b6 ff ff       	call   7c520 <<mibz2::open::drive::cells::inline::Chart>::compile::{closure#0}>
+7c6bd:	c4 e2 7d 59 c8       	vpbroadcastq %xmm0,%ymm1
+mibz2::open::drive::cells::trace::<false>::{closure#0} 169 ymm 0
+7bc0f:	e8 ac 03 00 00       	call   7bfc0 <mibz2::open::drive::cells::trace::<false>::{closure#0}>
+7c040:	48 c1 e7 04          	shl    $0x4,%rdi
+7c044:	4d 8b 4c 24 08       	mov    0x8(%r12),%r9
+7c049:	4d 8b 14 39          	mov    (%r9,%rdi,1),%r10
+7c04d:	4d 8b 4c 39 08       	mov    0x8(%r9,%rdi,1),%r9
+7c052:	4c 89 d7             	mov    %r10,%rdi
+7c055:	48 c1 ef 14          	shr    $0x14,%rdi
+7c059:	81 e7 ff ff 0f 00    	and    $0xfffff,%edi
+7c05f:	39 fb                	cmp    %edi,%ebx
+7c061:	4c 89 cf             	mov    %r9,%rdi
+7c064:	49 0f 42 fa          	cmovb  %r10,%rdi
+7c068:	49 89 fd             	mov    %rdi,%r13
+7c06b:	49 c1 ed 3b          	shr    $0x3b,%r13
+7c06f:	41 89 db             	mov    %ebx,%r11d
+7c072:	41 83 e3 0f          	and    $0xf,%r11d
+7c076:	45 39 eb             	cmp    %r13d,%r11d
+7c079:	73 6a                	jae    7c0e5 <mibz2::open::drive::cells::trace::<false>::{closure#0}+0x125>
+7c07b:	41 83 fd 10          	cmp    $0x10,%r13d
+7c07f:	75 2f                	jne    7c0b0 <mibz2::open::drive::cells::trace::<false>::{closure#0}+0xf0>
+jcc32 675dbf1a48107950dc159e5e71b17bb299f47b7405a5077240899e2f4e466604
+<mibz2::open::Kernel>::induced_out_scratch_flat 1927 ymm 39
+51520:	e8 1b f5 04 00       	call   a0a40 <<mibz2::open::Kernel>::induced_out_scratch_flat>
+<mibz2::open::endpoint::out_scratch_flat::FlatSliceElim<mibz2::open::endpoint::Narrow>>::eliminate_narrow_bm8_avx2 361 ymm 4
+96f3f:	e8 5c 5e 01 00       	call   acda0 <<mibz2::open::endpoint::out_scratch_flat::FlatSliceElim<mibz2::open::endpoint::Narrow>>::eliminate_narrow_bm8_avx2>
+acfa2:	c4 a1 7c 10 04 19    	vmovups (%rcx,%r11,1),%ymm0
+mibz2::open::drive::cells::trace::<false> 183 ymm 0
+dc8bb:	e8 40 09 fa ff       	call   7d200 <mibz2::open::drive::cells::trace::<false>>
+<mibz2::open::drive::cells::inline::Chart>::compile 152 ymm 0
+7d21d:	e8 fe 55 00 00       	call   82820 <<mibz2::open::drive::cells::inline::Chart>::compile>
+<mibz2::open::drive::cells::inline::Chart>::compile::{closure#0} 214 ymm 12
+82929:	e8 f2 b3 ff ff       	call   7dd20 <<mibz2::open::drive::cells::inline::Chart>::compile::{closure#0}>
+7ded2:	c4 e2 7d 59 c8       	vpbroadcastq %xmm0,%ymm1
+mibz2::open::drive::cells::trace::<false>::{closure#0} 171 ymm 0
+7d3d7:	e8 c4 03 00 00       	call   7d7a0 <mibz2::open::drive::cells::trace::<false>::{closure#0}>
+7d820:	48 c1 e7 04          	shl    $0x4,%rdi
+7d824:	4d 8b 4c 24 08       	mov    0x8(%r12),%r9
+7d829:	4d 8b 14 39          	mov    (%r9,%rdi,1),%r10
+7d82d:	4d 8b 4c 39 08       	mov    0x8(%r9,%rdi,1),%r9
+7d832:	4c 89 d7             	mov    %r10,%rdi
+7d835:	48 c1 ef 14          	shr    $0x14,%rdi
+7d839:	81 e7 ff ff 0f 00    	and    $0xfffff,%edi
+7d83f:	39 fb                	cmp    %edi,%ebx
+7d841:	4c 89 cf             	mov    %r9,%rdi
+7d844:	49 0f 42 fa          	cmovb  %r10,%rdi
+7d848:	49 89 fd             	mov    %rdi,%r13
+7d84b:	49 c1 ed 3b          	shr    $0x3b,%r13
+7d84f:	41 89 db             	mov    %ebx,%r11d
+7d852:	41 83 e3 0f          	and    $0xf,%r11d
+7d856:	45 39 eb             	cmp    %r13d,%r11d
+7d859:	73 6a                	jae    7d8c5 <mibz2::open::drive::cells::trace::<false>::{closure#0}+0x125>
+7d85b:	0f 1f 44 00 00       	nopl   0x0(%rax,%rax,1)
+7d860:	41 83 fd 10          	cmp    $0x10,%r13d

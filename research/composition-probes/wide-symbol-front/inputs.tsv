@@ -1,0 +1,10 @@
+input	bytes	sha256	what it is
+elf	14000000	2183bac0ccf3edd9ad5b8599a02b0de4006b2ede76e7a6ef9576f2f3489f5fc6	the first 14,000,000 bytes of a tar of the VM's /usr/bin; its files in order, with sizes, in members-elf.txt, the last cut short
+so	14000000	ad9c1ba64ad84fb913446d9dac507031f6d859676b0f71c27c4751b09fa15a8c	the first 14,000,000 bytes of a tar of the VM's shared libraries; members-so.txt, the last cut short
+mix	14000000	3cf0bfaed21b221a21ebc07d1b89c664764af55faf4df5b15f46ccb1802d9e03	this checkout's 2.75 MB git index, then ELF files; the files after it were not recorded, so it cannot be made again
+py	12000000	c476ae650499192fb534839970e0158f105712cc809bd0da47a9d099820c01f4	the start of the installed Python 3.13 library, .py files concatenated by path; list not recorded
+md	12000000	46ffdc0a5852a61975061bcbe03a18a5efa73b579376f901441396e42dc57a50	Markdown from this repository; list not recorded
+rust	10629120	a8700f0440c11664e7360b8e9be92368c91898c9da70ab2dd0c0013ebc7b3a7a	MISLABELLED as Rust source: a tar of src, examples, tests and benches at 8cc3954e, 250 entries, 186 of them .rs, with six .gz and some .bz2 fixtures. `git archive 8cc3954e src examples tests benches` has the same entries and length in another order and with other header modes (sha256 f458caf8...)
+rs	8986836	4e99a83f8debf2d6b273d46956d4f9405516fa1af8daa5e5451ab2842cf127f5	only the .rs files: `git archive 8cc3954e src examples tests benches | tar x`, then `LC_ALL=C sort` of the .rs paths (members-rs.txt), concatenated
+rst	9134080	fecd8cccc573aa1d83ed78b716d93908462704950c2e2aa00810e8841904e954	a tar of the same .rs files: `tar -c --sort=name --mtime=@0 --owner=0 --group=0 --format=gnu -T members-rs.txt`
+text	7937675	39317a557a73c7e0975f8bafa2d8d44e06f0449320beba3ac2571519ed40e7a3	the bench's text corpus

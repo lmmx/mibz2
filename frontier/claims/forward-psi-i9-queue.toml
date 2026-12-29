@@ -1,0 +1,23 @@
+id = "forward-psi-i9-queue"
+title = "Measure the padded forward table at fixed concurrency on the i9"
+kind = "run"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 2
+status = "idea"
+owned_paths = ["bench/workstation-queue.txt", ".just/forward-psi-i9.just", "Justfile"]
+mechanisms = ["workstation-queue"]
+needs_louis = ""
+question = """
+Does bench-forward-psi-i9 preserve the whole-call memory reduction on primary text and reduce elapsed and CPU time at ten explicit workers? This is the physical transfer check of decoder-composition--forward-psi-lines. The study is independent of any change to the file pool.
+"""
+why = """
+Both VM streaming screens passed. Text w10 peak RSS was 0.759 [0.734,0.785] of stock and 0.715 [0.694,0.737] on the reserved nested journal. The elapsed ratios are uncertain. A physical screen is needed before porting. This primary measurement has more decision value than a pattern-only test.
+"""
+stop_test = """
+After admission and exclusive acquisition, use only the frozen exploratory lane in PRESSURE.md, behind releases. Wire i9/forward.just under the owned paths, validate and push the identical source pin, then a separate queue-only PR. One attempt, expect=20m. No other row or release edits. A refusal, invalid input, absent branch or changed source is no evidence. Respect all pre-existing holds and gates.
+"""
+done_when = """
+Read and verify the exact signal, receipt, archive hash, path checks and timing cells. Preserve the decision under PRESSURE.md and retire the row by the ordinary procedure. Any adoption requires a distinct reviewed production comparison. Do not use an exploratory bundle for acceptance.
+"""
+premises = ["research/composition-probes/forward-psi-lines/README.md", "research/composition-probes/forward-psi-lines/PRESSURE.md", "frontier/OPERATIONS.md", "docs/team/PERFORMANCE-POLICY.md"]

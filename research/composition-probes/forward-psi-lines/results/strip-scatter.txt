@@ -1,0 +1,174 @@
+000000000008ee50 <<mibz2::bwt::forward::Forward>::scatter>:
+   8ee50:	push   %rbp
+   8ee51:	push   %r15
+   8ee53:	push   %r14
+   8ee55:	push   %r13
+   8ee57:	push   %r12
+   8ee59:	push   %rbx
+   8ee5a:	sub    $0x38,%rsp
+   8ee5e:	mov    %rdx,0x10(%rsp)
+   8ee63:	mov    %rsi,0x20(%rsp)
+   8ee68:	mov    0x10(%rdi),%rax
+   8ee6c:	cmp    $0x100007,%rax
+   8ee72:	jbe    8f0bb <<mibz2::bwt::forward::Forward>::scatter+0x26b>
+   8ee78:	cmpq   $0x10008,0x28(%rdi)
+   8ee80:	jne    8f0d1 <<mibz2::bwt::forward::Forward>::scatter+0x281>
+   8ee86:	mov    0x8(%rdi),%r10
+   8ee8a:	mov    0x20(%rdi),%rbx
+   8ee8e:	mov    0x50(%rdi),%r11
+   8ee92:	mov    0x58(%rdi),%rsi
+   8ee96:	shl    $0x4,%rsi
+   8ee9a:	add    %r11,%rsi
+   8ee9d:	lea    (%r8,%r8,8),%rax
+   8eea1:	lea    (%rax,%rax,2),%rax
+   8eea5:	add    %rcx,%r8
+   8eea8:	add    %rax,%r8
+   8eeab:	xor    %r15d,%r15d
+   8eeae:	movdqa -0x831a6(%rip),%xmm0        # bd10 <GCC_except_table984+0x2dc>
+   8eeb6:	movdqa -0x82d6e(%rip),%xmm1        # c150 <GCC_except_table984+0x71c>
+   8eebe:	movdqa -0x83236(%rip),%xmm2        # bc90 <GCC_except_table984+0x25c>
+   8eec6:	movq   -0x830de(%rip),%xmm3        # bdf0 <GCC_except_table984+0x3bc>
+   8eece:	mov    %r8,0x18(%rsp)
+   8eed3:	data16 data16 data16 cs nopw 0x0(%rax,%rax,1)
+   8eee0:	mov    (%rcx),%ebp
+   8eee2:	mov    0x4(%rcx),%r12d
+   8eee6:	sub    %ebp,%r12d
+   8eee9:	mov    %r12,0x28(%rsp)
+   8eeee:	jne    8ef1d <<mibz2::bwt::forward::Forward>::scatter+0xcd>
+   8eef0:	xor    %eax,%eax
+   8eef2:	mov    %rax,0x30(%rsp)
+   8eef7:	cmp    %r12,%rax
+   8eefa:	je     8f050 <<mibz2::bwt::forward::Forward>::scatter+0x200>
+   8ef00:	jmp    8f0a5 <<mibz2::bwt::forward::Forward>::scatter+0x255>
+   8ef05:	data16 cs nopw 0x0(%rax,%rax,1)
+   8ef10:	add    $0x10,%r11
+   8ef14:	cmp    %r12d,%r13d
+   8ef17:	jae    8efd0 <<mibz2::bwt::forward::Forward>::scatter+0x180>
+   8ef1d:	cmp    %rsi,%r11
+   8ef20:	je     8f099 <<mibz2::bwt::forward::Forward>::scatter+0x249>
+   8ef26:	mov    (%r11),%eax
+   8ef29:	mov    0x4(%r11),%r13d
+   8ef2d:	sub    %ebp,%eax
+   8ef2f:	sub    %ebp,%r13d
+   8ef32:	cmp    %r13d,%eax
+   8ef35:	jae    8ef10 <<mibz2::bwt::forward::Forward>::scatter+0xc0>
+   8ef37:	mov    %eax,%edi
+   8ef39:	mov    0x8(%r11),%r14d
+   8ef3d:	sub    0x8(%rcx),%r14d
+   8ef41:	data16 data16 data16 data16 data16 cs nopw 0x0(%rax,%rax,1)
+   8ef50:	lea    0x1e(%rdi),%rax
+   8ef54:	cmp    $0xffeb,%rdi
+   8ef5b:	jae    8f085 <<mibz2::bwt::forward::Forward>::scatter+0x235>
+   8ef61:	movd   %r14d,%xmm4
+   8ef66:	pshuflw $0x0,%xmm4,%xmm4
+   8ef6b:	pshufd $0x44,%xmm4,%xmm5
+   8ef70:	movdqa %xmm5,%xmm6
+   8ef74:	paddw  %xmm0,%xmm6
+   8ef78:	movdqu %xmm6,(%rbx,%rdi,2)
+   8ef7d:	movdqa %xmm5,%xmm6
+   8ef81:	paddw  %xmm1,%xmm6
+   8ef85:	movdqu %xmm6,0x10(%rbx,%rdi,2)
+   8ef8b:	paddw  %xmm2,%xmm5
+   8ef8f:	movdqu %xmm5,0x20(%rbx,%rdi,2)
+   8ef95:	paddw  %xmm3,%xmm4
+   8ef99:	movq   %xmm4,0x30(%rbx,%rdi,2)
+   8ef9f:	lea    0x1c(%r14),%edx
+   8efa3:	mov    %dx,0x38(%rbx,%rdi,2)
+   8efa8:	lea    0x1d(%r14),%edx
+   8efac:	mov    %dx,0x3a(%rbx,%rdi,2)
+   8efb1:	add    $0x20,%r14d
+   8efb5:	mov    %rax,%rdi
+   8efb8:	cmp    %r13,%rax
+   8efbb:	jb     8ef50 <<mibz2::bwt::forward::Forward>::scatter+0x100>
+   8efbd:	jmp    8ef10 <<mibz2::bwt::forward::Forward>::scatter+0xc0>
+   8efc2:	data16 data16 data16 data16 cs nopw 0x0(%rax,%rax,1)
+   8efd0:	mov    0x10(%rsp),%rdi
+   8efd5:	cmp    %rdi,%r15
+   8efd8:	cmova  %r15,%rdi
+   8efdc:	xor    %eax,%eax
+   8efde:	xchg   %ax,%ax
+   8efe0:	cmp    %rdi,%r15
+   8efe3:	je     8f117 <<mibz2::bwt::forward::Forward>::scatter+0x2c7>
+   8efe9:	mov    0x20(%rsp),%rdx
+   8efee:	movzwl (%rdx,%r15,2),%ebp
+   8eff3:	movzbl %bpl,%r14d
+   8eff7:	shr    $0x8,%ebp
+   8effa:	mov    (%r9,%rbp,4),%r13d
+   8effe:	mov    %r14d,%edx
+   8f001:	add    %r13d,%edx
+   8f004:	mov    %edx,(%r9,%rbp,4)
+   8f008:	xor    %ebp,%ebp
+   8f00a:	nopw   0x0(%rax,%rax,1)
+   8f010:	lea    (%rax,%rbp,1),%edx
+   8f013:	movzwl %dx,%edx
+   8f016:	lea    0x0(%r13,%rbp,1),%r8d
+   8f01b:	and    $0xfffff,%r8d
+   8f022:	movdqu (%rbx,%rdx,2),%xmm4
+   8f027:	movdqu %xmm4,(%r10,%r8,2)
+   8f02d:	add    $0x8,%rbp
+   8f031:	cmp    %r14,%rbp
+   8f034:	jb     8f010 <<mibz2::bwt::forward::Forward>::scatter+0x1c0>
+   8f036:	inc    %r15
+   8f039:	add    %r14,%rax
+   8f03c:	cmp    %r12,%rax
+   8f03f:	jb     8efe0 <<mibz2::bwt::forward::Forward>::scatter+0x190>
+   8f041:	mov    0x18(%rsp),%r8
+   8f046:	mov    %rax,0x30(%rsp)
+   8f04b:	cmp    %r12,%rax
+   8f04e:	jne    8f0a5 <<mibz2::bwt::forward::Forward>::scatter+0x255>
+   8f050:	add    $0x1c,%rcx
+   8f054:	cmp    %r8,%rcx
+   8f057:	jne    8eee0 <<mibz2::bwt::forward::Forward>::scatter+0x90>
+   8f05d:	cmp    %rsi,%r11
+   8f060:	sete   %al
+   8f063:	cmp    0x10(%rsp),%r15
+   8f068:	jne    8f0f5 <<mibz2::bwt::forward::Forward>::scatter+0x2a5>
+   8f06e:	test   %al,%al
+   8f070:	je     8f0ff <<mibz2::bwt::forward::Forward>::scatter+0x2af>
+   8f076:	add    $0x38,%rsp
+   8f07a:	pop    %rbx
+   8f07b:	pop    %r12
+   8f07d:	pop    %r13
+   8f07f:	pop    %r14
+   8f081:	pop    %r15
+   8f083:	pop    %rbp
+   8f084:	ret
+   8f085:	lea    0x6ef3c(%rip),%rcx        # fdfc8 <__frame_dummy_init_array_entry+0x1d48>
+   8f08c:	mov    $0x10008,%edx
+   8f091:	mov    %rax,%rsi
+   8f094:	call   35f00 <core::slice::index::slice_index_fail>
+   8f099:	lea    0x6ef40(%rip),%rdi        # fdfe0 <__frame_dummy_init_array_entry+0x1d60>
+   8f0a0:	call   36f20 <core::option::unwrap_failed>
+   8f0a5:	lea    0x6eeec(%rip),%rdx        # fdf98 <__frame_dummy_init_array_entry+0x1d18>
+   8f0ac:	lea    0x30(%rsp),%rdi
+   8f0b1:	lea    0x28(%rsp),%rsi
+   8f0b6:	call   355b8 <core::panicking::assert_failed::<usize, usize>>
+   8f0bb:	lea    0x6eea6(%rip),%rcx        # fdf68 <__frame_dummy_init_array_entry+0x1ce8>
+   8f0c2:	mov    $0x100008,%esi
+   8f0c7:	xor    %edi,%edi
+   8f0c9:	mov    %rax,%rdx
+   8f0cc:	call   35f00 <core::slice::index::slice_index_fail>
+   8f0d1:	lea    -0x7629a(%rip),%rdi        # 18e3e <mibz2::block::DELTA_LUT+0x224e>
+   8f0d8:	lea    0x6ec71(%rip),%rcx        # fdd50 <__frame_dummy_init_array_entry+0x1ad0>
+   8f0df:	lea    0x6ee9a(%rip),%r8        # fdf80 <__frame_dummy_init_array_entry+0x1d00>
+   8f0e6:	lea    0xf(%rsp),%rdx
+   8f0eb:	mov    $0x2b,%esi
+   8f0f0:	call   36fd0 <core::result::unwrap_failed>
+   8f0f5:	xor    %eax,%eax
+   8f0f7:	test   %al,%al
+   8f0f9:	jne    8f076 <<mibz2::bwt::forward::Forward>::scatter+0x226>
+   8f0ff:	lea    -0x7de34(%rip),%rdi        # 112d2 <mibz2::bwt::POP8+0x3bf>
+   8f106:	lea    0x6eeeb(%rip),%rdx        # fdff8 <__frame_dummy_init_array_entry+0x1d78>
+   8f10d:	mov    $0x3d,%esi
+   8f112:	call   35fd0 <core::panicking::panic>
+   8f117:	lea    0x6ee92(%rip),%rdx        # fdfb0 <__frame_dummy_init_array_entry+0x1d30>
+   8f11e:	mov    0x10(%rsp),%rsi
+   8f123:	call   35fe1 <core::panicking::panic_bounds_check>
+   8f128:	int3
+   8f129:	int3
+   8f12a:	int3
+   8f12b:	int3
+   8f12c:	int3
+   8f12d:	int3
+   8f12e:	int3
+   8f12f:	int3

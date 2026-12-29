@@ -48,9 +48,15 @@ enum State {
     Done,
 }
 
-/// The input a block's read first asks for, doubled while a block runs past it (a real
-/// block is at most ~4.2 MB compressed; nearly all are under 1 MB), up to MAX_ITEM
-const LOOKAHEAD: usize = 2 << 20;
+/// The input the first block's read asks for. Each later one asks for a quarter more than
+/// the recent blocks' largest (`Scanner::settle_lookahead`), within MIN_LOOKAHEAD and
+/// LOOKAHEAD: input asked for past a block's end is input the source may have to copy to
+/// hold in one piece. A block that runs past what it was given asks for LOOKAHEAD, then
+/// twice as much each time, up to MAX_ITEM (a real block is at most ~4.2 MB compressed;
+/// nearly all are under 1 MB).
+const FIRST_LOOKAHEAD: usize = 128 << 10;
+const MIN_LOOKAHEAD: usize = 64 << 10;
+const LOOKAHEAD: usize = 1 << 20;
 const MAX_ITEM: usize = 64 << 20;
 
 pub struct Scanner<S> {
@@ -60,7 +66,10 @@ pub struct Scanner<S> {
     state: State,
     blocks: u64,
     streams: u64,
+    /// the input the next read asks for
     lookahead: usize,
+    /// the recent items' largest, in bytes: it falls by a sixteenth an item
+    peak: usize,
     scratch: ScanScratch,
 }
 
@@ -72,9 +81,24 @@ impl<S: Source> Scanner<S> {
             state: State::Header { first: true },
             blocks: 0,
             streams: 0,
-            lookahead: LOOKAHEAD,
+            lookahead: FIRST_LOOKAHEAD,
+            peak: 0,
             scratch: ScanScratch::default(),
         }
+    }
+
+    /// The next read's lookahead, after an item of `used` bits
+    fn settle_lookahead(&mut self, used: u64) {
+        let bytes = used.div_ceil(8) as usize;
+        self.peak = bytes.max(self.peak - self.peak / 16);
+        self.lookahead = (self.peak + self.peak / 4 + (4 << 10)).clamp(MIN_LOOKAHEAD, LOOKAHEAD);
+    }
+
+    /// The lookahead of a read again, its item past the `held` bytes it was given
+    fn grow_lookahead(&mut self, held: usize) {
+        self.lookahead = (self.lookahead * 2)
+            .max(held + 1)
+            .clamp(LOOKAHEAD, MAX_ITEM);
     }
 
     /// The next block (its symbols read into `syms`, reused), or the input's end
@@ -143,7 +167,8 @@ impl<S: Source> Scanner<S> {
                         if self.lookahead >= MAX_ITEM {
                             return Err(err(ErrorKind::BlockTooLarge));
                         }
-                        self.lookahead = (self.lookahead * 2).max(data.len() + 1).min(MAX_ITEM);
+                        let held = data.len();
+                        self.grow_lookahead(held);
                         match item {
                             Ok(Item::Block(b)) => syms = b.syms,
                             Ok(Item::End(_)) => {}
@@ -153,6 +178,7 @@ impl<S: Source> Scanner<S> {
                     }
                     self.bit += used;
                     self.src.release(self.bit / 8);
+                    self.settle_lookahead(used);
                     match item.map_err(|(kind, _)| err(kind))? {
                         Item::End(stored) => {
                             if stored != combined {
@@ -253,7 +279,8 @@ impl<S: Source> Scanner<S> {
                         if self.lookahead >= MAX_ITEM {
                             return Err(err(ErrorKind::BlockTooLarge));
                         }
-                        self.lookahead = (self.lookahead * 2).max(data.len() + 1).min(MAX_ITEM);
+                        let held = data.len();
+                        self.grow_lookahead(held);
                         syms = match item {
                             Ok((block::CompactItem::Block(b), _)) => b.syms,
                             Ok((block::CompactItem::End(_), s)) => s.unwrap_or_default(),
@@ -263,6 +290,7 @@ impl<S: Source> Scanner<S> {
                     }
                     self.bit += used;
                     self.src.release(self.bit / 8);
+                    self.settle_lookahead(used);
                     match item.map_err(|(kind, _)| err(kind))? {
                         (block::CompactItem::End(stored), returned_syms) => {
                             if stored != combined {

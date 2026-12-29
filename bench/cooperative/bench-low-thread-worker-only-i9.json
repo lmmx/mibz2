@@ -1,0 +1,71 @@
+{
+  "schema": 2,
+  "purpose": "transfer-confirmation",
+  "investigation": "low-thread-open-unification",
+  "investigation_budget_seconds": 3600,
+  "roles": {
+    "candidate": "1cbaeb3867bad7ee9fe40c18d03429d5beb7a5f0",
+    "baseline": "371555799c7d587f57388020af37941104d6e313"
+  },
+  "note": "C6 adoption registration (transfer confirmation) for low-thread-open-unification's worker-only rescue (StreamDecoder::new: default, unforced requests for exactly 2 or 3 threads whose plan is that many workers take the lazy OpenCells kernel; one-worker plans, forced and explicit plans, Seq, decode, decode_blocks and every trimmed higher-thread cell unchanged; zero new unsafe), frozen and awaiting independent C6 review before queueing in research/low-thread-worker-only-adopt/ADOPTION.md. Compares master BzReader::parallel (base, 37155579, the 0.5.36 decoder) against the branch BzReader::parallel (cand) with an in-pin A/A twin (mibz2, dispatched ab) at threads = 2 and 3 on seven inputs (Wikidata x1 primary, the only one whose gain can pass; Wikidata x4 and 1,200 distinct Wikidata blocks, which must not lose beyond noise; text primary under PERFORMANCE-POLICY §2 rule 2; runs, records and random guards), 4 batches x 6 paired rounds (n = 24), 1 warmup per batch. Dispatch only where git diff --quiet 1cbaeb3867bad7ee9fe40c18d03429d5beb7a5f0 <pin> -- src Cargo.toml Cargo.lock rust-toolchain.toml examples/ab.rs holds. Scored only after verify_bundle and verify_grid by research/low-thread-worker-only-adopt/score.py.",
+  "batches": 4,
+  "rounds_per_batch": 6,
+  "warmups": 1,
+  "batch_seconds": 600,
+  "budget_seconds": 1800,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": [
+      "cargo",
+      "build",
+      "--release",
+      "--example",
+      "ab",
+      "--locked"
+    ],
+    "arms": [
+      "mibz2",
+      "cand@research/low-thread-worker-only-adopt/child.sh",
+      "base@research/low-thread-worker-only-adopt/child.sh"
+    ],
+    "threads": [
+      2,
+      3
+    ],
+    "files": {
+      "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
+      "research/low-thread-worker-only-adopt/wikidata-x4.concat": "c98e9a391e4d590012fb9846afa1eb9b7430210fbdb15802674413fdb72d1a31",
+      "research/low-thread-worker-only-adopt/wikidata-distinct-1200.concat": "212e5a2a227b07ce736af32332dd54b23d807f1f121a72a65bb8cfc3c36bf71e",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2": "ef63d4698aefd577c00dd38396ddfcf7673e4f96835c69aafb953d785ae6d3ed",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/runs.bz2": "24141e111ba46d81122e4186124595690944c27ee40f31cc7c4aca52efd451ec",
+      "research/pooled-division/corpora/records.bz2": "616e54bd727b056d7ff6fedb2a13c9eb411f2c512cca52ac4a419c131b135c2b",
+      "research/pooled-division/corpora/random.bz2": "69a37c69ea1a77c38127de16424fd6e779b42e264dd964a011141d1505695198"
+    },
+    "args": [
+      "--settle",
+      "0",
+      "--unpinned",
+      "--prespin-ms",
+      "100",
+      "--sysfs-state"
+    ],
+    "settle": {
+      "seconds": 60,
+      "interval": 1
+    },
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    }
+  }
+}

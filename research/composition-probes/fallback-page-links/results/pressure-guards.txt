@@ -1,0 +1,7 @@
+input mode eligible taken rows
+phase w6 88 88 52360000
+phase w10 88 88 52360000
+phase 10 88 88 52360000
+wikidata w6 0 0 0
+wikidata w10 0 0 0
+wikidata 10 0 0 0

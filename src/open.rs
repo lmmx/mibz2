@@ -738,6 +738,143 @@ impl Kernel {
         Some(self.finish::<INDUCE, QUEUE>(&f, ns, records, n, p, limit, queues, &heads))
     }
 
+    /// Copy the front's strips to where `construct_ranks` reads them, and size the links' storage
+    /// for the block. How many strips there are, or `None` where they need wide links.
+    #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+    fn seat_strips(&mut self, r: &crate::runs::ranks::Ranks) -> Option<usize> {
+        let ns = r.strips.len() / 3;
+        if self.wide(ns) {
+            return None;
+        }
+        let need = (5 * ns + 4 * Self::nodes_most(ns)).max(r.m as usize);
+        if self.edges.len() < need {
+            self.edges.resize(need, 0);
+        }
+        if !self.rle_meta.enabled {
+            self.edges[..3 * ns].copy_from_slice(&r.strips);
+        }
+        Some(ns)
+    }
+
+    /// `front-ranks`: a Program's construction where the front has queued the ranks in
+    /// `queues` and `seat_strips` has copied its `ns` strips. The words are first spelled in
+    /// `tape`, which is free after. `None` where any step declines.
+    #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+    fn construct_ranks<Q: outq::Chunks + ?Sized>(
+        &mut self,
+        r: &crate::runs::ranks::Ranks,
+        ns: usize,
+        queues: &Q,
+        tape: &mut [u8],
+        avx2: bool,
+    ) -> Option<(Counts, u32, u32)> {
+        let (m, n) = (r.m, r.n);
+        let heads = r.queues.heads.as_ref()?;
+        self.elim_avx2 = avx2;
+        let mut stats = Counts {
+            n,
+            runs: r.runs,
+            retained: m as usize,
+            thick: ns,
+            ..Counts::default()
+        };
+        self.tiles.clear();
+        self.bands.clear();
+        self.spelling.clear();
+        self.spelling.reserve(48 * 1024);
+        self.offsets.clear();
+        self.extra.clear();
+        self.predecessor = None;
+        self.rle_meta.first = starts(r.rows.0);
+        let cursors = if self.rle_meta.enabled {
+            self.induced_position_edges(
+                &r.strips, n as u32, m, &r.thin.0, &r.thick.0, &mut stats, tape,
+            )?
+        } else {
+            self.induced_rank_edges(ns, n as u32, m, &r.thin.0, &r.thick.0, &mut stats, tape)?
+        };
+        kernel_hit!(RankBuilt);
+        stats.bands = self.bands.len();
+        let bits = (u32::BITS - (m - 1).leading_zeros()).max(1);
+        if self.lens.len() - 1 > (u32::MAX >> bits) as usize
+            || !lanes::fits(false, self.lens.len(), m, bits)
+        {
+            return None;
+        }
+        stats.table_bytes = 4 * m as usize;
+        self.rle_meta.enabled = false;
+        wire_fwd_edges::<CHUNK, STRIDE, _>(
+            queues,
+            &r.queues.spill,
+            heads,
+            &self.bands,
+            &cursors,
+            bits,
+            false,
+            &mut self.edges,
+            &mut self.extra,
+            &mut self.rle_meta,
+        );
+        Some((stats, r.mark, bits))
+    }
+
+    /// `settled-ranks`: `InverseBwt::invert_ranks`
+    #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
+    fn run_ranks(
+        &mut self,
+        r: &crate::runs::ranks::Ranks,
+        queues: &mut [u8],
+        rle_runs: &mut Vec<crate::rle::Run>,
+        k: Kernels,
+        settle: bool,
+        take: &mut dyn FnMut(usize) -> Vec<u8>,
+    ) -> Option<(Vec<u8>, Option<u32>)> {
+        let n = r.n;
+        self.rle_meta.reset();
+        let ns = self.seat_strips(r)?;
+        // (past the chunks the queues used, their buffer is free)
+        let used = r.queues.heads.as_ref()?.free_offset(STRIDE);
+        let (queues, tape) = queues.split_at_mut(used);
+        let (mut stats, mut mark, mut bits) =
+            self.construct_ranks(r, ns, &*queues, tape, k.avx2)?;
+        #[cfg(test)]
+        crate::settled_ranks_test::count(0);
+        let mut out = take(n);
+        // the walk's buffer: `n` bytes and its copies' 16
+        out.resize(n + INLINE, 0);
+        if settle {
+            match self.tour.try_walk_settle(
+                &mut self.edges[..stats.retained],
+                self.predecessor.is_none() && self.extra.is_empty(),
+                mark,
+                bits,
+                &self.inline16,
+                &self.lens,
+                &self.spelling,
+                n,
+                &mut out,
+                rle_runs,
+                k,
+            ) {
+                out_tail_tour::SettleOutcome::Finished(crc) => return Some((out, Some(crc))),
+                out_tail_tour::SettleOutcome::NotApplied => {}
+                // The walk gave up part way (an unfinished run at the end, or RLE1 more than doubling
+                // the block) with the table spent. The queues are untouched: the same table is
+                // built again, for the plain walk.
+                out_tail_tour::SettleOutcome::RetryFromRuns => {
+                    self.seat_strips(r).expect("seated once");
+                    (stats, mark, bits) = self
+                        .construct_ranks(r, ns, &*queues, tape, k.avx2)
+                        .expect("built once from the same queues");
+                    #[cfg(test)]
+                    crate::settled_ranks_test::count(1);
+                }
+            }
+        }
+        self.walk(n, stats.retained, mark, bits, &mut out);
+        Some((out, None))
+    }
+
     /// Research only (`ideal-construction`, `fused-interval-cut`): `construct_capped` with the
     /// kept set restricted to the rows `[lo, hi)` (`Pass::take_in`), on the generic first pass
     /// and with no cap; everything after the first pass is the shipped construction
@@ -935,10 +1072,13 @@ impl Kernel {
         #[cfg(not(feature = "a6b-endpoint-redesign"))]
         let use_redesign = false;
         #[cfg(feature = "retained-ranks")]
-        let try_rank = INDUCE && !use_redesign && !self.wide(ns) && !self.rle_meta.enabled;
+        let try_rank = INDUCE
+            && !use_redesign
+            && !self.wide(ns)
+            && (cfg!(feature = "program-ranks") || !self.rle_meta.enabled);
         if INDUCE {
             kernel_hit!(OpenConstruct);
-            if self.rle_meta.enabled {
+            if self.rle_meta.enabled && !cfg!(feature = "program-ranks") {
                 kernel_hit!(RankSkipProgram);
             } else if self.wide(ns) {
                 kernel_hit!(RankSkipWide);
@@ -1024,6 +1164,9 @@ impl Kernel {
 
         #[cfg(feature = "retained-ranks")]
         let rank_cursors = if fused_rank_res.is_none() && try_rank {
+            if cfg!(feature = "program-ranks") && self.rle_meta.enabled {
+                self.rle_meta.first = starts(all);
+            }
             self.induced_rank_edges(
                 ns,
                 n,
@@ -1328,7 +1471,10 @@ impl Kernel {
                 &mut self.edges,
             ));
         } else if QUEUE {
-            wire_fwd_edges::<CHUNK, STRIDE>(
+            wire_fwd_edges::<CHUNK, STRIDE, _>(
+                #[cfg(feature = "out-scratch-flat")]
+                &*out,
+                #[cfg(not(feature = "out-scratch-flat"))]
                 out,
                 &self.spill,
                 heads,
@@ -1855,8 +2001,8 @@ fn wire_xor_edges<const CHUNK: usize, const STRIDE: usize>(
 /// loop isolated from `Kernel::finish` / `StreamDecoder`.
 #[inline(never)]
 #[allow(clippy::too_many_arguments)]
-fn wire_fwd_edges<const CHUNK: usize, const STRIDE: usize>(
-    out: &[u8],
+fn wire_fwd_edges<const CHUNK: usize, const STRIDE: usize, Q: outq::Chunks + ?Sized>(
+    out: &Q,
     spill: &outq::Spill,
     heads: &outq::Heads,
     bands: &[Band],
@@ -1875,17 +2021,19 @@ fn wire_fwd_edges<const CHUNK: usize, const STRIDE: usize>(
             if crate::Kernels::detect().avx2 {
                 // SAFETY: `Kernels::detect().avx2` confirmed AVX2 on the running CPU.
                 unsafe {
-                    wire_fwd_edges_plain_avx2::<CHUNK, STRIDE>(
+                    wire_fwd_edges_plain_avx2::<CHUNK, STRIDE, _>(
                         out, spill, heads, bands, cursors, bits, edges,
                     );
                 }
                 return;
             }
-            wire_fwd_edges_plain::<CHUNK, STRIDE>(out, spill, heads, bands, cursors, bits, edges);
+            wire_fwd_edges_plain::<CHUNK, STRIDE, _>(
+                out, spill, heads, bands, cursors, bits, edges,
+            );
             return;
         }
         if !wide {
-            wire_fwd_edges_aa::<CHUNK, STRIDE>(
+            wire_fwd_edges_aa::<CHUNK, STRIDE, _>(
                 out, spill, heads, bands, cursors, bits, edges, rle_meta,
             );
             return;
@@ -1902,7 +2050,7 @@ fn wire_fwd_edges<const CHUNK: usize, const STRIDE: usize>(
         if bslice.is_empty() {
             continue;
         }
-        let mut queue = outq::ReaderOf::<CHUNK, STRIDE>::new(out, spill, heads, a);
+        let mut queue = outq::ReaderOf::<CHUNK, STRIDE, _>::new(out, spill, heads, a);
         let lo1 = rle_meta.ret_start[a];
         let hi1 = rle_meta.ret_start[a + 1];
         for &b in bslice {
@@ -2058,8 +2206,12 @@ pub(super) unsafe fn wire_band_avx2(
 #[target_feature(enable = "avx2")]
 #[inline(never)]
 #[allow(clippy::too_many_arguments)]
-unsafe fn wire_fwd_edges_plain_avx2<const CHUNK: usize, const STRIDE: usize>(
-    out: &[u8],
+unsafe fn wire_fwd_edges_plain_avx2<
+    const CHUNK: usize,
+    const STRIDE: usize,
+    Q: outq::Chunks + ?Sized,
+>(
+    out: &Q,
     spill: &outq::Spill,
     heads: &outq::Heads,
     bands: &[Band],
@@ -2075,7 +2227,7 @@ unsafe fn wire_fwd_edges_plain_avx2<const CHUNK: usize, const STRIDE: usize>(
         if bslice.is_empty() {
             continue;
         }
-        let mut queue = outq::ReaderOf::<CHUNK, STRIDE>::new(out, spill, heads, a);
+        let mut queue = outq::ReaderOf::<CHUNK, STRIDE, _>::new(out, spill, heads, a);
         for &b in bslice {
             let bend = b.end();
             let span = (bend - k) as usize;
@@ -2093,8 +2245,8 @@ unsafe fn wire_fwd_edges_plain_avx2<const CHUNK: usize, const STRIDE: usize>(
 #[cfg(feature = "wire-branchless")]
 #[inline(never)]
 #[allow(clippy::too_many_arguments)]
-fn wire_fwd_edges_plain<const CHUNK: usize, const STRIDE: usize>(
-    out: &[u8],
+fn wire_fwd_edges_plain<const CHUNK: usize, const STRIDE: usize, Q: outq::Chunks + ?Sized>(
+    out: &Q,
     spill: &outq::Spill,
     heads: &outq::Heads,
     bands: &[Band],
@@ -2109,7 +2261,7 @@ fn wire_fwd_edges_plain<const CHUNK: usize, const STRIDE: usize>(
         if bslice.is_empty() {
             continue;
         }
-        let mut queue = outq::ReaderOf::<CHUNK, STRIDE>::new(out, spill, heads, a);
+        let mut queue = outq::ReaderOf::<CHUNK, STRIDE, _>::new(out, spill, heads, a);
         for &b in bslice {
             let bend = b.end();
             let span = (bend - k) as usize;
@@ -2125,8 +2277,8 @@ fn wire_fwd_edges_plain<const CHUNK: usize, const STRIDE: usize>(
 #[cfg(feature = "wire-branchless")]
 #[inline(never)]
 #[allow(clippy::too_many_arguments)]
-fn wire_fwd_edges_aa<const CHUNK: usize, const STRIDE: usize>(
-    out: &[u8],
+fn wire_fwd_edges_aa<const CHUNK: usize, const STRIDE: usize, Q: outq::Chunks + ?Sized>(
+    out: &Q,
     spill: &outq::Spill,
     heads: &outq::Heads,
     bands: &[Band],
@@ -2144,7 +2296,7 @@ fn wire_fwd_edges_aa<const CHUNK: usize, const STRIDE: usize>(
         if bslice.is_empty() {
             continue;
         }
-        let mut queue = outq::ReaderOf::<CHUNK, STRIDE>::new(out, spill, heads, a);
+        let mut queue = outq::ReaderOf::<CHUNK, STRIDE, _>::new(out, spill, heads, a);
         let lo1 = rle_meta.ret_start[a];
         let hi1 = rle_meta.ret_start[a + 1];
         for &b in bslice {
@@ -2214,7 +2366,13 @@ const OPEN_OUTRIGHT: (usize, usize) = (1, 10);
 const OPEN_BAND: (usize, usize) = (21, 100);
 const DENSE_M: u32 = 256_000;
 const DENSE_M_RATIO: (u64, u64) = (27, 100);
-const DENSE_STRIPS: usize = 16_384;
+pub(crate) const DENSE_STRIPS: usize = 16_384;
+#[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+pub(crate) use endpoint::NARROW_STRIPS;
+/// A block with a record for every this many rows or fewer is not taken outright: `OpenCells::cap`
+/// holds it to `Cap::dense` or refuses it
+#[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+pub(crate) const DENSE_FROM: usize = OPEN_OUTRIGHT.1 / OPEN_OUTRIGHT.0;
 
 /// What the open kernel may take of a block, checked by its first pass
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -2590,6 +2748,33 @@ fn within_cap(records: &[u16], p: u32, limit: u32, cap: Cap) -> bool {
 }
 
 impl<const FORCED: bool> InverseBwt for OpenCellsOf<FORCED> {
+    #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
+    fn takes_ranks(&self) -> bool {
+        !FORCED
+    }
+
+    #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
+    fn invert_ranks(
+        &mut self,
+        r: &crate::runs::ranks::Ranks,
+        queues: &mut [u8],
+        rle_runs: &mut Vec<crate::rle::Run>,
+        k: Kernels,
+        settle: bool,
+        take: &mut dyn FnMut(usize) -> Vec<u8>,
+    ) -> Option<(Vec<u8>, Option<u32>)> {
+        let done = self.open.run_ranks(r, queues, rle_runs, k, settle, take)?;
+        #[cfg(any(test, feature = "trace"))]
+        {
+            self.took = true;
+        }
+        #[cfg(test)]
+        {
+            self.opened += 1;
+        }
+        Some(done)
+    }
+
     #[cfg(any(test, feature = "trace"))]
     fn buffers(&self) -> Vec<crate::trace::Buffer> {
         // The worker ledger validates the fallback T-vector and segmented scratch.
@@ -2900,6 +3085,36 @@ impl SeqRouted {
 }
 
 impl InverseBwt for SeqRouted {
+    #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
+    fn takes_ranks(&self) -> bool {
+        self.sym_open
+    }
+
+    #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
+    fn invert_ranks(
+        &mut self,
+        r: &crate::runs::ranks::Ranks,
+        queues: &mut [u8],
+        rle_runs: &mut Vec<crate::rle::Run>,
+        k: Kernels,
+        settle: bool,
+        take: &mut dyn FnMut(usize) -> Vec<u8>,
+    ) -> Option<(Vec<u8>, Option<u32>)> {
+        let done = self
+            .open
+            .invert_ranks(r, queues, rle_runs, k, settle, take)?;
+        self.sym_open = false;
+        #[cfg(any(test, feature = "trace"))]
+        {
+            self.last_cells = false;
+        }
+        #[cfg(test)]
+        {
+            self.open_blocks += 1;
+        }
+        Some(done)
+    }
+
     fn reads_runs(&self) -> bool {
         true
     }
@@ -3275,6 +3490,10 @@ mod lanes;
 #[cfg(feature = "out-scratch-flat")]
 pub mod out_tail_tour;
 mod outq;
+#[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+pub(crate) use outq::RankQueues;
+#[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+pub(crate) use outq::{CHUNK, EPOCH, STRIDE};
 
 #[cfg(test)]
 mod checks;
@@ -3574,6 +3793,13 @@ pub(crate) use out_tail_tour::program::witness;
 #[cfg(feature = "out-scratch-flat")]
 pub(crate) use out_tail_tour::program::Program;
 
+impl OpenCellsOf<false> {
+    /// The links' storage, for a caller that lends it by the block
+    pub(crate) fn links(&mut self) -> &mut Vec<u32> {
+        &mut self.open.edges
+    }
+}
+
 #[cfg(feature = "out-scratch-flat")]
 impl OpenCellsOf<false> {
     #[allow(clippy::too_many_arguments)]
@@ -3609,7 +3835,55 @@ impl OpenCellsOf<false> {
         );
         self.open.rle_meta.enabled = false;
         let (stats, root, bits) = built?;
-        let captured = plan.capture(&mut self.open, n, stats.retained, root, bits, scratch);
+        let captured =
+            plan.capture::<false>(&mut self.open, n, stats.retained, root, bits, scratch, None);
+        if captured.is_some() {
+            kernel_hit!(ProgramCaptured);
+        }
+        captured
+    }
+
+    /// `try_program` where the front queued the ranks in the frames `lent` holds (`front-ranks`)
+    #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn try_program_ranks<'f>(
+        &mut self,
+        ranks: &mut crate::runs::ranks::Ranks,
+        n: usize,
+        lent: &mut crate::placed::contiguous::Lent<'f>,
+        tape: &mut Vec<&'f mut crate::placed::contiguous::frames::Frame>,
+        scratch: &mut Vec<u8>,
+        plan: &mut Program,
+        k: Kernels,
+        shelf: &crate::placed::contiguous::Shelf<'f>,
+    ) -> Option<usize> {
+        shelf.build(&mut self.open.edges);
+        self.open.rle_meta.enabled = true;
+        shelf.spell(&mut lent.words);
+        let built = self.open.seat_strips(ranks).and_then(|ns| {
+            self.open
+                .construct_ranks(ranks, ns, &lent.used[..], &mut lent.words, k.avx2)
+        });
+        self.open.rle_meta.enabled = false;
+        let (stats, root, bits) = built?;
+        // (the strips are read where the front left them)
+        shelf.seated(&mut ranks.strips);
+        let m = stats.retained;
+        let queues = outq::PrefixQueues {
+            out: &lent.used[..],
+            spill: &ranks.queues.spill,
+            heads: ranks.queues.heads.as_ref()?,
+            thin: &ranks.thin.0,
+        };
+        // (a refused capture starts again from the block's symbols, with no queues)
+        let end = Program::edit::<true, _>(&mut self.open, n, m, root, bits, Some(queues))?;
+        let captured = if shelf.wired(lent, tape, Program::pages(m)) {
+            let captured = plan.tape_in(&mut self.open, m, root, bits, end, &mut tape[..]);
+            shelf.taped(lent, tape, plan.framed());
+            captured
+        } else {
+            plan.tape_back(&mut self.open, n, m, root, bits, end, scratch)
+        };
         if captured.is_some() {
             kernel_hit!(ProgramCaptured);
         }

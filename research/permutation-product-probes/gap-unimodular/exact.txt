@@ -1,0 +1,5 @@
+b'baa' 0 [2, 0, 1] [0, 1, 2] (b'aab', True)
+b'bbaa' 0 [2, 3, 0, 1] None (b'abab', False)
+b'abb' 1 [0, 1, 2] None (b'bbb', False)
+b'aba' 2 [0, 2, 1] None (b'bab', False)
+fallback, solved {'binary': [3114, 472], 'section': [2903, 683], 'weighted': [4166, 873]}

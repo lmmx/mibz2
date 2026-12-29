@@ -1,0 +1,13 @@
+29 blocks, 6061355 retained rows
+natural          control   2.720 ns/hop+code   over control 1.000 [1.000, 1.000]
+natural          L12       3.202 ns/hop+code   over control 1.191 [1.065, 1.309]
+natural          L16       3.085 ns/hop+code   over control 1.140 [1.030, 1.222]
+natural          L24       3.136 ns/hop+code   over control 1.190 [1.086, 1.268]
+natural          L32       3.178 ns/hop+code   over control 1.230 [1.115, 1.305]
+natural          control2  2.715 ns/hop+code   over control 1.015 [0.875, 1.109]
+line a link      control   11.948 ns/hop+code   over control 1.000 [1.000, 1.000]
+line a link      L12       11.019 ns/hop+code   over control 0.927 [0.802, 1.094]
+line a link      L16       10.076 ns/hop+code   over control 0.851 [0.726, 0.943]
+line a link      L24       9.314 ns/hop+code   over control 0.791 [0.679, 0.937]
+line a link      L32       9.329 ns/hop+code   over control 0.791 [0.660, 0.928]
+line a link      control2  11.855 ns/hop+code   over control 0.995 [0.897, 1.149]

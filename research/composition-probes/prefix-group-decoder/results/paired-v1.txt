@@ -1,0 +1,1 @@
+median P/Open 12.3621 over 10 rounds, range [11.8728, 13.2109]

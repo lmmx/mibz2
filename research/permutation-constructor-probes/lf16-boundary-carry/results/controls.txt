@@ -1,0 +1,54 @@
+u00 500000000 501999999 7c322bfef72e6d651c1292d6ebb85e8c93a05061ed6044996b2cc8d4455fe021
+u01 2600000000 2601999999 03f2756edd2b29091238f2c4ce76d7879702598847982dd0cc7c3bd64c40eb5d
+u02 4700000000 4701999999 5bb0a096660ca16c349c0b11a8460fef4239f2975a04c318856244130cc1623e
+u03 6800000000 6801999999 f5a732fd2e20234a2a590ca00cc44b1a14625b463a1b734dbdcaef569a93a479
+u04 8900000000 8901999999 2cc4640b2b897ef19ae83a6fd9178f7c17f51efaae312625e249f09feb0ce866
+u05 11000000000 11001999999 0a12c2fe42e0ed889c1bb7235e256ca8f7f39e91a79c0f6daa0942f659bf497b
+u06 13100000000 13101999999 71916a38f1302e919722f4fcfbd6c0c9551dca0d6ab2f92261c6ec49fb7c4a48
+u07 15200000000 15201999999 40a0e9f8b23711f00027241d0166c1502263db004cef88f0f8bbd55f0aa12eeb
+u08 17300000000 17301999999 023bdbde73cb8af804e4e4eba2e3c28024fcf6250d6ef6a496882bfefc647a79
+u09 19400000000 19401999999 04931e2691c3f76b3b9188340bd08e282b933e35c2a9719fd190a94d1509a90b
+u10 21500000000 21501999999 4fcdd739464f29cf76e604185fd1fc682ce79016f5bfe26e690459ea9c02bade
+u11 23600000000 23601999999 d93f8d600bef81fbce5f6a435c2f9ab82d27a911d536a4c3c6c856ec55b249fe
+u00: 7 whole blocks (bits 1180176..14302920), 0 streams ended, 6300000 bytes decoded, every block CRC checked: identical in libbzip2, lbzip2, mibz2 open, mibz2 open forced, mibz2 scalar, mibz2 simd, mibz2 simd 3t, mibz2 decode_blocks
+u01: 8 whole blocks (bits 550232..15771872), 0 streams ended, 7200000 bytes decoded, every block CRC checked: identical in libbzip2, lbzip2, mibz2 open, mibz2 open forced, mibz2 scalar, mibz2 simd, mibz2 simd 3t, mibz2 decode_blocks
+u02: 8 whole blocks (bits 1157128..15997536), 0 streams ended, 7200000 bytes decoded, every block CRC checked: identical in libbzip2, lbzip2, mibz2 open, mibz2 open forced, mibz2 scalar, mibz2 simd, mibz2 simd 3t, mibz2 decode_blocks
+u03: 9 whole blocks (bits 646000..15701848), 0 streams ended, 8100000 bytes decoded, every block CRC checked: identical in libbzip2, lbzip2, mibz2 open, mibz2 open forced, mibz2 scalar, mibz2 simd, mibz2 simd 3t, mibz2 decode_blocks
+u04: 11 whole blocks (bits 785480..15540152), 0 streams ended, 9900000 bytes decoded, every block CRC checked: identical in libbzip2, lbzip2, mibz2 open, mibz2 open forced, mibz2 scalar, mibz2 simd, mibz2 simd 3t, mibz2 decode_blocks
+u05: 9 whole blocks (bits 1346496..15475688), 0 streams ended, 8100000 bytes decoded, every block CRC checked: identical in libbzip2, lbzip2, mibz2 open, mibz2 open forced, mibz2 scalar, mibz2 simd, mibz2 simd 3t, mibz2 decode_blocks
+u06: 9 whole blocks (bits 44104..14580328), 0 streams ended, 8100000 bytes decoded, every block CRC checked: identical in libbzip2, lbzip2, mibz2 open, mibz2 open forced, mibz2 scalar, mibz2 simd, mibz2 simd 3t, mibz2 decode_blocks
+u07: 9 whole blocks (bits 1466608..15474512), 0 streams ended, 8100000 bytes decoded, every block CRC checked: identical in libbzip2, lbzip2, mibz2 open, mibz2 open forced, mibz2 scalar, mibz2 simd, mibz2 simd 3t, mibz2 decode_blocks
+u08: 9 whole blocks (bits 1341408..15174784), 0 streams ended, 8100000 bytes decoded, every block CRC checked: identical in libbzip2, lbzip2, mibz2 open, mibz2 open forced, mibz2 scalar, mibz2 simd, mibz2 simd 3t, mibz2 decode_blocks
+u09: 11 whole blocks (bits 1287408..15646304), 0 streams ended, 9900000 bytes decoded, every block CRC checked: identical in libbzip2, lbzip2, mibz2 open, mibz2 open forced, mibz2 scalar, mibz2 simd, mibz2 simd 3t, mibz2 decode_blocks
+u10: 10 whole blocks (bits 608448..15528216), 0 streams ended, 9000000 bytes decoded, every block CRC checked: identical in libbzip2, lbzip2, mibz2 open, mibz2 open forced, mibz2 scalar, mibz2 simd, mibz2 simd 3t, mibz2 decode_blocks
+u11: 10 whole blocks (bits 433832..15948904), 0 streams ended, 9000000 bytes decoded, every block CRC checked: identical in libbzip2, lbzip2, mibz2 open, mibz2 open forced, mibz2 scalar, mibz2 simd, mibz2 simd 3t, mibz2 decode_blocks
+110 blocks, 99000000 bytes, 0 windows failed
+344 markdown files 7231687 bytes 94d53b909f83fe781dd3ddf5bb789f689c04ecb69f2a27a80a02ca38a76afd03
+7c322bfef72e6d651c1292d6ebb85e8c93a05061ed6044996b2cc8d4455fe021 u00
+03f2756edd2b29091238f2c4ce76d7879702598847982dd0cc7c3bd64c40eb5d u01
+5bb0a096660ca16c349c0b11a8460fef4239f2975a04c318856244130cc1623e u02
+f5a732fd2e20234a2a590ca00cc44b1a14625b463a1b734dbdcaef569a93a479 u03
+2cc4640b2b897ef19ae83a6fd9178f7c17f51efaae312625e249f09feb0ce866 u04
+0a12c2fe42e0ed889c1bb7235e256ca8f7f39e91a79c0f6daa0942f659bf497b u05
+71916a38f1302e919722f4fcfbd6c0c9551dca0d6ab2f92261c6ec49fb7c4a48 u06
+40a0e9f8b23711f00027241d0166c1502263db004cef88f0f8bbd55f0aa12eeb u07
+023bdbde73cb8af804e4e4eba2e3c28024fcf6250d6ef6a496882bfefc647a79 u08
+04931e2691c3f76b3b9188340bd08e282b933e35c2a9719fd190a94d1509a90b u09
+4fcdd739464f29cf76e604185fd1fc682ce79016f5bfe26e690459ea9c02bade u10
+d93f8d600bef81fbce5f6a435c2f9ab82d27a911d536a4c3c6c856ec55b249fe u11
+5d6a280d171958c9faab5c5eb57c9cfae80e80ab9bef7881d2d1d884ca90fb42 u00.blocks.bz2
+15fe8f521e7497ee2478bd68ddc6fc9345e2aee4b9ac9aa4d2d7b74282a9ddb5 u01.blocks.bz2
+643a596f8c01ceb12aeda358a62d24096ba039f4f18af0b455d293323a20dcc0 u02.blocks.bz2
+66330bdeb7d2197b22a573843d2fa17c1d5ee38f58a420408b55622d2b2d4994 u03.blocks.bz2
+0bd520211dd24fe6493e95f27599fbe4aeabe552b13be1fb191895072c1b56a9 u04.blocks.bz2
+05bfe461439a6eb384bf995caf465df618797193e9709147bceca5d905aefc94 u05.blocks.bz2
+0c55915f9284652a8ebd556172538227a01ec2fdff90127010f8567fe95d58de u06.blocks.bz2
+a4a9de9e2ba36c8a58e507e53f590fbfa4c2c335e1c07b7540025687a3e089bd u07.blocks.bz2
+01761a30985a2a6b9a43029821529837bdc97a861e8597b54c649a3b31ca1fb9 u08.blocks.bz2
+a0e3967cdef01805fef53bb6486ddecb8701b57081044b4082eb90f70e182d77 u09.blocks.bz2
+5efa599a225dba2b6a1713f3592f7fa365610303cb0d64fdf4664fe3f50ea6a9 u10.blocks.bz2
+8982cbc89fec9337739c8d7ae4cb46a6872855636c48c316fdc2fb5c25ad81c6 u11.blocks.bz2
+6e63b65611dfc84a20696598e4ddb4b317159969e62bfed6246f91a562725e88 docs.bz2
+f64e74ca0b697c08cae23fd1d7fa44771e9a597eb7af604bd9b7ba1ef7700e17 docs.out
+cd9ce049073c53ac1acbc9d4c6ecb8b0ef3f91fa1288fe788748ef3bccf3ad17 articles.bz2
+e6b25f34f2282602f76da428ae4e8fd2633a13b7a74f5740a65cea53dab0ada5 articles.out

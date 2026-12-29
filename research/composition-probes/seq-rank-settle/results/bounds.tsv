@@ -1,0 +1,13 @@
+stop	api	input	layout	test	limit	required_saving_ms	observed_saving_ms	headroom_ms
+59	read	text	default	R/B	1.005	-2.1501	-28.2632	-26.1478
+59	read	runs	default	R/B	1.015	-1.2031	1.3897	2.5840
+59	read	runs	default	X/B	1.015	-1.2031	-3.3672	-2.1456
+59	read	onebyte	default	X/B	1.015	-1.3222	-26.9078	-25.6980
+243	read	wikidata	default	X/S	0.97	19.4044	34.7889	13.2643
+243	decode	wikidata	default	X/S	0.97	3.5099	-45.8597	90.1815
+59	read	text	jcc	R/B	1.005	-2.2575	21.2265	23.3542
+59	read	runs	jcc	R/B	1.015	-1.0699	3.6947	4.6879
+59	read	runs	jcc	X/B	1.015	-1.0699	9.4853	10.5552
+59	read	onebyte	jcc	X/B	1.015	-1.3076	-20.4774	-19.2261
+243	read	wikidata	jcc	X/S	0.97	17.1060	7.5853	13.1990
+243	decode	wikidata	jcc	X/S	0.97	-34.4592	-106.7162	-106.3953

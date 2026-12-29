@@ -1,0 +1,25 @@
+// Keep the producer's cold tables out of Runs until it actually reaches its
+// first strip or queue. The box stays with this Runs for its entire lifetime.
+#[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+#[derive(Default)]
+pub(crate) struct PendingRanks(Option<Box<ranks::Ranks>>);
+
+#[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+impl std::ops::Deref for PendingRanks {
+    type Target = ranks::Ranks;
+    fn deref(&self) -> &Self::Target {
+        self.0.as_deref().expect("ranks read only after a completed producer")
+    }
+}
+
+#[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+impl std::ops::DerefMut for PendingRanks {
+    fn deref_mut(&mut self) -> &mut Self::Target {
+        self.0.get_or_insert_with(Box::default)
+    }
+}
+
+#[cfg(test)]
+impl PendingRanks {
+    pub(crate) fn acquired(&self) -> bool { self.0.is_some() }
+}

@@ -1,0 +1,18 @@
+EXACT OK 116/116 | W4 m'=7415291 (45.18% cut) | W5 m'=7415291 (45.18% cut)
+
+=== Constructor dissection (wikidata-held-116, m=13525480, min of 9 interleaved rounds) ===
+  W0_base_u32          :  15.52 ms | 1.148 ns/m | +0.000 ns/m vs W0 | 1.00x W0
+  W1_base_u64          :  16.78 ms | 1.241 ns/m | +0.093 ns/m vs W0 | 1.08x W0
+  W2_order_only_u64    :  18.62 ms | 1.376 ns/m | +0.229 ns/m vs W0 | 1.20x W0
+  W3_order_bitset_noG  :  45.16 ms | 3.339 ns/m | +2.191 ns/m vs W0 | 2.91x W0
+  W4_dag_branchy       :  75.60 ms | 5.589 ns/m | +4.442 ns/m vs W0 | 4.87x W0
+  W5_dag_branchless    : 103.57 ms | 7.657 ns/m | +6.509 ns/m vs W0 | 6.67x W0
+  W6_dag_brless_compact: 151.80 ms | 11.223 ns/m | +10.075 ns/m vs W0 | 9.78x W0
+
+  (i9-anchored scale W0=0.294 ns/m -> factor 0.256x):
+    W1_base_u64 increment ≈ 0.024 ns/m (vs dag_all3 saving ceiling ~0.83 ns/m!)
+    W2_order_only_u64 increment ≈ 0.059 ns/m (vs dag_all3 saving ceiling ~0.83 ns/m!)
+    W3_order_bitset_noG increment ≈ 0.561 ns/m (vs dag_all3 saving ceiling ~0.83 ns/m!)
+    W4_dag_branchy increment ≈ 1.138 ns/m (vs dag_all3 saving ceiling ~0.83 ns/m!)
+    W5_dag_branchless increment ≈ 1.667 ns/m (vs dag_all3 saving ceiling ~0.83 ns/m!)
+    W6_dag_brless_compact increment ≈ 2.581 ns/m (vs dag_all3 saving ceiling ~0.83 ns/m!)

@@ -1,0 +1,14 @@
+blocks 233 retained ranks 26567581
+records written 1324105, tag hits 724176
+round 1: plain 172.03 ms tags 578.08 ms ratio 3.3604
+round 2: plain 200.26 ms tags 678.84 ms ratio 3.3899
+round 3: plain 194.15 ms tags 656.39 ms ratio 3.3808
+round 4: plain 175.94 ms tags 594.08 ms ratio 3.3766
+round 5: plain 194.29 ms tags 655.89 ms ratio 3.3759
+round 6: plain 204.94 ms tags 690.46 ms ratio 3.3691
+round 7: plain 188.29 ms tags 632.27 ms ratio 3.3579
+round 8: plain 196.68 ms tags 658.28 ms ratio 3.3470
+round 9: plain 190.30 ms tags 646.50 ms ratio 3.3973
+round 10: plain 207.43 ms tags 702.78 ms ratio 3.3880
+plain 192.431 ms tags 649.357 ms a pass (26567581 ranks); tags/plain 3.3766 [3.3579, 3.3899] over 10 rounds
+projected added cost 71.03 ms x1 on 10t_direct; frozen rule STOP at >= 24.92: STOP; strict (net) STOP at >= 13.95: STOP

@@ -37,7 +37,7 @@ name = "mibz2"
 readme = "README.md"
 repository = "https://github.com/lmmx/mibz2"
 rust-version = "1.80"
-version = "0.5.35"
+version = "0.5.39"
 
 [lib]
 crate-type = ["cdylib", "rlib"]
@@ -61,9 +61,11 @@ default = [
   "atlas-elim-bm8",
   "atlas-magic-avx2",
   "atlas-settle-v6",
+  "front-ranks",
   "out-scratch-flat",
   "par-fused",
   "retained-ranks",
+  "settled-ranks",
   "worker-kernel-stack",
 ]
 # Research: the equal-core whole-block pool (src/pooled.rs), the arm of
@@ -97,6 +99,21 @@ out-scratch-flat = []
 # merged worker stack (post-OpenCells::cap, no split-flatq; src/open/endpoint/out_scratch_flat/retained.rs),
 # selected by bench-factorial-v5-i9. Turning it off builds the previous Pass 1 + elim_construct
 retained-ranks = ["out-scratch-flat"]
+# Shipped (default) as part of front-ranks: the deferred Program of decode_parallel's fresh
+# whole-output route takes the retained-rank constructor, its RLE1 metadata (`ret_start`) written
+# as the nodes are. The blocks front-ranks declines still use it
+program-ranks = ["retained-ranks"]
+# Shipped (default): on the same route the MTF front queues a block's retained ranks and lists its
+# strips itself (src/runs/ranks.rs, AVX2), so it writes no run records and has no first pass.
+# Investigation decoder-composition--program-retained-ranks; docs/journal/
+# 2026-12-23-front-writes-the-first-pass.md. Turning both off (the other defaults kept) builds the
+# 0.5.35 route
+front-ranks = ["program-ranks"]
+# Shipped (default): the same front on the routes that decode into recycled buffers: the streaming
+# reader's workers, the in-memory pool and the calling thread. Turning it off (the other defaults
+# kept) builds the 0.5.38 routes. Investigation decoder-composition--settled-front-ranks; its i9 run
+# is bench-settled-front-ranks-adopt-i9
+settled-ranks = ["front-ranks"]
 # Diagnostic only: per-kernel hit counters (src/kernel_hits.rs) for tests/kernel_routes.rs, which
 # shows which construction, elimination, settle and magic-scan kernels each public decode API
 # executes on the default build (release-0-5-35's routing check). Never a default; adds nothing
@@ -222,23 +239,26 @@ ideal-parts = [
 # landed unconditionally in #3781. Retained as a no-op feature alias per #3782 so existing
 # `--features par-fused,worker-kernel-stack` recipes keep building cleanly.
 elim-v6b = []
-# Research: Rank 4a — unified spill-minimal 1x in-loop LONG spelling (PB6/P6) with AVX2 32B/64B +
-# branchless 16..=64B LONG copy (portable SSE2 fallback) and fixed 64B loop alignment inside fused
-# spell_settle and Program::spell (claims hot-loop-chain-spelling-production,
-# decoder-composition--worker-kernel-stack). Never a default. Retain until the combined i9 run is read.
+# Shipped (default since 0.5.35, through worker-kernel-stack): Rank 4a — unified spill-minimal 1x
+# in-loop LONG spelling (PB6/P6) with AVX2 32B/64B + branchless 16..=64B LONG copy (portable SSE2
+# fallback) and fixed 64B loop alignment inside fused spell_settle and Program::spell (claims
+# hot-loop-chain-spelling-production, decoder-composition--worker-kernel-stack). Turning it off
+# builds the 0.5.34 spelling loop
 spell-inline-long = []
 # Research (diagnostic): Rank 4b — 4-code SWAR all-literal fast-skip layered on spell-inline-long.
 # Retained as an opt-in diagnostic arm (excluded from worker-kernel-stack after VM branch-entropy
 # regression vs spell-inline-long). Never a default. Retain until the combined i9 run is read.
 spell-literal-prefix = ["spell-inline-long"]
-# Research: Rank 7a — branch-minimized forward wiring (AVX2 two-vpmaskmovd for 1..=16 spans,
-# 16-wide vpmovzxwd for >16, portable branchless 1..=3 fallback, and hoisted wide/collect_aa
-# dispatch in wire_fwd_edges) to cut wiring's 42% i9 BadSpec stall. Never a default. Retain until
-# the combined i9 run is read.
+# Shipped (default since 0.5.35, through worker-kernel-stack): Rank 7a — branch-minimized forward
+# wiring (AVX2 two-vpmaskmovd for 1..=16 spans, 16-wide vpmovzxwd for >16, portable branchless
+# 1..=3 fallback, and hoisted wide/collect_aa dispatch in wire_fwd_edges) to cut wiring's 42% i9
+# BadSpec stall. Turning it off builds the 0.5.34 wiring
 wire-branchless = []
-# Research: Rank 7b — const-BITS (17/18) specialized 12-lane spill-free scalar chase in out_tail_tour,
-# freeing the 3 GPRs spent on dynamic shift/mask and cutting Skylake 3-uop `shr reg, cl` to 1-uop
-# immediate shifts. Never a default. Retain until the combined i9 run is read.
+# Shipped (default since 0.5.35, through worker-kernel-stack): Rank 7b — const-BITS (17/18)
+# specialized 12-lane spill-free scalar chase in out_tail_tour, freeing the 3 GPRs spent on
+# dynamic shift/mask and cutting Skylake 3-uop `shr reg, cl` to 1-uop immediate shifts. Row
+# indices of any other width take the 8-lane run_out_u16_v2_fast, as every width does with this
+# turned off
 chase-wide-const-bits = []
 # Shipped (default, 0.5.35): combined worker-side kernel stack (V6b + P6 + Rank 7a + Rank 7b),
 # the base every bench-factorial-v5-i9 arm held on top of par-fused. Excludes spell-literal-prefix

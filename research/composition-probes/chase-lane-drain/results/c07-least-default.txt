@@ -1,0 +1,6 @@
+/tmp/w/c07.bz2 visits 24083123 crc {'07a2f41b'}
+arm	waste	record cyc/visit	emit cyc/visit	record ratio (median of rounds; least)	emit ratio	sum ratio
+n96q32	0.287	2.779	6.623	1.000; 1.000	1.000; 1.000	1.000; 1.000
+n192q32close	0.144	2.596	6.694	0.842; 0.934	0.978; 1.011	0.935; 0.988
+n288q32close	0.108	2.704	6.822	0.865; 0.973	0.986; 1.030	0.948; 1.013
+n96q32#2	0.287	2.861	6.763	0.966; 1.030	0.992; 1.021	0.984; 1.024

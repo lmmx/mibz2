@@ -1,0 +1,27 @@
+[package]
+name = "mibz2-film-player"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+publish = false
+description = "The film as a WebAssembly module that draws one frame at a time in the browser"
+
+[workspace]
+
+[lib]
+crate-type = ["cdylib"]
+path = "lib.rs"
+
+[dependencies]
+fframes-editor-controller = "=1.5.0"
+mibz2-film = { path = ".." }
+wasm-bindgen = "=0.2.130" # equal to the installed wasm-bindgen-cli
+
+[package.metadata.cargo-machete]
+ignored = ["wasm-bindgen"] # used by the bridge macro
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"

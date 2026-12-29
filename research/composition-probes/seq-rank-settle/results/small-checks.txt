@@ -1,0 +1,10 @@
+default b2 exact B P U
+jcc b2 exact B P U
+default wikidata exact B P U
+jcc wikidata exact B P U
+default text exact B P U
+jcc text exact B P U
+default level 2 1024 edits and source fault matched B P U 771c9b57beb51f7e2aa0c76c73c28f454e5cd7a407f456badd531ee0d14ed6ee
+jcc level 2 1024 edits and source fault matched B P U 771c9b57beb51f7e2aa0c76c73c28f454e5cd7a407f456badd531ee0d14ed6ee
+default level 9 1024 edits and source fault matched B P U 6c6d33b1ed8ee95be07f8fdd8704967b41fa202650250634aab073840c3d41d7
+jcc level 9 1024 edits and source fault matched B P U 6c6d33b1ed8ee95be07f8fdd8704967b41fa202650250634aab073840c3d41d7

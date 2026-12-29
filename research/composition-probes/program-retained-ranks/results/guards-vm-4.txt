@@ -1,0 +1,24 @@
+def runs.bz2 workers=4 rounds=12 hash=c78ae39dc14171b9
+  base             median    35.98 ms  later 1.0000 [1.0000, 1.0000]  first 1.0000 [1.0000, 1.0000]
+  again            median    35.79 ms  later 0.9956 [0.9814, 1.0100]  first 0.9950 [0.9804, 1.0099]
+  front-ranks      median    35.91 ms  later 0.9930 [0.9776, 1.0087]  first 0.9997 [0.9775, 1.0225]
+def text.bz2 workers=4 rounds=12 hash=a9ceb169c11fd853
+  base             median   139.99 ms  later 1.0000 [1.0000, 1.0000]  first 1.0000 [1.0000, 1.0000]
+  again            median   140.29 ms  later 0.9986 [0.9913, 1.0059]  first 1.0024 [0.9899, 1.0151]
+  front-ranks      median   142.16 ms  later 1.0112 [0.9995, 1.0230]  first 1.0165 [1.0025, 1.0307]
+def pattern.bz2 workers=4 rounds=12 hash=19a884c8c7fa0b65
+  base             median    58.96 ms  later 1.0000 [1.0000, 1.0000]  first 1.0000 [1.0000, 1.0000]
+  again            median    59.71 ms  later 0.9989 [0.9874, 1.0106]  first 0.9840 [0.9699, 0.9984]
+  front-ranks      median    59.08 ms  later 0.9939 [0.9804, 1.0075]  first 0.9969 [0.9810, 1.0130]
+jcc runs.bz2 workers=4 rounds=12 hash=c78ae39dc14171b9
+  base             median    34.88 ms  later 1.0000 [1.0000, 1.0000]  first 1.0000 [1.0000, 1.0000]
+  again            median    35.19 ms  later 1.0010 [0.9877, 1.0144]  first 1.0007 [0.9873, 1.0142]
+  front-ranks      median    35.05 ms  later 0.9932 [0.9811, 1.0055]  first 0.9838 [0.9710, 0.9969]
+jcc text.bz2 workers=4 rounds=12 hash=a9ceb169c11fd853
+  base             median   140.81 ms  later 1.0000 [1.0000, 1.0000]  first 1.0000 [1.0000, 1.0000]
+  again            median   140.72 ms  later 0.9966 [0.9898, 1.0035]  first 0.9941 [0.9845, 1.0037]
+  front-ranks      median   142.57 ms  later 1.0084 [0.9989, 1.0180]  first 1.0093 [0.9982, 1.0205]
+jcc pattern.bz2 workers=4 rounds=12 hash=19a884c8c7fa0b65
+  base             median    58.88 ms  later 1.0000 [1.0000, 1.0000]  first 1.0000 [1.0000, 1.0000]
+  again            median    58.96 ms  later 1.0029 [0.9946, 1.0112]  first 1.0099 [0.9888, 1.0315]
+  front-ranks      median    58.88 ms  later 0.9990 [0.9883, 1.0098]  first 1.0001 [0.9709, 1.0303]

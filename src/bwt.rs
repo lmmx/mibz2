@@ -163,6 +163,30 @@ pub trait InverseBwt: Default + Send {
         false
     }
 
+    /// `settled-ranks`: whether the next block may be built from the front's queues (`invert_ranks`)
+    #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
+    fn takes_ranks(&self) -> bool {
+        false
+    }
+
+    /// `settled-ranks`: the block whose retained ranks the front queued in `queues`
+    /// (`runs::ranks`), into the buffer `take(n)` gives once the block is built, with its CRC if
+    /// the walk undid the RLE1 too (tried if `settle`). `None`, `take` not called, where the
+    /// constructor declines: the caller decodes the block from its symbols, as shipped.
+    #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
+    fn invert_ranks(
+        &mut self,
+        r: &crate::runs::ranks::Ranks,
+        queues: &mut [u8],
+        rle_runs: &mut Vec<crate::rle::Run>,
+        k: crate::Kernels,
+        settle: bool,
+        take: &mut dyn FnMut(usize) -> Vec<u8>,
+    ) -> Option<(Vec<u8>, Option<u32>)> {
+        let _ = (r, queues, rle_runs, k, settle, take);
+        None
+    }
+
     /// Research (`split-flatq`): invert and optionally RLE1-settle directly from `Runs::split`.
     #[cfg(feature = "split-flatq")]
     fn invert_and_unrle_split(

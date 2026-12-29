@@ -1,0 +1,9 @@
+# text.bz2: exact on 53 blocks: 0 front-ranks, 53 other records, 0 column
+# damaged: 6000 cases agree (3355 still read, 2645 refused)
+class	arm	median_ms	against	paired	min	max	wins	saving_%_of_W
+records	S	62.862	S	1.0000	1.0000	1.0000	0/15	0.00
+records	SF	62.567	S	1.0146	0.9136	1.5351	2/15	-0.32
+records	H	36.322	H	1.0000	1.0000	1.0000	0/15	0.00
+records	HF	36.683	H	1.0227	0.6667	1.1262	3/15	-0.30
+records	HN	34.259	H	0.9842	0.6277	1.2134	12/15	0.21
+records	W	297.449	H	7.3235	4.7823	10.6313	0/15	-86.35

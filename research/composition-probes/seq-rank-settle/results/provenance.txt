@@ -1,0 +1,29 @@
+Prices against db20935f:
+  applies     current     huffman_scan  [3271d52f; stage-counters-i9]
+  applies     current     mtf_rle2  [3271d52f; stage-counters-i9]
+  applies     current     rle1, fallback_bwt, crc on unfused routes  [3271d52f; stage-counters-i9]
+  INVALIDATED stale       pass1, elim_construct, elimination, elim_seal  [3271d52f; stage-counters-i9 (induction split by VM shares)]
+              changed since 3271d52f: src/open.rs, src/open/endpoint.rs, src/open/endpoint/out_scratch_flat.rs, src/open/endpoint/out_scratch_flat/pairs.rs, src/open/endpoint/out_scratch_flat/retained.rs, Cargo.toml default features
+  INVALIDATED stale       chase_or_walk, spelling, spell_settle  [3271d52f; stage-counters-i9]
+              changed since 3271d52f: src/crc.rs, src/open/out_tail_tour.rs, src/open/out_tail_tour/program.rs, Cargo.toml default features
+  INVALIDATED stale       magic_scan  [3271d52f; stage-counters-i9]
+              changed since 3271d52f: src/magic_avx2.rs, src/placed/contiguous.rs, src/placed/contiguous/budget.rs, src/placed/contiguous/budget/pooled_budget_tests.rs, Cargo.toml default features
+  INVALIDATED stale       other_overhead  [3271d52f; stage-counters-i9]
+              changed since 3271d52f: src/lib.rs, src/parallel.rs, src/placed/contiguous.rs, src/placed/contiguous/budget.rs, src/placed/contiguous/budget/pooled_budget_tests.rs, src/pooled.rs
+  INVALIDATED stale       par_fused stage table  [a736fc31; par-fused-i9]
+              changed since a736fc31: src/open.rs, src/open/checks.rs, src/open/direct_spell_tests.rs, src/open/endpoint.rs, src/open/endpoint/out_scratch_flat.rs, src/open/endpoint/out_scratch_flat/pairs.rs
+  applies     provisional wiring  [3271d52f; 0.65 x stage-counters-i9 (paper estimate for wire-branchless)]
+  applies     provisional wiring band_ns  [de62367f; psi-closure-decay shipped-bands (VM)]
+  INVALIDATED current     long_visit ns (1 thread)  [cacf92d0; long-visit-pmu-i9 (src identical to the release)]
+              changed since de62367f: src/open/out_tail_tour/program.rs
+  INVALIDATED provisional long_visit ns (10 threads)  [cacf92d0; 1-thread cycles at the 10-core clock; not measured contended]
+              changed since de62367f: src/open/out_tail_tour/program.rs
+  INVALIDATED provisional first_touch per page  [cacf92d0; long-visit-pmu-i9 (1 thread); 10-thread contended price unknown (#3906)]
+              changed since de62367f: src/placed/contiguous.rs, src/placed/contiguous/budget.rs, src/placed/contiguous/budget/pooled_budget_tests.rs
+  INVALIDATED provisional first_touch matched (single worker, ten workers, co-running increment, residual)  [4ec4a8a9; bench-contended-first-touch-i9 (#3906): a micro on the v0.5.35 output path plus one in-situ call; 4 KiB pages, THP off, decode-paced, one corpus; descriptive, not fitted]
+              changed since de62367f: src/placed/contiguous.rs, src/placed/contiguous/budget.rs, src/placed/contiguous/budget/pooled_budget_tests.rs
+  INVALIDATED current     stream workers (6)  [de62367f; bench-recalibrate-0535 (#3873), 10 unpinned threads on 10 cores]
+              changed since de62367f: src/parallel.rs
+  applies     current     output release inside the timer  [3271d52f; stage-counters-i9 harness]
+  INVALIDATED provisional tail factors (decode_parallel, par_fused)  [a736fc31; stage-counters-i9 (direct, 3271d52f) and par-fused-i9 (a736fc31) walls over their own stage sums]
+              changed since de62367f: src/placed/contiguous.rs, src/placed/contiguous/budget.rs, src/placed/contiguous/budget/pooled_budget_tests.rs

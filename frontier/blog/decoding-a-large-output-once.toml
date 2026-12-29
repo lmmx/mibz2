@@ -1,0 +1,48 @@
+id = "decoding-a-large-output-once"
+title = "Outgrowing the output buffer without starting again"
+kind = "blog"
+zone = "smooth"
+needs = ["long-context"]
+priority = 2
+status = "done"
+owned_paths = []
+needs_louis = ""
+stage = "review"
+post = "docs/site/blog/2026-12-26-outgrowing-the-output-buffer.md"
+drafted_by = "claude-code"
+reviewed_by = ""
+rank = 1
+news_kind = "advance"
+news = "A decoder that runs out of room in its output buffer can keep every finished block and continue, because the block that does not fit has already been measured and not yet written; for a 1.68 GB output on the measured ten-core workstation that halves the time of the call."
+changes = [3628]
+evidence = [
+  "frontier/deltas/2026-12-24-contiguous-large-output-landed.md",
+  "frontier/deltas/2026-12-23-contiguous-large-output-estimate-overshoot.md",
+  "frontier/deltas/2026-12-24-release-0-5-36-history-readback.md",
+  "src/placed/contiguous/budget.rs",
+]
+premises = [
+  "frontier/deltas/2026-12-24-contiguous-large-output-landed.md",
+]
+links = [
+  "docs/site/blog/2026-12-22-when-returning-the-output-becomes-the-bottleneck.md",
+  "frontier/blog/returning-the-whole-output.toml",
+]
+reader = """
+A programmer who has written a growing buffer or a fast path with a fallback, and knows nothing of this decoder.
+"""
+question = """
+Why was the output decoded twice, and what makes it safe to replace a buffer that ten threads are writing? The i9 figures are the acceptance run against 0.5.35 (x8 at ten threads 0.487 for the call, 0.640 for the process). The release comparison is level, because its files always fitted.
+"""
+unproven = """
+No paired i9 comparison on one real distinct file above 1 GiB: two unpaired runs, 1,167 and 693 ms, are given as support only. The split of 0.5.35's 551 ms into two decodes is an estimate.
+"""
+why = """
+The 22 December post left this cost as an open question.
+"""
+stop_test = """
+Every figure checked against its readback; single experiments and release comparisons kept apart; strict build, render check and reader gate; Louis's review.
+"""
+done_when = """
+Louis has reviewed the post and it is merged on master.
+"""

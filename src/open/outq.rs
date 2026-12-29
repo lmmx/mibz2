@@ -27,9 +27,9 @@ use std::cell::Cell;
 /// Usable ranks a chunk holds on the shipped path: leaves 16 guard ranks (32 B) at the end of
 /// each `2 * STRIDE` byte chunk so any `w <= 16` thin run with `cur + 2*w <= end` writes 32 B
 /// safely inside the chunk without hitting `push_slow` (0 overflow chunks on Wikidata)
-pub(super) const CHUNK: usize = 1008;
+pub(crate) const CHUNK: usize = 1008;
 /// Power-of-2 chunk stride (ranks) on the shipped path
-pub(super) const STRIDE: usize = 1024;
+pub(crate) const STRIDE: usize = 1024;
 /// Usable ranks per chunk on the `mtf-fold` path
 #[cfg(feature = "mtf-fold")]
 pub(super) const FOLD_CHUNK: usize = 1008;
@@ -39,10 +39,32 @@ pub(super) const FOLD_STRIDE: usize = 1024;
 /// No chunk
 const NONE: u32 = u32::MAX;
 /// Ranks an epoch holds
-pub(super) const EPOCH: u32 = 1 << 16;
+pub(crate) const EPOCH: u32 = 1 << 16;
 /// High bit of `fill[a]` marking an overflow (or not-yet-allocated) chunk when `HAS_GUARD` is
 /// enabled: folds `tail < in_out` into the single `f.wrapping_add(w) <= C` check on the fast path
 const OVF_BIT: u32 = 1 << 31;
+
+/// Where the chunks lie: in one buffer, or each in a frame of its own
+pub(crate) trait Chunks {
+    /// `len` bytes of chunk `id`, `at` bytes in, for chunks `size` bytes apart
+    fn part(&self, id: u32, size: usize, at: usize, len: usize) -> &[u8];
+}
+
+impl Chunks for [u8] {
+    #[inline(always)]
+    fn part(&self, id: u32, size: usize, at: usize, len: usize) -> &[u8] {
+        let base = id as usize * size + at;
+        &self[base..base + len]
+    }
+}
+
+impl Chunks for [&mut [u8; 2 * STRIDE]] {
+    #[inline(always)]
+    fn part(&self, id: u32, size: usize, at: usize, len: usize) -> &[u8] {
+        debug_assert_eq!(size, 2 * STRIDE);
+        &self[id as usize][at..at + len]
+    }
+}
 
 /// The queues' state kept between blocks: the chunks' links, the overflow chunks and the
 /// epochs' cuts (on the admitted blocks, a few KiB in all)
@@ -95,6 +117,53 @@ pub(super) struct QueuesOf<'a, const C: usize, const STRIDE: usize = CHUNK> {
 
 /// Shipped queues (`CHUNK` usable ranks per `2 * STRIDE` byte chunk)
 pub(super) type Queues<'a> = QueuesOf<'a, CHUNK, STRIDE>;
+
+/// Queues another stage wrote in this module's layout (`front-ranks`): the links and the cuts
+/// `ReaderOf` reads, and the heads once they are done
+#[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+#[derive(Default)]
+pub(crate) struct RankQueues {
+    pub(super) spill: Spill,
+    pub(super) heads: Option<Heads>,
+}
+
+#[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+impl RankQueues {
+    /// Room for `chunks` links and `epochs` cuts of 256 lengths, for the writer to fill
+    pub(crate) fn begin(&mut self, chunks: usize, epochs: usize) -> (*mut u32, *mut u32) {
+        self.heads = None;
+        let s = &mut self.spill;
+        if s.next.len() < chunks {
+            s.next.resize(chunks, NONE);
+        }
+        s.cuts.resize(epochs, [0; 256]);
+        (s.next.as_mut_ptr(), s.cuts.as_mut_ptr().cast())
+    }
+
+    /// (test only) byte `a`'s `len` ranks, read through the shipped cursor
+    #[cfg(test)]
+    pub(crate) fn ranks<Q: Chunks + ?Sized>(&self, out: &Q, a: usize, len: usize) -> Vec<u32> {
+        let mut v = vec![0; len];
+        let h = self.heads.as_ref().expect("finished");
+        ReaderOf::<CHUNK, STRIDE, _>::new(out, &self.spill, h, a).wire(&mut v, 0);
+        v
+    }
+
+    /// The chunks the block's ranks fill, from the first
+    #[cfg(feature = "out-scratch-flat")]
+    pub(crate) fn chunks(&self) -> usize {
+        self.heads.as_ref().map_or(0, |h| h.used_chunks as usize)
+    }
+
+    pub(crate) fn finish(&mut self, heads: [u32; 256], in_out: u32, chunks: u32, cuts: usize) {
+        self.spill.cuts.truncate(cuts);
+        self.heads = Some(Heads {
+            heads,
+            in_out,
+            used_chunks: chunks,
+        });
+    }
+}
 
 /// Where the queues are, once written: each byte's first chunk
 pub(super) struct Heads {
@@ -562,8 +631,8 @@ struct CursorState<'a> {
 }
 
 #[inline(always)]
-fn cursor_init<'a, const C: usize, const STRIDE: usize>(
-    out: &'a [u8],
+fn cursor_init<'a, const C: usize, const STRIDE: usize, Q: Chunks + ?Sized>(
+    out: &'a Q,
     spill: &'a Spill,
     heads: &Heads,
     a: usize,
@@ -589,8 +658,7 @@ fn cursor_init<'a, const C: usize, const STRIDE: usize>(
     }
     let take = C.min(cur_cut as usize);
     let chunk: &'a [u8] = if id < heads.in_out {
-        let base = id as usize * bytes;
-        &out[base..base + 2 * take]
+        out.part(id, bytes, 0, 2 * take)
     } else {
         let base = (id - heads.in_out) as usize * bytes;
         &spill.ovf[base..base + 2 * take]
@@ -609,8 +677,8 @@ fn cursor_init<'a, const C: usize, const STRIDE: usize>(
 #[cold]
 #[inline(never)]
 #[allow(clippy::too_many_arguments)]
-fn cursor_refill<'a, const C: usize, const STRIDE: usize>(
-    out: &'a [u8],
+fn cursor_refill<'a, const C: usize, const STRIDE: usize, Q: Chunks + ?Sized>(
+    out: &'a Q,
     spill: &'a Spill,
     in_out: u32,
     a: usize,
@@ -631,8 +699,7 @@ fn cursor_refill<'a, const C: usize, const STRIDE: usize>(
     }
     let take = (C - at).min((cut - read) as usize);
     let chunk: &'a [u8] = if id < in_out {
-        let base = id as usize * bytes + 2 * at;
-        &out[base..base + 2 * take]
+        out.part(id, bytes, 2 * at, 2 * take)
     } else {
         let base = (id - in_out) as usize * bytes + 2 * at;
         &spill.ovf[base..base + 2 * take]
@@ -912,7 +979,7 @@ fn wire_xor_slow<'a, 'e, const C: usize, const STRIDE: usize>(
 ) -> (CursorState<'a>, usize, EpochSlice<'e>) {
     while left > 0 {
         if st.cur.is_empty() {
-            st = cursor_refill::<C, STRIDE>(
+            st = cursor_refill::<C, STRIDE, _>(
                 out,
                 spill,
                 in_out,
@@ -962,8 +1029,8 @@ fn wire_xor_slow<'a, 'e, const C: usize, const STRIDE: usize>(
 
 #[cold]
 #[inline(never)]
-fn wire_fwd_slow<'a, const C: usize, const STRIDE: usize>(
-    out: &'a [u8],
+fn wire_fwd_slow<'a, const C: usize, const STRIDE: usize, Q: Chunks + ?Sized>(
+    out: &'a Q,
     spill: &'a Spill,
     in_out: u32,
     a: usize,
@@ -973,7 +1040,7 @@ fn wire_fwd_slow<'a, const C: usize, const STRIDE: usize>(
 ) -> CursorState<'a> {
     while !dst.is_empty() {
         if st.cur.is_empty() {
-            st = cursor_refill::<C, STRIDE>(
+            st = cursor_refill::<C, STRIDE, _>(
                 out,
                 spill,
                 in_out,
@@ -1007,7 +1074,7 @@ impl<'a, 'e, const C: usize, const STRIDE: usize> XorReaderOf<'a, 'e, C, STRIDE>
         mark: u32,
         mark_byte: u8,
     ) -> Self {
-        let st = cursor_init::<C, STRIDE>(out, spill, heads, a);
+        let st = cursor_init::<C, STRIDE, _>(out, spill, heads, a);
         let ep_off = (st.epoch as usize) << 16;
         let ep = epoch_slice(cells, ep_off);
         XorReaderOf {
@@ -1084,8 +1151,11 @@ impl<'a, 'e, const C: usize, const STRIDE: usize> XorReaderOf<'a, 'e, C, STRIDE>
 }
 
 /// A byte's queue read in order for forward wiring, holding a register-resident chunk cursor.
-pub(super) struct ReaderOf<'a, const C: usize, const STRIDE: usize = CHUNK> {
-    out: &'a [u8],
+pub(super) struct ReaderOf<'a, const C: usize, const STRIDE: usize = CHUNK, Q = [u8]>
+where
+    Q: Chunks + ?Sized,
+{
+    out: &'a Q,
     spill: &'a Spill,
     in_out: u32,
     a: usize,
@@ -1096,16 +1166,16 @@ pub(super) struct ReaderOf<'a, const C: usize, const STRIDE: usize = CHUNK> {
 #[cfg(test)]
 pub(super) type Reader<'a> = ReaderOf<'a, CHUNK, STRIDE>;
 
-impl<'a, const C: usize, const STRIDE: usize> ReaderOf<'a, C, STRIDE> {
+impl<'a, const C: usize, const STRIDE: usize, Q: Chunks + ?Sized> ReaderOf<'a, C, STRIDE, Q> {
     /// Byte `a`'s queue, from its first rank
     #[inline(always)]
-    pub(super) fn new(out: &'a [u8], spill: &'a Spill, heads: &Heads, a: usize) -> Self {
+    pub(super) fn new(out: &'a Q, spill: &'a Spill, heads: &Heads, a: usize) -> Self {
         ReaderOf {
             out,
             spill,
             in_out: heads.in_out,
             a,
-            st: cursor_init::<C, STRIDE>(out, spill, heads, a),
+            st: cursor_init::<C, STRIDE, _>(out, spill, heads, a),
         }
     }
 
@@ -1118,7 +1188,7 @@ impl<'a, const C: usize, const STRIDE: usize> ReaderOf<'a, C, STRIDE> {
             self.st.cur = rest;
             fill_fwd_overlap(dst, src, pack | (self.st.epoch << 16));
         } else {
-            self.st = wire_fwd_slow::<C, STRIDE>(
+            self.st = wire_fwd_slow::<C, STRIDE, _>(
                 self.out,
                 self.spill,
                 self.in_out,
@@ -1150,7 +1220,7 @@ impl<'a, const C: usize, const STRIDE: usize> ReaderOf<'a, C, STRIDE> {
             self.st.cur = &cur[bytes_need..];
             fast(edges, cur, pack | (self.st.epoch << 16));
         } else {
-            self.st = wire_fwd_slow::<C, STRIDE>(
+            self.st = wire_fwd_slow::<C, STRIDE, _>(
                 self.out,
                 self.spill,
                 self.in_out,
@@ -1397,5 +1467,73 @@ mod tests {
         for &w in &edges[..17] {
             assert_eq!(w, 3 << 16);
         }
+    }
+}
+
+// Borrow the already complete rank queues. Only the direct front passes
+// this view, before any write to the used-chunk prefix of the work area.
+#[derive(Clone, Copy)]
+pub(super) struct PrefixQueues<'a, Q: ?Sized> {
+    pub(super) out: &'a Q,
+    pub(super) spill: &'a Spill,
+    pub(super) heads: &'a Heads,
+    pub(super) thin: &'a [u32; 256],
+}
+
+#[forbid(unsafe_code)]
+impl<Q: Chunks + ?Sized> PrefixQueues<'_, Q> {
+    // Each callback sees exactly one nonempty portion of a physical
+    // chunk within a single relevant epoch. True ends this byte's search.
+    #[inline(always)]
+    pub(super) fn visit(
+        &self,
+        a: usize,
+        lo: u32,
+        hi: u32,
+        mut test: impl FnMut(&[u8], u32) -> Option<bool>,
+    ) -> Option<()> {
+        debug_assert!(lo < hi);
+        let cuts = &self.spill.cuts;
+        let mut epoch = (lo >> 16) as usize;
+        let last = ((hi - 1) >> 16) as usize;
+        let mut read = if epoch == 0 {
+            0
+        } else {
+            cuts[epoch - 1][a] as usize
+        };
+        let end = cuts.get(last).map_or(self.thin[a], |row| row[a]) as usize;
+        if read == end {
+            return Some(());
+        }
+        let mut id = self.heads.heads[a] as usize;
+        for _ in 0..read / CHUNK {
+            id = self.spill.next[id] as usize;
+        }
+        let mut offset = read % CHUNK;
+        while read < end {
+            let cut = if epoch == last {
+                end
+            } else {
+                cuts[epoch][a] as usize
+            };
+            while read < cut {
+                let n = (cut - read).min(CHUNK - offset);
+                // The direct front refuses before taking an overflow chunk.
+                // In particular id is always a physical, in-buffer index.
+                debug_assert!(id < self.heads.in_out as usize);
+                let part = self.out.part(id as u32, 2 * STRIDE, 2 * offset, 2 * n);
+                if test(part, (epoch as u32) << 16)? {
+                    return Some(());
+                }
+                read += n;
+                offset += n;
+                if offset == CHUNK && read < end {
+                    id = self.spill.next[id] as usize;
+                    offset = 0;
+                }
+            }
+            epoch += 1;
+        }
+        Some(())
     }
 }

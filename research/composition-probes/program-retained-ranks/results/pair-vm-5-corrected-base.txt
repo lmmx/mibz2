@@ -1,0 +1,18 @@
+ 13:56:18 up 17 min,  0 user,  load average: 2.91, 4.43, 3.21
+def wd.bz2 workers=4 rounds=40 hash=7c8f9ec6cf35f47a
+  base             median    86.62 ms  later 1.0000 [1.0000, 1.0000]  first 1.0000 [1.0000, 1.0000]
+  oldbase          median    85.21 ms  later 0.9839 [0.9491, 1.0200]  first 0.9856 [0.9378, 1.0358]
+  front-ranks      median    79.70 ms  later 0.9010 [0.8743, 0.9284]  first 0.9036 [0.8608, 0.9486]
+def h07.blocks.bz2 workers=4 rounds=40 hash=d30888393390cb0e
+  base             median    64.96 ms  later 1.0000 [1.0000, 1.0000]  first 1.0000 [1.0000, 1.0000]
+  oldbase          median    65.10 ms  later 1.0118 [0.9916, 1.0324]  first 1.0237 [0.9887, 1.0599]
+  front-ranks      median    60.08 ms  later 0.9248 [0.9065, 0.9435]  first 0.9518 [0.9237, 0.9808]
+jcc wd.bz2 workers=4 rounds=40 hash=7c8f9ec6cf35f47a
+  base             median    77.09 ms  later 1.0000 [1.0000, 1.0000]  first 1.0000 [1.0000, 1.0000]
+  oldbase          median    77.14 ms  later 1.0092 [0.9936, 1.0251]  first 0.9974 [0.9667, 1.0290]
+  front-ranks      median    72.25 ms  later 0.9288 [0.9110, 0.9470]  first 0.9447 [0.9233, 0.9667]
+jcc h07.blocks.bz2 workers=4 rounds=40 hash=d30888393390cb0e
+  base             median    77.65 ms  later 1.0000 [1.0000, 1.0000]  first 1.0000 [1.0000, 1.0000]
+  oldbase          median    78.77 ms  later 0.9976 [0.9666, 1.0296]  first 1.0275 [0.9751, 1.0827]
+  front-ranks      median    70.16 ms  later 0.9091 [0.8757, 0.9438]  first 0.9521 [0.9084, 0.9978]
+ 14:00:08 up 21 min,  0 user,  load average: 3.76, 4.04, 3.33

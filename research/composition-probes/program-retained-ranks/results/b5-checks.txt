@@ -1,0 +1,66 @@
+Hand mutants of src/runs/ranks.rs against its unit tests (dev build). The first pass left one alive; its test was added and it was run again beside an unmutated control.
+
+no chunk limit: KILLED
+link to the wrong tail: KILLED
+no bound at the end: KILLED
+chunk one longer: KILLED
+split ranks not advanced: KILLED
+primary past the end: KILLED
+fast path off by one: KILLED
+strip row before it: KILLED
+limit 15: KILLED
+cut not taken back: KILLED
+no row bound on strips: SURVIVED
+mark ignores strips: KILLED
+
+no row bound on strips: KILLED
+none (control): SURVIVED
+
+AddressSanitizer (nightly), decode_parallel's direct route, 4 workers, examples/fresh_mutants: 1,200 damaged copies for each of seeds 11 and 12 of a 3-block Wikidata stream and of runs at scale 3. No report; every line (error, block, bit) equals the base build's. No damaged copy decoded.
+
+After review 6495633106's repair (chunks for every byte's queue, strip list sized by the block's bound):
+Mutants, the twelve again and two of the repair, with a control:
+no chunk limit: KILLED
+link to the wrong tail: KILLED
+no bound at the end: KILLED
+no spare chunks: KILLED
+chunk one longer: KILLED
+split ranks not advanced: KILLED
+primary past the end: KILLED
+strip list too short: KILLED
+fast path off by one: KILLED
+strip row before it: KILLED
+limit 15: KILLED
+none (control): SURVIVED
+cut not taken back: KILLED
+no row bound on strips: KILLED
+mark ignores strips: KILLED
+
+AddressSanitizer, 1,200 damaged copies each (seed 21) of 1.2 MB of Wikidata at bzip2 -1 and -2, the 3-block stream and runs: no report, every line equals the base build's. Whole files at -1, -2 and -4: no report, output exact.
+Miri: both miri_front_ranks tests pass with miri.yml's flags.
+
+After review 6497387368 (bitmaps, the checks and the loop as three functions; strips counted before the runs are read):
+Mutants, nineteen with a control:
+no chunk limit: KILLED
+link to the wrong tail: KILLED
+no bound at the end: KILLED
+no spare chunks: KILLED
+three digits a strip: KILLED
+chunk one longer: KILLED
+split ranks not advanced: KILLED
+primary past the end: KILLED
+strip list too short: KILLED
+declines one early: KILLED
+fast path off by one: KILLED
+strip row before it: KILLED
+limit 15: KILLED
+five digits not counted: KILLED
+never declines: KILLED
+cut not taken back: KILLED
+no row bound on strips: KILLED
+mark ignores strips: KILLED
+RUNB not counted: KILLED
+none (control): SURVIVED
+
+AddressSanitizer, 1,200 damaged copies each (seed 31) of 1.2 MB of Wikidata at bzip2 -1, 1.8 MB of log lines from 450 templates, the 3-block stream and runs: no report, every line equals the base build's. Whole files at -1, -2, 300 and 450 templates and x1: no report, output exact.
+Miri: the three miri_front_ranks tests pass with miri.yml's flags.

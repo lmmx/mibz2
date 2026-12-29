@@ -1,0 +1,23 @@
+id = "inmem-lent-gap-i9-queue"
+title = "Queue the i9 diagnostic of the 13.58 ms between two old in-memory measurements"
+kind = "run"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 2
+status = "done"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["workstation-queue"]
+needs_louis = ""
+question = """
+Can the i9 deliver one valid bench-inmem-lent-gap-i9 record for decoder-composition--inmem-lifecycle-consolidation (PR #4119; arms, forecast, rounds and scoring frozen in research/composition-probes/inmem-lifecycle-consolidation/README.md)? On Wikidata x4 at ten threads it measures, side by side, 0.5.38's in-memory History cell (108.07 ms) and #3789's internal block pool (94.49 ms), and divides today's gap between decoder source, API, consumer (block ends or a full hash), warm or fresh process, CPU placement and the two harnesses.
+"""
+why = """
+The two figures come from different sessions and harnesses, so their 13.58 ms difference, and the 9.43 ms residual taken from it, attribute nothing. Louis asked to understand this gap before any run is spent on the lifecycle change.
+"""
+stop_test = """
+One attempt at the exact reviewed head, 6db96b4c9d5563afbda9fbd52dfe5383ae18abf9. On 27 December 2026 Louis approved queuing PR #4119's diagnostic, and only that, once its CI and review had cleared. expect=30m, no same-pin retry, one i9 run at a time, behind release rows and #4110's run. The registration is applied without alteration. The lifecycle screen, bench-inmem-lifecycle-i9, is not approved and is not part of this claim. Never treat a signal as evidence.
+"""
+done_when = """
+Read the exact-pin receipt and bundle, check the SHA-256, rerun i9/score.py gap offline, publish the result against its forecast with whatever part of 13.58 ms is not reproduced left unattributed, keep decoder-only and full-hash cells apart, and retire the row. It adopts nothing.
+"""
+links = ["https://github.com/lmmx/mibz2/pull/4119"]

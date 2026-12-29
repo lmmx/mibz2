@@ -679,9 +679,9 @@ pub fn schedstat(f: &std::fs::File) -> (u64, u64, u64) {
 // ---------------------------------------------------------------------------------------
 // The footprint ledger
 
-/// The window the scanner reads a block's first bytes through (stream.rs's `LOOKAHEAD`; it
-/// doubles only for a block whose compressed form is longer, which no real block is)
-pub const LOOKAHEAD: usize = 2 << 20;
+/// The most the scanner asks for at a block's first read (stream.rs's `LOOKAHEAD`; it
+/// doubles only for a block whose compressed form is longer)
+pub const LOOKAHEAD: usize = 1 << 20;
 /// `BzReader::parallel`'s input chunk (read.rs's `CHUNK`)
 pub const CHUNK: usize = 4 << 20;
 /// The T-vector's bytes a row (bwt.rs's `TVector`: a `u32` a row)
@@ -942,7 +942,7 @@ pub fn ledger(s: &Settings) -> Vec<Entry> {
             live: s.chunk,
             hot: 0,
             life: "per chunk",
-            note: "compressed input: queued, one held by the writer (filling it, or blocked sending it), one being appended to the window",
+            note: "compressed input: queued, one held by the writer (filling it, or blocked sending it), one the scanner reads next",
         },
         Entry {
             owner: "input",
@@ -954,7 +954,7 @@ pub fn ledger(s: &Settings) -> Vec<Entry> {
             live: LOOKAHEAD + s.chunk,
             hot: 0,
             life: "once",
-            note: "the scanner's compressed bytes, from the block being read on (live: not yet released); up to COMPACT bytes already read are kept before it drops them, so it holds less than COMPACT + LOOKAHEAD + chunk, reserved by doubling from the first chunk",
+            note: "the scanner's compressed bytes, from the block being read on (live: not yet released); a chunk read in place, or at a chunk's end the seam (the bytes held and the start of the next chunk); where chunks are shorter than a view the seam runs over several and keeps up to COMPACT bytes already read, so it holds less than COMPACT + LOOKAHEAD + chunk, reserved by doubling",
         },
         Entry {
             owner: "decoder",

@@ -1,0 +1,33 @@
+default: 1024 edits and source fault match
+6c6d33b1ed8ee95be07f8fdd8704967b41fa202650250634aab073840c3d41d7  /tmp/sq/lazy.stream
+jcc: 1024 edits and source fault match
+6c6d33b1ed8ee95be07f8fdd8704967b41fa202650250634aab073840c3d41d7  /tmp/sq/lazy.stream
+/tmp/sq/mixed.bz2 exact
+/tmp/sq/mixed.bz2 exact
+/tmp/standard/wikidata.bz2 exact
+/tmp/standard/wikidata.bz2 exact
+/tmp/standard/text.bz2 exact
+/tmp/standard/text.bz2 exact
+/tmp/standard/runs.bz2 exact
+/tmp/standard/runs.bz2 exact
+/tmp/standard/records.bz2 exact
+/tmp/standard/records.bz2 exact
+/tmp/standard/random.bz2 exact
+/tmp/standard/random.bz2 exact
+/tmp/standard/onebyte.bz2 exact
+/tmp/standard/onebyte.bz2 exact
+/tmp/standard/pattern.bz2 exact
+/tmp/standard/pattern.bz2 exact
+/tmp/standard/distinct.bz2 exact
+/tmp/standard/distinct.bz2 exact
+test result: ok. 336 passed; 0 failed; 7 ignored; 0 measured; 0 filtered out; finished in 215.44s
+rank field 4248 -> 8 bytes, Runs 2144 bytes
+wikidata acquired true
+text acquired true
+records acquired false
+random acquired false
+onebyte acquired false
+pattern acquired false
+runs acquired false
+f207e9757ceecff111015155e70df82ac16df09d516da93e0c6ef4846d7f963e  /tmp/sq/lazy-default/release/examples/seqprobe
+43288a36f91faa843da81925c2292faf5f9ed07c89cc31115a02fc892553f0d2  /tmp/sq/lazy-jcc/release/examples/seqprobe

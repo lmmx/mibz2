@@ -2,7 +2,8 @@
 
 Every changed path falls into one scope:
 - data: prose and frontier data; no heavy job reads it.
-- frontier: the frontier's operational tooling and its dedicated tests. frontier.yml's
+- frontier: the frontier's operational tooling and its dedicated tests, and the release
+  chain's declaration (RELEASE_DECLARATION). frontier.yml's
   check job runs their regression suites; no decoder, fuzz, wheel or Python package job
   imports them.
 - workstation: the workstation queue and evidence submission; Test's submit job is their
@@ -13,7 +14,7 @@ Every changed path falls into one scope:
   or its tests read (RESEARCH_BUILD_INPUTS), a manifest that would cut them out of the package
   (PACKAGE_BOUNDARIES), a .gitattributes (it changes how git writes the files below it), or one
   that a live queue row's validator can read, directly or through the code it runs
-  (live_recipe_inputs).
+  (live_recipe_inputs), unless recipe validation refuses a run that reads it (unread_inputs).
 Data mixes with any one scope; two scopes together, any unknown path, an empty diff or an
 unavailable comparison select the full suite.
 
@@ -59,6 +60,10 @@ def lightweight(path):
         and path.endswith(".toml")
     )
 
+
+# Read by the release chain alone (run-signal.yml), whose suite runs in frontier.yml's check job when
+# it changes. bench.yml and bench-links.yml exclude it from their bench/** triggers.
+RELEASE_DECLARATION = "bench/release-chain.toml"
 
 # Each test's suite runs in frontier.yml's check job when frontier/tools/ changes.
 FRONTIER_TESTS = {
@@ -211,6 +216,8 @@ def live_recipe_inputs(ref, cwd=ROOT):
     The recipes and their declared inputs come from bench/ab_recipe_ci.py, which keys AB recipe
     validation on them. To those are added the files named in the validator's definition or in the
     recipe's plan, each with its directory, and whatever the code in all of them names in turn.
+    A directory is named more often than each file in it is read: the paths that the inputs file
+    lists as `unread` are left out (unread_inputs).
     Raises when any of it cannot be read, so that the caller runs everything.
     """
     sys.path.insert(0, os.path.join(ROOT, "bench"))
@@ -218,6 +225,28 @@ def live_recipe_inputs(ref, cwd=ROOT):
 
     with every_read_checked(ab_recipe_ci):
         return _live_recipe_inputs(ab_recipe_ci, ref, cwd)
+
+
+def unread_inputs(refs, cwd=ROOT):
+    """The files that the validation key's inputs file says no live validator reads, at every ref.
+
+    AB recipe validation refuses a run that touches one (ab_recipe_ci.py, _unread_touches), unless
+    the recipe's key hashes it by name: then it is that recipe's input, and is not left out."""
+    sys.path.insert(0, os.path.join(ROOT, "bench"))
+    import ab_recipe_ci
+
+    unread = None
+    with every_read_checked(ab_recipe_ci):
+        for ref in refs:
+            spec = ab_recipe_ci.inputs_spec(cwd, ref)
+            declared = {path.rstrip("/") for path in spec["shared"]}
+            for name in ab_recipe_ci.live_validators(cwd, ref):
+                entry = spec["recipes"].get(name) or ab_recipe_ci.static_entry(cwd, ref, name)
+                declared |= {path.rstrip("/") for path in entry["paths"]}
+            here = {u for u in spec.get("unread", ()) if not within(u, declared)
+                    and not any(within(d, {u}) for d in declared)}
+            unread = here if unread is None else unread & here
+    return unread
 
 
 def _live_recipe_inputs(ab_recipe_ci, ref, cwd):
@@ -244,14 +273,15 @@ def _live_recipe_inputs(ab_recipe_ci, ref, cwd):
     return follow_references(ref, {path for path in found if path.startswith("research/")}, cwd)
 
 
-def scope(path, live=()):
+def scope(path, live=(), unread=()):
     if path.startswith("research/"):
         heavy = (path in PACKAGE_BOUNDARIES or os.path.basename(path) == ".gitattributes"
-                 or within(path, RESEARCH_BUILD_INPUTS) or within(path, live))
+                 or within(path, RESEARCH_BUILD_INPUTS)
+                 or (within(path, live) and not within(path, unread)))
         return None if heavy else "research"
     if lightweight(path):
         return "data"
-    if re.fullmatch(r"frontier/tools/[^/]+\.py", path) or path in FRONTIER_TESTS:
+    if re.fullmatch(r"frontier/tools/[^/]+\.py", path) or path in FRONTIER_TESTS or path == RELEASE_DECLARATION:
         return "frontier"
     if path in WORKSTATION or any(
         w.endswith("/**") and path.startswith(w[:-2]) for w in WORKSTATION
@@ -260,9 +290,9 @@ def scope(path, live=()):
     return None
 
 
-def select(paths, live=()):
+def select(paths, live=(), unread=()):
     """(full, submit): run the full suite, or else whether to run the submit job."""
-    scopes = {scope(path, live) for path in paths} - {"data"}
+    scopes = {scope(path, live, unread) for path in paths} - {"data"}
     if not paths or None in scopes or len(scopes) > 1:
         return True, True
     return False, scopes == {"workstation"}
@@ -312,14 +342,15 @@ def classify():
     # --no-renames counts both ends of a rename. NUL handles unusual filenames.
     raw = git("diff", "--name-only", "--no-renames", "--no-ext-diff", "-z", base, "HEAD")
     paths = [os.fsdecode(path) for path in raw.split(b"\0") if path]
-    live = set()
+    live, unread = set(), set()
     if any(path.startswith("research/") for path in paths) and not select(paths)[0]:
         try:
             # both sides: a deleted or moved directory is only found where it still exists
             live = live_recipe_inputs(base, os.getcwd()) | live_recipe_inputs("HEAD", os.getcwd())
+            unread = unread_inputs((base, "HEAD"), os.getcwd())
         except Exception as exc:  # any failure to read them must not skip a job
             return True, True, f"live recipe inputs unavailable ({type(exc).__name__})"
-    return (*select(paths, live), f"{len(paths)} changed paths")
+    return (*select(paths, live, unread), f"{len(paths)} changed paths")
 
 
 def heavy_job_research_reads():
@@ -366,6 +397,15 @@ def self_test_research():
     live = {"research/recipes/live"}
     assert select(probe + notes, live) == (False, False)
     assert select(["research/recipes/live-not/x.py"], live) == (False, False)
+    # #4000: a file in a directory that a live recipe names, which validation says none reads
+    unread = {"research/recipes/live/page.json", "bench/release-scaling"}
+    assert select(["research/recipes/live/page.json"] + notes, live, unread) == (False, False)
+    assert select(["research/recipes/live/page.json"], live) == (True, True)
+    for path in ("research/recipes/live/page.json.py", "research/recipes/live/x/page.json",
+                 "bench/release-scaling/x/meta.json"):  # tests read these: no scope of their own
+        assert select(["research/recipes/live/page.json", path], live, unread) == (True, True), path
+    for path in RESEARCH_BUILD_INPUTS:  # the list cannot hide what the decoder build reads
+        assert select([path + "/x"], live, unread | {path}) == (True, True), path
     for path in (
         "research/recipes/live/score.py",  # a live recipe's input
         "research/composition-probes/cycle-tape-emitter-i9/src/emitters.rs",  # built by examples/ab.rs
@@ -502,8 +542,12 @@ def self_test_events():
         full, light = (True, True), (False, False)
         run("init", "-q")
         # bench-r's inputs are read from its own text; bench-d's are only declared
-        spec = json.dumps({"version": 1, "shared": ["research/shared/s.txt"], "recipes": {
-            "bench-d": {"paths": ["research/declared"], "builds": False}}})
+        def inputs(unread, paths=("research/declared",)):
+            return json.dumps({"version": 1, "shared": ["research/shared/s.txt"], "unread": unread, "recipes": {
+                "bench-d": {"paths": list(paths), "builds": False}}})
+
+        page = "research/plan/results/page.json"
+        spec = inputs([page, "research/r/hashed.json", "research/declared/y.txt", "research/shared"])
         base = commit({queue: row + row_d, "Justfile": "import '.just/r.just'\n", just: recipe,
                        "bench/ab-validation-inputs.json": spec, "src/lib.rs": "\n",
                        "bench/cooperative/bench-r.json": '{"child": "research/planned/child.sh"}\n',
@@ -513,6 +557,7 @@ def self_test_events():
                                          "ROOT / 'research' / 'split' / 'x.rs'\n",
                        "research/split/x.rs": "\n",
                        "research/plan/results/prices.json": "{}\n", "research/sib/clock.rs": "\n",
+                       page: "{}\n",
                        "research/shared/s.txt": "\n", "research/r/data.txt": "\n",
                        "research/other/x.rs": "\n"})
         pure = {"research/other/x.rs": "// new\n", "research/new/README.md": "x\n",
@@ -533,6 +578,19 @@ def self_test_events():
         for path in ("research/plan/plan.py", "research/plan/results/prices.json",
                      "research/sib/clock.rs", "research/split/x.rs", "research/shared/s.txt"):
             assert outcome(base, {path: "changed\n"}) == full, path
+        # one beside them that validation refuses a run for reading: alone, among notes or deleted
+        assert outcome(base, {page: "changed\n"}) == light
+        assert outcome(base, {**pure, page: None}) == light
+        assert outcome(base, {page: "changed\n", "research/plan/results/prices.json": "[]\n"}) == full
+        # but not one that a recipe's key hashes by name, whatever the list says
+        for path in ("research/r/hashed.json", "research/declared/y.txt", "research/shared/s.txt"):
+            assert outcome(base, {path: "changed\n"}) == full, path
+        # nor one that only this change lists, or that it stops listing
+        run("checkout", "-q", "--detach", base)
+        unlisted = commit({"bench/ab-validation-inputs.json": inputs([])})
+        assert outcome(unlisted, {page: "changed\n"}) == full
+        assert outcome(unlisted, {page: "changed\n", "bench/ab-validation-inputs.json": spec}) == full
+        assert outcome(base, {page: "changed\n", "bench/ab-validation-inputs.json": inputs([])}) == full
         # a whole directory of them, deleted or moved
         gone = {"research/plan/plan.py": None, "research/plan/results/prices.json": None}
         assert outcome(base, gone) == full
@@ -632,6 +690,23 @@ def self_test():
     ]
     assert select(pr_2254) == (False, False)
     assert select(["frontier/tools/swarm.py", "tests/test_ledger.py"]) == (False, False)
+    # #3999: arming a release. Its reader, its suite or anything else beside it is another matter.
+    assert select([RELEASE_DECLARATION]) == (False, False)
+    assert select([RELEASE_DECLARATION, "frontier/claims/release.toml", "docs/journal/x.md"]) == (False, False)
+    for path in ("bench/release_chain.py", "bench/test_release_chain.py", "bench/release_inputs.py",
+                 "bench/release-chain.toml.py", "bench/sub/release-chain.toml", "bench/workstation-queue.txt",
+                 "Cargo.toml", "CHANGELOG.md"):
+        assert select([RELEASE_DECLARATION, path]) == (True, True), path
+    with open(os.path.join(ROOT, ".github/workflows/frontier.yml"), encoding="utf-8") as file:
+        gate = re.search(r"if ! git diff --quiet [^\n]* -- ([^;\n]*); then\n(?:(?! +fi\n).*\n)*? +python3 bench/test_release_chain\.py\n",
+                         file.read())
+    assert gate and RELEASE_DECLARATION in gate.group(1).split(), "frontier.yml runs its suite"
+    readers = subprocess.run(["git", "grep", "-lF", "release-chain.toml", "--", "src", "examples", "benches",
+                              "tests", "python", "bench", ".just", "Justfile", "Cargo.toml", "pyproject.toml",
+                              ".github/workflows/test.yml", ".github/workflows/CI.yml"],
+                             cwd=ROOT, capture_output=True, text=True).stdout.split()
+    assert set(readers) <= {"bench/release_chain.py", "bench/test_release_chain.py", "bench/ab-validation-inputs.json",
+                            "bench/test_ab_validation_keys.py"}, readers
     workstation = ["bench/run-queue.sh", "bench/test_workstation_queue.py", "docs/notebook/n.md"]
     assert select(workstation) == (False, True)
     assert select(["bench/workstation-queue.txt"]) == (False, True)
@@ -654,7 +729,8 @@ def self_test():
     for name in ("bench.yml", "bench-links.yml"):
         with open(os.path.join(here, "workflows", name), encoding="utf-8") as file:
             ignored = set(re.findall(r'^\s*- "!(bench/[^"]+)"$', file.read(), re.M))
-        assert ignored == WORKSTATION, (name, ignored ^ WORKSTATION)
+        expected = WORKSTATION | {RELEASE_DECLARATION}
+        assert ignored == expected, (name, ignored ^ expected)
     self_test_research()
     self_test_package()
     self_test_events()

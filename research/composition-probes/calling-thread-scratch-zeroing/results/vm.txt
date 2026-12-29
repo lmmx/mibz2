@@ -1,0 +1,9 @@
+# 4 vCPU Xeon 2.3 GHz VM, pinned to CPU 2, one binary, arms alternating; on / off, 95% t interval
+x1.bz2           reader n=36 off   290.3 ms on   286.5 ms ratio 0.9872 [0.9860, 0.9885] grown MB off 170.1 (229) on 0.9 (127)
+c03.blocks.bz2   reader n=36 off   248.6 ms on   248.6 ms ratio 1.0024 [0.9977, 1.0071] grown MB off 19.8 (90) on 0.9 (79)
+c04.blocks.bz2   reader n=36 off   242.5 ms on   241.6 ms ratio 0.9957 [0.9947, 0.9966] grown MB off 36.9 (97) on 0.9 (70)
+x1.bz2           decode n=36 off   372.3 ms on   368.6 ms ratio 0.9891 [0.9852, 0.9929] grown MB off 170.1 (229) on 0.9 (127)
+text.bz2         reader n=24 off   104.4 ms on   104.9 ms ratio 1.0001 [0.9959, 1.0042] grown MB off 0.9 (7) on 0.9 (7)
+runs.bz2         reader n=24 off     9.3 ms on     9.3 ms ratio 1.0044 [0.9870, 1.0221] grown MB off 0.5 (1) on 0.5 (1)
+pattern.bz2      reader n=24 off    57.8 ms on    57.5 ms ratio 0.9964 [0.9900, 1.0028] grown MB off 0.9 (1) on 0.9 (1)
+random.bz2       reader n=8 off   197.2 ms on   195.0 ms ratio 0.9975 [0.9897, 1.0053] grown MB off 0.0 (0) on 0.0 (0)

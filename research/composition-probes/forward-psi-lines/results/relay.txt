@@ -1,0 +1,17 @@
+text blocks 56 tiles 1032 direct and relay maximum span 64032 63136 peak total lines 31628 charged bytes 2424832 cut 0.30673
+  allowance 1.0 added E Cmax0 Cmax5 C joint 2.8672 178.0815 65.7716 40.2716 120.3403 1.2238
+  allowance 0.88 added E Cmax0 Cmax5 C joint 2.8672 157.0558 86.7973 61.2973 120.3403 1.1376
+  pressure remaining 56.4569 ms
+  span capacity storage joint pressure [True, True, True, True, True]
+wiki blocks 107 tiles 2033 direct and relay maximum span 66016 65120 peak total lines 31693 charged bytes 2425208 cut 0.32202
+  original counterexample (896338, 266071, 137822) 65568 64672 slots
+  original counterexample (891997, 229805, 611474) 66016 65120 slots
+  original counterexample (893181, 285027, 276616) 65600 64704 slots
+  allowance 1.0 added E Cmax0 Cmax5 C joint 5.4784 326.5187 145.8014 98.3014 226.3651 1.1706
+  allowance 0.88 added E Cmax0 Cmax5 C joint 5.4784 287.9939 184.3263 136.8263 226.3651 1.0890
+  span capacity storage joint pressure [True, True, True, True, True]
+pattern blocks 112 tiles 2120 direct and relay maximum span 54496 52928 peak total lines 30674 charged bytes 2424832 cut 0.32375
+  allowance 1.0 added E Cmax0 Cmax5 C joint 5.7344 262.6381 55.5157 34.0157 53.4583 0.9935
+  allowance 0.88 added E Cmax0 Cmax5 C joint 5.7344 231.8097 86.3441 64.8441 53.4583 0.8966
+  guard only
+admitted

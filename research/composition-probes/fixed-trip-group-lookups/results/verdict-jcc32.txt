@@ -1,0 +1,13 @@
+/tmp/hlc/wikidata.dump: 215 blocks, 15373157 symbols; exact: P0,G60,F60,G2000
+## /tmp/hlc/wikidata.dump (215 blocks, 15 rounds)
+arm	median_ms	paired_vs_A	min	max
+P0	40.010	1.0000	1.000	1.000
+G60	42.468	1.0595	0.995	1.080
+F60	41.460	1.0367	0.944	1.063
+G2000	64.839	1.6163	1.544	1.674
+/tmp/hlc/text.dump: 52 blocks, 18443704 symbols; exact: P0,G60,F60
+## /tmp/hlc/text.dump (52 blocks, 15 rounds)
+arm	median_ms	paired_vs_A	min	max
+P0	38.369	1.0000	1.000	1.000
+G60	38.822	1.0158	0.862	1.142
+F60	38.826	1.0089	0.930	1.077

@@ -1,0 +1,5 @@
+blocks 233 bytes 209697662 visits 26567581 (7.89 bytes a visit); twin breaks 16478652 (bands are 827,858)
+source earlier in the text: link reads 18915237 (0.7120) spelled 18416491 (0.6932) copies 498746 bytes copied 53533163 (0.2553) twin tests 25108919
+source stepped earlier by twelve lanes: link reads 20188594 (0.7599) spelled 19771306 (0.7442) copies 417288 bytes copied 44441545 (0.2119) twin tests 17782360
+copy length, log2 visits: [0, 187486, 147160, 47908, 23252, 75058, 14270, 2419, 541, 416, 183, 53]
+copy distance, log2 bytes: [0, 3, 96, 8024, 49413, 5732, 9315, 11114, 11989, 33361, 54842, 50373, 41877, 28238, 25950, 25747, 33747, 41723, 45420, 21782, 0, 0, 0, 0]

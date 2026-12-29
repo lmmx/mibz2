@@ -1,0 +1,65 @@
+
+running 2 tests
+exhaustive, hits 32263, refusals 41549
+test every_origin ... ok
+seeded, hits 28, refusals 472
+test run_boundaries_and_guard ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
+
+paired-clock
+
+running 2 tests
+test every_origin ... ok
+test edges ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
+
+six-clock
+
+running 2 tests
+test every_origin ... ok
+test edges ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
+
+cursor-clock
+
+running 2 tests
+test every_origin ... ok
+test edges ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
+
+staged-clock
+
+running 2 tests
+test every_origin ... ok
+test edges ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
+
+64836b3e1d61f2414d48eb777351f17ad27ebcfbcc8e558bfb719336df21e123  base.errors
+64836b3e1d61f2414d48eb777351f17ad27ebcfbcc8e558bfb719336df21e123  guarded.errors
+64836b3e1d61f2414d48eb777351f17ad27ebcfbcc8e558bfb719336df21e123  cursor-clock.errors
+64836b3e1d61f2414d48eb777351f17ad27ebcfbcc8e558bfb719336df21e123  staged-clock.errors
+base.errors: OK
+guarded.errors: OK
+text.bz2: OK
+text.out: OK
+pattern.bz2: OK
+pattern.out: OK
+wiki.bz2: OK
+wiki.out: OK
+phase.bz2: OK
+phase.out: OK
+source.bz2: OK
+source.out: OK
+held.bz2: OK
+held.out: OK
+random.bz2: OK
+random.out: OK
+wikidata.bz2: OK
+wikidata.out: OK
+
+eligible results 148 42

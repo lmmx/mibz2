@@ -29,6 +29,11 @@ mod pairs;
 #[cfg(feature = "retained-ranks")]
 mod retained;
 
+/// Retained rows, the strips of each byte, and the strips themselves where the arena is built
+/// from them with its RLE1 candidates
+#[cfg(feature = "retained-ranks")]
+type Retained<'a> = (u32, &'a [u32; 256], Option<&'a [u32]>);
+
 const FLAT_SPACE: usize = 1 << 19; // 512 KiB
 const FLAT_MASK: u32 = (FLAT_SPACE as u32) - 1;
 const FLAT_ESC: usize = 8191;
@@ -474,7 +479,41 @@ impl Kernel {
             stats,
             most,
             scratch_out,
-            Some((m, thick)),
+            Some((m, thick, None)),
+        );
+        if res.is_none() {
+            self.rle_meta.reset();
+            self.bands.clear();
+            self.spelling.clear();
+        }
+        res
+    }
+
+    #[cfg(all(feature = "retained-ranks", target_arch = "x86_64"))]
+    pub(in crate::open) fn induced_position_edges(
+        &mut self,
+        strips: &[u32],
+        n: u32,
+        m: u32,
+        thin: &[u32; 256],
+        thick: &[u32; 256],
+        stats: &mut Counts,
+        scratch_out: &mut [u8],
+    ) -> Option<[usize; 256]> {
+        let ns = strips.len() / 3;
+        if self.wide(ns) {
+            return None;
+        }
+        self.rle_meta.reset();
+        let most = Self::nodes_most(ns);
+        let res = self.induced_out_scratch_flat_with::<Narrow>(
+            ns,
+            n,
+            thin,
+            stats,
+            most,
+            scratch_out,
+            Some((m, thick, Some(strips))),
         );
         if res.is_none() {
             self.rle_meta.reset();
@@ -492,7 +531,7 @@ impl Kernel {
         stats: &mut Counts,
         most: usize,
         scratch_out: &mut [u8],
-        #[cfg(feature = "retained-ranks")] rank: Option<(u32, &[u32; 256])>,
+        #[cfg(feature = "retained-ranks")] rank: Option<Retained<'_>>,
     ) -> Option<[usize; 256]> {
         let tape = FlatSlice::create(scratch_out)?;
         let Kernel {
@@ -524,9 +563,28 @@ impl Kernel {
             avx2: *elim_avx2,
             _links: std::marker::PhantomData,
         };
+        let mut removed_mass = 0u32;
         #[cfg(feature = "retained-ranks")]
-        let direct = rank.map(|(m, thick)| {
+        let direct = rank.map(|(m, thick, borrowed)| {
             assert_eq!(L::STRIDE, 4);
+            if let Some(strips) = borrowed {
+                assert!(collect_meta);
+                let (count, width, skip) = retained::position_nodes(
+                    ns,
+                    n,
+                    m,
+                    thin,
+                    thick,
+                    strips,
+                    hdr,
+                    e.a,
+                    e.tape.limit,
+                    rle_meta,
+                );
+                let result = (count, width);
+                removed_mass = skip;
+                return result;
+            }
             let (strips_raw, image) = hdr.split_at_mut(3 * ns);
             retained::rank_nodes_from_edges(
                 ns,
@@ -538,6 +596,9 @@ impl Kernel {
                 image,
                 e.a,
                 e.tape.limit,
+                #[cfg(feature = "program-ranks")]
+                collect_meta
+                    .then(|| retained::Starts::new(&rle_meta.first, &mut rle_meta.ret_start)),
             )
         });
         #[cfg(not(feature = "retained-ranks"))]
@@ -629,7 +690,7 @@ impl Kernel {
             }
             widest
         };
-        let (mut remaining, mut steps) = (n, 0);
+        let (mut remaining, mut steps) = (n - removed_mass, 0);
         let spirals = widest > CERTIFIED_WIDTH;
         stats.spirals = spirals;
         if spirals {
@@ -720,6 +781,7 @@ impl Kernel {
             &mut [][..]
         };
 
+        let collect_flags = collect_meta && !rle_meta.positioned;
         begin_inline_reset(if n >= 65_536 { 2048 } else { 0 }, inline16, lens);
         let mut cursors = [0; 256];
         let mut id = L::next(live, 0, 0);
@@ -744,7 +806,7 @@ impl Kernel {
                     let mut arr = tape.short_array(p);
                     arr[wlen] = a as u8;
                     let code = lens.len() as u32;
-                    if collect_meta {
+                    if collect_flags {
                         let ab = a as u8;
                         if arr[wlen - 1] == ab {
                             let mut max_j = 2u8;
@@ -801,7 +863,7 @@ impl Kernel {
                             spelling.truncate(start);
                             (old as u32, (old_raw >> 16) as u8)
                         } else {
-                            let flags = if collect_meta {
+                            let flags = if collect_flags {
                                 super::super::interval_rle::scan_long_word_flags(bytes)
                             } else {
                                 0
@@ -818,7 +880,7 @@ impl Kernel {
                             (code, flags)
                         }
                     } else {
-                        let flags = if collect_meta {
+                        let flags = if collect_flags {
                             let bytes = &spelling[start..];
                             super::super::interval_rle::scan_long_word_flags(bytes)
                         } else {
@@ -829,7 +891,7 @@ impl Kernel {
                         lens.push(LONG);
                         (code, flags)
                     };
-                    if collect_meta {
+                    if collect_flags {
                         let suff = long_flags & 7;
                         if suff >= 2 {
                             rle_meta
@@ -981,6 +1043,8 @@ impl Kernel {
                 image,
                 e.a,
                 e.tape.limit,
+                #[cfg(feature = "program-ranks")]
+                None,
             )
         });
         #[cfg(not(feature = "retained-ranks"))]
@@ -1764,10 +1828,18 @@ impl<'a, 'b, L: Links> FlatSliceElim<'a, 'b, L> {
         #[cfg(target_endian = "little")]
         if L::STRIDE == Narrow::STRIDE && L::BOTTOM == Narrow::BOTTOM {
             debug_assert!(self.narrow_sound());
-            // SAFETY: invariant I holds. On the `retained-ranks` path,
-            // `retained::rank_nodes_from_edges` establishes I directly: every node id is in
-            // `[0, nodes)`, both cyclic ranges are explicitly closed, every image strip id is
-            // asserted in `1..=domain_end`, and all flat atoms have offsets `0..=255 <= limit`.
+            // SAFETY: invariant I holds. On the `retained-ranks` path it is established by
+            // `retained::rank_nodes_from_edges` or, with an RLE1 edit to place, by
+            // `retained::position_nodes`, that is `project_gaps` or, if it declines,
+            // `recover_positions`. In all of them the words are 0 or flat atoms, whose offsets
+            // `0..=255` are at most `limit` (asserted), and `4 * nodes <= a.len()` (asserted).
+            // `rank_nodes_from_edges` and `recover_positions` write every node whole, number them
+            // `1..nodes` as they go, close both rings explicitly, and assert that every image
+            // strip id is in `1..=domain_end`.
+            // `project_gaps` numbers the strips `1..=ns` and writes each one's node whole, so no half
+            // is left from an earlier block, and asserts that every id in the image records is in
+            // `1..=ns`. It writes each gap's node whole, numbered from `ns + 1` to `last`, asserted
+            // below `most`. The links are 0, such a number or a strip's, and `nodes` is `last + 1`.
             // On the classic path, `node`, `append_to` and `close` establish I as they build the
             // arena (every link half is written 0 or a checked node id; every word is checked
             // against `limit`), and nothing else writes the arena before the elimination:
@@ -3365,8 +3437,8 @@ mod fused_seal_wire_tests {
             if k_ref.edges.len() < m_r as usize {
                 k_ref.edges.resize(m_r as usize, 0);
             }
-            wire_fwd_edges::<{ outq::CHUNK }, { outq::STRIDE }>(
-                &out_ref,
+            wire_fwd_edges::<{ outq::CHUNK }, { outq::STRIDE }, _>(
+                &out_ref[..],
                 &k_ref.spill,
                 &heads_r,
                 &k_ref.bands,

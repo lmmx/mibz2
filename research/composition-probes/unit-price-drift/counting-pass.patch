@@ -1,0 +1,133 @@
+diff --git a/src/open.rs b/src/open.rs
+index e02a343ba6..aedec2c152 100644
+--- a/src/open.rs
++++ b/src/open.rs
+@@ -2562,6 +2562,58 @@ impl<const FORCED: bool> OpenCellsOf<FORCED> {
+ /// (cap-127 splits), runs of at most `limit` rows add to `m`, and longer runs add one thick strip
+ /// (or, when holding the marked row `p`, one retained row plus up to two thick fragments).
+ fn within_cap(records: &[u16], p: u32, limit: u32, cap: Cap) -> bool {
++    if let Some((m, ns)) = count_rows(records, limit) {
++        // The marked row can only add one retained row, and add or remove one strip, so the
++        // counts decide every block but one lying exactly on a bound.
++        if m < cap.m && (ns as usize) < cap.strips {
++            return true;
++        }
++        if m > cap.m || ns as usize > cap.strips.saturating_add(1) {
++            return false;
++        }
++    }
++    within_cap_exact(records, p, limit, cap)
++}
++
++/// The retained rows and thick strips of injective records before the marked row is split out:
++/// one branch-free pass the compiler vectorises. `None` when two adjacent records share a byte
++/// without the first being a full 127 (they would merge into one run), or on no records.
++fn count_rows(records: &[u16], limit: u32) -> Option<(u32, u32)> {
++    // 128 widths of at most `limit` rows cannot overflow a 16-bit lane
++    const LANE: usize = 128;
++    const { assert!(LANE as u32 * LIMIT <= u16::MAX as u32) };
++    let limit = limit.min(LIMIT) as u16;
++    let first = records.first()? & 0xFF;
++    let mut m = if first <= limit { u32::from(first) } else { 0 };
++    let mut ns = u32::from(first > limit);
++    let mut add = |before: &[u16], these: &[u16]| {
++        let (mut thin, mut thick, mut merges) = (0u16, 0u16, 0u16);
++        for (&x, &y) in before.iter().zip(these) {
++            let w = y & 0xFF;
++            let rows = if w <= limit { w } else { 0 };
++            let strip = u16::from(w > limit);
++            // a record continuing its predecessor's run was counted with that run
++            let same = if (x ^ y) < 0x100 { 0xFFFF } else { 0 };
++            thin = thin.wrapping_add(rows).wrapping_sub(rows & same);
++            thick = thick.wrapping_add(strip).wrapping_sub(strip & same);
++            merges |= same & ((x & 0xFF) ^ 127);
++        }
++        m += u32::from(thin);
++        ns += u32::from(thick);
++        merges == 0
++    };
++    let mut before = records[..records.len() - 1].chunks_exact(LANE);
++    let mut these = records[1..].chunks_exact(LANE);
++    for (x, y) in before.by_ref().zip(these.by_ref()) {
++        if !add(x, y) {
++            return None;
++        }
++    }
++    add(before.remainder(), these.remainder()).then_some((m, ns))
++}
++
++/// [`within_cap`] one maximal run at a time, for any records and the marked row's exact split
++fn within_cap_exact(records: &[u16], p: u32, limit: u32, cap: Cap) -> bool {
+     let (mut pos, mut m, mut ns) = (0u32, 0u32, 0usize);
+     let mut i = 0;
+     while i < records.len() {
+diff --git a/src/open/dense.rs b/src/open/dense.rs
+index f7d85bd540..b5f3e6bcc2 100644
+--- a/src/open/dense.rs
++++ b/src/open/dense.rs
+@@ -84,6 +84,65 @@ fn dense_band_gate_edges() {
+     assert_eq!(ForcedOpenCells::cap(500, 1000, 0), Some(Cap::NONE));
+ }
+ 
++/// The one-pass count decides exactly as the run-by-run walk does, at every cap around the true
++/// counts, for every kind of record list: injective or not, split at 127, short, long and empty,
++/// with the marked row anywhere (outside the block included)
++#[test]
++fn counted_admission_matches_the_exact_walk() {
++    let mut g = Lcg(0x636f_756e);
++    let (mut counted, mut walked) = (0, 0);
++    for i in 0..3_000 {
++        let len = [0, 1, 2, 127, 128, 129, 130, 257, 1 + g.below(700) as usize][i % 9];
++        let merges = i % 4 == 0;
++        let mut recs: Vec<u16> = Vec::new();
++        let mut c = 0u16;
++        while recs.len() < len {
++            c = (c + 1 + g.below(254) as u16) % 256;
++            let mut w =
++                [1, 1 + g.below(16), 15 + g.below(4), 1 + g.below(600)][g.below(4) as usize];
++            while w > 0 && recs.len() < len {
++                let take = w.min(127);
++                recs.push((c << 8) | take as u16);
++                w -= take;
++            }
++            if merges && g.below(9) == 0 && recs.len() < len {
++                recs.push((c << 8) | (1 + g.below(127) as u16));
++            }
++        }
++        match count_rows(&recs, LIMIT) {
++            Some(_) => counted += 1,
++            None => walked += 1,
++        }
++        let n: u32 = recs.iter().map(|r| u32::from(r & 0xFF)).sum();
++        for p in [0, g.below(n + 1), n.saturating_sub(1), n + 9] {
++            let (mut m, mut ns, mut pos) = (0u32, 0usize, 0u32);
++            maximal(&recs, |_, _, w| {
++                if w <= LIMIT {
++                    m += w;
++                } else {
++                    ns += 1;
++                }
++                pos += w;
++            });
++            assert_eq!(pos, n);
++            for cm in m.saturating_sub(2)..=m + 2 {
++                for strips in ns.saturating_sub(2)..=ns + 2 {
++                    let cap = Cap { m: cm, strips };
++                    assert_eq!(
++                        within_cap(&recs, p, LIMIT, cap),
++                        within_cap_exact(&recs, p, LIMIT, cap),
++                        "case {i}, p {p}, {cap:?}, m {m}, ns {ns}"
++                    );
++                }
++            }
++        }
++    }
++    assert!(
++        counted > 1_000 && walked > 200,
++        "counted {counted}, walked {walked}"
++    );
++}
++
+ /// `try_run`'s cap, exactly: a block is taken at its own retained rows and thick strips and
+ /// refused one below either, whichever of the queues' cold path (`over`) or the pass's end
+ /// sees it; a refused block leaves the kernel to decode the next exactly, and takes no chunk

@@ -1,0 +1,36 @@
+B/default/train
+  VM total medians ms 66.8243 / 21.3952, ns per maximal run 8.7548 / 2.8030, ratio 3.1233
+  x4 transfer 424.8951 core-ms, 7.0168 ns/run, allowed +1.3497, fixed +1.0060, fused 3.2233, fused-high 3.2611
+  optimistic wall ms paid 177.2503, all post Pass1 gone 165.4435. Need VM scale <= 0.1542 or <= 0.3725 fused-high vs 0.8015 inferred
+  zero-gain fused-high ns/run 4.0972. Peak live scratch B 497056 (excludes stack, capacity)
+B/default/hold
+  VM total medians ms 65.8471 / 21.1635, ns per maximal run 8.7694 / 2.8185, ratio 3.1113
+  x4 transfer 423.2658 core-ms, 6.9870 ns/run, allowed +1.3106, fixed +0.9763, fused 3.1890, fused-high 3.2271
+  optimistic wall ms paid 177.3239, all post Pass1 gone 165.4820. Need VM scale <= 0.1494 or <= 0.3680 fused-high vs 0.7967 inferred
+  zero-gain fused-high ns/run 4.0629. Peak live scratch B 623324 (excludes stack, capacity)
+B/default/all
+  VM total medians ms 132.6714 / 42.5588, ns per maximal run 8.7620 / 2.8107, ratio 3.1174
+  x4 transfer 424.0849 core-ms, 7.0020 ns/run, allowed +1.3299, fixed +0.9910, fused 3.2059, fused-high 3.2438
+  optimistic wall ms paid 177.2892, all post Pass1 gone 165.4649. Need VM scale <= 0.1518 or <= 0.3702 fused-high vs 0.7991 inferred
+  zero-gain fused-high ns/run 4.0798. Peak live scratch B 623324 (excludes stack, capacity)
+B/jcc32/train
+  VM total medians ms 65.7640 / 20.8475, ns per maximal run 8.6158 / 2.7313, ratio 3.1545
+  x4 transfer 429.1397 core-ms, 7.0869 ns/run, allowed +1.3497, fixed +1.0060, fused 3.2233, fused-high 3.2611
+  optimistic wall ms paid 177.6920, all post Pass1 gone 165.8852. Need VM scale <= 0.1567 or <= 0.3785 fused-high vs 0.8225 inferred
+  zero-gain fused-high ns/run 4.0972. Peak live scratch B 497056 (excludes stack, capacity)
+B/jcc32/hold
+  VM total medians ms 63.0798 / 20.8872, ns per maximal run 8.4009 / 2.7817, ratio 3.0200
+  x4 transfer 410.8416 core-ms, 6.7820 ns/run, allowed +1.3106, fixed +0.9763, fused 3.1890, fused-high 3.2271
+  optimistic wall ms paid 176.0309, all post Pass1 gone 164.1891. Need VM scale <= 0.1560 or <= 0.3841 fused-high vs 0.8073 inferred
+  zero-gain fused-high ns/run 4.0629. Peak live scratch B 623324 (excludes stack, capacity)
+B/jcc32/all
+  VM total medians ms 128.8437 / 41.7347, ns per maximal run 8.5093 / 2.7563, ratio 3.0872
+  x4 transfer 419.9819 core-ms, 6.9342 ns/run, allowed +1.3299, fixed +0.9910, fused 3.2059, fused-high 3.2438
+  optimistic wall ms paid 176.8622, all post Pass1 gone 165.0379. Need VM scale <= 0.1563 or <= 0.3812 fused-high vs 0.8149 inferred
+  zero-gain fused-high ns/run 4.0798. Peak live scratch B 623324 (excludes stack, capacity)
+Unchanged route projections, ms x1. Only an Open route can incur the change.
+text 8 11.33138 0.0
+runs 1 1.635796 0.0
+pattern 6 5.16502 0.0
+records 3 13.954902 0.0
+random 3 13.927477 0.0

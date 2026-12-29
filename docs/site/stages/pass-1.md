@@ -6,6 +6,8 @@ description: "Stage 3 of mibz2: Pass 1 symbol counting, BWT column layout, thick
 
 With the run records of the Burrows–Wheeler last column $L$ in hand, the decoder enters Open's inversion pipeline. A classical bzip2 decoder would now write out a full $4n$-byte navigation table assigning every single row $i \in [0, n)$ its Last-to-First successor $\mathrm{LF}(i)$. Open refuses to pay that cost on compressible text. Instead, Pass 1 makes a single linear sweep over the run records, splitting the column into two classes: short ("thin") runs of at most sixteen rows, whose retained rank coordinates are appended to per-byte queues inside the block's own output buffer, and long ("thick") runs wider than sixteen rows, which are recorded as compact strips for [induction and elimination](induction.md).
 
+**Since 0.5.38, `decode_parallel` usually skips this stage.** With AVX2, at least eight physical cores and at least as many threads as cores, its [move-to-front stage](mtf-and-runs.md) queues the ranks and lists the strips itself, because it already knows each run's byte, width and position when it would have written the record. There is then no run record to write and no sweep to read it back. On an i9-10900K with ten threads, four Wikidata copies took 0.96 of the time against the same source without it ([#3940](https://github.com/lmmx/mibz2/pull/3940)). Since 0.5.39 the readers skip it too, with AVX2, whatever the number of threads or cores ([#4027](https://github.com/lmmx/mibz2/pull/4027)). Blocks the new front declines still run Pass 1 as described here, and the measurements on this page are of that separate stage.
+
 <!-- stages:begin pass-1-summary -->
 | Dimension | Measured value (Wikidata x4 / 233 Open blocks) |
 |---|---|
@@ -74,10 +76,10 @@ Pass 1 lives in `src/open.rs` (`construct_first_slot8`, `process_chunk_slot8_avx
 | Function | Source | Role |
 |---|---|---|
 | [`Kernel::construct_capped`](https://github.com/lmmx/mibz2/blob/master/src/open.rs#L696) | [src/open.rs:696](https://github.com/lmmx/mibz2/blob/master/src/open.rs#L696) | Entry point allocating scratch and orchestrating Pass 1, induction, and wiring under the admission cap. |
-| [`Kernel::construct_first_slot8`](https://github.com/lmmx/mibz2/blob/master/src/open.rs#L774) | [src/open.rs:774](https://github.com/lmmx/mibz2/blob/master/src/open.rs#L774) | Drives Pass 1 over compact run records using 8-byte `(cur, end)` queue descriptors (`Slot8`). |
+| [`Kernel::construct_first_slot8`](https://github.com/lmmx/mibz2/blob/master/src/open.rs#L911) | [src/open.rs:911](https://github.com/lmmx/mibz2/blob/master/src/open.rs#L911) | Drives Pass 1 over compact run records using 8-byte `(cur, end)` queue descriptors (`Slot8`). |
 | [`process_chunk_slot8_avx2`](https://github.com/lmmx/mibz2/blob/master/src/open.rs#L516) | [src/open.rs:516](https://github.com/lmmx/mibz2/blob/master/src/open.rs#L516) | AVX2 hot loop broadcasting rank `m + iota` via 32-byte unaligned stores for thin runs (`w <= 16`). |
 | [`take_thick`](https://github.com/lmmx/mibz2/blob/master/src/open.rs#L398) | [src/open.rs:398](https://github.com/lmmx/mibz2/blob/master/src/open.rs#L398) | Outlined handler merging width-127 continuations and appending thick strips (`w > 16`) for elimination. |
-| [`OutQMeta::push_slow`](https://github.com/lmmx/mibz2/blob/master/src/open/outq.rs#L491) | [src/open/outq.rs:491](https://github.com/lmmx/mibz2/blob/master/src/open/outq.rs#L491) | Allocates a new queue chunk inside the block's output buffer when a per-byte queue fills. |
+| [`OutQMeta::push_slow`](https://github.com/lmmx/mibz2/blob/master/src/open/outq.rs#L560) | [src/open/outq.rs:560](https://github.com/lmmx/mibz2/blob/master/src/open/outq.rs#L560) | Allocates a new queue chunk inside the block's output buffer when a per-byte queue fills. |
 | [`extra::sparse`](https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/extension/count.rs#L37) | [research/composition-probes/carried-facts/extension/count.rs:37](https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/extension/count.rs#L37) | Research census. Compare certified bursts with width-16 conservative bounds. |
 <!-- stages:end pass-1-rust-table -->
 

@@ -1,0 +1,4 @@
+kind	statement	evidence	assumptions
+observation	With output memory matched, the direct route costs 1.082-1.088 of the in-memory reader on master and 1.005-1.019 with #3940: that change removes the whole difference in decoder work	results/score.txt	4-vCPU VM, 4 workers, three corpora, 40 rotated rounds
+observation	lbzip2-made streams split each 900,000-byte chunk into a full block and at most a runt, so the start of every chunk is known without decoding what comes before it	probe/lengths.rs	full -9 chunks; a stream cut mid-chunk shifts all later places by one constant
+conjecture	Building a block inside its own output pages removes 7,450 last-level misses a block with a 2 MiB cache share; no gain on a VM with a 260 MiB cache, untested on the i9	results/cachegrind-c07-w1.txt	one worker, simulated 2 MiB 16-way last level, no prefetcher, kernel zeroing not simulated

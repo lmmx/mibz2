@@ -1,0 +1,20 @@
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+binary: rustc
+commit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67
+commit-date: 2026-10-13
+host: x86_64-unknown-linux-gnu
+release: 1.99.1
+LLVM version: 23.1.1
+base 4ecd14a3c478a9680ddfe767bd6d27dd676f43178ea75f9fbc6ea51b5788db21
+0000000000040870 <mibz2::bwt::room_segments::<32, 1, true>>: 1362 {'shr': 16, 'prefetcht0': 11, 'cmovb': 1, 'tzcnt': 1}
+   test   %edx,%edx | js     415d8 <mibz2::bwt::room_segments::<32, 1, true>+0xd68> | mov    %dl,-0x300(%rax) | shr    $0x8,%edx | mov    %edx,0x80(%rsp,%rcx,4) | prefetcht0 (%r14,%rdx,4) | mov    0x84(%rsp,%rcx,4),%edx
+0000000000052e90 <mibz2::runs::fill_avx2_trusted>: 67 {'vpbroadcastd': 2, 'movzwl': 1, 'movzbl': 1, 'shr': 1, 'vpaddd': 2, 'vmovdqu': 1}
+   vmovd  %ebx,%xmm2 | vpbroadcastd %xmm2,%ymm2 | vpaddd %ymm0,%ymm2,%ymm2 | vmovdqu %ymm2,(%rax,%rsi,4) | add    $0x8,%rsi | vpaddd %ymm1,%ymm2,%ymm2 | cmp    %r9,%rsi
+guarded 9c562dfee700ebc8a098c07dd222008fcfc4d9268ddcaf96a9d040ff8bd2c049
+0000000000040a30 <mibz2::bwt::room_segments::<32, 1, true>>: 1362 {'shr': 16, 'prefetcht0': 11, 'cmovb': 1, 'tzcnt': 1}
+   test   %edx,%edx | js     41798 <mibz2::bwt::room_segments::<32, 1, true>+0xd68> | mov    %dl,-0x300(%rax) | shr    $0x8,%edx | mov    %edx,0x80(%rsp,%rcx,4) | prefetcht0 (%r14,%rdx,4) | mov    0x84(%rsp,%rcx,4),%edx
+0000000000052fe0 <mibz2::runs::fill_avx2_trusted>: 67 {'vpbroadcastd': 2, 'movzwl': 1, 'movzbl': 1, 'shr': 1, 'vpaddd': 2, 'vmovdqu': 1}
+   vmovd  %ebx,%xmm2 | vpbroadcastd %xmm2,%ymm2 | vpaddd %ymm0,%ymm2,%ymm2 | vmovdqu %ymm2,(%rax,%rsi,4) | add    $0x8,%rsi | vpaddd %ymm1,%ymm2,%ymm2 | cmp    %r9,%rsi
+000000000006dc00 <<mibz2::bwt::Segmented as mibz2::bwt::InverseBwt>::invert_runs>: 93 {'movzbl': 1}
+000000000008a6a0 <mibz2::bwt::laps::invert>: 458 {'movzbl': 2, 'movzwl': 2, 'shr': 3, 'cmovb': 4, 'imul': 2}
+000000000008adf0 <<alloc::raw_vec::RawVec<mibz2::bwt::laps::Band>>::grow_one>: 40 {}

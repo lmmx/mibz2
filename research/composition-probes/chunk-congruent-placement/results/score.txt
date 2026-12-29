@@ -1,0 +1,30 @@
+routes-c03  fresh 95.4 ms  kept 87.0 ms  fused 87.2 ms
+  fresh/kept 1.090 [1.059, 1.123]  kept/fused 1.019 [0.996, 1.043]
+routes-c07  fresh 104.7 ms  kept 95.9 ms  fused 94.7 ms
+  fresh/kept 1.113 [1.093, 1.134]  kept/fused 1.014 [1.007, 1.021]
+routes-master-c03  fresh 101.3 ms  kept 93.3 ms  fused 86.8 ms
+  fresh/kept 1.092 [1.082, 1.102]  kept/fused 1.082 [1.067, 1.097]
+routes-master-c07  fresh 109.3 ms  kept 100.0 ms  fused 93.7 ms
+  fresh/kept 1.107 [1.085, 1.129]  kept/fused 1.082 [1.065, 1.100]
+routes-master-wd  fresh 92.9 ms  kept 81.7 ms  fused 74.6 ms
+  fresh/kept 1.162 [1.138, 1.186]  kept/fused 1.088 [1.063, 1.114]
+routes-wd  fresh 83.8 ms  kept 73.2 ms  fused 73.5 ms
+  fresh/kept 1.151 [1.125, 1.177]  kept/fused 1.005 [0.989, 1.022]
+oracle-c03
+  arm 0: call 1.000 [1.000, 1.000]  huff 62.2 front 77.3 induce 52.9 wire 23.5 edit 4.1 chase 47.5 spell 92.5 crc 7.1 call 100.0 blocks 385.5 finish 103.6
+  arm 1: call 0.967 [0.953, 0.982]  huff 61.9 front 76.9 induce 52.2 wire 23.5 edit 4.0 chase 41.0 spell 88.1 crc 7.0 call 96.6 blocks 373.4 finish 99.4
+  arm 2: call 0.972 [0.950, 0.995]  huff 62.0 front 77.1 induce 49.6 wire 15.8 edit 0.0 chase 41.1 spell 91.7 crc 17.0 call 96.7 blocks 372.0 finish 113.7
+  arm 3: call 0.987 [0.965, 1.009]  huff 62.2 front 102.7 induce 57.3 wire 24.8 edit 4.0 chase 41.4 spell 62.0 crc 7.0 call 98.0 blocks 379.0 finish 73.0
+  arm 4: call 0.971 [0.949, 0.992]  huff 61.8 front 101.6 induce 54.0 wire 16.9 edit 0.0 chase 40.6 spell 63.8 crc 16.6 call 96.7 blocks 374.0 finish 85.0
+oracle-c07
+  arm 0: call 1.000 [1.000, 1.000]  huff 68.7 front 78.9 induce 56.5 wire 25.8 edit 4.5 chase 46.5 spell 101.1 crc 7.8 call 101.6 blocks 394.3 finish 113.0
+  arm 1: call 1.014 [0.991, 1.036]  huff 69.3 front 79.9 induce 57.1 wire 26.2 edit 4.5 chase 44.4 spell 100.3 crc 7.9 call 102.0 blocks 394.8 finish 112.3
+  arm 2: call 1.002 [0.983, 1.022]  huff 69.4 front 79.6 induce 54.1 wire 17.6 edit 0.0 chase 44.5 spell 104.3 crc 19.4 call 102.8 blocks 397.3 finish 129.6
+  arm 3: call 1.012 [0.989, 1.036]  huff 69.4 front 105.6 induce 62.5 wire 27.2 edit 4.5 chase 44.2 spell 70.1 crc 7.9 call 102.5 blocks 397.5 finish 82.1
+  arm 4: call 1.000 [0.983, 1.017]  huff 69.3 front 106.1 induce 58.9 wire 18.9 edit 0.0 chase 44.5 spell 72.3 crc 18.9 call 102.0 blocks 396.6 finish 96.5
+oracle-wd
+  arm 0: call 1.000 [1.000, 1.000]  huff 49.0 front 54.9 induce 57.7 wire 19.7 edit 4.5 chase 31.9 spell 98.6 crc 9.5 call 85.9 blocks 334.4 finish 112.5
+  arm 1: call 0.971 [0.943, 0.999]  huff 49.0 front 54.7 induce 57.8 wire 19.7 edit 4.5 chase 29.2 spell 95.8 crc 9.4 call 84.5 blocks 328.7 finish 109.5
+  arm 2: call 0.990 [0.947, 1.036]  huff 49.1 front 54.7 induce 54.2 wire 12.3 edit 0.0 chase 28.7 spell 98.4 crc 19.3 call 83.9 blocks 327.7 finish 124.6
+  arm 3: call 0.992 [0.955, 1.031]  huff 49.2 front 76.6 induce 66.0 wire 20.2 edit 4.5 chase 29.6 spell 66.9 crc 9.4 call 85.1 blocks 331.4 finish 80.4
+  arm 4: call 0.975 [0.940, 1.012]  huff 48.9 front 76.0 induce 62.7 wire 13.0 edit 0.0 chase 29.2 spell 69.2 crc 18.9 call 84.2 blocks 328.3 finish 94.5

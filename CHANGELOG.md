@@ -6,6 +6,36 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+## [0.5.39](https://github.com/lmmx/mibz2/compare/v0.5.38...v0.5.39) - 2026-12-27
+
+### Performance
+
+- `decode_parallel` is slightly faster on Wikidata. On an i9-10900K with 10 threads and every CPU allowed, four copies take 0.992 of the time (0.988 to 0.995), against the same source without the change.
+- `BzReader` and `BzReader::parallel` are faster on Wikidata at 1 to 6 threads. On an i9-10900K with one CPU a core they take 0.92 to 0.94 of the time, against the same source without the change. From 8 threads the time is unchanged. Peak memory rises by up to 7%, and incompressible data can take about 2% longer.
+- **Measured on the released versions,** on an i9-10900K against 0.5.38: with one Wikidata copy, `BzReader::parallel` takes 0.935 of the time at 1 thread (0.930 to 0.940), 0.951 at 2 (0.941 to 0.961) and 0.949 at 4 (0.920 to 0.979), and is level at 8 and 10; 12, 16 and 20 threads are unresolved, at 0.935 (0.872 to 1.003), 1.037 (0.974 to 1.103) and 1.024 (0.968 to 1.083). Its peak memory is 4% to 7% higher at 1 to 4 threads. With every CPU allowed, a `decode_parallel` call at 10 threads takes 0.979 on one copy (0.969 to 0.989) and 0.976 on four (0.959 to 0.993), which is 6.74 GB/s. With 10 threads pinned one to a core, one copy takes 1.6% longer (0.5% to 2.8%).
+## [0.5.38](https://github.com/lmmx/mibz2/compare/v0.5.37...v0.5.38) - 2026-12-25
+
+### Performance
+
+- `BzReader::parallel` reads compressed input where it arrived instead of copying it first. On an i9-10900K, against 0.5.37 with one later change that leaves Wikidata level, four Wikidata copies take 0.945 of the time at 10 threads and 0.926 at 16, with 11% to 18% less peak memory. **Trade-off:** in CI's benchmark at 4 threads, the synthetic *pattern* file takes 5.4% longer (1.3% to 9.7%, about 1 ms) and *random* data 4.5% longer (1.2% to 7.9%, about 1.6 ms). *Text* at 2 threads first measured 9.6% slower on the i9, and level (0.988 to 1.016) when measured again over 640 rounds.
+- `decode_parallel` is faster at 10 or more threads on Wikidata. On an i9-10900K with every CPU allowed, 10 threads take 0.96 of the time on four copies, 0.95 on 3,532 distinct blocks and 0.80 on data in 100 kB blocks, against the same source without the change. Peak memory rises by up to 4% on small blocks.
+- `decode_parallel` is faster on files that use all 256 byte values, such as executables. On an i9-10900K, an executable takes 0.78, 0.83 and 0.82 of the previous time at 4, 10 and 20 threads, and a shared library 0.71, 0.87 and 0.89. Wikidata is unchanged.
+- **Checked before release:** on an i9-10900K against 0.5.37, `BzReader::parallel` first measured 3.1% slower on *text* at 8 threads (0.1% to 6.2%, over 12 rounds), which failed the release check. Measured again over 640 rounds it is level, at 0.998 of the time (0.994 to 1.001), and the maintainer had agreed to publish on that condition.
+- **Measured on the released versions,** on an i9-10900K against 0.5.37: with one Wikidata copy, `BzReader::parallel` takes 0.967 of the time at 8 threads (0.952 to 0.983) and 0.957 at 10 (0.953 to 0.962), and 12 threads are unresolved at 1.01 (0.92 to 1.10). With every CPU allowed, a `decode_parallel` call at 10 threads takes 0.935 on one copy (0.917 to 0.953) and 0.917 on four (0.903 to 0.932), which is 6.67 GB/s.
+## [0.5.37](https://github.com/lmmx/mibz2/compare/v0.5.36...v0.5.37) - 2026-12-25
+
+### Performance
+
+- `BzReader::parallel` runs 6 workers instead of 7 when asked for 10 threads pinned one per core on a ten-core machine. On an i9-10900K, *text* takes 3% to 9% less time, varying by run, and peak memory is 4% to 12% lower; four Wikidata copies take about the same time.
+- `BzReader::parallel` runs 7 workers instead of 8 when asked for exactly 12 threads on a ten-core machine with its threads unpinned. On an i9-10900K, in the sweep that chose it, four Wikidata copies take about 2% less time and *text* about 12% less, with 6% to 9% less peak memory. **Not resolved:** in the release's comparison with 0.5.36 at 12 threads, one Wikidata copy takes 1.06 of the time, with a 95% interval of 1.00 to 1.13, and *text* 0.97 (0.94 to 1.00).
+- `BzReader::parallel` is much faster with 2 or 3 threads. On an i9-10900K one Wikidata copy takes 0.58 of 0.5.36's time at 2 threads and 0.52 at 3, with 0.54 and 0.44 of its peak memory; four copies take 0.58 and 0.56, and 1,200 distinct blocks 0.67 and 0.61. **Trade-off:** *text* at 2 threads takes about 1.5% longer (0.3 ms on a 16 ms call). **Flagged by CI:** the benchmark on this change measured `pattern`, a small repetitive corpus, 5.1% slower at 4 threads (0.6% to 9.8%). The maintainer accepted that for this change alone, given the gains at 2 and 3 threads. The release's own CI comparison measured 3.8% slower there and did not resolve it (2.0% faster to 10.0% slower).
+- **Measured on the released versions,** on an i9-10900K with one Wikidata copy: against 0.5.36, `BzReader::parallel` takes 0.61 of the time at 2 threads (0.59 to 0.62) and 0.986 at 10 (0.978 to 0.993), and 12 threads stay unresolved at 0.99 (0.92 to 1.06); a `decode_parallel` call takes 0.65 at 2 threads (0.63 to 0.66).
+## [0.5.36](https://github.com/lmmx/mibz2/compare/v0.5.35...v0.5.36) - 2026-12-24
+
+### Performance
+
+- `decode_parallel` decodes large outputs once instead of twice. On an i9-10900K a 1.68 GB Wikidata output takes 0.64 of 0.5.35's time at 10 threads and 0.63 at 20. Smaller repetitive data gains too: `pattern` 0.60 and 0.57, `runs` 0.53 and 0.54. Outputs of 839 MB that already fitted are unchanged.
+- `BzReader::parallel_in_memory` now decodes on the whole-block pool at low thread counts: 1 to 5 threads when the process has exactly that many CPUs, one a core, and 2 or 3 threads on 8 or more unpinned cores. On an i9-10900K, one Wikidata copy takes 0.59, 0.55, 0.52 and 0.85 of the previous route's time at 1, 2, 3 and 4 pinned threads, and 0.41 and 0.46 at 2 and 3 unpinned (both routes on 0.5.35's kernels; 5 pinned threads is interpolated). **Trade-off:** some *text* reads finish sooner but use more CPU: 13% less time for 37% more CPU at 4 pinned threads, 10% less for 18% more at 2 unpinned, and 11% less for 57% more at 3 unpinned. **Not measured:** the pinned case also covers every other machine or container with 1 to 5 single-thread CPUs, and only this i9 and a virtual machine have been timed. To keep the previous route, use `BzReader::parallel` over a `std::io::Cursor`.
 ## [0.5.35](https://github.com/lmmx/mibz2/compare/v0.5.34...v0.5.35) - 2026-12-22
 
 ### Performance

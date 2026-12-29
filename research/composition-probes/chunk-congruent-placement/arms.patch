@@ -1,0 +1,401 @@
+diff -ru base/src/open/out_tail_tour/program.rs inst/src/open/out_tail_tour/program.rs
+--- base/src/open/out_tail_tour/program.rs
++++ inst/src/open/out_tail_tour/program.rs
+@@ -29,6 +29,7 @@
+ #[derive(Default)]
+ pub(crate) struct Program {
+     pub(crate) len: usize,
++    raw: bool,
+     arena: Arena,
+     // Each descriptor is a segment in final order. The page links already
+     // exist. Keeping the first, last and tail count avoids a page rescan.
+@@ -73,15 +74,19 @@
+             return None;
+         }
+         let (codes, spelled) = (o.lens.len(), o.spelling.len());
+-        let Some(end) = interval_rle::edited_length(o, n, m, root, bits) else {
++        let tk = std::time::Instant::now();
++        self.raw = crate::placed::contiguous::mode() != 0 && crate::placed::contiguous::mode() % 2 == 0;
++        let Some(end) = (if self.raw { Some(n) } else { interval_rle::edited_length(o, n, m, root, bits) }) else {
+             // a refusal leaves the dictionary as it found it (the documented postcondition)
+             debug_assert_eq!((o.lens.len(), o.spelling.len()), (codes, spelled));
+             return None;
+         };
++        let tk = crate::placed::contiguous::tick(4, tk);
+         if end == 0 || end > 2 * n || o.lens.len() > stop as usize {
+             return None;
+         }
+         self.record(&mut o.edges[..m], root, bits, stop, n, pages, scratch)?;
++        crate::placed::contiguous::tick(5, tk);
+         // Reuse the previous job's vector allocations in this decoder.
+         std::mem::swap(&mut self.slots, &mut o.inline16);
+         std::mem::swap(&mut self.widths, &mut o.lens);
+@@ -128,16 +133,58 @@
+     }
+ 
+     pub(crate) fn finish(&self, scratch: &[u8], dst: &mut [u8], kernels: Kernels) -> Option<u32> {
++        if self.raw {
++            return self.emit_settled(scratch, dst, kernels);
++        }
+         if self.len != dst.len() {
+             return None;
+         }
+         self.emit(scratch, dst, kernels)
+     }
+ 
++    #[inline(never)]
++    fn emit_settled(&self, scratch: &[u8], dst: &mut [u8], k: Kernels) -> Option<u32> {
++        let mut s = Settle { at: 0, d: 0, raw: 0, crc: !0, runs: Vec::new(), tmp: Vec::new(), k };
++        let mut spill = Vec::new();
++        let mut tk = std::time::Instant::now();
++        for &(first, last, count) in &self.segments {
++            let mut p = first;
++            loop {
++                let words = if p == last { count as usize } else { PAGE_CODES };
++                let start = page_start(scratch.len(), p, U16_PAGE_BYTES);
++                let raw = scratch.get(start..start + words * 2)?;
++                let spelled = super::spell_program_page(
++                    raw, dst.get_mut(s.d..)?, &self.slots, &self.widths, &self.long, k.avx2);
++                if let Some(w) = spelled {
++                    s.d += w;
++                    s.raw += w;
++                    if s.d - s.at >= 8192 {
++                        tk = crate::placed::contiguous::tick(6, tk);
++                        s.settle(dst, &[], false)?;
++                        tk = crate::placed::contiguous::tick(7, tk);
++                    }
++                } else {
++                    // the raw bytes pass the end of the place: settle them from the side
++                    spill.clear();
++                    spill.resize(self.len.checked_sub(s.raw)? + 64 + words * INLINE, 0);
++                    let w = super::spell_program_page(
++                        raw, &mut spill, &self.slots, &self.widths, &self.long, k.avx2)?;
++                    s.raw += w;
++                    s.settle(dst, &spill[..w], false)?;
++                }
++                if p == last { break; }
++                p = self.arena.next_page[usize::from(p)];
++            }
++        }
++        s.settle(dst, &[], true)?;
++        (s.raw == self.len && s.d == dst.len()).then_some(!s.crc)
++    }
++
+     /// Spells each page directly in the assigned interval. The CRC is
+     /// folded over each completed 32 KiB tile while it is still hot.
+     #[inline(never)]
+     fn emit(&self, scratch: &[u8], dst: &mut [u8], k: Kernels) -> Option<u32> {
++        let mut tk = std::time::Instant::now();
+         let mut d = 0;
+         let mut at = 0;
+         let mut sum = !0;
+@@ -167,7 +214,9 @@
+                     d += self.spell(raw, dst.get_mut(d..)?)?;
+                 }
+                 if d - at >= TILE {
++                    tk = crate::placed::contiguous::tick(6, tk);
+                     sum = crc::update_with(sum, &dst[at..d], k);
++                    tk = crate::placed::contiguous::tick(7, tk);
+                     at = d;
+                 }
+                 if p == last {
+@@ -261,5 +310,59 @@
+     }
+ }
+ 
++struct Settle {
++    at: usize,
++    d: usize,
++    raw: usize,
++    crc: u32,
++    runs: Vec<crate::rle::Run>,
++    tmp: Vec<u8>,
++    k: Kernels,
++}
++
++impl Settle {
++    #[inline(never)]
++    fn settle(&mut self, dst: &mut [u8], more: &[u8], last: bool) -> Option<()> {
++        let data = &dst[self.at..self.d];
++        let keep = if last { 0 } else { data.len().min(4) };
++        if more.is_empty() {
++            let commit = data.len() - keep;
++            if !crc::has_rle1_quartet(&data[commit.saturating_sub(3)..]) {
++                if let crc::CleanRle1Result::Clean(c) =
++                    crc::try_update_clean_rle1_v6_with(self.crc, &data[..commit], self.k)
++                {
++                    self.crc = c;
++                    self.at += commit;
++                    return Some(());
++                }
++            }
++        }
++        self.tmp.clear();
++        self.tmp.extend_from_slice(data);
++        self.tmp.extend_from_slice(more);
++        if crate::rle::find_runs(&self.tmp, &mut self.runs, self.k).is_err() && last {
++            return None;
++        }
++        let (mut w, mut src) = (self.at, 0);
++        let at = self.at;
++        for &(j, b, c) in &self.runs {
++            let lit = &self.tmp[src..j as usize];
++            dst.get_mut(w..w + lit.len())?.copy_from_slice(lit);
++            w += lit.len();
++            let len = 4 + usize::from(c);
++            dst.get_mut(w..w + len)?.fill(b);
++            w += len;
++            src = j as usize + 5;
++        }
++        let rest = &self.tmp[src..];
++        dst.get_mut(w..w + rest.len())?.copy_from_slice(rest);
++        w += rest.len();
++        self.d = w;
++        self.at = w - if last { 0 } else { rest.len().min(4) };
++        self.crc = crc::update_with(self.crc, &dst[at..self.at], self.k);
++        Some(())
++    }
++}
++
+ #[cfg(test)]
+ mod checks;
+diff -ru base/src/open.rs inst/src/open.rs
+--- base/src/open.rs
++++ inst/src/open.rs
+@@ -774,6 +774,7 @@
+         self.predecessor = None;
+         self.rle_meta.first = starts(r.rows.0);
+         let tape = heads.free_offset(STRIDE);
++        let tk = std::time::Instant::now();
+         let cursors = self.induced_rank_edges(
+             ns,
+             n as u32,
+@@ -792,6 +793,7 @@
+             return None;
+         }
+         stats.table_bytes = 4 * m as usize;
++        let tk = crate::placed::contiguous::tick(2, tk);
+         wire_fwd_edges::<CHUNK, STRIDE>(
+             out,
+             &r.queues.spill,
+@@ -804,6 +806,7 @@
+             &mut self.extra,
+             &mut self.rle_meta,
+         );
++        crate::placed::contiguous::tick(3, tk);
+         Some((stats, r.mark, bits))
+     }
+ 
+@@ -3706,7 +3709,7 @@
+         plan: &mut Program,
+         k: Kernels,
+     ) -> Option<usize> {
+-        self.open.rle_meta.enabled = true;
++        self.open.rle_meta.enabled = crate::placed::contiguous::mode() % 2 != 0 || crate::placed::contiguous::mode() == 0;
+         let built = self.open.construct_ranks(&runs.ranks, work, k.avx2);
+         self.open.rle_meta.enabled = false;
+         let (stats, root, bits) = built?;
+diff -ru base/src/placed/contiguous/budget.rs inst/src/placed/contiguous/budget.rs
+--- base/src/placed/contiguous/budget.rs
++++ inst/src/placed/contiguous/budget.rs
+@@ -111,7 +111,9 @@
+     mut extend: impl FnMut(&mut Vec<u8>, usize, usize) -> Option<()>,
+ ) -> Option<(Vec<u8>, usize)> {
+     let workers = workers.clamp(1, MAX_WORKERS);
++    let tk = std::time::Instant::now();
+     let bits = candidates(data, workers)?;
++    let tk = tick(8, tk);
+     let mut decode = Decode::new(data, &bits, 1)?;
+     let shape = budget(data, &bits, &decode.levels, workers)?;
+     let mut dst = first(shape.capacity.min(limit))?;
+@@ -147,9 +149,13 @@
+         };
+         grow_toward(&mut dst, at, want, grown.max(want).min(limit), &mut extend)?;
+     }
++    let tk = tick(9, tk);
+     drop(carry);
++    drop(decode);
++    let tk = tick(10, tk);
+     dst.truncate(at);
+     dst.shrink_to_fit();
++    tick(11, tk);
+     Some((dst, shape.workers))
+ }
+ 
+diff -ru base/src/placed/contiguous.rs inst/src/placed/contiguous.rs
+--- base/src/placed/contiguous.rs
++++ inst/src/placed/contiguous.rs
+@@ -33,6 +33,8 @@
+ /// Budget one production assembly piece per block. The format's 900,000
+ /// rows limit the inverted input to RLE1, not the number of output bytes.
+ const PER_BLOCK: usize = 1 << 20;
++/// log
++pub static LOG: Mutex<Vec<(u8, usize, u64)>> = Mutex::new(Vec::new());
+ 
+ /// Same disjoint probe intervals as `pooled::block_magics`. Check the
+ /// metadata limit every 64 KiB even inside an adversarial stripe, before a
+@@ -81,6 +83,7 @@
+     #[cfg(feature = "out-scratch-flat")]
+     program: Option<Box<crate::open::Program>>,
+     pre: Vec<u8>,
++    tape: Vec<u8>,
+     runs: Vec<Run>,
+     settled_crc: Option<u32>,
+ }
+@@ -119,7 +122,9 @@
+         level: u32,
+         buf: &mut Buffer,
+         k: Kernels,
++        place: &mut [u8],
+     ) -> Option<Plan> {
++        let tk = std::time::Instant::now();
+         let mut br = Bits::at(item_window(data, bit), bit);
+         let (CompactItem::Block(b), _) = block::read_item_compact_with_scratch(
+             &mut br,
+@@ -144,14 +149,20 @@
+         let len = if s.inverse.reads_runs() && runs::takes_runs_compact(&b) {
+             #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+             if b.max_len >= 65_536 {
+-                if let Some(n) = runs::ranks::try_front(&b, &mut s.runs, &mut s.rle, k) {
++                let tk = tick(0, tk);
++                let work: &mut [u8] = if mode() >= 3 && mode() != 5 && place.len() >= 800_000 { &mut *place } else {
++                    if s.rle.len() < b.max_len + 16 { s.rle.resize(b.max_len + 16, 0); }
++                    &mut s.rle
++                };
++                if let Some(n) = runs::ranks::try_front(&b, &mut s.runs, work, k) {
++                    tick(1, tk);
+                     if n >= 65_536 {
+                         let program = buf.program.get_or_insert_with(Box::default);
+                         if let Some(len) = s.inverse.try_program_ranks(
+                             &s.runs,
+                             n,
+-                            &mut s.rle,
+-                            &mut buf.pre,
++                            work,
++                            if mode() == 5 { &mut buf.tape } else { &mut buf.pre },
+                             program,
+                             k,
+                         ) {
+@@ -175,7 +186,7 @@
+                 let program = buf.program.get_or_insert_with(Box::default);
+                 if let Some(len) =
+                     s.inverse
+-                        .try_program(&s.runs, n, ptr, &mut s.rle, &mut buf.pre, program, k)
++                        .try_program(&s.runs, n, ptr, &mut s.rle, if mode() == 5 { &mut buf.tape } else { &mut buf.pre }, program, k)
+                 {
+                     self.syms = b.syms;
+                     return Some(Plan {
+@@ -251,7 +262,7 @@
+         #[cfg(feature = "out-scratch-flat")]
+         if let Some(prog) = &self.program {
+             if prog.len != 0 {
+-                return prog.finish(&self.pre, dst, k);
++                return prog.finish(if mode() == 5 { &self.tape } else { &self.pre }, dst, k);
+             }
+         }
+         // A literal block is already contiguous. Read the CRC from hot
+@@ -299,6 +310,7 @@
+ enum Work<'a> {
+     Plan(usize, Buffer),
+     Finish(Buffer, &'a mut [u8], u32),
++    Here(usize, Buffer, &'a mut [u8]),
+ }
+ 
+ struct State<'a> {
+@@ -354,6 +366,12 @@
+             if st.next < st.pending.len() && st.next - i < self.window {
+                 let n = st.next;
+                 st.next += 1;
++                if mode() != 0 && mode() != 5 {
++                    let len = LENS.lock().unwrap()[n];
++                    let (dst, tail) = mem::take(&mut st.tail).split_at_mut(len);
++                    st.tail = tail;
++                    return Some(Work::Here(n, st.free.pop().unwrap_or_default(), dst));
++                }
+                 return Some(Work::Plan(n, st.free.pop().unwrap_or_default()));
+             }
+             st = self.moved.wait(st).unwrap();
+@@ -370,8 +388,23 @@
+     ) -> Option<()> {
+         while let Some(job) = self.take() {
+             match job {
++                Work::Here(i, mut buf, dst) => {
++                    let t0 = std::time::Instant::now();
++                    let plan = decoder.plan(data, bits[i], levels[i], &mut buf, k, &mut dst[..])?;
++                    LOG.lock().unwrap().push((0, dst.len(), t0.elapsed().as_nanos() as u64));
++                    let t0 = std::time::Instant::now();
++                    if buf.finish(dst, k)? != plan.crc { return None; }
++                    LOG.lock().unwrap().push((1, dst.len(), t0.elapsed().as_nanos() as u64));
++                    let mut st = self.state.lock().unwrap();
++                    st.plans[i] = Some(plan);
++                    st.front += 1;
++                    st.free.push(buf);
++                    self.moved.notify_all();
++                }
+                 Work::Plan(i, mut buf) => {
+-                    let plan = decoder.plan(data, bits[i], levels[i], &mut buf, k)?;
++                    let t0 = std::time::Instant::now();
++                    let plan = decoder.plan(data, bits[i], levels[i], &mut buf, k, &mut [])?;
++                    LOG.lock().unwrap().push((0, plan.len, t0.elapsed().as_nanos() as u64));
+                     let mut st = self.state.lock().unwrap();
+                     st.plans[i] = Some(plan);
+                     st.pending[i] = Some(buf);
+@@ -380,9 +413,12 @@
+                     }
+                 }
+                 Work::Finish(buf, dst, stored) => {
++                    let t0 = std::time::Instant::now();
++                    let l = dst.len();
+                     if buf.finish(dst, k)? != stored {
+                         return None;
+                     }
++                    LOG.lock().unwrap().push((1, l, t0.elapsed().as_nanos() as u64));
+                     self.state.lock().unwrap().free.push(buf);
+                 }
+             }
+@@ -908,3 +944,14 @@
+ pub mod budget;
+ #[doc(hidden)]
+ pub use budget::decode_direct_within;
++
++/// stage log
++pub static ST: [std::sync::atomic::AtomicU64; 12] = [const { std::sync::atomic::AtomicU64::new(0) }; 12];
++/// tick
++pub fn tick(i: usize, t: std::time::Instant) -> std::time::Instant { ST[i].fetch_add(t.elapsed().as_nanos() as u64, std::sync::atomic::Ordering::Relaxed); std::time::Instant::now() }
++
++/// 0 base, 1 places given (metadata kept), 2 places given (no metadata, run-aware settle)
++pub static MODE: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
++/// oracle lengths
++pub static LENS: Mutex<Vec<usize>> = Mutex::new(Vec::new());
++pub(crate) fn mode() -> u8 { MODE.load(std::sync::atomic::Ordering::Relaxed) }
+diff -ru base/src/runs/ranks.rs inst/src/runs/ranks.rs
+--- base/src/runs/ranks.rs
++++ inst/src/runs/ranks.rs
+@@ -56,7 +56,7 @@
+ pub(crate) fn try_front(
+     b: &crate::block::CompactSymbols,
+     r: &mut Runs,
+-    out: &mut Vec<u8>,
++    out: &mut [u8],
+     k: Kernels,
+ ) -> Option<usize> {
+     if !k.avx2
+@@ -99,7 +99,7 @@
+     b: &crate::block::CompactSymbols,
+     syms: &[u8],
+     f: &mut Runs,
+-    dst: &mut Vec<u8>,
++    dst: &mut [u8],
+ ) -> Option<usize> {
+     use std::arch::x86_64::*;
+     use std::mem::MaybeUninit;
+@@ -189,9 +189,6 @@
+     if literals * 100 > b.max_len * MAX_LITERALS {
+         return None;
+     }
+-    if dst.len() < b.max_len + 16 {
+-        dst.resize(b.max_len + 16, 0);
+-    }
+     let sr = &mut f.ranks;
+     let strip_cap = (m_syms + 4).min(MAX_STRIPS);
+     sr.strips.clear();

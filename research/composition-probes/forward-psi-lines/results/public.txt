@@ -1,0 +1,40 @@
+Running tests/decode.rs
+test bad_header_fields ... ok
+test corrupted_tables_and_selectors ... ok
+test corrupted_symbols ... ok
+test block_ranges ... ok
+test block_size_levels ... ok
+test multi_stream ... ok
+test oversized_runs ... ok
+test crc_errors ... ok
+test randomised_blocks_refused ... ok
+test parallel_any_chunking ... ok
+test reader_stops_early ... ok
+test truncation_and_trailing_bytes ... ok
+test every_level_and_shape ... ok
+test crafted_blocks_match_libbzip2 ... ok
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 191.92s
+Running tests/in_place.rs
+test errors_end_as_the_separate_buffer_path_does ... ok
+test a_scratch_reused_after_an_error_decodes_exactly ... ok
+test a_kernel_that_falls_back_changes_nothing ... ok
+test a_scratch_reused_across_levels_and_short_blocks ... ok
+test the_parallel_decoder_in_place ... ok
+test segmented_in_place_equals_segmented_into_its_own_buffer ... ok
+test every_sample_decodes_exactly_in_place ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 16.06s
+Running tests/lazy_workers.rs
+test both_kernels_one_output_at_every_thread_count ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.51s
+Running tests/read_api.rs
+test empty_stream_read_to_end_and_string ... ok
+test mid_stream_crc_error_keeps_preceding_blocks_and_is_sticky ... ok
+test read_to_string_invalid_utf8_rolls_back_cleanly ... ok
+test partial_read_and_fill_buf_then_read_to_end ... ok
+test multi_stream_and_prepopulated_buffers ... ok
+test truncated_stream_returns_invalid_data_and_preserves_string_prefix ... ok
+test expansive_single_block_and_multiblock_parity ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.23s
+Running tests/reader_panic.rs
+test a_panicking_source ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.47s

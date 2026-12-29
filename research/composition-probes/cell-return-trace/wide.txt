@@ -1,0 +1,5 @@
+alphabet 2 to 9, cases 32776
+alphabet 3 to 7, cases 85296
+counterexample L=5^22 3 1^33, mark=18, [16,32) labels [5, 5, 256, 5, 5, 5, 256, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+all 119313 short-area 19245 max_height 899999 max_boundary_cuts 7 failures 0
+cross-chunk additional 60 failures 0

@@ -77,6 +77,9 @@ impl Links for Wide {
 
 /// The node count up to which `Narrow` links serve: ids 0..=65535
 const NARROW_NODES: usize = 1 << 16;
+/// The most strips a construction with `Narrow` links holds (`Kernel::nodes_most`)
+#[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+pub(crate) const NARROW_STRIPS: usize = NARROW_NODES / 3 - 1;
 
 /// Four arena words hold either 15 payload bytes plus a length byte, or
 /// two child ids, their combined length and a tagged spelling offset. An

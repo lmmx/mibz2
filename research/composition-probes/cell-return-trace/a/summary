@@ -1,0 +1,7 @@
+activated [(('wikidata', 'open_dense'), 35), (('wikidata', 'open_outright'), 198)]
+bypassed [(('pattern', 'non_open_runs_segmented'), 6), (('random', 'non_open_col_segmented'), 3), (('records', 'non_open_col_segmented'), 3), (('runs', 'non_open_cap_reject_segmented'), 1), (('text', 'non_open_cap_reject_segmented'), 4), (('text', 'non_open_runs_segmented'), 4), (('wikidata', 'non_open_col_segmented'), 48), (('wikidata', 'non_open_runs_segmented'), 150)]
+index n m H B U gaps actions A nonempty unit_work longest cuts multi repaired repairs chart output steps metadata spiral tail
+split U+B gaps actions cells cuts multi repaired repairs extra_pct longest max_chart max_output max_total steps spirals
+train 5811482 252833 640685 6581184 600494 73325 741222 836153 14.387948 8692 634640 998304 1632944 1299259 0
+held 6261131 265103 658948 6524939 617823 69460 773471 864711 13.810780 7172 634640 998304 1632944 1369711 0
+all 12072613 517936 1299633 13106123 1218317 142785 1514693 1700864 14.088615 8692 634640 998304 1632944 2668970 0

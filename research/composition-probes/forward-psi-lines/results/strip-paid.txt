@@ -1,0 +1,38 @@
+text blocks 56 rows 48967240 delivered 48968936
+  base medians {'c': 83.0575, 'e': 215.3173, 'cw': 83.1472, 'ew': 233.6661, 'wall': 602.7861, 'ce': 287.8851, 't': 580}
+  peak capacities TT, other, segments, output 7199912 0 3334626 1799962 median RSS KiB 80372
+  strip medians {'c': 150.3212, 'e': 149.2605, 'cw': 150.3213, 'ew': 157.2765, 'wall': 666.5665, 'ce': 298.9392, 't': 640}
+  peak capacities TT, other, segments, output 0 2380158 919534 899982 median RSS KiB 76684
+  c 1.7264 [1.2299, 2.4234]
+  e 0.7158 [0.5851, 0.8756]
+  ce 1.0030 [0.7868, 1.2786]
+  t 0.9826 [0.7089, 1.3621]
+  wall 0.9837 [0.7265, 1.3319]
+  cut 0.30673 Cmax0 Cmax5 Cmax10%excess actual joint 149.1143 120.1143 178.9518 150.3212 1.0030
+  pressure remaining 88.7931 ms
+  storage joint pressure [True, True, True]
+wiki blocks 107 rows 95688265 delivered 97200000
+  base medians {'c': 149.1935, 'e': 497.1998, 'cw': 159.0365, 'ew': 499.2207, 'wall': 1307.9816, 'ce': 657.8722, 't': 1260}
+  peak capacities TT, other, segments, output 7180208 0 6895520 1795036 median RSS KiB 141312
+  strip medians {'c': 240.241, 'e': 276.6576, 'cw': 249.0859, 'ew': 286.8211, 'wall': 1069.9226, 'ce': 516.8986, 't': 1040}
+  peak capacities TT, other, segments, output 376 2380158 918769 1798434 median RSS KiB 134160
+  c 1.6039 [1.2074, 2.1306]
+  e 0.5888 [0.4564, 0.7597]
+  ce 0.8221 [0.6394, 1.0571]
+  t 0.8231 [0.6440, 1.0519]
+  wall 0.7867 [0.5962, 1.0380]
+  cut 0.32202 Cmax0 Cmax5 Cmax10%excess actual joint 369.7357 306.7357 434.3751 240.2410 0.8221
+  storage joint pressure [True, True, True]
+pattern blocks 112 rows 100400000 delivered 100400000
+  base medians {'c': 47.4422, 'e': 333.2769, 'cw': 46.3678, 'ew': 333.2908, 'wall': 509.6069, 'ce': 385.7367, 't': 500}
+  peak capacities TT, other, segments, output 3599956 0 4250850 899981 median RSS KiB 108784
+  strip medians {'c': 61.7067, 'e': 276.0786, 'cw': 61.7023, 'ew': 276.14, 'wall': 455.749, 'ce': 332.9705, 't': 450}
+  peak capacities TT, other, segments, output 0 2380158 919533 899981 median RSS KiB 104220
+  c 1.2560 [1.1183, 1.4107]
+  e 0.8232 [0.6921, 0.9791]
+  ce 0.8758 [0.7550, 1.0161]
+  t 0.9153 [0.7692, 1.0891]
+  wall 0.9287 [0.7765, 1.1108]
+  cut 0.32375 Cmax0 Cmax5 Cmax10%excess actual joint 104.6405 79.6405 142.7124 61.7067 0.8758
+  guard only
+streaming screen True

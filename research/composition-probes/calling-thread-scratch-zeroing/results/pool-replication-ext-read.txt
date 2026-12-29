@@ -1,0 +1,27 @@
+3989          consumer=0 c03  off   69.8 ms  0.9206 [0.8868, 0.9556]
+3989          consumer=0 c04  off   65.2 ms  0.9294 [0.9019, 0.9578]
+3989          consumer=0 x1   off   72.0 ms  0.9205 [0.8932, 0.9486]
+3989          consumer=1 c03  off   70.9 ms  0.9267 [0.9062, 0.9477]
+3989          consumer=1 c04  off   69.1 ms  0.9447 [0.9135, 0.9770]
+3989          consumer=1 x1   off   76.8 ms  0.9275 [0.9126, 0.9427]
+3989-as-timed consumer=1 c03  off   82.7 ms  0.9481 [0.9335, 0.9630]
+3989-as-timed consumer=1 c04  off   80.5 ms  0.9403 [0.9265, 0.9543]
+3989-as-timed consumer=1 x1   off   88.5 ms  0.9523 [0.9416, 0.9632]
+3994          consumer=0 c03  off   69.5 ms  0.9101 [0.8935, 0.9269]
+3994          consumer=0 c04  off   66.8 ms  0.9250 [0.8974, 0.9534]
+3994          consumer=0 x1   off   75.6 ms  0.9006 [0.8836, 0.9180]
+3994          consumer=1 c03  off   73.7 ms  0.9172 [0.8898, 0.9455]
+3994          consumer=1 c04  off   71.0 ms  0.9133 [0.8921, 0.9349]
+3994          consumer=1 x1   off   78.2 ms  0.9208 [0.9009, 0.9412]
+three inputs together, by pass
+3989          consumer=0  0.9235 [0.9106, 0.9365]
+3989          consumer=1  0.9329 [0.9196, 0.9465]
+3989-as-timed consumer=1  0.9469 [0.9366, 0.9573]
+3994          consumer=0  0.9118 [0.9031, 0.9206]
+3994          consumer=1  0.9171 [0.9065, 0.9278]
+one factor switched, ratio of ratios
+consumer, #3994  1.0058 [0.9894, 1.0224]  x1 1.022 c03 1.008 c04 0.987
+consumer, #3989  1.0102 [0.9914, 1.0294]  x1 1.008 c03 1.007 c04 1.016
+wiring, none     1.0128 [0.9988, 1.0270]  x1 1.022 c03 1.012 c04 1.005
+wiring, reads    1.0173 [1.0011, 1.0337]  x1 1.007 c03 1.010 c04 1.034
+route, #3989     1.0150 [0.9949, 1.0354]  x1 1.027 c03 1.023 c04 0.995

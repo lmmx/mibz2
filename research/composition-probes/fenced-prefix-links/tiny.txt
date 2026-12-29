@@ -1,0 +1,8 @@
+max layer 4 max n 4 all masks 246210
+max layer 2 max n 5 all masks 965598
+No fence: p=(1,0), cut=code=1, v=1. Fallback lands on 0.
+No pin: p=(1,0), layers=(2,1), anchor 1, jump=(0,0).
+Stored lengths overcount: p=(1,2,0), layers=(3,2,1).
+Disconnected: p=(0,2,1), anchor 0, readout 000, other cycle 12.
+AA: p=(2,3,1,0), layers=(3,3,2,1), 2<3 becomes 1>0.
+RLE1: live A+count still contains 03 even if the suffix alone was edited.

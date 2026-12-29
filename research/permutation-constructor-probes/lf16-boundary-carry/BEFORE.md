@@ -1,0 +1,17 @@
+# Before interpreting the paired calls
+
+The plan is fixed at 74b0406ce. The price driver is f9075f78305b409c9d806e2dad58b7c4ba2d4db5. The old kernel is generated verbatim from the release's tiled-lf16 source using its fast.patch, its bounded layout and its original 6672431cec8cfab90df8cbe67ec9a8d4b002f10a LF-stop-distance dependency. The release's iterator, front, output, CRC and errors are unchanged. Its optional trace clock function is reused verbatim in the diagnostic builds. No clock, validation copy or reference output belongs inside an eventual streaming candidate.
+
+## Correctness controls
+
+The synthetic executable omits only the prefetch hint and uses a minimal segment buffer. It uses the shipped repeat-cycle code and checks each LF field and a separate forward primary-orbit reference. It exercises 159 columns, 30,460,724 rows and 318 walks including all possible boundary overlaps. The first 255 singleton symbols followed by a zero run ending 0 through 126 bytes after the first boundary put 510 pages under pressure. A primary on the repaired prefix tests interaction with the anchor codes. Another family puts a two-cycle in both odd and even lengths. Try zero, excessively large and inconsistent widths, short inputs, sum and letter mismatches, and re-use after rejection. The old dynamic version refuses tiny columns by construction. Its tiny test returns immediately. Only a constructor with a separate small test hook can receive credit there.
+
+In the in-reader verification tree check the product against the exact release vector before and after every eligible inversion. Compare the assembled output with a plain backward walk, then compare all returned bytes against lbzip2. For corrupt streams compare serial and parallel transcripts with the release (all bytes, delivery counts, EOF, errors and retries). These checks are independent of the timers.
+
+## Charge and matching details
+
+The clocks surround the gate, allocation and construction, then the complete walk and assembly. Report per-block nanoseconds for both thread CPU and elapsed time. The stock pricing arm uses the same eligibility branch for cohort identification. All other paths are still paid by each reader. The driver charges a fresh reserved output, construction through reader drop and all errors. After the last clock it compares every byte. T uses process ticks of 10 ms. An instrumented whole-call time includes printing one record per block. Never use such a time as evidence of streaming improvement.
+
+Each trial is a fresh serial process, CPU 0. Five rounds alternate order for the two-way oracle. In three-way trials cycle the initial order after each forward/reverse pair. Pair within trials. Compute geometric ratios for C, E and their sum, retaining two-sided 95% t intervals on the paired logs. No sample selection. The initial headroom calculation uses medians per component, as registered. The sensitivity simply subtracts the entire estimated ms excess from a hypothetical 90 ms of pressure relief on the i9. It cannot predict parallel wall time.
+
+Use a conservative 32 KiB on top of the old 2,162,688-byte allocation for all new builder arrays and stack state combined in the initial screen. Include any observed retained T-vector at eligible calls in that reduction calculation. The segment and output buffers are separate in both arms. Report their capacities and complete process peak RSS, including non-participating paths, as additional checks. Sizes are bytes unless a KiB unit is stated.

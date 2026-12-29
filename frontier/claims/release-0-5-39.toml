@@ -1,0 +1,41 @@
+id = "release-0-5-39"
+title = "Release 0.5.39: faster Wikidata streaming at 1 to 6 threads, and slightly faster whole-output decoding"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write", "rust", "workflow-dispatch"]
+priority = 1      # a release is P1, always, once recognised (Louis, 27 November 2026)
+status = "done"
+candidate_pin = "2f3ac8b45dab3e743fa06650f25617b37aac66a8"
+previous_release = "d89d109f5d5f2458df3f8b4fb45db764ed0a9d83"
+owned_paths = ["bench/release-chain.toml"]
+mechanisms = ["release-0539"]
+needs_louis = ""
+question = """
+Prepare mibz2 0.5.39 by docs/RELEASING.md, up to the owner's answer (owner direction, 27 December 2026: "Do not hold the next release for failed #4110; bring the release recommendation once the accepted changes and combined physical preflight have cleared").
+
+The candidate is 2f3ac8b45dab3e743fa06650f25617b37aac66a8. Its src/ and Cargo.toml are those of 47946bf9, the merge of #4122.
+
+Changes to src/ since v0.5.38:
+- #4027 (1e842bc1): the front writes Open's first pass in every reader (`settled-ranks`, on by default).
+- #4111 (d7c4a073): decode_parallel finds RLE1 candidates while the strips are linked.
+- #4122 (47946bf9): a helper built only on x86-64. Nothing decodes differently.
+#4110's fallback table is not in it: its i9 run read OWNER OR REPAIR, and it is not merged.
+
+The holder's steps:
+1. Every check on the candidate finishes without failure, or has an equivalent pass under section 2b.
+2. Read the paired Benchmark of v0.5.38 against it, run 52081695880.
+3. Run the section 5c sweep registered in docs/journal/2026-12-27-recalibration-0539-registration.md, one attempt, behind the runs of #4119 and #4113.
+4. If it adopts nothing, signal the section 3.5 preflight by hand, one attempt.
+5. Bring Louis one recommendation. bench/release-chain.toml stays unarmed, because an armed chain publishes on a pass.
+"""
+why = """
+On the i9-10900K the streaming reader takes 0.917 to 0.942 of its time on Wikidata at 1 to 6 threads with #4027 (evidence cc4476ae), and whole-output decode_parallel takes 0.992 on Wikidata x4 at 10 threads with #4111 (evidence 91030ed8).
+"""
+stop_test = """
+No publication without Louis's answer to the recommendation. A failed or missing section 3 gate also stops it: an adoption or VOID in the sweep, a VALID FAIL in the preflight, or a loss in the paired Benchmark outside PERFORMANCE-POLICY section 2. Record it and repair or revert; never re-run to chase a pass.
+"""
+done_when = """
+0.5.39 is on crates.io, PyPI and docs.rs with every section 3 gate recorded, and the released-tag History runs are read back; or a documented hold or revert.
+"""
+premises = ["docs/RELEASING.md", "docs/journal/2026-12-27-recalibration-0539-registration.md", "frontier/deltas/2026-12-26-settled-front-ranks-adopt-readback.md", "frontier/deltas/2026-12-26-strip-constructor-lb64-readback.md"]
+links = ["https://github.com/lmmx/mibz2/pull/4027", "https://github.com/lmmx/mibz2/pull/4111", "https://github.com/lmmx/mibz2/pull/4122"]

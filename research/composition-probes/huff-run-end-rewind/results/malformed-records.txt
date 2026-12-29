@@ -1,0 +1,2 @@
+/tmp/hlc/records.dump: 43 blocks, 38399687 symbols; exact: W1,W2,W3a,W4,W4a,W4b,W4c
+/tmp/hlc/records.dump: 4000 malformed cases agree: {"Err(SelectorOverrun)": 1000, "Err(Truncated)": 1000, "Ok(())": 2000}

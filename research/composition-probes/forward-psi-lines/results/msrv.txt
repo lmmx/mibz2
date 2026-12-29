@@ -1,0 +1,32 @@
+rustc 1.80.0 (051478957 2024-07-21)
+binary: rustc
+commit-hash: 051478957371ee0084a7c0913941d2a8c4757bb9
+commit-date: 2024-07-21
+host: x86_64-unknown-linux-gnu
+release: 1.80.0
+LLVM version: 18.1.7
+
+running 4 tests
+test cycles ... cycles and widths 135 accepted, 3 checked refusals, 540 walks
+ok
+test exhaustive ... ternary through 8, all primaries, two partitions 147624 walks
+ok
+test invalid_and_reuse ... invalid counts, tilings, widths, primaries, capacity and reuse
+ok
+test overhang ... overhangs 0..126 bytes, two primaries with 256 letters
+ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.31s
+
+
+running 4 tests
+test cycles ... cycles and widths 135 accepted, 3 checked refusals, 540 walks
+ok
+test exhaustive ... ternary through 8, all primaries, two partitions 147624 walks
+ok
+test invalid_and_reuse ... invalid counts, tilings, widths, primaries, capacity and reuse
+ok
+test overhang ... overhangs 0..126 bytes, two primaries with 256 letters
+ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.59s

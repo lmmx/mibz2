@@ -1,0 +1,49 @@
+round	arm	wall_s	cpu_s	rss_kib	note
+0	pool+window	0.388199	1.17	19820	Stats { blocks: 1724, repaired: 0, caller_decoded: 633, segments: 46, carried: 1208876, candidates: 1724, fresh_out: 8, held: 0 }
+0	pool	0.517759	1.56	18600	Stats { blocks: 1724, repaired: 0, caller_decoded: 633, segments: 46, carried: 1208876, candidates: 1724, fresh_out: 7, held: 0 }
+0	serial+window	0.725661	2.34	78764	
+0	serial	0.688569	2.29	88184	
+1	serial+window	0.674425	2.24	75908	
+1	pool	0.382028	1.14	19752	Stats { blocks: 1724, repaired: 0, caller_decoded: 573, segments: 46, carried: 1208876, candidates: 1724, fresh_out: 7, held: 0 }
+1	pool+window	0.394334	1.18	20312	Stats { blocks: 1724, repaired: 0, caller_decoded: 567, segments: 46, carried: 1208876, candidates: 1724, fresh_out: 8, held: 0 }
+1	serial	0.727343	2.4	81976	
+2	serial+window	0.667056	2.22	72672	
+2	serial	0.755586	2.48	81408	
+2	pool+window	0.416656	1.24	19392	Stats { blocks: 1724, repaired: 0, caller_decoded: 580, segments: 46, carried: 1208876, candidates: 1724, fresh_out: 8, held: 0 }
+2	pool	0.4135	1.24	19552	Stats { blocks: 1724, repaired: 0, caller_decoded: 587, segments: 46, carried: 1208876, candidates: 1724, fresh_out: 8, held: 0 }
+3	pool+window	0.391406	1.17	18440	Stats { blocks: 1724, repaired: 0, caller_decoded: 589, segments: 46, carried: 1208876, candidates: 1724, fresh_out: 7, held: 0 }
+3	serial	0.678604	2.25	82736	
+3	serial+window	0.692284	2.3	77852	
+3	pool	0.415516	1.23	20596	Stats { blocks: 1724, repaired: 0, caller_decoded: 574, segments: 46, carried: 1208876, candidates: 1724, fresh_out: 9, held: 0 }
+4	pool+window	0.40291	1.21	19824	Stats { blocks: 1724, repaired: 0, caller_decoded: 600, segments: 46, carried: 1208876, candidates: 1724, fresh_out: 7, held: 0 }
+4	pool	0.379157	1.14	19768	Stats { blocks: 1724, repaired: 0, caller_decoded: 563, segments: 46, carried: 1208876, candidates: 1724, fresh_out: 7, held: 0 }
+4	serial+window	0.691722	2.26	78836	
+4	serial	0.673172	2.21	94352	
+5	serial+window	0.762578	2.51	82028	
+5	pool	0.434823	1.29	18708	Stats { blocks: 1724, repaired: 0, caller_decoded: 629, segments: 46, carried: 1208876, candidates: 1724, fresh_out: 7, held: 0 }
+5	pool+window	0.407325	1.22	20488	Stats { blocks: 1724, repaired: 0, caller_decoded: 589, segments: 46, carried: 1208876, candidates: 1724, fresh_out: 8, held: 0 }
+5	serial	0.732187	2.39	88904	
+6	serial+window	0.688593	2.27	85656	
+6	serial	0.690595	2.29	89476	
+6	pool+window	0.420773	1.26	18908	Stats { blocks: 1724, repaired: 0, caller_decoded: 629, segments: 46, carried: 1208876, candidates: 1724, fresh_out: 7, held: 0 }
+6	pool	0.430816	1.28	18772	Stats { blocks: 1724, repaired: 0, caller_decoded: 594, segments: 46, carried: 1208876, candidates: 1724, fresh_out: 7, held: 0 }
+7	pool+window	0.404951	1.2	19628	Stats { blocks: 1724, repaired: 0, caller_decoded: 564, segments: 46, carried: 1208876, candidates: 1724, fresh_out: 7, held: 0 }
+7	serial	0.771316	2.54	83768	
+7	serial+window	0.701154	2.32	79164	
+7	pool	0.469471	1.36	20752	Stats { blocks: 1724, repaired: 0, caller_decoded: 548, segments: 46, carried: 1208876, candidates: 1724, fresh_out: 8, held: 0 }
+8	pool+window	0.428745	1.26	20332	Stats { blocks: 1724, repaired: 0, caller_decoded: 600, segments: 46, carried: 1208876, candidates: 1724, fresh_out: 8, held: 0 }
+8	pool	0.440446	1.3	21684	Stats { blocks: 1724, repaired: 0, caller_decoded: 557, segments: 46, carried: 1208876, candidates: 1724, fresh_out: 9, held: 0 }
+8	serial+window	0.714776	2.31	73412	
+8	serial	0.75756	2.42	84848	
+9	serial+window	0.703564	2.33	77004	
+9	pool	0.429977	1.27	20600	Stats { blocks: 1724, repaired: 0, caller_decoded: 550, segments: 46, carried: 1208876, candidates: 1724, fresh_out: 8, held: 0 }
+9	pool+window	0.429989	1.29	19548	Stats { blocks: 1724, repaired: 0, caller_decoded: 631, segments: 46, carried: 1208876, candidates: 1724, fresh_out: 7, held: 0 }
+9	serial	0.673701	2.23	86576	
+10	serial+window	0.677786	2.25	73928	
+10	serial	0.691639	2.29	85096	
+10	pool+window	0.391749	1.18	19696	Stats { blocks: 1724, repaired: 0, caller_decoded: 587, segments: 46, carried: 1208876, candidates: 1724, fresh_out: 8, held: 0 }
+10	pool	0.389702	1.17	19752	Stats { blocks: 1724, repaired: 0, caller_decoded: 597, segments: 46, carried: 1208876, candidates: 1724, fresh_out: 7, held: 0 }
+11	pool+window	0.391236	1.17	19600	Stats { blocks: 1724, repaired: 0, caller_decoded: 588, segments: 46, carried: 1208876, candidates: 1724, fresh_out: 7, held: 0 }
+11	serial	0.70995	2.31	82320	
+11	serial+window	0.683585	2.25	70896	
+11	pool	0.401073	1.2	18632	Stats { blocks: 1724, repaired: 0, caller_decoded: 581, segments: 46, carried: 1208876, candidates: 1724, fresh_out: 7, held: 0 }

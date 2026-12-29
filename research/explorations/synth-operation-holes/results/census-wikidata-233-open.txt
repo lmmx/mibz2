@@ -1,0 +1,33 @@
+blocks 233 strips 755021
+exact	272487	0.3609
+within_left	84037	0.1113
+within_right	84944	0.1125
+strictly_inside	186610	0.2472
+no_strip	25002	0.0331
+one_partial	57410	0.0760
+several	44531	0.0590
+chains (incl. singletons) 482534	longest 41	strips on pure cycles 0	chain length log2 histogram [368788, 83172, 24271, 4882, 1316, 105, 0, 0]
+
+blocks	233
+strips	755021
+entries	275894
+compositions	628078
+hops	3255829
+pieces	3348651
+nonliteral_bands	368716
+nonliteral_rows	4894668
+composed_word_bytes	2783156
+hop_word_bytes	9248887
+worst hops/strip in a block	14.88
+
+blocks	233
+strips	755021
+entries	275894
+nodes	858878
+compositions	1052020
+strip_lookups	835001
+kid_lookups	1052020
+entry_hops	446349
+nonliteral_bands	368716
+nonliteral_rows	4894668
+nodes solved by nesting level	[612811, 129710, 54839, 19365, 8262, 4333, 2265, 1207, 820, 523, 368, 265, 130, 64, 30, 9]

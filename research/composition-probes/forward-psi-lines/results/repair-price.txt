@@ -1,0 +1,9 @@
+text additional C ms 4.8967
+  first whole percent E reduction meeting 1.10 at unchanged C, plus 0.10 ns/row 0 0
+  no E saving, 25% E saving, E free at extra cost 1.00868 0.87785 0.48506
+wiki additional C ms 9.5688
+  first whole percent E reduction meeting 1.10 at unchanged C, plus 0.10 ns/row 22 25
+  no E saving, 25% E saving, E free at extra cost 1.27052 1.09472 0.56706
+pattern additional C ms 10.04
+  first whole percent E reduction meeting 1.10 at unchanged C, plus 0.10 ns/row 0 0
+  no E saving, 25% E saving, E free at extra cost 1.05715 0.83972 0.18732

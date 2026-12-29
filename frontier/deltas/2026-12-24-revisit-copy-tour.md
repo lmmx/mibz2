@@ -1,0 +1,12 @@
+claim: permutation-constructor-golf--revisit-copy-tour
+by: claude-code
+outcome: done
+evidence: research/permutation-constructor-probes/revisit-copy-tour/ (PLAN.md frozen before the census and before each timing, census.tsv, timing-v1.tsv, timing-v2.tsv, Itinerary.lean, census/, body/); one row in frontier/dead-ends.tsv
+
+**What was asked:** a genuinely different exact BWT inversion from the run structure that constructs less before text can be emitted: an online constructor with a short, predictable traversal, all costs charged.
+**What I found:** STOP. An online tour from the primary row discovers each band on its first visit by walking strips piece by piece and copies every revisit from earlier output with an affine rank resume. It needs no strips, arena, elimination, seal or links, and is exact on 233/233 Open Wikidata blocks. Lean proves the invariant that makes its copies exact: rows that share pieces for k steps form an interval and keep their offsets. The census gives its floor for any order and lane count: every itinerary class must be walked once, 82.96 M classes (14.35 M retained, 68.60 M strip, 0.40 n), because a strip row's remaining path to the next retained row is almost private to it (2.67 rows a class). At the frozen 0.51 ns floor that was 42.3 ms against 62.4 deletable, so a body was built. On one VM core it costs 37.7 times the inverse it would replace after its one rescue (44.9 before), about 7.4 s of projected x1 CPU against 187 ms allowed. Each walked row is a dependent chain of loads over megabytes.
+**What changed:** a research directory and one STOP row. No `src/`, queue, workflow or release change.
+**What's next:** row-level discovery cannot pay, whether demand-driven, online or by representative walks: elimination shares at the level of whole strips and retained rows, which the 83 M floor never reaches. The remaining copy route needs sharing coarser than an itinerary class, which brings back #4010's unsolved exit rank at each phrase end.
+**Caveats:** VM times, one core, default build; open-minus-front is noisy (225 to 437 ms), but the verdict needs only the order of magnitude. Body output stops before RLE1 and CRC, which favours it. The body splits bands at thin-run boundaries (2.2 M first visits above the floor).
+**Incidents:** none
+**Utility:** 1 | closes online first-visit construction at the itinerary-class unit, with the count that also explains V9-V11 and #4010's nested composition.

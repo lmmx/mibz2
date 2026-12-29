@@ -1,0 +1,92 @@
+diff --git a/src/lib.rs b/src/lib.rs
+index 7b4e36482f..a9c1b0a0c8 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -455,6 +455,7 @@ impl From<Error> for std::io::Error {
+ pub struct Scratch<I: bwt::InverseBwt = bwt::Segmented> {
+     /// the MTF stage's output, the BWT's last column; for a kernel that inverts in place
+     /// (`InverseBwt::invert_in_place`), then the inverse BWT's output too
++    small: Vec<u8>,
+     ll: Vec<u8>,
+     counts: [u32; 256],
+     /// the MTF stage's count checkpoints, for a kernel that reads them
+@@ -544,6 +545,7 @@ impl<I: bwt::InverseBwt> Default for Scratch<I> {
+     fn default() -> Self {
+         Scratch {
+             ll: Vec::new(),
++            small: Vec::new(),
+             counts: [0; 256],
+             checkpoints: Vec::new(),
+             inverse: I::default(),
+@@ -657,6 +659,11 @@ pub(crate) fn decode_block_compact<I: bwt::InverseBwt>(
+             n as u64,
+             trace::UNREAD,
+         );
++        let small = keep::on() && n < keep::SMALL;
++        if small {
++            std::mem::swap(&mut s.ll, &mut s.small);
++        }
++        keep::count(s.ll.len(), n);
+         let done = s.inverse.invert_runs(&s.runs, n, b.orig_ptr, &mut s.ll, k);
+         #[cfg(feature = "trace")]
+         trace::mark(trace::Kind::InvertEnd, trace::NONE);
+@@ -672,10 +679,35 @@ pub(crate) fn decode_block_compact<I: bwt::InverseBwt>(
+                 b.max_len,
+                 k,
+             );
+-            return finish(&s.ll, b.crc, k, out);
++            let res = finish(&s.ll, b.crc, k, out);
++            if small {
++                std::mem::swap(&mut s.ll, &mut s.small);
++            }
++            return res;
++        }
++        if small {
++            std::mem::swap(&mut s.ll, &mut s.small);
+         }
+         debug_assert!(false, "the run records don't tile the block");
+     }
++    let small = keep::on() && b.syms.bytes.len() < keep::SMALL;
++    if small {
++        std::mem::swap(&mut s.ll, &mut s.small);
++    }
++    let res = column_compact(b, k, s, out, cooperative);
++    if small {
++        std::mem::swap(&mut s.ll, &mut s.small);
++    }
++    res
++}
++
++fn column_compact<I: bwt::InverseBwt>(
++    b: &block::CompactSymbols,
++    k: Kernels,
++    s: &mut Scratch<I>,
++    out: &mut Vec<u8>,
++    cooperative: bool,
++) -> Result<u32, ErrorKind> {
+     let n = if cooperative {
+         mtf::mtf_checkpoints_compact(b, &mut s.ll, &mut s.counts, &mut s.checkpoints, k)?
+     } else {
+@@ -1454,3 +1486,22 @@ impl Scratch<open::SeqRouted> {
+         self.inverse.open_capped()
+     }
+ }
++
++/// Research: small blocks in a scratch buffer of their own
++#[doc(hidden)]
++pub mod keep {
++    use std::sync::atomic::{AtomicBool, AtomicU64, Ordering::Relaxed};
++    pub const SMALL: usize = 64 << 10;
++    pub static ON: AtomicBool = AtomicBool::new(option_env!("KEEP_ON").is_some());
++    pub static ZEROED: AtomicU64 = AtomicU64::new(0);
++    pub static GROWN: AtomicU64 = AtomicU64::new(0);
++    pub(crate) fn on() -> bool {
++        ON.load(Relaxed)
++    }
++    pub(crate) fn count(len: usize, n: usize) {
++        if n > len {
++            ZEROED.fetch_add((n - len) as u64, Relaxed);
++            GROWN.fetch_add(1, Relaxed);
++        }
++    }
++}

@@ -1,0 +1,70 @@
+blocks {'i_x1.tsv': 233, 'i_c00.tsv': 342}
+counts/n {'syms': [np.float64(0.11908), np.float64(0.20483)], 'recs': [np.float64(0.07783), np.float64(0.13862)], 'm': [np.float64(0.1267), np.float64(0.23236)], 'strips': [np.float64(0.0036), np.float64(0.00357)], 'steps': [np.float64(0.01273), np.float64(0.01616)], 'bands': [np.float64(0.00395), np.float64(0.00597)], 'lens': [np.float64(0.00184), np.float64(0.00333)], 'out': [np.float64(1.0), np.float64(1.0)]}
+stage unit | per file: ns/unit, share% | unit-price ratio to first
+huff  syms      2.184  14.3% 0.2600ns/B |    2.022  17.1% 0.4142ns/B | 1.000 0.926
+mtf   recs      2.861  12.3% 0.2227ns/B |    2.342  13.4% 0.3246ns/B | 1.000 0.818
+inj   recs      0.112   0.5% 0.0088ns/B |    0.099   0.6% 0.0137ns/B | 1.000 0.878
+pass1 recs      3.202  13.7% 0.2492ns/B |    2.131  12.2% 0.2954ns/B | 1.000 0.665
+econ  strips   26.946   5.3% 0.0970ns/B |   23.350   3.4% 0.0833ns/B | 1.000 0.867
+elim  steps    13.376   9.4% 0.1703ns/B |   10.915   7.3% 0.1764ns/B | 1.000 0.816
+seal  bands    21.191   4.6% 0.0837ns/B |   17.833   4.4% 0.1064ns/B | 1.000 0.842
+wire  m         0.846   5.9% 0.1072ns/B |    0.652   6.2% 0.1515ns/B | 1.000 0.771
+len   bands     6.438   1.4% 0.0254ns/B |    4.670   1.1% 0.0279ns/B | 1.000 0.725
+chase m         1.416   9.9% 0.1794ns/B |    1.205  11.5% 0.2799ns/B | 1.000 0.851
+emit  m         3.187  22.2% 0.4038ns/B |    1.981  19.0% 0.4603ns/B | 1.000 0.622
+wcap  recs      0.086   0.4% 0.0067ns/B |    0.666   3.8% 0.0923ns/B | 1.000 7.714
+gap   out       0.002   0.1% 0.0024ns/B |    0.002   0.1% 0.0020ns/B | 1.000 0.830
+total ns/B [np.float64(1.8165), np.float64(2.4278)]
+i_c00.tsv big 361 refused 19 scanned+admitted 114
+  arm 0 total 855.0 ratio 1.0000 | refused 106.9 (1.000) scanned 285.4 (1.000) other 461.9 (1.0000) | wcap 28.40 inj 4.21 still refused 19
+  arm 1 total 748.2 ratio 0.8751 | refused 48.2 (0.451) scanned 266.4 (0.933) other 432.9 (0.9373) | wcap 31.96 inj 4.24 still refused 0
+  arm 2 total 737.0 ratio 0.8620 | refused 48.1 (0.450) scanned 263.9 (0.925) other 424.3 (0.9187) | wcap 29.83 inj 4.24 still refused 0
+i_x1.tsv big 233 refused 0 scanned+admitted 5
+  arm 0 total 382.7 ratio 1.0000 | refused 0.0 (0.000) scanned 14.1 (1.000) other 366.8 (1.0000) | wcap 1.41 inj 1.84 still refused 0
+  arm 1 total 381.1 ratio 0.9958 | refused 0.0 (0.000) scanned 14.3 (1.013) other 365.0 (0.9951) | wcap 1.40 inj 1.84 still refused 0
+  arm 2 total 382.3 ratio 0.9989 | refused 0.0 (0.000) scanned 14.5 (1.029) other 366.0 (0.9978) | wcap 1.42 inj 1.87 still refused 0
+aa_c00.tsv big 361 refused 19 scanned+admitted 114
+  arm 0 total 910.1 ratio 1.0000 | refused 115.2 (1.000) scanned 303.9 (1.000) other 490.1 (1.0000) | wcap 29.44 inj 4.52 still refused 19
+  arm 1 total 841.3 ratio 0.9244 | refused 102.6 (0.891) scanned 280.8 (0.924) other 457.1 (0.9326) | wcap 27.69 inj 4.07 still refused 19
+  arm 2 total 801.2 ratio 0.8803 | refused 53.9 (0.468) scanned 285.5 (0.939) other 460.9 (0.9404) | wcap 33.94 inj 4.45 still refused 0
+  arm 3 total 865.2 ratio 0.9507 | refused 55.2 (0.479) scanned 312.7 (1.029) other 496.6 (1.0132) | wcap 35.24 inj 5.19 still refused 0
+d.tsv big 2968 refused 32 scanned+admitted 381
+  arm 0 total 6221.4 ratio 1.0000 | refused 177.4 (1.000) scanned 925.5 (1.000) other 5113.9 (1.0000) | wcap 92.74 inj 34.39 still refused 32
+  arm 1 total 6012.7 ratio 0.9665 | refused 76.4 (0.431) scanned 836.1 (0.903) other 5095.8 (0.9965) | wcap 16.46 inj 35.06 still refused 0
+g_text.tsv big 29 refused 29 scanned+admitted 0
+  arm 0 total 146.3 ratio 1.0000 | refused 144.2 (1.000) scanned 0.0 (0.000) other 0.0 (nan) | wcap 0.00 inj 0.00 still refused 29
+  arm 1 total 142.8 ratio 0.9762 | refused 140.6 (0.975) scanned 0.0 (0.000) other 0.0 (nan) | wcap 0.00 inj 0.00 still refused 29
+  arm 2 total 238.5 ratio 1.6305 | refused 236.1 (1.638) scanned 0.0 (0.000) other 0.0 (nan) | wcap 0.66 inj 0.21 still refused 15
+g_docs.tsv big 29 refused 29 scanned+admitted 0
+  arm 0 total 160.0 ratio 1.0000 | refused 158.6 (1.000) scanned 0.0 (0.000) other 0.0 (nan) | wcap 0.00 inj 0.00 still refused 29
+  arm 1 total 159.9 ratio 0.9993 | refused 158.5 (0.999) scanned 0.0 (0.000) other 0.0 (nan) | wcap 0.00 inj 0.00 still refused 29
+  arm 2 total 160.1 ratio 1.0008 | refused 158.7 (1.001) scanned 0.0 (0.000) other 0.0 (nan) | wcap 0.00 inj 0.00 still refused 29
+g_rs.tsv big 42 refused 9 scanned+admitted 0
+  arm 0 total 147.8 ratio 1.0000 | refused 41.2 (1.000) scanned 0.0 (0.000) other 104.3 (1.0000) | wcap 0.00 inj 0.11 still refused 9
+  arm 1 total 151.3 ratio 1.0233 | refused 45.3 (1.101) scanned 0.0 (0.000) other 103.6 (0.9933) | wcap 0.04 inj 0.13 still refused 7
+  arm 2 total 162.8 ratio 1.1017 | refused 57.1 (1.388) scanned 0.0 (0.000) other 103.4 (0.9913) | wcap 0.16 inj 0.17 still refused 4
+g_data.tsv big 42 refused 39 scanned+admitted 0
+  arm 0 total 195.6 ratio 1.0000 | refused 189.1 (1.000) scanned 0.0 (0.000) other 6.5 (1.0000) | wcap 0.00 inj 0.03 still refused 39
+  arm 1 total 191.3 ratio 0.9777 | refused 185.3 (0.979) scanned 0.0 (0.000) other 6.0 (0.9280) | wcap 0.18 inj 0.09 still refused 35
+  arm 2 total 200.8 ratio 1.0263 | refused 194.7 (1.030) scanned 0.0 (0.000) other 6.0 (0.9322) | wcap 0.27 inj 0.11 still refused 34
+x1.tsv big 305 refused 0 scanned+admitted 31
+  arm 0 total 410.9 ratio 1.0000 | refused 0.0 (0.000) scanned 67.4 (1.000) other 341.8 (1.0000) | wcap 7.37 inj 2.74 still refused 0
+  arm 1 total 400.3 ratio 0.9742 | refused 0.0 (0.000) scanned 63.3 (0.940) other 335.1 (0.9805) | wcap 1.36 inj 2.62 still refused 0
+x2.tsv big 277 refused 0 scanned+admitted 38
+  arm 0 total 372.2 ratio 1.0000 | refused 0.0 (0.000) scanned 80.2 (1.000) other 290.5 (1.0000) | wcap 8.95 inj 2.51 still refused 0
+  arm 1 total 371.2 ratio 0.9972 | refused 0.0 (0.000) scanned 74.8 (0.933) other 294.7 (1.0143) | wcap 1.47 inj 2.51 still refused 0
+x3.tsv big 287 refused 0 scanned+admitted 33
+  arm 0 total 398.9 ratio 1.0000 | refused 0.0 (0.000) scanned 72.5 (1.000) other 324.6 (1.0000) | wcap 7.77 inj 2.56 still refused 0
+  arm 1 total 394.3 ratio 0.9887 | refused 0.0 (0.000) scanned 65.6 (0.905) other 327.0 (1.0072) | wcap 1.31 inj 2.57 still refused 0
+x4.tsv big 95 refused 92 scanned+admitted 0
+  arm 0 total 414.2 ratio 1.0000 | refused 406.8 (1.000) scanned 0.0 (0.000) other 7.2 (1.0000) | wcap 0.00 inj 0.06 still refused 92
+  arm 1 total 385.2 ratio 0.9301 | refused 377.8 (0.929) scanned 0.0 (0.000) other 7.3 (1.0100) | wcap 0.24 inj 0.14 still refused 84
+x5.tsv big 88 refused 88 scanned+admitted 0
+  arm 0 total 381.2 ratio 1.0000 | refused 381.1 (1.000) scanned 0.0 (0.000) other 0.0 (nan) | wcap 0.00 inj 0.00 still refused 88
+  arm 1 total 336.8 ratio 0.8837 | refused 336.8 (0.884) scanned 0.0 (0.000) other 0.0 (nan) | wcap 0.00 inj 0.00 still refused 88
+x8.tsv big 139 refused 43 scanned+admitted 1
+  arm 0 total 358.1 ratio 1.0000 | refused 188.5 (1.000) scanned 2.0 (1.000) other 166.5 (1.0000) | wcap 0.22 inj 1.10 still refused 43
+  arm 1 total 336.4 ratio 0.9395 | refused 170.0 (0.902) scanned 1.9 (0.927) other 163.6 (0.9821) | wcap 0.28 inj 1.17 still refused 36
+x9.tsv big 140 refused 75 scanned+admitted 3
+  arm 0 total 481.3 ratio 1.0000 | refused 350.0 (1.000) scanned 8.1 (1.000) other 122.1 (1.0000) | wcap 0.86 inj 0.87 still refused 75
+  arm 1 total 416.5 ratio 0.8652 | refused 291.3 (0.832) scanned 7.4 (0.908) other 116.6 (0.9556) | wcap 1.01 inj 1.21 still refused 51

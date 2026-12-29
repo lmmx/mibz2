@@ -1,0 +1,7 @@
+English Wikipedia articles, mean ms a full block, one worker, median of 3 rounds a block
+window   blocks  arm          plan   finish
+enwiki0      12  shipped     6.497    0.237
+enwiki0      12  Open forced 25.495   0.342
+enwiki2      18  shipped     5.589    0.422
+enwiki2      18  Open forced 17.417   0.427
+Open forced: no retained-row cap, r/n up to 1. The build counter is not wired in this overlay, so repeated constructions are included and not counted.

@@ -1,0 +1,5 @@
+base md5, front-ranks md5: fresh_mutants FILE 1800 SEED, final code
+wo/w10.blocks.bz2 seed 11: 3e42afcd80c0da26f7af2971e4230875 3e42afcd80c0da26f7af2971e4230875 same
+wo/w10.blocks.bz2 seed 12: 0e4101ae9a176ea2c515274bd858c53d 0e4101ae9a176ea2c515274bd858c53d same
+wo2/h05s.blocks.bz2 seed 11: 71c4f50f70e4749a8c221e1e440dfad6 71c4f50f70e4749a8c221e1e440dfad6 same
+wo2/h05s.blocks.bz2 seed 12: 6e4305d052c56babc4a2cc5f5870aa87 6e4305d052c56babc4a2cc5f5870aa87 same

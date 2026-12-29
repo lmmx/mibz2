@@ -1,0 +1,56 @@
+Local admission and validation in a disposable offline clone.
+Base 371555799c7d587f57388020af37941104d6e313, recipe source 3b350ab1785ff1738ee9c91e00d98bbef551547b.
+The fixture added only an import and the template as .just/fallback-laps-i9.just.
+Private queue line, no ready signal. Commands exited 0.
+The last six rows only check routing. They are smoke checks, never performance measurements.
+
+# Register in .just/ and import from Justfile under fallback-laps-i9-queue.
+bench-fallback-laps-i9:
+    bash research/composition-probes/fallback-page-links/i9/run.sh
+python3 research/composition-probes/fallback-page-links/i9/pressure.py validate
+92960230 6 1047438 3 2339 10808
+20938803 6 1047438 1 636 3992
+61573159 10 1047438 3 2359 10976
+48032252 10 1047438 1 669 4148
+124544581 10 1047438 4 2364 10956
+31438605 10 1047438 1 671 4208
+27507300 6 90000 0 389 3008
+23636490 6 90000 0 389 3052
+34483619 10 90000 0 409 3088
+26987531 10 90000 0 408 3092
+23013153 10 90000 0 412 3180
+48101688 10 90000 1 413 3164
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+binary: rustc
+commit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67
+commit-date: 2026-10-13
+host: x86_64-unknown-linux-gnu
+release: 1.99.1
+LLVM version: 23.1.1
+base 9cf0abcacbbe792a693c89350f351079fbd5baa3c495a43fac770d1736cce1a4
+0000000000040870 <mibz2::bwt::room_segments::<32, 1, true>>: 1362 {'shr': 16, 'prefetcht0': 11, 'cmovb': 1, 'tzcnt': 1}
+   test   %edx,%edx | js     415d8 <mibz2::bwt::room_segments::<32, 1, true>+0xd68> | mov    %dl,-0x300(%rax) | shr    $0x8,%edx | mov    %edx,0x80(%rsp,%rcx,4) | prefetcht0 (%r14,%rdx,4) | mov    0x84(%rsp,%rcx,4),%edx
+0000000000052e90 <mibz2::runs::fill_avx2_trusted>: 67 {'vpbroadcastd': 2, 'movzwl': 1, 'movzbl': 1, 'shr': 1, 'vpaddd': 2, 'vmovdqu': 1}
+   vmovd  %ebx,%xmm2 | vpbroadcastd %xmm2,%ymm2 | vpaddd %ymm0,%ymm2,%ymm2 | vmovdqu %ymm2,(%rax,%rsi,4) | add    $0x8,%rsi | vpaddd %ymm1,%ymm2,%ymm2 | cmp    %r9,%rsi
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+binary: rustc
+commit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67
+commit-date: 2026-10-13
+host: x86_64-unknown-linux-gnu
+release: 1.99.1
+LLVM version: 23.1.1
+guarded ff7f32f411972278d6d8bacd8f30ab091c5a8c0ddc85d94d4fa5faf4b76ca347
+0000000000040a30 <mibz2::bwt::room_segments::<32, 1, true>>: 1362 {'shr': 16, 'prefetcht0': 11, 'cmovb': 1, 'tzcnt': 1}
+   test   %edx,%edx | js     41798 <mibz2::bwt::room_segments::<32, 1, true>+0xd68> | mov    %dl,-0x300(%rax) | shr    $0x8,%edx | mov    %edx,0x80(%rsp,%rcx,4) | prefetcht0 (%r14,%rdx,4) | mov    0x84(%rsp,%rcx,4),%edx
+0000000000052fe0 <mibz2::runs::fill_avx2_trusted>: 67 {'vpbroadcastd': 2, 'movzwl': 1, 'movzbl': 1, 'shr': 1, 'vpaddd': 2, 'vmovdqu': 1}
+   vmovd  %ebx,%xmm2 | vpbroadcastd %xmm2,%ymm2 | vpaddd %ymm0,%ymm2,%ymm2 | vmovdqu %ymm2,(%rax,%rsi,4) | add    $0x8,%rsi | vpaddd %ymm1,%ymm2,%ymm2 | cmp    %r9,%rsi
+000000000006dc00 <<mibz2::bwt::Segmented as mibz2::bwt::InverseBwt>::invert_runs>: 93 {'movzbl': 1}
+000000000008a6a0 <mibz2::bwt::laps::invert>: 458 {'movzbl': 2, 'movzwl': 2, 'shr': 3, 'cmovb': 4, 'imul': 2}
+000000000008adf0 <<alloc::raw_vec::RawVec<mibz2::bwt::laps::Band>>::grow_one>: 40 {}
+
+phase w6 2 86583266 6 1047438 3 648 4152
+phase w10 2 109381916 10 1047438 2 669 4132
+phase 10 2 25096005 10 1047438 1 671 4212
+text w6 0 21516016 6 90000 0 386 2996
+text w10 0 82108655 10 90000 1 411 3164
+text 10 0 54955566 10 90000 0 407 3164

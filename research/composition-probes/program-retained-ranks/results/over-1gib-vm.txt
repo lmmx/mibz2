@@ -1,0 +1,16 @@
+quad.py, 4-vCPU VM, 4 workers, 2 calls a process, default builds, all four hashes agree on each input.
+today = 23ce04bc; once = 23ce04bc merged with #3628 at 37026838; -ranks = the same with --features front-ranks.
+wd8 = Wikidata x8, 1.68 GB out (over the 1 GiB limit); wd4 = x4, 0.84 GB (under it). Exploratory.
+
+wd8.bz2 10 rounds
+  today 1696.5 ms   today-ranks 1663.4 ms   once 813.0 ms   once-ranks 733.6 ms
+  today-ranks/today: 0.982 [0.961, 1.004]
+  once-ranks/once:   0.907 [0.881, 0.934]
+  once/today:        0.479 [0.461, 0.499]
+  once-ranks/today:  0.435 [0.427, 0.444]
+wd4.bz2 8 rounds
+  today 402.9 ms    today-ranks 376.5 ms    once 405.7 ms   once-ranks 379.4 ms
+  today-ranks/today: 0.958 [0.870, 1.055]
+  once-ranks/once:   0.917 [0.885, 0.951]
+  once/today:        1.006 [0.958, 1.057]
+  once-ranks/today:  0.923 [0.891, 0.956]

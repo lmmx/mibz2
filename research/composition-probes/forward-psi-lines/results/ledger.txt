@@ -1,0 +1,20 @@
+Separate disposable observer copy, default features, test profile
+test trace::tests::ledger_at_level_9 ... ok
+test trace::tests::ledger_matches_a_workers_buffers ... ok
+test trace::tests::ledger_matches_a_separate_buffer_workers_buffers ... ok
+test trace::tests::ledger_cells_route ... ok
+test trace::tests::ledger_actual_routes_and_retained_history ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 332 filtered out; finished in 22.16s
+Whole library
+test open::b5::scratch_search ... ignored
+test open::mux::regions_live_before_their_last_read ... ignored, white-box: the poison hooks are in the stock construction, which the out-scratch-flat path does not run
+test open::spirals::spiral_columns_contract_exactly ... ignored, white-box: the stock construction's spiral contraction, not on the out-scratch-flat path (its outputs: out_scratch_flat_exact_on_spiral_and_arbitrary_columns)
+test open::spirals::spirals_on_arbitrary_columns ... ignored, white-box: the stock construction's spiral contraction, not on the out-scratch-flat path (its outputs: out_scratch_flat_exact_on_spiral_and_arbitrary_columns)
+test open::spirals::spirals_on_every_small_column ... ignored, white-box: the stock construction's spiral contraction, not on the out-scratch-flat path (its outputs: out_scratch_flat_exact_on_spiral_and_arbitrary_columns)
+test parallel::plan_tests::wikidata_x4_programs_accepted ... ignored, needs the Wikidata x4 corpus (MIBZ2_X4_CORPUS)
+test run_fed::tests::census_real_blocks ... ignored
+test bwt::tests::room_walk_crafted_permutations ... ok
+test result: ok. 330 passed; 0 failed; 7 ignored; 0 measured; 0 filtered out; finished in 1228.01s
+Ignored public X4 route diagnostic, explicitly enabled with MIBZ2_X4_CORPUS
+test parallel::plan_tests::wikidata_x4_programs_accepted ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 336 filtered out; finished in 31.08s

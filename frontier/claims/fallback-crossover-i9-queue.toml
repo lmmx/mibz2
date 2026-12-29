@@ -1,0 +1,23 @@
+id = "fallback-crossover-i9-queue"
+title = "Queue the i9 calibration of the fallback's two-byte table: from how much concurrent work it pays"
+kind = "run"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 2
+status = "done"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["workstation-queue"]
+needs_louis = ""
+question = """
+Can the i9 deliver one valid bench-fallback-crossover-i9 record for decoder-composition--fallback-forward-table-cost (PR #4110; cells, rule and predictions frozen in research/composition-probes/fallback-forward-table-cost/crossover/README.md)? It tries the two-byte table from three full blocks inverted at once, then from four, against the build without it, on text and pattern at 1 to 20 threads through both APIs, with Wikidata, mixed-stream memory and secondary guards, and English Wikipedia reported apart.
+"""
+why = """
+bench-forward-fallback-adopt-i9 read OWNER OR REPAIR: a quarter faster on text at ten threads, slower on text and pattern at one. Louis asked for that to be repaired as a dispatch calibration, with the counts between one and ten measured. Several tables sharing this machine's L3 is an effect no VM shows.
+"""
+stop_test = """
+One attempt at the exact reviewed head, 7837a5269a01e98986bf67f36c57e52b02f66729. Louis authorised one attempt of PR #4110 on 27 December 2026; that head differs from the one named to him, 90ecf83dd48aa52965363441ccb1141b45b0e7f4, by this recipe's queue row and a merge of master, which now has #4111's strip constructor in both arms. expect=65m, no same-pin retry, one i9 run at a time, behind release rows. The registration is applied without alteration. Never treat a signal as evidence.
+"""
+done_when = """
+Read the exact-pin receipt and bundle, validate SHA-256, rerun crossover/score.py offline, publish the result with its missed predictions and with English Wikipedia apart, and retire the row by the normal procedure. ACCEPT hands the pull request to integration with forward-fallback on by default at the crossover it names.
+"""
+links = ["https://github.com/lmmx/mibz2/pull/4110"]

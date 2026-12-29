@@ -1,0 +1,23 @@
+id = "frame-demand-i9-queue"
+title = "Queue the one i9 attempt of frame storage allocated on first demand"
+kind = "run"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 2
+status = "done"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["workstation-queue"]
+needs_louis = ""
+question = """
+Can the i9 deliver one valid bench-frame-demand-i9 record for decoder-composition--frame-demand (PR #4153; arms, gate, rule and forecast frozen in research/composition-probes/frame-demand-i9/README.md and REGISTRATION.md)? One fresh public decode_parallel of Wikidata x4 at ten unrestricted threads, on b1ae85b5, with #3987's demand-zero pages (free list repaired), and with the shared 2 KiB frames allocated only when a worker first asks for one. Memory reads and page faults come first: unless the frames read at least 90 MB less and take at least 3,300 fewer faults than the base, nothing is timed.
+"""
+why = """
+bench-frame-pool-i9 returned LAZY_PAGES: shared frames were faster on x4, but records and onebyte lost beyond noise. Those files ask for no frames, yet the pool allocated their slabs. This attempt tests whether allocating on first demand keeps the x4 gain without the two losses. The original verdict stands whatever it returns.
+"""
+stop_test = """
+One attempt at the exact reviewed head, 521a6f5942f1ee9495a891f386d82c6df3bee8ef. On 28 December 2026 Louis asked for admission to be verified and this one attempt registered behind the running upigz M3a test, respecting the shared machine lock, with no new code, duplicate measurement, physical retry or merge of #4153. expect=30m, about 20 of them running, or 5 if the gate stops it. No retry, including after a startup failure or an INVALID result. If master's src/ tree is no longer d5dde8bbe19f628e9aa7d9756bcc86975d3fe31b before the run starts, the row is withdrawn. The registration is applied without alteration. Never treat a signal as evidence.
+"""
+done_when = """
+Read the exact-pin receipt and bundle, check the SHA-256, rerun score.py offline, publish the verdict against its forecast, whatever it is, and retire the row. No verdict merges or adopts anything.
+"""
+links = ["https://github.com/lmmx/mibz2/pull/4153", "https://github.com/lmmx/mibz2/pull/4139", "https://github.com/lmmx/mibz2/pull/3987"]

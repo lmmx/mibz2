@@ -1,0 +1,30 @@
+/tmp/corpus/wikidata.bz2 209700196 exact in four arms
+/tmp/corpus/wikidata.bz2 209700196 exact in four arms
+/tmp/corpus/text.bz2 15875364 exact in four arms
+/tmp/corpus/text.bz2 15875364 exact in four arms
+/tmp/corpus/records.bz2 2400000 exact in four arms
+/tmp/corpus/records.bz2 2400000 exact in four arms
+/tmp/corpus/random.bz2 2000000 exact in four arms
+/tmp/corpus/random.bz2 2000000 exact in four arms
+/tmp/corpus/runs.bz2 10000235 exact in four arms
+/tmp/corpus/runs.bz2 10000235 exact in four arms
+/tmp/corpus/onebyte.bz2 5000000 exact in four arms
+/tmp/corpus/onebyte.bz2 5000000 exact in four arms
+/tmp/corpus/pattern.bz2 19600000 exact in four arms
+/tmp/corpus/pattern.bz2 19600000 exact in four arms
+/tmp/corpus/distinct.bz2 2671200000 exact in four arms
+/tmp/corpus/distinct.bz2 2671200000 exact in four arms
+1024 edits including concatenations, identical bytes or errors and delivered prefixes
+1024 edits including concatenations, identical bytes or errors and delivered prefixes
+/tmp/standard/text.bz2 55563809 exact in four arms
+/tmp/standard/text.bz2 55563809 exact in four arms
+/tmp/standard/records.bz2 38400000 exact in four arms
+/tmp/standard/records.bz2 38400000 exact in four arms
+/tmp/standard/random.bz2 32000000 exact in four arms
+/tmp/standard/random.bz2 32000000 exact in four arms
+/tmp/standard/runs.bz2 40000041 exact in four arms
+/tmp/standard/runs.bz2 40000041 exact in four arms
+/tmp/standard/onebyte.bz2 80000000 exact in four arms
+/tmp/standard/onebyte.bz2 80000000 exact in four arms
+/tmp/standard/pattern.bz2 78400000 exact in four arms
+/tmp/standard/pattern.bz2 78400000 exact in four arms

@@ -1,0 +1,10 @@
+# VM (4-vCPU Xeon 2.3 GHz), one core, default build, decoder at 10abc9b6024bd846b1c45326c0abba6b8b6815f6. Not i9 times.
+## nested_v1
+bytes 209700196 blocks 233 refused 0 meta false bands shipped/body [827858, 827858] nodes/kids/bands/tape [863799, 2002795, 827858, 59153748]
+shipped 42.860 ms  body 84.228 ms  paired ratio median 1.9708 [1.8706, 1.9876] over 15 rounds
+## nested_v2
+bytes 209700196 blocks 233 refused 0 meta false bands shipped/body [827858, 827858] nodes/kids/bands/tape [859299, 0, 827858, 12926417]
+shipped 44.085 ms  body 92.870 ms  paired ratio median 2.1030 [2.0747, 2.1242] over 15 rounds
+## callgrind, first 12 MB of the text recompressed (14 Open blocks), two decodes, instructions and simulated conditional mispredictions
+v1 {'shipped': {'instructions': 133783013, 'mispredictions': 1129574}, 'body': {'instructions': 203095110, 'mispredictions': 2902927}}
+v2 {'shipped': {'instructions': 133731817, 'mispredictions': 1129663}, 'body': {'instructions': 234028320, 'mispredictions': 3414068}}
