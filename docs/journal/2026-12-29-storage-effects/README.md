@@ -6,6 +6,8 @@
 
 **Follow-up** — [Five effects for a fallback that might still read the links](effect-quantales.md) · [Finite checks](quantale_check.py)
 
+**Residual-driven generation** — [Practical gain](residuals-in-practice.md) · [Technical comparison](residual-search.md) · [Experiment](residual_search.py) · [Output](residual-results.txt)
+
 The transcript retains its original chat links. The adjacent files above are the originals. The transcript reports 12,960 Python comparisons and a reconstruction of the first regression column. The generated Rust was uncompiled at the time of the exchange. The proposals below have no new benchmark or proof results.
 
 ## The decision worth deriving
