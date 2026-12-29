@@ -16,7 +16,7 @@ description: "Tracking value lifetimes tells us when memory can be reused and wh
 Tracking value lifetimes tells us when memory can be reused and what work that entails, so we can check and price alternatives on paper from the same description.
 {: .post-dek }
 
-29 December 2026 · 20 min read · [Research in progress](#9-what-has-been-established-and-what-has-not)
+29 December 2026 · 26 min read · [Research in progress](#11-what-has-been-established-and-what-has-not)
 {: .post-meta }
 
 </div>
@@ -36,18 +36,23 @@ Yet both answers start from the same facts. To know whether a buffer can be reus
 anything might read its old contents. To know what the reuse costs, we have to find which of those contents must first be copied
 somewhere else. This post is about establishing those facts once and using them for both.
 
-It reports an idea in development, tried so far on two small parts of mibz2, our bzip2 decoder. In the first, we described each design by the copies it
-makes. That was enough to reject an unsafe reuse of memory and to accept a repaired version. It also showed that the repair used as
-much memory as the reuse had saved. In the second, we read the relevant choices out of existing Rust. A number we had
-already recorded, the count of pages in a block, then gave the exact difference in work. Neither has produced a faster decoder, and we
+It reports an idea in development, tried so far on small parts of mibz2, our bzip2 decoder. We first described each design by the copies it
+makes. That was enough to reject an unsafe reuse of memory and to accept a repaired version, and it showed that the repair used as
+much memory as the reuse had saved. We then read the relevant choices out of existing Rust, where a number we had
+already recorded, the count of pages in a block, gave the exact difference in work.
+
+A total can be that simple. A decoder that changes method part-way through is harder to price, because what remains to be done depends on what has
+been done already. We found two short stretches of real data that affect storage in the same way, would trigger the change at the same word, and need the same
+work overall. When the change comes, one has moved 8 bytes and the other 80. Three separate summaries, each correct, cannot tell them apart. The description
+therefore has to record each possible outcome together with the work done to reach it. None of this has produced a faster decoder, and we
 have not shown that the method saves effort overall.
 
 [Section 1](#1-one-table-and-three-places-to-put-two-values) works through a small case by hand. Sections [2](#2-why-counting-instructions-was-not-enough) and
 [3](#3-what-a-description-of-the-work-cannot-tell-us) explain how our cost models led here, and what they leave out.
 [Section 4](#4-how-other-systems-decide-when-storage-can-be-reused) turns to systems that already reason about storage, and
-[section 5](#5-the-read-that-only-a-failure-would-make) to a mistake in mibz2 that needed a further distinction. Sections
-[6](#6-which-values-does-a-write-destroy) to [8](#8-how-little-do-we-need-to-know-to-price-a-change) follow what we then tried, including the part
-that did not help.
+[section 5](#5-the-read-that-only-a-failure-would-make) to a mistake in mibz2 that needed a small algebra of ordered effects. Sections
+[6](#6-which-values-does-a-write-destroy) to [8](#8-how-little-do-we-need-to-know-to-price-a-change) apply it, including the part
+that did not help. Sections [9](#9-when-does-the-decoder-have-to-switch) and [10](#10-what-had-been-done-by-the-time-it-switched) find where it is too small, and what has to be added.
 
 ## 1. One table, and three places to put two values
 
@@ -78,8 +83,7 @@ the restart that needs A again may be written in another function.
 
 ## 2. Why counting instructions was not enough
 
-We did not begin with lifetimes. Early work on mibz2 went by trial: build a change, time it, and keep it if it won. As the
-remaining gains became smaller this grew expensive, and we began to count instructions first, because a count is cheap and repeats exactly.
+We did not begin with lifetimes. Early work on mibz2 went by trial: build a change, time it, and keep it if it won. As the gains became smaller we began to count instructions first, because a count is cheap and repeats exactly.
 [It stopped predicting time](2026-12-19-from-cache-traces-to-compiled-loops.md#1-when-cutting-instructions-stops-cutting-time) in December.
 
 The clearest case was a loop in [Open](2026-11-19-open-returns.md), the method mibz2 uses on repetitive data. The loop repeatedly subtracts one length from
@@ -107,25 +111,22 @@ fixed implementation this worked well: in most stages whose work varies, the cou
 It worked less well for choosing between implementations. Three versions of the same loop took exactly the same steps on every
 block, yet on our ten-core Intel i9 they took 25.7, 23.4 and 18.8 ms. No prediction made from the steps alone could tell them apart. One
 important difference was how the links were held in memory: the fastest version read them at 16 bits, and so avoided a delay that
-occurs when a value is written at one width and read back at another. Put into the whole decoder, that version saved 7.5 ms in the loop and lost
-6.4 ms in the stage before it, where the compiler had turned the clearing of small buffers into 1.8 million function calls.
+occurs when a value is written at one width and read back at another. 
 
 Our forecasts met the same limit. For proposals that recombined operations we had already measured, the
 [predictions were within about 1.3 percentage points](https://github.com/lmmx/mibz2/blob/b859ecf365b591de409bae952431dfe3477b04b1/research/cost-map/calibration-record-2026-12-20.md).
-For new operations they were typically too optimistic by 30 to 150%, and sometimes by more. We lacked a dependable way to work out, from a design that did not
+For new operations they were typically too optimistic by 30 to 150%. We lacked a dependable way to work out, from a design that did not
 yet exist, all of the work it would have to do.
 
 ## 3. What a description of the work cannot tell us
 
-Before asking for a better description of the work, we should know how much any such description could explain. The best evidence comes from another of our
-projects, [polars-genson](https://github.com/lmmx/polars-genson), which infers a schema from JSON. The
+How much could even a perfect description of the work explain? The best evidence comes from another of our projects, [polars-genson](https://github.com/lmmx/polars-genson), which infers a schema from JSON. The
 measurements in this section are of that library, on virtual machines, and say nothing directly about mibz2.
 
 Its performance interface was tested on
 [14 workloads it had not seen](https://github.com/lmmx/polars-genson/blob/ae35c7a083bca502cd70203b94f80daa5fc5581a/docs/journal/2026-12-28-cfar-v2-2-projector-calibration-and-validation.md).
-The target was a median error in time of at most 15%. With four threads the error was 14.5%, and with one thread 22.5%. The forecasts of how time
-would change with the number of threads missed their targets. On a further workload a later version had the total number of instructions right to within 5%, yet
-predicted 1.4 ms with four threads where the measured time was 3.4 ms.
+The target was a median error in time of at most 15%. With four threads the error was 14.5%, and with one thread 22.5%.  On a further workload a later version predicted the number of instructions to within 5%, but
+less than half of the measured time.
 
 [The follow-up investigation](https://github.com/lmmx/polars-genson/blob/08aa0f11e1df53f5db6feb0da997b92d85c37910/research/v2_4/README.md) traced much of the gap to
 how the work was divided. It consisted of 148 short tasks in 27 groups, and each group had to finish before the next could start, so threads
@@ -133,13 +134,12 @@ spent time waking and waiting. In a
 [controlled version](https://github.com/lmmx/polars-genson/blob/08aa0f11e1df53f5db6feb0da997b92d85c37910/research/v2_4/schedule/README.md), the same rows, bytes and tasks were only
 grouped differently. With one thread the median time changed by 0.2%, and with four threads one grouping was 20% faster.
 
-Even with the groups accounted for, the same program behaves differently in different processes. When two byte-identical input files were each run in
-their own process, the times [differed by more than 5% in 42 of 76 comparisons](https://github.com/lmmx/polars-genson/blob/08aa0f11e1df53f5db6feb0da997b92d85c37910/research/v2_4/results/paired_pool/README.md).
+When two byte-identical input files were each run in their own process, the times [differed by more than 5% in 42 of 76 comparisons](https://github.com/lmmx/polars-genson/blob/08aa0f11e1df53f5db6feb0da997b92d85c37910/research/v2_4/results/paired_pool/README.md).
 When their calls alternated within one process, that fell to 13 of 76. Nothing computed from the input could have predicted those differences.
 
-The investigation went on to describe the work separately from
-[the state of the threads, the allocator and the host](https://github.com/lmmx/polars-genson/blob/08aa0f11e1df53f5db6feb0da997b92d85c37910/research/v2_4/results/mechanisms/README.md). On a later set of 89 synthetic
-comparisons this reached the right verdict in 73% of cases, against 62% for the work alone. That separation is the point we take from it. What a program must
+The investigation therefore came to describe the work separately from
+[the state of the threads, the allocator and the host](https://github.com/lmmx/polars-genson/blob/08aa0f11e1df53f5db6feb0da997b92d85c37910/research/v2_4/results/mechanisms/README.md).
+That separation is the point we take from it. What a program must
 read, write and keep follows from its design, whereas nothing in the design says whether a thread is awake to do it. The rest of this
 post concerns the first kind of fact, which can supply only part of a prediction of time.
 
@@ -160,13 +160,12 @@ needed and creates its cost. It can only take account of the reads it is shown, 
 
 [Exo](https://www.cs.cornell.edu/~yuka/pdf/exo_pldi2022_full.pdf) lets a programmer transform a kernel by small rewrites. For each
 statement it computes an *effect*, a description of the locations the statement may read or write. Two statements may be
-exchanged, for example, if neither writes what the other uses. Because every step is checked, a long sequence of them can be trusted, and
-[its successor](https://arxiv.org/abs/2411.07211) lets users build new transformations from the trusted ones. We wanted the same for a sequence of storage decisions.
+exchanged, for example, if neither writes what the other uses. Because every step is checked, a long sequence of them can be trusted, and [its successor](https://arxiv.org/abs/2411.07211) lets users build new transformations from the trusted ones.
 
 [Weft](https://arxiv.org/abs/2612.40002), a recent language for numerical kernels, puts several decisions into one description. They include which computations
 share prepared data and how long state is kept, and in its authors' words "a scope fixes what each computation
 observes, never where a value resides". The description also provides a price. If preparing some data costs $P$ and each of $u$ uses then costs $W$, the total
-is $P+uW$, and $u$ is known because the program says who shares the data. Two layouts can be compared before either is run.
+is $P+uW$, and $u$ is known because the program says who shares the data. 
 
 In all of these the argument for correctness and the calculation of cost are largely separate. Robert Atkey's
 [resource analysis](https://arxiv.org/abs/1104.1998) joins them in one logic. A statement about a linked list can say both that the list is in memory and that each
@@ -194,10 +193,10 @@ held codes. None of our Wikidata blocks does this. The mistake was found in revi
 The [released version](https://github.com/lmmx/mibz2/blob/v0.5.25/src/open/out_tail_tour.rs) still overwrites the links. What changed is that it no longer needs
 them: once spelling has begun, a short cycle is completed by repeating the text already written. The overwrite became safe because a later read was removed.
 
-A list of what each piece of code reads and writes, without the order, does not capture this. Reading the links and then overwriting them is
-fine, and the same two operations the other way round are an error. In a **sequential effect system**, the description of a piece of code
+The order is what matters. Reading the links and then overwriting them is fine, and the same two operations the other way round are an error. In a **sequential effect system**, the description of a piece of code
 respects order. Colin Gordon's [effect quantales](https://arxiv.org/abs/1808.02010) set out the rules such descriptions should obey. There must be a way to put one after
-another, and a way to say that either of two may happen. The two must fit together as multiplication and addition do.
+another, and a way to say that either of two may happen. The two must fit together as multiplication and addition do: if either of two things may happen and a third follows, it
+must not matter whether we combine the alternatives before or after adding the third.
 
 For our question the descriptions can be [very small](https://github.com/lmmx/mibz2/blob/b859ecf365b591de409bae952431dfe3477b04b1/docs/journal/2026-12-29-storage-effects/effect-quantales.md). We follow one
 original value, and ask only whether some possible path reads it after it has been overwritten.
@@ -253,39 +252,35 @@ The limit "no fault, starting from live" is $A$, and $K\backslash A=K$. Only cod
 </figure>
 
 Five is the smallest number that works for this question. Any two of the effects can be told apart by looking at them alone, after an overwrite, before a read, or
-both. The number says nothing about the rest of the decoder.
+both. 
 
 The residual changes when the question can be asked. Once a design has committed to
-overwriting the links, we already know what its ending must not do, without having written the ending. If the contract were instead that the table must be intact on return, the design would be rejected at the overwrite.
+overwriting the links, we already know what its ending must not do, without having written the ending. 
 
-The five effects are small because they forget a great deal. A million reads of the links have the same effect as one, so they cannot supply a
-price. They also have no way to say "restored", because that requires evidence that the right copy was kept.
+The five effects forget a great deal. A million reads of the links have the same effect as one, so they cannot supply a
+price. They also have no way to say "restored", because that requires evidence that the right copy was kept. 
 
 ## 6. Which values does a write destroy?
 
 The algebra starts from knowing whether a write touches the value we care about. In real code that has to be worked out too, because a write
 often covers more memory than the program appears to use.
 
-In the earlier post, writing the word `mat` stored four bytes, because copying a fixed width is faster, and the fourth would have destroyed the first unread code. The same
-distinction appears in [upigz](https://github.com/lmmx/upigz), our gzip decoder. gzip compresses text by copying from the last 32,768
+In the earlier post, writing the word `mat` stored four bytes, because copying a fixed width is faster, and the fourth would have destroyed the first unread code. The same happens in [upigz](https://github.com/lmmx/upigz), our gzip decoder. gzip compresses text by copying from the last 32,768
 symbols, so any of those symbols may still be read by a later copy. One of upigz's fast paths can
 [advance by three symbols and store sixteen](https://github.com/lmmx/upigz/blob/26037ed293bb9c84c1ea2fa1aee9c2a3946448f3/docs/journal/2026-12-29-storage-effects/README.md). In the present
 decoder this is harmless, since the surplus falls on output that has not been written. Suppose, though, that we kept the history in a circular buffer of exactly
 32,768 slots to save memory. The thirteen surplus symbols would then fall on the oldest history, which the next copy is entitled to read.
 
 If a copy advances by $\ell$ symbols and stores $p$, a buffer of $W+(p-\ell)$ slots is enough to keep its surplus off a history of $W$. The safety condition is
-therefore also a statement of how much memory the fast copy needs. Counting only the three symbols by which the program advances would have missed both.
+therefore also a statement of how much memory the fast copy needs. 
 
 Working out such overlaps before the sizes are known is a problem we had met elsewhere. [Wend](https://lmmx.github.io/wend/concepts/interference/) is our library
-for describing the files that a data pipeline uses. In its guide, one job turns a raw file into a clean one, a second makes a report from the clean file, and a third deletes the
-raw file. The paths contain a day that has not been filled in, yet Wend can say whether two of them are the same file always, never or sometimes, or that its rules cannot
+for describing the files that a data pipeline uses. In its guide, one job cleans a raw file, a second makes a report from the clean file, and a third deletes the raw file. The paths contain a day that has not been filled in, yet Wend can say whether two of them are the same file always, never or sometimes, or that its rules cannot
 tell. From this it derives an order. The report depends on the first job's output, so it must wait. The deletion is a hazard to the first job, which must read the raw file before it disappears.
 
-These are the relations of section 5 at the scale of a filesystem: a clean file is a value with a producer and a reader, and a deletion ends the lifetime of a value
-someone may still want. Wend also records *why* a requirement holds. It marks each one as
+These are the relations of section 5 at the scale of a filesystem, where a deletion ends the lifetime of a value someone may still want. Wend also records *why* a requirement holds. It marks each one as
 [discharged by an earlier step, refuted, at risk, or external](https://github.com/lmmx/wend/blob/b3bd497547e6e45abb168e8bdfe89232f958cd32/docs/SEMANTICS.md#156-what-a-requirement-relies-on), the last meaning
-that something outside the pipeline must provide it. Our restart was a requirement from outside, and should have been written down where the two pieces of code met. So far we have
-only compared the two ideas, and have not applied Wend's code to memory.
+that something outside the pipeline must provide it. Our restart was a requirement from outside, and should have been written down where the two pieces of code met. We have compared the ideas, and have not applied Wend's code to memory.
 
 ## 7. What did one description of the copies tell us?
 
@@ -295,8 +290,7 @@ ways of storing the codes and ending the pass, which gives 35 hypothetical imple
 
 The residual removed 14 of them and left 21. So did checking each of the five storage designs once, as a complete plan, and applying the answer to
 all seven spelling loops. The loops differ in how they spell and have the same obligations towards the links, so grouping
-them had already removed the repetition. On this problem the residual saved nothing further. It could still help where completing
-a plan is itself expensive, but we have no example of that.
+them had already removed the repetition. On this problem the residual saved nothing further. It could still help where completing a plan is itself expensive.
 
 Another part of the same experiment was more useful. The five effects could not describe the third design of section 1, which saves the links and restores them. We
 therefore described each design by its copies, saying for each where it reads, where it writes, how many elements it moves and how wide they are. Saving, moving the codes and
@@ -320,16 +314,14 @@ The last row is the poor bargain of section 1 again. The purpose of writing over
 512 bytes. Unless memory for the backup is already free, separate space needs the same memory, moves less, and also allows a restart. The released decoder's
 solution, removing the need to restart, is the one that keeps the saving.
 
-The second and third rows separate two decisions that are easily confused. The first release to use this idea stored each code in four bytes, and later ones use two. Where
-the codes go determines the extra memory, and how wide they are determines the traffic. These are counts of the bytes that the source code asks for, not predictions of time.
+The second and third rows show that where the codes go determines the extra memory, and how wide they are determines the traffic. These are counts of the bytes that the source code asks for, not predictions of time.
 
 Here the correctness argument and the account of the work do come from one description. Adding the backup to the list of copies made the
 restart legal and raised the cost, and neither had to be worked out separately.
 
 ## 8. How little do we need to know to price a change?
 
-In that experiment we wrote the descriptions ourselves. For a decoder that already exists, a separate description would be one more thing to keep in step with
-the code. [The latest investigation](https://github.com/lmmx/mibz2/blob/b859ecf365b591de409bae952431dfe3477b04b1/docs/journal/2026-12-29-tour-page-tail/investigation.md) therefore started
+In that experiment we wrote the descriptions ourselves, and a separate description is one more thing to keep in step with the code. [The next investigation](https://github.com/lmmx/mibz2/blob/b859ecf365b591de409bae952431dfe3477b04b1/docs/journal/2026-12-29-tour-page-tail/investigation.md) therefore started
 from the Rust.
 
 The codes of section 5 are stored in pages of 256, linked into 96 chains. At every page the decoder makes two small lookups. One asks which page is the
@@ -346,45 +338,139 @@ up the last page once for each chain, and does not ask what comes after it.
 The edit is correct if the remembered page stays valid and the second lookup is skipped only at the end, and what it saves depends on the same two details. A script reads
 them from the original and the edited source. It uses them to check that both visit the same pages in the same order, and to count the lookups. We then altered the edit to see whether the two answers were
 connected. When the second lookup was made on every page after all, the route was still correct and the saving shrank. When the condition for skipping it was
-reversed, the route failed. In neither case did we have to update a separate model of the design.
+reversed, the route failed. 
 
-One complication looked as though it would make pricing hard. The decoder can stop spelling in the middle of a chain and move the remaining codes, as section 5
-described, and a different loop then finishes the chain. The point at which this happens varies from block to block. For one block we could
-recover it from existing records, and so predict correctly that 20,345 codes had been moved. Combining two tables in the same way for
-all 233 blocks gave impossible answers for five of them. [A later reconstruction](https://github.com/lmmx/mibz2/blob/73525af9a8ec7082de7051c49ee2e077d49b554d/docs/journal/2026-12-29-evacuation-census/README.md) found
-the cause. The tables record two versions of the decoder, and one of them expands repeated bytes as it goes, which can move the switch.
-
-The price turns out not to need the switch point at all. Let a run visit $V$ pages in $H$ chains, and reach the end of $T$ of them. The original makes $2V$ lookups, and the edit
+The decoder can also stop in the middle of a chain and move the remaining codes, as section 5 described, and a different loop then finishes the chain. The point at which it switches varies from block to block, but the price turns out not to need it. Let a run visit $V$ pages in $H$ chains, and reach the end of $T$ of them. The original makes $2V$ lookups, and the edit
 makes $H+(V-T)$. When every chain is followed to its end, $H=T$, and the difference is exactly $V$: **one lookup saved for each page**, wherever the
 switch between loops occurred. The edit passes the remembered page across the switch, which is why the switch disappears from the sum. The number of pages in each
 block had already been recorded.
 
 Over the 233 blocks this comes to 115,382 lookups of two bytes each. That is half of the lookups of these two kinds, but only 0.098% of all the loads in the recording. The edit is
-therefore a low priority, and has not been applied. What interests us is how little was needed to find that out. The page count was enough, and the history of each block could be ignored.
+therefore a low priority, and has not been applied. What interests us is that the page count was enough to find that out, and the history of each block could be ignored.
 
 <aside class="il-gloss" markdown>**A sufficient statistic** is a summary that keeps everything the data can say about one particular question. For a coin of unknown bias, the number of heads is
 enough and the order of the tosses adds nothing. The page count stands in the same relation to the total saving. To ask how the saving divides between the two loops, we would need the history back.</aside>
 
-## 9. What has been established, and what has not
+## 9. When does the decoder have to switch?
 
-Counting instructions failed when it left out the values that still had to be written. Counting
-kinds of work improved on it, but could not tell apart implementations that kept the same values in different ways, or foresee the work of a new one.
-How long each value is needed supplies part of what was missing, and the same facts decide whether memory may be reused. That decision depends on order, and on
-reads that occur only after a failure, which is why a small algebra of ordered effects was useful. A price needs more
-than the algebra keeps, namely the copies and their sizes. For a particular change, though, very little of the record may be needed.
+Other questions do depend on the switch. The number of codes still unread at that moment is the number that must be moved, and so it is also
+the amount of the link table that is overwritten. It decides both the cost of the move and the size of any backup.
 
-The evidence is narrow. The script in section 8 recognises a few forms of expression in one version of one file, and refuses anything
-else. It does not understand Rust in general. The argument that the edit is correct relies on how the pages are built, and was made by hand. The edited decoder has not been compiled or timed. The
-script is longer than the change it analyses, and we have not measured whether the method saves any effort. Nor do the counts become times without prices measured in the right
-conditions and, with several threads, the kind of information described in section 3.
+We had two records of it, and combining them gave impossible answers for five of the 233 blocks. [Replaying every block](https://github.com/lmmx/mibz2/blob/73525af9a8ec7082de7051c49ee2e077d49b554d/docs/journal/2026-12-29-evacuation-census/README.md)
+showed that both were right, but had been made under different rules. The decoder looks for a collision when it starts a page, and again after each word of more than 16 bytes.
+One record came from a decoder that writes the text out plainly. The other came from a version that also expands bzip2's shortened runs of repeated bytes as it goes. Its text therefore reaches the unread codes at a slightly different point. A third, published earlier, matches a count made only at the starts of pages. The totals agree to within 0.05%, and 208 of the blocks are identical under all three.
+
+Such a small disagreement can still decide whether a design is correct. Suppose the expanding version were given a backup sized from the plain count. Over all the blocks the backups would have 1,064 bytes to spare. Yet [on one block](https://github.com/lmmx/mibz2/blob/37a2eab79a9c0d0b455efd75ecc2af248cf847b7/docs/journal/2026-12-29-tour-observations/README.md) the backup would be 506 bytes short, and a restart there would read overwritten links. The decoder makes no such backup, but the example shows what the five effects leave out. They say that the links are overwritten, and not how many.
+
+What exactly determines the switch? When it starts a page, the decoder sets aside 16 bytes for each of the page's words. What is left before the unread codes is its **spare
+room**. A short word uses less than its 16 bytes, and a longer one uses more. If we add up each word's length minus 16, the switch comes the first time
+this running excess is greater than the spare room.
+
+<figure class="bf-fig">
+<p class="bf-title">The first forty words of a page, and the room they use</p>
+<svg viewBox="0 0 720 290" role="img" aria-label="Running excess over the 16 byte allowance for the first 40 words of one page. It falls to minus 310 after 24 short words, then rises to 65 at word 25, 205 at word 26 and 352 at word 27. The spare room is 65, so the switch comes at word 26."><line x1="70" y1="150.0" x2="690" y2="150.0" style="stroke:var(--bf-muted);stroke-width:1"/><text class="bf-t" x="62" y="155.0" text-anchor="end" style="font-size:13px">0</text><text class="bf-t" x="62" y="56.0" text-anchor="end" style="font-size:13px">300</text><text class="bf-t" x="62" y="254.0" text-anchor="end" style="font-size:13px">−300</text><line x1="66" y1="51.0" x2="70" y2="51.0" style="stroke:var(--bf-ink);stroke-width:1"/><line x1="66" y1="249.0" x2="70" y2="249.0" style="stroke:var(--bf-ink);stroke-width:1"/><line x1="70" y1="31.2" x2="70" y2="258.9" style="stroke:var(--bf-ink);stroke-width:1"/><path d="M 70 150.0 H 85 V 154.0 H 100 V 158.9 H 115 V 163.9 H 130 V 168.8 H 145 V 172.1 H 160 V 175.4 H 175 V 179.0 H 190 V 184.0 H 205 V 187.3 H 220 V 190.6 H 235 V 193.9 H 250 V 198.8 H 265 V 203.5 H 280 V 208.4 H 295 V 213.4 H 310 V 218.3 H 325 V 223.3 H 340 V 226.9 H 355 V 231.8 H 370 V 235.5 H 385 V 240.4 H 400 V 244.1 H 415 V 249.0 H 430 V 252.3 H 445 V 128.6 H 460 V 82.3 H 475 V 33.8 H 490 V 37.5 H 505 V 42.4 H 520 V 47.4 H 535 V 52.3 H 550 V 57.3 H 565 V 60.9 H 580 V 65.8 H 595 V 69.8 H 610 V 74.8 H 625 V 79.7 H 640 V 84.7 H 655 V 88.0 H 670 V 91.3 H 690" style="fill:none;stroke:var(--bf-steel);stroke-width:2.2"/><line x1="70" y1="128.6" x2="690" y2="128.6" style="stroke:var(--bf-amber);stroke-width:1.6;stroke-dasharray:5 4"/><text class="bf-ts" x="84" y="121.6" text-anchor="start" style="font-size:14px">spare room: 65 bytes</text><circle cx="445" cy="128.6" r="4.5" style="fill:var(--bf-amber)"/><circle cx="460" cy="82.3" r="4.5" style="fill:var(--bf-amber)"/><circle cx="475" cy="33.8" r="4.5" style="fill:var(--bf-amber)"/><text class="bf-ts" x="435" y="87.3" text-anchor="end" style="font-size:14px">word 26: 205, over the limit</text><text class="bf-ts" x="465" y="38.8" text-anchor="end" style="font-size:14px">word 27: 352</text><text class="bf-ts" x="457" y="172.0" text-anchor="start" style="font-size:14px">word 25: 65, exactly fits</text><text class="bf-t" x="85" y="280.9" text-anchor="start" style="font-size:13px">word 1</text><text class="bf-t" x="370" y="280.9" text-anchor="middle" style="font-size:13px">word 20</text><text class="bf-t" x="670" y="280.9" text-anchor="middle" style="font-size:13px">word 40</text></svg>
+<figcaption>Computed from one page of the Wikidata file. The line is the running total of each word's length minus 16, in bytes. Reaching the limit is allowed, and passing it is not, so this page switches at word 26.</figcaption>
+</figure>
+
+Only a new record high can be the first to pass the limit, whatever the limit is. This page has three, at words 25, 26 and 27. Their positions and heights answer the question for every possible amount of spare room. Dropping any of them would make some answer wrong. Keeping just the highest puts the switch at word 27, and [gave the wrong count on 18 blocks](https://github.com/lmmx/mibz2/blob/37a2eab79a9c0d0b455efd75ecc2af248cf847b7/docs/journal/2026-12-29-evacuation-contract/investigation.md).
+
+A summary is more useful if it can be built from the summaries of the parts. To join two stretches of a page we also need the number of words in each and the final value of its running excess. The
+second stretch then starts from where the first left off: its highs are shifted by those two amounts, and we keep the ones that rise above everything in the first. The result is the same as if we had
+summarised the whole. For the question "where would this switch?", this is the smallest description that can be combined in this way. Given where the text stands at the start of each page, it reproduces all three counts on every block.
+
+## 10. What had been done by the time it switched?
+
+We now have three descriptions of a stretch of text. The five effects say what it does to the links, the page summary says where it would switch, and the total says how much work it needs. Each can be combined with its neighbours, so it is natural to calculate them separately.
+
+[Two stretches of real text](https://github.com/lmmx/mibz2/blob/37a2eab79a9c0d0b455efd75ecc2af248cf847b7/docs/journal/2026-12-29-tour-observations/investigation.md) show what that would lose. Each has six words. We give both the same spare room, anything from 0 to 19 bytes. In both, the running excess has a single high of 20 at the third
+word, so both switch there, and both end at the same value. Neither touches the links before the switch. Words of more than 16 bytes are copied by a separate routine. It reads 8 bytes to find where the word is stored, and then copies the word in fixed-size pieces. For all six words that routine moves 208 bytes in both.
+
+<figure class="bf-fig">
+<p class="bf-title">Equal in every summary, different at the switch</p>
+<svg viewBox="0 0 720 214" role="img" aria-label="Two stretches of six words. Block 19 has lengths 7, 13, 48, 1, 21, 3 and moves 8 bytes of long word traffic before the switch and 200 after. Block 56 has lengths 1, 19, 48, 1, 15, 9 and moves 80 before and 128 after. Both switch at the third word."><text class="bf-t" x="252" y="16" text-anchor="middle" style="font-size:13px">switch</text><text class="bf-ts" x="20" y="34" text-anchor="start" style="font-size:14px">Block 19: word lengths in bytes</text><rect x="20" y="46" width="70" height="38" style="fill:var(--bf-surface);stroke:var(--bf-frame);stroke-width:1;stroke-dasharray:3 3"/><text class="bf-ts" x="55" y="70" text-anchor="middle" style="font-size:15px">7</text><rect x="96" y="46" width="70" height="38" style="fill:var(--bf-surface);stroke:var(--bf-frame);stroke-width:1;stroke-dasharray:3 3"/><text class="bf-ts" x="131" y="70" text-anchor="middle" style="font-size:15px">13</text><rect x="172" y="46" width="70" height="38" style="fill:var(--bf-amber-tint);stroke:var(--bf-amber);stroke-width:1"/><text class="bf-ts" x="207" y="70" text-anchor="middle" style="font-size:15px">48</text><text class="bf-t" x="207" y="100" text-anchor="middle" style="font-size:10.5px">look up | copy</text><rect x="258" y="46" width="70" height="38" style="fill:var(--bf-surface);stroke:var(--bf-frame);stroke-width:1;stroke-dasharray:3 3"/><text class="bf-ts" x="293" y="70" text-anchor="middle" style="font-size:15px">1</text><rect x="334" y="46" width="70" height="38" style="fill:var(--bf-amber-tint);stroke:var(--bf-amber);stroke-width:1"/><text class="bf-ts" x="369" y="70" text-anchor="middle" style="font-size:15px">21</text><text class="bf-t" x="369" y="100" text-anchor="middle" style="font-size:10.5px">look up, copy</text><rect x="410" y="46" width="70" height="38" style="fill:var(--bf-surface);stroke:var(--bf-frame);stroke-width:1;stroke-dasharray:3 3"/><text class="bf-ts" x="445" y="70" text-anchor="middle" style="font-size:15px">3</text><line x1="252" y1="38" x2="252" y2="108" style="stroke:var(--bf-ink);stroke-width:2;stroke-dasharray:5 3"/><text class="bf-ts" x="500" y="62" text-anchor="start" style="font-size:14px">before the switch: 8 bytes</text><text class="bf-ts" x="500" y="84" text-anchor="start" style="font-size:14px">after the switch: 200 bytes</text><text class="bf-ts" x="20" y="136" text-anchor="start" style="font-size:14px">Block 56: word lengths in bytes</text><rect x="20" y="148" width="70" height="38" style="fill:var(--bf-surface);stroke:var(--bf-frame);stroke-width:1;stroke-dasharray:3 3"/><text class="bf-ts" x="55" y="172" text-anchor="middle" style="font-size:15px">1</text><rect x="96" y="148" width="70" height="38" style="fill:var(--bf-amber-tint);stroke:var(--bf-amber);stroke-width:1"/><text class="bf-ts" x="131" y="172" text-anchor="middle" style="font-size:15px">19</text><text class="bf-t" x="131" y="202" text-anchor="middle" style="font-size:10.5px">look up, copy</text><rect x="172" y="148" width="70" height="38" style="fill:var(--bf-amber-tint);stroke:var(--bf-amber);stroke-width:1"/><text class="bf-ts" x="207" y="172" text-anchor="middle" style="font-size:15px">48</text><text class="bf-t" x="207" y="202" text-anchor="middle" style="font-size:10.5px">look up | copy</text><rect x="258" y="148" width="70" height="38" style="fill:var(--bf-surface);stroke:var(--bf-frame);stroke-width:1;stroke-dasharray:3 3"/><text class="bf-ts" x="293" y="172" text-anchor="middle" style="font-size:15px">1</text><rect x="334" y="148" width="70" height="38" style="fill:var(--bf-surface);stroke:var(--bf-frame);stroke-width:1;stroke-dasharray:3 3"/><text class="bf-ts" x="369" y="172" text-anchor="middle" style="font-size:15px">15</text><rect x="410" y="148" width="70" height="38" style="fill:var(--bf-surface);stroke:var(--bf-frame);stroke-width:1;stroke-dasharray:3 3"/><text class="bf-ts" x="445" y="172" text-anchor="middle" style="font-size:15px">9</text><line x1="252" y1="140" x2="252" y2="210" style="stroke:var(--bf-ink);stroke-width:2;stroke-dasharray:5 3"/><text class="bf-ts" x="500" y="164" text-anchor="start" style="font-size:14px">before the switch: 80 bytes</text><text class="bf-ts" x="500" y="186" text-anchor="start" style="font-size:14px">after the switch: 128 bytes</text></svg>
+<figcaption>Words of more than 16 bytes are amber. The lengths are from two blocks of the Wikidata file, and the traffic is calculated from them and the source code. The equal spare room is our choice, made to compare the two. The switch falls after the third word has been looked up and before it is copied.</figcaption>
+</figure>
+
+At the switch, the first stretch has only looked up the 48-byte word, and has moved 8 bytes. The second has already copied a 19-byte word as well, and has moved 80. The first therefore leaves 200 bytes of this work for later, and the second leaves 128.
+
+This matters as soon as there is a choice about what comes next. After the switch we might keep the present loop, or try one that copies long words differently, and its price depends on how many are left. No calculation from the effect on storage, the position of the switch and the total can supply that number, since the two stretches agree on all three. The descriptions have to be made together.
+
+For this question the repair is small. Next to each record high we also note the effect and the work so far. When two stretches are joined, everything done in the first is added to the notes of the second. That is again the least that will do.
+
+### When either of two things may happen
+
+It remains to say what the description of a choice should be. Suppose one path switches and another does not. Neither has done any work so far, and one further unit of work follows if there was no switch. If we follow each path to its end, the worst case is one unit. Now summarise the choice first, by its earliest switch and its largest amount of work. The summary reads "switches, no work", the further unit is skipped, and the worst case comes out as zero.
+
+This breaks the rule from section 5 that it must not matter whether alternatives are combined before or after the next step. There the rule could be taken for a formality. Here, breaking it
+gives a price that is too low. The same loss can hide an error. Take one design that either finishes normally having overwritten the links, or gives up with them intact, and
+another that finishes with them intact, or gives up having overwritten them. Both have the same two endings and the same worst effect on the links. If giving up means a restart, the first is safe, and the second is the mistake of section 5.
+
+In both examples we forgot which outcome went with which history. Gordon's theory also allows a larger description that keeps them together. We had [written it down earlier](https://github.com/lmmx/mibz2/blob/b859ecf365b591de409bae952431dfe3477b04b1/docs/journal/2026-12-29-storage-effects/effect-quantales.md#6-can-the-same-algebra-price-a-plan) as a
+reference, without a case that needed it. It describes a piece of code as a **relation**, a set of possible outcomes.
+
+<figure class="bf-fig bf-formal" id="outcomes-with-work" markdown>
+<p class="bf-title">Outcomes together with the work that led to them</p>
+
+<div class="bf-fstep" markdown>
+<div class="bf-fbody" markdown>
+**1. Outcomes.** A piece of code is a set of triples $(s,w,t)$: from <span class="bf-fterm bf-c-steel">state</span> $s$, doing <span class="bf-fterm bf-c-steel">work</span> $w$, it can reach state $t$.
+</div>
+<div class="bf-fnote bf-c-steel" markdown>
+<span class="bf-fnote-h">For the two stretches</span>
+The state includes the spare room, whether the links survive, and whether we have switched. From the same $s$, one contains $(s,8,\text{switched})$ and the other $(s,80,\text{switched})$.
+</div>
+</div>
+
+<div class="bf-fstep" markdown>
+<div class="bf-fbody" markdown>
+**2. One after the other.** The outcomes of the first are matched with the starts of the second, and the <span class="bf-fterm bf-c-amber">work is added</span>:
+
+$$\begin{aligned}AB=\{(s,u+v,t)\mid{}&(s,u,r)\in A,\\&(r,v,t)\in B\}\end{aligned}$$
+</div>
+<div class="bf-fnote bf-c-amber" markdown>
+<span class="bf-fnote-h">Why the match matters</span>
+A continuation is charged only to paths that arrive in a state it can start from. Work that needs "not switched" is never added to a path that switched.
+</div>
+</div>
+
+<div class="bf-fstep" markdown>
+<div class="bf-fbody" markdown>
+**3. Either may happen.** <span class="bf-fterm bf-c-green">Union</span>, $A\cup B$. Then $(A\cup B)C=AC\cup BC$ and $C(A\cup B)=CA\cup CB$.
+</div>
+<div class="bf-fnote bf-c-green" markdown>
+<span class="bf-fnote-h">On the failed example</span>
+Both paths are kept until the end, giving "switched, 0" and "not switched, 1". The worst case is 1 in either order.
+</div>
+</div>
+
+<figcaption>Relations with union and composition are an example of Gordon's effect quantales, and the <a href="https://github.com/lmmx/mibz2/blob/37a2eab79a9c0d0b455efd75ecc2af248cf847b7/docs/journal/2026-12-29-tour-observations/investigation.md">journal</a> gives the argument for this version with work attached. A stale read must lead to a fault state that nothing leaves, so that an error is never mistaken for a path that cannot happen.</figcaption>
+</figure>
+
+The earlier descriptions are what we may keep of this one when the rest is not needed. If only a stale read of the links matters, the work can be forgotten, and five effects are enough. If only the total over a completed run matters, the states can be forgotten, and for the page lookups one count was enough. The two stretches pose a question for which we may forget neither.
+
+We do not propose to list every outcome of a decoder, which could be enormous. The relation is a definition to check smaller summaries against: a summary is good enough for a question if forgetting the rest can never change the answer.
+
+These amounts of work are derived from the word lengths and the source, and are exact for the operations they count. They are not predictions of time. A price per operation has to be measured, and it belongs to the
+definition used when it was fitted. The same replay found that our cost map had missed 341 of 1.7 million long words, in a loop it did not observe. The count is easily corrected, but the price was fitted to the old one and would have to be checked again.
+
+## 11. What has been established, and what has not
+
+Counts of work could not tell apart implementations that kept the same values in different ways, or foresee the work of a new one. How long each value is needed supplies part of what was missing, and the same facts decide whether memory may be reused. That decision depends on order, and on
+reads that occur only after a failure, which is why a small algebra of ordered effects was useful. A price needs the copies and their sizes as well. For a total, one recorded number may then be enough. For a choice made part-way
+through, the outcome and the work that led to it have to stay together, and the larger algebra is what lets us combine them without error.
+
+The evidence is narrow. The script in section 8 recognises a few forms of expression in one version of one file, and does not understand Rust in general.
+The argument that the edit is correct was made by hand, and the edited decoder has not been compiled or timed. The replays in sections 9 and 10 reconstruct the decoder's route on one file and agree with its recorded counts, but they are not a second decoder. The relation is a
+piece of mathematics, with no tool built on it, and we have not yet used it to choose between two real continuations. The script is longer than the change it analyses, and we have not measured whether
+the method saves any effort. Nor do counts become times without measured prices and, with several threads, the kind of information described in section 3.
 
 The next step is a second case, before any larger tool. A natural candidate is the change in
 [an earlier post](2026-12-26-using-what-the-last-stage-already-knew.md), where one stage wrote a list only for the next to read it once. The list's lifetime, its
-copies and its readers are all known, and so is the time saved by removing it. The test is whether the same few rules recover that saving in work, and show where a fallback would still need the
+copies and its readers are all known, and so is the time saved by removing it. The test is whether the same few rules recover the work removed, and show where a fallback would still need the
 list.
 
-In the meantime the questions can be asked of any proposed change without a tool. Which values does it stop keeping, and what could still ask for them,
-including after a failure? How much does each write really cover? Which copies make the design safe, and what do they cost? And which number, perhaps one already recorded,
+The questions can be asked of any proposed change without a tool. Which values does it stop keeping, and what could still ask for them,
+including after a failure? How much does each write really cover? Which copies make the design safe, and what do they cost? If the program can change course, what has been done by then, and what is left? And which number, perhaps one already recorded,
 would settle whether the change is worth building?
 
 ---
@@ -396,5 +482,6 @@ would settle whether the change is worth building?
 - Which distinctions a cost model should keep: [performance interfaces](https://github.com/lmmx/mibz2/blob/b859ecf365b591de409bae952431dfe3477b04b1/docs/journal/2026-12-29-performance-interfaces/README.md), [gaps in the theory](https://github.com/lmmx/mibz2/blob/b859ecf365b591de409bae952431dfe3477b04b1/docs/journal/2026-12-29-performance-theory-gaps/README.md), and Exo and Weft for [mibz2](https://github.com/lmmx/mibz2/blob/b859ecf365b591de409bae952431dfe3477b04b1/docs/journal/2026-12-29-exo-and-weft/README.md) and [upigz](https://github.com/lmmx/upigz/blob/26037ed293bb9c84c1ea2fa1aee9c2a3946448f3/docs/journal/2026-12-29-exo-and-weft/README.md).
 - polars-genson: [the validation on unseen workloads](https://github.com/lmmx/polars-genson/blob/ae35c7a083bca502cd70203b94f80daa5fc5581a/docs/journal/2026-12-28-cfar-v2-2-projector-calibration-and-validation.md) and, on a research branch, [the thread and host investigation](https://github.com/lmmx/polars-genson/blob/08aa0f11e1df53f5db6feb0da997b92d85c37910/research/v2_4/README.md).
 - Storage effects: [the starting question](https://github.com/lmmx/mibz2/blob/b859ecf365b591de409bae952431dfe3477b04b1/docs/journal/2026-12-29-storage-effects/README.md), [the five effects](https://github.com/lmmx/mibz2/blob/b859ecf365b591de409bae952431dfe3477b04b1/docs/journal/2026-12-29-storage-effects/effect-quantales.md), [the search experiment](https://github.com/lmmx/mibz2/blob/b859ecf365b591de409bae952431dfe3477b04b1/docs/journal/2026-12-29-storage-effects/residual-search.md) with [its program](https://github.com/lmmx/mibz2/blob/b859ecf365b591de409bae952431dfe3477b04b1/docs/journal/2026-12-29-storage-effects/residual_search.py) and [output](https://github.com/lmmx/mibz2/blob/b859ecf365b591de409bae952431dfe3477b04b1/docs/journal/2026-12-29-storage-effects/residual-results.txt), and [upigz's circular history](https://github.com/lmmx/upigz/blob/26037ed293bb9c84c1ea2fa1aee9c2a3946448f3/docs/journal/2026-12-29-storage-effects/README.md).
-- The page chains: [summary](https://github.com/lmmx/mibz2/blob/b859ecf365b591de409bae952431dfe3477b04b1/docs/journal/2026-12-29-tour-page-tail/README.md), [technical account](https://github.com/lmmx/mibz2/blob/b859ecf365b591de409bae952431dfe3477b04b1/docs/journal/2026-12-29-tour-page-tail/investigation.md), [script](https://github.com/lmmx/mibz2/blob/b859ecf365b591de409bae952431dfe3477b04b1/docs/journal/2026-12-29-tour-page-tail/page_evidence.py), [output](https://github.com/lmmx/mibz2/blob/b859ecf365b591de409bae952431dfe3477b04b1/docs/journal/2026-12-29-tour-page-tail/results.txt), and [why the switch point differs between records](https://github.com/lmmx/mibz2/blob/73525af9a8ec7082de7051c49ee2e077d49b554d/docs/journal/2026-12-29-evacuation-census/README.md).
+- The page chains: [summary](https://github.com/lmmx/mibz2/blob/b859ecf365b591de409bae952431dfe3477b04b1/docs/journal/2026-12-29-tour-page-tail/README.md), [technical account](https://github.com/lmmx/mibz2/blob/b859ecf365b591de409bae952431dfe3477b04b1/docs/journal/2026-12-29-tour-page-tail/investigation.md), [script](https://github.com/lmmx/mibz2/blob/b859ecf365b591de409bae952431dfe3477b04b1/docs/journal/2026-12-29-tour-page-tail/page_evidence.py) and [output](https://github.com/lmmx/mibz2/blob/b859ecf365b591de409bae952431dfe3477b04b1/docs/journal/2026-12-29-tour-page-tail/results.txt).
+- The switch: [three counts reconciled](https://github.com/lmmx/mibz2/blob/73525af9a8ec7082de7051c49ee2e077d49b554d/docs/journal/2026-12-29-evacuation-census/README.md), the page summary in [outline](https://github.com/lmmx/mibz2/blob/ec40a27782fa9d818aacc018c9508707994148d0/docs/journal/2026-12-29-evacuation-contract/README.md) and [in full](https://github.com/lmmx/mibz2/blob/37a2eab79a9c0d0b455efd75ecc2af248cf847b7/docs/journal/2026-12-29-evacuation-contract/investigation.md) with [its program](https://github.com/lmmx/mibz2/blob/37a2eab79a9c0d0b455efd75ecc2af248cf847b7/docs/journal/2026-12-29-evacuation-contract/contract.py), and storage, switching and work together in [outline](https://github.com/lmmx/mibz2/blob/37a2eab79a9c0d0b455efd75ecc2af248cf847b7/docs/journal/2026-12-29-tour-observations/README.md) and [in full](https://github.com/lmmx/mibz2/blob/37a2eab79a9c0d0b455efd75ecc2af248cf847b7/docs/journal/2026-12-29-tour-observations/investigation.md), with [the checks of the laws](https://github.com/lmmx/mibz2/blob/37a2eab79a9c0d0b455efd75ecc2af248cf847b7/docs/journal/2026-12-29-tour-observations/laws.py) and [the replay](https://github.com/lmmx/mibz2/blob/37a2eab79a9c0d0b455efd75ecc2af248cf847b7/docs/journal/2026-12-29-tour-observations/evidence.py).
 - Wend: [what steps do to each other](https://lmmx.github.io/wend/concepts/interference/), [what must be true on the disk](https://lmmx.github.io/wend/concepts/effects/) and [the semantics](https://github.com/lmmx/wend/blob/b3bd497547e6e45abb168e8bdfe89232f958cd32/docs/SEMANTICS.md).
