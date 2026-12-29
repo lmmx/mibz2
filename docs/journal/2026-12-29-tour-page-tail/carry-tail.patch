@@ -1,0 +1,132 @@
+--- a/src/open/out_tail_tour.rs
++++ b/src/open/out_tail_tour.rs
+@@ -1173,6 +1173,7 @@
+         path: &[usize; N],
+         cur_idx: usize,
+         next_in_cur: u16,
++        cur_tail: u16,
+         seg_head: &[u16; N],
+         seg_tail: &[u16; N],
+         seg_tail_len: &[u16; N],
+@@ -1186,7 +1187,8 @@
+         let mut p = next_in_cur;
+         let cur_seg = path[cur_idx];
+         while p != NONE_PAGE {
+-            let cnt = if p == seg_tail[cur_seg] {
++            let last = p == cur_tail;
++            let cnt = if last {
+                 usize::from(seg_tail_len[cur_seg])
+             } else {
+                 PAGE_CODES
+@@ -1195,12 +1197,18 @@
+             let bytes = cnt * 2;
+             dst[bpos..bpos + bytes].copy_from_slice(&out[base..base + bytes]);
+             bpos += bytes;
+-            p = self.next_page[usize::from(p)];
++            p = if last {
++                NONE_PAGE
++            } else {
++                self.next_page[usize::from(p)]
++            };
+         }
+         for &seg in &path[cur_idx + 1..] {
++            let tail = seg_tail[seg];
+             let mut q = seg_head[seg];
+             while q != NONE_PAGE {
+-                let cnt = if q == seg_tail[seg] {
++                let last = q == tail;
++                let cnt = if last {
+                     usize::from(seg_tail_len[seg])
+                 } else {
+                     PAGE_CODES
+@@ -1209,7 +1217,11 @@
+                 let bytes = cnt * 2;
+                 dst[bpos..bpos + bytes].copy_from_slice(&out[base..base + bytes]);
+                 bpos += bytes;
+-                q = self.next_page[usize::from(q)];
++                q = if last {
++                    NONE_PAGE
++                } else {
++                    self.next_page[usize::from(q)]
++                };
+             }
+         }
+         bpos / 2
+@@ -1235,14 +1247,20 @@
+         let avx2 = Kernels::detect().avx2;
+         let mut d = 0usize;
+         for (idx, &seg) in path.iter().enumerate() {
++            let tail = seg_tail[seg];
+             let mut p = seg_head[seg];
+             while p != NONE_PAGE {
+-                let cnt = if p == seg_tail[seg] {
++                let last = p == tail;
++                let cnt = if last {
+                     usize::from(seg_tail_len[seg])
+                 } else {
+                     PAGE_CODES
+                 };
+-                let next_p = self.next_page[usize::from(p)];
++                let next_p = if last {
++                    NONE_PAGE
++                } else {
++                    self.next_page[usize::from(p)]
++                };
+                 let base = page_start(n, p, U16_PAGE_BYTES);
+                 if d + cnt * INLINE > safe_top {
+                     let evac_codes = self.evacuate_to_edges_u16(
+@@ -1250,6 +1268,7 @@
+                         path,
+                         idx,
+                         next_p,
++                        tail,
+                         seg_head,
+                         seg_tail,
+                         seg_tail_len,
+@@ -1323,6 +1342,7 @@
+                                     path,
+                                     idx,
+                                     next_p,
++                                    tail,
+                                     seg_head,
+                                     seg_tail,
+                                     seg_tail_len,
+@@ -1372,14 +1392,20 @@
+     ) -> Option<u32> {
+         let mut d = 0usize;
+         for (idx, &seg) in path.iter().enumerate() {
++            let tail = seg_tail[seg];
+             let mut p = seg_head[seg];
+             while p != NONE_PAGE {
+-                let cnt = if p == seg_tail[seg] {
++                let last = p == tail;
++                let cnt = if last {
+                     usize::from(seg_tail_len[seg])
+                 } else {
+                     PAGE_CODES
+                 };
+-                let next_p = self.next_page[usize::from(p)];
++                let next_p = if last {
++                    NONE_PAGE
++                } else {
++                    self.next_page[usize::from(p)]
++                };
+                 let base = page_start(n, p, U16_PAGE_BYTES);
+                 if d + cnt * INLINE > safe_top {
+                     let evac_codes = self.evacuate_to_edges_u16(
+@@ -1387,6 +1413,7 @@
+                         path,
+                         idx,
+                         next_p,
++                        tail,
+                         seg_head,
+                         seg_tail,
+                         seg_tail_len,
+@@ -1461,6 +1488,7 @@
+                                     path,
+                                     idx,
+                                     next_p,
++                                    tail,
+                                     seg_head,
+                                     seg_tail,
+                                     seg_tail_len,

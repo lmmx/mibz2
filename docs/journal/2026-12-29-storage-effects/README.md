@@ -8,6 +8,8 @@
 
 **Residual-driven generation** — [Practical gain](residuals-in-practice.md) · [Technical comparison](residual-search.md) · [Experiment](residual_search.py) · [Output](residual-results.txt)
 
+**Deriving the description from Rust** — [Practical implications](../2026-12-29-tour-page-tail/README.md) · [Page traversal investigation and evidence](../2026-12-29-tour-page-tail/investigation.md)
+
 The transcript retains its original chat links. The adjacent files above are the originals. The transcript reports 12,960 Python comparisons and a reconstruction of the first regression column. The generated Rust was uncompiled at the time of the exchange. The proposals below have no new benchmark or proof results.
 
 ## The decision worth deriving
