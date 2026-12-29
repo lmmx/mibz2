@@ -1,7 +1,7 @@
 --- a/src/placed/contiguous.rs
 +++ b/src/placed/contiguous.rs
 @@ -95,6 +95,7 @@
- 
+
  #[derive(Default)]
  struct Decoder {
 +    idle: Vec<u8>,
@@ -31,7 +31,7 @@
 @@ -314,9 +321,16 @@
      }
  }
- 
+
 +const SHORT_JOB: usize = 64;
 +
 +enum Packet {
@@ -44,7 +44,7 @@
 -    Finish(Buffer, &'a mut [u8], u32),
 +    Finish(Packet, &'a mut [u8], u32),
  }
- 
+
  struct State<'a> {
 @@ -327,7 +341,7 @@
      front: usize,

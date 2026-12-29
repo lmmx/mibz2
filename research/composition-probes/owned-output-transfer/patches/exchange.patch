@@ -1,7 +1,7 @@
 --- a/src/placed/contiguous.rs
 +++ b/src/placed/contiguous.rs
 @@ -95,6 +95,7 @@
- 
+
  #[derive(Default)]
  struct Decoder {
 +    idle: Vec<u8>,

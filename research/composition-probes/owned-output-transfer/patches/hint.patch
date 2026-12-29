@@ -1,7 +1,7 @@
 --- a/src/placed/contiguous.rs
 +++ b/src/placed/contiguous.rs
 @@ -348,7 +348,7 @@
- 
+
      /// A ready finish takes precedence. When a long inversion holds the
      /// prefix, other workers can still plan up to a fixed window ahead.
 -    fn take(&self) -> Option<Work<'a>> {

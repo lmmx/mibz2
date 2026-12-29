@@ -1,7 +1,7 @@
 --- a/src/placed/contiguous.rs
 +++ b/src/placed/contiguous.rs
 @@ -78,6 +78,7 @@
- 
+
  #[derive(Default)]
  struct Buffer {
 +    used: Option<usize>,
@@ -9,7 +9,7 @@
      program: Option<Box<crate::open::Program>>,
      pre: Vec<u8>,
 @@ -95,6 +96,7 @@
- 
+
  #[derive(Default)]
  struct Decoder {
 +    idle: Vec<u8>,
@@ -61,7 +61,7 @@
          Some(Plan {
              end: br.bit_pos(),
 @@ -247,11 +265,12 @@
- 
+
  impl Buffer {
      fn finish(&self, dst: &mut [u8], k: Kernels) -> Option<u32> {
 +        let pre = self.pre.get(..self.used.unwrap_or(self.pre.len()))?;

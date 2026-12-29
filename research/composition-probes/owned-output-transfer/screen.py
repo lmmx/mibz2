@@ -1,3 +1,5 @@
+"""Measure actual fresh attempts in a rotated local comparison."""
+
 import argparse
 import hashlib
 import json
@@ -8,6 +10,7 @@ from pathlib import Path
 
 
 def run(exe, root, name, n=4, route="forced"):
+    """Run a single fresh process and parse its checked transfer receipt."""
     p = subprocess.run(
         [exe, root / (name + ".bz2"), root / (name + ".raw"), str(n), route],
         capture_output=True,

@@ -1,3 +1,5 @@
+"""Build log-like multiblock streams with varying expansion factors."""
+
 # A single multiblock stream with periodically changing sequence numbers.
 import bz2
 import sys

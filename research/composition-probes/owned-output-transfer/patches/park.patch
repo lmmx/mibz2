@@ -26,7 +26,7 @@
              } else {
 @@ -246,6 +249,18 @@
  const SHORT: usize = 32;
- 
+
  impl Buffer {
 +    fn protect(&mut self, n: usize) {
 +        if n <= 4096 && self.pre.len() > 65536 && self.spare.len() <= 65536 {

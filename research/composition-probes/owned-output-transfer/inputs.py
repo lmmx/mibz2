@@ -10,11 +10,13 @@ root.mkdir(parents=True, exist_ok=True)
 
 
 def member(i, n):
+    """Encode one highly compressible level-nine member."""
     # Highly compressible multistream, each member fits a level-9 block.
     return bz2.compress((f"{i:08d}/owned-result!".encode() * (n // 10 + 1))[:n])
 
 
 def make(name, stream):
+    """Store a complete compressed stream."""
     (root / (name + ".bz2")).write_bytes(stream)
 
 

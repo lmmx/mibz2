@@ -1,7 +1,7 @@
 --- a/src/placed/contiguous/budget.rs
 +++ b/src/placed/contiguous/budget.rs
 @@ -4,6 +4,7 @@
- 
+
  #[derive(Debug, Eq, PartialEq)]
  struct Budget {
 +    nominal: usize,
@@ -33,7 +33,7 @@
 -    Some(Budget { capacity, workers })
 +    Some(Budget { nominal, capacity, workers })
  }
- 
+
  /// One speculative attempt into a single contiguous destination: the exact bytes of
 @@ -60,7 +65,15 @@
          data,

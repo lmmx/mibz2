@@ -8,11 +8,13 @@ from pathlib import Path
 
 
 def sha(path):
+    """Hash a file without materializing another output."""
     with path.open("rb") as f:
         return hashlib.file_digest(f, "sha256").hexdigest()
 
 
 def make(root, name):
+    """Decode with libbzip2 and record both digests and logical length."""
     src = root / (name + ".bz2")
     out = root / (name + ".raw")
     with bz2.open(src, "rb") as f, out.open("wb") as dst:

@@ -15,6 +15,7 @@ print(
 for (name, arm), rows in group.items():
 
     def m(k, d=1):
+        """Compute the cell median in the requested units."""
         return round(statistics.median(r[k] / d for r in rows), 2)
 
     print(

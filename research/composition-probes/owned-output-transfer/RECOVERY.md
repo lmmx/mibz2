@@ -30,3 +30,25 @@ initial result request needed only microseconds. No prefix traffic on x1,
 logs, compact or huge_run. Compact and huge_run start too small even for
 the first block so the replacement has nothing to copy. A first small
 reservation alone is not evidence of a cost.
+
+## Which cost is still open on the target?
+
+At the actual source generation, frontier/deltas/2026-12-28-release-0-5-39-done.md
+reports 124.5 ms x4, 10 unrestricted, or 6.736 GB/s. 83.88 ms would take
+another 40.62 ms. The earlier pay-once ledger's **historical** matched
+0.5.35 repeat was 137.9 ms fresh vs 123.4 with output kept. Its 38–45 ms
+caller free lay outside the call. Neither figure is a candidate baseline.
+See docs/journal/2026-12-23-contended-first-touch.md. The paced subtraction
+depends on the populated baseline. Absolute fresh cost rose from 4,738
+cycles alone to 5,323 together, contention about 2.4–3.2 ms, below the
+7.18 ms test. Separate mappings recovered 0.8 ms. Unpaced fresh **won**
+33.2 vs 52.3 ms, with about 1.05 KiB vs 4 KiB read per page. Kernel zeroing
+changes ownership traffic. Prewriting, warming or charging zeroing separately
+and adding it to placement would give a misleading result.
+
+The more recent idle-SMT lifecycle proposal #4113 (readback in
+frontier/deltas/2026-12-27-direct-lifecycle-readback.md) got x4 0.9844,
+distinct 1.016 and pattern peak 1.110. Parked by owner. Its t16 tile
+comparison x4 0.9997 / 0.9988 was unresolved. No worker or window change
+here. A late growth miss and loss of initialized storage are distinct
+events. Savings on the former do not price the latter.

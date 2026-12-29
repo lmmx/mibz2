@@ -9,6 +9,7 @@ from itertools import product
 
 
 def verify(slots, window, lengths):
+    """Explore every completion order and either exact or maximal growth."""
     n = len(lengths)
     start = (0, 0, (None,) * slots, 0, 0)
     queue = deque([start])
@@ -52,6 +53,7 @@ def verify(slots, window, lengths):
 
 
 def check():
+    """Check miniature schedules and injectivity at the actual window bound."""
     count = 0
     for slots in range(1, 6):
         for w in range(1, slots + 1):

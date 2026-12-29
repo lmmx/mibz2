@@ -14,6 +14,7 @@ P = "src/open/out_tail_tour/program.rs"
 
 
 def edit(file, old, new):
+    """Replace a unique source fragment or fail on drift."""
     f = work / file
     s = f.read_text()
     if s.count(old) != 1:
@@ -22,6 +23,7 @@ def edit(file, old, new):
 
 
 def trace():
+    """Instrument logical movement and construction in the isolated tree."""
     extra = {"envelope": ", shape.nominal", "coverage": ", shape.suggested"}.get(
         next((v for v in parts if v in ("coverage", "envelope")), None), ""
     )
