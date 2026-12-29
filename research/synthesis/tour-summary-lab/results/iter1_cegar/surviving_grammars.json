@@ -1,0 +1,181 @@
+[
+  {
+    "consumer": "C1_TourSpell",
+    "schema": [
+      "byte_len",
+      "exit_row",
+      "entry_row",
+      "entry_word_bytes",
+      "recipe_concat_dag"
+    ],
+    "summary_bits": 160,
+    "packed_bytes": 20,
+    "verdict": "SURVIVED"
+  },
+  {
+    "consumer": "C1_TourSpell",
+    "schema": [
+      "byte_len",
+      "exit_row",
+      "entry_row",
+      "entry_word_bytes",
+      "recipe_row_span"
+    ],
+    "summary_bits": 192,
+    "packed_bytes": 24,
+    "verdict": "SURVIVED"
+  },
+  {
+    "consumer": "C1_TourSpell",
+    "schema": [
+      "byte_len",
+      "exit_row",
+      "entry_row",
+      "entry_word_bytes",
+      "recipe_token_seq"
+    ],
+    "summary_bits": 160,
+    "packed_bytes": 20,
+    "verdict": "SURVIVED"
+  },
+  {
+    "consumer": "C1_TourSpell",
+    "schema": [
+      "byte_len",
+      "exit_row",
+      "entry_row",
+      "entry_word_bytes",
+      "recipe_flat_bytes"
+    ],
+    "summary_bits": 192,
+    "packed_bytes": 24,
+    "verdict": "SURVIVED"
+  },
+  {
+    "consumer": "C2_ByteSlice",
+    "schema": [
+      "byte_len",
+      "exit_row",
+      "entry_row",
+      "step_count"
+    ],
+    "summary_bits": 128,
+    "packed_bytes": 16,
+    "verdict": "SURVIVED"
+  },
+  {
+    "consumer": "C2_ByteSlice",
+    "schema": [
+      "byte_len",
+      "exit_row",
+      "entry_row",
+      "step_count",
+      "closes_cycle"
+    ],
+    "summary_bits": 129,
+    "packed_bytes": 17,
+    "verdict": "SURVIVED"
+  },
+  {
+    "consumer": "C3_QuartetFree",
+    "schema": [
+      "has_quartet",
+      "head_byte",
+      "head_run_cap3",
+      "tail_byte",
+      "tail_run_cap3",
+      "is_mono_short"
+    ],
+    "summary_bits": 22,
+    "packed_bytes": 3,
+    "verdict": "SURVIVED"
+  },
+  {
+    "consumer": "C3_QuartetFree",
+    "schema": [
+      "rle_qf3"
+    ],
+    "summary_bits": 24,
+    "packed_bytes": 3,
+    "verdict": "SURVIVED"
+  },
+  {
+    "consumer": "C4_RLE1Action",
+    "schema": [
+      "rle_twotrack"
+    ],
+    "summary_bits": 176,
+    "packed_bytes": 22,
+    "verdict": "SURVIVED"
+  },
+  {
+    "consumer": "C4_RLE1Action",
+    "schema": [
+      "rle_fivecase"
+    ],
+    "summary_bits": 416,
+    "packed_bytes": 52,
+    "verdict": "SURVIVED"
+  },
+  {
+    "consumer": "C4_RLE1Action",
+    "schema": [
+      "rle_hybrid_qf4_2t"
+    ],
+    "summary_bits": 32,
+    "packed_bytes": 4,
+    "verdict": "SURVIVED"
+  },
+  {
+    "consumer": "C4_RLE1Action_QuartetFreeDomain",
+    "schema": [
+      "byte_len",
+      "head_byte",
+      "head_run_cap3",
+      "tail_byte",
+      "tail_run_cap3",
+      "is_mono_short",
+      "next_after_head_byte"
+    ],
+    "summary_bits": 61,
+    "packed_bytes": 8,
+    "verdict": "SURVIVED"
+  },
+  {
+    "consumer": "C4_RLE1Action_QuartetFreeDomain",
+    "schema": [
+      "byte_len",
+      "rle_qf4"
+    ],
+    "summary_bits": 64,
+    "packed_bytes": 8,
+    "verdict": "SURVIVED"
+  },
+  {
+    "consumer": "C5_ClippedTourRLE1",
+    "schema": [
+      "byte_len",
+      "exit_row",
+      "entry_row",
+      "entry_word_bytes",
+      "recipe_concat_dag"
+    ],
+    "summary_bits": 160,
+    "packed_bytes": 20,
+    "verdict": "SURVIVED"
+  },
+  {
+    "consumer": "C5_ClippedTourRLE1",
+    "schema": [
+      "byte_len",
+      "exit_row",
+      "entry_row",
+      "entry_word_bytes",
+      "recipe_concat_dag",
+      "rle_hybrid_qf4_2t"
+    ],
+    "summary_bits": 192,
+    "packed_bytes": 24,
+    "verdict": "SURVIVED"
+  }
+]

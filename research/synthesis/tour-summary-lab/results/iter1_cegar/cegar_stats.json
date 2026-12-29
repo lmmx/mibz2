@@ -1,0 +1,9 @@
+{
+  "schemas_tested": 40,
+  "refuted_by_cache": 6,
+  "refuted_by_structural": 4,
+  "refuted_by_oracle_obs": 15,
+  "refuted_by_oracle_congruence": 0,
+  "survivors": 15,
+  "oracle_calls": 30
+}

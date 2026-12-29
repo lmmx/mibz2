@@ -1,0 +1,407 @@
+[
+  {
+    "witness_id": "W001_C1_TourSpell",
+    "consumer": "C1_TourSpell",
+    "kind": "obs_separation",
+    "seg_a": {
+      "graph": "bwt_a6_per",
+      "entry": 0,
+      "steps": 1,
+      "exit": 0,
+      "bytes_hex": "61",
+      "bytes_repr": "b'a'",
+      "entry_word_repr": "b'a'"
+    },
+    "seg_b": {
+      "graph": "syn_mono_sep",
+      "entry": 4,
+      "steps": 1,
+      "exit": 0,
+      "bytes_hex": "61",
+      "bytes_repr": "b'a'",
+      "entry_word_repr": "b'b'"
+    },
+    "continuation": "left_continuation_join(prefix_exits_at=0)",
+    "out_a": "legal_entry=0",
+    "out_b": "illegal_entry=4",
+    "discovered_by_schema": "(byte_len, exit_row, recipe_concat_dag)"
+  },
+  {
+    "witness_id": "W002_C1_TourSpell",
+    "consumer": "C1_TourSpell",
+    "kind": "obs_separation",
+    "seg_a": {
+      "graph": "bwt_aabaab_per",
+      "entry": 0,
+      "steps": 1,
+      "exit": 2,
+      "bytes_hex": "61",
+      "bytes_repr": "b'a'",
+      "entry_word_repr": "b'ab'"
+    },
+    "seg_b": {
+      "graph": "gen_empty_words",
+      "entry": 0,
+      "steps": 2,
+      "exit": 2,
+      "bytes_hex": "61",
+      "bytes_repr": "b'a'",
+      "entry_word_repr": "b''"
+    },
+    "continuation": "start_inside_word(p0=0, r0=1, take_n=2)",
+    "out_a": "prefix=b'b' + b'a'",
+    "out_b": "prefix=None + b'a'",
+    "discovered_by_schema": "(byte_len, exit_row, entry_row, recipe_concat_dag)"
+  },
+  {
+    "witness_id": "W003_C1_TourSpell",
+    "consumer": "C1_TourSpell",
+    "kind": "obs_separation",
+    "seg_a": {
+      "graph": "syn_qf_nextbyte",
+      "entry": 3,
+      "steps": 1,
+      "exit": 0,
+      "bytes_hex": "6161",
+      "bytes_repr": "b'aa'",
+      "entry_word_repr": "b'bb'"
+    },
+    "seg_b": {
+      "graph": "syn_seam_quartet",
+      "entry": 3,
+      "steps": 1,
+      "exit": 0,
+      "bytes_hex": "6161",
+      "bytes_repr": "b'aa'",
+      "entry_word_repr": "b'aa'"
+    },
+    "continuation": "start_inside_word(p0=3, r0=1, take_n=2)",
+    "out_a": "prefix=b'b' + b'a'",
+    "out_b": "prefix=b'a' + b'a'",
+    "discovered_by_schema": "(byte_len, exit_row, entry_row, entry_word_len, recipe_concat_dag)"
+  },
+  {
+    "witness_id": "W004_C2_ByteSlice",
+    "consumer": "C2_ByteSlice",
+    "kind": "obs_separation",
+    "seg_a": {
+      "graph": "bwt_a6_per",
+      "entry": 0,
+      "steps": 1,
+      "exit": 0,
+      "bytes_hex": "61",
+      "bytes_repr": "b'a'",
+      "entry_word_repr": "b'a'"
+    },
+    "seg_b": {
+      "graph": "bwt_rle_counts",
+      "entry": 1,
+      "steps": 1,
+      "exit": 0,
+      "bytes_hex": "41",
+      "bytes_repr": "b'A'",
+      "entry_word_repr": "b'A'"
+    },
+    "continuation": "left_join_compatibility(prefix_exit=0)",
+    "out_a": "entry=0",
+    "out_b": "entry=1",
+    "discovered_by_schema": "(byte_len, exit_row)"
+  },
+  {
+    "witness_id": "W005_C2_ByteSlice",
+    "consumer": "C2_ByteSlice",
+    "kind": "obs_separation",
+    "seg_a": {
+      "graph": "bwt_aabaab_per",
+      "entry": 0,
+      "steps": 1,
+      "exit": 2,
+      "bytes_hex": "61",
+      "bytes_repr": "b'a'",
+      "entry_word_repr": "b'ab'"
+    },
+    "seg_b": {
+      "graph": "gen_empty_words",
+      "entry": 0,
+      "steps": 2,
+      "exit": 2,
+      "bytes_hex": "61",
+      "bytes_repr": "b'a'",
+      "entry_word_repr": "b''"
+    },
+    "continuation": "endpoint_query(q=1, visit_horizon_count)",
+    "out_a": "(steps=1, row=2, off=0)",
+    "out_b": "(steps=2, row=2, off=0)",
+    "discovered_by_schema": "(byte_len, exit_row, entry_row)"
+  },
+  {
+    "witness_id": "W006_C3_QuartetFree",
+    "consumer": "C3_QuartetFree",
+    "kind": "obs_separation",
+    "seg_a": {
+      "graph": "gen_empty_words",
+      "entry": 1,
+      "steps": 1,
+      "exit": 2,
+      "bytes_hex": "",
+      "bytes_repr": "b''",
+      "entry_word_repr": "b'a'"
+    },
+    "seg_b": {
+      "graph": "bwt_a6_per",
+      "entry": 0,
+      "steps": 1,
+      "exit": 0,
+      "bytes_hex": "61",
+      "bytes_repr": "b'a'",
+      "entry_word_repr": "b'a'"
+    },
+    "continuation": "context(pre=b'', suf=b'aaa')",
+    "out_a": "has_quartet=False",
+    "out_b": "has_quartet=True",
+    "discovered_by_schema": "(has_quartet)"
+  },
+  {
+    "witness_id": "W007_C3_QuartetFree",
+    "consumer": "C3_QuartetFree",
+    "kind": "obs_separation",
+    "seg_a": {
+      "graph": "bwt_a6_per",
+      "entry": 0,
+      "steps": 1,
+      "exit": 0,
+      "bytes_hex": "61",
+      "bytes_repr": "b'a'",
+      "entry_word_repr": "b'a'"
+    },
+    "seg_b": {
+      "graph": "bwt_rle_counts",
+      "entry": 1,
+      "steps": 1,
+      "exit": 0,
+      "bytes_hex": "41",
+      "bytes_repr": "b'A'",
+      "entry_word_repr": "b'A'"
+    },
+    "continuation": "context(pre=b'', suf=b'AAA')",
+    "out_a": "has_quartet=False",
+    "out_b": "has_quartet=True",
+    "discovered_by_schema": "(has_quartet, byte_len)"
+  },
+  {
+    "witness_id": "W008_C3_QuartetFree",
+    "consumer": "C3_QuartetFree",
+    "kind": "obs_separation",
+    "seg_a": {
+      "graph": "bwt_a6_per",
+      "entry": 0,
+      "steps": 1,
+      "exit": 0,
+      "bytes_hex": "61",
+      "bytes_repr": "b'a'",
+      "entry_word_repr": "b'a'"
+    },
+    "seg_b": {
+      "graph": "syn_mono_sep",
+      "entry": 0,
+      "steps": 1,
+      "exit": 1,
+      "bytes_hex": "6161",
+      "bytes_repr": "b'aa'",
+      "entry_word_repr": "b'a'"
+    },
+    "continuation": "context(pre=b'', suf=b'aa')",
+    "out_a": "has_quartet=False",
+    "out_b": "has_quartet=True",
+    "discovered_by_schema": "(has_quartet, head_byte, tail_byte)"
+  },
+  {
+    "witness_id": "W009_C3_QuartetFree",
+    "consumer": "C3_QuartetFree",
+    "kind": "obs_separation",
+    "seg_a": {
+      "graph": "bwt_a6_per",
+      "entry": 0,
+      "steps": 1,
+      "exit": 0,
+      "bytes_hex": "61",
+      "bytes_repr": "b'a'",
+      "entry_word_repr": "b'a'"
+    },
+    "seg_b": {
+      "graph": "bwt_aabaab_per",
+      "entry": 2,
+      "steps": 2,
+      "exit": 2,
+      "bytes_hex": "616261",
+      "bytes_repr": "b'aba'",
+      "entry_word_repr": "b'a'"
+    },
+    "continuation": "context(pre=b'a', suf=b'aa')",
+    "out_a": "has_quartet=True",
+    "out_b": "has_quartet=False",
+    "discovered_by_schema": "(has_quartet, head_byte, head_run_cap3, tail_byte)"
+  },
+  {
+    "witness_id": "W010_C4_RLE1Action",
+    "consumer": "C4_RLE1Action",
+    "kind": "obs_separation",
+    "seg_a": {
+      "graph": "bwt_a6_per",
+      "entry": 0,
+      "steps": 1,
+      "exit": 0,
+      "bytes_hex": "61",
+      "bytes_repr": "b'a'",
+      "entry_word_repr": "b'a'"
+    },
+    "seg_b": {
+      "graph": "bwt_rle_counts",
+      "entry": 1,
+      "steps": 1,
+      "exit": 0,
+      "bytes_hex": "41",
+      "bytes_repr": "b'A'",
+      "entry_word_repr": "b'A'"
+    },
+    "continuation": "incoming_rle1_state=None",
+    "out_a": "(exit=(97, 1), len=1)",
+    "out_b": "(exit=(65, 1), len=1)",
+    "discovered_by_schema": "(byte_len)"
+  },
+  {
+    "witness_id": "W011_C4_RLE1Action",
+    "consumer": "C4_RLE1Action",
+    "kind": "obs_separation",
+    "seg_a": {
+      "graph": "syn_start_w1",
+      "entry": 2,
+      "steps": 1,
+      "exit": 0,
+      "bytes_hex": "7071",
+      "bytes_repr": "b'pq'",
+      "entry_word_repr": "b'rs'"
+    },
+    "seg_b": {
+      "graph": "syn_start_w2",
+      "entry": 2,
+      "steps": 1,
+      "exit": 0,
+      "bytes_hex": "7a71",
+      "bytes_repr": "b'zq'",
+      "entry_word_repr": "b'rs'"
+    },
+    "continuation": "incoming_rle1_state=(0, 4)",
+    "out_a": "(exit=(113, 1), len=113)",
+    "out_b": "(exit=(113, 1), len=123)",
+    "discovered_by_schema": "(idle_rle_exit, idle_rle_len)"
+  },
+  {
+    "witness_id": "W012_C4_RLE1Action",
+    "consumer": "C4_RLE1Action",
+    "kind": "obs_separation",
+    "seg_a": {
+      "graph": "syn_qf_nextbyte",
+      "entry": 0,
+      "steps": 1,
+      "exit": 1,
+      "bytes_hex": "61616261",
+      "bytes_repr": "b'aaba'",
+      "entry_word_repr": "b'aa'"
+    },
+    "seg_b": {
+      "graph": "syn_qf_nextbyte",
+      "entry": 1,
+      "steps": 1,
+      "exit": 2,
+      "bytes_hex": "61616361",
+      "bytes_repr": "b'aaca'",
+      "entry_word_repr": "b'aaba'"
+    },
+    "continuation": "incoming_rle1_state=(97, 2)",
+    "out_a": "(exit=(97, 1), len=101)",
+    "out_b": "(exit=(97, 1), len=102)",
+    "discovered_by_schema": "(idle_rle_exit, idle_rle_len, head_byte, head_run_cap4, tail_byte, tail_run_cap4)"
+  },
+  {
+    "witness_id": "W013_C4_RLE1Action",
+    "consumer": "C4_RLE1Action",
+    "kind": "obs_separation",
+    "seg_a": {
+      "graph": "syn_rle_5phase",
+      "entry": 2,
+      "steps": 1,
+      "exit": 3,
+      "bytes_hex": "00000000",
+      "bytes_repr": "b'\\x00\\x00\\x00\\x00'",
+      "entry_word_repr": "b'\\x00\\x00\\x00'"
+    },
+    "seg_b": {
+      "graph": "syn_seam_quartet",
+      "entry": 2,
+      "steps": 2,
+      "exit": 0,
+      "bytes_hex": "61616161",
+      "bytes_repr": "b'aaaa'",
+      "entry_word_repr": "b'b'"
+    },
+    "continuation": "incoming_rle1_state=None",
+    "out_a": "(exit=(0, 4), len=4)",
+    "out_b": "(exit=(97, 4), len=4)",
+    "discovered_by_schema": "(byte_len, rle_qf4)"
+  },
+  {
+    "witness_id": "W014_C4_RLE1Action_QuartetFreeDomain",
+    "consumer": "C4_RLE1Action_QuartetFreeDomain",
+    "kind": "obs_separation",
+    "seg_a": {
+      "graph": "syn_qf_nextbyte",
+      "entry": 0,
+      "steps": 1,
+      "exit": 1,
+      "bytes_hex": "61616261",
+      "bytes_repr": "b'aaba'",
+      "entry_word_repr": "b'aa'"
+    },
+    "seg_b": {
+      "graph": "syn_qf_nextbyte",
+      "entry": 1,
+      "steps": 1,
+      "exit": 2,
+      "bytes_hex": "61616361",
+      "bytes_repr": "b'aaca'",
+      "entry_word_repr": "b'aaba'"
+    },
+    "continuation": "incoming_rle1_state=(97, 2)",
+    "out_a": "(exit=(97, 1), len=101)",
+    "out_b": "(exit=(97, 1), len=102)",
+    "discovered_by_schema": "(byte_len, rle_qf3)"
+  },
+  {
+    "witness_id": "W015_C5_ClippedTourRLE1",
+    "consumer": "C5_ClippedTourRLE1",
+    "kind": "obs_separation",
+    "seg_a": {
+      "graph": "bwt_aabaab_per",
+      "entry": 0,
+      "steps": 1,
+      "exit": 2,
+      "bytes_hex": "61",
+      "bytes_repr": "b'a'",
+      "entry_word_repr": "b'ab'"
+    },
+    "seg_b": {
+      "graph": "gen_empty_words",
+      "entry": 0,
+      "steps": 2,
+      "exit": 2,
+      "bytes_hex": "61",
+      "bytes_repr": "b'a'",
+      "entry_word_repr": "b''"
+    },
+    "continuation": "start_inside_word_rle1(p0=0, r0=1) -> unrle_complete",
+    "out_a": "b'ba'",
+    "out_b": "'OOB'",
+    "discovered_by_schema": "(byte_len, exit_row, entry_row, recipe_concat_dag)"
+  }
+]

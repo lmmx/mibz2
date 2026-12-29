@@ -1,0 +1,312 @@
+[
+  {
+    "consumer": "C1_TourSpell",
+    "schema": [
+      "byte_len",
+      "exit_row"
+    ],
+    "summary_bits": 64,
+    "verdict": "refuted_structural",
+    "reason": "no_spelling_recipe: cannot materialize pre-RLE1 bytes",
+    "witness_id": null
+  },
+  {
+    "consumer": "C1_TourSpell",
+    "schema": [
+      "byte_len",
+      "exit_row",
+      "recipe_hash"
+    ],
+    "summary_bits": 128,
+    "verdict": "refuted_structural",
+    "reason": "non_invertible_recipe_hash: digest cannot spell or slice bytes",
+    "witness_id": null
+  },
+  {
+    "consumer": "C1_TourSpell",
+    "schema": [
+      "byte_len",
+      "exit_row",
+      "recipe_concat_dag"
+    ],
+    "summary_bits": 96,
+    "verdict": "refuted_by_oracle_obs",
+    "witness_id": "W001_C1_TourSpell",
+    "reason": "left_continuation_join(prefix_exits_at=0)"
+  },
+  {
+    "consumer": "C1_TourSpell",
+    "schema": [
+      "byte_len",
+      "exit_row",
+      "step_count",
+      "recipe_concat_dag"
+    ],
+    "summary_bits": 128,
+    "verdict": "refuted_by_cached_witness",
+    "witness_id": "W001_C1_TourSpell",
+    "reason": "equates cached witness W001_C1_TourSpell: left_continuation_join(prefix_exits_at=0)"
+  },
+  {
+    "consumer": "C1_TourSpell",
+    "schema": [
+      "byte_len",
+      "exit_row",
+      "entry_row",
+      "recipe_concat_dag"
+    ],
+    "summary_bits": 128,
+    "verdict": "refuted_by_oracle_obs",
+    "witness_id": "W002_C1_TourSpell",
+    "reason": "start_inside_word(p0=0, r0=1, take_n=2)"
+  },
+  {
+    "consumer": "C1_TourSpell",
+    "schema": [
+      "byte_len",
+      "exit_row",
+      "entry_row",
+      "entry_word_len",
+      "recipe_concat_dag"
+    ],
+    "summary_bits": 144,
+    "verdict": "refuted_by_oracle_obs",
+    "witness_id": "W003_C1_TourSpell",
+    "reason": "start_inside_word(p0=3, r0=1, take_n=2)"
+  },
+  {
+    "consumer": "C2_ByteSlice",
+    "schema": [
+      "byte_len",
+      "exit_row"
+    ],
+    "summary_bits": 64,
+    "verdict": "refuted_by_oracle_obs",
+    "witness_id": "W004_C2_ByteSlice",
+    "reason": "left_join_compatibility(prefix_exit=0)"
+  },
+  {
+    "consumer": "C2_ByteSlice",
+    "schema": [
+      "byte_len",
+      "exit_row",
+      "entry_row"
+    ],
+    "summary_bits": 96,
+    "verdict": "refuted_by_oracle_obs",
+    "witness_id": "W005_C2_ByteSlice",
+    "reason": "endpoint_query(q=1, visit_horizon_count)"
+  },
+  {
+    "consumer": "C2_ByteSlice",
+    "schema": [
+      "byte_len",
+      "exit_row",
+      "step_count"
+    ],
+    "summary_bits": 96,
+    "verdict": "refuted_by_cached_witness",
+    "witness_id": "W004_C2_ByteSlice",
+    "reason": "equates cached witness W004_C2_ByteSlice: left_join_compatibility(prefix_exit=0)"
+  },
+  {
+    "consumer": "C3_QuartetFree",
+    "schema": [
+      "has_quartet"
+    ],
+    "summary_bits": 1,
+    "verdict": "refuted_by_oracle_obs",
+    "witness_id": "W006_C3_QuartetFree",
+    "reason": "context(pre=b'', suf=b'aaa')"
+  },
+  {
+    "consumer": "C3_QuartetFree",
+    "schema": [
+      "has_quartet",
+      "byte_len"
+    ],
+    "summary_bits": 33,
+    "verdict": "refuted_by_oracle_obs",
+    "witness_id": "W007_C3_QuartetFree",
+    "reason": "context(pre=b'', suf=b'AAA')"
+  },
+  {
+    "consumer": "C3_QuartetFree",
+    "schema": [
+      "has_quartet",
+      "head_byte",
+      "tail_byte"
+    ],
+    "summary_bits": 17,
+    "verdict": "refuted_by_oracle_obs",
+    "witness_id": "W008_C3_QuartetFree",
+    "reason": "context(pre=b'', suf=b'aa')"
+  },
+  {
+    "consumer": "C3_QuartetFree",
+    "schema": [
+      "has_quartet",
+      "head_byte",
+      "head_run_cap3",
+      "tail_byte"
+    ],
+    "summary_bits": 19,
+    "verdict": "refuted_by_oracle_obs",
+    "witness_id": "W009_C3_QuartetFree",
+    "reason": "context(pre=b'a', suf=b'aa')"
+  },
+  {
+    "consumer": "C3_QuartetFree",
+    "schema": [
+      "has_quartet",
+      "head_byte",
+      "head_run_cap3",
+      "tail_byte",
+      "tail_run_cap3"
+    ],
+    "summary_bits": 21,
+    "verdict": "refuted_by_cached_witness",
+    "witness_id": "W009_C3_QuartetFree",
+    "reason": "equates cached witness W009_C3_QuartetFree: context(pre=b'a', suf=b'aa')"
+  },
+  {
+    "consumer": "C4_RLE1Action",
+    "schema": [
+      "byte_len"
+    ],
+    "summary_bits": 32,
+    "verdict": "refuted_by_oracle_obs",
+    "witness_id": "W010_C4_RLE1Action",
+    "reason": "incoming_rle1_state=None"
+  },
+  {
+    "consumer": "C4_RLE1Action",
+    "schema": [
+      "idle_rle_exit",
+      "idle_rle_len"
+    ],
+    "summary_bits": 48,
+    "verdict": "refuted_by_oracle_obs",
+    "witness_id": "W011_C4_RLE1Action",
+    "reason": "incoming_rle1_state=(0, 4)"
+  },
+  {
+    "consumer": "C4_RLE1Action",
+    "schema": [
+      "idle_rle_exit",
+      "idle_rle_len",
+      "tail_byte",
+      "tail_run_cap4"
+    ],
+    "summary_bits": 59,
+    "verdict": "refuted_by_cached_witness",
+    "witness_id": "W011_C4_RLE1Action",
+    "reason": "equates cached witness W011_C4_RLE1Action: incoming_rle1_state=(0, 4)"
+  },
+  {
+    "consumer": "C4_RLE1Action",
+    "schema": [
+      "idle_rle_exit",
+      "idle_rle_len",
+      "head_byte",
+      "head_run_cap4",
+      "tail_byte",
+      "tail_run_cap4"
+    ],
+    "summary_bits": 70,
+    "verdict": "refuted_by_oracle_obs",
+    "witness_id": "W012_C4_RLE1Action",
+    "reason": "incoming_rle1_state=(97, 2)"
+  },
+  {
+    "consumer": "C4_RLE1Action",
+    "schema": [
+      "byte_len",
+      "has_quartet",
+      "head_byte",
+      "head_run_cap3",
+      "tail_byte",
+      "tail_run_cap3",
+      "is_mono_short"
+    ],
+    "summary_bits": 54,
+    "verdict": "refuted_by_cached_witness",
+    "witness_id": "W012_C4_RLE1Action",
+    "reason": "equates cached witness W012_C4_RLE1Action: incoming_rle1_state=(97, 2)"
+  },
+  {
+    "consumer": "C4_RLE1Action",
+    "schema": [
+      "byte_len",
+      "rle_qf4"
+    ],
+    "summary_bits": 64,
+    "verdict": "refuted_by_oracle_obs",
+    "witness_id": "W013_C4_RLE1Action",
+    "reason": "incoming_rle1_state=None"
+  },
+  {
+    "consumer": "C4_RLE1Action_QuartetFreeDomain",
+    "schema": [
+      "byte_len",
+      "rle_qf3"
+    ],
+    "summary_bits": 56,
+    "verdict": "refuted_by_oracle_obs",
+    "witness_id": "W014_C4_RLE1Action_QuartetFreeDomain",
+    "reason": "incoming_rle1_state=(97, 2)"
+  },
+  {
+    "consumer": "C4_RLE1Action_QuartetFreeDomain",
+    "schema": [
+      "byte_len",
+      "head_byte",
+      "head_run_cap3",
+      "tail_byte",
+      "tail_run_cap3",
+      "is_mono_short"
+    ],
+    "summary_bits": 53,
+    "verdict": "refuted_by_cached_witness",
+    "witness_id": "W014_C4_RLE1Action_QuartetFreeDomain",
+    "reason": "equates cached witness W014_C4_RLE1Action_QuartetFreeDomain: incoming_rle1_state=(97, 2)"
+  },
+  {
+    "consumer": "C5_ClippedTourRLE1",
+    "schema": [
+      "byte_len",
+      "exit_row",
+      "rle_twotrack"
+    ],
+    "summary_bits": 240,
+    "verdict": "refuted_structural",
+    "reason": "no_sliceable_spelling_recipe: summary cannot evaluate arbitrary take-n RLE1 prefix or emit bytes",
+    "witness_id": null
+  },
+  {
+    "consumer": "C5_ClippedTourRLE1",
+    "schema": [
+      "byte_len",
+      "exit_row",
+      "entry_row",
+      "rle_fivecase"
+    ],
+    "summary_bits": 512,
+    "verdict": "refuted_structural",
+    "reason": "no_sliceable_spelling_recipe: summary cannot evaluate arbitrary take-n RLE1 prefix or emit bytes",
+    "witness_id": null
+  },
+  {
+    "consumer": "C5_ClippedTourRLE1",
+    "schema": [
+      "byte_len",
+      "exit_row",
+      "entry_row",
+      "recipe_concat_dag"
+    ],
+    "summary_bits": 128,
+    "verdict": "refuted_by_oracle_obs",
+    "witness_id": "W015_C5_ClippedTourRLE1",
+    "reason": "start_inside_word_rle1(p0=0, r0=1) -> unrle_complete"
+  }
+]
