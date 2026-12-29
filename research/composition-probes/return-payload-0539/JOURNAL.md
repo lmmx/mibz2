@@ -182,3 +182,25 @@ hardware reads and slowed both layouts. The swept scratch, first touch
 and ordinary scheduling are risks, not credits. C2 and C3 clear the
 development constructor screens, the three individual noisy medians
 do not rank wall time. C3 is the leading mechanism on measured traffic.
+
+## C. Four-worker fresh pressure and geometry
+
+Default binaries, fresh processes, CPU quota four, affinity 0–4, twelve
+balanced blocks in the order recorded in c-dev.jsonl. Training windows
+×8, 842400840 bytes, 936 positioned plans expected. Every arm byte checked
+once at this size. Every timed call used four and matched 656d75dad4ad4a25.
+Time is in-process, faults, CPU time and peak are wait4 over the process,
+including input, hash and release. Paired block resampling (10000 draws,
+seed 7491, equal-tail 95%). C1/C2/C3 geometric time ratios against stock
+0.840 [0.652,1.079], 0.840 [0.658,1.074], 0.905 [0.671,1.218]. The stock
+and C3 sample medians are 1213.65 and 1213.01 ms. No timing win. C3
+reduces minor faults by 2788 [2636,2947], even 703 [596,798] vs C2.
+Median process peaks 880.2/878.4/872.1/869.5 MiB. Keep C3 for traffic,
+C2 as ablation. Do not extrapolate 4-worker faults to ten workers.
+
+Cache sensitivity: C3 process LL data ratios 0.9582/0.7867/0.9832 at
+256 KiB (4-way), 2 MiB and 16 MiB (both 16-way). Inclusive attempt ratios
+0.9517/0.6842/0.9670. The large value is a capacity effect. At 256 KiB
+the chase itself still misses on 4.84 million data reads (stock 4.92).
+At 16 MiB a handful of extra first writes to the repositioned pages are
+visible. Neither number tells us dirty writeback or uncore traffic.

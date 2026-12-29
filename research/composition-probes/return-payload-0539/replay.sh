@@ -43,3 +43,10 @@ for arm in c2 c3; do
 done
 python3 "$D/extents.py" "$W"/c{2,3}-extents.csv
 python3 "$D/traffic_price.py" "$W"/cg-{stock,c1,c2,c3}.cg.gz
+python3 "$D/grid.py" "$W" train 8 12 stock c1 c2 c3 >"$W/c-dev.jsonl"
+python3 "$D/grid_price.py" "$W/c-dev.jsonl"
+for size in 262144 16777216; do
+    for arm in stock c3 c1 c2; do bash "$D/traffic.sh" "$arm" "$W/cg-$arm-$size" "$size"; done
+    python3 "$D/traffic_price.py" "$W"/cg-{stock,c1,c2,c3}-$size.cg.gz
+done
+python3 "$D/guards.py" "$W"
