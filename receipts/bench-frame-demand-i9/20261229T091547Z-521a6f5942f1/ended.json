@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-frame-demand-i9/20261229T091547Z-521a6f5942f1",
+ "ended_at": "2026-12-29T09:18:28Z",
+ "event": "ended",
+ "exit": 1,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-frame-demand-i9-20261229T091535Z.log",
+ "outcome": "failed",
+ "pin": "521a6f5942f1ee9495a891f386d82c6df3bee8ef",
+ "recipe": "bench-frame-demand-i9",
+ "schema": 1,
+ "started_at": "2026-12-29T09:15:47Z"
+}
