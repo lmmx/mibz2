@@ -1,0 +1,101 @@
+diff --git a/README.md b/README.md
+index 4f3518b25..9209ffeb8 100644
+--- a/README.md
++++ b/README.md
+@@ -53,7 +53,7 @@ import mibz2
+ with open("file.bz2", "rb") as source:
+     compressed = source.read()
+ data = mibz2.decompress(compressed)
+-data = mibz2.decompress(compressed, threads=1)           # or on one thread
++assert mibz2.decompress(compressed, threads=1) == data   # or on one thread
+ 
+ # a path or a binary file object, decoded as it is read (a buffered binary file)
+ with mibz2.open("file.bz2") as f:
+@@ -70,12 +70,13 @@ read at which it is found.
+ ```rust
+ use std::io::Read;
+ 
+-// a whole .bz2 in memory (its streams one after another): on this thread, or on 4
++// a whole .bz2 in memory (its streams one after another), here or requesting 4 threads
+ let data = std::fs::read("file.bz2")?;
+ let text = mibz2::decode(&data)?;
+ let same = mibz2::decode_parallel(&data, 4)?;
++assert_eq!(text, same);
+ 
+-// any Read, as a Read: on this thread, or block-parallel on 4 worker threads
++// BzReader::new accepts any Read. The parallel feeder needs Read + Send + 'static.
+ let mut out = Vec::new();
+ mibz2::BzReader::new(std::fs::File::open("file.bz2")?).read_to_end(&mut out)?;
+ assert_eq!(out, text);
+diff --git a/docs/site/getting-started/quickstart.md b/docs/site/getting-started/quickstart.md
+index 84df5496c..a18a7817d 100644
+--- a/docs/site/getting-started/quickstart.md
++++ b/docs/site/getting-started/quickstart.md
+@@ -6,7 +6,7 @@ description: "Decode a .bz2 file with mibz2 from Python and from Rust."
+ 
+ ## Python
+ 
+-Write a .bz2 file with the standard library's `bz2`, to have one to read:
++In a scratch directory, write a .bz2 file with the standard library's `bz2` to have one to read.
+ 
+ ```python
+ import bz2
+@@ -20,7 +20,8 @@ A whole file in memory, decoded with the default thread request, or on one threa
+ 
+ ```pycon
+ >>> import mibz2
+->>> compressed = open("sample.bz2", "rb").read()
++>>> with open("sample.bz2", "rb") as source:
++...     compressed = source.read()
+ >>> data = mibz2.decompress(compressed)
+ >>> data == bz2.decompress(compressed)
+ True
+diff --git a/docs/site/index.md b/docs/site/index.md
+index 41cc082ff..636730279 100644
+--- a/docs/site/index.md
++++ b/docs/site/index.md
+@@ -37,25 +37,28 @@ walks on the go here too. [Watch nine steps become one](concepts/film.md#first-r
+   aarch64. It also has scalar paths.
+ - The default Rust library depends on std only.
+ 
+-<!--
++Try it on a file of 2,000 lines. Run this in a scratch directory.
++
+ ```python
+ import bz2
+ 
+ with open("file.bz2", "wb") as f:
+     f.write(bz2.compress(b"line one\nline two\n" * 1000))
+ ```
+--->
++
++Then read the same file two ways.
+ 
+ ```pycon
+ >>> import mibz2
+->>> data = mibz2.decompress(open("file.bz2", "rb").read())
++>>> with open("file.bz2", "rb") as source:
++...     data = mibz2.decompress(source.read())
+ >>> data[:18]
+ b'line one\nline two\n'
+ >>> with mibz2.open("file.bz2") as f:
+ ...     lines = f.readlines()
+ ...     verified = f.raw.verified
+->>> len(lines), verified
+-(2000, True)
++>>> len(lines), verified, b"".join(lines) == data
++(2000, True, True)
+ ```
+ 
+ Its name is for "multi-chain inversion of bzip2". It was written in
+@@ -78,8 +81,8 @@ nothing of Wikidata ([history](background/history.md)).
+ - [Benchmarks](benchmarks/index.md): master's figures over its commits, and mibz2 against
+   the other bzip2 decoders.
+ - [Reference](reference/index.md): the Python API, and the Rust API on docs.rs.
+-- [Swarm health](health/index.md): the live condition of the agent swarm that develops
+-  mibz2, read from its six regulatory mechanisms.
++- [Swarm health](health/index.md) shows the latest available snapshot of the
++  agent swarm that develops mibz2. Check its timestamp.
+ 
+ ## Install
+ 

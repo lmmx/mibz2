@@ -1,0 +1,7 @@
+All 431 blocks, recovered n. Output SHA256 3f075e30f4f8c73414150655afbf57caa2647c7927e743fc0635b4912d65cdaf 209700196
+Open discrepancies 0 []
+Reference frame assumption on 233 open blocks
+Frame count 12026 mean 51.6137339055794 sum k 5668
+k=0 10749 k=1 463 k>=2 814
+lost 10749 gained 4391 net -6358
+[(0, 10749), (1, 463), (2, 81), (3, 78), (4, 183), (5, 46), (6, 63), (7, 32), (8, 31), (9, 153), (10, 111), (11, 8), (12, 7), (13, 3), (15, 1), (16, 5), (17, 12)]

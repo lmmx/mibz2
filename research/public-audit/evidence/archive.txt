@@ -1,0 +1,3 @@
+e9c79a00e281b4e285669cf3a2bdac055ed39603 679 tar.gz archives Counter({'rows': 121667, 'positive wall': 103531, 'files': 16128, 'matches': 679, 'with runs.jsonl': 244, 'with notes': 34})
+Arm suffix @base means an external executable was specified. Distinct external paths can collapse.
+A matching sum authenticates a local read against the adjacent checksum only. Absence of runs.jsonl is not a negative result.

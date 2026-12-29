@@ -10,17 +10,17 @@
 36-40|replace|ship|01,08|src/stream.rs:221-315 src/python.rs:380-390|tests/read_api.rs:129-168 @evidence/wheel.txt|A reader can deliver checked blocks before reporting a bad stream. Receipt of the last expected byte does not establish EOF. Internal trailer fetch can happen earlier.
 41-43|replace|ship|01|src/lib.rs:413-445|@evidence/range.txt @evidence/wheel.txt|Include kind. Either coordinate can be absent. The range API starts numbering at zero. Detection need not locate the damaged bit.
 44-46|qualify|ship|08|src/block.rs:558 src/lib.rs:332-369|tests/decode.rs:285-301|Keep the randomisation refusal. The bit distinguishes the case. A release date is not the decoder predicate.
-48-61|replace|ship|01|src/python.rs:1776-1794 python/mibz2/__init__.py:556-589|@evidence/examples.txt @evidence/bindings.txt|The second call needs a binding for compressed. Use one input, compare both complete results and read the buffered file to EOF. The default requests available parallelism.
+48-61|replace|ship|01,12|src/python.rs:1776-1794 python/mibz2/__init__.py:556-589|@evidence/examples-12.txt @evidence/bindings.txt|The second call needs a binding for compressed. Use one input, compare both complete results and read the buffered file to EOF. The default requests available parallelism.
 63-64|keep|ship|-|src/python.rs:1776-1794|python/tests/test_decode.py @evidence/wheel.txt|DecodeError subclasses ValueError. Do not conflate a format failure with a source exception.
-66-75|keep|ship|01|src/lib.rs:1378-1458|@evidence/examples.txt|Both whole calls compile in a Result-returning function. Assert equality. Four is a request.
-76-79|replace|ship|01|src/read.rs:138-171 src/read.rs:221-245|@contract.rs @evidence/examples.txt|A borrowed slice works on the calling thread. Parallel requires Send and a static lifetime. read_to_end appends, so the two calls cannot share a nonempty vector when comparing results.
-81-92|qualify|ship|01,08|src/read.rs:762-798 src/lib.rs:1500-1562|@evidence/range.txt|The scanner does Huffman work. Each accepted span can be decoded by itself. An end bit on the marker excludes that marker. Compare the fold across a complete stream.
+66-75|keep|ship|01,12|src/lib.rs:1378-1458|@evidence/examples-12.txt|Both whole calls compile in a Result-returning function. Assert equality. Four is a request.
+76-79|replace|ship|01,12|src/read.rs:138-171 src/read.rs:221-245|@contract.rs @evidence/examples-12.txt|A borrowed slice works on the calling thread. Parallel requires Send and a static lifetime. read_to_end appends, so the two calls cannot share a nonempty vector when comparing results.
+81-92|qualify|ship|01,08,11|src/read.rs:762-798 src/lib.rs:1500-1562|@evidence/range.txt|The scanner does Huffman work. Each accepted span can be decoded by itself. An end bit on the marker excludes that marker. Compare the fold across a complete stream.
 94-96|replace|ship|01,02|src/lib.rs:1378-1458|tests/cells_default.rs|Whole-memory direct placement can avoid constructing StreamDecoder. The calling path routes per block.
 97|qualify|ship|01|src/read.rs:138-245|tests/read_api.rs @evidence/range.txt|Both Read traits are exposed. fill_buf lends the remaining block. InvalidData wraps the format error. A source error can preserve its own kind.
 98|qualify|ship|01|src/parallel.rs:640-749|tests/decode.rs:41-75 @contract.rs|Producer and consumer must be able to progress. Guards release buffers on drop. The window can be scaled.
 99|qualify|ship|08|src/read.rs:741-798|@evidence/range.txt|Keep the six fields. The CRC comes from the header. A span can be yielded before a later scanner failure.
 100|qualify|ship|08|src/lib.rs:1490-1562|@evidence/range.txt|The range appends and checks each block, returns an encountered trailer and can stop at the first stream. combine rotates then XORs in order.
-101|qualify|ship|01|src/lib.rs:413-445|@evidence/wheel.txt|Both location fields are Options. An error kind always exists.
+101|qualify|ship|01,11|src/lib.rs:413-445|@evidence/wheel.txt|Both location fields are Options. An error kind always exists.
 102|qualify|ship|09|src/lib.rs:235-327|tests/kernels.rs|Restrict only narrows. Unsafe construction transfers instruction-set obligations. On Arm the x86 names miss neon and pmull.
 103|replace|ship|02,09|src/open.rs:3020-3126 src/bwt.rs:30-45|@evidence/surface.txt @contract.rs|Kernel replacement is real. Do not equate a generic type default with the caller's route. OpenCells has a Segmented field.
 105-109|qualify|ship|01,06|src/parallel.rs:3464-3502 src/python.rs:24-29|src/parallel.rs:7030|Physical topology, affinity, budget and entry point matter. Plan alone does not choose every API's path.
@@ -29,7 +29,7 @@
 118-120|qualify|ship|01|src/parallel.rs:3464-3497|src/parallel.rs:7030|Two-person teams are a planner choice subject to available cores and cache. A topology description is not a dispatch trace.
 121-123|replace|ship|09|src/parallel.rs:726-744 src/open.rs:2398-2406 src/open.rs:2800-2841|src/open.rs:3732|The lazy flag selects OpenCells, whose fallback is Segmented. LazyCells is a different kernel. The historical space result cannot characterise that fallback.
 124-126|replace|ship|01,02|src/parallel.rs:74-92 src/parallel.rs:3867|src/parallel.rs:5378 @evidence/range.txt|Four slots per request is the starting policy. The unread threshold has a floor. It is not a bound on process memory.
-128-131|qualify|ship|-|src/parallel.rs:640-744 src/read.rs:243-245|@evidence/range.txt tests/decode.rs:41-76|Explicit workers and teams are valid. Speed is not the only observable change. Buffer use and concurrency can also change.
+128-131|qualify|ship|11|src/parallel.rs:640-744 src/read.rs:243-245|@evidence/range.txt tests/decode.rs:41-76|Explicit workers and teams are valid. Speed is not the only observable change. Buffer use and concurrency can also change.
 133-142|keep|ship|-|src/lib.rs:332-370|tests/decode.rs:236-490|The named variants occur in ErrorKind. Separate format, resource, I/O, cancellation and internal failures.
 144|qualify|ship|08|src/read.rs src/lib.rs:1338-1372|tests/read_api.rs:129-168|Earlier successful reads are a prefix. A failed call need not return all preceding valid bytes.
 146-156|qualify|ship|08|src/stream.rs:221-315 src/block.rs:558|tests/decode.rs:285-301 tests/decode.rs:350-406|Separate randomised blocks, concatenated streams, trailing junk, the CLI and a single-stream incremental decoder.
@@ -46,7 +46,7 @@
 203-212|qualify|build|-|Cargo.toml examples/bzcat.rs examples/windows.rs benches/decode.rs|@evidence/corpus.txt examples/fuzz.rs|Commands require a checkout. Windows needs lbzip2. Local builds and window checks cover the mechanisms. No release-speed result from these tests.
 214-216|open|build|-|.cargo/aarch64-qemu.toml|.github/workflows/aarch64.yml|Linker and runner recipe checked statically. Native SIMD performance cannot be verified by emulation.
 218-226|keep|ship|-|tests/common/mod.rs:561-594|tests/corpus.rs:34-76|Six generated shapes. Test text comes from the tree and differs from the pinned benchmark text.
-228-231|qualify|ship|-|tests/corpus.rs:34-76 tests/decode.rs:99-490|@contract.rs @evidence/wheel.txt|The case and level lists are reproducible. Every entry point is stronger than the actual matrix. Name the tested paths.
+228-231|qualify|ship|11|tests/corpus.rs:34-76 tests/decode.rs:99-490|@contract.rs @evidence/wheel.txt|The case and level lists are reproducible. Every entry point is stronger than the actual matrix. Name the tested paths.
 233-250|record|archive|-|benches/decode.rs|docs/journal/2026-10-27-bz2-decoder.md|Six rows of best-of-three historical rates. The source supplies harness semantics. No original noisy host or raw triples here. Arithmetic below can still be checked.
 252-254|keep|archive|02|README.md:245-246|benches/decode.rs|84/34 = 2.47 and 31/8 = 3.875 by rounded displayed rates. State the clock and direction.
 255-258|qualify|archive|02|README.md:248|docs/journal/2026-10-27-precopy-forward-chains.md|93/139 = 0.669. The row alone does not identify cache residency, prefetch failure or bookkeeping cost.

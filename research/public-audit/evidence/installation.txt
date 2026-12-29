@@ -1,0 +1,45 @@
+Initialized project `smoke-test` at `/tmp/tmp.1tbxc1tTuW`
+Using CPython 3.12.14 interpreter at: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3
+Creating virtual environment at: .venv
+Resolved 2 packages in 86ms
+Prepared 1 package in 296ms
+warning: Failed to hardlink files; falling back to full copy. This may lead to degraded performance.
+         If the cache and target directories are on different filesystems, hardlinking may not be supported.
+         If this is intentional, set `export UV_LINK_MODE=copy` or use `--link-mode=copy` to suppress this warning.
+Installed 1 package in 61ms
+ + mibz2==0.5.39
+b'uv'
+Looking in links: WHEELS
+Processing WHEELS/mibz2-0.5.39-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+Installing collected packages: mibz2
+Successfully installed mibz2-0.5.39
+b'pip'
+    Updating crates.io index
+      Adding mibz2 =0.5.39 to dependencies
+             Features:
+             + atlas-elim-bm8
+             + atlas-magic-avx2
+             + atlas-settle-v6
+             + chase-wide-const-bits
+             + elim-v6b
+             + front-ranks
+             + out-scratch-flat
+             + par-fused
+             + program-ranks
+             + retained-ranks
+             + settled-ranks
+             + spell-inline-long
+             + wire-branchless
+             + worker-kernel-stack
+             31 deactivated features
+    Updating crates.io index
+     Locking 1 package to highest compatible version
+ Downloading crates ...
+  Downloaded mibz2 v0.5.39
+   Compiling mibz2 v0.5.39
+   Compiling smoke v0.1.0 (SCRATCH/smoke)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2m 00s
+     Running `target/debug/smoke`
+[114, 117, 115, 116]
+smoke v0.1.0 (SCRATCH/smoke)
+└── mibz2 v0.5.39

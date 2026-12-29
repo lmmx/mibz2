@@ -1,0 +1,50 @@
+warning: unused variable: `text`
+ --> w.rs:6:5
+  |
+6 | let text = mibz2::decode(&data)?;
+  |     ^^^^ help: if this is intentional, prefix it with an underscore: `_text`
+  |
+  = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `same`
+ --> w.rs:7:5
+  |
+7 | let same = mibz2::decode_parallel(&data, 4)?;
+  |     ^^^^ help: if this is intentional, prefix it with an underscore: `_same`
+
+warning: unused variable: `range`
+  --> w.rs:20:9
+   |
+20 |     let range = mibz2::decode_blocks(&data, span.start_bit, span.end_bit, span.level,
+   |         ^^^^^ help: if this is intentional, prefix it with an underscore: `_range`
+
+warning: 3 warnings emitted
+
+audit README.md Rust OK
+Python NameError: name 'compressed' is not defined
+audit docs/site/getting-started/quickstart.md Rust OK
+warning: unused variable: `range`
+ --> w.rs:8:9
+  |
+8 |     let range = mibz2::decode_blocks(&data, span.start_bit, span.end_bit, span.level,
+  |         ^^^^^ help: if this is intentional, prefix it with an underscore: `_range`
+  |
+  = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted
+
+audit docs/site/reference/rust.md Rust OK
+candidate README.md Rust OK
+Python OK
+candidate docs/site/getting-started/quickstart.md Rust OK
+candidate docs/site/reference/rust.md Rust OK
+t=1 window=4 whole, loan, push OK
+t=2 window=8 whole, loan, push OK
+t=4 window=16 whole, loan, push OK
+t=10 window=40 whole, loan, push OK
+8 spans appended across 2 streams
+marker starts at 27954, through ends at 28034. Stored 1dfc49cc, computed 1dfc49cc, altered 9dfc49cc still returned by range
+altered block 1: scan yielded span, later StreamCrc. Range BlockCrc at 0. Reader InvalidData at 1 after 99981 bytes
+.....                                                                    [100%]
+5 passed in 2.37s
+OK: 9 stage pages match research/cost-map/results/ and named Rust functions resolve.

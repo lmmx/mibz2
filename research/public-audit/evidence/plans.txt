@@ -1,0 +1,24 @@
+Simulated topology via Machine::of(10, 2, 20 << 20), actual detected kernels
+shape request plan trimmed stream_threads window memory_background whole_gate
+shared 1 Workers(1) None 1 4 None None
+shared 2 Workers(2) None 2 8 Some(2) None
+shared 3 Workers(3) None 3 12 Some(3) None
+shared 4 Workers(4) None 4 16 None None
+shared 7 Workers(7) None 7 28 None None
+shared 8 Workers(8) None 8 32 Some(7) None
+shared 9 Workers(9) None 9 36 Some(8) None
+shared 10 Workers(10) Some((6, true)) 6 24 Some(9) Some(10)
+shared 11 Workers(10) Some((8, true)) 8 32 Some(9) Some(10)
+shared 12 Workers(10) Some((7, true)) 7 28 Some(9) Some(10)
+shared 20 Workers(10) Some((8, true)) 8 32 Some(9) Some(10)
+pinned 1 Workers(1) None 1 4 Some(0) None
+pinned 2 Workers(2) None 2 8 Some(1) None
+pinned 3 Workers(3) None 3 12 Some(2) None
+pinned 4 Workers(4) Some((3, true)) 3 12 Some(3) None
+pinned 5 Workers(5) None 5 20 Some(4) None
+pinned 6 Workers(6) Some((5, true)) 5 20 Some(5) None
+pinned 8 Workers(8) Some((6, true)) 6 24 Some(7) None
+pinned 10 Workers(10) Some((6, true)) 6 24 Some(9) None
+quota 10 Workers(10) None 10 40 None None
+unknown 10 Workers(10) None 10 40 None None
+scalar 10 Workers(10) None 10 40 None None

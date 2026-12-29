@@ -1,0 +1,15 @@
+Two blocks. Positions in bits from zero. Compressed SHA256 653c2e8d60f1cc0bae1d800ea442cec462df6a936b4052f3804d9da9369918ac
+Mark matches [32, 461, 1181] actual starts [32, 1181] trailer 1471
+Eight-bit codes [49, 65, 89, 38, 83, 89] ranks [48, 64, 88, 37, 82, 88]
+First column 89 distinct bytes. Last column starts [48, 64, 88, 34, 81, 87]
+Output sizes 89 259 CRCs 0x36159c10 0x39eeafb1
+For each count 0..255, XXXX + count produces 4 + count copies, both decoders
+Leaf widths tested 3 9 10 11 17 20
+RUNA/B lengths around powers of two and periodic cycles OK
+Randomisation bit on short stream: libbz2 gives aba, wheel bz2 data error: a randomised block (written only by bzip2 0.9.0 and earlier): not supported by this decoder (block 0, at bit 32 = byte 4)
+scan [(32, 1181, 907385872), (1181, 1471, 971943857)]
+marker search at 1: [32, 461, 1181]
+marker search at 2: [32, 461, 1181]
+marker search at 4: [32, 461, 1181]
+marker search at 10: [32, 461, 1181]
+348 expected bytes. Scalar Plain, default, scan and ranges, whole and reader agree.

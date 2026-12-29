@@ -5,6 +5,7 @@ or paragraph. Preserve all. Run with --find REGEXP to inspect original text.
 """
 import argparse,collections,csv,re,sys
 from pathlib import Path
+from functools import cache
 from urllib.parse import quote
 
 csv.field_size_limit(sys.maxsize)
@@ -16,6 +17,7 @@ PIN='cb1d3f1beb1ce35c269798c526f4488a40e6f488'
 SHIP='5678c94bf682455c91e78ab06d4fd605a5ea2119'
 def url(p):
     if p.startswith('https://'):return p
+    if (R/p).is_dir():return BASE.replace('/blob/','/tree/')+PIN+'/'+p
     if p.startswith('@'):return '../'+p[1:]
     return BASE+(SHIP if p.startswith(('src/','python/','tests/','examples/')) else PIN)+'/'+quote(p,safe='/#.-_')
 def location(p):
@@ -23,9 +25,14 @@ def location(p):
     m=re.fullmatch(r'(.*):(\d+)(?:-(\d+))?',p)
     return m[1]+'#L'+m[2]+('-L'+m[3] if m[3] else '') if m else p
 def source(p):
+    if p.startswith(('Cargo.','docs/','pyproject.')):return p
     if p in ['README','CHANGELOG']:return p+'.md'
     if p.startswith(('src/','python/','research/','docs/')) or p=='zensical.toml':return p
     return 'docs/site/'+p+'.md'
+@cache
+def nlines(f):
+    return len(f.read_bytes().splitlines())
+
 def refs(s):
     paths=list(map(location,s.split()))
     assert paths
@@ -35,7 +42,7 @@ def refs(s):
         f=A/base[1:] if base.startswith('@') else R/base
         assert f.exists(),p
         if sep and anchor.startswith('L') and f.is_file():
-            assert int(anchor.split('L')[-1])<=len(f.read_bytes().splitlines()),p
+            assert int(anchor.split('L')[-1])<=nlines(f),p
     return paths
 def human(paths):
     return ' · '.join('['+p.split('/')[-1].replace('#L',':')+']('+url(p)+')' for p in paths)

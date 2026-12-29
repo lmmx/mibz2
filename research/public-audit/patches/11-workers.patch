@@ -1,0 +1,164 @@
+diff --git a/README.md b/README.md
+index 84ec481f0..4f3518b25 100644
+--- a/README.md
++++ b/README.md
+@@ -91,8 +91,8 @@ for span in mibz2::scan(&data) {
+     let mut part = Vec::new();
+     let range = mibz2::decode_blocks(&data, span.start_bit, span.end_bit, span.level,
+                                       mibz2::Kernels::detect(), &mut part)?;
+-    // range.blocks: each block's (start bit, end bit, CRC); mibz2::combine(...) gives a
+-    // stream's combined CRC from its blocks'
++    assert_eq!(range.blocks, [(span.start_bit, span.end_bit, span.crc)]);
++    // To check a stream, combine all its block CRCs in order and compare with its trailer.
+ }
+ ```
+ 
+@@ -103,7 +103,7 @@ for span in mibz2::scan(&data) {
+ | `StreamDecoder::new(threads, slots, kernels)`, `planned(plan, slots, kernels)` | the push form: `write` compressed chunks from one thread (reusing buffers via `spare`), `read` decoded bytes from another, or borrow them a block at a time without a copy with `next_block` (a `BlockGuard` that returns its buffer to the decoder when dropped), `close`, `cancel`; a block window based on `slots` and the plan |
+ | `scan(data)` → `BlockSpan { index, start_bit, end_bit, crc, stream, level }` | reads headers and Huffman symbols, checks combined CRCs from stored CRCs at stream ends, produces no decoded bytes |
+ | `decode_blocks(data, start_bit, end_bit, level, kernels, out)` → `Range` | a range of whole blocks, each CRC checked; `combine(...)` computes a stream's combined CRC |
+-| `Error { kind: ErrorKind, block, bit }` | what is wrong with the input, and where |
++| `Error { kind: ErrorKind, block, bit }` | the kind of failure and, when known, the block and bit position |
+ | `Kernels::detect()`, `Kernels::scalar()`, `restrict(avx2, clmul)`, `unsafe new_unchecked(avx2, clmul)`; `avx2()`, `clmul()` | the SIMD kernels, or the portable ones, or fewer; safe code cannot claim a feature the CPU lacks |
+ | `bwt::InverseBwt` (`Cells`, `OpenCells`, `LazyCells`, `Segmented`, `Plain`, `Cooperative<K>`), `decode_with::<I>`, `StreamDecoder::with_inverse::<I>` | the inverse-BWT kernel, swappable and timeable as part of the whole decoder (`decode` routes between `OpenCells` and `Cells` per block. `Segmented` is the multi-chain fallback and `Scratch`'s default parameter) |
+ 
+@@ -117,8 +117,8 @@ block starts in parallel and lend you one decoded block at a time. Use
+ `decode_parallel` if you want the whole result in one buffer. See
+ [Which API should I use?](https://lmmx.github.io/mibz2/getting-started/which-api/).
+ 
+-The output is the same on every plan: only the speed can differ. To choose another plan, pass it
+-explicitly: `BzReader::parallel_planned(r, plan, slots, kernels)` or
++All plans give the same bytes on success. A change of plan can change time,
++CPU use and the number of blocks held in memory. To choose a plan, use `BzReader::parallel_planned(r, plan, slots, kernels)` or
+ `StreamDecoder::planned(plan, slots, kernels)`, with `Plan::Workers(n)` or
+ `Plan::Teams { teams: 4, k: 2 }`, say.
+ 
+@@ -209,7 +209,9 @@ compressed by reference bzip2 (libbzip2 1.0.8):
+ - runs of random lengths;
+ - binary records.
+ 
+-They are decoded by every entry point. Beside them are crafted blocks (random
++[The corpus test](https://github.com/lmmx/mibz2/blob/v0.5.39/tests/corpus.rs)
++checks whole, parallel, reader and block-range decodes at levels 1, 6 and 9.
++Beside them are crafted blocks (random
+ permutations, lists of several cycles, block-size bounds at every level 1–9) and malformed
+ streams (truncation at every point, CRC flips, every header and table bit flipped,
+ oversized runs, trailing data).
+diff --git a/docs/site/getting-started/installation.md b/docs/site/getting-started/installation.md
+index fc89c9b0f..4171cf35c 100644
+--- a/docs/site/getting-started/installation.md
++++ b/docs/site/getting-started/installation.md
+@@ -37,5 +37,6 @@ require a build from source.
+ cargo add mibz2
+ ```
+ 
+-The library depends on std only. Its minimum supported Rust version is 1.80. The
+-`python` feature builds the Python extension module, and is only for maturin.
++The default library depends on std only. Its minimum supported Rust
++version is 1.80. The project's maturin build enables `python` to
++compile the extension module with PyO3.
+diff --git a/docs/site/getting-started/quickstart.md b/docs/site/getting-started/quickstart.md
+index 987575d05..84df5496c 100644
+--- a/docs/site/getting-started/quickstart.md
++++ b/docs/site/getting-started/quickstart.md
+@@ -61,7 +61,7 @@ DecodeError True
+ use std::io::Read;
+ 
+ fn main() -> Result<(), Box<dyn std::error::Error>> {
+-    // a whole .bz2 in memory (its streams one after another): on this thread, or on 4
++    // a whole .bz2 in memory (its streams one after another): on this thread, or requesting 4
+     let data = std::fs::read("file.bz2")?;
+     let text = mibz2::decode(&data)?;
+     let same = mibz2::decode_parallel(&data, 4)?;
+@@ -75,8 +75,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
+ }
+ ```
+ 
+-`BzReader` also implements `std::io::BufRead` (`fill_buf` lends each decoded block
+-directly, saving a copy when reading lines or slices). On bad input, `decode` returns an `mibz2::Error` with a kind
++`BzReader` also implements `std::io::BufRead`. Its `fill_buf` lends
++the unread bytes of the current block. You can search them in
++place. A line can straddle two blocks, and `read_line` copies
++the line into your `String`.
++
++On bad input, `decode` returns an `mibz2::Error` with a kind
+ and, when known, a block number and bit position. `BzReader` reports
+ a format error as an `io::Error` of kind
+ `InvalidData` wrapping it. The [Rust reference](../reference/rust.md) lists the rest: the
+diff --git a/docs/site/getting-started/which-api.md b/docs/site/getting-started/which-api.md
+index da22ec7a3..b88aa76ac 100644
+--- a/docs/site/getting-started/which-api.md
++++ b/docs/site/getting-started/which-api.md
+@@ -23,14 +23,56 @@ give you some of them before [reporting an error](../concepts/checks.md).
+ 
+ **Why having the input matters.** A block starts with a 48-bit marker (`0x314159265359`, from π) but has no length field. A streaming scanner reads Huffman symbols to find the end. With the input in memory workers can search different parts of it at once. The same bits can occur inside a block, so a match only suggests a start. The decoder still has to follow the blocks in order and check the result.
+ 
+-**Whole input, streamed output: `BzReader::parallel_in_memory`.** When the input is already in memory (a `Vec<u8>`, an `Arc<[u8]>`, a memory map) but the output is too large to hold, or you consume it as it arrives, this reader holds only the blocks in flight. With the whole input at hand it can decode out of order on the whole-block pool, and falls back to the streaming reader where that is not the measured choice, byte for byte and error for error the same. Since 0.5.36 the pool also runs at low thread counts: 1 to 5 threads on exactly that many CPUs, one a core, and 2 or 3 threads on 8 or more unrestricted cores. On the reference workstation with 0.5.39, one Wikidata copy took about 43%, 8% and 9% less wall time than the streaming reader over the same in-memory input at 1, 2 and 4 pinned threads respectively (geometric mean of ten paired time ratios). For the paired runs see [the 0.5.39 measurements](https://github.com/lmmx/mibz2/blob/e9c79a00e281b4e285669cf3a2bdac055ed39603/release-scaling/in-memory-20261227T222128Z.tar.gz). Text can use more CPU for a smaller gain. Consider `BzReader::parallel` over a `std::io::Cursor` where CPU matters more.
++**Whole input, streamed output.** Use `BzReader::parallel_in_memory`
++if the input fits (a `Vec<u8>`, an `Arc<[u8]>`, a memory map) and you want
++to consume the output as it arrives. The reader takes ownership of the
++input or its handle. It can keep a pool of workers busy on different
++blocks and lend you the next one in order. There is no need for a second
++buffer the size of the whole output.
++
++If the machine doesn't meet the pool's conditions, the reader uses
++`BzReader::parallel` over a cursor. If the pool has already given you
++some bytes when it needs help, the streaming reader starts at the
++beginning and skips that many decoded bytes. You can keep reading
++where you left off. The decoder may have done some work twice.
++
++On the reference workstation with 0.5.39, one Wikidata copy took about 43%, 8% and 9% less wall time than the streaming reader over the same in-memory input at 1, 2 and 4 pinned threads respectively (geometric mean of ten paired time ratios). For the paired runs see [the 0.5.39 measurements](https://github.com/lmmx/mibz2/blob/e9c79a00e281b4e285669cf3a2bdac055ed39603/release-scaling/in-memory-20261227T222128Z.tar.gz). On text the in-memory reader can spend more CPU time for a smaller gain. Consider `BzReader::parallel` over a `std::io::Cursor` where CPU matters more.
+ 
+ **Streamed input: `BzReader::parallel`.** For a file, pipe or socket read in order, this is the general reader: `Read` and `BufRead`, at most four blocks per thread in flight. Python's `mibz2.open` is this reader (with `threads=1`, the single-threaded `BzReader::new`).
+ 
+-**Lent blocks save the copy into your buffer.** Both readers lend the current decoded block through `BufRead::fill_buf`: read it, `consume` it, and the buffer goes back to the decoder. The push decoder `StreamDecoder` does the same explicitly: `next_block` returns a `BlockGuard` borrowing one decoded block, and dropping it returns the buffer. Use these when you hash, scan or forward the output and never need it contiguous.
++**Lent blocks save the copy into your buffer.** `BufRead::fill_buf` lends
++the unread part of the current block. After `consume(n)` the next
++`fill_buf` starts `n` bytes further on. Once you have used the whole
++block, its buffer can be reused. The push decoder `StreamDecoder` does the same explicitly: `next_block` returns a `BlockGuard` borrowing one decoded block, and dropping it returns the buffer. Use these when you hash, scan or forward the output and never need it contiguous.
+ 
+ **One thread:** `mibz2::decode` and `BzReader::new` decode on the calling thread.
+ 
++## What does a thread count buy?
++
++Take ten cores with both hardware threads of each core available.
++Ask `BzReader::parallel` for ten threads. As well as inverting blocks
++the decoder has to scan the input. Your code needs time to consume
++the output too. How many workers should compete for those cores?
++
++Try the case measured on the i9. In 0.5.39, on Linux x86-64 with
++[both fast kernels](https://github.com/lmmx/mibz2/blob/v0.5.39/src/lib.rs#L235-L244),
++known topology and no CPU quota, the default plan for those ten
++shared cores starts at ten workers. The decoder trims it to six,
++with room for 24 blocks in flight. Ask for twelve on the same
++machine and you get seven workers and room for 28. These counts
++come from [measurements on the i9](https://github.com/lmmx/mibz2/blob/v0.5.39/src/parallel.rs#L4141-L4168).
++The code reads the shape of the available cores. If it can't establish
++that the quota is unlimited it leaves the ten-worker plan alone,
++with room for 40 blocks at ten threads.
++
++The in-memory reader makes a separate choice. With the same kernels
++and quota check, a process pinned to one CPU on each of exactly the
++requested number of cores can use the pool even at one thread. With that one thread
++the caller does the pool work too. With both hardware threads available on each
++of eight or more cores, requests for two or three threads or for at
++least eight can use the pool. Four through seven use the streaming
++reader. See the [dispatch conditions](https://github.com/lmmx/mibz2/blob/v0.5.39/src/parallel.rs#L4012-L4044).
++
+ ## Measured throughput
+ 
+ Release 0.5.34 against 0.5.33 on the project's reference workstation (Intel Core i9-10900K, ten unrestricted threads), from the paired release comparison `bench-release-0534-apis` (20 December 2026; bundle `release-0534-apis/run-20261220T205027Z` on the `evidence` branch). Decoded GB/s at the median of 12 paired rounds. Wikidata is a slice of the Wikidata JSON dump (209,700,196 decoded bytes), x4 four copies of it. Text is the benchmark's generated text corpus.
+diff --git a/src/python.rs b/src/python.rs
+index 27d300d9b..b999abc66 100644
+--- a/src/python.rs
++++ b/src/python.rs
+@@ -477,7 +477,8 @@ impl Reader {
+ #[pymethods]
+ impl Reader {
+     /// `source`: a path (str, from os.fspath) or a binary file object. `threads`: 1
+-    /// decodes on the reading thread; more, that many blocks at once on worker threads
++    /// decodes on the reading thread. Larger requests use the parallel reader.
++    /// Its plan sets the worker count and the number of blocks in flight.
+     #[new]
+     #[pyo3(signature = (source, threads=None, buffer_size=1048576))]
+     fn new(

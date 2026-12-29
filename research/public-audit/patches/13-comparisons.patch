@@ -1,0 +1,36 @@
+diff --git a/docs/site/getting-started/which-api.md b/docs/site/getting-started/which-api.md
+index b88aa76ac..93b2f97e6 100644
+--- a/docs/site/getting-started/which-api.md
++++ b/docs/site/getting-started/which-api.md
+@@ -90,10 +90,16 @@ Release 0.5.34 against 0.5.33 on the project's reference workstation (Intel Core
+ 
+ Two notes on reading it:
+ 
+-- `decode_parallel`'s time includes allocating and filling a fresh output buffer the size of the whole output. The readers never pay that cost, because they reuse a few block-sized buffers. If you need the whole output in one `Vec`, the cost is part of the job.
++- `decode_parallel`'s time includes allocating and filling a fresh output buffer the size of the whole output. The reader arms in this table reuse a few block-sized buffers. Calling
++  `read_to_end` would collect the output too. If you need the whole output in one `Vec`, the cost is part of the job.
+ - File to file, the three rates are close on Wikidata. On text the streaming reader reached 0.47 GB/s and the whole-output route 0.25 GB/s. These totals alone cannot tell us how much time went on writing.
+ 
+-In 0.5.34 the in-memory reader's lent form is 2.5% slower on text than in 0.5.33, and file to file through the in-memory reader peaks 10.5 MiB higher on highly repetitive input. Both are accepted trade-offs of its new default route (the CHANGELOG has the details).
++Two trade-offs were accepted for 0.5.34. At ten threads, lending
++blocks from the in-memory reader on text took 2.5% more wall time
++than in 0.5.33 (geometric mean of the 12 paired time ratios). Copying
++from file to file through that reader on the seven-byte pattern
++raised median peak RSS by 10.5 MiB. See the
++[decision for that release](https://github.com/lmmx/mibz2/blob/cb1d3f1beb1ce35c269798c526f4488a40e6f488/docs/journal/decisions.md#L913-L920).
+ 
+ ## Cargo features
+ 
+diff --git a/src/python.rs b/src/python.rs
+index b999abc66..a3648a65a 100644
+--- a/src/python.rs
++++ b/src/python.rs
+@@ -21,7 +21,7 @@ create_exception!(
+     "The input is not valid bzip2 data"
+ );
+ 
+-/// The worker threads for `threads`: all the CPUs this process may use when `None`
++/// Requested parallelism. `None` uses available_parallelism with a fallback of one.
+ fn threads_or_all(threads: Option<usize>) -> usize {
+     threads
+         .unwrap_or_else(|| std::thread::available_parallelism().map_or(1, |n| n.get()))

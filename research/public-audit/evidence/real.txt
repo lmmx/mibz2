@@ -1,0 +1,24 @@
+Compressed 11854933 82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915 blocks 431 open 233
+n n diffs 0 []
+records mtf_runs diffs 0 []
+m_kernel m diffs 0 []
+m tour_len diffs 0 []
+strips strips diffs 0 []
+bands bands diffs 0 []
+RLE1 -6358 extra bytes over n on marked rows
+n all/open 209706557 209697662
+out_bytes all/open 209700196 209691304
+huff_syms all/open 24978868 24970771
+m all/open 26567581 26567581
+tour_len all/open 26567581 26567581
+spelled_len all/open 209697662 209697662
+mtf_runs all/open 16326954 16320934
+strips all/open 755021 755021
+bands all/open 827858 827858
+Decoded by CPython bz2 209700196 3f075e30f4f8c73414150655afbf57caa2647c7927e743fc0635b4912d65cdaf
+wheel decompress threads 1 byte-identical
+wheel open rb threads 1 byte-identical and verified
+wheel decompress threads 4 byte-identical
+wheel open rb threads 4 byte-identical and verified
+wheel decompress threads 10 byte-identical
+wheel open rb threads 10 byte-identical and verified

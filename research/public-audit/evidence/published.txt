@@ -1,0 +1,15 @@
+https://pypi.org/pypi/mibz2/0.5.39/json
+Requires-Python >=3.10 Requires-Dist None
+mibz2-0.5.39-cp310-abi3-macosx_10_12_x86_64.whl 4f060572d3565ffea471bada1063904e60d58e10f560ecf099c80d68a78b7a4c metadata only yanked False
+mibz2-0.5.39-cp310-abi3-macosx_11_0_arm64.whl 99b6a34fa670aa1d80b7ad169189306a4ced2fc16a3d99177090906ce73f7148 metadata only yanked False
+mibz2-0.5.39-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl 3fbdbf1802355d1cf3e0ce8107077e3e31c69b1304d2e32e00dac99960108b4e checked locally yanked False
+mibz2-0.5.39-cp310-abi3-manylinux_2_28_aarch64.whl b70ea82dbfbc2eca5a71fba3866522a877951c7612e9b265244440674acda27a metadata only yanked False
+mibz2-0.5.39-cp310-abi3-win_amd64.whl 4a0f19d35e5f29455be20428e683cde47a259155c727ac02d4fc02197d995065 metadata only yanked False
+mibz2-0.5.39.tar.gz 041957e3f6c862dd3e6ced0ae36d6b76d5d60785439549325ace04ba061c015f checked locally yanked False
+https://index.crates.io/mi/bz/mibz2
+0.5.39 14836649d3ba1013357fd3c9e50afbe41a2f8e98623a13760f4d1a8835d0da67 rust-version 1.80 yanked False
+normal dependencies [('pyo3', True)] (name, optional)
+default features ['atlas-elim-bm8', 'atlas-magic-avx2', 'atlas-settle-v6', 'front-ranks', 'out-scratch-flat', 'par-fused', 'retained-ranks', 'settled-ranks', 'worker-kernel-stack']
+{'git': {'sha1': '5678c94bf682455c91e78ab06d4fd605a5ea2119'}, 'path_in_vcs': ''}
+mibz2.crate 77 Rust files under src byte-identical to entry tree
+mibz2-0.5.39.tar.gz 77 Rust files under src byte-identical to entry tree

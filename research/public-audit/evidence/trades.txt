@@ -1,0 +1,20 @@
+release-0534-apis/run-20261220T205027Z.tar.gz b3abc0040d69f116b230e5870513524262754acbc326e67a7a0b8fadc9ab754c 1536
+mibz2-file-inmem pattern
+wall geomean ratio 0.9933055265281009
+min 0.1243 0.1238 delta seconds -0.0005000000000000004
+median 0.12675 0.1254 delta seconds -0.00134999999999999
+max 0.1306 0.1321 delta seconds 0.0015000000000000013
+rss_kb geomean ratio 1.113397979300742
+min 93600 104480 delta MiB 10.625
+median 93920.0 104720.0 delta MiB 10.546875
+max 94560 105120 delta MiB 10.3125
+mibz2-inmem-lent text
+wall geomean ratio 1.0250199140627612
+min 0.0766 0.0766 delta seconds 0.0
+median 0.0789 0.08105000000000001 delta seconds 0.002150000000000013
+max 0.0813 0.085 delta seconds 0.003700000000000009
+rss_kb geomean ratio 1.1201786013610033
+min 101120 113120 delta MiB 11.71875
+median 102800.0 114640.0 delta MiB 11.5625
+max 104800 120640 delta MiB 15.46875
+64 matched comparisons, 12 successful pairs each, identical output size and hash in every group.
