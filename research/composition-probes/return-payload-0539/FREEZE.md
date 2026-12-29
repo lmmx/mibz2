@@ -66,3 +66,15 @@ duplication and constant per-crossing headroom. A failed first mechanism
 can be rescued with shared work if repeated interiors are the cause.
 Up to four forms, development only, strict 0.90 build or measured work rule
 above. A later new family gets its own forward decision rule.
+
+## A2. Reuse a prefix of the already sealed representative
+
+Keep one affine exit certificate per touched strip. Unlike serial J lookup,
+no ordered index or debt queue, and unlike cell-return-trace the earlier
+payload is itself the cache. Record both margins on unwind, jump directly
+to a terminal, or use the ordinary lookup on a miss. Train, SHIFT 6.
+Measure all probes, reverse work, hits, cache storage and verified bytes.
+Drop if fewer than 20% crossings eliminated, or slower than stock build even
+before wire. If >=50% eliminated, one distinct acquisition repair allowed
+to test eliminating unwind and replay. Same 8 rounds, exclude first,
+pointwise stock parity, no consumer until earned.

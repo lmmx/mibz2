@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# From the repository root. W is a fresh workspace with wiki.bz2.
+set -euo pipefail
+D=$(dirname "$0")
+: "${W:?set W}"
+python3 "$D/prepare.py" "$W"
+for arm in stock dump; do python3 "$D/stage.py" "$W" "$arm" probe; done
+taskset -c 2 "$W/stock-probe" "$W/train.bz2" "$W/train.ref" 10 > "$W/base.csv"
+python3 "$D/prices.py" "$W/base.csv"
+test ! -e "$W/train.bin"
+DUMP="$W/train.bin" "$W/dump-probe" "$W/train.bz2" "$W/train.ref" 1 > "$W/dump.csv"
+echo "53c9117fc182c123e296d44ecf2d85ad36f48463f708dae71f6165e482ce89cf  $W/train.bin" | sha256sum -c -
+rustc --edition=2021 -O -Ctarget-cpu=x86-64-v3 "$D/hole.rs" -o "$W/hole"
+taskset -c 2 "$W/hole" "$W/train.bin" > "$W/hole.csv"

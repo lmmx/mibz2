@@ -51,3 +51,17 @@ implicit-first-link, PackedQuantumV4 and the long-visit PMU result preclude
 a large gain just from removing a subset of literals, limiting copy
 instructions or relabelling a two-stage alphabet. The serial emit price
 includes VM page faults which no speller gets for free.
+
+## A1. Indexed exit replication stops
+
+The direct hole algorithm also appears in cell-return-trace. Count this as a
+replication against the *positioned* 0.5.39 baseline, not a new discovery.
+117/117 valid, 13,580,276 successors, words, coverage and total mass exact.
+The queue export is expanded to u32 for checking only. Loop over 8 rounds
+alternating guide sizes, exclude first. Median times 95.89 / 96.35 ms for
+64/256-row fences even before queue wire, RLE projection and dictionary
+packing. Already over the full 52.81 ms budget. 422207 itineraries cross
+5585912 strips, compared with only 378358 strips, and carry 6008119 bytes.
+The 64 guide additionally scans 1002302 entries vs 3098288 at 256.
+Time is an optimistic isolated price in a different binary, never summed
+as a paid delta. Target the duplication, not finer fences.
