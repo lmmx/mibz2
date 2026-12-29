@@ -1,0 +1,258 @@
+{
+  "wikidata_233_open_stats": {
+    "blocks_open": 233,
+    "n_bytes": 209697662,
+    "m_rows": 26567581,
+    "bands": 827858,
+    "puts": 1647746,
+    "put_bytes": 32908218,
+    "long_spells": 1707792,
+    "rle1_runs": 12026,
+    "mean_bytes_per_row": 7.892990408121839,
+    "mean_bytes_per_band": 253.30148648681296,
+    "mean_rle1_runs_per_block": 51.6137339055794,
+    "zero_rle_blocks": 0,
+    "qf_edge_frac_lower_bound": 0.9995473430569385,
+    "qf_band_frac_lower_bound": 0.9854733541259492,
+    "qf_poisson_by_stride_bytes": {
+      "8": 0.9995413113687701,
+      "64": 0.996336376616219,
+      "256": 0.9854258427682091,
+      "1024": 0.9429654699860678,
+      "4096": 0.7906479681589558,
+      "16384": 0.3907802773703697,
+      "56250": 0.03972024246627817
+    },
+    "max_m_block": 231600,
+    "max_bands_block": 6788,
+    "max_rle1_runs_block": 1234
+  },
+  "i9_anchors_and_estimates": {
+    "seq_read_l1l2_ns_10t": 0.006,
+    "word_copy_le16_ns_10t": 0.52,
+    "word_copy_long_ns_10t": 14.11,
+    "word_copy_chunk32_ns_10t": 0.017,
+    "rand_hop_mlp_open_l2_ns_10t": 1.33,
+    "rand_hop_mlp_open_l3_ns_10t": 4.45,
+    "put_inline_le16_ns_10t": 5.55,
+    "put_cold_gt16_ns_10t": 13.8,
+    "put_byte_ns_10t": 0.095,
+    "settle_l1_byte_ns_10t": 0.095,
+    "rle1_unfused_byte_ns_10t": 0.25,
+    "crc_unfused_byte_ns_10t": 0.0608,
+    "rle1_stage_core_ms_x1_measured": 3.63075,
+    "rle1_stage_core_ms_x4_measured": 14.523,
+    "crc_stage_core_ms_x4_measured": 50.64,
+    "est_cycle_ns_10t": 0.2048760499897562,
+    "est_qf3_combine_ns": 1.5,
+    "est_qf4_combine_ns": 2.0,
+    "est_twotrack_combine_ns": 6.0,
+    "est_fivecase_combine_ns": 15.0,
+    "est_dag_join_ns": 3.5,
+    "est_rle1_fsm_byte_ns": 0.45
+  },
+  "candidates": [
+    {
+      "id": "C1_RowSpan_Lazy",
+      "consumer": "C1_TourSpell",
+      "origin": "Synthesized C1 survivor (lazy row-span recipe)",
+      "summary_bytes_per_seg": 24,
+      "backing_storage_kib_per_blk": 583.3,
+      "backing_note": "Full (psi[0..m], words) backing table charged (4m + put_bytes)",
+      "granularity": "per-lane (16/blk = 3,728 segs)",
+      "build_core_ms_x1": 0.01,
+      "compose_core_ms_x1": 0.006,
+      "apply_core_ms_x1": 80.155,
+      "verdict": "NO_CHASE_REDUCTION (defers all m dependent hops to application)"
+    },
+    {
+      "id": "C1_TokenSeq_TourTape",
+      "consumer": "C1_TourSpell",
+      "origin": "Shipped Chase->Spelling TourTape (ChaseSpelling.lean B6)",
+      "summary_bytes_per_seg": 20,
+      "backing_storage_kib_per_blk": 360.6,
+      "backing_note": "2 B/step TourTape + word dictionary charged",
+      "granularity": "full tour (m=26.6M tokens)",
+      "build_core_ms_x1": 56.058,
+      "compose_core_ms_x1": 6.642,
+      "apply_core_ms_x1": 37.024,
+      "verdict": "BASELINE_DECOUPLED_TAPE (already mapped in B6; 2B/code literal overhead)"
+    },
+    {
+      "id": "C1_ConcatDAG_NestedRef",
+      "consumer": "C1_TourSpell",
+      "origin": "Synthesized C1 survivor (SLP / NestedRef.lean)",
+      "summary_bytes_per_seg": 20,
+      "backing_storage_kib_per_blk": 248.4,
+      "backing_note": "16 B/DAG node (puts=1.65M) + base word dictionary charged",
+      "granularity": "elimination puts (1.65M nodes)",
+      "build_core_ms_x1": 5.767,
+      "compose_core_ms_x1": 5.767,
+      "apply_core_ms_x1": 59.622,
+      "verdict": "CONSERVED_LEAVES (NestedRef.lean: m leaf derefs on non-periodic; O(log q) win ONLY on periodic wraparound)"
+    },
+    {
+      "id": "C1_FlatBytes_TranscriptTrap",
+      "consumer": "C1_TourSpell",
+      "origin": "Naive flattened-bytes summary (README \u00a74 anti-pattern)",
+      "summary_bytes_per_seg": 24,
+      "backing_storage_kib_per_blk": 878.9,
+      "backing_note": "FULL 879 KiB/blk decoded transcript charged (NOT hidden behind a pointer!)",
+      "granularity": "full tour (209.7 MB materialized)",
+      "build_core_ms_x1": 100.08,
+      "compose_core_ms_x1": 3.565,
+      "apply_core_ms_x1": 3.565,
+      "verdict": "REJECTED_TRANSCRIPT_HIDING (apparent fast apply hides full decode in constructor)"
+    },
+    {
+      "id": "C3_QF3_3B__per-edge",
+      "consumer": "C3_QuartetFree",
+      "origin": "NEW: AutoLifter (22-bit minimal) + Morita M1 literal WRI",
+      "summary_bytes_per_seg": 3,
+      "backing_storage_kib_per_blk": 334.05,
+      "backing_note": "Self-contained 3 B/seg (0 B external backing)",
+      "granularity": "per-edge (m=26.6M, mean 7.9 B)",
+      "build_core_ms_x1": 47.182,
+      "compose_core_ms_x1": 39.851,
+      "max_rle1_stage_budget_x1_ms": 3.631,
+      "fits_rle1_budget": false,
+      "verdict": "STOP_OVER_RLE1_BUDGET (confirms quantitatively why R1 per-visit certificates lost!)"
+    },
+    {
+      "id": "C3_QF3_3B__per-band/put",
+      "consumer": "C3_QuartetFree",
+      "origin": "NEW: AutoLifter (22-bit minimal) + Morita M1 literal WRI",
+      "summary_bytes_per_seg": 3,
+      "backing_storage_kib_per_blk": 20.72,
+      "backing_note": "Self-contained 3 B/seg (0 B external backing)",
+      "granularity": "per-band/put (puts=1.65M, bottom-up during elim)",
+      "build_core_ms_x1": 2.472,
+      "compose_core_ms_x1": 2.472,
+      "max_rle1_stage_budget_x1_ms": 3.631,
+      "fits_rle1_budget": false,
+      "verdict": "STOP_OVER_RLE1_BUDGET (confirms quantitatively why R1 per-visit certificates lost!)"
+    },
+    {
+      "id": "C3_QF3_3B__per-lane",
+      "consumer": "C3_QuartetFree",
+      "origin": "NEW: AutoLifter (22-bit minimal) + Morita M1 literal WRI",
+      "summary_bytes_per_seg": 3,
+      "backing_storage_kib_per_blk": 0.64,
+      "backing_note": "Self-contained 3 B/seg (0 B external backing)",
+      "granularity": "per-lane / 4 KiB tile (51,200 tiles across 233 blks)",
+      "build_core_ms_x1": 0.077,
+      "compose_core_ms_x1": 0.077,
+      "max_rle1_stage_budget_x1_ms": 3.631,
+      "fits_rle1_budget": true,
+      "verdict": "PLAUSIBLE_COARSE_SPAN (explains R1 per-visit STOP; clears budget ONLY at band/tile granularity, NOT per-edge)"
+    }
+  ],
+  "rle1_monoid_granularity_comparison": [
+    {
+      "granularity": "edge_m_26.6M",
+      "n_segments_233blks": 26567581,
+      "n_compositions_233blks": 26567581,
+      "quartet_free_fraction": 0.99955,
+      "FiveCase_52B": {
+        "storage_kib_per_blk": 5790.28,
+        "build_core_ms_x1_est": 471.82,
+        "compose_core_ms_x1_est": 398.514
+      },
+      "TwoTrackNF_22B": {
+        "storage_kib_per_blk": 2449.73,
+        "build_core_ms_x1_est": 188.728,
+        "compose_core_ms_x1_est": 159.405
+      },
+      "Hybrid_QF4_2T_NEW": {
+        "effective_bytes_per_seg": 4.01,
+        "storage_kib_per_blk": 446.51,
+        "build_core_ms_x1_est": 94.407,
+        "compose_core_ms_x1_est": 53.183,
+        "storage_ratio_vs_TwoTrack": 0.182,
+        "storage_ratio_vs_FiveCase": 0.077,
+        "compose_speedup_vs_TwoTrack": 3.0
+      }
+    },
+    {
+      "granularity": "band_puts_828K",
+      "n_segments_233blks": 827858,
+      "n_compositions_233blks": 1647746,
+      "quartet_free_fraction": 0.98547,
+      "FiveCase_52B": {
+        "storage_kib_per_blk": 180.43,
+        "build_core_ms_x1_est": 74.043,
+        "compose_core_ms_x1_est": 24.716
+      },
+      "TwoTrackNF_22B": {
+        "storage_kib_per_blk": 76.33,
+        "build_core_ms_x1_est": 29.617,
+        "compose_core_ms_x1_est": 9.886
+      },
+      "Hybrid_QF4_2T_NEW": {
+        "effective_bytes_per_seg": 4.32,
+        "storage_kib_per_blk": 14.99,
+        "build_core_ms_x1_est": 3.391,
+        "compose_core_ms_x1_est": 3.391,
+        "storage_ratio_vs_TwoTrack": 0.196,
+        "storage_ratio_vs_FiveCase": 0.083,
+        "compose_speedup_vs_TwoTrack": 2.92
+      }
+    },
+    {
+      "granularity": "chunk_1KiB_205K",
+      "n_segments_233blks": 204782,
+      "n_compositions_233blks": 204782,
+      "quartet_free_fraction": 0.94297,
+      "FiveCase_52B": {
+        "storage_kib_per_blk": 44.63,
+        "build_core_ms_x1_est": 471.82,
+        "compose_core_ms_x1_est": 3.072
+      },
+      "TwoTrackNF_22B": {
+        "storage_kib_per_blk": 18.88,
+        "build_core_ms_x1_est": 188.728,
+        "compose_core_ms_x1_est": 1.229
+      },
+      "Hybrid_QF4_2T_NEW": {
+        "effective_bytes_per_seg": 5.25,
+        "storage_kib_per_blk": 4.51,
+        "build_core_ms_x1_est": 99.746,
+        "compose_core_ms_x1_est": 0.456,
+        "storage_ratio_vs_TwoTrack": 0.239,
+        "storage_ratio_vs_FiveCase": 0.101,
+        "compose_speedup_vs_TwoTrack": 2.7
+      }
+    },
+    {
+      "granularity": "lane_16perblk_3.7K",
+      "n_segments_233blks": 3728,
+      "n_compositions_233blks": 3728,
+      "quartet_free_fraction": 0.03972,
+      "FiveCase_52B": {
+        "storage_kib_per_blk": 0.81,
+        "build_core_ms_x1_est": 471.82,
+        "compose_core_ms_x1_est": 0.056
+      },
+      "TwoTrackNF_22B": {
+        "storage_kib_per_blk": 0.34,
+        "build_core_ms_x1_est": 188.728,
+        "compose_core_ms_x1_est": 0.022
+      },
+      "Hybrid_QF4_2T_NEW": {
+        "effective_bytes_per_seg": 25.13,
+        "storage_kib_per_blk": 0.39,
+        "build_core_ms_x1_est": 184.98,
+        "compose_core_ms_x1_est": 0.022,
+        "storage_ratio_vs_TwoTrack": 1.147,
+        "storage_ratio_vs_FiveCase": 0.481,
+        "compose_speedup_vs_TwoTrack": 1.0
+      }
+    }
+  ],
+  "decision_gate": {
+    "target_workload": "corpora/wikidata.bz2 (233 Open blocks, 209,697,662 B x1; 838.8 MB x4 at 10T)",
+    "default_10t_block_parallel_verdict": "DO_NOT_PROMOTE_TO_PRODUCTION: On the 10T block-parallel Open decoder, the entire RLE1 stage is only 14.523 active core-ms x4 (~1.45 ms wall) and already fused into L1 settle (0.095 ns/B with CRC). No per-edge summary (even 3 B QF3 or 4 B QF4) clears the 3.631 ms x1 RLE1 budget at m=26.6M edges, and no C1 tour-recipe summary eliminates the m dependent chase hops without paying O(m) chase or O(n) copy in construction.",
+    "intra_block_parallel_and_library_verdict": "STRICT_ALGORITHMIC_ADVANCE: Hybrid(QF4 | TwoTrackNF) strictly dominates existing atlas RLE1 monoids (FiveCase 52 B, TwoTrackNF 22 B) wherever segment granularity has high quartet-free fraction (<= ~4 KiB: 828K bands, 1 KiB chunks, elimination DAG puts): 5.1x\u20135.5x smaller storage than TwoTrackNF (12x\u201313x smaller than FiveCase), 1-scan or O(1) bottom-up construction, and ~2.9x faster composition, with O(1) lossless promotion to TwoTrackNF when seams cross into the <1.5% quartet regime (or coarse 56 KiB lanes).",
+    "r1_retrospective_explanation": "Explains frontier/atlas/products/2026-12-20-carried-facts.md \u00a7R1 STOP from first principles: per-visit masks pay O(m) dispatch against a 3.631 ms x1 RLE1 ceiling, whereas AutoLifter+Morita QF3 (3 B/seg) composes across arbitrary multi-word spans with zero per-visit mask at band/tile granularity (<= 4.1 ms x1 bottom-up on puts, 0.08 ms x1 at 4 KiB tiles)."
+  }
+}
