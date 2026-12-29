@@ -1,0 +1,2 @@
+0 {'m': 13580276.0, 'wire': 10631308.5, 'ns': 10636870.5, 'all': 0.0, 'cut': 0.0, 'blocks': 117.0} coverage 0.0 ratio 1.0 raw extra 0.0 anchored 0.0 net low/high 0.0 0.0
+5 {'m': 13580276.0, 'wire': 12054658.5, 'ns': 31023165.5, 'all': 9653439.0, 'cut': 5104534.0, 'blocks': 117.0} coverage 0.3759 ratio 2.9726 raw extra 1.4897 anchored 0.5799 net low/high 0.1718 0.7732

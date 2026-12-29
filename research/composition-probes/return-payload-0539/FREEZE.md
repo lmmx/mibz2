@@ -135,3 +135,34 @@ Only lookup needed for newly paired bytes should be two shifts and masks.
 No full prefix template. Recheck the exact B2 words against unmodified
 links. Compare same-build wire. Keep the raw-net rule. If both costs pass,
 charge deployment and weighted tally before deciding.
+
+## C. A single mutable object through the ranked constructor
+
+Different lever. Take the work to make the *same* map and exact same
+Program off the cache-capacity cliff. The stock worker streams into
+independent queues, arena, flat concatenations, links and page codes.
+ten-worker-memory-traffic/LEDGER.md measured 963 MB modelled x4 extra
+write misses at 2 vs 16 MiB (0.5.38, not hardware). The frame-demand
+arm exchanges 2 KiB frames and ordinary allocations between workers.
+Keep the job and its private vectors, no new exchange, no Huffman change.
+At 10 occupied cores 8 ms would require 320 MB at an illustrative
+40 GB/s aggregate with full exposure. Removing one flat-tape address
+range on its own cannot supply this. Test a sequence of physical
+representations with destructive reuse at different boundaries. A work
+reduction is not enough without a measured traffic change. No addition
+of a page saving to a memory saving.
+
+C1: pack the induction payload into the future links after the node
+arena, covering its full existing bound. Charge additional capacity,
+initialisation and all growth. Aim to overlap at least 75% of flat
+writes with links, preserve exact construction, and spend <5% extra
+constructor median on a balanced paired panel (even windows, 1 pinned
+worker, six pairs of processes, each one census plus three timed rounds;
+ratio of paired medians, median across pairs). Continue only on this
+or a concrete new elimination of a separate traffic stream. Test
+Callgrind with 32 KiB 8-way D1, 2 MiB 16-way LL, 64 B lines before
+considering qualification. In an individual candidate require >=20%
+less logical address footprint in an affected major representation
+or >=10% fewer modelled whole-call LL fills at no >2% instruction loss
+for further work. Report physical faults separately. Same m, words,
+ranks, successor and public errors mandatory. Up to eight C variants.

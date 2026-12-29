@@ -116,3 +116,11 @@ gathers cost 3.14 and 3.22 times stock, even without counting.
 0.322/0.336 net under generous scaling fail, and raw increments exceed
 1.65 ns/row. All per-row and pinned checks pass. The second field of
 timers in the fused arms already includes all candidate work.
+
+## B5. SIMD expression on an immutable frame
+
+Same overlap and exact checks as B2. A Skylake-targeted build on the EPYC
+still costs +1.490 raw VM ns/m (net −0.136 at c=3.6) and +0.580 scaled
+(net +0.773 generous, +0.172 conservative). Keep B2 and B5 optimistic
+passes, reject consumer spend under the raw gate. A 4m extra live table
+and unreachable pair writes would also need repayment. No 10T credit.

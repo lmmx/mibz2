@@ -19,3 +19,8 @@ if arm=='jump34':
             let u=Instant::now();
             '''+s[s.index('let result = if arm'):]
     j.write_text(s)
+if arm=='jump5':
+    j=src/'open/jump.rs'
+    s=j.read_text().replace('[0, 1, 2]', '[0,5]').replace('[2, 1, 0]','[5,0]').replace('2 => compress::<$n, true>', '5 => frame::<$n>').replace('arm == 2','arm == 5')
+    j.write_text(s)
+    append(j,(d/'frame.rs').read_text())
