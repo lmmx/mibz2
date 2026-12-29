@@ -98,3 +98,41 @@ the corresponding file. Joint needs both. On every file, peak >1.05 or
 a slowdown resolved above one with mean >1.015 stops the arm. Include
 every failure. No dropping pairs, tuning on guards or substituting
 another method. An unexpected result requires a fresh proposal.
+
+## Execution review addendum before any physical data
+
+Use clean build and input directories. The first local rehearsal exposed
+a Cargo target collision, recorded in [BUILD-CHECK.md](BUILD-CHECK.md).
+The corrected builder isolates every arm and layout. At both build and
+execution check all 16 executable hashes for uniqueness, including the
+audit binaries. The release checkout must still have the pinned src tree.
+Record a separate build on the eventual i9. Hash values can depend on
+the build path. In this VM, all 18 inputs requested from the baseline
+with the 10-worker **forced** probe completed, including direct shape 10
+on x4, x1, d1200 and trail. This says nothing about host admission.
+
+```sh
+python3 -B test_gate.py /tmp/transfer-builds
+bash stress.sh /tmp/transfer-builds /tmp/transfer-stress
+bash refusal.sh /tmp/transfer-inputs /tmp/transfer-refusal
+bash residency.sh /tmp/transfer-builds /tmp/transfer-inputs /tmp/transfer-snapshots
+```
+
+These are local review procedures. The fault-injection build intentionally
+has a different source digest and cannot serve as a qualification arm.
+The gate test supplies synthetic FIFO replies. The residency probe reads
+smaps **after** return while the allocation is still alive, before reading
+the reference. It records no elapsed time.
+
+On the physical runner the full public schedule can have at most 3,888
+calls beyond the separate audits, including 144 admission checks, 96
+counter samples and up to 3,648 timed calls. Test every row at collection
+and replay. Capture perf CSV separately from diagnostics. Hash binaries
+outside the paired grid. Keep machine.json, audit.txt and rows.jsonl
+under run/ and the copied files beside run/. Replaying the score requires
+this full archive layout. Rehearsals, unidentified executables and a
+partial archive fail closed. A gate STOP is valid without any timings
+for that arm. The mock archive test covers all arms passing and corrupt
+metadata, as well as every possible subset of gate passes and the
+higher-reads failure even when total traffic drops. No effect-size bar
+has changed.

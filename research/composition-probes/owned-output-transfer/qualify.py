@@ -11,7 +11,18 @@ from pathlib import Path
 
 from fixtures import sha
 from identity import binaries, verify
-from score import ARMS, INPUTS, LAYOUTS, gate_plan, read, require, timing_plan, verdict
+from score import (
+    ARMS,
+    INPUTS,
+    LAYOUTS,
+    evidence,
+    gate_plan,
+    read,
+    replay,
+    require,
+    timing_plan,
+    validate,
+)
 from stage import PIN, ROOT
 
 
@@ -39,7 +50,13 @@ def host():
         "source moved",
     )
     return dict(
+        mode="i9",
         cpu=topology,
+        pages=os.sysconf("SC_PAGE_SIZE"),
+        clk_tck=os.sysconf("SC_CLK_TCK"),
+        allocator=platform.libc_ver(),
+        thp=Path("/sys/kernel/mm/transparent_hugepage/enabled").read_text().strip(),
+        cgroup=Path("/proc/self/cgroup").read_text(),
         uname=list(platform.uname()),
         affinity=sorted(os.sched_getaffinity(0)),
         perf=sp.check_output(["perf", "--version"], text=True),
@@ -62,7 +79,7 @@ def command(args, env):
         return json.loads(out), err
 
 
-def sample(inputs, bins, key, local=False):
+def sample(inputs, bins, key, local=False, digest=None):
     """Price one fresh call, optionally bracketed by hardware counters."""
     phase, layout, name, i, arm = key
     exe = bins / arm / layout / "transfer"
@@ -82,6 +99,8 @@ def sample(inputs, bins, key, local=False):
                     "stat",
                     "-x,",
                     "--no-big-num",
+                    "-o",
+                    Path(td, "stat.csv"),
                     "-a",
                     "--delay=-1",
                     "--control",
@@ -93,11 +112,12 @@ def sample(inputs, bins, key, local=False):
                 ],
                 dict(env, TRANSFER_PERF=td),
             )
-            row["perf"] = err.splitlines()
+            row["perf"] = Path(td, "stat.csv").read_text().splitlines()
+            row["diagnostics"] = err.splitlines()
     else:
         row, err = command(cmd, env)
         require(not err, err)
-    return dict(row, key=list(key), binary=sha(exe), sha=INPUTS[name][0], verified=True)
+    return dict(row, key=list(key), binary=digest or sha(exe), sha=INPUTS[name][0], verified=True)
 
 
 def main():
@@ -138,20 +158,30 @@ def main():
         print("Rehearsal only")
         return
     path = a.out / "rows.jsonl"
+    digests = evidence(path)
 
     def collect(keys):
         with path.open("a") as f:
             for key in keys:
-                print(json.dumps(sample(a.inputs, a.bins, key)), file=f, flush=True)
+                digest = digests[key[1], key[4]]
+                row = sample(a.inputs, a.bins, key, digest=digest)
+                print(json.dumps(row), file=f, flush=True)
+                validate(row, key, digests)
 
     collect(gate_plan())
-    collect(timing_plan(read(path, True)))
-    cells = read(path)
-    scores = {arm: verdict(cells, arm) for arm in ARMS[1:]}
+    collect(timing_plan(read(path, True, expected=digests)))
+    binaries(a.bins)
+    scores = replay(path)
     (a.out / "score.json").write_text(json.dumps(scores, allow_nan=False, indent=2))
     for arm, v in scores.items():
         print(arm, v["verdict"], v["reasons"])
 
 
+def interrupted(signum, _frame):
+    """Let command() reap its process group on the runner's budget timeout."""
+    raise SystemExit(128 + signum)
+
+
 if __name__ == "__main__":
+    signal.signal(signal.SIGTERM, interrupted)
     main()
