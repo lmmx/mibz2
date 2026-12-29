@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Can a cheaper induced return payload or a changed retained domain pay for construction and materially reduce fresh contiguous Wikidata x4 at 10T on 0.5.39, with exact final output?"
 checkpoint = "research/return-payload-0539"
 base = "cb1d3f1beb1ce35c269798c526f4488a40e6f488"
-released = false
+released = true
