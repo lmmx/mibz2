@@ -1078,7 +1078,6 @@ mod tests {
                 .collect();
             let (mut r, mut shipped) = (Ranks::default(), Runs::default());
             // SAFETY: `on` has checked the CPU's features
-            // SAFETY: on() checked every target feature of attempt.
             let got = unsafe { attempt(&b, &mut r, &mut out, false) };
             if let Some(records) = got {
                 taken += 1;
@@ -1186,6 +1185,33 @@ mod tests {
             ])),
             None
         );
+    }
+
+    /// A malformed block may exceed its claimed row limit before the final
+    /// length check. Lend enough frames that exhaustion cannot mask the
+    /// fifteenth 65536-row crossing, which has no row in the cuts table.
+    #[cfg(all(not(miri), feature = "out-scratch-flat"))]
+    #[test]
+    fn front_ranks_refuses_the_first_unrepresentable_epoch() {
+        if !on() {
+            return;
+        }
+        let runs: Vec<_> = (0..65_536).map(|i| (1 + (i % 2) as u8, 15)).collect();
+        let b = symbols(&runs, 0, N9);
+        let mut ranks = Ranks::default();
+        let mut storage = vec![[0xa5; 2048]; 1024];
+        let mut frames: Vec<_> = storage.iter_mut().collect();
+        let result = try_front_in(&b, &mut ranks, Kernels::detect(), |_, _| {
+            Some([&mut frames, &mut []])
+        });
+        assert_eq!(result, None);
+        // Each alternating queue got half the rows. The last store precedes
+        // the epoch check and ends with the low 16 bits of rank 983039.
+        let rows: usize = 983_040 / 2;
+        let last = 2 * rows.div_ceil(open::CHUNK) - 1;
+        let offset = 2 * ((rows - 1) % open::CHUNK);
+        assert_eq!(&storage[last][offset..offset + 2], &[0xff, 0xff]);
+        assert_eq!(storage[last + 1], [0xa5; 2048]);
     }
 
     /// Arbitrary symbols through frames against the slab route; no byte outside lent frames changes

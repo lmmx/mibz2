@@ -149,16 +149,56 @@ fn deterministic_differential_damage() {
     }
 }
 
+fn frame_input() -> Vec<u8> {
+    // Widen only the declared bound. At level 1 the first block misses
+    // the rank front's literal screen, so neither test would lend a tape.
+    let mut one =
+        include_bytes!("../../../open/out_tail_tour/program/fixtures/runs-185k.bz2").to_vec();
+    one[3] = b'2';
+    one.repeat(3)
+}
+
+/// Witness the routes of the growth and damage tests below on the first block.
+#[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+#[test]
+fn frame_input_lends_queues_then_codes_unless_refused() {
+    let k = Kernels::detect();
+    if !(k.avx2
+        && std::is_x86_feature_detected!("bmi2")
+        && std::is_x86_feature_detected!("lzcnt")
+        && std::is_x86_feature_detected!("popcnt"))
+    {
+        return;
+    }
+    let _lock = crate::open::witness::LOCK
+        .lock()
+        .unwrap_or_else(|e| e.into_inner());
+    let data = frame_input();
+    let raw = crate::decode(&data).unwrap();
+    for untaped in [false, true] {
+        let mut slab = Slab::new(3000);
+        let mut shelf = Shelf::new(slab.frames());
+        shelf.untaped = untaped;
+        let mut decoder = Decoder::default();
+        let mut buf = Buffer::default();
+        let plan = decoder.plan(&data, 32, 2, &mut buf, k, &shelf).unwrap();
+        assert!(decoder.lent.last.1 > 0);
+        assert_eq!(buf.tape.is_empty(), untaped);
+        let mut out = vec![0; plan.len];
+        assert_eq!(buf.finish(&mut out, k), Some(plan.crc));
+        assert_eq!(out, raw[..plan.len]);
+    }
+}
+
 /// Whatever number of frames a call has, none included, its output and its error are the same: with
 /// too few for all who ask, with buffers that hold frames across growth, and on damaged input.
 #[test]
 fn any_number_of_frames_gives_one_answer() {
     use crate::placed::contiguous::FRAMES;
-    let one = include_bytes!("../../../open/out_tail_tour/program/fixtures/runs-185k.bz2");
-    let good = one.repeat(3);
+    let good = frame_input();
     let raw = crate::decode(&good).unwrap();
-    let given = noise(64, 90125);
-    for (i, n) in [0, 1, 150, 300, 696, 700, 1100, 3000]
+    let given = noise(72, 90125);
+    for (i, n) in [0, 1, 150, 300, 696, 700, 1100, 3000, usize::MAX]
         .into_iter()
         .enumerate()
     {
@@ -190,13 +230,11 @@ fn any_number_of_frames_gives_one_answer() {
     FRAMES.with(|f| f.set(None));
 }
 
-/// Blocks whose queues are in frames and whose codes get none: the codes go to the worker's own
-/// buffer, and the block is spelled before the worker reads another.
+/// Refusing frames for the codes must preserve the result even across growth.
 #[test]
 fn codes_that_get_no_frames_give_one_answer() {
     use crate::placed::contiguous::UNTAPED;
-    let one = include_bytes!("../../../open/out_tail_tour/program/fixtures/runs-185k.bz2");
-    let good = one.repeat(3);
+    let good = frame_input();
     let raw = crate::decode(&good).unwrap();
     UNTAPED.with(|u| u.set(true));
     for w in [1, 3, 8] {
