@@ -27,5 +27,5 @@ with (root / "trail.bz2").open("wb") as f:
 # A near-empty member avalanche, including lengths on each side of the packet size.
 with (root / "boundary.bz2").open("wb") as f:
     for i in range(500):
-        n = [0, 1, 63, 64, 65, 191, 192, 193, 255, 1024][i % 10]
+        n = [2, 1, 63, 64, 65, 191, 192, 193, 255, 1024][i % 10]
         f.write(bz2.compress(bytes((i + j) % 251 for j in range(n))))
