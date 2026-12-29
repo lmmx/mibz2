@@ -33,6 +33,6 @@ The fresh attempt of `bench-frame-demand-i9` ran at the reviewed head, 10:23 to 
 
 **What it means.** `FRAMES` is a candidate, not an adoption. The 27 December `LAZY_PAGES` verdict on the eager pool stands as recorded. The savings of the two arms overlap and must not be added.
 
-**What's next: Louis's choice.** Adoption would take a production PR on current master, a B5 review for the pool's unsafe code, the items left in `REVIEWS.md` and `frame-demand/review.md`, and green CI. Those items include a library test that reaches the epoch bound, the abort under a tight address-space limit, and peak memory when one process decodes small files repeatedly, which this run cannot see.
+**What's next.** On 29 December 2026, after this result, Louis asked for it to be integrated and shipped in 0.5.40. That is separate work. It takes a production PR on current master, a B5 review for the pool's unsafe code, the items left in `REVIEWS.md` and `frame-demand/review.md`, and green CI. Those items include a library test that reaches the epoch bound, the abort under a tight address-space limit, and peak memory when one process decodes small files repeatedly, which this run cannot see.
 
 incidents: none
