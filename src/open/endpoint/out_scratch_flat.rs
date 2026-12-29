@@ -3437,8 +3437,8 @@ mod fused_seal_wire_tests {
             if k_ref.edges.len() < m_r as usize {
                 k_ref.edges.resize(m_r as usize, 0);
             }
-            wire_fwd_edges::<{ outq::CHUNK }, { outq::STRIDE }>(
-                &out_ref,
+            wire_fwd_edges::<{ outq::CHUNK }, { outq::STRIDE }, _>(
+                &out_ref[..],
                 &k_ref.spill,
                 &heads_r,
                 &k_ref.bands,

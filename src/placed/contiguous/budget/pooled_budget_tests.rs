@@ -148,3 +148,70 @@ fn deterministic_differential_damage() {
         parity(&damaged, 1 + i % 3, MAX_OUTPUT);
     }
 }
+
+/// Whatever number of frames a call has, none included, its output and its error are the same: with
+/// too few for all who ask, with buffers that hold frames across growth, and on damaged input.
+#[test]
+fn any_number_of_frames_gives_one_answer() {
+    use crate::placed::contiguous::FRAMES;
+    let one = include_bytes!("../../../open/out_tail_tour/program/fixtures/runs-185k.bz2");
+    let good = one.repeat(3);
+    let raw = crate::decode(&good).unwrap();
+    let given = noise(64, 90125);
+    for (i, n) in [0, 1, 150, 300, 696, 700, 1100, 3000]
+        .into_iter()
+        .enumerate()
+    {
+        FRAMES.with(|f| f.set(Some(n)));
+        for w in [1, 3, 8] {
+            assert!(
+                attempt_budget(&good, w, MAX_OUTPUT).unwrap().0 == raw,
+                "{n} frames, {w}"
+            );
+            // a first reservation of one block: the destination grows with plans pending
+            let ((out, fell), epochs) =
+                epochs(|| decode_direct_within(&good, w, raw.len() / 5, MAX_OUTPUT).unwrap());
+            assert!(
+                out == raw && !fell && epochs > 1,
+                "{n} frames, {w}, {epochs} epochs"
+            );
+        }
+        for j in 0..8 {
+            let mut z = good.clone();
+            let k = (given[8 * i + j] as usize * 7919 + 40 * j) % z.len();
+            match j % 3 {
+                0 => z[k] ^= 4,
+                1 => z.truncate(k),
+                _ => z[k..].iter_mut().take(9).for_each(|b| *b = 0x5A),
+            }
+            parity(&z, 1 + j % 4, MAX_OUTPUT);
+        }
+    }
+    FRAMES.with(|f| f.set(None));
+}
+
+/// Blocks whose queues are in frames and whose codes get none: the codes go to the worker's own
+/// buffer, and the block is spelled before the worker reads another.
+#[test]
+fn codes_that_get_no_frames_give_one_answer() {
+    use crate::placed::contiguous::UNTAPED;
+    let one = include_bytes!("../../../open/out_tail_tour/program/fixtures/runs-185k.bz2");
+    let good = one.repeat(3);
+    let raw = crate::decode(&good).unwrap();
+    UNTAPED.with(|u| u.set(true));
+    for w in [1, 3, 8] {
+        assert!(
+            attempt_budget(&good, w, MAX_OUTPUT).unwrap().0 == raw,
+            "{w}"
+        );
+        let ((out, fell), epochs) =
+            epochs(|| decode_direct_within(&good, w, raw.len() / 5, MAX_OUTPUT).unwrap());
+        assert!(out == raw && !fell && epochs > 1, "{w}, {epochs} epochs");
+    }
+    for k in (300..good.len()).step_by(good.len() / 24) {
+        let mut z = good.clone();
+        z[k] ^= 4;
+        parity(&z, 3, MAX_OUTPUT);
+    }
+    UNTAPED.with(|u| u.set(false));
+}
