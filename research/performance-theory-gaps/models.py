@@ -38,9 +38,14 @@ class IdeaRecord:
     is_repeat: int
     is_x4_10t: int
     n_builds: int               # 1 or 2 (D/J collapsed to idea level)
-    ci_se: float                # approximate measurement SE in log space
+    ci_se: float                # post-run measurement SE (ONLY for training fit, NEVER used at predict time)
     route: str = "decode_parallel_api"
     verdict: str = ""
+    vm_ratio_scope: str = "none"  # "full_decode_vm", "stage_kernel", "callgrind_count", or "none"
+    requires_recipe: str = "NONE"
+
+
+PLANNED_OBS_SE = 0.008  # Pre-run planned observation SE (~1.5% 95% CI half-width); zero post-run leakage
 
 
 @dataclass(frozen=True)
@@ -76,13 +81,10 @@ def student_t_cdf(t: float, df: float) -> float:
     if abs(df - 2.0) < 1e-9:
         return 0.5 + t / (2.0 * math.sqrt(2.0 + t * t))
     if abs(df - 3.0) < 1e-9:
-        # Exact closed form for df = 3:
-        # F(t) = 1/2 + (1/pi) * (t / (sqrt(3)*(1 + t^2/3)) + atan(t / sqrt(3)))
         s3 = math.sqrt(3.0)
         return 0.5 + (t / (s3 * (1.0 + t * t / 3.0)) + math.atan(t / s3)) / math.pi
     if df >= 60.0:
         return norm_cdf(t)
-    # General df via adaptive Simpson quadrature of symmetric t density from 0 to |t|
     sign = 1.0 if t >= 0 else -1.0
     at = abs(t)
     c = math.exp(math.lgamma(0.5 * (df + 1.0)) - math.lgamma(0.5 * df)) / math.sqrt(df * math.pi)
@@ -104,6 +106,22 @@ def survival_prob(mean: float, scale: float, gate_y: float, df: float | None = N
     if df is None:
         return norm_cdf(z)
     return student_t_cdf(z, df)
+
+
+def expected_positive_excess(mean: float, scale: float, gate: float, df: float | None = None) -> float:
+    """Exact E[max(Y - gate, 0)] for additive-portfolio EVI with mandatory measurement.
+
+    Unlike Best-Arm Knowledge Gradient (which pits candidate i against max_{j!=i} mu_j),
+    composable optimizations in mibz2 compete against the adoption gate / baseline:
+    - Normal: (mu - g) * Phi(z) + s * phi(z) where z = (mu - g) / s.
+    - Student-t (df=3): (mu - g) * F_t3(z) + s * sqrt(3) / (pi * (1 + z^2/3)).
+    """
+    s = max(scale, 1e-6)
+    z = (mean - gate) / s
+    if df is not None and abs(df - 3.0) < 1e-9:
+        tail_mean = math.sqrt(3.0) / (math.pi * (1.0 + (z * z) / 3.0))
+        return max((mean - gate) * student_t_cdf(z, 3.0) + s * tail_mean, 0.0)
+    return max((mean - gate) * norm_cdf(z) + s * norm_pdf(z), 0.0)
 
 
 def knowledge_gradient_single(mu_i: float, mu_best_other: float, sig_tilde: float) -> float:
@@ -376,22 +394,19 @@ class KOHHierarchicalStudentTModel(ForecastModel):
             a, b = _solve_2x2(h00, h01, h11, rhs0, rhs1)
             det = max(h00 * h11 - h01 * h01, 1e-12)
             cov00, cov01, cov11 = h11 / det, -h01 / det, h00 / det
-            # Robust scale via Huber-like clipped squared residuals + prior floor
-            sq = sorted((r.y_meas - (a + b * r.x_pred)) ** 2 for r in sub)
-            # Variance estimate with mild inverse-gamma prior (pseudo-obs=2, s0=0.025)
-            # Convert normal variance to Student-t scale^2 (for df=3, Var = 3 * scale^2 -> scale^2 = Var / 3)
-            emp_var = (sum(sq) + 2.0 * (0.025 ** 2)) / (len(sq) + 2.0)
+            # Empirical Bayes variance with n-2 df correction + mild inverse-gamma prior (pseudo-obs=2, s0=0.025)
+            sq = [(r.y_meas - (a + b * r.x_pred)) ** 2 for r in sub]
+            dof = max(len(sq) - 2, 1)
+            emp_var = (sum(sq) + 2.0 * (0.025 ** 2)) / (dof + 2.0)
             tau2 = max(emp_var, 0.012 ** 2)
         return a, b, tau2, cov00, cov11, cov01
 
     def predict(self, rec: IdeaRecord) -> Prediction:
         a, b, tau2, c00, c11, c01 = self.params.get(rec.op_class, self.global_param)
         mean = a + b * rec.x_pred
-        # Predictive variance = structural discrepancy tau2 + parameter uncertainty x^T Cov x + obs noise
+        # Predictive variance = structural discrepancy tau2 + parameter uncertainty x^T Cov x + planned obs noise
         param_var = c00 + 2.0 * c01 * rec.x_pred + c11 * rec.x_pred * rec.x_pred
-        total_var = tau2 + max(param_var, 0.0) + rec.ci_se ** 2
-        # For Student-t(df=3), Var = df/(df-2) * scale^2 = 3 * scale^2 -> scale = sqrt(total_var / 3)
-        # Keep a mild conservatism floor so tail probabilities stay calibrated
+        total_var = tau2 + max(param_var, 0.0) + PLANNED_OBS_SE ** 2
         scale_factor = (self.df - 2.0) / self.df if self.df > 2.0 else 0.5
         t_scale = max(math.sqrt(total_var * scale_factor), 0.008)
         df = self.df
@@ -433,7 +448,7 @@ class EvidenceTierDiscrepancyModel(ForecastModel):
         a, b, tau2, c00, c11, c01 = self.params.get(bkt, self.global_param)
         mean = a + b * rec.x_pred
         param_var = c00 + 2.0 * c01 * rec.x_pred + c11 * rec.x_pred * rec.x_pred
-        total_var = tau2 + max(param_var, 0.0) + rec.ci_se ** 2
+        total_var = tau2 + max(param_var, 0.0) + PLANNED_OBS_SE ** 2
         t_scale = max(math.sqrt(total_var / 3.0), 0.008)
         return Prediction(mean, t_scale, 3.0, mean, lambda g, m=mean, s=t_scale: survival_prob(m, s, g, 3.0))
 
@@ -441,76 +456,66 @@ class EvidenceTierDiscrepancyModel(ForecastModel):
 class MISOMultiSourceModel(ForecastModel):
     """Poloczek, Wang & Frazier (2017) inspired multi-information-source fusion model.
 
-    Treats:
-    - IS_1: paper / cost-map / count forecast x_pred (always available)
-    - IS_2: VM / kernel benchmark proxy vm_x (available when candidate was timed on VM/kernel)
-    - IS_0: physical i9 target y_meas
-
-    Models each source l as f(l, x) = f(0, x) + delta_l with source-specific bias and
-    discrepancy variance learned on the training fold, then fuses available sources via
-    exact Gaussian precision-weighted posterior updating (with Student-t predictive tails).
+    Strictly fuses ONLY same-scale full-decode VM ratios (vm_ratio_scope == 'full_decode_vm')
+    with the primary forecast source via exact bivariate correlated-source GLS (rho = 0.5),
+    avoiding unit mixing with isolated single-stage kernels or redundant Callgrind copies.
     """
     name = "miso_multi_source"
 
     def fit(self, train: list[IdeaRecord]) -> "MISOMultiSourceModel":
-        # Source 1: paper/planner forecast (by class)
         self.s1 = KOHHierarchicalStudentTModel(df=3.0).fit(train)
-        # Source 2: VM/kernel proxy (only fitted on training items where vm_x is observed & reasonable scale)
-        # Note: kernel-only ratios (like magic_scan 0.386x) live on stage scale, not full-decode scale;
-        # scale vm_x by stage_room_pct/100 when vm_x > 2.5 * x_pred and x_pred > 0 (stage-to-wall projection).
-        vm_pairs = []
-        for r in train:
-            if r.vm_x is not None:
-                v_proj = self._project_vm(r)
-                vm_pairs.append((v_proj, r.y_meas))
+        vm_pairs = [
+            (r.vm_x, r.y_meas)
+            for r in train
+            if r.vm_x is not None and r.vm_ratio_scope == "full_decode_vm"
+        ]
         if len(vm_pairs) >= 4:
-            # Fit ridge affine y = a2 + b2 * v_proj + delta_2
+            # Ridge affine y = a2 + b2 * vm_x + delta_2 with posterior parameter covariance
             lam_a, lam_b = 0.002 / (0.04 ** 2), 0.002 / (0.4 ** 2)
             n = float(len(vm_pairs))
             sx = sum(v for v, _ in vm_pairs)
             sxx = sum(v * v for v, _ in vm_pairs)
             sy = sum(y for _, y in vm_pairs)
             sxy = sum(v * y for v, y in vm_pairs)
-            a2, b2 = _solve_2x2(n + lam_a, sx, sxx + lam_b, sy, sxy + lam_b * 0.5)
-            v2 = (sum((y - (a2 + b2 * v)) ** 2 for v, y in vm_pairs) + 2.0 * (0.03 ** 2)) / (len(vm_pairs) + 2.0)
-            self.vm_params = (a2, b2, max(v2, 0.015 ** 2))
+            h00, h01, h11 = n + lam_a, sx, sxx + lam_b
+            a2, b2 = _solve_2x2(h00, h01, h11, sy, sxy + lam_b * 0.70)
+            dof = max(len(vm_pairs) - 2, 1)
+            v2 = (sum((y - (a2 + b2 * v)) ** 2 for v, y in vm_pairs) + 2.0 * (0.03 ** 2)) / (dof + 2.0)
+            v2 = max(v2, 0.015 ** 2)
+            det = max(h00 * h11 - h01 * h01, 1e-12)
+            c00, c01, c11 = (h11 / det) * v2, (-h01 / det) * v2, (h00 / det) * v2
+            self.vm_params = (a2, b2, v2, c00, c11, c01)
         else:
             self.vm_params = None
         return self
 
-    @staticmethod
-    def _project_vm(rec: IdeaRecord) -> float:
-        assert rec.vm_x is not None
-        # If vm_x is a stage/kernel speedup much larger than stage headroom, project by stage share
-        if rec.vm_x > 0.25 and rec.stage_room_pct < 25.0:
-            return rec.vm_x * (rec.stage_room_pct / 100.0)
-        return rec.vm_x
-
     def predict(self, rec: IdeaRecord) -> Prediction:
         p1 = self.s1.predict(rec)
-        # Convert Student-t scale back to approximate total variance (3 * scale^2)
         var1 = 3.0 * (p1.scale ** 2)
         mu = p1.mean_y
         var = var1
-        if rec.vm_x is not None and self.vm_params is not None:
-            a2, b2, var2 = self.vm_params
-            mu2 = a2 + b2 * self._project_vm(rec)
-            # Account for correlated discrepancy between paper and VM (Poloczek et al. App A.1, rho=0.5)
-            # Down-weight correlated second source by effective independent information factor (1 - rho)
-            eff_var2 = var2 / 0.5
-            prec1 = 1.0 / max(var1, 1e-6)
-            prec2 = 1.0 / max(eff_var2, 1e-6)
-            var = 1.0 / (prec1 + prec2)
-            mu = var * (prec1 * mu + prec2 * mu2)
+        if rec.vm_x is not None and rec.vm_ratio_scope == "full_decode_vm" and self.vm_params is not None:
+            a2, b2, v2, c00, c11, c01 = self.vm_params
+            mu2 = a2 + b2 * rec.vm_x
+            param_var2 = max(c00 + 2.0 * c01 * rec.vm_x + c11 * rec.vm_x * rec.vm_x, 0.0)
+            var2 = v2 + param_var2 + PLANNED_OBS_SE ** 2
+            # Exact bivariate correlated-source GLS fusion (rho = 0.5)
+            rho = 0.5
+            s1, s2 = math.sqrt(var1), math.sqrt(var2)
+            denom = var1 + var2 - 2.0 * rho * s1 * s2
+            if denom > 1e-12:
+                w1 = (var2 - rho * s1 * s2) / denom
+                w1 = min(max(w1, 0.0), 1.0)
+                w2 = 1.0 - w1
+                mu = w1 * mu + w2 * mu2
+                var = w1 * w1 * var1 + w2 * w2 * var2 + 2.0 * rho * w1 * w2 * s1 * s2
         t_scale = max(math.sqrt(var / 3.0), 0.008)
         return Prediction(mu, t_scale, 3.0, mu, lambda g, m=mu, s=t_scale: survival_prob(m, s, g, 3.0))
 
 
 class OrdinalLogisticModel(ForecastModel):
-    """Ho (2000) ordinal-first calibration: fits separate regularized logistic classifiers per gate.
-
-    Separates ordinal ranking from cardinal magnitude by directly predicting P(Y >= gate)
-    using features [1, x_pred, is_recombined, is_low_fidelity, stage_room].
+    """Ho (2000) ordinal-first calibration: fits separate regularized logistic classifiers per gate,
+    with monotone cumulative-minimum projection across gates to prevent quantile crossing.
     """
     name = "ordinal_logistic"
 
@@ -536,13 +541,12 @@ class OrdinalLogisticModel(ForecastModel):
             return self._gate_weights[key]
         d = 5
         w = [0.0] * d
-        lam = 1.5  # L2 penalty to keep small-sample probabilities well-calibrated
+        lam = 1.5
         if not self.train:
             self._gate_weights[key] = w
             return w
         Xs = [self._feats(r) for r in self.train]
         ys = [1.0 if r.y_meas >= gate_y else 0.0 for r in self.train]
-        # Newton-Raphson (IRLS), 12 iterations
         for _ in range(12):
             grad = [0.0] * d
             H = [[0.0] * d for _ in range(d)]
@@ -563,14 +567,39 @@ class OrdinalLogisticModel(ForecastModel):
         self._gate_weights[key] = w
         return w
 
+    def _raw_prob(self, feats: list[float], g: float) -> float:
+        w = self._fit_gate(g)
+        z = max(-20.0, min(20.0, sum(wi * xi for wi, xi in zip(w, feats))))
+        return 1.0 / (1.0 + math.exp(-z))
+
     def predict(self, rec: IdeaRecord) -> Prediction:
         base = self.koh.predict(rec)
         feats = self._feats(rec)
+        # Enforce non-increasing survival across standard gates [0%, 1%, 2%, 3%] via monotone projection
+        std_gates = [0.0, -math.log(0.99), -math.log(0.98), -math.log(0.97)]
+        raw_ps = [self._raw_prob(feats, g) for g in std_gates]
+        # Rearrangement / isotonic non-increasing average of adjacent violators (PAV on 4 points)
+        blocks: list[list[float]] = [[p] for p in raw_ps]
+        i = 0
+        while i < len(blocks) - 1:
+            m1 = sum(blocks[i]) / len(blocks[i])
+            m2 = sum(blocks[i + 1]) / len(blocks[i + 1])
+            if m1 < m2:
+                blocks[i] = blocks[i] + blocks[i + 1]
+                blocks.pop(i + 1)
+                if i > 0:
+                    i -= 1
+            else:
+                i += 1
+        mono_ps = [sum(b) / len(b) for b in blocks for _ in b]
+        gate_map = {round(g, 6): p for g, p in zip(std_gates, mono_ps)}
+
         def pfn(g: float) -> float:
-            w = self._fit_gate(g)
-            z = max(-20.0, min(20.0, sum(wi * xi for wi, xi in zip(w, feats))))
-            return 1.0 / (1.0 + math.exp(-z))
-        # Ordinal rank score = calibrated P(clear 1% gate) + tie-break on P(clear 3% gate)
+            k = round(g, 6)
+            if k in gate_map:
+                return gate_map[k]
+            return self._raw_prob(feats, g)
+
         rscore = pfn(-math.log(0.99)) + 0.5 * pfn(-math.log(0.97))
         return Prediction(base.mean_y, base.scale, base.df, rscore, pfn)
 

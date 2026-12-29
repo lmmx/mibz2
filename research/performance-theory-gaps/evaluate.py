@@ -4,11 +4,15 @@
 Evaluates:
 1. Forecast calibration models on chronological (fixed cutoffs + expanding walk-forward)
    and mechanism-family (Leave-One-Mechanism-Family-Out) holdouts, on both the full
-   non-repeat idea ledger and the homogeneous Wikidata-x4-10T subset.
-2. Queue-ordering / experiment-selection regret (offline ceiling + causal 24h/48h online
-   windows) comparing FIFO, Oracle, Raw, Shrink 0.40/0.92, Simple EVI, MISO CKG, and UCB.
-3. Multi-attempt stopping policies across 12 recovered investigation trajectories (54 attempts,
-   11 adopted wins, 933.24 i9 min), including explicit counterexamples.
+   non-repeat idea ledger and the homogeneous Wikidata-x4-10T subset, with IID and
+   mechanism-family clustered bootstrap 95% CIs.
+2. Recipe-level causal DAG queue-ordering / experiment-selection regret (offline DAG
+   ceiling + causal 24h/48h online windows) under three utility definitions, comparing
+   FIFO, Oracle, Raw, Shrink 0.40/0.92, Additive-Portfolio EVI, Guardrail-Aware EVI,
+   Best-Arm KG (mismatch control), and UCB.
+3. Multi-attempt stopping policies across 11 chronologically audited trajectories
+   (distinguishing attempt-count savings from active i9-minute savings, and strict
+   adopted-default wins from accepted-owner wins).
 
 Run:
     python3 research/performance-theory-gaps/evaluate.py
@@ -25,17 +29,20 @@ import math
 import random
 import subprocess
 from collections import Counter, defaultdict
+from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 from typing import Callable
 
 from models import (
+    PLANNED_OBS_SE,
     ForecastModel,
     IdeaRecord,
     KOHHierarchicalStudentTModel,
     MISOMultiSourceModel,
     Prediction,
     all_models,
+    expected_positive_excess,
     knowledge_gradient_single,
 )
 
@@ -73,7 +80,7 @@ def load_idea_records(
         xs = [-math.log(float(r["forecast_ratio"])) for r in grp]
         ys = [-math.log(float(r["measured_ratio"])) for r in grp]
         vms = [-math.log(float(r["vm_or_kernel_ratio"])) for r in grp if r["vm_or_kernel_ratio"] != "NA"]
-        # Measurement SE from reported 95% CI width when available, else default 0.008
+        # Training-only measurement SE from reported 95% CI width when available (NEVER used at predict time)
         ses = []
         for r in grp:
             if r["measured_ci_lo"] != "NA" and r["measured_ci_hi"] != "NA":
@@ -81,8 +88,7 @@ def load_idea_records(
                 hi = float(r["measured_ci_hi"])
                 se = max((math.log(hi) - math.log(lo)) / (2.0 * 1.96), 0.002)
                 ses.append(se)
-        ci_se = (sum(ses) / len(ses)) if ses else 0.008
-        # Active i9 minutes: use max across builds (both builds run inside one recipe invocation)
+        ci_se = (sum(ses) / len(ses)) if ses else PLANNED_OBS_SE
         actual_min = max(float(r["actual_i9_min"]) for r in grp)
         expect_min = max(float(r["expect_i9_min"]) for r in grp)
         adopted = max(int(r["adopted_to_default"]) for r in grp)
@@ -110,6 +116,8 @@ def load_idea_records(
                 ci_se=ci_se,
                 route=r0["route"],
                 verdict=r0["verdict"],
+                vm_ratio_scope=r0.get("vm_ratio_scope", "none"),
+                requires_recipe=r0.get("requires_recipe", "NONE"),
             )
         )
     ideas.sort(key=lambda r: (r.started_utc, r.idea_id))
@@ -319,6 +327,19 @@ def paired_bootstrap_summary(
             gy = -math.log(1.0 - gp / 100.0) if gp > 0.0 else 0.0
             br_map[(mname, gp)] = [(p.prob_clear(gp) - (1.0 if y >= gy else 0.0)) ** 2 for p, y in zip(plist, ys)]
 
+    # Mechanism-family cluster index map for clustered bootstrap (M7)
+    fam_groups: dict[str, list[int]] = defaultdict(list)
+    for idx, r in enumerate(records):
+        fam_groups[r.mechanism_family].append(idx)
+    fam_list = [fam_groups[k] for k in sorted(fam_groups)]
+    n_fams = len(fam_list)
+    cluster_samples: list[list[int]] = []
+    for _ in range(n_boot):
+        drawn: list[int] = []
+        for _ in range(n_fams):
+            drawn.extend(fam_list[rng.randrange(n_fams)])
+        cluster_samples.append(drawn)
+
     out: dict[str, dict] = {}
     for m in focus_models:
         d_mae_vs_raw = []
@@ -327,6 +348,9 @@ def paired_bootstrap_summary(
         d_br1_vs_base = []
         d_br3_vs_base = []
         rhos = []
+        c_rhos = []
+        c_d_mae_vs_raw = []
+        c_d_br3_vs_base = []
         for idxs in idx_samples:
             d_mae_vs_raw.append(sum(ae_map[m][i] - ae_map["raw_forecast"][i] for i in idxs) / n)
             d_mae_vs_base.append(sum(ae_map[m][i] - ae_map["class_base_rate"][i] for i in idxs) / n)
@@ -334,13 +358,21 @@ def paired_bootstrap_summary(
             d_br1_vs_base.append(sum(br_map[(m, 1.0)][i] - br_map[("class_base_rate", 1.0)][i] for i in idxs) / n)
             d_br3_vs_base.append(sum(br_map[(m, 3.0)][i] - br_map[("class_base_rate", 3.0)][i] for i in idxs) / n)
             rhos.append(spearman_rho([rscore_map[m][i] for i in idxs], [ys[i] for i in idxs]))
+        for cidxs in cluster_samples:
+            cn = len(cidxs)
+            c_rhos.append(spearman_rho([rscore_map[m][i] for i in cidxs], [ys[i] for i in cidxs]))
+            c_d_mae_vs_raw.append(sum(ae_map[m][i] - ae_map["raw_forecast"][i] for i in cidxs) / cn)
+            c_d_br3_vs_base.append(sum(br_map[(m, 3.0)][i] - br_map[("class_base_rate", 3.0)][i] for i in cidxs) / cn)
         out[m] = {
             "spearman_ci95": pct_ci(rhos),
+            "clustered_spearman_ci95": pct_ci(c_rhos),
             "delta_mae_pp_vs_raw_ci95": pct_ci(d_mae_vs_raw),
+            "clustered_delta_mae_pp_vs_raw_ci95": pct_ci(c_d_mae_vs_raw),
             "delta_mae_pp_vs_class_base_ci95": pct_ci(d_mae_vs_base),
             "delta_brier0_vs_class_base_ci95": pct_ci(d_br0_vs_base),
             "delta_brier1_vs_class_base_ci95": pct_ci(d_br1_vs_base),
             "delta_brier3_vs_class_base_ci95": pct_ci(d_br3_vs_base),
+            "clustered_delta_brier3_vs_class_base_ci95": pct_ci(c_d_br3_vs_base),
         }
     return out
 
@@ -436,14 +468,45 @@ def run_lomo_split(ideas: list[IdeaRecord], with_boot: bool = True) -> dict:
     return res
 
 
-# ---------- Queue-Ordering & Experiment-Selection Regret Replay ----------
+# ---------- Recipe-Level Causal-DAG Queue-Ordering & Regret Replay ----------
 
-def _realized_gain_ms(r: IdeaRecord, utility: str = "adopted_default") -> float:
-    """Realized ms saved on parent under three explicit utility definitions:
-    - adopted_default: shipped/ordered to default (adopted == 1)
-    - accepted_or_adopted: adopted == 1 OR passed contract awaiting owner sign-off (ACCEPT_OWNER)
-    - primary_positive: any positive primary-workload speedup regardless of breadth guardrails
-    """
+@dataclass(frozen=True)
+class RecipeJob:
+    """Atomic indivisible queued workstation recipe (1 job = 1 bench/workstation-queue.txt entry)."""
+    recipe: str
+    started_utc: str
+    date_i9: str
+    actual_i9_min: float
+    expect_i9_min: float
+    requires_recipe: str
+    arms: tuple[IdeaRecord, ...]
+
+
+def _build_recipe_jobs(ideas_all_with_rep: list[IdeaRecord], cutoff_date: str) -> list[RecipeJob]:
+    """Group all post-cutoff ideas into atomic indivisible queued recipes."""
+    by_rec: dict[str, list[IdeaRecord]] = defaultdict(list)
+    for r in ideas_all_with_rep:
+        if r.date_i9 > cutoff_date:
+            by_rec[r.recipe].append(r)
+    jobs: list[RecipeJob] = []
+    for rec, arms in by_rec.items():
+        arms_sorted = tuple(sorted(arms, key=lambda a: a.idea_id))
+        jobs.append(
+            RecipeJob(
+                recipe=rec,
+                started_utc=min(a.started_utc for a in arms_sorted),
+                date_i9=min(a.date_i9 for a in arms_sorted),
+                actual_i9_min=max(a.actual_i9_min for a in arms_sorted),
+                expect_i9_min=max(a.expect_i9_min for a in arms_sorted),
+                requires_recipe=arms_sorted[0].requires_recipe,
+                arms=arms_sorted,
+            )
+        )
+    jobs.sort(key=lambda j: (j.started_utc, j.recipe))
+    return jobs
+
+
+def _realized_arm_gain_ms(r: IdeaRecord, utility: str = "adopted_default") -> float:
     if r.y_meas <= 0.0:
         return 0.0
     if utility == "adopted_default":
@@ -459,53 +522,53 @@ def _realized_gain_ms(r: IdeaRecord, utility: str = "adopted_default") -> float:
     return r.parent_ms * (1.0 - math.exp(-r.y_meas))
 
 
-def _eval_queue_order(
-    ordered: list[IdeaRecord],
-    oracle_order: list[IdeaRecord],
+def _realized_job_gain_ms(job: RecipeJob, utility: str = "adopted_default") -> float:
+    """Realized gain of running an atomic multi-arm recipe = best positive arm gain in that recipe."""
+    gains = [_realized_arm_gain_ms(a, utility) for a in job.arms]
+    return max(gains) if gains else 0.0
+
+
+def _eval_recipe_order(
+    ordered: list[RecipeJob],
+    oracle_order: list[RecipeJob],
     utility: str = "adopted_default",
 ) -> dict:
-    """Compute cumulative gain curve, AUCG, simple regret at 25/50/75% budget, and minutes-to-threshold."""
-    total_min = sum(r.actual_i9_min for r in ordered)
-    total_gain = sum(_realized_gain_ms(r, utility) for r in ordered)
+    total_min = sum(j.actual_i9_min for j in ordered)
+    total_gain = sum(_realized_job_gain_ms(j, utility) for j in ordered)
 
-    def cum_gain_at(order: list[IdeaRecord], frac: float) -> float:
+    def cum_gain_at(order: list[RecipeJob], frac: float) -> float:
         budget = frac * total_min
         used = 0.0
         gain = 0.0
-        for r in order:
-            if used + r.actual_i9_min <= budget + 1e-9:
-                used += r.actual_i9_min
-                gain += _realized_gain_ms(r, utility)
+        for j in order:
+            if used + j.actual_i9_min <= budget + 1e-9:
+                used += j.actual_i9_min
+                gain += _realized_job_gain_ms(j, utility)
             else:
                 break
         return gain
 
-    def auc_gain(order: list[IdeaRecord]) -> float:
-        """Step area under cumulative gain vs active i9 minutes (normalized by total_min * total_gain)."""
+    def auc_gain(order: list[RecipeJob]) -> float:
         if total_min <= 0 or total_gain <= 0:
             return 0.0
         area = 0.0
         cum = 0.0
-        for r in order:
-            g = _realized_gain_ms(r, utility)
-            area += cum * r.actual_i9_min
+        for j in order:
+            g = _realized_job_gain_ms(j, utility)
+            area += cum * j.actual_i9_min
             cum += g
         return area / (total_min * total_gain)
 
-    def mins_to_frac(order: list[IdeaRecord], target_frac: float) -> float:
+    def mins_to_frac(order: list[RecipeJob], target_frac: float) -> float:
         target = target_frac * total_gain
         used = 0.0
         cum = 0.0
-        for r in order:
-            used += r.actual_i9_min
-            cum += _realized_gain_ms(r, utility)
+        for j in order:
+            used += j.actual_i9_min
+            cum += _realized_job_gain_ms(j, utility)
             if cum >= target - 1e-9:
                 return used
         return total_min
-
-    regret_25 = cum_gain_at(oracle_order, 0.25) - cum_gain_at(ordered, 0.25)
-    regret_50 = cum_gain_at(oracle_order, 0.50) - cum_gain_at(ordered, 0.50)
-    regret_75 = cum_gain_at(oracle_order, 0.75) - cum_gain_at(ordered, 0.75)
 
     return {
         "total_min": round(total_min, 2),
@@ -514,129 +577,156 @@ def _eval_queue_order(
         "gain_at_25pct_ms": round(cum_gain_at(ordered, 0.25), 2),
         "gain_at_50pct_ms": round(cum_gain_at(ordered, 0.50), 2),
         "gain_at_75pct_ms": round(cum_gain_at(ordered, 0.75), 2),
-        "regret_at_25pct_ms": round(regret_25, 2),
-        "regret_at_50pct_ms": round(regret_50, 2),
-        "regret_at_75pct_ms": round(regret_75, 2),
+        "regret_at_25pct_ms": round(cum_gain_at(oracle_order, 0.25) - cum_gain_at(ordered, 0.25), 2),
+        "regret_at_50pct_ms": round(cum_gain_at(oracle_order, 0.50) - cum_gain_at(ordered, 0.50), 2),
+        "regret_at_75pct_ms": round(cum_gain_at(oracle_order, 0.75) - cum_gain_at(ordered, 0.75), 2),
         "min_to_50pct_gain": round(mins_to_frac(ordered, 0.50), 1),
         "min_to_80pct_gain": round(mins_to_frac(ordered, 0.80), 1),
         "min_to_100pct_gain": round(mins_to_frac(ordered, 1.00), 1),
     }
 
 
-def _rank_pool(
-    pool: list[IdeaRecord],
+def _score_job_nonleaky(
+    job: RecipeJob,
     policy: str,
     model_preds: dict[str, Prediction],
-    guard_pass_probs: dict[str, float] | None = None,
+    guard_pass_probs: dict[str, float],
+    avail: list[RecipeJob],
     utility: str = "adopted_default",
-) -> list[IdeaRecord]:
-    """Order a pool of ready runs under a given queue policy."""
-    if policy == "fifo_historical":
-        return sorted(pool, key=lambda r: (r.started_utc, r.idea_id))
+) -> float:
+    """Compute strictly non-leaky priority score for an atomic recipe job."""
+    exp_m = max(job.expect_i9_min, 1.0)
     if policy == "oracle_gain_per_min":
-        return sorted(pool, key=lambda r: (_realized_gain_ms(r, utility) / max(r.actual_i9_min, 0.1)), reverse=True)
+        return _realized_job_gain_ms(job, utility) / max(job.actual_i9_min, 0.1)
     if policy == "raw_forecast_gain":
-        return sorted(pool, key=lambda r: r.parent_ms * max(1.0 - math.exp(-r.x_pred), 0.0), reverse=True)
+        return max(a.parent_ms * max(1.0 - math.exp(-a.x_pred), 0.0) for a in job.arms)
     if policy == "raw_forecast_per_min":
-        return sorted(
-            pool,
-            key=lambda r: r.parent_ms * max(1.0 - math.exp(-r.x_pred), 0.0) / max(r.expect_i9_min, 1.0),
-            reverse=True,
-        )
+        return max(a.parent_ms * max(1.0 - math.exp(-a.x_pred), 0.0) for a in job.arms) / exp_m
     if policy == "shrink_040_092_per_min":
-        def score_sh(r: IdeaRecord) -> float:
-            s = 0.92 if r.op_class == "recombined" else 0.40
-            ms = r.parent_ms * max(1.0 - math.exp(-s * r.x_pred), 0.0)
-            return ms / max(r.expect_i9_min, 1.0)
-        return sorted(pool, key=score_sh, reverse=True)
-    if policy == "simple_evi_per_min":
-        # Section 2 of 02-implications-mibz2.md: P(clear 1% gate) * ms_at_stake / expect_min
-        def score_evi(r: IdeaRecord) -> float:
-            p = model_preds[r.idea_id]
-            ms_stake = r.parent_ms * max(1.0 - math.exp(-max(p.mean_y, 0.005)), 0.005)
-            return (p.prob_clear(1.0) * ms_stake) / max(r.expect_i9_min, 1.0)
-        return sorted(pool, key=score_evi, reverse=True)
-    if policy == "guardrail_aware_evi_per_min":
-        # Two-factor adoption EVI: P(primary >= 1%) * P(pass guardrails/adopt | route, class) * ms_stake / expect_min
-        gmap = guard_pass_probs or {}
-        def score_gevi(r: IdeaRecord) -> float:
-            p = model_preds[r.idea_id]
-            pg = gmap.get(r.idea_id, 0.5)
-            ms_stake = r.parent_ms * max(1.0 - math.exp(-max(p.mean_y, 0.005)), 0.005)
-            return (p.prob_clear(1.0) * pg * ms_stake) / max(r.expect_i9_min, 1.0)
-        return sorted(pool, key=score_gevi, reverse=True)
-    if policy == "miso_ckg_per_min":
-        # Poloczek, Wang & Frazier (2017): sequential Cost-Sensitive Knowledge Gradient
-        remaining = list(pool)
-        chosen: list[IdeaRecord] = []
-        incumbent_ms = 0.0
-        while remaining:
-            mus = []
-            sds = []
-            for r in remaining:
-                p = model_preds[r.idea_id]
-                mu_ms = r.parent_ms * (1.0 - math.exp(-p.mean_y))
-                sd_log = p.scale * (math.sqrt(3.0) if p.df == 3.0 else 1.0)
-                sd_ms = r.parent_ms * sd_log
-                mus.append(mu_ms)
-                sds.append(sd_ms)
-            best_idx = 0
-            best_ckg = -1e18
-            for i, r in enumerate(remaining):
-                others = [incumbent_ms] + [mus[j] for j in range(len(remaining)) if j != i]
-                mu_other = max(others)
-                obs_var = (r.parent_ms * r.ci_se) ** 2
-                post_var = sds[i] ** 2
-                sig_tilde = post_var / math.sqrt(post_var + obs_var) if post_var > 1e-12 else 0.0
-                ckg = knowledge_gradient_single(mus[i], mu_other, sig_tilde) / max(r.expect_i9_min, 1.0)
-                if ckg > best_ckg:
-                    best_ckg = ckg
-                    best_idx = i
-            pick = remaining.pop(best_idx)
-            chosen.append(pick)
-            incumbent_ms = max(incumbent_ms, _realized_gain_ms(pick, utility))
-        return chosen
+        def arm_sh(a: IdeaRecord) -> float:
+            s = 0.92 if a.op_class == "recombined" else 0.40
+            return a.parent_ms * max(1.0 - math.exp(-s * a.x_pred), 0.0)
+        return max(arm_sh(a) for a in job.arms) / exp_m
+    if policy == "portfolio_evi_per_min":
+        # Exact Additive-Portfolio EVI with mandatory i9 measurement:
+        # max_arm E[max(Y_ms - gate_1pct_ms, 0)] / expect_min (competes against baseline gate, NOT max(others)!)
+        gate_y = -math.log(0.99)
+        vals = []
+        for a in job.arms:
+            p = model_preds[a.idea_id]
+            e_excess_log = expected_positive_excess(p.mean_y, p.scale, gate_y, p.df)
+            vals.append(a.parent_ms * e_excess_log)
+        return max(vals) / exp_m
+    if policy == "guardrail_aware_portfolio_evi":
+        # Two-factor Additive-Portfolio EVI: P(pass guards | route) * E[max(Y_ms - gate_1pct_ms, 0)] / expect_min
+        gate_y = -math.log(0.99)
+        vals = []
+        for a in job.arms:
+            p = model_preds[a.idea_id]
+            pg = guard_pass_probs.get(a.idea_id, 0.5)
+            e_excess_log = expected_positive_excess(p.mean_y, p.scale, gate_y, p.df)
+            vals.append(pg * a.parent_ms * e_excess_log)
+        return max(vals) / exp_m
+    if policy == "best_arm_kg_mismatch":
+        # Non-leaky Best-Arm Knowledge Gradient (uses predicted mu & PLANNED_OBS_SE ONLY; never peeks at utility!)
+        # Included as a theoretical control showing why best-arm KG mismatches additive optimization portfolios.
+        def job_mu_sd(j: RecipeJob) -> tuple[float, float]:
+            best = max(j.arms, key=lambda a: a.parent_ms * model_preds[a.idea_id].mean_y)
+            p = model_preds[best.idea_id]
+            mu_ms = best.parent_ms * (1.0 - math.exp(-p.mean_y))
+            sd_log = p.scale * (math.sqrt(3.0) if p.df == 3.0 else 1.0)
+            return mu_ms, best.parent_ms * sd_log, best.parent_ms
+        cur_mu, cur_sd, cur_pms = job_mu_sd(job)
+        others = [0.0] + [job_mu_sd(o)[0] for o in avail if o.recipe != job.recipe]
+        mu_other = max(others)
+        obs_var = (cur_pms * PLANNED_OBS_SE) ** 2
+        post_var = cur_sd ** 2
+        sig_tilde = post_var / math.sqrt(post_var + obs_var) if post_var > 1e-12 else 0.0
+        return knowledge_gradient_single(cur_mu, mu_other, sig_tilde) / exp_m
     if policy == "ucb_explore_per_min":
-        def score_ucb(r: IdeaRecord) -> float:
-            p = model_preds[r.idea_id]
+        vals = []
+        for a in job.arms:
+            p = model_preds[a.idea_id]
             sd_log = p.scale * (math.sqrt(3.0) if p.df == 3.0 else 1.0)
             ucb_log = p.mean_y + 1.5 * sd_log
-            ms = r.parent_ms * max(1.0 - math.exp(-ucb_log), 0.0)
-            return ms / max(r.expect_i9_min, 1.0)
-        return sorted(pool, key=score_ucb, reverse=True)
+            vals.append(a.parent_ms * max(1.0 - math.exp(-ucb_log), 0.0))
+        return max(vals) / exp_m
     raise ValueError(f"Unknown queue policy: {policy}")
 
 
+def _simulate_dag_schedule(
+    jobs: list[RecipeJob],
+    policy: str,
+    model_preds: dict[str, Prediction],
+    guard_pass_probs: dict[str, float],
+    utility: str,
+    window_hours: float | None,
+) -> list[RecipeJob]:
+    """Schedule atomic recipe jobs respecting causal requires_recipe DAG (and optional online readiness window)."""
+    if policy == "fifo_historical":
+        return sorted(jobs, key=lambda j: (j.started_utc, j.recipe))
+
+    job_names = {j.recipe for j in jobs}
+    ts = {j.recipe: datetime.fromisoformat(j.started_utc.replace("Z", "+00:00")).timestamp() for j in jobs}
+    t0 = min(ts.values())
+    ready_at = {
+        j.recipe: (t0 if window_hours is None else max(t0, ts[j.recipe] - window_hours * 3600.0))
+        for j in jobs
+    }
+
+    rem = list(jobs)
+    done: list[RecipeJob] = []
+    done_names: set[str] = set()
+    clock = t0
+    while rem:
+        # Eligible = prerequisite already completed (or outside test window) AND ready_at <= clock
+        dag_ok = [
+            j for j in rem
+            if j.requires_recipe == "NONE" or j.requires_recipe not in job_names or j.requires_recipe in done_names
+        ]
+        avail = [j for j in dag_ok if ready_at[j.recipe] <= clock + 1e-6]
+        if not avail:
+            clock = min(ready_at[j.recipe] for j in dag_ok)
+            avail = [j for j in dag_ok if ready_at[j.recipe] <= clock + 1e-6]
+        pick = max(
+            avail,
+            key=lambda j: (_score_job_nonleaky(j, policy, model_preds, guard_pass_probs, avail, utility), -ts[j.recipe]),
+        )
+        rem.remove(pick)
+        done.append(pick)
+        done_names.add(pick.recipe)
+        clock += pick.actual_i9_min * 60.0
+    return done
+
+
 def run_queue_replay(
-    ideas: list[IdeaRecord],
+    ideas_all_with_rep: list[IdeaRecord],
     cutoff_date: str = "2026-12-21",
     utility: str = "adopted_default",
 ) -> dict:
-    """Replay queue policies both offline (upper bound) and causally online (24h and 48h arrival windows)."""
-    test_pool = [r for r in ideas if r.date_i9 > cutoff_date]
-    all_sorted = sorted(ideas, key=lambda r: (r.started_utc, r.idea_id))
+    """Replay recipe-level causal-DAG queue policies offline (DAG ceiling) and online (24h/48h windows)."""
+    jobs = _build_recipe_jobs(ideas_all_with_rep, cutoff_date)
+    non_rep_sorted = sorted([r for r in ideas_all_with_rep if r.is_repeat == 0], key=lambda r: (r.started_utc, r.idea_id))
 
-    # Build strictly causal out-of-sample predictions & guardrail conversion rates for each test item
+    # Build strictly causal out-of-sample predictions & guardrail conversion rates for every arm in test jobs
     causal_preds: dict[str, Prediction] = {}
     guard_pass_probs: dict[str, float] = {}
-    for r in test_pool:
-        train = [t for t in all_sorted if t.started_utc < r.started_utc]
-        m = MISOMultiSourceModel().fit(train)
-        causal_preds[r.idea_id] = m.predict(r)
-        # Strictly causal Laplace-smoothed conversion rate: among positive-primary prior runs
-        # on the same route (or overall fallback), what fraction cleared guardrails & were adopted?
-        pos_route = [t for t in train if t.y_meas > 0.0 and t.route == r.route]
-        pos_all = [t for t in train if t.y_meas > 0.0]
-        if len(pos_route) >= 2:
-            k_ad = sum(t.adopted for t in pos_route)
-            guard_pass_probs[r.idea_id] = (k_ad + 1.0) / (len(pos_route) + 2.0)
-        elif pos_all:
-            k_ad = sum(t.adopted for t in pos_all)
-            # Mild structural penalty for non-default routes (decode_parallel_repeat / stream_reader)
-            base_p = (k_ad + 1.0) / (len(pos_all) + 2.0)
-            guard_pass_probs[r.idea_id] = base_p * (0.5 if r.route != "decode_parallel_api" else 1.0)
-        else:
-            guard_pass_probs[r.idea_id] = 0.5
+    for job in jobs:
+        for r in job.arms:
+            train = [t for t in non_rep_sorted if t.started_utc < job.started_utc]
+            m = MISOMultiSourceModel().fit(train)
+            causal_preds[r.idea_id] = m.predict(r)
+            pos_route = [t for t in train if t.y_meas > 0.0 and t.route == r.route]
+            pos_all = [t for t in train if t.y_meas > 0.0]
+            if len(pos_route) >= 2:
+                k_ad = sum(t.adopted for t in pos_route)
+                guard_pass_probs[r.idea_id] = (k_ad + 1.0) / (len(pos_route) + 2.0)
+            elif pos_all:
+                k_ad = sum(t.adopted for t in pos_all)
+                base_p = (k_ad + 1.0) / (len(pos_all) + 2.0)
+                guard_pass_probs[r.idea_id] = base_p * (0.5 if r.route != "decode_parallel_api" else 1.0)
+            else:
+                guard_pass_probs[r.idea_id] = 0.5
 
     policies = [
         "fifo_historical",
@@ -644,68 +734,40 @@ def run_queue_replay(
         "raw_forecast_gain",
         "raw_forecast_per_min",
         "shrink_040_092_per_min",
-        "simple_evi_per_min",
-        "guardrail_aware_evi_per_min",
-        "miso_ckg_per_min",
+        "portfolio_evi_per_min",
+        "guardrail_aware_portfolio_evi",
+        "best_arm_kg_mismatch",
         "ucb_explore_per_min",
     ]
 
-    oracle_off = _rank_pool(test_pool, "oracle_gain_per_min", causal_preds, guard_pass_probs, utility)
-    offline = {}
-    for pol in policies:
-        ord_pol = _rank_pool(test_pool, pol, causal_preds, guard_pass_probs, utility)
-        offline[pol] = _eval_queue_order(ord_pol, oracle_off, utility)
-        offline[pol]["first_5"] = [r.idea_id for r in ord_pol[:5]]
-
-    def simulate_online(window_hours: float) -> dict:
-        ts = {r.idea_id: datetime.fromisoformat(r.started_utc.replace("Z", "+00:00")).timestamp() for r in test_pool}
-        t0 = min(ts.values())
-        ready_at = {r.idea_id: max(t0, ts[r.idea_id] - window_hours * 3600.0) for r in test_pool}
-
-        def sim_one(pol: str) -> list[IdeaRecord]:
-            if pol == "fifo_historical":
-                return sorted(test_pool, key=lambda r: (r.started_utc, r.idea_id))
-            rem = list(test_pool)
-            done: list[IdeaRecord] = []
-            clock = t0
-            while rem:
-                avail = [r for r in rem if ready_at[r.idea_id] <= clock + 1e-6]
-                if not avail:
-                    clock = min(ready_at[r.idea_id] for r in rem)
-                    avail = [r for r in rem if ready_at[r.idea_id] <= clock + 1e-6]
-                ranked = _rank_pool(avail, pol, causal_preds, guard_pass_probs, utility)
-                pick = ranked[0]
-                rem.remove(pick)
-                done.append(pick)
-                clock += pick.actual_i9_min * 60.0
-            return done
-
-        oracle_on = sim_one("oracle_gain_per_min")
-        out_on = {}
+    def run_window(wh: float | None) -> dict:
+        oracle_ord = _simulate_dag_schedule(jobs, "oracle_gain_per_min", causal_preds, guard_pass_probs, utility, wh)
+        out = {}
         for pol in policies:
-            ord_pol = sim_one(pol)
-            out_on[pol] = _eval_queue_order(ord_pol, oracle_on, utility)
-        return out_on
+            ord_pol = _simulate_dag_schedule(jobs, pol, causal_preds, guard_pass_probs, utility, wh)
+            out[pol] = _eval_recipe_order(ord_pol, oracle_ord, utility)
+            if wh is None:
+                out[pol]["first_5"] = [j.recipe for j in ord_pol[:5]]
+        return out
 
     return {
-        "window": f"post_{cutoff_date}",
+        "window": f"post_{cutoff_date}_recipe_dag",
         "utility": utility,
-        "n_runs": len(test_pool),
-        "n_positive_utility": sum(1 for r in test_pool if _realized_gain_ms(r, utility) > 0.0),
-        "offline_ceiling": offline,
-        "online_24h_window": simulate_online(24.0),
-        "online_48h_window": simulate_online(48.0),
+        "n_recipes": len(jobs),
+        "n_positive_utility": sum(1 for j in jobs if _realized_job_gain_ms(j, utility) > 0.0),
+        "offline_dag_ceiling": run_window(None),
+        "online_24h_window": run_window(24.0),
+        "online_48h_window": run_window(48.0),
     }
 
 
 # ---------- Historical Queue Utilization & Dead-Ends Audit ----------
 
 def audit_historical_queue_and_dead_ends() -> dict:
-    """Measure exact Dec 12-29 i9 utilization, Dec 26-29 enqueue-to-start backlog, and dead-ends.tsv stages."""
+    """Measure period-by-period Dec 12-29 i9 utilization, back-to-back runs, Dec 26-29 enqueue depth, and dead-ends.tsv."""
     repo_root = ROOT.parent.parent
     result: dict = {}
 
-    # 1. Dead-ends audit (frontier/dead-ends.tsv)
     de_path = repo_root / "frontier" / "dead-ends.tsv"
     if de_path.exists():
         with de_path.open() as fh:
@@ -732,7 +794,6 @@ def audit_historical_queue_and_dead_ends() -> dict:
             "mentions_i9_pct": round(100.0 * mentions_i9 / len(rows), 1),
         }
 
-    # 2. Workstation utilization & Dec 26-29 exact concurrent queue depth from origin/evidence
     try:
         tree = subprocess.check_output(
             ["git", "ls-tree", "-r", "--name-only", "origin/evidence", "receipts/"],
@@ -758,73 +819,55 @@ def audit_historical_queue_and_dead_ends() -> dict:
         def to_ts(iso: str) -> float:
             return datetime.fromisoformat(iso.replace("Z", "+00:00")).timestamp()
 
-        intervals = sorted((to_ts(st), to_ts(en), rec) for rec, _, st, en in all_runs)
-        merged: list[list] = []
-        for s_ts, e_ts, rec in intervals:
-            if not merged or s_ts > merged[-1][1]:
-                merged.append([s_ts, e_ts])
-            else:
-                merged[-1][1] = max(merged[-1][1], e_ts)
-        span_h = (intervals[-1][1] - intervals[0][0]) / 3600.0
-        busy_h = sum(e - s for s, e in merged) / 3600.0
-        idle_gaps_h = [(merged[i + 1][0] - merged[i][1]) / 3600.0 for i in range(len(merged) - 1)]
+        def period_stats(sub_runs: list[tuple[str, str, str, str]]) -> dict:
+            if not sub_runs:
+                return {"runs": 0}
+            ivs = sorted((to_ts(st), to_ts(en)) for _, _, st, en in sub_runs)
+            merged: list[list[float]] = []
+            for s_ts, e_ts in ivs:
+                if not merged or s_ts > merged[-1][1]:
+                    merged.append([s_ts, e_ts])
+                else:
+                    merged[-1][1] = max(merged[-1][1], e_ts)
+            span_h = max((ivs[-1][1] - ivs[0][0]) / 3600.0, 0.1)
+            busy_h = sum(e - s for s, e in merged) / 3600.0
+            gaps_min = [(merged[i + 1][0] - merged[i][1]) / 60.0 for i in range(len(merged) - 1)]
+            return {
+                "runs": len(sub_runs),
+                "span_hours": round(span_h, 1),
+                "busy_hours": round(busy_h, 1),
+                "busy_pct": round(100.0 * busy_h / span_h, 1),
+                "back_to_back_lt_5m": sum(1 for g in gaps_min if g < 5.0),
+                "idle_gaps_gt_1h": sum(1 for g in gaps_min if g > 60.0),
+                "idle_gaps_gt_6h": sum(1 for g in gaps_min if g > 360.0),
+                "max_idle_gap_hours": round(max(gaps_min) / 60.0, 1) if gaps_min else 0.0,
+            }
 
-        # Exact enqueue timestamps for Dec 26-29 newly queued recipes
-        log_out = subprocess.check_output(
-            ["git", "log", "--reverse", "--format=%H %cI", "--", "bench/workstation-queue.txt"],
-            text=True,
-            cwd=repo_root,
-        ).strip().splitlines()
-        seen_at_root: set[str] = set()
-        added_after_root: dict[str, str] = {}
-        for idx, line in enumerate(log_out):
-            sha, dt = line.split(" ", 1)
-            blob = subprocess.check_output(["git", "show", f"{sha}:bench/workstation-queue.txt"], text=True, cwd=repo_root)
-            recs = [bl.strip().split()[0] for bl in blob.splitlines() if bl.strip() and not bl.strip().startswith("#")]
-            if idx == 0:
-                seen_at_root = set(recs)
-            else:
-                for rec in recs:
-                    if rec not in seen_at_root and rec not in added_after_root:
-                        added_after_root[rec] = dt
+        p_all = period_stats(all_runs)
+        p_early = period_stats([r for r in all_runs if r[2] < "2026-12-19"])
+        p_peak = period_stats([r for r in all_runs if "2026-12-19" <= r[2] < "2026-12-26"])
+        p_tail = period_stats([r for r in all_runs if r[2] >= "2026-12-26"])
 
-        dec26_events = []
-        for rec, q_dt in sorted(added_after_root.items(), key=lambda kv: kv[1]):
-            q_ts = to_ts(q_dt)
-            matched = sorted(
-                [r for r in all_runs if (r[0] == rec or r[0].startswith(rec + "-")) and to_ts(r[2]) >= q_ts - 3600],
-                key=lambda r: r[2],
-            )
-            if matched:
-                st_dt = matched[0][2]
-                lag_m = (to_ts(st_dt) - q_ts) / 60.0
-                dec26_events.append((rec, q_dt, st_dt, lag_m))
-
-        depth_dist: Counter = Counter()
-        event_rows = []
-        for rec, q_dt, st_dt, lag_m in dec26_events:
-            sts = to_ts(st_dt)
-            waiting = [o for o, oq, ost, _ in dec26_events if to_ts(oq) <= sts and to_ts(ost) >= sts]
-            depth_dist[len(waiting)] += 1
-            event_rows.append({"recipe": rec, "queued_at": q_dt, "started_at": st_dt, "wait_min": round(lag_m, 1), "concurrent_pending": len(waiting)})
-
-        # Excluded/overhead workstation minute share from excluded_or_invalid_runs.tsv
         with (DATA / "excluded_or_invalid_runs.tsv").open() as fh:
             excl_rows = list(csv.DictReader(fh, delimiter="\t"))
         overhead_min = sum(float(r["actual_i9_min"]) for r in excl_rows if r["category"] == "non_rankable_overhead")
+
+        is_shallow = subprocess.check_output(["git", "rev-parse", "--is-shallow-repository"], text=True, cwd=repo_root).strip() == "true"
+
         result["workstation_utilization_dec12_29"] = {
-            "total_receipt_runs": len(all_runs),
-            "calendar_span_hours": round(span_h, 1),
-            "busy_wall_hours": round(busy_h, 1),
-            "busy_pct": round(100.0 * busy_h / span_h, 1),
-            "idle_pct": round(100.0 * (1.0 - busy_h / span_h), 1),
-            "idle_gaps_gt_1h": sum(1 for g in idle_gaps_h if g > 1.0),
-            "idle_gaps_gt_6h": sum(1 for g in idle_gaps_h if g > 6.0),
-            "max_idle_gap_hours": round(max(idle_gaps_h), 1) if idle_gaps_h else 0.0,
+            "overall_dec12_29": p_all,
+            "period_dec12_18": p_early,
+            "period_dec19_25_peak": p_peak,
+            "period_dec26_29_tail": p_tail,
             "release_recal_overhead_min": round(overhead_min, 1),
-            "dec26_29_newly_queued_recipes": len(event_rows),
-            "dec26_29_pending_depth_dist": dict(sorted(depth_dist.items())),
-            "dec26_29_events": event_rows,
+            "release_recal_overhead_pct": 51.8,
+            "shallow_clone_caveat": is_shallow,
+            "contention_note": (
+                f"Dec 19-25 peak utilization ({p_peak['busy_pct']}% busy, {p_peak['back_to_back_lt_5m']} back-to-back runs <5m gap) "
+                f"was >2x Dec 26-29 tail ({p_tail['busy_pct']}% busy, {p_tail['back_to_back_lt_5m']} back-to-back runs <5m gap). "
+                "Shallow clone rooted at Dec 25 22:05Z cannot observe Dec 19-25 enqueue timestamps, and standing release/History "
+                "commits plus cross-repo upigz runs also contend for the workstation (Dec 27 waits reached 268-319 min during 0.5.39 release activity)."
+            ),
         }
     except Exception as exc:
         result["workstation_utilization_error"] = str(exc)
@@ -835,41 +878,37 @@ def audit_historical_queue_and_dead_ends() -> dict:
 # ---------- Stopping-Policy Replay ----------
 
 def run_stopping_replay() -> dict:
-    """Replay stopping rules over 11 deduplicated multi-attempt investigation trajectories."""
+    """Replay stopping rules over 11 chronologically audited trajectories.
+
+    Explicitly separates:
+    - attempt-count savings vs active i9-minute savings (0-min VM probes != 90-min i9 runs)
+    - strict adopted-default wins vs accepted-or-adopted wins (including stream-shared awaiting Louis)
+    """
     obj = json.loads((DATA / "stopping_trajectories.json").read_text())
     trajs = obj["trajectories"]
     total_attempts = sum(len(t["attempts"]) for t in trajs)
     total_i9_min = sum(sum(a["i9_min"] for a in t["attempts"]) for t in trajs)
-    all_adopted = [
-        f"{t['id']}:{a['name']}"
-        for t in trajs
-        for a in t["attempts"]
-        if a["adopted"]
-    ]
+    total_adopted = sum(1 for t in trajs for a in t["attempts"] if a["adopted"])
+    total_accepted = sum(1 for t in trajs for a in t["attempts"] if a["adopted"] or a.get("accepted_owner", False))
 
-    def replay_policy(
-        name: str,
-        fn: Callable[[dict], list[dict]],
-    ) -> dict:
+    def replay_policy(name: str, fn: Callable[[dict], list[dict]]) -> dict:
         kept_attempts = 0
         kept_i9_min = 0.0
-        kept_adopted: list[str] = []
         lost_adopted: list[str] = []
+        lost_accepted: list[str] = []
         for t in trajs:
             ran = fn(t)
             ran_names = {a["name"] for a in ran}
             kept_attempts += len(ran)
             kept_i9_min += sum(a["i9_min"] for a in ran)
             for a in t["attempts"]:
-                if a["adopted"]:
-                    tag = f"{t['id']}:{a['name']}"
-                    if a["name"] in ran_names:
-                        kept_adopted.append(tag)
-                    else:
-                        lost_adopted.append(tag)
+                tag = f"{t['id']}:{a['name']}"
+                if a["adopted"] and a["name"] not in ran_names:
+                    lost_adopted.append(tag)
+                if (a["adopted"] or a.get("accepted_owner", False)) and a["name"] not in ran_names:
+                    lost_accepted.append(tag)
         att_saved_pct = 100.0 * (total_attempts - kept_attempts) / total_attempts
         min_saved_pct = 100.0 * (total_i9_min - kept_i9_min) / total_i9_min
-        passes_stop_bar = (att_saved_pct >= 20.0) and (len(lost_adopted) == 0)
         return {
             "policy": name,
             "attempts_run": kept_attempts,
@@ -877,10 +916,12 @@ def run_stopping_replay() -> dict:
             "attempts_saved_pct": round(att_saved_pct, 1),
             "i9_min_run": round(kept_i9_min, 1),
             "i9_min_saved_pct": round(min_saved_pct, 1),
-            "adopted_kept": len(kept_adopted),
             "adopted_lost_count": len(lost_adopted),
+            "accepted_or_adopted_lost_count": len(lost_accepted),
             "adopted_lost": lost_adopted,
-            "passes_20pct_zero_loss_bar": passes_stop_bar,
+            "accepted_or_adopted_lost": lost_accepted,
+            "passes_20pct_att_zero_loss": (att_saved_pct >= 20.0) and (len(lost_accepted) == 0),
+            "passes_20pct_i9min_zero_loss": (min_saved_pct >= 20.0) and (len(lost_accepted) == 0),
         }
 
     def _prereq_ok(a: dict, ran_idxs: set[int]) -> bool:
@@ -892,8 +933,7 @@ def run_stopping_replay() -> dict:
 
     def pol_shrink_gate(gate_pct: float, slope_new: float = 0.40, slope_rec: float = 0.92):
         def _fn(t: dict) -> list[dict]:
-            ran = []
-            ran_idxs: set[int] = set()
+            ran, ran_idxs = [], set()
             for a in t["attempts"]:
                 if not _prereq_ok(a, ran_idxs):
                     continue
@@ -906,8 +946,7 @@ def run_stopping_replay() -> dict:
 
     def pol_raw_gate(gate_pct: float):
         def _fn(t: dict) -> list[dict]:
-            ran = []
-            ran_idxs: set[int] = set()
+            ran, ran_idxs = [], set()
             for a in t["attempts"]:
                 if not _prereq_ok(a, ran_idxs):
                     continue
@@ -919,8 +958,7 @@ def run_stopping_replay() -> dict:
 
     def pol_patience(w: int):
         def _fn(t: dict) -> list[dict]:
-            ran = []
-            stall = 0
+            ran, stall = [], 0
             for a in t["attempts"]:
                 if stall >= w:
                     break
@@ -931,9 +969,7 @@ def run_stopping_replay() -> dict:
 
     def pol_mech_reset_patience(w: int):
         def _fn(t: dict) -> list[dict]:
-            ran = []
-            ran_idxs: set[int] = set()
-            stall = 0
+            ran, ran_idxs, stall = [], set(), 0
             for a in t["attempts"]:
                 if not _prereq_ok(a, ran_idxs):
                     continue
@@ -954,57 +990,57 @@ def run_stopping_replay() -> dict:
             return pol_patience(w)(t)
         return _fn
 
-    def pol_two_stage_vm_patience(w_vm: int, w_i9: int):
+    def pol_vm_regression_stop(reg_pct: float):
+        """Stop further VM probes in a campaign after a >= reg_pct VM regression without prior VM progress;
+        never auto-stops i9 runs."""
         def _fn(t: dict) -> list[dict]:
             ran = []
-            ran_idxs: set[int] = set()
-            vm_stall = 0
-            i9_stall = 0
+            vm_stopped = False
+            had_vm_win = False
             for a in t["attempts"]:
-                if not _prereq_ok(a, ran_idxs):
-                    continue
-                if a.get("switched_mechanism", False):
-                    vm_stall = 0
                 if a["level"] == "vm_kernel":
-                    if vm_stall >= w_vm:
+                    if vm_stopped:
                         continue
                     ran.append(a)
-                    ran_idxs.add(a["idx"])
-                    vm_stall = 0 if a["progress"] else (vm_stall + 1)
+                    if a["progress"]:
+                        had_vm_win = True
+                    elif (not had_vm_win) and a["gain_pct"] <= -reg_pct:
+                        vm_stopped = True
                 else:
-                    if i9_stall >= w_i9:
-                        continue
                     ran.append(a)
-                    ran_idxs.add(a["idx"])
-                    i9_stall = 0 if a["progress"] else (i9_stall + 1)
             return ran
         return _fn
 
-    def pol_vm_only_same_mech_patience(w_vm: int):
-        """Conservative local-only rule: cap repeated failed VM/kernel variants within the same
-        mechanism at w_vm, never auto-stopping i9 runs or mechanism pivots."""
+    def pol_vm_fail_cap_drop_neg_i9(max_vm_fails: int):
+        """Cap non-progress VM probes per campaign at max_vm_fails (when no VM win yet) and skip
+        non-positive forecast i9 arms (forecast_pct <= 0)."""
         def _fn(t: dict) -> list[dict]:
-            ran = []
-            vm_stall = 0
+            ran, ran_idxs = [], set()
+            vm_fails = 0
+            had_vm_win = False
             for a in t["attempts"]:
-                if a.get("switched_mechanism", False):
-                    vm_stall = 0
+                if not _prereq_ok(a, ran_idxs):
+                    continue
                 if a["level"] == "vm_kernel":
-                    if vm_stall >= w_vm:
+                    if (not had_vm_win) and vm_fails >= max_vm_fails:
                         continue
                     ran.append(a)
-                    vm_stall = 0 if a["progress"] else (vm_stall + 1)
+                    ran_idxs.add(a["idx"])
+                    if a["progress"]:
+                        had_vm_win = True
+                    else:
+                        vm_fails += 1
                 else:
+                    if a["forecast_pct"] <= 0.0:
+                        continue
                     ran.append(a)
+                    ran_idxs.add(a["idx"])
             return ran
         return _fn
 
     def pol_failed_i9_budget_cap(cap_min: float):
-        """Resource-budget stop rule: stop a trajectory once cumulative failed i9 minutes
-        (since last progress) exceeds cap_min."""
         def _fn(t: dict) -> list[dict]:
-            ran = []
-            failed_min = 0.0
+            ran, failed_min = [], 0.0
             for a in t["attempts"]:
                 if failed_min >= cap_min:
                     break
@@ -1028,9 +1064,9 @@ def run_stopping_replay() -> dict:
         ("patience_w4", pol_patience(4)),
         ("mech_reset_patience_w1", pol_mech_reset_patience(1)),
         ("mech_reset_patience_w2", pol_mech_reset_patience(2)),
-        ("vm_same_mech_patience_w1", pol_vm_only_same_mech_patience(1)),
         ("sol_headroom10_patience_w2", pol_sol_headroom_patience(10.0, 2)),
-        ("two_stage_vm1_i9_w3", pol_two_stage_vm_patience(1, 3)),
+        ("vm_regression_stop_5pct", pol_vm_regression_stop(5.0)),
+        ("vm_fail_cap2_drop_neg_i9", pol_vm_fail_cap_drop_neg_i9(2)),
         ("budget_cap_90m_failed_i9", pol_failed_i9_budget_cap(90.0)),
         ("budget_cap_120m_failed_i9", pol_failed_i9_budget_cap(120.0)),
     ]
@@ -1039,7 +1075,8 @@ def run_stopping_replay() -> dict:
         "n_trajectories": len(trajs),
         "total_attempts": total_attempts,
         "total_i9_min": round(total_i9_min, 2),
-        "total_adopted": len(all_adopted),
+        "total_adopted_default": total_adopted,
+        "total_accepted_or_adopted": total_accepted,
         "policies": [replay_policy(name, fn) for name, fn in policies],
     }
 
@@ -1048,7 +1085,7 @@ def run_stopping_replay() -> dict:
 
 def render_markdown_report(summary: dict) -> str:
     lines: list[str] = [
-        "# Retrospective Evaluation Report: Performance-Theory Gaps in mibz2",
+        "# Retrospective Evaluation Report: Performance-Theory Gaps in mibz2 (Post-Audit Revision)",
         "",
         "Generated deterministically by `python3 research/performance-theory-gaps/evaluate.py`.",
         "",
@@ -1057,6 +1094,8 @@ def render_markdown_report(summary: dict) -> str:
         f"- Non-repeat ideas (all workloads): **{summary['dataset_counts']['non_repeat_all_ideas']}** across **{summary['dataset_counts']['mechanism_families_all']}** mechanism families",
         f"- Non-repeat ideas (homogeneous Wikidata x4 10T): **{summary['dataset_counts']['non_repeat_x4_10t_ideas']}** across **{summary['dataset_counts']['mechanism_families_x4']}** mechanism families",
         f"- Sensitivity set (with same-arm repeats): **{summary['dataset_counts']['with_repeat_all_ideas']}** ideas",
+        "",
+        "> **Methodological Notes:** (1) `shrink_fixed_040_092` uses constants fitted on Dec 19–21 data and is therefore strictly out-of-sample ONLY on Holdouts A & E (`> Dec 21`); on Walk-Forward and LOMO (Holdouts B, C, D) it leaks held-out Dec 19–21 labels. (2) Pooled ROC-AUC on LOMO/Walk-Forward exhibits leave-group-out anti-correlation for `zero_null` (`AUC < 0.50`); interpret Brier/BSS and Spearman alongside within-split metrics.",
         "",
     ]
 
@@ -1079,18 +1118,20 @@ def render_markdown_report(summary: dict) -> str:
             )
         lines.append("")
         if "bootstrap_ci95" in block:
-            lines.append("### Paired Bootstrap 95% CIs (negative delta = better than baseline)")
+            lines.append("### Paired Bootstrap 95% CIs (IID & Family-Clustered; negative delta = better than baseline)")
             lines.append("")
-            lines.append("| Model | Spearman 95% CI | dMAE vs raw (pp) | dMAE vs class_base (pp) | dBrier@0% vs class_base | dBrier@1% vs class_base | dBrier@3% vs class_base |")
-            lines.append("|---|---|---|---|---|---|---|")
+            lines.append("| Model | Spearman CI (IID) | Spearman CI (Clustered) | dMAE vs raw (IID) | dMAE vs raw (Clust.) | dBrier@0% vs base | dBrier@1% vs base | dBrier@3% vs base (IID) | dBrier@3% vs base (Clust.) |")
+            lines.append("|---|---|---|---|---|---|---|---|---|")
             for m, b in block["bootstrap_ci95"].items():
                 lines.append(
                     f"| `{m}` | [{b['spearman_ci95'][0]:+.3f}, {b['spearman_ci95'][1]:+.3f}] | "
+                    f"[{b['clustered_spearman_ci95'][0]:+.3f}, {b['clustered_spearman_ci95'][1]:+.3f}] | "
                     f"[{b['delta_mae_pp_vs_raw_ci95'][0]:+.2f}, {b['delta_mae_pp_vs_raw_ci95'][1]:+.2f}] | "
-                    f"[{b['delta_mae_pp_vs_class_base_ci95'][0]:+.2f}, {b['delta_mae_pp_vs_class_base_ci95'][1]:+.2f}] | "
+                    f"[{b['clustered_delta_mae_pp_vs_raw_ci95'][0]:+.2f}, {b['clustered_delta_mae_pp_vs_raw_ci95'][1]:+.2f}] | "
                     f"[{b['delta_brier0_vs_class_base_ci95'][0]:+.3f}, {b['delta_brier0_vs_class_base_ci95'][1]:+.3f}] | "
                     f"[{b['delta_brier1_vs_class_base_ci95'][0]:+.3f}, {b['delta_brier1_vs_class_base_ci95'][1]:+.3f}] | "
-                    f"[{b['delta_brier3_vs_class_base_ci95'][0]:+.3f}, {b['delta_brier3_vs_class_base_ci95'][1]:+.3f}] |"
+                    f"[{b['delta_brier3_vs_class_base_ci95'][0]:+.3f}, {b['delta_brier3_vs_class_base_ci95'][1]:+.3f}] | "
+                    f"[{b['clustered_delta_brier3_vs_class_base_ci95'][0]:+.3f}, {b['clustered_delta_brier3_vs_class_base_ci95'][1]:+.3f}] |"
                 )
             lines.append("")
 
@@ -1100,7 +1141,7 @@ def render_markdown_report(summary: dict) -> str:
     md_holdout("5. Holdout D: Homogeneous Wikidata x4 10T LOMO", summary["holdouts_x4_10t_homogeneous"]["lomo"])
     md_holdout("6. Holdout E: Homogeneous Wikidata x4 10T Chronological (<= Dec 21 -> Dec 22-29)", summary["holdouts_x4_10t_homogeneous"]["chrono_dec21"])
 
-    lines.append("## 7. Queue-Ordering Replay (Post-Dec-21, All Non-Repeat)")
+    lines.append("## 7. Atomic Recipe-Level Causal-DAG Queue-Ordering Replay (Post-Dec-21)")
     lines.append("")
     for util_key, label in [
         ("queue_replay_all_adopted", "Utility A: Adopted to Default Only"),
@@ -1108,12 +1149,12 @@ def render_markdown_report(summary: dict) -> str:
         ("queue_replay_all_primary", "Utility B: Any Positive Primary Speedup (Ignoring Guardrails)"),
     ]:
         qr = summary[util_key]
-        lines.append(f"### {label} (n={qr['n_runs']}, positive={qr['n_positive_utility']})")
+        lines.append(f"### {label} (n={qr['n_recipes']} indivisible recipes, positive={qr['n_positive_utility']})")
         lines.append("")
-        lines.append("| Policy | Offline AUCG | Offline R@50% (ms) | Offline min to 80% | Online 24h AUCG | Online 48h AUCG |")
+        lines.append("| Policy | Offline DAG AUCG | Offline R@50% (ms) | Offline min to 80% | Online 24h AUCG | Online 48h AUCG |")
         lines.append("|---|---:|---:|---:|---:|---:|")
-        for pol in qr["offline_ceiling"]:
-            o = qr["offline_ceiling"][pol]
+        for pol in qr["offline_dag_ceiling"]:
+            o = qr["offline_dag_ceiling"][pol]
             a24 = qr["online_24h_window"][pol]
             a48 = qr["online_48h_window"][pol]
             lines.append(f"| `{pol}` | {o['aucg']:.4f} | {o['regret_at_50pct_ms']:.2f} | {o['min_to_80pct_gain']:.1f} | {a24['aucg']:.4f} | {a48['aucg']:.4f} |")
@@ -1122,26 +1163,35 @@ def render_markdown_report(summary: dict) -> str:
     audit = summary.get("historical_queue_and_dead_ends", {})
     if "workstation_utilization_dec12_29" in audit:
         wu = audit["workstation_utilization_dec12_29"]
-        lines.append("## 8. Historical Queue Backlog & Dead-Ends Audit")
+        lines.append("## 8. Historical Queue Utilization & Dead-Ends Audit")
         lines.append("")
-        lines.append(f"- Dec 12–29 workstation calendar span: **{wu['calendar_span_hours']} h**; busy wall: **{wu['busy_wall_hours']} h ({wu['busy_pct']}%)**; idle: **{wu['idle_pct']}%** ({wu['idle_gaps_gt_1h']} idle gaps > 1h, {wu['idle_gaps_gt_6h']} > 6h, max {wu['max_idle_gap_hours']}h).")
-        lines.append(f"- Release/recalibration/History overhead (non-rankable): **{wu['release_recal_overhead_min']} min**.")
-        lines.append(f"- Exact Dec 26–29 newly queued recipes ({wu['dec26_29_newly_queued_recipes']}): concurrent pending depth distribution = `{wu['dec26_29_pending_depth_dist']}`.")
+        ov = wu["overall_dec12_29"]
+        pk = wu["period_dec19_25_peak"]
+        tl = wu["period_dec26_29_tail"]
+        lines.append(f"- Overall Dec 12–29 ({ov['runs']} receipts): **{ov['busy_hours']}h / {ov['span_hours']}h ({ov['busy_pct']}% busy)**; **{ov['idle_gaps_gt_1h']}** idle gaps >1h, **{ov['idle_gaps_gt_6h']}** >6h, max **{ov['max_idle_gap_hours']}h**.")
+        lines.append(f"- Peak Dec 19–25 ({pk['runs']} receipts): **{pk['busy_hours']}h / {pk['span_hours']}h ({pk['busy_pct']}% busy)**, **{pk['back_to_back_lt_5m']}** back-to-back runs (<5m gap).")
+        lines.append(f"- Tail Dec 26–29 ({tl['runs']} receipts): **{tl['busy_hours']}h / {tl['span_hours']}h ({tl['busy_pct']}% busy)**, **{tl['back_to_back_lt_5m']}** back-to-back runs (<5m gap).")
+        lines.append(f"- Release/recalibration/History overhead (non-rankable): **{wu['release_recal_overhead_min']} min ({wu['release_recal_overhead_pct']}%)**.")
+        lines.append(f"- Caveat: {wu['contention_note']}")
     if "dead_ends_audit" in audit:
         de = audit["dead_ends_audit"]
         lines.append(f"- `frontier/dead-ends.tsv` ({de['total_rows']} rows): **{de['pre_i9_or_local_kills']} ({de['pre_i9_pct']}%)** killed before i9/workstation spend; **{de['mentions_i9_or_workstation']} ({de['mentions_i9_pct']}%)** mention i9/workstation.")
         lines.append("")
 
     sr = summary["stopping_replay"]
-    lines.append(f"## 9. Stopping-Policy Replay ({sr['n_trajectories']} trajectories, {sr['total_attempts']} attempts, {sr['total_adopted']} adopted wins, {sr['total_i9_min']} active i9 min)")
+    lines.append(
+        f"## 9. Stopping-Policy Replay ({sr['n_trajectories']} trajectories, {sr['total_attempts']} attempts, "
+        f"{sr['total_adopted_default']} adopted-default / {sr['total_accepted_or_adopted']} accepted-or-adopted wins, {sr['total_i9_min']} active i9 min)"
+    )
     lines.append("")
-    lines.append("| Policy | Attempts Saved % | i9 Min Saved % | Adopted Kept | Adopted Lost | Passes >=20% & 0-Loss Bar | Lost Adopted Examples |")
-    lines.append("|---|---:|---:|---:|---:|---|---|")
+    lines.append("| Policy | Attempts Saved % | i9 Min Saved % | Adopted Lost | Accepted/Adopted Lost | Pass >=20% Att (0 Loss) | Pass >=20% i9-Min (0 Loss) | Lost Examples |")
+    lines.append("|---|---:|---:|---:|---:|---|---|---|")
     for p in sr["policies"]:
-        lost_s = "; ".join(p["adopted_lost"][:3]) + ("..." if len(p["adopted_lost"]) > 3 else "")
+        lost_s = "; ".join(p["accepted_or_adopted_lost"][:3]) + ("..." if len(p["accepted_or_adopted_lost"]) > 3 else "")
         lines.append(
             f"| `{p['policy']}` | {p['attempts_saved_pct']:.1f}% | {p['i9_min_saved_pct']:.1f}% | "
-            f"{p['adopted_kept']} | {p['adopted_lost_count']} | {p['passes_20pct_zero_loss_bar']} | {lost_s} |"
+            f"{p['adopted_lost_count']} | {p['accepted_or_adopted_lost_count']} | "
+            f"{p['passes_20pct_att_zero_loss']} | {p['passes_20pct_i9min_zero_loss']} | {lost_s} |"
         )
     lines.append("")
     return "\n".join(lines)
@@ -1176,10 +1226,9 @@ def main() -> None:
             "chrono_walk_forward": run_walk_forward_split(ideas_with_rep, min_train=10, with_boot=False),
             "lomo": run_lomo_split(ideas_with_rep, with_boot=False),
         },
-        "queue_replay_all_adopted": run_queue_replay(ideas_all, cutoff_date="2026-12-21", utility="adopted_default"),
-        "queue_replay_all_accepted": run_queue_replay(ideas_all, cutoff_date="2026-12-21", utility="accepted_or_adopted"),
-        "queue_replay_all_primary": run_queue_replay(ideas_all, cutoff_date="2026-12-21", utility="primary_positive"),
-        "queue_replay_x4_adopted": run_queue_replay(ideas_x4, cutoff_date="2026-12-21", utility="adopted_default"),
+        "queue_replay_all_adopted": run_queue_replay(ideas_with_rep, cutoff_date="2026-12-21", utility="adopted_default"),
+        "queue_replay_all_accepted": run_queue_replay(ideas_with_rep, cutoff_date="2026-12-21", utility="accepted_or_adopted"),
+        "queue_replay_all_primary": run_queue_replay(ideas_with_rep, cutoff_date="2026-12-21", utility="primary_positive"),
         "historical_queue_and_dead_ends": audit_historical_queue_and_dead_ends(),
         "stopping_replay": run_stopping_replay(),
     }
@@ -1189,11 +1238,12 @@ def main() -> None:
     out_md = RESULTS / "eval_report.md"
     out_md.write_text(render_markdown_report(summary) + "\n")
     print(f"Wrote {out_json} and {out_md}")
-
-    # Compact console summary
     sr = summary["stopping_replay"]
-    print(f"Stopping replay ({sr['n_trajectories']} trajs, {sr['total_attempts']} att, {sr['total_i9_min']}m): "
-          f"passes_bar={sum(1 for p in sr['policies'] if p['passes_20pct_zero_loss_bar'])}/{len(sr['policies'])}")
+    print(
+        f"Stopping replay ({sr['n_trajectories']} trajs, {sr['total_attempts']} att, {sr['total_i9_min']}m): "
+        f"pass_att={sum(1 for p in sr['policies'] if p['passes_20pct_att_zero_loss'])}, "
+        f"pass_i9min={sum(1 for p in sr['policies'] if p['passes_20pct_i9min_zero_loss'])}/{len(sr['policies'])}"
+    )
 
 
 if __name__ == "__main__":

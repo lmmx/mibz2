@@ -92,22 +92,24 @@ class TestCounterexamples(unittest.TestCase):
         sr = evaluate.run_stopping_replay()
         by_name = {p["policy"]: p for p in sr["policies"]}
         # Shrink 0.40 at 3% gate loses adopted wins including frame-demand-repeat via causal prerequisite!
-        self.assertGreaterEqual(by_name["shrink_040_gate_3pct"]["adopted_lost_count"], 7)
+        self.assertGreaterEqual(by_name["shrink_040_gate_3pct"]["adopted_lost_count"], 5)
         self.assertIn(
-            "whole_output_fresh_memory:frame-demand-repeat (on-demand 2 KiB frames)",
+            "whole_output_fresh_memory:frame-demand-repeat (on-demand 2 KiB frames, #4153)",
             by_name["shrink_040_gate_3pct"]["adopted_lost"],
         )
         # Strict patience w=2 loses whole_output_fresh_memory (frame-demand) and stream_source_pool
-        self.assertGreater(by_name["patience_w2"]["adopted_lost_count"], 0)
-        # Zero tested policies pass the >=20% attempts saved AND 0 adopted wins lost bar
-        self.assertEqual(sum(1 for p in sr["policies"] if p["passes_20pct_zero_loss_bar"]), 0)
+        self.assertGreater(by_name["patience_w2"]["accepted_or_adopted_lost_count"], 0)
+        # VM-only regression stop saves attempt count but 0.0% i9 minutes
+        self.assertEqual(by_name["vm_regression_stop_5pct"]["i9_min_saved_pct"], 0.0)
+        # Zero tested policies save >=20% of active i9 minutes with 0 accepted/adopted wins lost
+        self.assertEqual(sum(1 for p in sr["policies"] if p["passes_20pct_i9min_zero_loss"]), 0)
 
 
 class TestModelsAndBootstrap(unittest.TestCase):
     def test_all_models_gate_probabilities_monotonic_and_bounded(self) -> None:
         ideas = evaluate.load_idea_records(include_repeats=False)
         train = ideas[:20]
-        test = ideas[20:25]
+        test = ideas[20:28]
         for m in models.all_models():
             m.fit(train)
             for r in test:
@@ -116,19 +118,45 @@ class TestModelsAndBootstrap(unittest.TestCase):
                 for pv in (p0, p1, p2, p3):
                     self.assertGreater(pv, 0.0)
                     self.assertLess(pv, 1.0)
-                if m.name != "ordinal_logistic":
-                    # Parametric survival models must be strictly non-increasing in gate threshold
-                    self.assertGreaterEqual(p0 + 1e-9, p1)
-                    self.assertGreaterEqual(p1 + 1e-9, p2)
-                    self.assertGreaterEqual(p2 + 1e-9, p3)
+                # ALL 12 models (including OrdinalLogistic via PAV) must be non-increasing in gate threshold
+                self.assertGreaterEqual(p0 + 1e-9, p1)
+                self.assertGreaterEqual(p1 + 1e-9, p2)
+                self.assertGreaterEqual(p2 + 1e-9, p3)
 
-    def test_queue_replay_utilities_and_guardrail_evi(self) -> None:
+    def test_zero_predict_time_ci_se_leakage(self) -> None:
+        """Mutating post-run ci_se on a test record must NOT alter any model's prediction (C4.3)."""
+        from dataclasses import replace
         ideas = evaluate.load_idea_records(include_repeats=False)
-        for util in ("adopted_default", "accepted_or_adopted", "primary_positive"):
-            qr = evaluate.run_queue_replay(ideas, cutoff_date="2026-12-21", utility=util)
-            self.assertIn("guardrail_aware_evi_per_min", qr["offline_ceiling"])
-            # Oracle must have zero regret at 50% budget
-            self.assertAlmostEqual(qr["offline_ceiling"]["oracle_gain_per_min"]["regret_at_50pct_ms"], 0.0, places=4)
+        train = ideas[:20]
+        rec = ideas[22]
+        rec_mut = replace(rec, ci_se=0.15)
+        for m in models.all_models():
+            m.fit(train)
+            p1 = m.predict(rec)
+            p2 = m.predict(rec_mut)
+            self.assertAlmostEqual(p1.mean_y, p2.mean_y, places=12)
+            self.assertAlmostEqual(p1.scale, p2.scale, places=12)
+            self.assertAlmostEqual(p1.prob_clear(1.0), p2.prob_clear(1.0), places=12)
+
+    def test_expected_positive_excess_analytical(self) -> None:
+        # At mean == gate: Normal gives s / sqrt(2*pi); Student-t(df=3) gives s * sqrt(3) / pi
+        self.assertAlmostEqual(models.expected_positive_excess(0.02, 0.05, 0.02, None), 0.05 / math.sqrt(2.0 * math.pi), places=6)
+        self.assertAlmostEqual(models.expected_positive_excess(0.02, 0.05, 0.02, 3.0), 0.05 * math.sqrt(3.0) / math.pi, places=6)
+
+    def test_queue_replay_non_leaky_across_utilities(self) -> None:
+        """All non-oracle policies must choose identical recipe orderings regardless of evaluation utility (C4.2)."""
+        ideas = evaluate.load_idea_records(include_repeats=True)
+        q_a = evaluate.run_queue_replay(ideas, cutoff_date="2026-12-21", utility="adopted_default")
+        q_b = evaluate.run_queue_replay(ideas, cutoff_date="2026-12-21", utility="primary_positive")
+        for pol in q_a["offline_dag_ceiling"]:
+            if pol == "oracle_gain_per_min":
+                self.assertAlmostEqual(q_a["offline_dag_ceiling"][pol]["regret_at_50pct_ms"], 0.0, places=4)
+                continue
+            self.assertEqual(
+                q_a["offline_dag_ceiling"][pol]["first_5"],
+                q_b["offline_dag_ceiling"][pol]["first_5"],
+                f"Policy {pol} leaked utility label!",
+            )
 
     def test_bootstrap_determinism(self) -> None:
         ideas = evaluate.load_idea_records(include_repeats=False)
