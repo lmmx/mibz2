@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-frame-demand-i9/20261229T102300Z-87e6831d0f19",
+ "bundle": "frame-demand-i9/run-20261229T102452Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "b169c1dca201a825b390085b890259f48bd84e94",
+ "head": "",
+ "outcome": "FRAMES",
+ "repo": "lmmx/mibz2",
+ "run": "frame-demand-i9/run-20261229T102452Z",
+ "schema": 1,
+ "sha256": "3442e3f0cab9a1ebb645b56423564832981d0b36530458efc86c3859e90db29f",
+ "size": 98556
+}
