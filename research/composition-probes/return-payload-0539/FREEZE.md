@@ -78,3 +78,36 @@ Drop if fewer than 20% crossings eliminated, or slower than stock build even
 before wire. If >=50% eliminated, one distinct acquisition repair allowed
 to test eliminating unwind and replay. Same 8 rounds, exclude first,
 pointwise stock parity, no consumer until earned.
+
+## B. Overlapping jumps with no partition of the graph
+
+Chase and emission have room but first-touch and long-copy time are not
+recoverable as per-visit savings. The earlier packed-pair-walk-l3 Q1
+interned arbitrary pairs in a separate pass. Fenced-prefix-links used a
+static letter DAG, renumbered the dictionary, cleared every slot, protected
+anchors between layers and counted exact heads during construction.
+Implicit-first-link added a side array. Here each *position* can skip the
+following one even if the position is itself skipped. A simultaneous
+group can take a link across either boundary, even forming a circular
+set of shortcuts. Preserve the 96 pins and the mark. At readout require
+the original follower cycle and sum of **physical** lengths equal m,
+not the number of successful merges. First return to pins is unmodified.
+No compact index, assignment layers or grouping pass. Use a fixed
+arithmetic payload on eligible byte intervals and the stock dictionary
+for all other values. Build after edits for the simple arm, priced
+optimistically on the pre-edit dump, counting neither the edit check nor
+the dictionary deployment for a rejection. Do not build a consumer on
+that credit. Maximum 5 trials including a materially different fused
+producer if the coverage is there but the rewrite is too dear.
+
+Score in registered fresh cost units (fenced-prefix-links and
+implicit-first-link). Require D/m * c − extra > 0.476422 ns/m optimistic
+net (3% at their prior scale) before downstream work. Show c=3.6
+generous and c=2.0 conservative, plus raw extra on this VM and anchored
+relative to a matched stock fill at 0.294 ns/m. Also report store
+and gather bytes, per-slot and reachable coverage, no speculative
+dictionary or hidden codes. Verify every original slot's words and
+jump against the original path and exact weighted pinned cycle. Use
+even windows, alternate ordering, 1 warm + 10 scored per block.
+Rescue if attainable D >=25% and a distinct build can eliminate
+a material share of new operations. No change to A's verdict.
