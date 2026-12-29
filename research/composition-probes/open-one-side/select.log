@@ -1,0 +1,15 @@
+scan stopped: bz2 data error: unexpected end of input (truncated) (block 1405, at bit 804874696 = byte 100609337)
+complete blocks 1405 keep 256 level 9
+0967308c1a484dcdf201e4357e151f6ccb73071a915ff425f945fc1dd80a5dce  target/open-one-side/select.bz2
+bdf1dc0202c7b59e460beaac3b5490b38b7b4e0a5d1f1ae1006680ac952fd52b  target/open-one-side/raw
+e1aa32599377bd8c109a932ab01bf519aad9d4bd15f08680b5cc3be49c08b8af  target/open-one-side/select.trace
+cce37de3969039b04622decdb2feea2fbf20325a4d9b6129e787abffd44fb606  target/open-one-side/select.csv
+BM8 traces 194 fixed n0-t0-s0
+free 8094912 7.78332%
+D 31200 0.03000%
+S 31200 0.03000%
+envelope D 218912 0.21049%
+envelope S 33103 0.03183%
+envelope A 0 ops
+winner {'steps': 2744691, 'live': 988891, 'identity': 1245074, 'puts': 1499617, 'failed': 0, 'stock': 22394642, 'cursor': 22367121, 'B': 104003296, 'free': 8094912, 'cold': 100285, 'escape': 0, 'tails': 200, 'probes': 0, 'hits': 0, 'prepend': 0, 'issued': 0, 'evicted': 0, 'expired': 0, 'rejected': 0, 'logical': 27521, 'used': 0, 'D': 31200, 'M': 0, 'R': 0, 'W': 0, 'tests': 100285, 'ops': 100485, 'S': 31200, 'A': -98535}
+STOP
