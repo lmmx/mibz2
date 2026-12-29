@@ -2,7 +2,7 @@
 
 Every work the [development journal](<https://lmmx.github.io/mibz2/background/journals/index.md>) cites, generated from [docs/journal/](<https://github.com/lmmx/mibz2/tree/master/docs/journal>) on each build of this site. A work is found by its arXiv number, DOI, Electronic Journal of Combinatorics article or publisher record, and by author and year where a curated record names it. Titles, authors and years come from the journal's own text and inventories, from the identifier (an arXiv number's year, an EJC volume's), or from the curated records in [bibliography.toml](<https://github.com/lmmx/mibz2/blob/master/docs/journal/bibliography.toml>), which say where each was checked. Nothing else is filled in.
 
-242 works cited and 528 screened, from 70 journal entries.
+242 works cited and 528 screened, from 71 journal entries.
 
 ## What the research used
 
@@ -309,7 +309,7 @@ Works the journal reads, discusses or relies on, newest first.
 - **Fully-Functional Suffix Trees and Optimal Text Searching in BWT-runs Bounded Space**. Travis Gagie, Gonzalo Navarro, Nicola Prezza (2018). arXiv preprint. [arXiv:1809.02792](<https://arxiv.org/abs/1809.02792>)  
   Cited in [2026-10-27-literature-reading](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-literature-reading.md>), [monodromy](<https://github.com/lmmx/mibz2/tree/master/docs/journal/monodromy>).
 - **Gordon’s TOPLAS formulation**. (2018). arXiv preprint. [arXiv:1808.02010](<https://arxiv.org/abs/1808.02010>)  
-  Cited in [2026-12-29-storage-effects](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-29-storage-effects>).
+  Cited in [2026-12-29-storage-effects](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-29-storage-effects>), [2026-12-29-tour-observations](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-29-tour-observations>).
 - **Hall sets, Lazard sets and comma-free codes**. Dominique Perrin, Christophe Reutenauer (2018). Discrete Mathematics. [doi:10.1016/j.disc.2017.08.034](<https://doi.org/10.1016/j.disc.2017.08.034>) · [arXiv:1609.05438](<https://arxiv.org/abs/1609.05438>)  
   Cited in [monodromy](<https://github.com/lmmx/mibz2/tree/master/docs/journal/monodromy>).
 - **Inverse Lyndon words and inverse Lyndon factorizations of words**. Paola Bonizzoni, Clelia De Felice, Rocco Zaccagnino, Rosalba Zizza (2018). Advances in Applied Mathematics. [doi:10.1016/j.aam.2018.08.005](<https://doi.org/10.1016/j.aam.2018.08.005>) · [arXiv:1705.10277](<https://arxiv.org/abs/1705.10277>)  
@@ -497,7 +497,7 @@ Works the journal reads, discusses or relies on, newest first.
 - **Performance Assertion Checking**. (year unknown). [doi:10.1145/168619.168630](<https://doi.org/10.1145/168619.168630>)  
   Cited in [2026-12-17-performance-described-by-a-program](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-17-performance-described-by-a-program.md>), [2026-12-17-performance-model-proposal](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-17-performance-model-proposal.md>).
 - **Polymorphic Iterable Sequential Effect Systems**. (year unknown). [doi:10.1145/3450272](<https://doi.org/10.1145/3450272>)  
-  Cited in [2026-12-29-storage-effects](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-29-storage-effects>).
+  Cited in [2026-12-29-storage-effects](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-29-storage-effects>), [2026-12-29-tour-observations](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-29-tour-observations>).
 - **prefix-free parsing**. (year unknown). [pmc.ncbi.nlm.nih.gov](<https://pmc.ncbi.nlm.nih.gov/articles/PMC6534911>)  
   Cited in [2026-12-02-pandedup-kmer-spectra-and-flat-spelling](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-02-pandedup-kmer-spectra-and-flat-spelling.md>).
 - **Publisher and contents**. (year unknown). [www.cambridge.org](<https://www.cambridge.org/core/books/algebraic-combinatorics-on-words/F0C477102253C41503EB7D6AE7C0F367>) · [www.cambridge.org](<https://www.cambridge.org/core/books/applied-combinatorics-on-words/C64AAEDFA9A2EFE97671453EADE29E6C>) · [www.cambridge.org](<https://www.cambridge.org/core/books/combinatorics-on-words/6FEBB4FCCB43895CCEFA8D69A0983374>)  
