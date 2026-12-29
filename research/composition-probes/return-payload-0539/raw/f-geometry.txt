@@ -1,0 +1,2 @@
+capacity blocks 117 start 25733960 tape 16147261 overlap 14724033 fraction 0.9118594788304963 excess 1423228 peak start 358000
+live blocks 117 start 18721304 tape 16147261 overlap 16015703 fraction 0.9918526120312293 excess 131558 peak start 246180

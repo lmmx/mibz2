@@ -65,3 +65,14 @@ rustc --edition=2021 -O "$D/independent.rs" -o "$W/independent"
 bash "$D/export.sh" e2s 2> "$W/e2s-extents.csv"
 bash "$D/packet_test.sh" "$W"
 python3 "$D/blind_faults.py" "$W" train c3
+python3 "$D/frame_control.py"
+for arm in fr f1; do
+    bash "$D/export.sh" "$arm"
+    "$W/independent" "$W" train "$arm"
+    python3 "$D/stage.py" "$W" "$arm" probe
+    python3 "$D/stage.py" "$W" "$arm" direct
+    bash "$D/traffic.sh" "$arm" "$W/cg-$arm"
+done
+python3 "$D/traffic_price.py" "$W"/cg-{fr,f1}.cg.gz
+python3 "$D/plastic.py" "$W/train.fr.export.csv"
+python3 "$D/paired.py" "$W" f1 "$W/f1" train fr

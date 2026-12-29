@@ -327,3 +327,17 @@ Separate the effect of zero provisioning using its own control as needed.
 Do not attribute relative cache traces to DRAM. A targeted rescue needs
 measured support from a component. W4 development screening for surviving
 arms as for C3. No held-out data yet.
+
+## F comparison and rescue
+
+Given F1's adverse times and positive trace, require that the 2 MiB
+constructor signal persists over FZ (grow using the same zero-on-demand
+links, retain separate phrases). Bound constructor by the sum of the
+disjoint seat, induced and wire callees if present, or induced+wire.
+Check inclusive attempt, signed fills and branch effects separately.
+The live placement of F2 removes a 7,012,656 B hole and predicts 99.19%
+overlap (raw/f-geometry). Try it once. Prefer simpler F1 unless F2
+eliminates at least a further 1% of attempt fills with no more work.
+Run one balanced W4 group on development ×8 as for C3 incl. FZ. Report
+two more LL geometries (256 KiB, 16 MiB) for the most promising one.
+Do not promote from a cache trace or a noisy time alone.

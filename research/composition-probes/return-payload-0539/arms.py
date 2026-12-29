@@ -1,4 +1,6 @@
-if arm=='dump':
+if framed:
+    if arm!='fr':exec((d/'after_frames.py').read_text())
+elif arm=='dump':
     before(op,'let heads = ranks.queues.heads.as_ref()?;', 'dump_fixture(&self.open, ranks, work, bits);')
     append(op,(d/'dump.rs').read_text())
 elif arm.startswith("jump"):

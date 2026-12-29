@@ -334,3 +334,24 @@ a standalone Words loan and clears resized links. This leaves an
 independent question about the *temporary phrase object*. A loan lasts
 from before seating to after edit although its contents die at seal.
 C1 had a distinct locality effect against stock. Test whether it survives.
+
+## F1. Incremental locality, adverse serial cost
+
+FRAMES pre-edit digest identical to stock. Actual framed pages
+are 1024 names per full frame (vs 256 in the old tape). The exporter
+marks these differently and reads the frames themselves. Direct F1
+matches the imported control pre/post, 117 ranked programs, 19,716
+pages, independent pass. The warmed one-buffer serial comparison is
+unfavourable in all six pairs, median +10.49% through edit and +20.10%
+whole, and +21.37% even in the unchanged writer. The tail of the
+simulator process overlapped the start of pair zero. Keep all points.
+This fails the time condition.
+
+The other gate is open. The measured 2 MiB LL fills fall by 26.0%
+inside induction (including seal), 44.6% inside wire and 12.21% for
+the entire attempt at +0.28% instructions. The monomorphizations
+inlined differently against the old driver. Count attempt_with once,
+seat, induced and wire separately (all 117), don't add nested functions.
+Process-wide −7.55%. No DRAM claim. F1 eliminates 117 loans and the
+corresponding gives in this serial trace, not 117 physical allocations.
+Use a zero-allocation control and see how much of the effect survives.

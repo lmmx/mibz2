@@ -161,11 +161,13 @@ fn post(r: &mut Reader<'_>, expected: &[u8]) -> (usize, usize) {
     let [m, root, bits, size, ncodes] = std::array::from_fn(|_| r.get());
     let edges = r.many(m);
     let words = r.words(ncodes);
-    let segments = r.get();
+    let marker = r.get();
+    let segments = marker & !(1 << 30);
+    let cap = if marker == segments { 256 } else { 1024 };
     assert_eq!(size, expected.len());
     assert_eq!(segments, 96);
     let mut seen = vec![false; m];
-    let mut pages = vec![false; m.div_ceil(256) + 98];
+    let mut pages = vec![false; m.div_ceil(cap) + 98];
     let mut x = root;
     let (mut visits, mut spelled) = (0, 0);
     for _ in 0..segments {
@@ -177,8 +179,8 @@ fn post(r: &mut Reader<'_>, expected: &[u8]) -> (usize, usize) {
             }
             assert!(full && !std::mem::replace(&mut pages[id], true));
             let count = r.get();
-            assert!((1..=256).contains(&count));
-            full = count == 256;
+            assert!((1..=cap).contains(&count));
+            full = count == cap;
             for v in r.bytes(count * 2).chunks_exact(2) {
                 let k = u16::from_le_bytes([v[0], v[1]]) as usize;
                 let e = edges[x];

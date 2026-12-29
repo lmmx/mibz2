@@ -26,7 +26,13 @@ def before(path,at,code):
     change(path,at,code+'\n'+at)
 def after(path,at,code):
     change(path,at,at+'\n'+code)
-if mode in ('probe','export'):
+framed = arm=='fr' or arm.startswith('f')
+if framed:
+    import frame_control
+    frame_control.apply(tree,base)
+if mode in ('probe','export') and framed:
+    exec((d/'frame_probe.py').read_text())
+elif mode in ('probe','export'):
     append(cont,(d/'serial.rs').read_text())
     append(lib,'use placed::contiguous::serial;')
     before(op,'let built = self.open.construct_ranks','crate::stamp(1);')
@@ -50,7 +56,7 @@ if mode in ('probe','export'):
     append(lib,(d/'probe.rs').read_text())
 else:
     append(lib,(d/'direct.rs').read_text())
-if mode=='export':
+if mode=='export' and not framed:
     before(op,'let heads = ranks.queues.heads.as_ref()?;', 'dump_fixture(&self.open, ranks, work, bits);')
     append(op,(d/'dump.rs').read_text())
     after(tour,'self.len = end;','self.witness(&o.edges[..m],scratch,root,bits);')
