@@ -47,3 +47,7 @@ For the existing direct speller, links stay intact until evacuation. Tracking a 
 The [law checks](investigation.md#5-choice-feasibility-and-gordons-laws) explain why this distinction matters. The five effects obey Gordon’s laws. The page summaries admit a lawful join for earliest possible crossing among equal-grade alternatives. A shortcut that routes every alternative through the earliest exit while retaining the maximum work can undercount even on a two-way branch. Preserving feasible outcomes resolves that problem.
 
 No production changes, new language, physical benchmarks or fitted prices.
+
+## Follow-up on calibration
+
+[Should 341 missing visits change our prices?](../2026-12-29-count-calibration/README.md) traces the affected consumers, reproduces the archived timing fits and compares frozen and refitted predictions on held-out blocks. It also checks the page-fragment store count against the original distillate prediction.
