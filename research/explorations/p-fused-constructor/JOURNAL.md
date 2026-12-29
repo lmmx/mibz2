@@ -356,4 +356,26 @@ Full correctness, safety and buildability gates on both Z and Y:
 Independent safety and evidence review of `receipts/review/G-to-Z.diff` and
 `receipts/review/G-to-Y.diff` plus raw receipts is next before any handoff.
 
+## Independent review and qualification handoff
+
+14:46 UTC. Independent adversarial B5/correctness/memory/evidence review
+completed (`receipts/review/independent-review.md`):
+- **Z** (`3fec90e8...`): **PASS WITH CAVEATS** — zero B5/UB/correctness defects;
+  `dense.rs` max 410 strips/batch proven <= 512 with >= 314 spare words past
+  asm overstore; `fast.rs` `tails` (`remaining >= 3`) and `skip` (`r == w`)
+  proven sound; `open.rs` `growth` overflow-free; `interval_rle.rs` `flags`
+  exact on all `len >= 17`.
+- **Y** (`7887d831...`): **PASS WITH CAVEATS** — zero B5/UB/correctness defects
+  across `dense.rs`, `fast.rs`, `open.rs`, and `b2v9` (`PROJECT_WORDS` /
+  `retained.rs`).
+- Persisted verbatim gate logs in `receipts/{Z,Y}/{boundary,lib-tests,faults,frame-pointers,two-copies}.log`.
+- Pre-port caveats recorded in `HANDOFF.md`: fix inherited V6 test defect in
+  `src/joined/made.rs:maximum_claim_after_shipped_reader`, add in-tree oracle
+  unit test for `scan_long_word_flags` (Z), update two stale comments, and
+  explicitly reconcile `b2v9.patch` vs `origin/master`'s `retained.rs` if
+  porting Y.
+- Qualification handoff written in `HANDOFF.md`. Research branch only: no
+  production merge, release, cooperative registration, or physical i9 dispatch.
+
+
 

@@ -1,0 +1,9 @@
+     Running unittests src/lib.rs (/tmp/pfc-work/boundary-build/debug/deps/mibz2-f4f625b9552d306f)
+
+running 3 tests
+test joined::closed::continuation_capacity_and_last_partial_batch ... 380 edge cases including scalar fallbacks
+ok
+test joined::tests::quick_tables_are_the_plain_ones ... ok
+test joined::tests::strips_must_fit_before_speculation ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 399 filtered out; finished in 11.93s

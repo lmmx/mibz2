@@ -1,0 +1,4 @@
+FAULT CAUGHT [Y] src/joined/dense.rs (words + 1 >= Self::strip_words(max_len))
+FAULT CAUGHT [Y] src/joined/dense.rs (grow_queues)
+FAULT CAUGHT [Y] src/joined/fast.rs (let start = end - 7;)
+FAULT CAUGHT [Y] src/joined/fast.rs (if r == w {)

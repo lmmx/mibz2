@@ -1,0 +1,14 @@
+=== TWO COPIES: Z ===
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   /tmp/pfc-work/twocopy-Z/a/Cargo.toml
+workspace: /tmp/pfc-work/twocopy-Z/Cargo.toml
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   /tmp/pfc-work/twocopy-Z/b/Cargo.toml
+workspace: /tmp/pfc-work/twocopy-Z/Cargo.toml
+     Locking 28 packages to highest compatible versions
+   Compiling mibz2_copy_b v0.5.38 (/tmp/pfc-work/twocopy-Z/b)
+   Compiling mibz2 v0.5.38 (/tmp/pfc-work/twocopy-Z/a)
+   Compiling two-copies v0.0.0 (/tmp/pfc-work/twocopy-Z)
+    Finished `release` profile [optimized] target(s) in 24.99s
+     Running `/tmp/pfc-work/twocopy-Z/target/release/two-copies`
+TWO_COPIES_OK len=7937675
