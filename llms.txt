@@ -45,6 +45,7 @@ is the Markdown version of a page of https://lmmx.github.io/mibz2/.
 ## Optional
 
 - [Blog](<https://lmmx.github.io/mibz2/blog/index.md>): What mibz2's experiments are finding, and where they go next.
+- [Pricing by following values through memory](<https://lmmx.github.io/mibz2/blog/2026-12-29-pricing-an-implementation-by-following-its-values-through-memory/index.md>): Tracking value lifetimes tells us when memory can be reused and what work that entails, so we can check and price alternatives on paper from the same description.
 - [How bzip2 decompression works: the film](<https://lmmx.github.io/mibz2/blog/2026-12-26-how-bzip2-decompression-works-a-film/index.md>): A twenty-minute film follows one short text through bzip2's sort and back again, and shows how mibz2 reaches the end in six hops instead of thirty-three steps.
 - [Using what the last stage already knew](<https://lmmx.github.io/mibz2/blog/2026-12-26-using-what-the-last-stage-already-knew/index.md>): The early stages of a bzip2 decoder kept rediscovering facts that a previous stage had already established, and mibz2 no longer pays for three of them.
 - [Scaling first-return induction down](<https://lmmx.github.io/mibz2/blog/2026-12-26-scaling-first-return-induction-down/index.md>): Open decodes a block from the first returns of a small part of its rows, and bringing it to two threads cuts their Wikidata time by two fifths.
