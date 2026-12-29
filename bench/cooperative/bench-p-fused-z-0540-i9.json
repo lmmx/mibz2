@@ -1,0 +1,106 @@
+{
+  "schema": 2,
+  "purpose": "comparative-development",
+  "investigation": "explore--p-fused-constructor",
+  "investigation_budget_seconds": 3000,
+  "roles": {
+    "baseline": "2791a628ebc6c0fd42ce40f86455119b1481cf64",
+    "candidate": "21ac2c822209c51ee7c3096d534006f310e2dcae"
+  },
+  "question": "On the i9-10900K, does porting the front-only fused constructor Z onto 0.5.40 (keeping position-composed Y and b2v9/retained.rs separate) shorten one fresh public decode_parallel of Wikidata x4 at ten unrestricted workers without regressing the Wikidata or breadth guards or peak RSS?",
+  "decision_rule": "One attempt, no repeats. Scored by i9/score.py on api_s: per round log(z/stock), geometric mean, 95% t interval over the sixteen eight-round balanced cycles (df=15, t=2.131450), in each code layout (D and J) and pooled. Z is faster if its wikidata-x4 mean is below 1 in both layouts and the pooled 95% interval lies below 1. A faster Z PASSES if no guard loses: wikidata or wikidata-h06 loses if its pooled interval lies above 1, any other guard (text, runs, pattern, records, random, onebyte) loses if its pooled interval lies above 1 and its mean is above 1.015, and memory loses if peak RSS exceeds 1.05 on any input. A faster Z with any guard or memory loss is LOSS, for Louis to decide; otherwise Z is STOP.",
+  "note": "Front-only Z port onto qualified 0.5.40 master (2791a628); src/open/endpoint/out_scratch_flat/retained.rs is untouched and position-composed Y is excluded. Both arms are ordinary default release builds of 2791a628 (stock) and 2791a628 + patches/z-0540.patch (z, identical to 21ac2c82), each in the default layout (D) and with 32-byte branch alignment (J). A PASS lets a production PR proceed to normal review and release gates. research/composition-probes/p-fused-z-0540/README.md.",
+  "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "jcc32": "-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp",
+  "prediction": {
+    "basis": "0.5.40 Callgrind decode_direct_within Ir (-20.64% on wikidata, -22.89% on wikidata-h06) and 16-round paired 4-core VM screen (wikidata-x4 4w api_s D=0.868, J=0.910, pooled=0.889), discounted for 10-worker i9 memory-bandwidth sharing (~60-65% carried to api_s). Ratios of z/stock api_s, D and J.",
+    "wikidata-x4 z/stock": [
+      0.905,
+      0.925
+    ],
+    "wikidata z/stock": [
+      0.915,
+      0.930
+    ],
+    "wikidata-h06 z/stock": [
+      0.890,
+      0.905
+    ],
+    "secondary guards z/stock": [
+      0.995,
+      1.005
+    ]
+  },
+  "sources": {
+    "research/composition-probes/p-fused-z-0540/patches/z-0540.patch": "2c971610e6936c6c138f2e9e158c4496640a40721bd5ac74bfd4723d14fe666c",
+    "research/composition-probes/p-fused-z-0540/i9/arms.py": "e8a6279c89499d7583e3707b1166a96c01126ae1d58e947eb2d34596003c8cfe",
+    "research/composition-probes/p-fused-z-0540/i9/machine_code.py": "dd0140d561090a79c5f60f1be365f3518aff09a0f2d608a0198f8ee235e9f666",
+    "research/composition-probes/p-fused-z-0540/i9/score.py": "947a4077ed5a2ee61378a09b2d0ed2881c538d7092af3acb880675d06ba1810d",
+    "research/composition-probes/p-fused-z-0540/i9/validate.py": "fc99d7ae506fc59400329e088257fe83843b3299c92abd3b6a486f38e0dbd08f"
+  },
+  "batches": 4,
+  "rounds_per_batch": 32,
+  "warmups": 1,
+  "batch_seconds": 900,
+  "budget_seconds": 3000,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": [
+      "cargo",
+      "build",
+      "--release",
+      "--example",
+      "ab",
+      "--locked"
+    ],
+    "arms": [
+      "stock-D@research/composition-probes/p-fused-z-0540/i9/child.sh",
+      "z-D@research/composition-probes/p-fused-z-0540/i9/child.sh",
+      "stock-J@research/composition-probes/p-fused-z-0540/i9/child.sh",
+      "z-J@research/composition-probes/p-fused-z-0540/i9/child.sh"
+    ],
+    "threads": [
+      10
+    ],
+    "files": {
+      "research/composition-probes/p-fused-z-0540/i9/wikidata-x4.made": "1fce9bf5b094435174a024f6462a5675839411c4aceb783efbc023b0f1c8bcec",
+      "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
+      "research/composition-probes/p-fused-z-0540/i9/wikidata-h06.made": "b80ecbf511d09ac120ef977f2797f8b7f918a45a27e66a186d4287b32c16df1b",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2": "ef63d4698aefd577c00dd38396ddfcf7673e4f96835c69aafb953d785ae6d3ed",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/runs.bz2": "24141e111ba46d81122e4186124595690944c27ee40f31cc7c4aca52efd451ec",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/pattern.bz2": "bc2b45e48ffe998c4bd21a1a1aa653e27a96f7db55fafe26a8296d14da4acfd3",
+      "research/pooled-division/corpora/records.bz2": "616e54bd727b056d7ff6fedb2a13c9eb411f2c512cca52ac4a419c131b135c2b",
+      "research/pooled-division/corpora/random.bz2": "69a37c69ea1a77c38127de16424fd6e779b42e264dd964a011141d1505695198",
+      "research/composition-probes/middle-workers-open/onebyte.bz2": "fe83f12dd7b68f263d44f27080c7c21168eaca3ef9c5f54a73a061b262068bb8"
+    },
+    "args": [
+      "--settle",
+      "0",
+      "--unpinned",
+      "--prespin-ms",
+      "100",
+      "--sysfs-state"
+    ],
+    "settle": {
+      "seconds": 60,
+      "interval": 1
+    },
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    },
+    "builds": {
+      "research/composition-probes/p-fused-z-0540/i9/child.sh": "5059a53e7e503fb9fc8eb7a1c69e7615813d4358c429209885c2279c30a965d3"
+    }
+  }
+}

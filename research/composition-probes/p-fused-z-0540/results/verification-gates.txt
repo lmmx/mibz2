@@ -1,0 +1,59 @@
+Verification Gates — Front-Only Z Port on Qualified 0.5.40
+==========================================================
+
+Baseline (stock): 2791a628ebc6c0fd42ce40f86455119b1481cf64 (origin/master, 0.5.40)
+Candidate (z):    21ac2c822209c51ee7c3096d534006f310e2dcae (branch research/p-fused-z-0540)
+Patch:            research/composition-probes/p-fused-z-0540/patches/z-0540.patch
+Patch SHA-256:    2c971610e6936c6c138f2e9e158c4496640a40721bd5ac74bfd4723d14fe666c
+Tree ID (stock):  f5b2e2a5e7148e6246b6738a05dce61daf4d22490350463d1663f28bb54f8477
+Tree ID (z):      00e4ae2c6142fd78337ea3ab5142ba0be45909d9288e932f1101f74cacd76650
+Compiler:         rustc 1.99.1 (58cf8f9c3 2026-10-13)
+Attribution:      src/open/endpoint/out_scratch_flat/retained.rs UNTOUCHED (0 diff lines);
+                  position-composed Y and b2v9 excluded.
+
+1. Unit & Integration Tests
+   - cargo test --lib --locked:
+       407 passed, 0 failed, 7 ignored (pre-existing #[ignore] corpus/census tests)
+       0 skipped tests in joined / open / contiguous
+       Includes fixed maximum_claim_after_shipped_reader (src/joined/made.rs)
+       Includes new naive-oracle scan_long_word_flags_matches_naive_oracle (src/open/interval_rle.rs)
+       Includes contiguous shelf queue-return witness in frame_input_lends_queues_then_codes_unless_refused
+   - cargo test --test corpus --locked:         2 passed, 0 failed
+   - cargo test --test cpu_identity --locked:   4 passed, 0 failed
+   - cargo test --test decode --locked:        14 passed, 0 failed
+   - cargo test --test kernel_routes --features kernel-hits --locked: 2 passed, 0 failed
+
+2. Lint, Formatting, Feature Matrix & Buildability
+   - cargo clippy --lib --tests --locked -- -D warnings: 0 warnings
+   - rustfmt --edition 2021 --check (all modified/added files): PASS
+   - cargo check --no-default-features --locked: PASS
+   - cargo check --no-default-features --features out-scratch-flat --locked: PASS
+   - cargo check --no-default-features --features front-ranks --locked: PASS
+   - RUSTFLAGS="-C force-frame-pointers=yes" cargo build --release --lib --locked: FRAME_POINTERS_CODEGEN_OK
+   - Two crate copies in one binary (mibz2 + mibz2_copy_b): TWO_COPIES_OK len=7937675 fallback=false
+
+3. Exactness, Guard-Page & Malformed-Input Probes (Z0540 vs S0540)
+   - Guard-page start (FILL=1, 49 inputs):   49/49 bit-identical
+   - Guard-page end (FILL=255, 49 inputs):   49/49 bit-identical
+   - Whole decode (1, 2, 4, 10 workers + wikidata-x4): 90/90 bit-identical
+   - Malformed / damaged streams (1,500 mutations): 1500/1500 bit-identical (exact bytes & error codes)
+   - --cfg join_census across all 9 corpora (results/join-census-0540.txt):
+       0 differs ("dense front: the shipped rank front says otherwise" = 0 on every corpus)
+       wikidata-x4: 1724/1724 read by lane, 928 dense taken (923 fused beside lane), 928 constructor took
+       wikidata:     431/431 read by lane, 232 dense taken (230 fused beside lane), 232 constructor took
+       wikidata-h06: 142/142 read by lane, 136 dense taken (135 fused beside lane), 136 constructor took
+       records/random: cleanly routed to shipped reader (3/3 each)
+
+4. Allocation & Peak Heap Probes (Split Allocator, Z0540 vs S0540, results/memory-0540.txt)
+   - 1w peak: empty.bz2 -91.78%, bad.bz2 -91.78%, trunc.bz2 +3.38% (<= +5%),
+              text.bz2 -17.87%, wikidata -1.01%, wikidata-h06 -1.24%, wikidata-x4 -0.26%,
+              records/random +0.000%
+   - 2w/4w/10w (0ms and 5ms overlap):
+              10w wikidata-x4 -1.45% (-16.06 MB), wikidata -4.52%/-4.50%,
+              wikidata-h06 -6.19%/-6.37%, text -22.34%, records/random +0.000%
+   - Zero regressions > +5% across all worker counts and overlap modes.
+
+5. Independent Adversarial B5 & Soundness Review (Commit 4160c41a)
+   - Read-only reviewer verdict: PASS (0 B5, UB, soundness, lifetime, attribution,
+     caveat, or portability defects; confirmed retained.rs untouched and all 3 caveats resolved;
+     single minor test witness suggestion adopted in 21ac2c82).

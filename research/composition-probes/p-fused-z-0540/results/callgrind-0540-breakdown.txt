@@ -1,0 +1,86 @@
+=== wikidata ===
+--- S0540-D ---
+2,940,693,437 (100.0%)  PROGRAM TOTALS
+2,232,611,946 (75.92%)  /tmp/pfc-master-src/src/placed/contiguous/budget.rs:mibz2::placed::contiguous::budget::decode_direct_within [/tmp/pfc-screen/fresh-S0540-D]
+2,232,523,697 (75.92%)  /tmp/pfc-master-src/src/placed/contiguous.rs:mibz2::placed::contiguous::budget::decode_direct_within
+  594,310,248 (20.21%)  /tmp/pfc-master-src/src/runs/ranks.rs:mibz2::runs::ranks::front [/tmp/pfc-screen/fresh-S0540-D]
+  379,462,581 (12.90%)  /tmp/pfc-master-src/src/open/out_tail_tour.rs:mibz2::open::out_tail_tour::spell_inline_long_avx2 [/tmp/pfc-screen/fresh-S0540-D]
+   94,082,872 ( 3.20%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:mibz2::open::out_tail_tour::spell_inline_long_avx2
+   58,931,924 ( 2.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/../../stdarch/crates/core_arch/src/x86/ssse3.rs:mibz2::runs::ranks::front
+   55,563,130 ( 1.89%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/const_ptr.rs:mibz2::open::out_tail_tour::spell_inline_long_avx2
+   44,656,241 ( 1.52%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/../../stdarch/crates/core_arch/src/x86/sse2.rs:mibz2::runs::ranks::front
+   36,696,798 ( 1.25%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:mibz2::runs::ranks::front
+   32,697,693 ( 1.11%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mut_ptr.rs:mibz2::open::out_tail_tour::spell_inline_long_avx2
+   30,629,036 ( 1.04%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/const_ptr.rs:mibz2::runs::ranks::front
+   29,180,441 ( 0.99%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/../../stdarch/crates/core_arch/src/simd.rs:mibz2::runs::ranks::front
+594,310,248 (20.21%)  => /tmp/pfc-master-src/src/runs/ranks.rs:mibz2::runs::ranks::front (232x)
+         .                                           .push(super::super::interval_rle::SuffixBand {
+       390 ( 0.00%)                              && super::super::interval_rle::swar_u128_has_interior_quartet(
+         .                                           super::super::interval_rle::InteriorBand {
+     3,186 ( 0.00%)                                  super::super::interval_rle::scan_long_word_flags(bytes)
+   108,389 ( 0.00%)  => /tmp/pfc-master-src/src/open/interval_rle.rs:mibz2::open::interval_rle::scan_long_word_flags (354x)
+         .                                       super::super::interval_rle::scan_long_word_flags(bytes)
+--- Z0540-D ---
+2,479,914,529 (100.0%)  PROGRAM TOTALS
+1,771,827,451 (71.45%)  /home/antigravity/lmmx/mibz2/src/placed/contiguous/budget.rs:mibz2::placed::contiguous::budget::decode_direct_within
+1,771,745,462 (71.44%)  src/placed/contiguous.rs:mibz2::placed::contiguous::budget::decode_direct_within
+  492,373,464 (19.85%)  /home/antigravity/lmmx/mibz2/src/joined/front.rs:<mibz2::joined::front::Front>::read
+  489,340,940 (19.73%)  src/joined/front.rs:<mibz2::joined::front::Front>::read [/tmp/pfc-screen/fresh-Z0540-D]
+  478,342,127 (19.29%)  src/joined/dense.rs:<mibz2::joined::dense::Dense>::front [/tmp/pfc-screen/fresh-Z0540-D]
+  475,374,146 (19.17%)  /home/antigravity/lmmx/mibz2/src/joined/dense.rs:<mibz2::joined::dense::Dense>::beside
+  475,169,832 (19.16%)  src/joined/dense.rs:<mibz2::joined::dense::Dense>::beside [/tmp/pfc-screen/fresh-Z0540-D]
+  379,546,446 (15.30%)  src/joined/dense.rs:mibz2::joined::dense::appends [/tmp/pfc-screen/fresh-Z0540-D]
+  379,462,581 (15.30%)  src/open/out_tail_tour.rs:mibz2::open::out_tail_tour::spell_inline_long_avx2 [/tmp/pfc-screen/fresh-Z0540-D]
+  368,256,545 (14.85%)  src/joined/fused.rs:mibz2::joined::dense::appends
+   94,082,872 ( 3.79%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:mibz2::open::out_tail_tour::spell_inline_long_avx2
+   55,563,130 ( 2.24%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/const_ptr.rs:mibz2::open::out_tail_tour::spell_inline_long_avx2
+   48,924,540 ( 1.97%)  src/joined/dense.rs:mibz2::joined::dense::structure [/tmp/pfc-screen/fresh-Z0540-D]
+   32,974,956 ( 1.33%)  src/joined/dense.rs:mibz2::joined::dense::strips [/tmp/pfc-screen/fresh-Z0540-D]
+   32,697,693 ( 1.32%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mut_ptr.rs:mibz2::open::out_tail_tour::spell_inline_long_avx2
+          .           //! Reads FILE, times `decode_direct_within(&data, workers, usize::MAX, usize::MAX)`,
+          4 ( 0.00%)      let (out, fallback) = mibz2::placed::contiguous::decode_direct_within(&data, workers, usize::MAX, usize::MAX).unwrap();
+1,771,827,451 (71.45%)  => /home/antigravity/lmmx/mibz2/src/placed/contiguous/budget.rs:mibz2::placed::contiguous::budget::decode_direct_within (1x)
+         .           use crate::open::interval_rle::{Hit, RleMeta};
+=== wikidata-h06 ===
+--- S0540-D ---
+2,506,377,984 (100.0%)  PROGRAM TOTALS
+2,092,934,697 (83.50%)  /tmp/pfc-master-src/src/placed/contiguous/budget.rs:mibz2::placed::contiguous::budget::decode_direct_within [/tmp/pfc-screen/fresh-S0540-D]
+2,092,891,889 (83.50%)  /tmp/pfc-master-src/src/placed/contiguous.rs:mibz2::placed::contiguous::budget::decode_direct_within
+  628,097,640 (25.06%)  /tmp/pfc-master-src/src/runs/ranks.rs:mibz2::runs::ranks::front [/tmp/pfc-screen/fresh-S0540-D]
+  375,738,719 (14.99%)  /tmp/pfc-master-src/src/open/out_tail_tour.rs:mibz2::open::out_tail_tour::spell_inline_long_avx2 [/tmp/pfc-screen/fresh-S0540-D]
+   92,609,666 ( 3.69%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:mibz2::open::out_tail_tour::spell_inline_long_avx2
+   64,566,868 ( 2.58%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/../../stdarch/crates/core_arch/src/x86/ssse3.rs:mibz2::runs::ranks::front
+   57,909,499 ( 2.31%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/const_ptr.rs:mibz2::open::out_tail_tour::spell_inline_long_avx2
+   48,994,967 ( 1.95%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/../../stdarch/crates/core_arch/src/x86/sse2.rs:mibz2::runs::ranks::front
+   37,146,303 ( 1.48%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:mibz2::runs::ranks::front
+   33,455,349 ( 1.33%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/const_ptr.rs:mibz2::runs::ranks::front
+   32,910,408 ( 1.31%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/../../stdarch/crates/core_arch/src/simd.rs:mibz2::runs::ranks::front
+   32,717,854 ( 1.31%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mut_ptr.rs:mibz2::open::out_tail_tour::spell_inline_long_avx2
+          .           //! Reads FILE, times `decode_direct_within(&data, workers, usize::MAX, usize::MAX)`,
+          4 ( 0.00%)      let (out, fallback) = mibz2::placed::contiguous::decode_direct_within(&data, workers, usize::MAX, usize::MAX).unwrap();
+2,092,934,697 (83.50%)  => /tmp/pfc-master-src/src/placed/contiguous/budget.rs:mibz2::placed::contiguous::budget::decode_direct_within (1x)
+         .                                           .push(super::super::interval_rle::SuffixBand {
+     1,087 ( 0.00%)                              && super::super::interval_rle::swar_u128_has_interior_quartet(
+         .                                           super::super::interval_rle::InteriorBand {
+     2,934 ( 0.00%)                                  super::super::interval_rle::scan_long_word_flags(bytes)
+--- Z0540-D ---
+2,027,362,991 (100.0%)  PROGRAM TOTALS
+1,613,914,281 (79.61%)  /home/antigravity/lmmx/mibz2/src/placed/contiguous/budget.rs:mibz2::placed::contiguous::budget::decode_direct_within
+1,613,877,718 (79.60%)  src/placed/contiguous.rs:mibz2::placed::contiguous::budget::decode_direct_within
+  506,309,625 (24.97%)  /home/antigravity/lmmx/mibz2/src/joined/front.rs:<mibz2::joined::front::Front>::read
+  503,520,561 (24.84%)  src/joined/front.rs:<mibz2::joined::front::Front>::read [/tmp/pfc-screen/fresh-Z0540-D]
+  493,798,875 (24.36%)  src/joined/dense.rs:<mibz2::joined::dense::Dense>::front [/tmp/pfc-screen/fresh-Z0540-D]
+  491,516,250 (24.24%)  /home/antigravity/lmmx/mibz2/src/joined/dense.rs:<mibz2::joined::dense::Dense>::beside
+  491,365,199 (24.24%)  src/joined/dense.rs:<mibz2::joined::dense::Dense>::beside [/tmp/pfc-screen/fresh-Z0540-D]
+  416,341,572 (20.54%)  src/joined/dense.rs:mibz2::joined::dense::appends [/tmp/pfc-screen/fresh-Z0540-D]
+  406,697,476 (20.06%)  src/joined/fused.rs:mibz2::joined::dense::appends
+  375,738,719 (18.53%)  src/open/out_tail_tour.rs:mibz2::open::out_tail_tour::spell_inline_long_avx2 [/tmp/pfc-screen/fresh-Z0540-D]
+   92,609,666 ( 4.57%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:mibz2::open::out_tail_tour::spell_inline_long_avx2
+   57,909,499 ( 2.86%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/const_ptr.rs:mibz2::open::out_tail_tour::spell_inline_long_avx2
+   48,989,756 ( 2.42%)  src/joined/dense.rs:mibz2::joined::dense::structure [/tmp/pfc-screen/fresh-Z0540-D]
+   32,717,854 ( 1.61%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mut_ptr.rs:mibz2::open::out_tail_tour::spell_inline_long_avx2
+   19,216,435 ( 0.95%)  src/joined/dense.rs:mibz2::joined::dense::strips [/tmp/pfc-screen/fresh-Z0540-D]
+    27,915 ( 0.00%)  => src/joined/dense.rs:mibz2::joined::dense::count (1x)
+    27,960 ( 0.00%)  => src/joined/dense.rs:<mibz2::joined::dense::Block>::declined (1x)
+ 2,542,713 ( 0.13%)  => src/joined/dense.rs:<mibz2::joined::dense::Dense>::front (1x)
+       102 ( 0.00%)  => src/joined/dense.rs:<mibz2::joined::dense::Dense>::takes (1x)
