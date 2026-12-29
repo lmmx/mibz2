@@ -542,3 +542,34 @@ physical locations, 32-byte transfer, controls and checks. Require the
 same overall gate as I1. No third I price unless it passes or at least
 20% of the stock loop references vanish with no inclusive induction Ir
 regression, supporting a specifically named further removal.
+
+## J. The symbols occupy the graph before it exists
+
+F1 co-locates temporary phrases with future links, but opportunity at
+2 MiB declined in the two other cache sizes. Test another distinct
+lifetime covering one of the remaining streams. After the pre-existing
+rank front, CompactSymbols can be relinquished before the first write
+to the graph. At that point both the old arena header and its node
+space are dead from the symbols' perspective. Feed ordinary symbol
+chunks to that same allocation as bytes, using a temporary safe slice.
+Do not recode, classify, move MTF or construct bitmaps during Huffman
+decoding. Unlike F1 and F3 on the other branch, retain every symbol
+and the ordinary rank producer. Do not change frame count, pending
+pages, queue exchange, scheduling, fallback or entropy kernels.
+
+Use words of u32 and an initialized byte view via the source helper.
+An owned or borrowed Rust slice must end before writing a single link.
+Keep the reread rule in FRAMES. A late refusal may already have lost
+all symbols. No new unsafety, allocator type punning or extra library.
+Re-run every real even program and the direct simulated price.
+J0 matched storage without co-location on F1. J1 with co-location on
+F1. Compare to both F1 and FRAMES, with the latter decisive. Preserve
+pre/post exports and the verified route even in J0. Include all work
+through output. Require >=8% lower 2 MiB inclusive attempt data fills
+incremental to F1 and >=18% lower than FRAMES at <=2% more attempt Ir
+or pass the original constructor time gate for further development.
+Report logical extents, both 256 KiB and 16 MiB sensitivity for a
+keeper and matched six serial pairs as before. A survivor gets the
+fresh W4 development comparison. No inference that a simulator saving
+is a change in physical traffic. Further combinations require a
+separate freeze. Count the provisioning-only control within the budget.
