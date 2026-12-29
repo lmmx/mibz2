@@ -663,3 +663,22 @@ it is to justify replacing the pending frame protocol. Keep a
 stock-relative lead separate if it does not clear the latter. Use only
 matched widths and verify the hash. After this the only path to a
 new nomination over FRAMES is a distinct paid representation.
+
+## Search space before spending the last four builds
+
+Use the already exported post-edit programs for an *opportunity census*,
+without an online constructor or writer. No paid design or benchmark
+in this step. A first hypothesis is that an ordered unit spanning
+several whole return words is itself a reusable handle. This differs
+from packing each word by width, collapsing pairs by gathering on the
+link graph, and settled-word CRCs. A second is that an earlier run
+of ranks allows return links and spelling to disappear together.
+Check at the actual boundaries, including segment/padding loss, and
+also under deliberately relaxed boundaries. Analyze literal, long and
+all work separately. Count equal payloads and exact identities. No
+cross-block or ×4 prior. Discard if even free suppression within
+the measured scope cannot plausibly give a 3% whole signal.
+Expose the difference between potential and available predictors.
+Any online trial will first be frozen, charged as a constructor and
+verified against the unchanged words. Held and external data remain
+out of scope at this checkpoint.

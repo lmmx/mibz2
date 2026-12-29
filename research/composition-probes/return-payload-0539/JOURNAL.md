@@ -703,3 +703,21 @@ page count in FRAMES before mutating any data. Its reader now accepts
 96 or 96 with precisely bit 30 set, consistent with the serialized
 format. The independent decoder rejected all six corruptions again on
 J1 at their intended signals, including the payload, pages and CRC.
+
+### Stopped at the owner's checkpoint, 12:28 UTC
+
+No further candidate. The complete default J1 unit and integration run
+under the VM quota passed 455 tests, nine ignored, 28 test binaries.
+The earlier unrestricted topology failure remains in the record.
+
+The opportunity census already in progress finished. For complete
+page-aligned groups of 2/4/8/16/32/64 names an unlimited exact lookup
+of earlier aligned groups covers 90.99/30.71/11.54/4.78/1.52/0.25%
+of visits. Earlier unaligned sources (even across pages) raise the
+8-code share to 33.34%. Restrict that to a source beginning at either
+adjacent rank and already complete, and it is 28.14%. Requiring the
+unit difference through every step gives 25.00% of visits and 17.94%
+of output. Each statistic uses the actual edited labels within one
+block only. There is no free index, readiness information, unaligned
+probe, copy, CRC or elimination of chase. No online version was built
+or costed. Preserve this as a censored observation without a forecast.
