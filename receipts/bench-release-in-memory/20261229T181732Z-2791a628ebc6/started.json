@@ -1,0 +1,18 @@
+{
+ "args": "v0.5.40",
+ "attempt": "bench-release-in-memory/20261229T181732Z-2791a628ebc6",
+ "branch": "master",
+ "eta": "2026-12-29T18:57:32Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 2400,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-release-in-memory-20261229T181720Z.log",
+ "overdue_at": "2026-12-29T19:37:32Z",
+ "overrun_factor": 2,
+ "pin": "2791a628ebc6c0fd42ce40f86455119b1481cf64",
+ "recipe": "bench-release-in-memory",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-29T18:17:32Z"
+}
