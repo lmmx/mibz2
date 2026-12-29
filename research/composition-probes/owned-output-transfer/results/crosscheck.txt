@@ -1,0 +1,20 @@
+base matches git apply []
+ring matches git apply ['src/placed/contiguous.rs']
+coverage matches git apply ['src/placed/contiguous/budget.rs']
+ring+coverage matches git apply ['src/placed/contiguous.rs', 'src/placed/contiguous/budget.rs']
+x4 base handoff 151239299 growth 0 faults 211804
+x4 ring handoff 15645821 growth 0 faults 210581
+x4 coverage handoff 148392484 growth 0 faults 211647
+x4 joint handoff 15885089 growth 0 faults 210687
+d1200 base handoff 94111566 growth 0 faults 223425
+d1200 ring handoff 10186080 growth 0 faults 222571
+d1200 coverage handoff 92229823 growth 0 faults 223358
+d1200 joint handoff 9541420 growth 0 faults 222306
+trail base handoff 4106240 growth 148648000 faults 83464
+trail ring handoff 4626688 growth 148648000 faults 83451
+trail coverage handoff 2874368 growth 0 faults 64103
+trail joint handoff 4626688 growth 0 faults 65305
+alerts base handoff 3784704 growth 8732119 faults 19542
+alerts ring handoff 3579360 growth 8732119 faults 19516
+alerts coverage handoff 3311616 growth 0 faults 19415
+alerts joint handoff 2869728 growth 0 faults 19299
