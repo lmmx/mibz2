@@ -56,6 +56,32 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         spans.len(),
         spans.last().unwrap().stream + 1
     );
+    // The marker is an item of its own. Asking for a range that ends on
+    // its first bit stops before it. Asking to read through it returns it.
+    let first = &spans[0];
+    let tail = spans.iter().take_while(|b| b.stream == first.stream).last().unwrap();
+    let k = Kernels::detect();
+    let mut joined = vec![7];
+    let before = decode_blocks(&data, first.start_bit, tail.end_bit, first.level, k, &mut joined)?;
+    assert!(!before.stream_end);
+    assert_eq!(before.end, tail.end_bit);
+    assert_eq!(&joined[1..], &raw[..raw.len()/2]);
+    let through = decode_blocks(&data, first.start_bit, data.len() as u64 * 8, first.level, k, &mut Vec::new())?;
+    assert!(through.stream_end);
+    assert_eq!(through.end, tail.end_bit+80);
+    assert_eq!(before.blocks, through.blocks);
+    let check = combine(through.blocks.iter().map(|x| x.2));
+    assert_eq!(check, through.stored_combined);
+    let mut trailer = data.clone();
+    let b = tail.end_bit as usize + 48;
+    trailer[b / 8] ^= 128 >> (b % 8);
+    joined.truncate(1);
+    let changed = decode_blocks(&trailer, first.start_bit, data.len() as u64 * 8, first.level, k, &mut joined)?;
+    assert_eq!(changed.blocks, before.blocks);
+    assert_ne!(changed.stored_combined, check);
+    assert!(matches!(decode(&trailer).unwrap_err().kind, ErrorKind::StreamCrc {..}));
+    assert_eq!(joined.len(), raw.len()/2+1);
+    println!("marker starts at {}, through ends at {}. Stored {:08x}, computed {:08x}, altered {:08x} still returned by range", before.end, through.end, through.stored_combined, check, changed.stored_combined);
     let s = &spans[1];
     assert_eq!(
         decode_blocks(

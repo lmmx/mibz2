@@ -7741,7 +7741,7 @@ a1e2217f6c0e7a	docs/site/blog/2026-11-17-modelling-the-cache-to-rightsize-worker
 6de3a423af6c2d	docs/site/blog/2026-11-17-modelling-the-cache-to-rightsize-workers-notes.md#L128	prose	5. Topology and transfer	-	N.
 a36f1974d83b0a	docs/site/blog/2026-11-17-modelling-the-cache-to-rightsize-workers-notes.md#L128	prose	5. Topology and transfer	-	Lynch, O.
 360aa165cba9dc	docs/site/blog/2026-11-17-modelling-the-cache-to-rightsize-workers-notes.md#L128	prose	5. Topology and transfer	-	Mutlu and Y.
-6de3a423af6c2d	docs/site/blog/2026-11-17-modelling-the-cache-to-rightsize-workers-notes.md#L128	prose	5. Topology and transfer	-	N.
+6de3a423af6c2d.2	docs/site/blog/2026-11-17-modelling-the-cache-to-rightsize-workers-notes.md#L128	prose	5. Topology and transfer	-	N.
 d97045241e652f	docs/site/blog/2026-11-17-modelling-the-cache-to-rightsize-workers-notes.md#L128	prose	5. Topology and transfer	TV	"Patt, [""A Case for MLP-Aware Cache Replacement""](https://doi.org/10.1109/ISCA.2006.5), ISCA 2006: misses differ in cost with memory-level parallelism."
 41ae216a1e09f0	docs/site/blog/2026-11-17-modelling-the-cache-to-rightsize-workers-notes.md#L129	prose	5. Topology and transfer	-	- C.
 9525c2475c6115	docs/site/blog/2026-11-17-modelling-the-cache-to-rightsize-workers-notes.md#L129	prose	5. Topology and transfer	-	Xu, X.
@@ -7758,7 +7758,7 @@ a53cf7aba7696a	docs/site/blog/2026-11-17-modelling-the-cache-to-rightsize-worker
 745d36ca5fffa1	docs/site/blog/2026-11-17-modelling-the-cache-to-rightsize-workers-notes.md#L131	prose	5. Topology and transfer	-	Gecsei, D.
 ffaaa50d9d890e	docs/site/blog/2026-11-17-modelling-the-cache-to-rightsize-workers-notes.md#L131	prose	5. Topology and transfer	-	R.
 fb8722d2b1cb60	docs/site/blog/2026-11-17-modelling-the-cache-to-rightsize-workers-notes.md#L131	prose	5. Topology and transfer	-	Slutz and I.
-46d3f8ae4150a8	docs/site/blog/2026-11-17-modelling-the-cache-to-rightsize-workers-notes.md#L131	prose	5. Topology and transfer	-	L.
+46d3f8ae4150a8.2	docs/site/blog/2026-11-17-modelling-the-cache-to-rightsize-workers-notes.md#L131	prose	5. Topology and transfer	-	L.
 15ed7ddfa35497	docs/site/blog/2026-11-17-modelling-the-cache-to-rightsize-workers-notes.md#L131	prose	5. Topology and transfer	-	"Traiger, [""Evaluation Techniques for Storage Hierarchies""](https://doi.org/10.1147/sj.92.0078), IBM Systems Journal, 1970."
 7056580a9a8d0a	docs/site/blog/2026-11-17-modelling-the-cache-to-rightsize-workers.md#L1	markup		-	---
 d3f2790b9e289d	docs/site/blog/2026-11-17-modelling-the-cache-to-rightsize-workers.md#L2-L5	prose		SVG	"title: ""Modelling the cache to rightsize workers"" image: assets/social/blog-2026-11-17-modelling-the-cache-to-rightsize-workers.png description: ""mibz2 now runs fewer workers than threads on a ten-core desktop and finishes sooner, while a cache model is tested to pick the count on any machine."" releases: [""0.5.4""]"

@@ -25,6 +25,7 @@ decl=tsv('declarations','source kind signature')
 links=tsv('citations','source line text destination')
 claims={}
 counts=collections.Counter()
+identities=collections.Counter()
 classes={
 'P':'Python|mibz2\\.|BZ2Decompressor|readline|readinto|verified|PyPI|abi3|TextIO|GIL',
 'E':'checksum|CRC|ErrorKind|truncat|malformed|refus|trailing data|invaliddata|randomised',
@@ -132,6 +133,8 @@ for path in files:
     for a,z,k,s in block:
         if k=='heading':section=s.lstrip('# ')[:100]
         uid=digest((path+'|'+str(a)+'|'+str(z)+'|'+s).encode())[:14]
+        identities[uid]+=1
+        if identities[uid]>1:uid+="."+str(identities[uid])
         counts[key]+=1
         if k=='svg':assets(path,a,k,s)
         claims[key](uid,link(path,a,z),k,section,themes(s+' '+section) or '-',s)

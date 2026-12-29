@@ -1,0 +1,360 @@
+diff --git a/README.md b/README.md
+index 707960aed..84ec481f0 100644
+--- a/README.md
++++ b/README.md
+@@ -11,10 +11,11 @@ Within a block, each step of the ordinary inverse BWT tells us where to look nex
+ mibz2 can turn long runs in the last column into shortcuts. It can also follow
+ several chains on one core, so one lookup can be under way while another waits.
+ 
+-- Its output is byte for byte libbzip2's, and every block CRC and stream CRC is checked.
+-- It runs on any x86-64 or aarch64 CPU. Its SIMD kernels (AVX2, PCLMULQDQ) are chosen at
+-  run time, and each has a portable scalar twin.
+-- It depends on std only.
++- For supported streams a full decode gives libbzip2's bytes and checks
++  every block CRC and stream CRC.
++- The decoder chooses SIMD kernels at run time on x86-64 and little-endian
++  aarch64. It also has scalar paths.
++- The default Rust library depends on std only.
+ 
+ It was written in [wikidata-pq](https://github.com/lmmx/wikidata-pq), whose split decodes
+ the Wikidata dump with it (`WIKIDATA_BZ2_DECODER=native`), and moved here with its history
+@@ -132,22 +133,20 @@ explicitly: `BzReader::parallel_planned(r, plan, slots, kernels)` or
+ - `Io` (from a `BzReader`'s source), `RangeOvershoot`, `Cancelled`, and `Internal`
+   (a caught panic: a bug).
+ 
+-The bytes before an error are exactly the stream's up to the bad block.
++Earlier successful reads give a prefix of the decoded bytes.
+ 
+ ## Choices
+ 
+-The format is libbzip2 1.0.8's, with every check it makes. Four choices differ from it,
+-and each has its own error:
++The tests compare the output with libbzip2 1.0.8.
+ 
+-- **randomised blocks** (written only by bzip2 0.9.0 and earlier, before 1999) are
+-  refused;
+-- **bytes after the last stream** that do not begin another stream are an error. lbzip2
+-  and bzip2 ignore them. Refusing them means nothing after a stream is ever silently
+-  dropped;
+-- an **oversubscribed Huffman code** pointing past the alphabet, where libbzip2 reads a
+-  stale table entry, is an error;
+-- a block whose **compressed form passes 64 MiB** is an error. A real block is at most
+-  about 4.2 MB.
++- **Randomised blocks** are refused.
++- **Extra bytes** after a stream must begin another stream in a full
++  decode. The incremental Python decoder stops after one stream.
++- **Huffman lookups** must stay within the block's alphabet.
++- **Streaming lookahead** is limited to 64 MiB. A slice in memory can
++  supply all remaining input in one view.
++
++See [what is checked and when](https://lmmx.github.io/mibz2/concepts/checks/).
+ 
+ ## How it works
+ 
+@@ -170,12 +169,11 @@ table is needed, `bwt::Segmented` can split it into 512 segments and walk
+ 
+ ## Prior work
+ 
+-- **The format and its checks are libbzip2's** (Julian Seward, bzip2 1.0.8,
+-  `decompress.c`). This decoder follows its decoding rules and makes each of its checks,
+-  in its terms. Its Huffman decode tables are built as `BZ2_hbCreateDecodeTables` builds
+-  them, so a stream libbzip2 refuses is refused here too. It is a separate implementation
+-  in Rust, not a port of libbzip2's code. The tests use libbzip2 itself (the `bzip2`
+-  crate's bundled 1.0.8) as the oracle.
++- **The format** is Julian Seward's bzip2 1.0.8. Compare the canonical
++  Huffman tables with `BZ2_hbCreateDecodeTables`. mibz2 also builds a
++  table of short prefixes so it can decode several symbols in one lookup.
++  The tests use libbzip2 itself (the `bzip2` crate's bundled 1.0.8) as
++  the oracle for this independent Rust implementation.
+ - **Interleaving several traversals of one BWT inversion** on one thread, so that
+   out-of-order execution keeps their loads in flight, is Kärkkäinen, Kempa and Puglisi's
+   idea: "Slashing the Time for BWT Inversion", DCC 2012, pp. 99–108.
+diff --git a/docs/site/concepts/checks.md b/docs/site/concepts/checks.md
+index ad46fc60a..f6c2d5dea 100644
+--- a/docs/site/concepts/checks.md
++++ b/docs/site/concepts/checks.md
+@@ -7,8 +7,8 @@ description: "Which CRCs mibz2 checks and when, what its errors report, and the
+ ## Block CRCs, before the block's bytes
+ 
+ Every block's CRC is checked before any of that block's bytes are returned. A block whose
+-CRC does not match returns none of its bytes: the error comes instead. The bytes returned
+-before an error are exactly the stream's up to the bad block.
++CRC does not match returns none of its bytes: the error comes instead. Earlier successful reads give a prefix of the
++output. How much you have already read depends on the way you read it.
+ 
+ ## Stream CRCs, at the stream's end
+ 
+@@ -22,8 +22,23 @@ instead of a partial result. Rust's `scan` checks the combination of the stored
+ block CRCs as it reaches each trailer. Only decoding a block checks those stored
+ bits against its bytes.
+ 
+-In Python, [`BZ2Reader.verified`][mibz2.BZ2Reader.verified] turns true only when a read
+-returns the end with every block's and stream's CRC matched.
++In Python, open the file in binary mode and look at
++[`f.raw.verified`][mibz2.BZ2Reader.verified]. This tells you whether the
++decoder has reached the end with every checksum matched. Try asking
++for exactly as many bytes as you put in.
++
++```pycon
++>>> import bz2, io, mibz2
++>>> compressed = bz2.compress(b"abc")
++>>> with mibz2.open(io.BytesIO(compressed), threads=1) as f:
++...     first = f.read(3), f.raw.verified
++...     last = f.read(1), f.raw.verified
++>>> first, last
++((b'abc', False), (b'', True))
++```
++
++After three bytes the first read had what it wanted. The next read
++asked for another byte and found the end.
+ 
+ ## Where an error was found
+ 
+@@ -37,7 +52,7 @@ it encodes fails a check.
+ The error kinds (`ErrorKind`):
+ 
+ - the input: `Empty`, `NotBz2`, `Truncated`, `TrailingData`;
+-- each of libbzip2's block checks: `BadBlockMagic`, `BadOrigPtr`, `NoSymbols`,
++- checks on block headers, tables, symbols and runs: `BadBlockMagic`, `BadOrigPtr`, `NoSymbols`,
+   `BadGroups`, `BadSelectors`, `BadSelector`, `BadCodeLength`, `BadHuffmanCode`,
+   `SelectorOverrun`, `RunTooLong`, `BlockTooLong`, `RunUnfinished`;
+ - `BlockCrc` and `StreamCrc`, with the stored and computed values;
+@@ -47,12 +62,13 @@ The error kinds (`ErrorKind`):
+ 
+ ## What is decoded, and what is refused
+ 
+-The format is libbzip2 1.0.8's, with every check it makes: bzip2 1.0 and later output.
+-Four choices differ from it, and each has its own error:
++The tests compare decoded bytes with libbzip2 1.0.8. Take care when
++comparing errors. A command, a library call and a streaming scanner
++don't all have the same job.
+ 
+-| input | libbzip2 | mibz2 |
+-|---|---|---|
+-| randomised blocks (written only by bzip2 0.9.0 and earlier, before 1999) | decoded | refused (`Randomised`) |
+-| bytes after the last stream that do not begin another stream | ignored | an error (`TrailingData`): nothing after a stream is silently dropped |
+-| an oversubscribed Huffman code pointing past the alphabet | a stale table entry read | an error |
+-| a block whose compressed form passes 64 MiB (a real block is at most about 4.2 MB) | decoded | an error (`BlockTooLarge`) |
++| Case | What to expect |
++|---|---|
++| Old randomised blocks | libbzip2 can decode these. mibz2 returns `Randomised`. |
++| Extra bytes after a stream | A full decode expects another stream or EOF. Unrelated trailing data is an error. An incremental `BZ2Decompressor` stops after one stream and can give you the rest in `unused_data`. |
++| A Huffman code indexes past the current alphabet | mibz2 rejects the lookup. libbzip2's decoder checks the index against the maximum alphabet size. |
++| The streaming scanner still needs more input at its 64 MiB lookahead limit | The scanner can report `BlockTooLarge`. A slice already in memory can expose all remaining bytes at once. The limit belongs to the scanner's request for more input. |
+diff --git a/docs/site/concepts/index.md b/docs/site/concepts/index.md
+index d197b97da..2fe8f8756 100644
+--- a/docs/site/concepts/index.md
++++ b/docs/site/concepts/index.md
+@@ -4,8 +4,8 @@ description: "What mibz2 decodes, what it checks, and how it decodes in parallel
+ 
+ # Concepts
+ 
+-mibz2 decodes bzip2 as libbzip2 1.0.8 defines it, byte for byte, with every check
+-libbzip2 makes, and decodes several blocks at once.
++mibz2 can work on several bzip2 blocks at once. A full decode checks
++each block against its CRC and checks the CRCs in stream order.
+ 
+ - [Decoder stages](../stages/index.md): the pipeline's eight stages from Huffman to settle,
+   with KaTeX mathematics, linked Lean definitions and Rust functions, i9 cycle shares at
+@@ -18,7 +18,7 @@ libbzip2 makes, and decodes several blocks at once.
+   waits overlap. The lanes, the prefetch, the per-step cost that binds next, and the
+   measurements.
+ - [What is checked, and when](checks.md): block CRCs, stream CRCs, what an error reports,
+-  and the four inputs mibz2 refuses where libbzip2 does not.
++  and where the decoder's rules differ from libbzip2's.
+ - [How it works](how-it-works.md): threads, Open's eight-stage pipeline, deferred direct
+   placement, fallback walks, Lean proofs, and SIMD kernels.
+ - [Prior work](prior-work.md): libbzip2; Kärkkäinen, Kempa and Puglisi (DCC 2012);
+diff --git a/docs/site/concepts/prior-work.md b/docs/site/concepts/prior-work.md
+index f712ff486..5899fab77 100644
+--- a/docs/site/concepts/prior-work.md
++++ b/docs/site/concepts/prior-work.md
+@@ -4,12 +4,11 @@ description: "The work mibz2 builds on: libbzip2's format and checks, Kärkkäin
+ 
+ # Prior work
+ 
+-- **The format and its checks are libbzip2's** (Julian Seward, bzip2 1.0.8,
+-  `decompress.c`). mibz2 follows its decoding rules and makes each of its checks, in its
+-  terms. Its Huffman decode tables are built as `BZ2_hbCreateDecodeTables` builds them,
+-  so a stream libbzip2 refuses is refused here too. It is a separate implementation in
+-  Rust, not a port of libbzip2's code. The tests use libbzip2 itself (the `bzip2` crate's
+-  bundled 1.0.8) as the oracle.
++- **The format** is Julian Seward's bzip2 1.0.8. Compare the canonical
++  Huffman tables with `BZ2_hbCreateDecodeTables`. mibz2 also builds a
++  table of short prefixes so it can decode several symbols in one lookup.
++  The tests use libbzip2 itself (the `bzip2` crate's bundled 1.0.8) as
++  the oracle for this independent Rust implementation.
+ - **Interleaving several traversals of one BWT inversion** on one thread, so that
+   out-of-order execution keeps their loads in flight, is Kärkkäinen, Kempa and Puglisi's
+   idea: "Slashing the Time for BWT Inversion", DCC 2012, pp. 99–108.
+diff --git a/docs/site/getting-started/which-api.md b/docs/site/getting-started/which-api.md
+index aaaed2bca..da22ec7a3 100644
+--- a/docs/site/getting-started/which-api.md
++++ b/docs/site/getting-started/which-api.md
+@@ -4,14 +4,18 @@ description: "Which mibz2 decoding API to use: decode_parallel, the in-memory re
+ 
+ # Which API should I use?
+ 
+-mibz2 has four ways to decode on many threads. They produce the same bytes and report the same errors at the same places; they differ in where the input comes from and where the output goes.
++Where are the compressed bytes? Do you want the whole result, or can
++you use it a block at a time? The first three rows choose a way to
++decode. The last shows how to borrow the output of a reader or push
++decoder. They agree on the bytes of a successful decode. A reader can
++give you some of them before [reporting an error](../concepts/checks.md).
+ 
+ | you have | you want | use (Rust) | use (Python) |
+ |---|---|---|---|
+ | the whole .bz2 in memory | the whole output in memory | `mibz2::decode_parallel(&data, threads)` | `mibz2.decompress(data)` |
+ | the whole .bz2 in memory | to process the output as it arrives, in bounded memory | `BzReader::parallel_in_memory(data, threads)` | — |
+ | a file, pipe or socket | to process the output as it arrives | `BzReader::parallel(reader, threads)` | `mibz2.open(path_or_file)` |
+-| any of the above | the decoded blocks without a copy | `fill_buf` on either reader, or `StreamDecoder::next_block` | — |
++| a reader or push decoder | to borrow a decoded block without copying it | `fill_buf` on either reader, or `StreamDecoder::next_block` | — |
+ 
+ ## Recommendations
+ 
+diff --git a/docs/site/index.md b/docs/site/index.md
+index 1044ad5f1..41cc082ff 100644
+--- a/docs/site/index.md
++++ b/docs/site/index.md
+@@ -31,10 +31,11 @@ we can work out shortcuts for them together. One lookup can then give us a
+ whole word. We still have to look up the next word, so it pays to have several
+ walks on the go here too. [Watch nine steps become one](concepts/film.md#first-return).
+ 
+-- Its output is byte for byte libbzip2's, and every block CRC and stream CRC is checked.
+-- It runs on any x86-64 or aarch64 CPU. Its SIMD kernels (AVX2, PCLMULQDQ) are chosen at
+-  run time, and each has a portable scalar twin.
+-- The library depends on std only.
++- For supported streams a full decode gives libbzip2's bytes and checks
++  every block CRC and stream CRC.
++- The decoder chooses SIMD kernels at run time on x86-64 and little-endian
++  aarch64. It also has scalar paths.
++- The default Rust library depends on std only.
+ 
+ <!--
+ ```python
+diff --git a/docs/site/reference/rust.md b/docs/site/reference/rust.md
+index 8f02b3343..a21cdec68 100644
+--- a/docs/site/reference/rust.md
++++ b/docs/site/reference/rust.md
+@@ -29,7 +29,20 @@ for span in mibz2::scan(&data) {
+     let mut part = Vec::new();
+     let range = mibz2::decode_blocks(&data, span.start_bit, span.end_bit, span.level,
+                                       mibz2::Kernels::detect(), &mut part)?;
+-    // range.blocks: each block's (start bit, end bit, CRC); mibz2::combine(...) gives a
+-    // stream's combined CRC from its blocks'
++    assert_eq!(range.blocks, [(span.start_bit, span.end_bit, span.crc)]);
++    assert!(!range.stream_end);
+ }
+ ```
++
++Where did the stream CRC go? The bit after the last block is the
++**start** of the end marker. The range in the example stops just
++before it. A range that takes in the marker returns `stream_end = true`
++and the CRC it read there in `stored_combined`. It can stop there even
++if another stream follows.
++
++The caller may have decoded only the last block. To check a whole stream
++you need all its block CRCs in order. Start at zero. Rotate left by one
++bit and XOR in the next block CRC each time. `mibz2::combine` does this
++fold for you. Compare its result with the stored value and start again
++at zero for the next stream. Exhausting `scan` checks the same fold of
++the **stored** block CRCs. Decoding checks the blocks' actual bytes.
+diff --git a/src/lib.rs b/src/lib.rs
+index 03d0359f8..6a22af30a 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -3,7 +3,7 @@
+ //! core overlap the waits. Full decodes check block and stream CRCs.
+ //! The library runs on an x86-64 or aarch64
+ //! CPU. The SIMD kernels (AVX2 and PCLMULQDQ on x86-64, NEON and PMULL on little-endian
+-//! aarch64) are chosen at run time, each with a portable scalar twin. No dependencies beyond std.
++//! aarch64) are chosen at run time. The default library depends on std only.
+ //!
+ //! # Use
+ //!
+@@ -14,7 +14,7 @@
+ //! let text = mibz2::decode(&data)?;
+ //! let same = mibz2::decode_parallel(&data, 4)?;
+ //! # assert_eq!(text, same);
+-//! // a file as a `Read`, as a `Read`: on this thread, or block-parallel
++//! // a file as a `Read`, with a feeder thread
+ //! let mut out = Vec::new();
+ //! mibz2::BzReader::parallel(std::fs::File::open("file.bz2")?, 4).read_to_end(&mut out)?;
+ //! // the blocks without decoding them, then any range of whole blocks, on any thread
+@@ -33,7 +33,7 @@
+ //!   blocks lent without a copy by [`StreamDecoder::next_block`] ([`BlockGuard`]);
+ //! - [`scan`] and [`decode_blocks`]: a .bz2's block boundaries, then ranges of whole
+ //!   blocks decoded independently (a caller's own parallelism);
+-//! - [`Error`] and [`ErrorKind`]: what is wrong with the input, and where (block, bit);
++//! - [`Error`] and [`ErrorKind`]: the error kind and, when known, a block and bit;
+ //! - [`Kernels`]: the SIMD kernels, detected or forced scalar;
+ //! - [`bwt::InverseBwt`]: the inverse-BWT kernel, swappable.
+ //!
+@@ -56,11 +56,11 @@
+ //!
+ //! # Prior work
+ //!
+-//! - **The format and its checks are libbzip2's** (Julian Seward; bzip2 1.0.8,
+-//!   `decompress.c`): this decoder follows its decoding rules and makes every check it
+-//!   makes, in its terms (its Huffman decode tables are built as `BZ2_hbCreateDecodeTables`
+-//!   builds them), so a stream libbzip2 refuses is refused here too. It is a separate
+-//!   implementation, not a port of its code.
++//! - **The format** is Julian Seward's bzip2 1.0.8. Compare the canonical
++//!   tables with `BZ2_hbCreateDecodeTables`. This independent Rust decoder
++//!   also uses a table of short prefixes so one lookup can yield several
++//!   symbols. The tests compare decoded bytes with libbzip2 and check
++//!   malformed inputs.
+ //! - **Interleaved traversals of one BWT inversion** on one thread are Kärkkäinen, Kempa
+ //!   and Puglisi's: "Slashing the Time for BWT Inversion", DCC 2012, pp. 99-108 (who add a
+ //!   two-characters-per-lookup table and "Precopy", not used here). What is particular
+@@ -71,14 +71,14 @@
+ //!
+ //! # Choices
+ //!
+-//! The format is libbzip2 1.0.8's, with these choices, each its own error:
+-//! - **randomised blocks** (written only by bzip2 0.9.0 and earlier) are refused;
+-//! - **bytes after the last stream** that do not begin another stream are an error
+-//!   (lbzip2 and bzip2 ignore them), so nothing after a stream is ever silently dropped;
+-//! - an **oversubscribed Huffman code** whose code points past the alphabet (where
+-//!   libbzip2 reads a stale table entry) is an error;
+-//! - a block whose **compressed form passes 64 MiB** is an error (a real block is at most
+-//!   about 4.2 MB; only a code-length table padded with no-op steps could be longer).
++//! - Randomised blocks are refused.
++//! - Extra data after a stream must begin another stream in a full decode.
++//! - Huffman lookups must stay within the block's alphabet.
++//! - The streaming scanner can ask for up to 64 MiB of lookahead. If that
++//!   still isn't enough it can report `BlockTooLarge`. A slice can expose
++//!   all remaining input at once.
++//! - A range check covers the decoded blocks. If you read a trailer, compare
++//!   its stored CRC with [`combine`] over **all** the stream's blocks in order.
+ 
+ // Diagnostic only (`kernel-hits`): which kernels a decode executed. `kernel_hit!(Site)` is
+ // nothing without the feature
+diff --git a/zensical.toml b/zensical.toml
+index c2ac9dae7..5572f0c8e 100644
+--- a/zensical.toml
++++ b/zensical.toml
+@@ -331,10 +331,10 @@ name = "Behind the scenes"
+ [project.plugins.llmstxt]
+ full_output = "llms-full.txt"
+ markdown_description = """
+-mibz2 is a bzip2 decoder, block-parallel, its inverse BWT walked as interleaved chains
+-within each block, with byte-for-byte libbzip2 output and every block and stream CRC
+-checked, from Python (`mibz2.decompress`, `mibz2.open`) or Rust (`mibz2::decode`,
+-`mibz2::BzReader`). Install with `pip install mibz2` or `cargo add mibz2`. Each link below
++mibz2 decodes bzip2. It can work on several blocks at once. Within a block,
++it can shorten a walk through a table and overlap the remaining lookups.
++Full decodes check block and stream CRCs. Use Python (`mibz2.decompress`,
++`mibz2.open`) or Rust (`mibz2::decode`, `mibz2::BzReader`). Install with `pip install mibz2` or `cargo add mibz2`. Each link below
+ is the Markdown version of a page of https://lmmx.github.io/mibz2/.
+ """
+ 
+@@ -479,7 +479,7 @@ is the Markdown version of a page of https://lmmx.github.io/mibz2/.
+ ]
+ "Reference" = [
+   { "reference/index.md" = "mibz2's API in Python and in Rust." },
+-  { "reference/api/mibz2.md" = "The mibz2 Python package: decompress, open, BZ2Reader and DecodeError." },
++  { "reference/api/mibz2.md" = "The mibz2 Python package: decompress, open, BZ2Reader, BZ2Decompressor and DecodeError." },
+   { "reference/rust.md" = "The mibz2 Rust crate: decode, decode_parallel, BzReader, StreamDecoder, scan, decode_blocks and Error." },
+ ]
+ "Start here" = [

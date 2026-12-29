@@ -1,0 +1,322 @@
+diff --git a/docs/site/assets/film/return-order.svg b/docs/site/assets/film/return-order.svg
+new file mode 100644
+index 000000000..4c64b9c8c
+--- /dev/null
++++ b/docs/site/assets/film/return-order.svg
+@@ -0,0 +1,45 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 688 292" role="img" aria-labelledby="ttl alt">
++<title id="ttl">Two copies of the same three rotations</title>
++<desc id="alt">A circle is a, a square is b. Move the first a to the end in the top two rows. The pairs ab and ba stay in order. Row zero goes to one, one goes to two.</desc>
++<rect width="688" height="292" rx="16" fill="#f6f5ef"/>
++<g opacity="1">
++<rect x="114" y="31" width="138" height="62" rx="16" fill="#fff" stroke="#66717e" stroke-width="2.5"/>
++<circle cx="78" cy="62" r="18" fill="#006969"/>
++<circle cx="78" cy="62" r="25" fill="none" stroke="#006969" stroke-width="2.5"/>
++<circle cx="148" cy="62" r="18" fill="#006969"/>
++<rect x="202" y="46" width="32" height="32" rx="3" fill="#b74419"/>
++</g>
++<g opacity="1">
++<rect x="114" y="115" width="138" height="62" rx="16" fill="#fff" stroke="#66717e" stroke-width="2.5"/>
++<circle cx="78" cy="146" r="18" fill="#006969"/>
++<circle cx="78" cy="146" r="25" fill="none" stroke="#006969" stroke-width="2.5"/>
++<rect x="132" y="130" width="32" height="32" rx="3" fill="#b74419"/>
++<circle cx="218" cy="146" r="18" fill="#006969"/>
++</g>
++<g opacity="0.3">
++<rect x="62" y="214" width="32" height="32" rx="3" fill="#b74419"/>
++<circle cx="148" cy="230" r="18" fill="#006969"/>
++<circle cx="218" cy="230" r="18" fill="#006969"/>
++</g>
++<g opacity="0.3">
++<circle cx="470" cy="62" r="18" fill="#006969"/>
++<circle cx="540" cy="62" r="18" fill="#006969"/>
++<rect x="594" y="46" width="32" height="32" rx="3" fill="#b74419"/>
++</g>
++<g opacity="1">
++<rect x="436" y="115" width="138" height="62" rx="16" fill="#fff" stroke="#66717e" stroke-width="2.5"/>
++<circle cx="470" cy="146" r="18" fill="#006969"/>
++<rect x="524" y="130" width="32" height="32" rx="3" fill="#b74419"/>
++<circle cx="610" cy="146" r="18" fill="#006969"/>
++<circle cx="610" cy="146" r="25" fill="none" stroke="#006969" stroke-width="2.5"/>
++</g>
++<g opacity="1">
++<rect x="436" y="199" width="138" height="62" rx="16" fill="#fff" stroke="#66717e" stroke-width="2.5"/>
++<rect x="454" y="214" width="32" height="32" rx="3" fill="#b74419"/>
++<circle cx="540" cy="230" r="18" fill="#006969"/>
++<circle cx="610" cy="230" r="18" fill="#006969"/>
++<circle cx="610" cy="230" r="25" fill="none" stroke="#006969" stroke-width="2.5"/>
++</g>
++<path d="M270 62 C331 62 357 146 416 146 m-13 -10 13 10 -13 10" stroke="#263850" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
++<path d="M270 146 C331 146 357 230 416 230 m-13 -10 13 10 -13 10" stroke="#263850" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
++</svg>
+diff --git a/docs/site/concepts/how-it-works.md b/docs/site/concepts/how-it-works.md
+index 5bf3847b7..2caceba22 100644
+--- a/docs/site/concepts/how-it-works.md
++++ b/docs/site/concepts/how-it-works.md
+@@ -10,26 +10,56 @@ similar problem on a much smaller scale. Once we have reconstructed the last
+ column, each lookup tells us where the next byte comes from. We can overlap
+ several walks, and sometimes we can shorten the walk itself.
+ 
++## Which byte comes next?
++
++Write `aba` starting at each of its three positions, wrapping round to
++the beginning. In sorted order the rotations are `aab`, `aba`, `baa`.
++At this stage the encoder keeps the last column, `baa`, and the number of the original
++row, 1 counting from zero. Sorting a copy of the column gives us the
++first column, `aab`.
++
++We can read the first byte of row 1 now. It's `a`. Move that `a` to the
++back and the next byte will be at the front. But there are two rows
++ending in `a`. Which one do we want?
++
++![A circle means a and a square means b. The top two rows aab and aba start with a. Move that a to the back. The pairs ab and ba stay in order, giving aba and baa in the bottom two rows.](../assets/film/return-order.svg)
++
++The two rows starting with `a` are ordered by what follows it, `ab`
++before `ba`. Move the `a` to the back and the same pairs still decide
++their order. So we take the **second** row ending in `a`, row 2. Take
++the first by mistake and we're back at row 1, reading `a` forever.
++
++The walk goes 1 → 2 → 0 → 1. The first bytes along the way give us
++`aba`. We drew all three rotations to see why this works. The decoder
++can find the next row from occurrence numbers alone. Going from the
++last column to the first is called LF. We followed the inverse of LF
++so we could read forwards.
++
+ ## The eight-stage Open pipeline
+ 
+-The [film](film.md) shows how to turn a run of equal bytes into a group
+-of rows that all move by the same offset. [Open](../blog/2026-11-19-open-returns.md)
+-uses those groups to build a smaller table. Building it takes work. The
+-decoder looks at the symbols and run records for each block, so even two
+-blocks in one file can take different routes.
++Look again at the arrows. Both move down one row. Whenever equal
++bytes come together in the last column, their matches in the first
++are consecutive too. If the run is long, we can work on a whole
++strip of rows at once. The [film](film.md#joining) shows this with
++six arrows that travel together twice in a row.
++
++[Open](../blog/2026-11-19-open-returns.md) uses those groups to build
++a smaller table. Building it takes work. The decoder looks at the
++symbols and run records for each block, so even two blocks in one
++file can take different routes.
+ 
+ Here are the eight jobs on the Open route. The [measurements](../stages/index.md)
+ separate them in an older build. In 0.5.39 the move-to-front decoder can
+ queue retained ranks as it goes, saving the separate sweep in job 3.
+ 
+-1. **[Huffman decoding](../stages/huffman.md)** unpacks canonical Huffman codes from the bit stream via a 10-bit $K \le 3$ root table and hands downstream workers a compact one-byte-per-symbol buffer (`SymBuf`) with a sparse escape list for symbol `256` (shipped in v0.5.29).
+-2. **[MTF and runs](../stages/mtf-and-runs.md)** undoes move-to-front (keeping the top 32 symbols in two vector registers) and bijective base-2 RLE2, emitting compact two-byte `(byte, run_len)` records directly without materialising the up to 900,000-byte column $L$.
+-3. **[Pass 1](../stages/pass-1.md)** sweeps those run records once: short ("thin") runs of width $\le 16$ are stored sixteen-at-a-stroke via AVX2 into per-byte `OutQ16` rank queues carved out of the block's own output buffer, while long ("thick") runs become strips for induction.
+-4. **[Induction and elimination](../stages/induction.md)** builds an open-complement discrete interval exchange and repeatedly eliminates thick strips from the right end (`WordIET.step`), replacing the full $n$-row permutation by its first-return map onto the $m$ retained rows (including the marked row) while collecting skipped bytes into return words on a flat tape.
+-5. **[Wiring](../stages/wiring.md)** pairs the sealed bands from induction with Pass 1's per-byte rank queues to write out the links. A packed entry uses four bytes. Wide entries need extra storage.
+-6. **[The tour's chase](../stages/chase.md)** cuts the tour into 96 segments at anchors in the links array and runs interleaved pointer-chasing lanes in lockstep, overlapping dependent walks while recording the cycle's 16-bit word codes into tour pages. Since v0.5.35 there are twelve lanes (`run_out_u16_const_bits`) when a retained row's index takes 17 or 18 bits, as on 99.6% of Open Wikidata blocks, and eight (`run_out_u16_v2_fast`) at any other width.
+-7. **[Spelling](../stages/spelling.md)** walks the chased tour pages linearly, expanding literals, inline words ($\le 16$ B), and `LONG` flat-tape slices into the decoded pre-RLE1 bytes (evacuating remaining tour pages into `edges` when in-place output catches up).
+-8. **[Settle](../stages/settle.md)** expands any four-byte RLE1 quartets and verifies the MSB-first IEEE CRC-32. The streaming worker can do this in chunks of about 8 KiB as it spells. The calling-thread route can finish the block in separate passes.
++1. **[Huffman decoding](../stages/huffman.md).** Ten bits let the decoder look up as many as three short symbols at once. A long code needs another lookup. The decoder consumes just the bits belonging to the symbols it read. In the compact buffer (`SymBuf`, since 0.5.29) most symbols take one byte. The positions of symbol 256 go in a list of their own.
++2. **[MTF and runs](../stages/mtf-and-runs.md).** The encoder kept the last byte it used at the front of a list. To repeat it, all it needed was the index zero. RUNA and RUNB encode runs of these zeroes. Undoing both operations gives us the last column of the sorted rotations. We can keep a run as a byte and a count, splitting it into records of at most 127 rows.
++3. **[Pass 1](../stages/pass-1.md).** Put adjacent records of the same byte back together. We keep the rows in runs of up to 16, each with its own place in the smaller table. A longer run gives us a strip we can work on in one go. We always keep the marked row where the walk starts, even if we have to cut a strip there.
++4. **[Induction](../stages/induction.md).** If six rows all move down nine places and then up twelve, each ends up three places higher. We can work that out once for all six. To skip the middle lookup we also need the two bytes in order. Join strips from the right, splitting off any excess width. We want to know, for each kept row, which kept row we'll reach **first** and what we'll write on the way.
++5. **[Wiring](../stages/wiring.md).** Give the kept rows consecutive numbers. Pass 1 queued these numbers by byte. Together with the strips left after induction, the queues tell us where to write each link. In a packed forward link, four bytes hold the next row number and a word code. Wide entries need extra storage.
++6. **[The chase](../stages/chase.md).** One lookup still tells us where to make the next. Start in several places and one core can have several requests in flight. On the paged route we put 96 markers in the table. Each walk leaves its word codes in pages and records which marker it reached. A marker's position in the table tells us where to start, and the recorded successor tells us which pages to read next. In the default build the 17- and 18-bit specialisations use twelve lanes. The general loop uses eight.
++7. **[Spelling](../stages/spelling.md).** Read the pages in tour order. A code can stand for a single byte or for a word. Short words fit in 16 bytes. For longer ones (`LONG`), the entry tells us which slice of the tape to copy.
++8. **[Settle](../stages/settle.md).** Four equal bytes make the next byte a count. Even zero is a count. Drop it, repeat the byte that many **more** times and check the CRC on the expanded output. The streaming worker can do this in chunks of about 8 KiB as it spells. The calling thread can finish the block in separate passes.
+ 
+ ## Threads
+ 
+@@ -42,23 +72,66 @@ The last two decisions differ. For example, on Linux x86-64 with the required ke
+ 
+ ## Fallback BWT walks
+ 
+-Not every bzip2 block benefits from Open's thick-strip elimination. mibz2 routes every block behind `bwt::InverseBwt`, preserving exact parity on arbitrary and multi-cycle inputs:
++The extra work in making a smaller table has to earn its keep. Count
++records after move-to-front decoding. A run 130 rows long contributes
++**two** records to this decision, but only **one** run to Pass 1.
+ 
+-- **`bwt::Cells` and `bwt::LazyCells`** handle moderately compressible blocks (such as ordinary source code and prose) that fall outside Open's admission cap, running Rauzy–Veech induction over run records directly (switching to lazy letter slots at higher worker counts to reduce cache pressure).
+-- **`bwt::Segmented`** handles dense binary and random blocks that no run-compressed route admits. It builds a full T-vector and walks it with 32 interleaved chains ([Why 32 couriers beat one](couriers.md)): 512 pseudo-random rows (including the block's start) are flagged as segment starts, 32 lanes walk segments in lockstep with software prefetching in branchless `room`-length passes (after libsais's chain decode, [#37](https://github.com/lmmx/mibz2/pull/37)), and segments are joined in order. Blocks under 64 KiB use a plain walk.
++On the calling thread, fewer than 32 symbols per hundred rows of the
++block's *allowed maximum* passes a first test. The run route then
++compares the number of records with the *actual* column length. From
++one record per 64 rows to just under 21 per hundred, `SeqRouted` can
++try `OpenCells`. Otherwise it selects `Cells`. The denser part of the
++Open range has extra limits on retained rows and strips.
+ 
+-## Proofs and the cost map
++`Cells` and `OpenCells` can each fall back to `Segmented`. In particular,
++a streaming worker selected by `Plan::lazy()` uses `OpenCells`. The name
++dates from when it selected `LazyCells`, which you can still request
++separately. It doesn't imply that an Open refusal leads to `LazyCells`.
+ 
+-Open's core inversion algorithm is backed by two separate machine-checked [Lean 4](https://lean-lang.org/){ .il-ref } developments ([Proving what unsafe Rust takes on trust](../blog/2026-12-19-proving-what-unsafe-rust-takes-on-trust.md)) and an empirical cost model ([Costs defined by the proof](../blog/2026-12-19-costs-defined-by-the-proof.md)):
++`Segmented` builds the full table. On blocks of at least 65,536 rows
++it can flag 512 starts, including the marked row, and walk 32 segments
++at a time. On smaller blocks it uses a plain walk. See
++[Why 32 couriers beat one](couriers.md) for how the segments fit back
++together.
++
++## Proofs and the cost map
+ 
+-- **Mathematical correctness & abstract costs (`research/lean-bwt/`):** Six zero-`sorry` modules over [Mathlib](https://github.com/leanprover-community/mathlib4) prove that `WordIET.ofColumn` equals $\mathrm{LF}_L$, that right-end `WordIET.step` preserves the discrete [Poincaré](https://en.wikipedia.org/wiki/Poincar%C3%A9_recurrence_theorem){ .il-ref } first-return map and return words across all four cases, that, given the representation and start hypotheses, `tourReadout` agrees with the reference walk even on an arbitrary column, that a genuine BWT with its primary row gives back its source (including periodic input), and that exact conservation laws link steps, removed rows, interval drops, tour length, and spelled bytes.
+-- **Unsafe loop memory safety (Anneal, [Section 9](https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-anneal-trial.md#9-full-eliminate_narrow-loop-proof-plans-ac-and-wordiet-bridge-statement)):** On research branch `research/anneal-elimination-chain-v6` (`ad6bd04c0`), all 18/18 callable bodies of the extracted Narrow elimination kernel—including `put_cold_raw`, `join_word`, all four branch helpers, and the full `eliminate_narrow_raw` loop—are verified against Rust MIR across 16,327 zero-`sorry` Lean lines (proving `step_out_of_range()` unreachable; untainted `con-ron` replay; covers shipped code only if V6/V6b merges).
+-- **Hardware cost map & planner (`research/cost-map/`, [PR #3759](https://github.com/lmmx/mibz2/pull/3759)):** Joining those Lean-defined counts block by block against Intel Core i9-10900K counters splits algorithmic work from machine price per unit across every stage, prices microarchitectural headroom (`i9-floors.json`), and suggests which interventions to test—see [Decoder stages](../stages/index.md) for the live tables and [Lean API docs](https://lmmx.github.io/mibz2/lean/LeanBwt.html) for the formal definitions.
++What would make one of those shortcuts wrong? It could land a row early.
++It could also land on exactly the right row and write the two bytes in
++the wrong order.
++
++In the [Lean model](https://lmmx.github.io/mibz2/lean/LeanBwt.html),
++[`step_represents`](https://lmmx.github.io/mibz2/lean/LeanBwt/Elimination.html#LeanBwt.WordIET.step_represents)
++preserves both the first return and the word, at every join. To read a
++block back we need a way in. The mark gives us one. The readout theorem
++requires the walk to meet the retained part and the words to be nonempty.
++For an arbitrary last column this gives the ordinary walk. For a genuine
++BWT and its primary row,
++[`tourReadout_bwt`](https://lmmx.github.io/mibz2/lean/LeanBwt/Inversion.html#LeanBwt.tourReadout_bwt)
++gives back the input to the transform, even if the walk repeats a short
++cycle. There are still counts to expand and checksums to check.
++
++Two other questions take different evidence.
++
++- **Does the Rust loop access memory safely?** The
++  [Anneal trial](../blog/2026-12-19-proving-what-unsafe-rust-takes-on-trust.md)
++  reports checks on 18 bodies of an experimental kernel. Its
++  [receipt](https://github.com/lmmx/mibz2/blob/ad6bd04c06062521ff2571cbf2544fb714f10ca6/research/explorations/elimination-chain-production/anneal/receipt.json)
++  has a specific list of bodies and assumptions. It doesn't certify the
++  decoder in 0.5.39.
++- **How much time do we save?** The [cost definitions](../blog/2026-12-19-costs-defined-by-the-proof.md)
++  let us count work such as rows removed. A width-six join and six
++  width-one joins can remove the same number of rows. Counting the rows
++  alone misses five joins. The [stage pages](../stages/index.md) put
++  counts alongside timings and counters from named builds and machines.
+ 
+ ## SIMD kernels and portability
+ 
+-`Kernels::detect()` selects SIMD implementations at run time with portable scalar twins on every architecture (`Kernels::scalar()`), and `Kernels::restrict` safely disables individual instruction sets for testing:
++`Kernels::detect()` checks what the processor supports. `Kernels::restrict`
++can turn off selected groups of kernels for testing. Some instructions
++have their own checks. For example the Huffman decoder checks BMI2
++independently, even when you request `Kernels::scalar()`.
+ 
+-- **x86-64:** BMI2 (`shlx`/`shrx`/`bzhi`) for Huffman decoding and MTF bitmask walks; AVX2 for MTF run-record generation (`front_avx2_u8`), Pass 1 sixteen-at-a-stroke queue stores (`process_chunk_slot8_avx2`), 2-load RLE1 expansion (`unrle_avx2_2load`), and fused clean-RLE1+CRC scanning; PCLMULQDQ (SSE4.1/SSSE3) for four-lane CRC-32 folding.
+-- **aarch64:** NEON twins for MTF and RLE1, and PMULL for hardware CRC-32 folding.
++- **x86-64:** BMI2 for the Huffman loop. AVX2 with BMI1 for MTF run-record generation (`front_avx2_u8`), Pass 1 sixteen-at-a-stroke queue stores (`process_chunk_slot8_avx2`), 2-load RLE1 expansion (`unrle_avx2_2load`), and, with CRC support, fused clean-RLE1 and CRC scanning. PCLMULQDQ with SSE4.1 and SSSE3 for four-lane CRC-32 folding.
++- **Little-endian aarch64:** NEON for MTF and RLE1. The PMULL CRC path also requires the AES and PMULL feature checks.
+ - **Portable core:** Induction, wiring, the tour's chase, spelling, and the 32-chain segmented walk are portable Rust (with an AVX2 path for `LONG` copies in spelling, on by default since v0.5.35, and one in wiring), but the timings on the i9 do not predict the gain on another processor.
+diff --git a/docs/site/stages/index.md b/docs/site/stages/index.md
+index c1a3596f4..1eda2f599 100644
+--- a/docs/site/stages/index.md
++++ b/docs/site/stages/index.md
+@@ -233,4 +233,4 @@ mibz2's two machine-checked Lean 4 proofs ([Proving what unsafe Rust takes on tr
+ 1. **Mathematical correctness (`research/lean-bwt/`, [Lean API docs](https://lmmx.github.io/mibz2/lean/LeanBwt.html)):** Six zero-`sorry` Lean 4 modules over [Mathlib](https://github.com/leanprover-community/mathlib4) prove that `WordIET.ofColumn` implements $\mathrm{LF}$, that every right-end `WordIET.step` preserves the discrete Poincaré first-return map and forward return words, that `tourReadout` recovers every non-empty block (periodic and malformed inputs included), and that the conservation laws above hold unconditionally. Each stage page links every Lean declaration directly to its generated `doc-gen4` entry under `site/lean/` (with Mathlib symbols mapped to Mathlib's online docs) alongside its GitHub source line. Upstream stages ([Huffman](huffman.md) and [MTF and runs](mtf-and-runs.md)) deliver the column $L$ that enters `ofColumn`, while [settle](settle.md) composes strictly outside `invertBWT_bwt`.
+ 2. **Unsafe Rust memory safety (Anneal, [Section 9 of the Anneal trial journal](https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-anneal-trial.md#9-full-eliminate_narrow-loop-proof-plans-ac-and-wordiet-bridge-statement)):** On research branch `research/anneal-elimination-chain-v6` (`ad6bd04c0`), Anneal verified all **18/18** callable bodies (`body_0`–`body_17`) of the `#![no_std]` raw-pointer extraction `elim_narrow_anneal` — including `put_cold_raw`, `join_word` (discharging `inline_join`), all four branch helpers, and the full `eliminate_narrow_raw` loop — across 16,327 lines of zero-`sorry` Lean (`CoupledInv` + `ElimListsInv` proving `step_out_of_range()` unreachable; untainted receipt with independent `con-ron` replay over 7,890 declarations). Because elimination-chain V6 is not yet in `master`'s `src/`, this proof covers shipped code only if V6 merges. A separate statement-only `proof/Bridge.lean` (301 lines, 3 `sorry`s, excluded from the verified receipt) formalises the `WordIET` refinement statement connecting one loop iteration to `WordIET.step`.
+ 
+-For how threads, queues, and fallback routes (`Cells`, `LazyCells`, and `Segmented`) wrap these eight stages across one to twenty threads, see [How it works](../concepts/how-it-works.md).
++For how threads, queues, and alternative routes (`Cells` and the `Segmented` fallback) wrap these eight stages across one to twenty threads, see [How it works](../concepts/how-it-works.md).
+diff --git a/src/bwt.rs b/src/bwt.rs
+index 7fda3c735..55ec5fad6 100644
+--- a/src/bwt.rs
++++ b/src/bwt.rs
+@@ -23,8 +23,8 @@ pub use crate::cells::{
+ };
+ #[cfg(feature = "memory-lever")]
+ pub use crate::cells::{ForcedStagedCells, StagedCells};
+-/// The workers' kernel wherever production ran `LazyCells`: the open kernel on `LazyCells`'
+-/// admitted blocks, `LazyCells` as shipped elsewhere (`open.rs`)
++/// Try the open kernel within its admission and size limits. Use `Segmented`
++/// when construction declines. `LazyCells` is a separate kernel.
+ pub use crate::open::{ForcedOpenCells, OpenCells, OpenCellsOf};
+ 
+ /// An inverse-BWT kernel: a block's RLE1-coded text from its last column `ll` (whose
+diff --git a/src/open.rs b/src/open.rs
+index 320713aec..8e8fb1d3f 100644
+--- a/src/open.rs
++++ b/src/open.rs
+@@ -1,27 +1,27 @@
+ //! The open kernel: the inverse BWT as the first return to a union of whole LF strips, with
+ //! one marked row retained (Astra's open-return decoder, #565,
+ //! `docs/journal/2026-11-18-open-return/`, ported for production by the B5 study, #145
+-//! CHECKPOINT 7004759994). [`OpenCells`] is the workers' kernel wherever production ran
+-//! `LazyCells`: the open kernel on the blocks `LazyCells` admits by its record count
+-//! (`docs/journal/2026-11-19-open-admission.md`) and on the dense band above them within a
+-//! first-pass cap (`DENSE`, `docs/journal/2026-11-21-open-dense-admission.md`), `LazyCells` as
+-//! shipped on every other block.
++//! CHECKPOINT 7004759994). [`OpenCells`] uses the open kernel on eligible run blocks,
++//! with a cap on retained rows and strips for the denser ones. The record-count
++//! test shares a boundary with `LazyCells` for historical reasons. Its fallback
++//! field today is `Segmented`.
++//! See `docs/journal/2026-11-19-open-admission.md` and
++//! `docs/journal/2026-11-21-open-dense-admission.md`.
+ //!
+ //! **The construction** (`Kernel::construct`, induced and queued, the instance that ships):
+ //! each byte's maximal runs are split into thin ones (at most `LIMIT` rows, retained) and thick
+ //! strips (whole LF strips, eliminated). The thick strips and the gaps between them form an
+ //! interval exchange whose elimination (`endpoint.rs`) gives, for every retained row, the word
+-//! spelled until the walk next returns to a retained row. Large queued permutations whose
+-//! codes fit alongside the links store the XOR of each row's neighbors. The emitter reads
+-//! those cycles from both ends. A short marked cycle is repeated to `n` bytes.
++//! spelled until the walk next returns to a retained row. Forward links,
++//! XOR neighbours and wide entries have different storage requirements.
++//! A short marked cycle is repeated to `n` bytes.
+ //!
+-//! **Safety:** all `unsafe` blocks are confined to the B5-verified AVX2 thin-run store
+-//! (`process_chunk_slot8_avx2`, bounded by `OutQMeta`'s 32-byte guard zone and `out.len() >= 2048`)
+-//! and `out_tail_tour`'s direct-page speller and bounds-verified chase. The `assert!`s are
+-//! invariants of the construction for every column, BWT or not: `checks.rs` audits every arrow of
+-//! every binary column to length 8 and ternary to 5, at every mark and five limits, and the B5
+-//! tests decode arbitrary columns against the plain inverse. [`OpenCells`] admits only blocks with
+-//! `0 < n <= 900_000` and `p < n`, the kernel's own entry condition.
++//! **Checks.** The thin-run store and paged tour have local bounds arguments.
++//! `checks.rs` also compares every arrow on small columns with a reference
++//! walk. Read each unsafe operation with the conditions on its own caller.
++//! The checks on a model of the permutation do not verify those operations.
++//! [`OpenCells`] requires a nonempty column of at most 900,000 rows and
++//! a primary index inside that column.
+ use crate::bwt::{InverseBwt, Segmented};
+ use crate::{runs::Runs, Kernels};
+ 
+diff --git a/src/parallel.rs b/src/parallel.rs
+index 5e442e77d..2f8799a81 100644
+--- a/src/parallel.rs
++++ b/src/parallel.rs
+@@ -723,9 +723,9 @@ impl StreamDecoder {
+         dec
+     }
+ 
+-    /// `threads` workers of a block each: if `lazy`, the open kernel on `LazyCells`' admitted
+-    /// blocks and `LazyCells` elsewhere (`bwt::OpenCells`, from 0.5.7; `LazyCells` alone
+-    /// before), else Cells with a slot for every letter (`bwt::Cells`).
++    /// `threads` workers of a block each. The historical `lazy` flag now
++    /// selects `bwt::OpenCells` with its segmented fallback. When false it
++    /// selects `bwt::Cells`.
+     /// `planned(Plan::Workers(threads), ..)` chooses between the two (`Plan::lazy`); this is
+     /// for a caller that must have one of them, whatever the thread count (the bench arms
+     /// that compare them). The output is the same either way.
+@@ -3391,12 +3391,12 @@ pub const COOP_MIN_CORES: usize = 6;
+ /// there.
+ pub const WORKERS_BELOW_THREADS: usize = 11;
+ 
+-/// From this many workers of a block each, a worker inverts with lazy letters
+-/// (`bwt::LazyCells`): a slot only for a letter in flight, which is 38% less memory beside
+-/// the output on Wikidata for a quarter more instructions in the kernel. On the i9-10900K
+-/// that was 4%, 11% and 5% faster than the shipped decoder at 8, 9 and 10 threads, and 9%
+-/// and 3% slower at 4 and 6 (#145 LOG 6903318530, `just bench-memory-lever`): many workers
+-/// contend for the cache, few do not. Below it a worker keeps a slot for every letter.
++/// From this many workers, an explicit worker plan selects `OpenCells`.
++/// The name dates from the `LazyCells` experiment (#145 LOG 6903318530,
++/// `just bench-memory-lever`). The measured benefit of lazy slots there
++/// was specific to the workload and worker count. `StreamDecoder::new`
++/// can also select `OpenCells` for fewer workers, for example with two
++/// to seven untrimmed workers at the requested count.
+ pub const LAZY_FROM_THREADS: usize = 8;
+ 
+ /// A full block's T-vector: 900,000 rows × 4 bytes
+@@ -3489,8 +3489,8 @@ impl Plan {
+         }
+     }
+ 
+-    /// Whether the plan's workers invert with lazy letters: a plan of `LAZY_FROM_THREADS`
+-    /// workers or more. Teams never do: a team shares one block's table.
++    /// Whether this explicit worker plan selects `OpenCells`. Teams return
++    /// false. `StreamDecoder::new` can make a different choice for the same count.
+     pub fn lazy(&self) -> bool {
+         matches!(*self, Plan::Workers(n) if n >= LAZY_FROM_THREADS)
+     }

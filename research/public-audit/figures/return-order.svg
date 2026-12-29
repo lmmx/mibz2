@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 688 292" role="img" aria-labelledby="ttl alt">
+<title id="ttl">Two copies of the same three rotations</title>
+<desc id="alt">A circle is a, a square is b. Move the first a to the end in the top two rows. The pairs ab and ba stay in order. Row zero goes to one, one goes to two.</desc>
+<rect width="688" height="292" rx="16" fill="#f6f5ef"/>
+<g opacity="1">
+<rect x="114" y="31" width="138" height="62" rx="16" fill="#fff" stroke="#66717e" stroke-width="2.5"/>
+<circle cx="78" cy="62" r="18" fill="#006969"/>
+<circle cx="78" cy="62" r="25" fill="none" stroke="#006969" stroke-width="2.5"/>
+<circle cx="148" cy="62" r="18" fill="#006969"/>
+<rect x="202" y="46" width="32" height="32" rx="3" fill="#b74419"/>
+</g>
+<g opacity="1">
+<rect x="114" y="115" width="138" height="62" rx="16" fill="#fff" stroke="#66717e" stroke-width="2.5"/>
+<circle cx="78" cy="146" r="18" fill="#006969"/>
+<circle cx="78" cy="146" r="25" fill="none" stroke="#006969" stroke-width="2.5"/>
+<rect x="132" y="130" width="32" height="32" rx="3" fill="#b74419"/>
+<circle cx="218" cy="146" r="18" fill="#006969"/>
+</g>
+<g opacity="0.3">
+<rect x="62" y="214" width="32" height="32" rx="3" fill="#b74419"/>
+<circle cx="148" cy="230" r="18" fill="#006969"/>
+<circle cx="218" cy="230" r="18" fill="#006969"/>
+</g>
+<g opacity="0.3">
+<circle cx="470" cy="62" r="18" fill="#006969"/>
+<circle cx="540" cy="62" r="18" fill="#006969"/>
+<rect x="594" y="46" width="32" height="32" rx="3" fill="#b74419"/>
+</g>
+<g opacity="1">
+<rect x="436" y="115" width="138" height="62" rx="16" fill="#fff" stroke="#66717e" stroke-width="2.5"/>
+<circle cx="470" cy="146" r="18" fill="#006969"/>
+<rect x="524" y="130" width="32" height="32" rx="3" fill="#b74419"/>
+<circle cx="610" cy="146" r="18" fill="#006969"/>
+<circle cx="610" cy="146" r="25" fill="none" stroke="#006969" stroke-width="2.5"/>
+</g>
+<g opacity="1">
+<rect x="436" y="199" width="138" height="62" rx="16" fill="#fff" stroke="#66717e" stroke-width="2.5"/>
+<rect x="454" y="214" width="32" height="32" rx="3" fill="#b74419"/>
+<circle cx="540" cy="230" r="18" fill="#006969"/>
+<circle cx="610" cy="230" r="18" fill="#006969"/>
+<circle cx="610" cy="230" r="25" fill="none" stroke="#006969" stroke-width="2.5"/>
+</g>
+<path d="M270 62 C331 62 357 146 416 146 m-13 -10 13 10 -13 10" stroke="#263850" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+<path d="M270 146 C331 146 357 230 416 230 m-13 -10 13 10 -13 10" stroke="#263850" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+</svg>
