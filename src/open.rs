@@ -1472,7 +1472,10 @@ impl Kernel {
             ));
         } else if QUEUE {
             wire_fwd_edges::<CHUNK, STRIDE, _>(
+                #[cfg(feature = "out-scratch-flat")]
                 &*out,
+                #[cfg(not(feature = "out-scratch-flat"))]
+                out,
                 &self.spill,
                 heads,
                 &self.bands,

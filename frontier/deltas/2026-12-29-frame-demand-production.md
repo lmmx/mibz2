@@ -26,3 +26,9 @@ Inspect git diff 7d42cc38e HEAD -- src. The only differences are inside ranks.rs
 The owner requested an unmerged PR. Independent B5 review at 1a89bd3ce passed after the test correction. Keep the exact-head CI and ordinary validation record with #4163. No workstation or release action.
 
 incidents: none
+
+## CI follow-up
+
+The two-test-module comparison above describes 1a89bd3ce. The final comparison against 7d42cc38e additionally has three lines in src/open.rs. Without out-scratch-flat, out is already a shared slice and Clippy rejected reborrowing it. Pass that slice directly only in that configuration. The measured default retains the original expression. Restoring the tests and selecting the default argument recovers the full measured digest. Non-test expansion of both default trees matched byte for byte (nightly 543beefeb, SHA-256 cf53af6cf34b163003593536316631615042b3ac2158284fd6da82f6e01cce69). No measurement changed.
+
+All nine archived inputs were rebuilt or checked by hash. Untimed VM parity matched libbz2 on direct and public decoding and matched master on 36 damaged cases including error positions. Six frame-pool mutations were detected by the combined storage and concurrency tests. Dropping returned queue frames escaped the standalone storage subset and was caught by the independent stress check. The small rank test now asserts reuse during exchange.
