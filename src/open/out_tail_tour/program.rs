@@ -74,6 +74,10 @@ impl Program {
     }
 
     /// The frames a capture of `m` codes can need: the full ones and one a segment
+    #[cfg_attr(
+        not(all(feature = "front-ranks", target_arch = "x86_64")),
+        allow(dead_code)
+    )]
     pub(crate) fn pages(m: usize) -> usize {
         m / FRAME_CODES + N + 2
     }
@@ -109,6 +113,10 @@ impl Program {
     }
 
     /// `capture`'s second half with each page of codes in a frame of its own. `end` is from `edit`.
+    #[cfg_attr(
+        not(all(feature = "front-ranks", target_arch = "x86_64")),
+        allow(dead_code)
+    )]
     #[allow(clippy::too_many_arguments)]
     pub(in crate::open) fn tape_in(
         &mut self,
