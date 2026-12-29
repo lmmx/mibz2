@@ -17,7 +17,7 @@ for i in range(6):
         p=dest/f'{i}-{arm}.csv.gz'
         p.write_bytes(gzip.compress(raw,mtime=0))
         rows=list(csv.DictReader(io.StringIO(raw.decode())))
-        witness=[tuple(row[k] for k in list(row)[11:34]+['len']) for row in rows]
+        witness=[tuple(row[k] for k in list(row)[11:34]+['len'] if k!='pages' or name=='c1') for row in rows]
         if expected is None:expected=witness
         else:assert witness==expected
         data[arm]=load(p)

@@ -1,0 +1,10 @@
+stock 06323ecc424030f1560ec62818f9b1ee9644e6fa8485e844383bcccd587cc9e5
+c2 1b38517c2420019b78651c9c22e0e5c6cd1dccfd1efa48dce0d60e9fffa3f566
+0 setup=1.26869 induce=1.54273 seal=1.72270 wire=2.06241 build=1.47963 constructor=1.45727 program=1.54415 emit=1.55891 whole=1.52308
+1 setup=1.02909 induce=1.12876 seal=1.91643 wire=1.40654 build=1.32285 constructor=1.31625 program=1.35175 emit=1.38738 whole=1.33231
+2 setup=0.94430 induce=1.20083 seal=1.00431 wire=0.73422 build=0.98464 constructor=0.99704 program=0.95666 emit=0.95574 whole=0.94321
+3 setup=0.99642 induce=0.99100 seal=0.70414 wire=0.86468 build=0.87450 constructor=0.90047 program=0.92603 emit=0.95863 whole=0.88650
+4 setup=1.11027 induce=1.07187 seal=0.97395 wire=0.97691 build=1.01827 constructor=1.03065 program=1.02440 emit=0.92316 whole=0.95806
+5 setup=0.51546 induce=0.51801 seal=0.67816 wire=0.55318 build=0.52095 constructor=0.51356 program=0.53512 emit=0.56721 whole=0.58046
+median setup=1.01276 induce=1.10032 seal=0.98913 wire=0.92079 build=1.00146 constructor=1.01384 program=0.99053 emit=0.95718 whole=0.95064
+117 tape 16147261 overlap 14724033 ratio 0.9118594788304963 links 54321104

@@ -33,3 +33,13 @@ done
 python3 "$D/traffic_price.py" "$W"/cg-{stock,c1}.cg.gz
 python3 "$D/stage.py" "$W" c1 probe
 python3 "$D/paired.py" "$W" c1 "$W/c1"
+for arm in c2 c3; do
+    bash "$D/export.sh" "$arm" 2>"$W/$arm.ext"
+    grep '^extent' "$W/$arm.ext" > "$W/$arm-extents.csv"
+    python3 "$D/stage.py" "$W" "$arm" direct
+    bash "$D/traffic.sh" "$arm" "$W/cg-$arm"
+    python3 "$D/stage.py" "$W" "$arm" probe
+    python3 "$D/paired.py" "$W" "$arm" "$W/$arm"
+done
+python3 "$D/extents.py" "$W"/c{2,3}-extents.csv
+python3 "$D/traffic_price.py" "$W"/cg-{stock,c1,c2,c3}.cg.gz

@@ -183,3 +183,19 @@ envelope cut or 10% whole fills, <=2% Ir premium and <=5% through edits
 as before. If qualified, test x4 direct VM with guards. A headroom
 failure with a distinct placement can earn one further move. Otherwise
 stop this segment. Other C mechanisms must replace a separate expense.
+
+## C challenge before external holdout
+
+Price fresh calls with 4 workers on even windows ×8 (842400840 bytes),
+12 randomized balanced blocks of stock, C1, C2, C3 in default layout.
+Use a fresh subprocess per arm, at least one complete untimed byte and
+CRC check per arm and exact length, route and FNV1a64 for every call.
+Time the direct call through join, separate input, hash and drop. Report
+mean paired log ratios, paired 95% bootstrap and medians, page faults
+and process peak. Do not use this VM as a hardware time oracle. Reject
+a physical lead if the lower 95% wall bound is above 1.015 or median
+peak >1.05 times control. Keep as a traffic lead with <=0.90 process
+LL data, no material VM regression and a demonstrated saving on fresh
+faults or whole process work. No promoting parity as a positive result.
+Compare the LL effect at 256 KiB and 16 MiB as diagnostics. Freeze final
+nomination separately before odd windows, normal ×4 and independent h06.

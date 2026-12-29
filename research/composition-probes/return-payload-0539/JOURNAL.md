@@ -152,3 +152,33 @@ bytes per simulated fill, scaling the *training* difference by decoded
 size gives about 204 MB over ×4, not DRAM. No first-touch or time credit.
 One harness startup omitted the rounds argument, panicked before input
 and was corrected before profiling.
+
+## C2/C3. Use the ranked column as its own pending result
+
+Before a job's positioned constructor its private vector holds the rank
+queues. Only after all interval edits complete, the chase writes backward
+from the minimum full page envelope. Finish borrows exactly that prefix.
+There is no change to shared scheduling, the fallback tape or a single
+spelling instruction. 117/117 queue high waters cover the complete page
+bound (33.00 of 75.00 MB union removed). Post-edit links, every live word,
+segment order, page identities and used codes byte-identical, separately
+and together with C1. pages in the price CSV is now the underlying
+allocation length, no longer the bound. See *-extents.csv. The tape tail
+line of paired.py is the C1 arithmetic, included even where C2 does not
+move that tape. The stocks in the three panels are independent.
+
+| rank path | through edit ratio | serial whole | process Ir | process LL data | attempt LL data |
+|---|---:|---:|---:|---:|---:|
+| C1 tape | 0.995 | 1.026 | 1.0019 | 0.9301 | 0.8942 |
+| C2 column | 1.014 | 0.951 | 0.9835 | 0.8555 | 0.7880 |
+| C3 both | 1.011 | 1.021 | 0.9856 | 0.7867 | 0.6842 |
+
+The 2 MiB C3 fill delta inside the attempt is 1,239,877 lines or
+79.35 MB per 105.30 MB decoded. This is address traffic in a single
+worker model. The Ir drop includes Valgrind counting rep stosb by byte.
+One worker eliminates precisely the adversary of long pending queues.
+A2 in ten-worker-memory-traffic (PR #4109) saved zero-fills but **increased**
+hardware reads and slowed both layouts. The swept scratch, first touch
+and ordinary scheduling are risks, not credits. C2 and C3 clear the
+development constructor screens, the three individual noisy medians
+do not rank wall time. C3 is the leading mechanism on measured traffic.

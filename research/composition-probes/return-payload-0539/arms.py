@@ -6,7 +6,10 @@ elif arm.startswith("jump"):
     append(op,"mod jump;")
     shutil.copy(d/"jump.rs",src/"open/jump.rs")
 elif arm.startswith("c"):
-    exec((d/"overlay.py").read_text())
+    if arm!='c2':
+        exec((d/"overlay.py").read_text())
+    if arm in ('c2','c3'):
+        exec((d/"unite.py").read_text())
 else:
     raise ValueError(arm)
 if arm=='jump34':
