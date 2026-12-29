@@ -29,6 +29,29 @@ for a in arms:
 file=Path(str(p)+'.cg.gz')
 if not file.exists(): sys.exit()
 s=cg(file,['::'+k+str(a) for a in arms for k in ('front','link')])
+if 3 in arms:
+    # Both invocations of link0 share one instruction address. Use exactly
+    # the same binary with only the failed blocks to measure these Ir.
+    no={i for i in ids if rows[3,0,i]['epochs']==0}
+    assert len(no)==11
+    aux=cg(p.parent/'retry.cg.gz',['::front0','::link0'])
+    print('refused ids',sorted(no))
+    for key in ('::front0','::link0','::front3','::link3'):
+        print(key,*(s[key][e] for e in 'calls Ir Dr Dw d1 DLmr DLmw data Bcm'.split()))
+    for k in ['front','link']:
+        assert aux['::'+k+'0']['calls']==2*len(no)
+        assert s['::'+k+'0']['calls']==117+len(no)
+    assert s['::front3']['calls']==117 and s['::link3']['calls']==106
+    def rerun(key):
+        v=aux['::'+key+'0']['Ir']
+        assert v%2==0
+        return v//2
+    f,w=rerun('front'),rerun('link')
+    raw_f=s['::front0']['Ir']-f
+    raw_w=s['::link0']['Ir']-w
+    print('retry Ir',f,w,'control Ir',raw_f,raw_w)
+    print('capped net Ir',raw_f+min(raw_w,30290000)-s['::front3']['Ir']-s['::link3']['Ir']-f-w)
+    sys.exit()
 def call(a,k):
     x=s['::'+k+str(a)]
     assert x['calls']==117,x

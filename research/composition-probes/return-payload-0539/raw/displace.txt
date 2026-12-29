@@ -1,0 +1,6 @@
+displace median of sums, ms, then sum of paired block medians, ms
+0 m=13580276 runs=7081402 bands=315840 chunks=70655 slices=369801 slots=13580276 aux=36175360 pages=92194056 epochs=117
+0 front=31.7011 wire=14.3387 sum_cap_net=-2.7587 front_net=0.0000 wire_net=0.0000 total_net=0.0000 wire_cap=0.0000 paired_cap_net=0.0000
+3 m=13580276 runs=7081402 bands=315840 chunks=65816 slices=365287 slots=16848896 aux=27164296 pages=96141336 epochs=106
+3 front=30.3880 wire=11.9708 sum_cap_net=2.7604 front_net=2.0829 wire_net=0.7659 total_net=3.5269 wire_cap=0.0000 paired_cap_net=3.5269
+arm part calls Ir Dr Dw d1 DLmr DLmw data Bcm

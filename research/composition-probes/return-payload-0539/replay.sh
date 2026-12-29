@@ -91,3 +91,6 @@ for size in 262144 16777216; do
 done
 bash "$D/incoming.sh" "$W"
 python3 "$D/incoming_price.py" "$W/incoming"
+bash "$D/incoming.sh" "$W" displace
+bash "$D/retry.sh" "$W"
+python3 "$D/incoming_price.py" "$W/displace"

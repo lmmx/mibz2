@@ -3,7 +3,12 @@ set -euo pipefail
 D=$(dirname "$0")
 raw=$1
 name=${2:-incoming}
-rustc --edition=2021 -O -Ctarget-cpu=x86-64-v3 -Ccodegen-units=1 -Cdebuginfo=line-tables-only "$D/$name.rs" -o "$W/$name"
+src=$D
+if [[ $name == displace ]]; then
+    python3 "$D/displace.py" "$W"
+    src=$W
+fi
+rustc --edition=2021 -O -Ctarget-cpu=x86-64-v3 -Ccodegen-units=1 -Cdebuginfo=line-tables-only "$src/$name.rs" -o "$W/$name"
 sha256sum "$W/$name" "$W/train.bin" > "$raw/$name.sha"
 test ! -e "$raw/$name.csv.gz"
 taskset -c 2 "$W/$name" "$W/train.bin" 11 |gzip -nc >"$raw/$name.csv.gz"

@@ -407,3 +407,24 @@ the wire costs 39.79 / 56.64M vs the actual 30.29M allowance. Net
 is the amount of its price disallowed. Reject both. G2 loses 16.85M
 vs G1 in link conversion, and it retains another 2,346,496 slots
 on 16-bit epoch changes. Try to recover that part.
+
+## G3. Displacement columns, stop
+
+A consecutive run carries just one signed displacement X−i. Positive
+distance is greatest at chunk birth, negative distance tested at every
+append. A stale cursor is replaced. Eleven blocks still exceed +32767
+because of wasted slots and restart from the original run sequence.
+The time includes those restarts and saves only 3.527 ms by paired
+block medians. The reported nominal pages field on refusal uses the
+post-retry chunk count and G3 widths, not a peak or a credit. Check
+each pre-edit link, including fallbacks. No RLE or writer spend.
+
+The first scorer failed its 117-calls assumption (raw/displace.txt).
+The same binary called the forward kernel 128 times, and the inverse
+copy 106 times. Replay only the 11 refused trials with that identical
+binary, so each forward routine runs twice on identical work. Subtract
+half the retry-only instruction counts from the combined control
+and debit that to G3. The resulting 196335653 + 46377673 control
+matches G0 before the change, exactly. Net −30.465M capped Ir
+(raw/displace-final.txt), against +33.55M needed. Even a free forward
+retry wire fails. End this orientation.
