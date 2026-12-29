@@ -61,3 +61,7 @@ The research question is whether a single description of actual reads, writes an
 ## Correction to the earlier Weft discussion
 
 The prediction-error result Louis recalled belongs to [polars-genson’s 28 December CFAR v2.2 blind validation](https://github.com/lmmx/polars-genson/blob/master/docs/journal/2026-12-28-cfar-v2-2-projector-calibration-and-validation.md). Across 14 held-out workloads, the reported median absolute wall-time error went from 45.19% to 22.54% at one thread and from 43.60% to 14.48% at four. The one-thread result still missed the 15% target. Those figures compare complete versions of the pipeline. Isolating worker availability and competition would require a controlled ablation. The [earlier verbatim reply](../2026-12-29-exo-and-weft/02-weft.md) remains as delivered.
+
+## Follow-up on the evacuation counts
+
+[Corpus replay and per-block evidence](../2026-12-29-evacuation-census/README.md) account for all 4,069 codes on 20 blocks. The five failed joins are disjoint and explain a separate net difference of 532 codes between plain and settled spelling.

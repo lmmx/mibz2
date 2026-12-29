@@ -43,3 +43,7 @@ There is also a cost to the method. The [script](page_evidence.py) is longer tha
 ## Scope
 
 The diff is an unapplied research artifact. The script checks it against a temporary copy and leaves production files alone. The experiment uses existing records, synthetic page layouts and the real segment lengths and order for block 1. It does not compile Rust, run Lean, execute the decoder, benchmark hardware or claim a speedup. See the [technical account and reproduction instructions](investigation.md) for the assumptions and negative results.
+
+## Follow-up on the evacuation counts
+
+[Corpus replay and per-block evidence](../2026-12-29-evacuation-census/README.md) account for all 4,069 codes on 20 blocks. The five failed joins are disjoint and explain a separate net difference of 532 codes between plain and settled spelling.

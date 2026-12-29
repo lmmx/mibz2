@@ -1,0 +1,7 @@
+Matched 233 ledger rows to the cost map and EVAC footprints.
+Page-only / plain / settled: 8139476 8143545 8143013
+plain - page-only = 4069 on 20 blocks
+19=+24 29=+244 30=+239 35=+244 54=+253 57=+82 141=+248 178=+247 216=+253 244=+241 252=+242 261=+203 293=+132 307=+250 335=+221 355=+184 361=+220 367=+94 381=+230 417=+218
+plain - settled = 532 on 5 blocks
+41=+256 165=-253 166=+17 301=+256 425=+256
+Common changed blocks: 0. All three counts agree on 208 blocks.
