@@ -143,7 +143,7 @@ def render(chrome, out, **fields):
     bar = BARS.get(fields.pop("kind", None), DEFAULT_BAR)
     fields = {k: html.escape(str(v)) for k, v in fields.items()}
     title = len(fields["title"])
-    title_px = 66 if title <= 30 else 60 if title <= 70 else 46
+    title_px = 66 if title <= 30 else 60 if title <= 60 else 52 if title <= 70 else 46
     # a one-line headline leaves room for a larger dek over four lines; a longer title keeps
     # the dek to three lines so it never crowds the foot
     if title <= 30:
