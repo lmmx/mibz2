@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/workspace/mibz2/research/composition-probes/return-payload-0539/blind_faults.py", line 26, in <module>
+    assert word(file,at)==96
+           ^^^^^^^^^^^^^^^^^
+AssertionError

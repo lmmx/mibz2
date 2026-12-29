@@ -23,7 +23,7 @@ with (w/post).open('rb') as file:
     for i in range(word(file,16)):
         if i==code: body=at+4
         at+=4+word(file,at)
-    assert word(file,at)==96
+    assert word(file,at) in (96,96 | 1<<30)
     page=at+12
 for name,source,offset,signal in [
     ('root',pre,8,'marked row moved'),('successor',pre,graph,'first return'),

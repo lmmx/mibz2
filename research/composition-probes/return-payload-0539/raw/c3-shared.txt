@@ -1,0 +1,14 @@
+25000 c3
+events: Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw ILdmr DLdmr DLdmw Bc Bcm Bi Bim
+totals: 1516864347 335140157 121308638 261759 20391951 5875674 23358 1966513 3133605 17865 526772 2633672 165771190 5371256 175586 786
+100000 c3
+events: Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw ILdmr DLdmr DLdmw Bc Bcm Bi Bim
+totals: 1517233968 335188151 121522247 280751 20315332 5926155 22160 2177644 2986198 16488 635483 2413901 165880227 5376500 175791 746
+25000 totals c3 / stock Ir=-2.56029% ops=-4.73122% d1=-4.20643% data=-16.83361% all=-16.78570% dirty=-18.24256% Bcm=+0.78973% True
+25000 totals c3 / fr Ir=-0.87088% ops=-1.41059% d1=-0.69043% data=+7.15294% all=+7.33178% dirty=+13.70116% Bcm=+1.27392% False
+25000 summary c3 / stock Ir=-2.56201% ops=-4.73122% d1=-4.18480% data=-16.75380% all=-16.78570% dirty=-18.24256% Bcm=+0.78973% True
+25000 summary c3 / fr Ir=-0.87148% ops=-1.41059% d1=-0.68867% data=+7.36761% all=+7.33178% dirty=+13.70116% Bcm=+1.27392% False
+100000 totals c3 / stock Ir=-2.30613% ops=-4.22611% d1=-3.67631% data=-12.65516% all=-12.66816% dirty=-19.41429% Bcm=+0.82006% True
+100000 totals c3 / fr Ir=-0.59214% ops=-0.91940% d1=-0.04347% data=+12.22323% all=+12.36502% dirty=+14.62271% Bcm=+1.32962% False
+100000 summary c3 / stock Ir=-2.30768% ops=-4.22611% d1=-3.65634% data=-12.68976% all=-12.66818% dirty=-19.41431% Bcm=+0.82006% True
+100000 summary c3 / fr Ir=-0.59255% ops=-0.91940% d1=-0.04363% data=+12.37279% all=+12.36502% dirty=+14.62271% Bcm=+1.32962% False

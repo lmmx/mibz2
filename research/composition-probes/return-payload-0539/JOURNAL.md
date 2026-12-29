@@ -686,3 +686,20 @@ before handoff and before the entire job, and tried 0, 1, 150, 696
 frames against 2371. The first three never retire a column, 696 retires
 all. Each of ten settings returned 420 exact blocks with the expected
 checksum and libbzip2 bytes (one pass plus one immediate reuse).
+
+### C3 confirmed only against 0.5.39
+
+Both shared tests pass against stock. In order 25000, 100000, Ir
+−2.56% / −2.31%, LL data −16.83% / −12.66%, dirty −18.24% /
+−19.41%. Against FRAMES fills increase 7.15% / 12.22%, dirty
+increases 13.70% / 14.62% despite Ir −0.87% / −0.59%. Replacing
+FRAMES with C3 is rejected. Keep the original stock question as a
+diagnostic control only.
+
+### Negative controls
+
+The C3 negative-fixture generator first refused the flagged 1024-code
+page count in FRAMES before mutating any data. Its reader now accepts
+96 or 96 with precisely bit 30 set, consistent with the serialized
+format. The independent decoder rejected all six corruptions again on
+J1 at their intended signals, including the payload, pages and CRC.
