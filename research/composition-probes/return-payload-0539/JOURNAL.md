@@ -279,3 +279,26 @@ minus 1.410 = 7.472, and summing per-block paired medians gives only
 This is a marginal optimistic pass. There is no credible speedup yet.
 See if the table C3 already reserves eliminates the chain's safe
 index checks before downstream spend.
+
+## E2. A real padded table
+
+The table already exists under C3. Borrow 2^bits entries as a fixed
+array with the masked index bounded by construction. Keep m separately
+for anchors and conservation. On all 117 the checked borrow succeeds.
+The first build needed a shared reborrow before try_into. Net 8.725 ms
+by the locked within-block median sum. The noisy sum-first median is
+7.403. Keep exactly the downstream experiment. These are upper estimates
+that do not pay for recovering the codes from nibbles or for spelling
+literal spans. No physical prediction.
+
+## Separate end-to-end verifier
+
+independent.rs builds alone, with no dependency on the decoder, overlay
+or even fixture.rs. Reconstitute the full last column, stable-scatter
+every physical row, follow each retained return and compare its every
+byte and successor. Skip all claimed bands. Walk again from the compressed
+primary, independently expand RLE1 and check against libbzip2. Separately
+walk the edited graph, consume each unique used page and name and compare
+with the same answer. Read the header checksum directly at any bit
+alignment. C3 training passed, including 6647 edit bytes. This is
+independent software evidence, not a separate human or adoption review.

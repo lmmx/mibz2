@@ -293,3 +293,19 @@ eliminate a material conversion charge). Keep E1 marginal. If either
 the latter test passes or the estimated net after charging a plausible
 conversion in the prior work units crosses 3%, price the real spelling
 on one packet arm through CRC. Otherwise stop.
+
+## E2 downstream price
+
+E2 meets the prespecified within-block condition, with little margin.
+E2s on C3 uses the existing initialized table bound, no new allocation.
+For each 16-code group a broadword nonzero test on the nibbles gives
+the mask of exceptions. Spell a literal span and each exception using
+only its own row index. Charge all bounds, padding, final copies and CRC.
+The full dictionary and old page route remain available on refusal.
+For even blocks compare against C3 via the same six paired process
+protocol (both default settings), plus Callgrind at 2 MiB, all ordered
+commands in the export. Require both >=3% median serial whole improvement
+and >=3% fewer inclusive attempt instructions or >=10% fewer LL data fills
+to keep. Rescue only if a material measured charge can be removed and
+at least one of those work thresholds passes. Do not treat changing
+the hot-loop layout as a rescue.

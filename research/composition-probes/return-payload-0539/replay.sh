@@ -59,3 +59,6 @@ done
 python3 "$D/seam_price.py" "$W/seams.csv"
 bash "$D/measure_d.sh" d3 "$W"
 bash "$D/packet.sh" e1 "$W"
+bash "$D/packet.sh" e2 "$W"
+rustc --edition=2021 -O "$D/independent.rs" -o "$W/independent"
+"$W/independent" "$W" train c3
