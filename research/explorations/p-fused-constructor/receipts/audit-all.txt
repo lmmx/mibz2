@@ -1,0 +1,53 @@
+wikidata 233 full blocks; 15 pairs
+S total 4071047.5 saved 0.0 median 0.0 range 0.0..0.0 file 0.0 loop open vsG +749620.8 instructions 9897872.7 constructor 1974777.9 rep 73941.3
+  cost vs S by stage +0.0 +0.0 +0.0 +0.0 +0.0 +0.0 +0.0 +0.0
+G total 3321426.7 saved 749620.8 median 677883.0 range 602479.5..1214560.0 file 729568.6 loop 162303.0 vsG +0.0 instructions 7937337.0 constructor 1974800.1 rep 75036.0
+  cost vs S by stage +38796.3 -799382.9 -519.6 +6539.8 +875.9 +3072.0 +836.7 +161.1
+  model: clears model lines
+A total 3489863.1 saved 581184.4 median 527004.5 range 478344.5..905286.0 file 567265.6 loop open vsG +168436.4 instructions 7932078.7 constructor 1974800.9 rep 75036.0
+  cost vs S by stage -229454.5 -354053.6 -566.5 +1566.9 +450.7 +531.8 +205.7 +134.9
+T total 3314373.7 saved 756673.8 median 679417.0 range 603853.0..1216660.0 file 736376.9 loop open vsG -7053.0 instructions 7936412.4 constructor 1974800.1 rep 75036.0
+  cost vs S by stage +38368.3 -799368.5 +631.1 +189.6 +264.9 +2655.7 +387.9 +197.2
+  model: loop open
+P total 3167761.1 saved 903286.4 median 824771.0 range 692261.5..1324230.0 file 886227.3 loop open vsG -153665.6 instructions 7704800.5 constructor 1932087.0 rep 32427.1
+  cost vs S by stage +38811.5 -799350.5 -48856.5 -87983.8 -9730.6 +562.0 +3362.0 -100.5
+  model: loop open
+K total 3310004.7 saved 761042.8 median 689372.5 range 608303.5..1228773.0 file 740625.8 loop open vsG -11422.0 instructions 7936491.7 constructor 1974879.8 rep 75036.0
+  cost vs S by stage +38440.6 -799337.6 +438.0 -793.8 +161.7 -124.7 +120.2 +52.8
+  model: loop open
+X total 3221234.6 saved 849812.9 median 772332.5 range 694376.5..1327991.0 file 828382.2 loop open vsG -100192.1 instructions 7760980.0 constructor 1963599.9 rep 37383.7
+  cost vs S by stage +39135.4 -799391.9 -9011.5 -73919.7 -8725.2 +1460.2 +703.2 -63.4
+  model: loop open
+Z total 3297617.3 saved 773430.3 median 699270.5 range 622765.0..1232553.0 file 753165.2 loop 176723.6 vsG -23809.4 instructions 7881895.9 constructor 1920284.0 rep 75036.0
+  cost vs S by stage +38431.5 -799361.0 -15020.8 +2251.0 +317.5 +206.4 -288.3 +33.4
+  model: clears model lines
+ZA total 3480975.0 saved 590072.5 median 537665.0 range 479977.0..904895.5 file 576441.6 loop open vsG +159548.3 instructions 7876118.2 constructor 1920285.9 rep 75036.0
+  cost vs S by stage -229276.7 -354396.1 -15013.7 +8145.9 +344.7 +118.5 -87.1 +92.0
+Y total 3166051.3 saved 904996.2 median 828003.0 range 696311.5..1327991.5 file 888070.2 loop 171901.6 vsG -155375.4 instructions 7704739.6 constructor 1932161.8 rep 32427.1
+  cost vs S by stage +38881.6 -799326.8 -49175.8 -88157.1 -8659.7 +1118.6 +402.8 -79.8
+  model: clears model lines
+YA total 3344169.5 saved 726878.0 median 681881.5 range 553501.0..1008823.0 file 716168.6 loop open vsG +22742.8 instructions 7699480.7 constructor 1932163.0 rep 32427.1
+  cost vs S by stage -230189.8 -354165.7 -49409.7 -87860.8 -8898.6 +3843.9 -206.4 +9.1
+h06 136 full blocks; 17 pairs
+S total 6466774.1 saved 0.0 median 0.0 range 0.0..0.0 file 0.0 loop open vsG +1260016.9 instructions 15609072.9 constructor 2373004.8 rep 53400.8
+  cost vs S by stage +0.0 +0.0 +0.0 +0.0 +0.0 +0.0 +0.0 +0.0
+G total 5206757.2 saved 1260016.9 median 1284443.0 range 1007198.0..1310011.5 file 1251957.2 loop 321013.1 vsG +0.0 instructions 12137420.0 constructor 2372977.3 rep 53400.8
+  cost vs S by stage +86110.3 -1361127.8 -300.6 +9372.4 +558.7 +4043.9 +1183.2 +143.0
+A total 5531370.2 saved 935403.9 median 948734.0 range 761218.5..967104.0 file 930944.1 loop open vsG +324613.0 instructions 12154555.7 constructor 2372978.2 rep 53400.8
+  cost vs S by stage -367864.1 -571426.6 +248.7 +2070.8 -414.9 +551.0 +1273.4 +157.9
+T total 5197686.7 saved 1269087.3 median 1293058.5 range 1014137.5..1321680.0 file 1260927.8 loop open vsG -9070.5 instructions 12136802.1 constructor 2372977.3 rep 53400.8
+  cost vs S by stage +85494.4 -1361104.6 -491.4 +1020.4 +405.9 +4706.6 +672.9 +208.5
+P total 5055684.5 saved 1411089.5 median 1430894.0 range 1138461.5..1462316.5 file 1404449.4 loop open vsG -151072.7 instructions 11883621.6 constructor 2378378.8 rep 18282.8
+  cost vs S by stage +86395.5 -1361099.1 -12294.6 -112650.5 -11424.5 +935.9 -831.1 -121.3
+K total 5191864.8 saved 1274909.3 median 1300416.5 range 1018529.5..1332475.5 file 1266907.3 loop open vsG -14892.4 instructions 12136851.2 constructor 2373027.6 rep 53400.8
+  cost vs S by stage +86133.3 -1361079.5 -896.4 -412.6 +149.4 +97.8 +1024.5 +74.3
+X total 5059098.8 saved 1407675.3 median 1428597.5 range 1130325.5..1459742.0 file 1400843.0 loop open vsG -147658.4 instructions 11883711.3 constructor 2378420.3 rep 18282.8
+  cost vs S by stage +86711.9 -1361136.8 -11272.3 -112745.0 -10280.8 +1510.5 -389.9 -72.8
+Z total 5185949.4 saved 1280824.7 median 1307762.0 range 1028845.0..1338215.5 file 1272749.8 loop 342652.2 vsG -20807.9 instructions 12100761.1 constructor 2336937.5 rep 53400.8
+  cost vs S by stage +86453.4 -1361099.9 -10582.6 +3078.1 +361.9 +348.0 +521.0 +95.5
+ZA total 5532220.1 saved 934553.9 median 947048.0 range 761939.0..970026.0 file 930097.5 loop open vsG +325462.9 instructions 12116893.7 constructor 2336939.3 rep 53400.8
+  cost vs S by stage -367972.4 -571729.9 -10553.4 +11426.4 +92.3 +3501.4 +509.6 +172.0
+Y total 5059054.1 saved 1407720.0 median 1427774.5 range 1128333.0..1459284.5 file 1401189.5 loop 329609.8 vsG -147703.1 instructions 11883729.0 constructor 2378438.0 rep 18282.8
+  cost vs S by stage +86635.4 -1361072.1 -11344.7 -112836.0 -10488.7 +1606.4 -130.1 -90.2
+YA total 5392006.2 saved 1074767.8 median 1085915.5 range 875405.0..1127366.5 file 1071579.7 loop open vsG +185249.0 instructions 11900824.9 constructor 2378439.0 rep 18282.8
+  cost vs S by stage -369536.5 -571133.9 -11250.3 -112291.1 -10489.1 +1291.2 -1454.7 +96.6

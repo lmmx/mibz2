@@ -288,3 +288,72 @@ Two justified continuations remain within the 12-build budget (10/12 used):
    workers, 1,500 damage cases), planted faults, MSRV 1.80, frame pointers,
    two crate copies and independent review.
 
+## Y (build 11/12) and full gate campaign for Z and Y
+
+14:39 UTC. Built Y = K + b2v9 position patch (keeps `PROJECT_WORDS` in `need`
+under the 1/8 `growth` rule, `Y.pin` `7887d8310e4f9f06209dfb71be2632a804bbff82c3cbca4f6f5523c95d0a7ed3`)
+plus matched apart controls YA (`76d001ec...`) and ZA (`927ab4aa...`).
+
+Y separates arena growth from dropping gap projection:
+- Retained heap bytes: Wikidata 246,679,443 (idle 246,561,665), h06 147,982,163
+  (idle 147,864,385) — identical to X (-856 KiB / -1,115 KiB vs G; -903 KiB /
+  -751 KiB vs P). P's +46.6 KiB overhead vs G was `Vec::resize` doubling, not
+  `PROJECT_WORDS`.
+- Stage-3 Callgrind profile on Wikidata `11+12`: constructor 4,139,725 Ir,
+  wiring 447,593 Ir, edit 245,634 Ir (recovers all of P's projection gain,
+  -94,641 constructor Ir and -80,106 wiring Ir vs X).
+- 573 standalone real blocks (`singles.sh`): max peak ratio vs S -14.5350%
+  (`wikidata-270.bz2`), sum -604,891,827 B vs S.
+
+Full 32-pair model with own-apart loop checks (`receipts/audit-all.txt`;
+identical 4 unmeasured instruction forms):
+- **Z** (front-only, build 10/12): Wikidata saved 773,430.3 sample / 753,165.2
+  file-fit (gate >=600k), own-apart loop ZA-Z 176,723.6 at file mean (gate
+  >=140k), worst later stage +2,251.0 (gate <=+15k), vs G -23,809.4; h06 saved
+  1,280,824.7 / 1,272,749.8, loop 342,652.2, vs G -20,807.9. **Clears model lines.**
+- **Y** (position-composed, build 11/12): Wikidata saved 904,996.2 sample /
+  888,070.2 file-fit (gate >=600k), own-apart loop YA-Y 171,901.6 at file mean
+  (gate >=140k), worst later stage +1,118.6 (gate <=+15k), vs G -155,375.4
+  (-55,183.3 vs X, -1,709.8 vs P); h06 saved 1,407,720.0 / 1,401,189.5, loop
+  329,609.8, vs G -147,703.1. **Clears model lines.**
+
+Full allocation campaign (`memory.sh`, `isolated.py`, forced 5 ms overlap):
+- 429 one-worker files (`receipts/{Z,Y}/one.tsv`, `idle.txt`): zero inputs
+  above +5%; maximum +3.403864% on `empty.bz2`, `witness.bz2` +0.141406% on
+  both Z and Y.
+- All 129 refusals in isolated single-file processes (`receipts/{Z,Y}/isolated.tsv`):
+  0 S/S drift, 0 held-byte mismatches, max attempt peak +3.403864% (`empty.bz2`).
+- Multiworker 2/4/10 x 31 alternating runs (`n2.tsv`, `n4.tsv`, `n10.tsv`):
+  `multi-{2,4,10}`, `witness`, `down-3` all <= +2.10% (most -15% to -36%).
+  `handoff.bz2` showed the same scheduler-overlap median (+22.31%) as G; forced
+  5 ms overlap (`overlap{2,4,10}.tsv`) resolved all three worker counts on both
+  Z and Y to +0.080744% median and +0.0797%..+0.0834% maximum.
+
+Full correctness, safety and buildability gates on both Z and Y:
+- `exact.sh` (`receipts/{S,Z,Y}/exact-suite.sha256` identical bit-for-bit):
+  448+16 start guard-page checks, 448+16 end guard-page checks, 842 direct+public
+  checks on all 421 cases, 54 multiworker checks (2/4/10), 1,500 damaged streams.
+- `boundary.sh` passed 380 continuation/partial-batch cases,
+  `strips_must_fit_before_speculation` and `quick_tables_are_the_plain_ones` on
+  both Z and Y; all 154 release unit tests in `joined::`, `open::`, `placed::`
+  passed (skipping only V6's pre-existing `maximum_claim_after_shipped_reader`
+  defect noted above).
+- Planted faults caught: 4/4 on Y (`dense.rs` x2, `fast.rs` x2) and 6/6 on Z
+  (same 4 plus 2 boundary faults in `scan_long_word_flags` caught by an injected
+  naive-window oracle test; upstream `open::` tests alone did not catch an
+  off-by-one in `scan_long_word_flags`, so any production port of Z must include
+  the direct oracle unit test).
+- Frame pointers (`-C force-frame-pointers=yes` release build): passed Z and Y.
+- Two copies of crate in one binary (`mibz2` + `mibz2_copy_b`, `text.bz2`):
+  `TWO_COPIES_OK len=7937675` on both Z and Y.
+- MSRV 1.80.0 (`cargo +1.80.0 build --lib --locked`, `receipts/{Z,Y}/msrv.log`):
+  passed Z and Y.
+- Paired VM diagnostic (`receipts/vm-zy/*.tsv`, 16 rounds S/G/Z/Y):
+  `wikidata-1` median ms S 642.28, G 572.00 (-10.94%), Z 564.15 (-12.16%),
+  Y 529.09 (-17.62%, paired vs G -4.50%); `h06-1` S 504.70, G 450.78 (-10.68%),
+  Z 444.29 (-11.97%), Y 419.48 (-16.88%, paired vs G -3.98%).
+
+Independent safety and evidence review of `receipts/review/G-to-Z.diff` and
+`receipts/review/G-to-Y.diff` plus raw receipts is next before any handoff.
+
+

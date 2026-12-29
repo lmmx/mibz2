@@ -1,0 +1,235 @@
+diff -ru '--exclude=target' /tmp/pfc-work/G/src/joined/dense.rs /tmp/pfc-work/Z/src/joined/dense.rs
+--- /tmp/pfc-work/G/src/joined/dense.rs	2026-12-29 12:46:33.264310837 +0000
++++ /tmp/pfc-work/Z/src/joined/dense.rs	2026-12-29 12:51:29.101983353 +0000
+@@ -321,7 +321,19 @@
+ 
+     /// Words for all strips plus a batch of slack and the final store.
+     pub(super) fn strip_words(max_len: usize) -> usize {
+-        3 * (max_len / (LIMIT as usize + 1) + 4 + BATCH / 4) + 2
++        // At entry to the first batch at most two pieces of the initial
++        // run exist. Each later batch inherits at most NARROW_STRIPS + 4
++        // records (see 'many'). As in the row bound, strip literals
++        // are at least five symbols apart. Each has four run digits or
++        // more, as even three RUNBs add just 14 rows. At most the last
++        // can borrow digits from the next batch. Allow BATCH / 4.
++        // A split at the primary row can add one more. Replays rewind,
++        // never append twice. Allow four spare records and the final
++        // wide store even for malformed data. Keep the tighter original
++        // row bound where it wins.
++        let by_rows = max_len / (LIMIT as usize + 1) + 4 + BATCH / 4;
++        let by_batches = NARROW_STRIPS + 4 + BATCH / 4 + 4;
++        3 * by_rows.min(by_batches) + 2
+     }
+ 
+     /// Records may have grown the queue buffer without ever making strips.
+@@ -918,6 +930,11 @@
+                 };
+                 self.strips
+                     .extend(&r[..end.offset_from(r.as_ptr()) as usize]);
++                // Match the batch limit. long_runs can miss only the
++                // initial run, the final one and a primary split.
++                if self.strips.len() > 3 * (NARROW_STRIPS + 4) {
++                    return None;
++                }
+             }
+             for _ in 0..kept {
+                 let k = self.thin[a] % CHUNK;
+diff -ru '--exclude=target' /tmp/pfc-work/G/src/joined/fast.rs /tmp/pfc-work/Z/src/joined/fast.rs
+--- /tmp/pfc-work/G/src/joined/fast.rs	2026-12-29 12:40:58.426281727 +0000
++++ /tmp/pfc-work/Z/src/joined/fast.rs	2026-12-29 12:51:29.098375918 +0000
+@@ -449,6 +449,27 @@
+     }
+ 
+     // ---- canonical order, from both ends of the alphabet
++    // Bzip2 tables often end in a long run of equally rare symbols.
++    // They occupy the end of their length's bucket in symbol order.
++    // Leave its lower part and all other buckets to the two-ended loop.
++    let mut remaining = alpha;
++    let mut upper = [0u32; 24];
++    upper.copy_from_slice(&at[1..25]);
++    while remaining >= 11 {
++        let f = remaining - 8;
++        let l = z.lens[f];
++        if z.lens[f..remaining] != [l; 8] {
++            break;
++        }
++        let end = upper[l as usize] as usize;
++        let start = end - 8;
++        let initial = L::cell(0, 0) as u32 + f as u32 * L::STEP + l as u32;
++        for (j, slot) in z.keys[start..end].iter_mut().enumerate() {
++            *slot = (initial + j as u32 * L::STEP) as u16;
++        }
++        upper[l as usize] = start as u32;
++        remaining = f;
++    }
+     let keys = z.keys.as_mut_ptr();
+     // past the codes: a length that no level reaches
+     _mm256_storeu_si256(keys.add(alpha).cast(), _mm256_set1_epi16(31));
+@@ -459,13 +480,12 @@
+         // SAFETY of the places: every length is 1 to 20 and the counts are of these very lengths, so each length's
+         // places run from `at[l]` up and from `at[l + 1]` down and stay between them. In an odd alphabet both ends come
+         // to the middle symbol, and to the same place for it.
+-        let (mut lo, mut hi) = ([0u32; 24], [0u32; 24]);
++        let (mut lo, mut hi) = ([0u32; 24], upper);
+         std::ptr::copy_nonoverlapping(at.as_ptr(), lo.as_mut_ptr(), 24);
+-        std::ptr::copy_nonoverlapping(at.as_ptr().add(1), hi.as_mut_ptr(), 24);
+         let (lo, hi) = (lo.as_mut_ptr(), hi.as_mut_ptr());
+-        let (mut f, mut g) = (len, len.add(alpha - 1));
++        let (mut f, mut g) = (len, len.add(remaining - 1));
+         let first = u32::from(L::cell(0, 0));
+-        let (mut j, mut k) = (first, first + (alpha as u32 - 1) * L::STEP);
++        let (mut j, mut k) = (first, first + (remaining as u32 - 1) * L::STEP);
+         while f <= g {
+             let (a, b) = (*f as usize, *g as usize);
+             let (x, y) = (*lo.add(a) as usize, *hi.add(b) as usize - 1);
+@@ -635,6 +655,13 @@
+                 r = w + ((L::CELLS - used) >> d);
+                 next = used + ((r - w) << d);
+             }
++            // This length has not closed a root, or the cell budget
++            // truncated it to zero roots. Carry the canonical boundary
++            // forward. Leave i at the first outstanding shorter code.
++            if r == w {
++                from = to;
++                continue;
++            }
+             // SAFETY of the pointers: `w` and `r` are at most 1024, so at most 8 entries are written past the root
+             let step = L::pointer(0, 1).wrapping_sub(L::pointer(0, 0)) << d;
+             let mut e = _mm256_add_epi32(
+@@ -653,15 +680,8 @@
+             // SAFETY of the cells: the codes under these entries have `next - used` cells together, so `o` ends at `next`
+             // at most, which is within `CELLS`; a store reaches 48 cells on. `keys` is read up to 48 past the alphabet.
+             //
+-            // shorter codes under the first of these entries: mostly none to two
+-            let stop = if r == w { i } else { at[l] as usize };
+-            for _ in 0..2 {
+-                let k = *keys.add(i);
+-                let go = usize::from(i < stop);
+-                let n = go << ((l as u32).wrapping_sub(u32::from(k)) & 31);
+-                fill(sub.add(o), k, n);
+-                (i, o) = (i + go, o + n);
+-            }
++            // Only shorter codes still awaiting a completed root.
++            let stop = at[l] as usize;
+             while i < stop {
+                 let k = *keys.add(i);
+                 let n = 1usize << (l as u32 - u32::from(k & 31));
+@@ -669,11 +689,7 @@
+                 (i, o) = (i + 1, o + n);
+             }
+             // a cell a code
+-            let n = if r == w {
+-                0
+-            } else {
+-                ((r as u32) << 10).min(to) - from >> (20 - l)
+-            } as usize;
++            let n = ((((r as u32) << 10).min(to) - from) >> (20 - l)) as usize;
+             let mut q = 0;
+             loop {
+                 for v in 0..3 {
+diff -ru '--exclude=target' /tmp/pfc-work/G/src/open/interval_rle.rs /tmp/pfc-work/Z/src/open/interval_rle.rs
+--- /tmp/pfc-work/G/src/open/interval_rle.rs	2026-12-26 16:23:42.000000000 +0000
++++ /tmp/pfc-work/Z/src/open/interval_rle.rs	2026-12-29 12:51:29.107346019 +0000
+@@ -125,29 +125,58 @@
+             }
+         }
+     }
+-    const MASK13: u128 = !0u128 << (13 * 8);
+-    const LO: u128 = 0x0101_0101_0101_0101_0101_0101_0101_0101;
+-    const HI: u128 = 0x8080_8080_8080_8080_8080_8080_8080_8080;
+-    let check16 = |slice: &[u8]| -> bool {
+-        let u = u128::from_le_bytes(slice.try_into().unwrap());
+-        let d = u ^ (u >> 8);
+-        let q = d | (d >> 8) | (d >> 16) | MASK13;
+-        (q.wrapping_sub(LO) & !q & HI) != 0
+-    };
+-    let mut has_int = 0u8;
+-    let mut i = 0usize;
+-    let limit = len - 17;
+-    while i < limit {
+-        if check16(&bytes[i..i + 16]) {
+-            has_int = 1;
++    let body = &bytes[..len - 1];
++    let n = body.len() - 3;
++    let a = &body[..n];
++    let b = &body[1..n + 1];
++    let c = &body[2..n + 2];
++    let d = &body[3..n + 3];
++    let mut hit = false;
++    let mut ca = a.chunks_exact(16);
++    let mut cb = b.chunks_exact(16);
++    let mut cc = c.chunks_exact(16);
++    let mut cd = d.chunks_exact(16);
++    for (((xa, xb), xc), xd) in (&mut ca).zip(&mut cb).zip(&mut cc).zip(&mut cd) {
++        let mut any = false;
++        for j in 0..16 {
++            any |= (xa[j] == xb[j]) & (xc[j] == xd[j]) & (xa[j] == xc[j]);
++        }
++        if any {
++            hit = true;
+             break;
+         }
+-        i += 13;
+     }
+-    if has_int == 0 && check16(&bytes[limit..limit + 16]) {
+-        has_int = 1;
++    if !hit {
++        let mut ea = ca.remainder().chunks_exact(8);
++        let mut eb = cb.remainder().chunks_exact(8);
++        let mut ec = cc.remainder().chunks_exact(8);
++        let mut ed = cd.remainder().chunks_exact(8);
++        for (((xa, xb), xc), xd) in (&mut ea).zip(&mut eb).zip(&mut ec).zip(&mut ed) {
++            let mut any = false;
++            for j in 0..8 {
++                any |= (xa[j] == xb[j]) & (xc[j] == xd[j]) & (xa[j] == xc[j]);
++            }
++            if any {
++                hit = true;
++                break;
++            }
++        }
++        if !hit {
++            for (((&x0, &x1), &x2), &x3) in ea
++                .remainder()
++                .iter()
++                .zip(eb.remainder())
++                .zip(ec.remainder())
++                .zip(ed.remainder())
++            {
++                if (x0 == x1) & (x2 == x3) & (x0 == x2) {
++                    hit = true;
++                    break;
++                }
++            }
++        }
+     }
+-    (has_int << 3) | suff
++    (u8::from(hit) << 3) | suff
+ }
+ 
+ // ---------------------------------------------------------------------------
+diff -ru '--exclude=target' /tmp/pfc-work/G/src/open.rs /tmp/pfc-work/Z/src/open.rs
+--- /tmp/pfc-work/G/src/open.rs	2026-12-26 16:23:42.000000000 +0000
++++ /tmp/pfc-work/Z/src/open.rs	2026-12-29 12:51:29.106979517 +0000
+@@ -741,6 +741,7 @@
+     /// `front-ranks`: a Program's construction where the front has queued the ranks in
+     /// `out` and listed the strips. `None` where any step declines.
+     #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
++    #[inline(never)]
+     fn construct_ranks(
+         &mut self,
+         r: &crate::runs::ranks::Ranks,
+@@ -762,6 +763,13 @@
+         };
+         let need = (5 * ns + 4 * Self::nodes_most(ns)).max(m as usize);
+         if self.edges.len() < need {
++            // A slightly bigger successive block need not double the
++            // retained arena. Keep geometric growth past 64K words.
++            let cap = self.edges.capacity();
++            if cap >= 65_536 && need > cap {
++                let target = need.max(cap + cap / 8);
++                self.edges.reserve_exact(target - self.edges.len());
++            }
+             self.edges.resize(need, 0);
+         }
+         self.edges[..3 * ns].copy_from_slice(&r.strips);

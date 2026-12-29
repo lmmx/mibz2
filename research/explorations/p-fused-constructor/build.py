@@ -315,7 +315,8 @@ ARMS = {"G": [], "C": [cap], "B": [cap, borrow],
         "U": [cap, skip, fold],
         "K": [cap, skip, tails, tighter, growth],
         "X": [cap, skip, tails, tighter, position, reuse, growth],
-        "Z": [cap, skip, tails, tighter, growth, flags]}
+        "Z": [cap, skip, tails, tighter, growth, flags],
+        "Y": [cap, skip, tails, tighter, position, growth]}
 
 def make(tree, arm, apart=False):
     assert not tree.exists()
