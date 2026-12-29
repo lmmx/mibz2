@@ -1,0 +1,523 @@
+{
+  "schema": 1,
+  "iteration": 6,
+  "baseline_version": "0.5.40",
+  "frozen_gate": {
+    "min_e2e_wall_reduction_pct": 15.0,
+    "scope": "Prototype and independently VM-screen only organizations clearing >= 15% E2E wall reduction on a real critical path against the strongest 0.5.40 baseline; preserve all rejected designs."
+  },
+  "v0540_anchors": {
+    "open_blocks_x1": 233,
+    "mean_n_bytes": 899989.965665236,
+    "mean_m_rows": 114023.95278969957,
+    "mean_bands": 3553.038626609442,
+    "mean_puts": 7071.871244635193,
+    "mean_put_bytes": 141236.9871244635,
+    "mean_rle1_runs": 51.6137339055794,
+    "qf_by_anchors_233_wikidata": {
+      "16": {
+        "mean_seg_bytes": 56249.4,
+        "jensen_qf_frac": 0.23217,
+        "min_block_qf_frac": 0.0,
+        "median_block_qf_frac": 0.16325
+      },
+      "32": {
+        "mean_seg_bytes": 28124.7,
+        "jensen_qf_frac": 0.40098,
+        "min_block_qf_frac": 0.0,
+        "median_block_qf_frac": 0.40404
+      },
+      "64": {
+        "mean_seg_bytes": 14062.3,
+        "jensen_qf_frac": 0.57945,
+        "min_block_qf_frac": 0.0,
+        "median_block_qf_frac": 0.63564
+      },
+      "96": {
+        "mean_seg_bytes": 9374.9,
+        "jensen_qf_frac": 0.674,
+        "min_block_qf_frac": 0.0,
+        "median_block_qf_frac": 0.73928
+      },
+      "128": {
+        "mean_seg_bytes": 7031.2,
+        "jensen_qf_frac": 0.7331,
+        "min_block_qf_frac": 7e-05,
+        "median_block_qf_frac": 0.79727
+      },
+      "256": {
+        "mean_seg_bytes": 3515.6,
+        "jensen_qf_frac": 0.84389,
+        "min_block_qf_frac": 0.00806,
+        "median_block_qf_frac": 0.8929
+      },
+      "450": {
+        "mean_seg_bytes": 2000.0,
+        "jensen_qf_frac": 0.90322,
+        "min_block_qf_frac": 0.06443,
+        "median_block_qf_frac": 0.93759
+      }
+    },
+    "par_fused_10t_wall_ms_x4": 109.081,
+    "sstar_10t_wall_ms_x4": 99.096,
+    "decode_parallel_0540_wall_ms_x4_est": 127.78,
+    "per_blk_us_measured_par_fused": {
+      "magic_scan": 25.97,
+      "huffman_scan": 149.51,
+      "mtf_rle2": 138.51,
+      "pass1": 143.38,
+      "induction": 205.35,
+      "wiring": 59.36,
+      "chase_or_walk": 163.4,
+      "fallback_bwt": 0.92,
+      "spell_settle": 259.34,
+      "rle1": 0.57,
+      "crc": 0.11,
+      "other_overhead": 26.34
+    },
+    "total_blk_us_ex_magic_measured": 1146.8,
+    "total_blk_us_ex_magic_0540_est": 1091.8,
+    "i9_rle1_stage_ms_x1": 3.63075,
+    "i9_settle_ns_per_byte": 0.095,
+    "i9_rand_hop_l2_ns": 1.33
+  },
+  "local_corpora_rle1_clustering": {
+    "text": {
+      "sample_decoded_bytes": 3600000,
+      "sample_pre_rle1_bytes": 3072475,
+      "quartets": 82172,
+      "quartets_per_900k": 24070.1,
+      "by_stride_bytes": {
+        "1024": {
+          "actual_qf_frac": 0.01966,
+          "poisson_qf_frac": 0.0
+        },
+        "4096": {
+          "actual_qf_frac": 0.00133,
+          "poisson_qf_frac": 0.0
+        },
+        "9375": {
+          "actual_qf_frac": 0.0,
+          "poisson_qf_frac": 0.0
+        },
+        "14062": {
+          "actual_qf_frac": 0.0,
+          "poisson_qf_frac": 0.0
+        },
+        "28125": {
+          "actual_qf_frac": 0.0,
+          "poisson_qf_frac": 0.0
+        },
+        "56250": {
+          "actual_qf_frac": 0.0,
+          "poisson_qf_frac": 0.0
+        }
+      }
+    },
+    "runs": {
+      "sample_decoded_bytes": 3600000,
+      "sample_pre_rle1_bytes": 91444,
+      "quartets": 18249,
+      "quartets_per_900k": 179608.3,
+      "by_stride_bytes": {
+        "1024": {
+          "actual_qf_frac": 0.0,
+          "poisson_qf_frac": 0.0
+        },
+        "4096": {
+          "actual_qf_frac": 0.0,
+          "poisson_qf_frac": 0.0
+        },
+        "9375": {
+          "actual_qf_frac": 0.0,
+          "poisson_qf_frac": 0.0
+        },
+        "14062": {
+          "actual_qf_frac": 0.0,
+          "poisson_qf_frac": 0.0
+        },
+        "28125": {
+          "actual_qf_frac": 0.0,
+          "poisson_qf_frac": 0.0
+        },
+        "56250": {
+          "actual_qf_frac": 0.0,
+          "poisson_qf_frac": 0.0
+        }
+      }
+    },
+    "pattern": {
+      "sample_decoded_bytes": 3600000,
+      "sample_pre_rle1_bytes": 3600000,
+      "quartets": 0,
+      "quartets_per_900k": 0.0,
+      "by_stride_bytes": {
+        "1024": {
+          "actual_qf_frac": 1.0,
+          "poisson_qf_frac": 1.0
+        },
+        "4096": {
+          "actual_qf_frac": 1.0,
+          "poisson_qf_frac": 1.0
+        },
+        "9375": {
+          "actual_qf_frac": 1.0,
+          "poisson_qf_frac": 1.0
+        },
+        "14062": {
+          "actual_qf_frac": 1.0,
+          "poisson_qf_frac": 1.0
+        },
+        "28125": {
+          "actual_qf_frac": 1.0,
+          "poisson_qf_frac": 1.0
+        },
+        "56250": {
+          "actual_qf_frac": 1.0,
+          "poisson_qf_frac": 1.0
+        }
+      }
+    },
+    "records": {
+      "sample_decoded_bytes": 2400000,
+      "sample_pre_rle1_bytes": 2400002,
+      "quartets": 2,
+      "quartets_per_900k": 0.7,
+      "by_stride_bytes": {
+        "1024": {
+          "actual_qf_frac": 0.99915,
+          "poisson_qf_frac": 0.99915
+        },
+        "4096": {
+          "actual_qf_frac": 0.99659,
+          "poisson_qf_frac": 0.99659
+        },
+        "9375": {
+          "actual_qf_frac": 0.99222,
+          "poisson_qf_frac": 0.99222
+        },
+        "14062": {
+          "actual_qf_frac": 0.9883,
+          "poisson_qf_frac": 0.98835
+        },
+        "28125": {
+          "actual_qf_frac": 0.97674,
+          "poisson_qf_frac": 0.97684
+        },
+        "56250": {
+          "actual_qf_frac": 0.95349,
+          "poisson_qf_frac": 0.95421
+        }
+      }
+    },
+    "random": {
+      "sample_decoded_bytes": 2000000,
+      "sample_pre_rle1_bytes": 2000001,
+      "quartets": 1,
+      "quartets_per_900k": 0.4,
+      "by_stride_bytes": {
+        "1024": {
+          "actual_qf_frac": 0.99949,
+          "poisson_qf_frac": 0.99949
+        },
+        "4096": {
+          "actual_qf_frac": 0.99796,
+          "poisson_qf_frac": 0.99795
+        },
+        "9375": {
+          "actual_qf_frac": 0.99533,
+          "poisson_qf_frac": 0.99532
+        },
+        "14062": {
+          "actual_qf_frac": 0.99301,
+          "poisson_qf_frac": 0.99299
+        },
+        "28125": {
+          "actual_qf_frac": 0.98611,
+          "poisson_qf_frac": 0.98604
+        },
+        "56250": {
+          "actual_qf_frac": 0.97222,
+          "poisson_qf_frac": 0.97227
+        }
+      }
+    }
+  },
+  "organizations": [
+    {
+      "id": "Org0_SerialRLE1Subst",
+      "name": "Drop-in Hybrid(QF4|2T) substitution into existing serial fused RLE1",
+      "regime": "Multi-block 10T Open (Wikidata x4) & Single-block 1T Open",
+      "target_critical_path": "None (RLE1 is 15.6 us/blk = 1.4% of block, already fused in L1 settle)",
+      "hybrid_qf4_role": "None \u2014 adds construction/compose work against a 15.6 us/blk ceiling",
+      "charges": {
+        "construction_us_cpu": 19.2,
+        "compose_us_cpu": 14.5,
+        "live_storage_kib_per_blk": 14.7,
+        "movement_us_wall": 0.0,
+        "sync_us_wall": 0.0
+      },
+      "e2e_upper_bound": {
+        "baseline_ms": 99.1,
+        "max_saving_ms": 0.36,
+        "max_reduction_pct": 0.36,
+        "net_predicted_change_pct": 1.2
+      },
+      "gate_verdict": "REJECTED_PRE_IMPL",
+      "reason": "Measured RLE1 ceiling (14.5 ms core-ms x4 = 1.45 ms wall at 10T, 15.6 us/blk) is far below 15% gate and excluded by prompt."
+    },
+    {
+      "id": "Org1_MultiBlock_10T_CutGlue",
+      "name": "Intra-block cut-glue on multi-block Wikidata x4 (932 blocks, 10 cores)",
+      "regime": "Multi-block throughput (B=932 >> P=10), par_fused (99.1 ms) & decode_parallel (127.8 ms)",
+      "target_critical_path": "Only the final tail-drain block (steady-state 10x1 already fits 15.5 MiB < 20 MiB L3, tail_factor=0.998)",
+      "hybrid_qf4_role": "Enables parallel spell_settle on tail block; steady-state team-splitting strictly increases total CPU work",
+      "charges": {
+        "steady_state_cpu_overhead_pct": "+8%..+18% (barriers + cross-core edges/words traffic + glue/copy)",
+        "tail_drain_sync_glue_us": 20.0,
+        "live_storage_delta_kib": "+900 KiB staging (or +15 KiB word dict)"
+      },
+      "e2e_upper_bound": {
+        "baseline_par_fused_ms": 99.1,
+        "baseline_decode_parallel_0540_ms": 127.78,
+        "tail_drain_ideal_saving_ms": 0.434,
+        "tail_drain_net_saving_ms": 0.394,
+        "max_reduction_pct_par_fused": 0.44,
+        "max_reduction_pct_decode_parallel": 0.34
+      },
+      "gate_verdict": "REJECTED_PRE_IMPL",
+      "reason": "Updated 0.5.40 ceiling on B=932 multi-block Wikidata x4 is <= 0.43 ms (0.44% of par_fused, 0.34% of decode_parallel) \u2014 far below 15% gate. Confirms and sharpens in-block-cut-glue-species (0.71 ms -> 0.43 ms)."
+    },
+    {
+      "id": "Org2_OpenPar_DirectFold",
+      "name": "Intra-Block Parallel Open: L1d Word-Dict Hybrid(QF4|2T) Fold During Chase -> Zero-Staging Direct-to-Out Parallel Spell",
+      "regime": "Single-block & few-block Open latency (B < P, e.g. 1-4 Wikidata blocks on 4-10 cores; 0.5.40 runs 1T/block)",
+      "target_critical_path": "Post-induction Open back half (wiring 59 us + chase 163 us + spell_settle 259 us = 482 us = 44.2% of 0.5.40 block)",
+      "hybrid_qf4_role": "ESSENTIAL FOR L1d RESIDENCY: 3,553 word summaries fit in 15.0 KiB (half of 32 KiB L1d!) via 28-bit QF4 (98.55% QF) + O(1) cold TwoTrackNF promotion; plain TwoTrackNF needs 55.5 KiB (spills L1d), FiveCase 111 KiB. Eliminates the 900 KiB staging buffer and 900 KiB copy completely, and gives exact total post-RLE1 block length before spelling with zero refusals (generalizing interval_rle.rs to arbitrary RLE1 runs & short cycles).",
+      "c5_spelling_truncation": "Exact: u16 code pages retain TokenSeq spelling recipe; QF4/2T tracks raw_len; short cycles (cycle_raw_len < n) compose via O(log q) Hybrid powering and clip only the single boundary segment at byte rem; r0 > 0 clips segment 0.",
+      "charges": {
+        "word_dict_build_us_cpu": 15.0,
+        "edge_fold_us_cpu_range": [
+          114.0,
+          228.0
+        ],
+        "live_storage_kib": {
+          "word_hybrid_l1d": 15.0,
+          "u16_code_pages": 228.0,
+          "staging_buffer": 0.0,
+          "total_extra_vs_0540": 15.0
+        },
+        "movement_bytes_per_blk_kib": 1356,
+        "sync_barriers": "2 (chase, spell) or 3 (wire, chase, spell)"
+      },
+      "e2e_upper_bound": {
+        "baseline_1blk_0540_us": 1090.2,
+        "K4_optimistic": {
+          "K": 4,
+          "serial_floor_us": 608.1,
+          "parallel_phase_us": 175.9,
+          "e2e_wall_us": 784.0,
+          "e2e_speedup": 1.391,
+          "e2e_reduction_pct": 28.09,
+          "post_induction_speedup": 2.74,
+          "post_induction_reduction_pct": 63.51
+        },
+        "K4_conservative": {
+          "K": 4,
+          "serial_floor_us": 608.1,
+          "parallel_phase_us": 205.9,
+          "e2e_wall_us": 813.9,
+          "e2e_speedup": 1.339,
+          "e2e_reduction_pct": 25.34,
+          "post_induction_speedup": 2.342,
+          "post_induction_reduction_pct": 57.3
+        },
+        "K4_chase_spell_only_conservative": {
+          "K": 4,
+          "serial_floor_us": 667.5,
+          "parallel_phase_us": 186.3,
+          "e2e_wall_us": 853.7,
+          "e2e_speedup": 1.277,
+          "e2e_reduction_pct": 21.69,
+          "post_induction_speedup": 1.963,
+          "post_induction_reduction_pct": 49.05
+        },
+        "K8_optimistic": {
+          "K": 8,
+          "serial_floor_us": 608.1,
+          "parallel_phase_us": 105.5,
+          "e2e_wall_us": 713.6,
+          "e2e_speedup": 1.528,
+          "e2e_reduction_pct": 34.54,
+          "post_induction_speedup": 4.568,
+          "post_induction_reduction_pct": 78.11
+        },
+        "K8_conservative": {
+          "K": 8,
+          "serial_floor_us": 608.1,
+          "parallel_phase_us": 121.2,
+          "e2e_wall_us": 729.3,
+          "e2e_speedup": 1.495,
+          "e2e_reduction_pct": 33.1,
+          "post_induction_speedup": 3.977,
+          "post_induction_reduction_pct": 74.86
+        }
+      },
+      "gate_verdict": "PASS_TO_PROTOTYPE",
+      "reason": "Clears >=15% gate even conservatively: K=4 E2E -25.3%..-28.1% (-21.7% without parallel wiring), K=8 E2E -33.1%..-34.5%, post-induction speedup 2.34x-4.57x. Must VM-screen against Org3A (FusedSpec) to test whether 114K edge folds beat a 900 KiB parallel copy!"
+    },
+    {
+      "id": "Org3A_OpenPar_FusedSpec_Contig",
+      "name": "Intra-Block Parallel Open: Fused L1d-Hot Chase+Speculative Spell+Zero-Scan Hybrid(QF4|2T) + Parallel Contiguous Copy",
+      "regime": "Single-block & few-block Open latency (contiguous output API: decode_parallel / decompress)",
+      "target_critical_path": "Post-induction Open back half (wiring + chase + spell_settle = 482 us = 44.2% of 0.5.40 block)",
+      "hybrid_qf4_role": "Zero-scan O(1) summary construction on the ~69% quartet-free segments (6 byte loads after AVX2 find_runs, skipping Track B completely and skipping RLE1 expansion), with O(1) lossless seam promotion when tail1==head2 & t1+h2>=4. Note honestly: at N=96 segments, storage savings vs plain TwoTrackNF is small (0.8 vs 1.5 KiB); the win here is zero-fold, single-pass L1d-hot fusion + O(1) QF4 construction/seam check.",
+      "c5_spelling_truncation": "Exact with ZERO 228 KiB code-page retention: edges[0..m] stays read-only until after cycle trace, so on the rare short-cycle / r0 > 0 case (cycle_raw_len != n), only the single boundary segment is re-walked from its anchor_row[seg] (~1.7 us) and clipped at exact byte rem; O(log q) Hybrid powering handles repeat_cycle.",
+      "charges": {
+        "word_dict_build_us_cpu": 0.0,
+        "edge_fold_us_cpu": 0.0,
+        "summary_build_96_segs_us_cpu": 1.5,
+        "live_storage_kib": {
+          "summaries_and_heads": 2.0,
+          "l1d_local_code_bufs_per_thread": 16.0,
+          "staging_buffers_total": 900.0
+        },
+        "movement_bytes_per_blk_kib": 2700,
+        "parallel_copy_wall_us": {
+          "K4": 26.0,
+          "K8": 20.0
+        },
+        "sync_barriers": "2 (fused chase+spell, parallel copy) or 3 (with wiring)"
+      },
+      "e2e_upper_bound": {
+        "baseline_1blk_0540_us": 1090.2,
+        "K4_with_par_wiring": {
+          "K": 4,
+          "serial_floor_us": 608.1,
+          "parallel_phase_us": 162.8,
+          "e2e_wall_us": 770.9,
+          "e2e_speedup": 1.414,
+          "e2e_reduction_pct": 29.29,
+          "post_induction_speedup": 2.961,
+          "post_induction_reduction_pct": 66.23
+        },
+        "K4_chase_spell_only": {
+          "K": 4,
+          "serial_floor_us": 667.5,
+          "parallel_phase_us": 143.2,
+          "e2e_wall_us": 810.7,
+          "e2e_speedup": 1.345,
+          "e2e_reduction_pct": 25.64,
+          "post_induction_speedup": 2.38,
+          "post_induction_reduction_pct": 57.98
+        },
+        "K8_with_par_wiring": {
+          "K": 8,
+          "serial_floor_us": 608.1,
+          "parallel_phase_us": 105.0,
+          "e2e_wall_us": 713.1,
+          "e2e_speedup": 1.529,
+          "e2e_reduction_pct": 34.59,
+          "post_induction_speedup": 4.59,
+          "post_induction_reduction_pct": 78.21
+        }
+      },
+      "gate_verdict": "PASS_TO_PROTOTYPE",
+      "reason": "Strongest contiguous single-block Open bound: K=4 E2E -29.3% (-25.6% without parallel wiring), K=8 E2E -34.6%, post-induction speedup 2.96x (K=4) to 4.59x (K=8). Strictly beats Org2's conservative bound by trading 114K edge folds (114-228 us CPU) for one L3-hot parallel copy (20-26 us wall)."
+    },
+    {
+      "id": "Org3B_OpenPar_FusedSpec_Vectored",
+      "name": "Intra-Block Parallel Open: Fused L1d-Hot Chase+Speculative Spell+Hybrid(QF4|2T) -> Zero-Copy Vectored Delivery",
+      "regime": "Single-block & few-block Open streaming/vectored readers (BzReader / fill_buf / IoSlice)",
+      "target_critical_path": "Post-induction Open back half (482 us = 44.2% of 0.5.40 block) with ZERO final memcpy",
+      "hybrid_qf4_role": "Same as Org3A, plus vectored slice metadata exposes exact per-segment post-RLE1 slices without copying",
+      "charges": {
+        "movement_bytes_per_blk_kib": 900,
+        "parallel_copy_wall_us": 0.0,
+        "sync_barriers": "1 (chase+spell) or 2 (with wiring)"
+      },
+      "e2e_upper_bound": {
+        "baseline_1blk_0540_us": 1090.2,
+        "K4_with_par_wiring": {
+          "K": 4,
+          "serial_floor_us": 608.1,
+          "parallel_phase_us": 132.8,
+          "e2e_wall_us": 740.9,
+          "e2e_speedup": 1.471,
+          "e2e_reduction_pct": 32.04,
+          "post_induction_speedup": 3.63,
+          "post_induction_reduction_pct": 72.45
+        },
+        "K8_with_par_wiring": {
+          "K": 8,
+          "serial_floor_us": 608.1,
+          "parallel_phase_us": 79.0,
+          "e2e_wall_us": 687.1,
+          "e2e_speedup": 1.587,
+          "e2e_reduction_pct": 36.97,
+          "post_induction_speedup": 6.1,
+          "post_induction_reduction_pct": 83.61
+        }
+      },
+      "gate_verdict": "PASS_TO_PROTOTYPE",
+      "reason": "Best overall Open latency bound: K=4 E2E -32.0%, K=8 E2E -37.0%, total traffic 900 KiB vs 1,356 KiB (0.5.40)."
+    },
+    {
+      "id": "Org4_BandLevelComposition_NoChase",
+      "name": "Band-level Hybrid(QF4|2T) interval-exchange powering to bypass row chase",
+      "regime": "Any Open block",
+      "target_critical_path": "Would attempt to shorten chase (163 us) + spell_settle (259 us)",
+      "hybrid_qf4_role": "Attempted band-labelled interval powering with 15 KiB L1d band summaries",
+      "charges": {
+        "band_count_after_k_steps": "B_k <= min(m, 1 + k*(B_1 - 1)); at B_1=3,553, k=32 saturates m=114,024!"
+      },
+      "e2e_upper_bound": {
+        "max_reduction_pct": 0.0,
+        "obstruction": "PROVED OBSTRUCTED by labelled-band-composition power fragmentation + cycle-position blindness before chase."
+      },
+      "gate_verdict": "REJECTED_PRE_IMPL",
+      "reason": "Proved mathematically obstructed: composing 3,553 bands fragments to O(m) rows within ~32 steps, and anchor-segment membership is unknown prior to chasing edges."
+    },
+    {
+      "id": "Org5_CoopNonOpen_CutCocycle",
+      "name": "Intra-Block Parallel Non-Open (Cooperative<K>): Fused L2-Hot SIMD Reverse+RLE1+CRC0+Hybrid(QF4|2T) + Parallel Placement",
+      "regime": "Single-block & few-block Non-Open (text, runs, enwiki, pattern, records, random on K=2..8 cores)",
+      "target_critical_path": "Serial assemble + RLE1 + CRC finish in src/coop.rs (19.2% of text k=2 wall, ~23.6% of text k=4 wall; >50% on runs!)",
+      "hybrid_qf4_role": "HONEST REGIME SPLIT: Cut-cocycle monoid unlocks parallel SIMD RLE1+CRC+placement across all M=32..64 walk_room segments. On pattern/records/random, 95-100% stay QF4 (zero-scan 6B summary + zero expansion); on text/runs (Actual_QF%=0.0% at 14-28 KiB), 100% promote to TwoTrackNF (paying only Track B up to sigma~3.35 B). So the speedup on text/runs comes from cut-cocycle TwoTrackNF + SIMD L2-hot fusion, while Hybrid(QF4|2T) preserves zero-overhead fast path on clean non-Open corpora.",
+      "charges": {
+        "summary_storage_64_segs_kib": 1.0,
+        "sync_barriers": "0 extra barriers (rides existing walk_room barrier + 1 parallel copy barrier)",
+        "head_repair_rate_text": "~11.8% of 64 segments (~7.5 heads * 3.35 B = ~25 B repaired!)"
+      },
+      "e2e_upper_bound": {
+        "text_4blk_1T_Segmented_ms": 28.77,
+        "text_4blk_CoopK2_base_ms": 25.64,
+        "text_4blk_CoopK2_org5_ms": 23.06,
+        "text_4blk_CoopK2_reduction_vs_CoopK2_pct": 10.08,
+        "text_4blk_CoopK4_base_ms": 20.85,
+        "text_4blk_CoopK4_org5_ms": 17.32,
+        "text_4blk_CoopK4_reduction_vs_CoopK4_pct": 16.94,
+        "text_4blk_CoopK4_reduction_vs_1TSeg_pct": 39.79
+      },
+      "gate_verdict": "PASS_TO_PROTOTYPE",
+      "reason": "Clears >=15% gate on text K=4 (-16.9% vs Coop K=4, -39.8% vs 1T Segmented) and even larger on RLE1-heavy runs blocks, while contrasting cleanly with Open-route Org2/Org3A/Org3B."
+    },
+    {
+      "id": "Org6_FineGrained_N450_Pipeline",
+      "name": "Fine-grained N=450 (~2 KiB) anchor tiling to push Wikidata p_QF from 69% to 90%",
+      "regime": "Single-block Open latency",
+      "target_critical_path": "Same as Org3A (482 us), attempting higher p_QF",
+      "hybrid_qf4_role": "Raises p_QF from 69% -> 90%, saving ~0.5 KiB metadata vs N=96",
+      "charges": {
+        "extra_anchor_checks_and_fragmentation_us": "+15..25 us (4.7x more segment boundaries, shorter chase bursts, 4.7x more crc_combine & seam checks)",
+        "load_balance_gain_vs_N96": "< 2% (N=96 already gives 12-24 segments/core at K=4..8)"
+      },
+      "e2e_upper_bound": {
+        "strictly_dominated_by": "Org3A_OpenPar_FusedSpec_Contig (N=96)",
+        "net_delta_vs_Org3A_us": "+15..+25 us slower"
+      },
+      "gate_verdict": "REJECTED_PRE_IMPL",
+      "reason": "Strictly dominated by N=96 (Org3A/Org3B): 4.7x more segment boundaries & CRC combines for <2% load-balance gain and ~0.5 KiB storage delta."
+    }
+  ]
+}
