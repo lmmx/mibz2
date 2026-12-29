@@ -341,3 +341,43 @@ eliminates at least a further 1% of attempt fills with no more work.
 Run one balanced W4 group on development ×8 as for C3 incl. FZ. Report
 two more LL geometries (256 KiB, 16 MiB) for the most promising one.
 Do not promote from a cache trace or a noisy time alone.
+
+## G. First returns numbered by their incoming occurrence
+
+There is a different way to remove the queue. Neither the earlier LF
+cursor per run (#2360, inverse-lf-open-wiring) nor the streamed
+direct-mtf-openlf-reverse-simd consumes the sealed bands in parallel
+runs in inverse direction. The front-written-rank-table inverts a
+dense non-Open column. Keep our actual ordered intervals and the
+registered frame control. No Huffman changes. The original front and
+wire together spend 326.94M instructions (29% of the attempt), in
+scope even without attribution to downstream.
+
+Let a band j+u -> d+u with code c mean T[d+u] = (Q[j+u], c).
+Assign successive occurrences of one byte blocks of addresses X,
+like its queue, but emit U[Q[k]]=X[k] sequentially in retained L order.
+Now form R[X[j+u]] = (U[d+u], c). Thus R represents the inverse of T
+in U coordinates and one contiguous copy with a tag implements a
+whole slice. The root is U[mark]. Words remain forward spelled. A
+backward tour visits the commands in reverse order without reversing a
+word. No packed slot may be mistaken for an anchor. A future consumer
+needs the inverse U service for sparse RLE, direction reversal, validation
+and fallbacks. Grant these at the old price *only as an optimistic screen*.
+
+Compare from the exact retained maximal thin runs on even data, keeping
+splits between runs separated by strips. Replay against a symmetric
+forward chunk maker and a band copier, with both having dynamic chunks,
+checked indexes, 16-wide stores and identical output witnesses. This is
+an isolated construction price. Check the complete coded, ordered
+permutation in either direction and all addresses pointwise. Price both
+32-bit addresses (G1) and 16-bit epoch deltas (G2). G2 closes active
+chunks at a global 64K name boundary. Include all unused addresses in
+link bytes. Up to three versions. Alternate orders by block, one warmup
+and ten rounds, x86-64-v3. Report per-phase median and sum of paired
+per-block medians, raw Ir, fills and branches by Callgrind. Require
+>=7.791 ms net saving in the replay **and** at least 33.55M fewer Ir
+(3% of the actual training attempt) for an integrated front. The
+displaced wire is capped at the actual measured wire price (11.58 ms,
+30.29M Ir). A symmetric imitation exceeding either price is not credit.
+A provider must pass the integrated construction screen with RLE before
+writer spend. Stop on failure unless a named cost can be removed.

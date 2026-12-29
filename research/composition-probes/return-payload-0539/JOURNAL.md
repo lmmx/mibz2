@@ -355,3 +355,29 @@ seat, induced and wire separately (all 117), don't add nested functions.
 Process-wide −7.55%. No DRAM claim. F1 eliminates 117 loans and the
 corresponding gives in this serial trace, not 117 physical allocations.
 Use a zero-allocation control and see how much of the effect survives.
+
+## FZ, F2. Separate allocation and lifetime
+
+Each passes the same exports and full independent check. FZ removes
+most seat instructions, giving only −0.77% attempt fills on its own.
+F1 over FZ removes 35.1% of combined seat + induced + wire fills
+(510811 vs 786895) and 11.52% in the whole attempt. F2 actually puts
+the tape immediately past live nodes after positioning has finished
+with the temporary guide. Narrow requires four words per live node.
+No node is allocated after direct positioning. F2 vs F1 is −0.46% Ir,
+−0.78% attempt fills. Prefer F1 per freeze. Control for LL capacity
+undoes the encouraging part. Against FRAMES at 256 KiB and 16 MiB
+F1 only saves 0.35% and 0.73% of the full attempt's modeled fills.
+
+All 52 fresh W4 processes returned the same 842400840 bytes and
+digest (each preflight also checked bytes). The 12 balanced blocks
+give F1 −669 [−789,−550] faults vs FRAMES, −319 [−484,−182] vs FZ.
+Time ratio vs FRAMES 1.162 [.933,1.473], peak .9973. The live split
+does not improve this. Keep a narrow locality result. Reject a standalone
+nomination, prefer the unchanged frame control for the next construction.
+
+Attribution clarification. The low/high planes in E recapitulate the
+nibble representation measured on 0.5.31 (regword-elim-split-literal-osf/
+nibbles). The 0.5.39 request here charges it on C3's existing padded
+links, with paired nibbles and a new safe merged spelling. That loss
+confirms the prior stop even under a favourable storage assumption.

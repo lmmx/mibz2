@@ -76,3 +76,16 @@ done
 python3 "$D/traffic_price.py" "$W"/cg-{fr,f1}.cg.gz
 python3 "$D/plastic.py" "$W/train.fr.export.csv"
 python3 "$D/paired.py" "$W" f1 "$W/f1" train fr
+for arm in fz f2; do
+    bash "$D/export.sh" "$arm"
+    "$W/independent" "$W" train "$arm"
+    python3 "$D/stage.py" "$W" "$arm" direct
+    bash "$D/traffic.sh" "$arm" "$W/cg-$arm"
+done
+python3 "$D/traffic_price.py" "$W"/cg-{fr,fz,f1,f2}.cg.gz
+python3 "$D/grid.py" "$W" train 8 12 fr fz f1 f2 >"$W/f-dev.jsonl"
+python3 "$D/grid_price.py" "$W/f-dev.jsonl"
+for size in 262144 16777216; do
+    for arm in fr fz f1; do bash "$D/traffic.sh" "$arm" "$W/cg-$arm-$size" "$size"; done
+    python3 "$D/traffic_price.py" "$W"/cg-{fr,fz,f1}-$size.cg.gz
+done
