@@ -1,0 +1,12 @@
+version = 1
+action = "ready"
+recipe = "bench-frame-demand-i9"
+sha = "87e6831d0f19cb8771e967ea0bfe27c31a081326"
+branch = "claude/project-thread-1n0meh"
+claim = "frame-demand-repeat-i9-queue"
+session = "23fa90e905eb"
+pr = 4161
+review = 6543025013
+supersedes = "521a6f5942f1ee9495a891f386d82c6df3bee8ef"
+created = "2026-12-29T10:20:42+00:00"
+note = "one fresh attempt after a setup failure, approved by Louis on 29 December 2026"
