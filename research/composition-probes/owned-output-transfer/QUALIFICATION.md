@@ -136,3 +136,11 @@ for that arm. The mock archive test covers all arms passing and corrupt
 metadata, as well as every possible subset of gate passes and the
 higher-reads failure even when total traffic drops. No effect-size bar
 has changed.
+
+The final local rehearsal covers **every** fixture for each of eight
+executables, with the forced route and the public test's 10-worker
+request. Smaller shapes are allowed on the same guards as in physical
+admission. All 144 local rows stay in rehearsal.jsonl. They cannot be
+scored as public calls. All 18 compressed files and references were
+regenerated from the specified objects and reproduced the exact
+manifest digest.

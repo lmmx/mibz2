@@ -1,0 +1,15 @@
+running 1 test
+events fail_first deny_replacements=false requests [90703125, 83011104]
+events fail_first deny_replacements=true requests [90703125, 83011104]
+alerts fail_first deny_replacements=false requests [68027343, 58763592]
+alerts fail_first deny_replacements=true requests [68027343, 58763592]
+trail fail_first deny_replacements=false requests [239456250, 74772264, 217476000]
+trail fail_first deny_replacements=true requests [239456250, 74772264, 217430000]
+decoy fail_first deny_replacements=false requests [294785156, 71682280]
+decoy fail_first deny_replacements=true requests [294785156, 71682280]
+wrap 1 workers deny_replacements=true requests [1, 19268, 2317695]
+wrap 2 workers deny_replacements=true requests [1, 19268, 2317695]
+wrap 4 workers deny_replacements=true requests [1, 19268, 2317695]
+wrap 10 workers deny_replacements=true requests [1, 19268, 2317695]
+test placed::contiguous::budget::injected::transfer_refusal ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 361 filtered out; finished in 13.52s

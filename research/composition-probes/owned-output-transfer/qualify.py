@@ -151,9 +151,15 @@ def main():
         with (a.out / "rehearsal.jsonl").open("x") as f:
             for layout in LAYOUTS:
                 for arm in ARMS:
-                    for n in ("x1", "boundary", "events"):
+                    for n in INPUTS:
                         row = sample(a.inputs, a.bins, ("forced", layout, n, 0, arm), True)
-                        require(row["len"] == INPUTS[n][2] and row["workers"] > 0, "forced attempt")
+                        require(
+                            row["len"] == row["cap"] == INPUTS[n][2]
+                            and 1 <= row["workers"] <= 10
+                            and (n not in ("x4", "d1200", "trail", "x1") or row["workers"] == 10)
+                            and row["major"] == 0,
+                            "forced attempt",
+                        )
                         print(json.dumps(row), file=f, flush=True)
         print("Rehearsal only")
         return
