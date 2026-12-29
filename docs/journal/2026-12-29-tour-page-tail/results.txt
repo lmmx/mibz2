@@ -1,0 +1,20 @@
+direct / continuation / later segments
+before (Site(tail='page', skip='never'), Site(tail='page', skip='never'), Site(tail='page', skip='never'))
+after  (Site(tail='segment', skip='last'), Site(tail='argument', skip='last'), Site(tail='segment', skip='last'))
+list comparisons incl. crossing and early stop: 8850
+wrong segment at one handoff: source projection refused
+mutants: inverted guard changes spans, eager next changes cost, malformed tail distinguished
+block 1: segments, codes, pages, tested full walks: 96 89874 394 395
+crossing (zero-based page ordinal, segment ID, later pages, later segments): 307 90 86 14
+codes left on page, evacuated codes, 64-byte store records: 256 20345 643
+baseline spell tail/next, evac tail/next: 308 308 86 86
+candidate spell tail/next, evac tail/next: 82 227 14 71
+matched blocks, batches, pages, segments: 233 841140 115382 22368
+per block min/max pages: 306 955
+tail reads removed, next reads removed: 93014 22368
+two-site reads before/after, bytes removed: 230764 115382 230764
+baseline ALL totals: {'loads': 117301218, 'records': 183135710, 'bytes': 1984117717}
+share of logged loads/bytes: 0.098364% 0.011631%
+inconsistent evacuation joins: 41, 165, 166, 301, 425
+names containing next_page or seg_tail: []
+Lean names and recorder sites located. No theorem, Rust binary or timing executed.

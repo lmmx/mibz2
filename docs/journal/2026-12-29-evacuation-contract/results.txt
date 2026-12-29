@@ -1,0 +1,28 @@
+block 166 page 398 unread at entry 54838 raw room -733 shift -746 final shift -1183 records (word, bytes) [(17, 45)]
+block 381 page 362 unread at entry 25580 raw room 65 shift -5 final shift -8 records (word, bytes) [(25, 65), (26, 205), (27, 352)]
+synthetic page/budget comparisons 85935
+blocks 233 structural totals {'pages': 115382, 'codes': 26567581, 'rises': 172217, 'nonempty': 47178, 'long': 1708133}
+PAGE 8139476
+PLAIN 8143545
+SETTLED 8143013
+SHADOW 8138452
+page midpoint compositions checked 115382
+reference matches: 699 counts and page ordinals, 233 cost-map counts, 233 EVAC triples
+within-policy accepted 699 cross-policy refused 699 of which equal values 649
+PAGE vs PLAIN 20 first differing block 19
+PAGE vs SETTLED 25 first differing block 19
+PAGE vs SHADOW 4 first differing block 41
+PLAIN vs SETTLED 5 first differing block 41
+PLAIN vs SHADOW 24 first differing block 19
+SETTLED vs SHADOW 22 first differing block 19
+ablation last_peak count mismatches 18 first five [19, 29, 30, 54, 57]
+ablation first_peak count mismatches 13 first five [19, 30, 35, 141, 178]
+ablation final_delta count mismatches 3 first five [19, 35, 166]
+ablation unsigned count mismatches 4 first five [41, 166, 301, 425]
+ablation nonstrict count mismatches 2 first five [168, 381]
+policy count 3 separating singletons 0, pairs 100 example (19, 41)
+policy count 4 separating singletons 0, pairs 80 example (19, 41)
+pairs separating all four and detecting all five ablations [(166, 381)]
+witness 166 [54838, 54838, 54821, 54582]
+witness 381 [25324, 25554, 25554, 25324]
+interaction by block {165: 253, 166: 239} sum 492
