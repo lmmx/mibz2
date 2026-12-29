@@ -615,6 +615,13 @@
     "section": " · Research blog",
     "title": "Decoding faster by using what the last stage already knew"
   },
+  "assets/social/blog-2026-12-29-pricing-an-implementation-by-following-its-values-through-memory.png": {
+    "description": "Tracking value lifetimes tells us when memory can be reused and what work that entails, so we can check and price alternatives on paper from the same description.",
+    "foot": "lmmx.github.io/mibz2 · 29 December 2026",
+    "kind": "progress",
+    "section": " · Research blog",
+    "title": "Pricing an implementation by following its values through memory"
+  },
   "assets/social/default.png": {
     "description": "Block-parallel bzip2 decoding, byte for byte with libbzip2, from Python and Rust: pip install mibz2, cargo add mibz2.",
     "foot": "lmmx.github.io/mibz2",
