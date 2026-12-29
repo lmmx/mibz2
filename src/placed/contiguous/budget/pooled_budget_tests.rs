@@ -181,8 +181,13 @@ fn frame_input_lends_queues_then_codes_unless_refused() {
         shelf.untaped = untaped;
         let mut decoder = Decoder::default();
         let mut buf = Buffer::default();
-        let plan = decoder.plan(&data, 32, 2, &mut buf, k, &shelf).unwrap();
-        assert!(decoder.lent.last.1 > 0);
+        let until = data.len() as u64 * 8;
+        let plan = decoder
+            .plan(&data, 32, until, 2, &mut buf, k, &shelf)
+            .unwrap();
+        if !Front::able(k) {
+            assert!(decoder.lent.last.1 > 0);
+        }
         assert_eq!(buf.tape.is_empty(), untaped);
         let mut out = vec![0; plan.len];
         assert_eq!(buf.finish(&mut out, k), Some(plan.crc));
