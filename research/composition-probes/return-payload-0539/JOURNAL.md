@@ -245,3 +245,18 @@ the exact aliases keeps 62823 contacts, 12017940 rows. A left-only arm
 would keep 42638. D1's measured removal plus one step per disjoint
 unequal pair would be 21.14%. This is a reason to measure a generalized
 substitution, not a lower bound on its net value.
+
+## D3. Unequal contacts reach the work target locally and stop
+
+Use untouched endpoints to guarantee each of the 62823 chosen contacts
+still has its original width. The shorter side moves beside the longer
+on just one order, after it for a shared right edge, before it for a
+shared left. Subtract the matched length. The other order and the sum
+of terminal widths are invariant. No new arena nodes. Audit both rings
+and both full exports. 117/117 identical. Charge the matching pass,
+tracking, splicing, and 12017940 additional rows removed. 909267
+meetings (−20.88%), setup 1.817, induction 0.798, full build 1.109.
+Inclusive construct_ranks retired-model instructions +13.92% and
+conditional misses +26.55%. This is extra discovery and repair work,
+not only VM variance. End the D forms. Neither 36% aligned contacts
+nor a fifth of BM8 removed make the front of this approach free.

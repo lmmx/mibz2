@@ -57,3 +57,4 @@ for name in seams partial; do
     "$W/$name" "$W/train.bin" > "$W/$name.csv"
 done
 python3 "$D/seam_price.py" "$W/seams.csv"
+bash "$D/measure_d.sh" d3 "$W"

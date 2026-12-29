@@ -251,3 +251,32 @@ If a code number changes, compare the resolved bytes and successor.
 Measure as D1. Do not continue the splice approach unless the main
 constructor gate passes or >=20% fewer BM8 steps **and** inclusive
 constructor Ir improves with no increase in predicted branch misses.
+
+## E. Fixed 48-byte packets that name their own exceptions
+
+There are 10.975M singleton outputs in the edited development columns.
+A new representation would change capture + spelling, which take 35%
+of inclusive attempt Ir including CRC. Test the older split-literal
+assumption without variable-sized records, compaction, word offsets or
+a separate mask. For each 32 emitted names write their 32 low bytes,
+then 16 bytes of paired high nibbles. A zero nibble certifies a literal
+and every nonzero nibble indexes an ordinary exception at the *same*
+position. A 64-bit word can name all exceptions in sixteen consecutive
+positions. Guard the full dictionary at 4096, retain the ordinary
+product elsewhere. The largest actual development dictionary was 3311.
+
+Charge this product on the real edited links, inside the decoder. Match
+actual source chase including pins and page checks, and compare a safe
+fixed-width control to a safe packer, x86-64-v3, 1 warm then 10 scored,
+balanced order per block. All positions and pages checked. Show per-rank
+work and storage including the unfilled end of each slice. Before any
+consumer, estimate removable work by timing *stock* hot spelling in full
+and with a free, ordered, literal-free tape, no faults, no CRC credit.
+Require 0.03 × 259.685 ms (7.791 ms) net headroom on the same scale
+after charging the packed chase vs actual stock, or repeat under a
+different true construction if matched safe evidence identifies a
+removable charge. Require >=20% reduction in page storage. Check the
+0.553 ns per literal historical attribution separately as a warning.
+Keep a rescue only with a way to eliminate a dominant cost. Up to three
+constructor experiments, two actual consumer variants. No contribution
+to a physical forecast from a free transformation.
