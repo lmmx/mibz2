@@ -65,3 +65,7 @@ The prediction-error result Louis recalled belongs to [polars-genson’s 28 Dece
 ## Follow-up on the evacuation counts
 
 [Corpus replay and per-block evidence](../2026-12-29-evacuation-census/README.md) account for all 4,069 codes on 20 blocks. The five failed joins are disjoint and explain a separate net difference of 532 codes between plain and settled spelling.
+
+## Storage and work at a handoff
+
+[What has happened by the time the tour switches?](../2026-12-29-tour-observations/README.md) derives both summaries from the same ordered computation, checks Gordon’s laws and tests which observations must stay coupled on the 233 Open blocks.

@@ -41,3 +41,7 @@ This does not mean the decoder should store another array. If the available room
 I would implement the label check first. The page calculation earns its place if we repeatedly price different incoming cursor positions against the same words. The [technical account](investigation.md) distinguishes those two uses, gives the minimality argument and documents the limits of the evidence.
 
 This is a journal experiment. It leaves the production decoder and planner unchanged. No physical benchmarking was performed.
+
+## Storage and work at a handoff
+
+[What has happened by the time the tour switches?](../2026-12-29-tour-observations/README.md) derives both summaries from the same ordered computation, checks Gordon’s laws and tests which observations must stay coupled on the 233 Open blocks.

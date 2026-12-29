@@ -1,0 +1,11 @@
+slice 19 390 118 (7, 13, 48, 1, 21, 3) ((6, -3, ((20, 3),)), (7, 5, 208), (1, 0, 8))
+slice 56 288 142 (1, 19, 48, 1, 15, 9) ((6, -3, ((20, 3),)), (7, 5, 208), (4, 2, 80))
+settled 165 page 452 consumed 3 m 111094 LONG before (20853, 14900, 674632) after (22461, 16450, 770744) EVAC (4512, 3492, 446710)
+settled 166 page 398 consumed 17 m 54821 LONG before (23827, 18999, 1029344) after (13098, 10501, 572968) EVAC (2267, 1731, 220560)
+settled 381 page 362 consumed 26 m 25554 LONG before (25255, 21063, 1154752) after (9938, 8385, 468872) EVAC (1087, 815, 102904)
+unprobed visits by block [(15, 18), (17, 14), (26, 2), (27, 9), (32, 6), (57, 2), (61, 16), (65, 20), (93, 2), (122, 19), (148, 22), (198, 1), (202, 13), (214, 1), (246, 4), (249, 1), (257, 15), (259, 2), (275, 6), (293, 21), (303, 23), (351, 11), (369, 10), (371, 10), (373, 13), (375, 11), (376, 19), (380, 11), (389, 19), (401, 20)]
+blocks 233 all three counts and ordinals, EVAC and LONG triples matched
+totals {'pages': 115382, 'no_record_but_long': 65586, 'nested_tail_entries': 35, 'settled': 8143013, 'plain': 8143545, 'long_words': 1708133, 'post_long_hits': 22, 'collapsed_group_errors': 233, 'missed_copy_groups': 3094, 'different_long_spells': 30, 'delta_long_spells': 341}
+EVAC (340341, 257675, 32775394) LONG (8900204, 7192071, 384820104) before (6350775, 5148311, 276445504) after (2549429, 2043760, 108374600)
+block, plain, settled, plain backup slack in bytes [(41, 128831, 128575, 512), (165, 110841, 111094, -506), (166, 54838, 54821, 34), (301, 35471, 35215, 512), (425, 31442, 31186, 512)]
+insufficient per-block backup [165]
