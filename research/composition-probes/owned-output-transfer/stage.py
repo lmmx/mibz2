@@ -54,7 +54,7 @@ pub fn counts(){eprintln!("counts {:?}",COUNTS.each_ref().map(|c|c.load(std::syn
 if __name__=='__main__':
     p=argparse.ArgumentParser()
     p.add_argument('work',type=Path)
-    p.add_argument('arm',choices=['base'])
+    p.add_argument('arm',choices='base park park64 hint hint2 slack both'.split())
     p.add_argument('--trace',action='store_true')
     a=p.parse_args()
     work=a.work.resolve()
@@ -70,4 +70,6 @@ pub fn forced(d:&[u8],n:usize)->Option<(Vec<u8>,usize)>{
 }
 pub fn admitted(d:&[u8],n:usize)->Option<(Vec<u8>,usize)>{decode_parallel_direct(d,n)}
 """)
+    from arms import apply
+    apply(a.arm,edit,C,B)
     if a.trace: trace()
