@@ -1078,6 +1078,7 @@ mod tests {
                 .collect();
             let (mut r, mut shipped) = (Ranks::default(), Runs::default());
             // SAFETY: `on` has checked the CPU's features
+            // SAFETY: on() checked every target feature of attempt.
             let got = unsafe { attempt(&b, &mut r, &mut out, false) };
             if let Some(records) = got {
                 taken += 1;
@@ -1191,6 +1192,9 @@ mod tests {
     #[cfg(all(not(miri), feature = "out-scratch-flat"))]
     #[test]
     fn front_ranks_agrees_on_arbitrary_symbols_in_frames() {
+        if !on() {
+            return;
+        }
         let mut seed = 0xD1B5_4A32_D192_ED03u64;
         let mut next = move |k: u64| {
             seed ^= seed << 13;
@@ -1213,6 +1217,7 @@ mod tests {
                 .collect();
             let mut r = Ranks::default();
             let lits = b.syms.bytes.iter().filter(|&&s| s > 1).count();
+            // SAFETY: on() checked every target feature of attempt.
             let got = unsafe { attempt(&b, &mut r, &mut out, false) };
             let lent = 1 + next(320) as usize;
             let mut bytes = vec![0xC3u8; 700 * 2048];
@@ -1225,6 +1230,8 @@ mod tests {
             }
             let mut mine = every.split_off(700 - lent);
             let mut f = Ranks::default();
+            // SAFETY: on() checked the target features. A successful screen
+            // supplies front's bitmaps for this block, with exclusive seats.
             let res = unsafe {
                 match screen(&b, &mut f) {
                     None => None,
