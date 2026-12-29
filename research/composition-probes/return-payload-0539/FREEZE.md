@@ -487,3 +487,45 @@ simulated LL fills, and a 3% serial time win in six paired processes to
 keep. Confirm the same ordinary ordinal exports after decoding the stored
 commands, plus end-to-end equality. A second writer only if some measured
 component saves >=33.55M Ir and a specific offsetting cost can be removed.
+
+## I. Replace rings by paired positions
+
+The actual FRAMES induction plus placement and seal uses 225271602
+instructions and 83.58M data references including 114806997 instructions
+in eliminate_narrow_bm8_avx2. The conventional four-word cell maintains
+two bidirectional lists. One-sided-promises already removed both
+successors using an endpoint ownership predicate and a 16-byte
+publication, losing on the complete constructor. endpoint-packed-tie
+optimizes writes to the same bidirectional structure. Try a different
+dual occurrence representation which needs neither a numerical end
+nor a search for the next neighbour.
+
+Keep an A position i and B position k for every live interval. Store a
+record with both predecessor positions at i and a reverse index at k.
+Read the rightmost X=(i,k), Y=(j,b). For a proper meeting, the new word
+X ++ Y always occupies (j,k), whether A, B or neither is exhausted.
+When X is narrower, Y continues in registers at (i,b), immediately to
+the left of the product on A. The product's A predecessor is i. When Y
+is narrower, X continues at (i,b), immediately to the left on B. The
+product's B predecessor is b. A self encounter has no publication.
+There is no need for the next position of any node on an active list,
+no backpatch of that position or test for an owner. The stored record
+of the continuing side can be stale only while that exact side remains
+on top. Traverse B once to seal, reusing the space inside its map to
+write A's forward order. Keep sorted gap projection and RLE positioning,
+fallback and real dictionary. Compare work actually paid including
+initialization and settlement against FRAMES, all real even blocks.
+Pointwise exports, all original labels, successors, edits, programs,
+spelled bytes and CRC, plus a separate checker for the two live orders.
+
+I1 four words per position, safe code. Price like H3s, six serial
+pairs plus 2 MiB Callgrind through the actual attempt and inclusive
+induced_out_scratch_flat_with. No extra writer. Keep only with the
+main constructor condition and at least 3% less attempt Ir or 10%
+fewer simulated LL data fills. A named improvement removing a measured
+material charge (>=10% induction instructions or references or >=20%
+of the main-loop traffic on stock) can earn a second trial. A maximum
+of three I constructors, including any direct projection redesign.
+Count H3's fixed integration as the same construction, not as a second
+price of a rejected form. That leaves eight construction designs
+before I. Retain all failed prices, no adoption evidence.
