@@ -199,3 +199,30 @@ LL data, no material VM regression and a demonstrated saving on fresh
 faults or whole process work. No promoting parity as a positive result.
 Compare the LL effect at 256 KiB and 16 MiB as diagnostics. Freeze final
 nomination separately before odd windows, normal ×4 and independent h06.
+
+## D. Substitute paths during the positioned gap merge
+
+#3612-era M1 (open-strip-chain-precollapse) found 36.1% aligned strip
+contacts and lost on an additional discovery and assembly phase. The
+new #4111 merge already computes the image end, width and projected
+quartet input. During that scan compare against the monotonically
+advancing L strip frontier. For an equal coordinate and equal width,
+withhold its B entry. Keep both the terminal and matched ordinals in
+fields that are dead before induction. Use the unused fifth header word
+per strip only for matches. After gap insertion, unlink just those A
+entries. Only a surviving B endpoint writes a single reversed path to
+the tape and substitutes the surviving A endpoint in its own place.
+No auxiliary translation table, chain census, sorting, threshold change
+or global list rebuild. Preserve the uncut full-coordinate RLE projection.
+No raw arena edits inside the existing unsafe kernels. Independently
+check the path quotient against the unmodified graph before trusting it.
+
+Price on real even blocks at the same boundary, stock and candidate
+paired 6 processes per arm, as C. Expect 8–15% fewer BM8 iterations.
+Test <=0.90 through wire or >=20% work cut on an affected phase and
+a targeted repair. At least 8% fewer meetings earns one attempt to
+remove the most expensive new component if the wall gate misses. Up
+to four forms including any substantially different generalization
+that enables a larger target. Include all extra lookups, stitches,
+label traffic, exact export parity, Ir and LL. No downstream conversion
+credit. Stop on exhaustion or no remaining large lever.
