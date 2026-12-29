@@ -428,3 +428,16 @@ and debit that to G3. The resulting 196335653 + 46377673 control
 matches G0 before the change, exactly. Net −30.465M capped Ir
 (raw/displace-final.txt), against +33.55M needed. Even a free forward
 retry wire fails. End this orientation.
+
+## H1 and H2. Offset scarcity
+
+Cold construction replay on each real post-edit FRAMES book, with ten
+hot rebuilds. 12,690,596 eligible 1..15 visits, 889680 others. H1
+covers only 75.87% of all visits. Its long payload also spends an
+extra MB on headers and padding. H2 replaces the long addresses by
+compact descriptor IDs. This models all extended bodies in one contiguous
+vector, priced as a copy in the standalone harness. 76.51% coverage.
+The 18 remaining failures all need 18-bit targets and run out of short
+addresses before the sentinel. See h-width.csv. The nominal book costs
+in h1.txt and h2.txt include their usize remap, the original ordinary
+dictionary still exists on top. Both fail.

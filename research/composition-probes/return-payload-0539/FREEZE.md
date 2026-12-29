@@ -433,3 +433,19 @@ without assuming free chase, page faults or CRC, and a second check
 on hot actual unmodified spelling time with >=7.791 ms net room after
 the construction surcharge. Neither deletion is a forecast. Gate any
 real emitter separately.
+
+## H3. Independent residue ranges
+
+Use the last H experiment to attack the measured short overflow. A
+short key k loads at 2k and advances k mod 16 bytes. Its live range
+in a 32-byte row is [2n,3n). Widths 1 and 2 each have an independent
+sequence, 3..4 share one counter, 6..10 another. These four ranges
+are disjoint. The only width intersecting both groups, 5, takes rows
+backwards from the top, guarded against the larger count. Install
+only live bytes. Other widths including 0 and 11..16 use the extended
+column (H2). At most 1024 rows per block, with an extra initialized
+tail for the 16-byte overread. Keep H's gate, including all 18-bit
+blocks and the cost of 32 KiB provisioning. A refusal can stay on the
+original path before any poisoning of ordinary names. No code collision
+or omitted count permitted. If this passes geometry, price the actual
+construction against FRAMES and then decide on consumer spend.
