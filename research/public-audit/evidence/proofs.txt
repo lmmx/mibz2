@@ -1,0 +1,30 @@
+'LeanBwt.lf_const_run_translate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanBwt.WordIET.step_represents' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanBwt.tourReadout_eq_walk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanBwt.tourReadout_bwt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanBwt.elimToWidth_removed_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanBwt.AnnealBridge.mirror_step_represents' depends on axioms: [propext, Classical.choice, Quot.sound]
+LeanBwt.WordIET.step_represents.{u_1, u_2} {α : Type u_1} {ι : Type u_2} [DecidableEq ι] {n : ℕ}
+  {π : Equiv.Perm (Fin n)} {L : Fin n → α} {S : LeanBwt.WordIET α ι} (h : LeanBwt.WordIET.Represents π L S) :
+  LeanBwt.WordIET.Represents π L S.step
+LeanBwt.tourReadout_startRow_eq_walk.{u_1, u_2} {n : ℕ} {α : Type u_1} {ι : Type u_2} [LinearOrder α] [DecidableEq ι]
+  {L : Fin n → α} {S : LeanBwt.WordIET α ι} (h : LeanBwt.WordIET.Represents (LeanBwt.lf L) L S)
+  (hw : ∀ a ∈ S.top, 0 < (S.word a).length) (origPtr : Fin n)
+  (hmeet : ∃ k, ↑((⇑(Tuple.sort L))^[k] origPtr) < S.totalWidth) :
+  LeanBwt.tourReadout S (↑(LeanBwt.startRow (LeanBwt.lf L) S.totalWidth origPtr hmeet))
+      (LeanBwt.startOffset (LeanBwt.lf L) S.totalWidth origPtr hmeet) n =
+    List.ofFn fun j => L ((⇑(Tuple.sort L))^[↑j + 1] origPtr)
+LeanBwt.tourReadout_bwt.{u_1, u_2} {n : ℕ} [NeZero n] {α : Type u_1} {ι : Type u_2} [LinearOrder α] [DecidableEq ι]
+  {t : Fin n → α} {S : LeanBwt.WordIET α ι}
+  (h : LeanBwt.WordIET.Represents (LeanBwt.lf (LeanBwt.bwtLast t)) (LeanBwt.bwtLast t) S)
+  (hw : ∀ a ∈ S.top, 0 < (S.word a).length)
+  (hmeet : ∃ k, ↑((⇑(Tuple.sort (LeanBwt.bwtLast t)))^[k] (LeanBwt.bwtOrigPtr t)) < S.totalWidth) :
+  LeanBwt.tourReadout S (↑(LeanBwt.startRow (LeanBwt.lf (LeanBwt.bwtLast t)) S.totalWidth (LeanBwt.bwtOrigPtr t) hmeet))
+      (LeanBwt.startOffset (LeanBwt.lf (LeanBwt.bwtLast t)) S.totalWidth (LeanBwt.bwtOrigPtr t) hmeet) n =
+    List.ofFn t
+LeanBwt.AnnealBridge.mirror_elimToWidth_represents {n : ℕ} {π : Equiv.Perm (Fin n)} {L : Fin n → UInt8}
+  {st : WordIETMirror.WordIET} (target : ℕ) (hPos : ∀ u ∈ st.side0, 1 ≤ u)
+  (hRep : LeanBwt.WordIET.Represents π L (LeanBwt.AnnealBridge.toWordIET st))
+  (hWordPos : ∀ a ∈ st.side0, 0 < (st.word a).length) :
+  LeanBwt.WordIET.Represents π L (LeanBwt.AnnealBridge.toWordIET (st.elimToWidth target)) ∧
+    (LeanBwt.AnnealBridge.toWordIET (st.elimToWidth target)).totalWidth ≤ target

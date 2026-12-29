@@ -1,0 +1,85 @@
+{'pr': 3718, 'recipe': 'bench-stage-counters-i9', 'bundle': 'stage-counters-i9/run-20261219T092751Z.tar.gz', 'bundle_sha256': '4577168d1fb0ba427a527c4dd491bf61e6a1be7771332537c1bdc1f4fef92333', 'decoder_version': 'v0.5.33', 'decoder_commit': '3271d52f660922c0d5d08856b407fa67e069f665', 'cpu': 'Intel Core i9-10900K (10C/20T, Comet Lake, sysfs_skl SMT-corrected)', 'corpus': 'wikidata-x4.bz2', 'out_bytes': 838800784, 'blocks': 1724, 'reps': 7, 'summary_tsv': 'research/explorations/stage-counters-i9/readback/summary-smt.tsv'}
+default 10t_direct 0.193839 4.327306599807057
+magic_scan 117037985 322020139 IPC 2.751 br_miss_pct 0.536
+huffman_scan 697868114 1343413609 IPC 1.925 br_miss_pct 3.016
+mtf_rle2 639614620 1713491270 IPC 2.679 br_miss_pct 2.099
+pass1 677739551 1722233043 IPC 2.541 br_miss_pct 2.181
+induction 1042147006 2568925914 IPC 2.465 br_miss_pct 2.842
+wiring 399439670 406523171 IPC 1.018 br_miss_pct 10.233
+chase_or_walk 831560187 934971968 IPC 1.124 br_miss_pct 2.523
+fallback_bwt 3843045 5251765 IPC 1.367 br_miss_pct 1.950
+spelling 2174374083 2311589683 IPC 1.063 br_miss_pct 3.630
+rle1 70504773 75960265 IPC 1.077 br_miss_pct 7.161
+crc 254183099 503949869 IPC 1.983 br_miss_pct 0.913
+other_overhead 339330462 549584646 IPC 1.620 br_miss_pct 0.321
+default 10t_stream 0.150029 5.590924314632504
+huffman_scan 707897267 1355675926 IPC 1.915 br_miss_pct 2.579
+mtf_rle2 605783035 1699240782 IPC 2.805 br_miss_pct 2.159
+pass1 607917804 1696633303 IPC 2.791 br_miss_pct 2.227
+induction 926859246 2396919910 IPC 2.586 br_miss_pct 2.809
+wiring 235744423 364728457 IPC 1.547 br_miss_pct 12.557
+chase_or_walk 723973682 917137359 IPC 1.267 br_miss_pct 2.621
+fallback_bwt 4393727 5415072 IPC 1.232 br_miss_pct 3.442
+spell_settle 1138671164 2497698379 IPC 2.194 br_miss_pct 5.124
+rle1 2779565 3125427 IPC 1.124 br_miss_pct 2.699
+crc 496014 682236 IPC 1.375 br_miss_pct 1.780
+other_overhead 139710163 161931059 IPC 1.159 br_miss_pct 1.306
+default 1t 1.134801 0.739161125166439
+huffman_scan 672249877 1343200792 IPC 1.998 br_miss_pct 2.982
+mtf_rle2 581597699 1698827931 IPC 2.921 br_miss_pct 2.118
+pass1 636995455 1691383076 IPC 2.655 br_miss_pct 2.220
+induction 898858653 2396558450 IPC 2.666 br_miss_pct 2.789
+wiring 220869689 364563929 IPC 1.651 br_miss_pct 12.514
+chase_or_walk 759216786 916755565 IPC 1.208 br_miss_pct 2.559
+fallback_bwt 3142493 5216422 IPC 1.660 br_miss_pct 1.851
+spelling 800460184 1751419961 IPC 2.188 br_miss_pct 5.722
+rle1 1014328411 1279527731 IPC 1.261 br_miss_pct 0.158
+crc 217444894 412739326 IPC 1.898 br_miss_pct 0.229
+other_overhead 204706143 390945537 IPC 1.910 br_miss_pct 0.280
+jcc32 10t_direct 0.186931 4.487221402549603
+magic_scan 123425172 322078756 IPC 2.610 br_miss_pct 0.943
+huffman_scan 696962811 1368527384 IPC 1.964 br_miss_pct 3.078
+mtf_rle2 629454273 1714735220 IPC 2.724 br_miss_pct 2.110
+pass1 678259455 1726474115 IPC 2.545 br_miss_pct 2.187
+induction 1050249190 2673032017 IPC 2.545 br_miss_pct 2.841
+wiring 404732098 418876579 IPC 1.035 br_miss_pct 10.124
+chase_or_walk 827264573 953967852 IPC 1.153 br_miss_pct 2.471
+fallback_bwt 3820859 5293112 IPC 1.385 br_miss_pct 1.960
+spelling 2168174340 2367086793 IPC 1.092 br_miss_pct 3.648
+rle1 70928052 79888444 IPC 1.126 br_miss_pct 7.141
+crc 252515649 504058674 IPC 1.996 br_miss_pct 0.893
+other_overhead 306535745 550271104 IPC 1.795 br_miss_pct 0.314
+jcc32 10t_stream 0.149439 5.6129978385829675
+huffman_scan 707661261 1380795182 IPC 1.951 br_miss_pct 2.630
+mtf_rle2 604043612 1702352349 IPC 2.818 br_miss_pct 2.170
+pass1 604237551 1702742211 IPC 2.818 br_miss_pct 2.229
+induction 934642521 2500708089 IPC 2.676 br_miss_pct 2.804
+wiring 235681612 368498691 IPC 1.564 br_miss_pct 12.597
+chase_or_walk 717488233 934448466 IPC 1.302 br_miss_pct 2.586
+fallback_bwt 4403402 5463779 IPC 1.241 br_miss_pct 3.284
+spell_settle 1129930931 2538986310 IPC 2.247 br_miss_pct 5.092
+rle1 2823627 3142091 IPC 1.113 br_miss_pct 2.852
+crc 512143 683414 IPC 1.334 br_miss_pct 1.996
+other_overhead 140585788 168889282 IPC 1.201 br_miss_pct 1.333
+jcc32 1t 1.117973 0.7502871572032597
+huffman_scan 671805768 1368322169 IPC 2.037 br_miss_pct 3.047
+mtf_rle2 580690073 1702188466 IPC 2.931 br_miss_pct 2.128
+pass1 637560035 1699751766 IPC 2.666 br_miss_pct 2.223
+induction 900855896 2500136352 IPC 2.775 br_miss_pct 2.787
+wiring 219513063 368301409 IPC 1.678 br_miss_pct 12.550
+chase_or_walk 704640064 934013535 IPC 1.326 br_miss_pct 2.510
+fallback_bwt 3123571 5257809 IPC 1.683 br_miss_pct 1.832
+spelling 788783119 1775938028 IPC 2.251 br_miss_pct 5.591
+rle1 1001888252 1280296159 IPC 1.278 br_miss_pct 0.154
+crc 214745596 412799477 IPC 1.922 br_miss_pct 0.207
+other_overhead 195844236 391860938 IPC 2.001 br_miss_pct 0.274
+huffman_scan huff_syms R2 0.97777 intercept_us -4.396 slope_ns [2.6313]
+mtf_rle2 mtf_runs R2 0.97801 intercept_us -7.270 slope_ns [4.6219]
+pass1 mtf_runs strips R2 0.71141 intercept_us 63.340 slope_ns [ 1.7492 22.3393]
+pass1 mtf_runs m strips R2 0.71375 intercept_us 60.351 slope_ns [ 1.5276  0.1588 22.4619]
+elimination steps R2 0.96234 intercept_us 1.357 slope_ns [21.4544]
+elimination bot_wins top_wins equal R2 0.98623 intercept_us -1.552 slope_ns [34.0632  6.1706 30.3254]
+induction steps R2 0.95857 intercept_us 3.710 slope_ns [38.2239]
+wiring m bands R2 0.98426 intercept_us -10.814 slope_ns [ 0.3877 16.9868]
+chase_or_walk m R2 0.96274 intercept_us -77.768 slope_ns [2.3017]
+spelling m long_spells R2 0.96263 intercept_us -1.264 slope_ns [ 0.9831 31.2641]

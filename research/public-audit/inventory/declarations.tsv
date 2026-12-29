@@ -1,0 +1,1176 @@
+source	kind	signature
+python/mibz2/__init__.py#L49-L60	python	_copy_into
+python/mibz2/__init__.py#L63-L80	python	_readall_from
+python/mibz2/__init__.py#L83-L85	python	_detached
+python/mibz2/__init__.py#L88-L90	python	_detached_raw
+python/mibz2/__init__.py#L93-L178	python	BZ2Reader
+python/mibz2/__init__.py#L187-L288	python	_BZ2BufferedReader
+python/mibz2/__init__.py#L291-L393	python	_BZ2TextReader
+python/mibz2/__init__.py#L396-L400	python	_default_encoding
+python/mibz2/__init__.py#L403-L408	python	_is_utf8
+python/mibz2/__init__.py#L412-L422	python	open
+python/mibz2/__init__.py#L426-L436	python	open
+python/mibz2/__init__.py#L440-L450	python	open
+python/mibz2/__init__.py#L454-L464	python	open
+python/mibz2/__init__.py#L468-L479	python	open
+python/mibz2/__init__.py#L483-L494	python	open
+python/mibz2/__init__.py#L497-L589	python	open
+python/mibz2/__init__.py#L118-L127	python	__init__
+python/mibz2/__init__.py#L129-L131	python	readable
+python/mibz2/__init__.py#L133-L137	python	readinto
+python/mibz2/__init__.py#L139-L143	python	readall
+python/mibz2/__init__.py#L145-L151	python	read
+python/mibz2/__init__.py#L153-L157	python	readline
+python/mibz2/__init__.py#L159-L163	python	readlines
+python/mibz2/__init__.py#L166-L172	python	verified
+python/mibz2/__init__.py#L174-L178	python	close
+python/mibz2/__init__.py#L195-L206	python	__init__
+python/mibz2/__init__.py#L208-L213	python	_active_reader
+python/mibz2/__init__.py#L215-L222	python	detach
+python/mibz2/__init__.py#L224-L229	python	read
+python/mibz2/__init__.py#L231-L236	python	read1
+python/mibz2/__init__.py#L238-L260	python	readinto
+python/mibz2/__init__.py#L262-L265	python	readinto1
+python/mibz2/__init__.py#L267-L269	python	peek
+python/mibz2/__init__.py#L271-L273	python	readline
+python/mibz2/__init__.py#L275-L277	python	readlines
+python/mibz2/__init__.py#L279-L284	python	__iter__
+python/mibz2/__init__.py#L286-L288	python	__next__
+python/mibz2/__init__.py#L299-L315	python	__init__
+python/mibz2/__init__.py#L317-L322	python	_active_tr
+python/mibz2/__init__.py#L325-L330	python	buffer
+python/mibz2/__init__.py#L333-L335	python	encoding
+python/mibz2/__init__.py#L338-L340	python	errors
+python/mibz2/__init__.py#L342-L344	python	readable
+python/mibz2/__init__.py#L346-L356	python	detach
+python/mibz2/__init__.py#L358-L360	python	read
+python/mibz2/__init__.py#L362-L364	python	readline
+python/mibz2/__init__.py#L366-L368	python	readlines
+python/mibz2/__init__.py#L370-L375	python	__iter__
+python/mibz2/__init__.py#L377-L379	python	__next__
+python/mibz2/__init__.py#L382-L386	python	closed
+python/mibz2/__init__.py#L388-L393	python	close
+python/mibz2/_mibz2.pyi#L5-L6	python	DecodeError
+python/mibz2/_mibz2.pyi#L8-L20	python	decompress
+python/mibz2/_mibz2.pyi#L22-L39	python	Reader
+python/mibz2/_mibz2.pyi#L41-L47	python	TextReader
+python/mibz2/_mibz2.pyi#L49-L59	python	BZ2Decompressor
+python/mibz2/_mibz2.pyi#L23-L28	python	__init__
+python/mibz2/_mibz2.pyi#L29	python	read
+python/mibz2/_mibz2.pyi#L30	python	read1
+python/mibz2/_mibz2.pyi#L31	python	read_full
+python/mibz2/_mibz2.pyi#L32	python	peek
+python/mibz2/_mibz2.pyi#L33	python	readline
+python/mibz2/_mibz2.pyi#L34	python	readlines
+python/mibz2/_mibz2.pyi#L35	python	__iter__
+python/mibz2/_mibz2.pyi#L36	python	__next__
+python/mibz2/_mibz2.pyi#L38	python	verified
+python/mibz2/_mibz2.pyi#L39	python	close
+python/mibz2/_mibz2.pyi#L42	python	__init__
+python/mibz2/_mibz2.pyi#L43	python	readline
+python/mibz2/_mibz2.pyi#L44	python	readlines
+python/mibz2/_mibz2.pyi#L45	python	read
+python/mibz2/_mibz2.pyi#L46	python	__iter__
+python/mibz2/_mibz2.pyi#L47	python	__next__
+python/mibz2/_mibz2.pyi#L52	python	__init__
+python/mibz2/_mibz2.pyi#L53	python	decompress
+python/mibz2/_mibz2.pyi#L55	python	eof
+python/mibz2/_mibz2.pyi#L57	python	needs_input
+python/mibz2/_mibz2.pyi#L59	python	unused_data
+research/lean-bwt/LeanBwt/AdditionalFacts.lean#L22	lean	def checkpoints (ws : List ℕ) : Array ℕ := Id.run do
+research/lean-bwt/LeanBwt/AdditionalFacts.lean#L35	lean	def dispatch (ws : List ℕ) (ends : Array ℕ) : List ℕ := Id.run do
+research/lean-bwt/LeanBwt/AdditionalFacts.lean#L60	lean	def sparse (xs : List ℕ) : List ℕ :=
+research/lean-bwt/LeanBwt/AdditionalFacts.lean#L70	lean	def lengths (xs : List ℕ) : List ℕ := Id.run do
+research/lean-bwt/LeanBwt/AdditionalFacts.lean#L85	lean	def biased (n a : ℕ) : ℕ := (if n ≥ 8191 then 8191 else n-1)*524288+a
+research/lean-bwt/LeanBwt/AdditionalFacts.lean#L87	lean	theorem shared_test (m n a b : ℕ) (ha : a < 524288) (hb : b < 524288) :
+research/lean-bwt/LeanBwt/AdditionalFacts.lean#L101	lean	def ramp (xs : List ℕ) : List ℕ :=
+research/lean-bwt/LeanBwt/AdditionalFacts.lean#L109	lean	theorem ramp_of_span (r : ℕ → ℕ) (n : ℕ)
+research/lean-bwt/LeanBwt/AdditionalFacts.lean#L128	lean	def windows (xs : List ℕ) : List ℕ :=
+research/lean-bwt/LeanBwt/AdditionalFacts.lean#L136	lean	def remainder (xs : List ℕ) : List ℕ :=
+research/lean-bwt/LeanBwt/AdditionalFacts.lean#L143	lean	def tails (xs : List ℕ) : List ℕ :=
+research/lean-bwt/LeanBwt/AdditionalFacts.lean#L152	lean	theorem tail_bytes (a b : ℕ) (ha : 0 < a) (hb : 0 < b) (ha' : a ≤ 64) (hb' : b ≤ 64) :
+research/lean-bwt/LeanBwt/AdditionalFacts.lean#L156	lean	def counts (tag : ℕ) : List ℕ → List ℕ :=
+research/lean-bwt/LeanBwt/AnnealBridge.lean#L28	lean	def toWordIET (st : WordIETMirror.WordIET) : LeanBwt.WordIET UInt8 ℕ :=
+research/lean-bwt/LeanBwt/AnnealBridge.lean#L35	lean	def ofWordIET (S : LeanBwt.WordIET UInt8 ℕ) : WordIETMirror.WordIET :=
+research/lean-bwt/LeanBwt/AnnealBridge.lean#L41	lean	@[simp] theorem toWordIET_ofWordIET (S : LeanBwt.WordIET UInt8 ℕ) :
+research/lean-bwt/LeanBwt/AnnealBridge.lean#L44	lean	@[simp] theorem ofWordIET_toWordIET (st : WordIETMirror.WordIET) :
+research/lean-bwt/LeanBwt/AnnealBridge.lean#L49	lean	theorem nth?_eq_getElem? {α : Type} : ∀ (L : List α) (i : ℕ), WordIETMirror.nth? L i = L[i]?
+research/lean-bwt/LeanBwt/AnnealBridge.lean#L54	lean	theorem listNoDup_iff_nodup (L : List ℕ) : WordIETMirror.listNoDup L ↔ L.Nodup := by
+research/lean-bwt/LeanBwt/AnnealBridge.lean#L81	lean	theorem listTail_eq_getLast : ∀ (L : List ℕ) (hne : L ≠ []),
+research/lean-bwt/LeanBwt/AnnealBridge.lean#L91	lean	theorem listTail_eq_zero_iff {L : List ℕ} (hPos : ∀ u ∈ L, 1 ≤ u) :
+research/lean-bwt/LeanBwt/AnnealBridge.lean#L105	lean	theorem dropLast_eq : ∀ (L : List ℕ), WordIETMirror.dropLast L = L.dropLast
+research/lean-bwt/LeanBwt/AnnealBridge.lean#L112	lean	theorem insertAfter_eq (anchor ins : ℕ) : ∀ (L : List ℕ),
+research/lean-bwt/LeanBwt/AnnealBridge.lean#L121	lean	theorem replaceFirst_eq (old new : ℕ) : ∀ (L : List ℕ),
+research/lean-bwt/LeanBwt/AnnealBridge.lean#L131	lean	theorem updateFn_eq {α : Type} (f : ℕ → α) (k : ℕ) (v : α) :
+research/lean-bwt/LeanBwt/AnnealBridge.lean#L136	lean	theorem listWidth_eq (st : WordIETMirror.WordIET) : ∀ (L : List ℕ),
+research/lean-bwt/LeanBwt/AnnealBridge.lean#L142	lean	theorem toWordIET_totalWidth (st : WordIETMirror.WordIET) :
+research/lean-bwt/LeanBwt/AnnealBridge.lean#L146	lean	theorem toWordIET_wellFormed_iff (st : WordIETMirror.WordIET) :
+research/lean-bwt/LeanBwt/AnnealBridge.lean#L163	lean	theorem toWordIET_step (st : WordIETMirror.WordIET)
+research/lean-bwt/LeanBwt/AnnealBridge.lean#L218	lean	theorem step_wellFormed_and_pos (st : WordIETMirror.WordIET)
+research/lean-bwt/LeanBwt/AnnealBridge.lean#L284	lean	private theorem elimLoop_eq_elimToWidth (target : ℕ) :
+research/lean-bwt/LeanBwt/AnnealBridge.lean#L331	lean	theorem toWordIET_elimToWidth (st : WordIETMirror.WordIET) (target : ℕ)
+research/lean-bwt/LeanBwt/AnnealBridge.lean#L340	lean	theorem mirror_step_represents {n : ℕ} {π : Equiv.Perm (Fin n)} {L : Fin n → UInt8}
+research/lean-bwt/LeanBwt/AnnealBridge.lean#L352	lean	theorem mirror_elimToWidth_represents {n : ℕ} {π : Equiv.Perm (Fin n)} {L : Fin n → UInt8}
+research/lean-bwt/LeanBwt/BWT.lean#L37	lean	def rotation (t : Fin n → α) (k : Fin n) : Lex (Fin n → α) :=
+research/lean-bwt/LeanBwt/BWT.lean#L42	lean	noncomputable def bwtPerm (t : Fin n → α) : Equiv.Perm (Fin n) :=
+research/lean-bwt/LeanBwt/BWT.lean#L46	lean	noncomputable def bwtLast [NeZero n] (t : Fin n → α) : Fin n → α :=
+research/lean-bwt/LeanBwt/BWT.lean#L51	lean	noncomputable def bwtOrigPtr [NeZero n] (t : Fin n → α) : Fin n :=
+research/lean-bwt/LeanBwt/BWT.lean#L56	lean	noncomputable abbrev lf (L : Fin n → α) : Equiv.Perm (Fin n) :=
+research/lean-bwt/LeanBwt/BWT.lean#L61	lean	theorem lf_lt_lf_iff (L : Fin n → α) (j i : Fin n) :
+research/lean-bwt/LeanBwt/BWT.lean#L85	lean	theorem lf_val_eq_count (L : Fin n → α) (i : Fin n) :
+research/lean-bwt/LeanBwt/BWT.lean#L118	lean	theorem lf_step_eq_add_one (L : Fin n → α) (i : Fin n) (h : i.val + 1 < n)
+research/lean-bwt/LeanBwt/BWT.lean#L140	lean	theorem lf_const_run_translate (L : Fin n → α) {start len : ℕ} (hlen : start + len ≤ n)
+research/lean-bwt/LeanBwt/BWT.lean#L161	lean	private theorem rotation_add_eq {t : Fin n → α} {a b : Fin n} (h : rotation t a = rotation t b)
+research/lean-bwt/LeanBwt/BWT.lean#L168	lean	private theorem neg_one_add_mk_succ [NeZero n] {m : ℕ} (hm : m + 1 < n) :
+research/lean-bwt/LeanBwt/BWT.lean#L177	lean	private theorem rotation_sub_one_le [NeZero n] {t : Fin n → α} {u v : Fin n}
+research/lean-bwt/LeanBwt/BWT.lean#L207	lean	theorem rotation_bwtPerm_lf [NeZero n] (t : Fin n → α) (i : Fin n) :
+research/lean-bwt/LeanBwt/BWT.lean#L231	lean	theorem rotation_bwtPerm_iterate_lf [NeZero n] (t : Fin n → α) (k : ℕ) (i : Fin n) :
+research/lean-bwt/LeanBwt/BWT.lean#L248	lean	theorem bwtLast_iterate_psi_origPtr [NeZero n] (t : Fin n → α) (j : Fin n) :
+research/lean-bwt/LeanBwt/BigLeaps.lean#L45	lean	def dualCursorWork (c1 c2 sync : ℕ) : ℕ := c1 + c2 + sync
+research/lean-bwt/LeanBwt/BigLeaps.lean#L48	lean	def dualCursorDepth (c1 c2 sync : ℕ) : ℕ := max c1 c2 + sync
+research/lean-bwt/LeanBwt/BigLeaps.lean#L50	lean	theorem dualCursorWork_ge (c1 c2 sync : ℕ) :
+research/lean-bwt/LeanBwt/BigLeaps.lean#L54	lean	theorem dualCursorDepth_le_work (c1 c2 sync : ℕ) :
+research/lean-bwt/LeanBwt/BigLeaps.lean#L61	lean	def separateFrontTraffic (huffSyms mtfRuns : ℕ) : ℕ :=
+research/lean-bwt/LeanBwt/BigLeaps.lean#L65	lean	def tiledFrontTraffic (_huffSyms _mtfRuns : ℕ) : ℕ := 0
+research/lean-bwt/LeanBwt/BigLeaps.lean#L67	lean	theorem tiledFront_saves_all (huffSyms mtfRuns : ℕ) :
+research/lean-bwt/LeanBwt/BigLeaps.lean#L75	lean	def mtfMove (xs : List ℕ) (idx : ℕ) : List ℕ :=
+research/lean-bwt/LeanBwt/BigLeaps.lean#L81	lean	theorem mtfPrefixNonComm :
+research/lean-bwt/LeanBwt/BigLeaps.lean#L86	lean	def mtfPrefixScanWork (r : ℕ) : ℕ := 2 * r
+research/lean-bwt/LeanBwt/BigLeaps.lean#L91	lean	def countDistinctBounds (bs : List ℕ) : ℕ :=
+research/lean-bwt/LeanBwt/BigLeaps.lean#L97	lean	def thinRunLFIntervals (thinEnds bandEnds : List ℕ) : ℕ :=
+research/lean-bwt/LeanBwt/BigLeaps.lean#L100	lean	theorem thinRunLFIntervals_le_card (thinEnds bandEnds : List ℕ) :
+research/lean-bwt/LeanBwt/BigLeaps.lean#L105	lean	theorem thinRun_widths_sum_eq_m (ws : List ℕ) (m : ℕ) (h : ws.sum = m) :
+research/lean-bwt/LeanBwt/BigLeaps.lean#L111	lean	def buildFlatQ (thinRuns : List (ℕ × ℕ)) (rank0 : ℕ) : List (ℕ × ℕ) :=
+research/lean-bwt/LeanBwt/BigLeaps.lean#L119	lean	def wireByteFromQueue (q : List (ℕ × ℕ)) (a : ℕ) (bandDst : ℕ → ℕ → ℕ) : List (ℕ × ℕ) :=
+research/lean-bwt/LeanBwt/BigLeaps.lean#L123	lean	def queueWireByte (thinRuns : List (ℕ × ℕ)) (a : ℕ) (bandDst : ℕ → ℕ → ℕ) : List (ℕ × ℕ) :=
+research/lean-bwt/LeanBwt/BigLeaps.lean#L127	lean	def directBandScatterGo (thinRuns : List (ℕ × ℕ)) (rank0 : ℕ) (cur : ℕ → ℕ)
+research/lean-bwt/LeanBwt/BigLeaps.lean#L138	lean	def directBandScatter (thinRuns : List (ℕ × ℕ)) (bandDst : ℕ → ℕ → ℕ) : List (ℕ × ℕ × ℕ) :=
+research/lean-bwt/LeanBwt/BigLeaps.lean#L143	lean	private theorem directBandScatterGo_filter_eq (thinRuns : List (ℕ × ℕ)) (rank0 : ℕ)
+research/lean-bwt/LeanBwt/BigLeaps.lean#L211	lean	theorem directBandScatter_exact_per_byte (thinRuns : List (ℕ × ℕ)) (bandDst : ℕ → ℕ → ℕ) (a : ℕ) :
+research/lean-bwt/LeanBwt/BigLeaps.lean#L218	lean	private theorem directBandScatterGo_length (thinRuns : List (ℕ × ℕ)) (rank0 : ℕ)
+research/lean-bwt/LeanBwt/BigLeaps.lean#L230	lean	theorem directBandScatter_writes_eq_m (thinRuns : List (ℕ × ℕ)) (bandDst : ℕ → ℕ → ℕ)
+research/lean-bwt/LeanBwt/BigLeaps.lean#L237	lean	def runBandCrossings (ends : List ℕ) (start w : ℕ) : ℕ :=
+research/lean-bwt/LeanBwt/BigLeaps.lean#L241	lean	def directBandScatterCrossingsGo (thinRuns : List (ℕ × ℕ)) (cur : ℕ → ℕ)
+research/lean-bwt/LeanBwt/BigLeaps.lean#L250	lean	def directBandScatterCrossings (thinRuns : List (ℕ × ℕ)) (bandEnds : ℕ → List ℕ) : ℕ :=
+research/lean-bwt/LeanBwt/BigLeaps.lean#L254	lean	def directBandScatter_queueBytes : ℕ := 0
+research/lean-bwt/LeanBwt/BigLeaps.lean#L259	lean	theorem laneSplitCRC_homomorphic {M : Type*} [Monoid M] (lanes : List (List M)) :
+research/lean-bwt/LeanBwt/BigLeaps.lean#L267	lean	def zeroTourTrafficSaved (m evac : ℕ) : ℕ := 4 * m + 4 * evac
+research/lean-bwt/LeanBwt/BigLeaps.lean#L272	lean	theorem dictCRC_homomorphic {M : Type*} [Monoid M] (dict : ℕ → List M) (visits : List ℕ) :
+research/lean-bwt/LeanBwt/BigLeaps.lean#L280	lean	theorem dictRLE1_clean_compose (a b seam : Bool) (ha : a = true) (hb : b = true) (hs : seam = true) :
+research/lean-bwt/LeanBwt/BigLeaps.lean#L285	lean	def dictSettleBytesRemaining (totalBytes coveredBytes distinctBytes : ℕ) : ℕ :=
+research/lean-bwt/LeanBwt/BigLeaps.lean#L291	lean	theorem alphabetElim_removed_sum (n elimMass keptMass : ℕ) (h : elimMass + keptMass = n) :
+research/lean-bwt/LeanBwt/BigLeaps.lean#L298	lean	def overlapWall (tA tB sync : ℕ) : ℕ := max tA tB + sync
+research/lean-bwt/LeanBwt/BigLeaps.lean#L300	lean	theorem overlapWall_ge_max (tA tB sync : ℕ) :
+research/lean-bwt/LeanBwt/BigLeaps.lean#L304	lean	theorem overlapWall_le_seq (tA tB sync : ℕ) (hs : sync ≤ min tA tB) :
+research/lean-bwt/LeanBwt/BigLeaps.lean#L311	lean	theorem nonOpenPartition_total (openB nonOpenB openN nonOpenN : ℕ) :
+research/lean-bwt/LeanBwt/BigLeaps.lean#L318	lean	def indepSetContractedM (m : ℕ) (selected : List ℕ) : ℕ := m - selected.sum
+research/lean-bwt/LeanBwt/BigLeaps.lean#L320	lean	theorem indepSetContraction_exact (m : ℕ) (selected : List ℕ) (hle : selected.sum ≤ m) :
+research/lean-bwt/LeanBwt/BigLeaps.lean#L325	lean	def indepSetSplits : ℕ := 0
+research/lean-bwt/LeanBwt/BigLeaps.lean#L330	lean	inductive SLPNode (α : Type*) where
+research/lean-bwt/LeanBwt/BigLeaps.lean#L337	lean	def slpEval {α : Type*} : SLPNode α → List α
+research/lean-bwt/LeanBwt/BigLeaps.lean#L343	lean	theorem slpWordIET_eval_eq {α : Type*} (l r : SLPNode α) :
+research/lean-bwt/LeanBwt/BigLeaps.lean#L347	lean	def slpNodes (puts : ℕ) : ℕ := puts
+research/lean-bwt/LeanBwt/BigLeaps.lean#L349	lean	theorem slpNodes_eq_puts (puts : ℕ) : slpNodes puts = puts := rfl
+research/lean-bwt/LeanBwt/BigLeaps.lean#L351	lean	def slpEagerTapeBytes : ℕ := 0
+research/lean-bwt/LeanBwt/BigLeaps.lean#L356	lean	def l05rCursorBytes : ℕ := 256 * 8
+research/lean-bwt/LeanBwt/BigLeaps.lean#L358	lean	theorem l05rCursorBytes_lt_l1d : l05rCursorBytes < 32768 := by
+research/lean-bwt/LeanBwt/BigLeaps.lean#L362	lean	def l07rCombineDepth (v : ℕ) : ℕ := (v + 3) / 4 + 3
+research/lean-bwt/LeanBwt/BigLeaps.lean#L364	lean	theorem l07rCombineDepth_le_serial (v : ℕ) (hv : 5 ≤ v) :
+research/lean-bwt/LeanBwt/BigLeaps.lean#L371	lean	theorem l12r_bipartite_disjoint (inA : ℕ → Bool) {a b : ℕ}
+research/lean-bwt/LeanBwt/CarriedFacts.lean#L20	lean	def yes (b : Bool) : ℕ := if b then 1 else 0
+research/lean-bwt/LeanBwt/CarriedFacts.lean#L24	lean	def seams (xs : List ℕ) : List ℕ :=
+research/lean-bwt/LeanBwt/CarriedFacts.lean#L30	lean	def signatures (xs : List ℕ) : List ℕ :=
+research/lean-bwt/LeanBwt/CarriedFacts.lean#L40	lean	def coissued (xs : List ℕ) : List ℕ :=
+research/lean-bwt/LeanBwt/CarriedFacts.lean#L50	lean	def thick (digits : List ℕ) : Bool :=
+research/lean-bwt/LeanBwt/CarriedFacts.lean#L55	lean	def certified (xs : List ℕ) : ℕ :=
+research/lean-bwt/LeanBwt/CarriedFacts.lean#L62	lean	def packets (xs : List ℕ) : ℕ × ℕ := Id.run do
+research/lean-bwt/LeanBwt/CarriedFacts.lean#L76	lean	def symbols (xs : List ℕ) : List ℕ :=
+research/lean-bwt/LeanBwt/CarriedFacts.lean#L87	lean	def thin (xs : List ℕ) : List ℕ := Id.run do
+research/lean-bwt/LeanBwt/CarriedFacts.lean#L106	lean	def changes (xs : List ℕ) (size : ℕ) : ℕ :=
+research/lean-bwt/LeanBwt/CarriedFacts.lean#L109	lean	def bucket (xs : List ℕ) : List ℕ :=
+research/lean-bwt/LeanBwt/CarriedFacts.lean#L116	lean	def splices (xs : List ℕ) : List ℕ := Id.run do
+research/lean-bwt/LeanBwt/CarriedFacts.lean#L171	lean	def widths (xs : List ℕ) (size : ℕ) : List ℕ := Id.run do
+research/lean-bwt/LeanBwt/CarriedFacts.lean#L185	lean	def overlap (d : ℕ) (xs : List ℕ) : ℕ := Id.run do
+research/lean-bwt/LeanBwt/CarriedFacts.lean#L198	lean	def band (xs : List ℕ) : List ℕ := Id.run do
+research/lean-bwt/LeanBwt/CarriedFacts.lean#L219	lean	def colour (m x : ℕ) : ℕ :=
+research/lean-bwt/LeanBwt/CarriedFacts.lean#L224	lean	def misses (xs : List ℕ) : ℕ := Id.run do
+research/lean-bwt/LeanBwt/CarriedFacts.lean#L236	lean	def visits (xs : List ℕ) : List ℕ :=
+research/lean-bwt/LeanBwt/CarriedFacts.lean#L246	lean	def page (xs : List ℕ) : List ℕ :=
+research/lean-bwt/LeanBwt/CarriedFacts.lean#L262	lean	def quartet (xs : List ℕ) : ℕ :=
+research/lean-bwt/LeanBwt/CarriedFacts.lean#L269	lean	def interior (xs : List ℕ) : List ℕ :=
+research/lean-bwt/LeanBwt/CarriedFacts.lean#L277	lean	def tile (xs : List ℕ) : List ℕ :=
+research/lean-bwt/LeanBwt/CarriedFacts.lean#L290	lean	def copies (xs : List ℕ) : List ℕ := Id.run do
+research/lean-bwt/LeanBwt/CarriedFacts.lean#L311	lean	def remainder (xs : List ℕ) : List ℕ := Id.run do
+research/lean-bwt/LeanBwt/CarriedFacts.lean#L328	lean	def counts (tag : ℕ) : List ℕ → List ℕ :=
+research/lean-bwt/LeanBwt/CertifiedInterior.lean#L18	lean	def triple (p : ℕ → Prop) (i : ℕ) : Prop := p i ∧ p (i+1) ∧ p (i+2)
+research/lean-bwt/LeanBwt/CertifiedInterior.lean#L20	lean	def clean (p : ℕ → Prop) (lo hi : ℕ) : Prop :=
+research/lean-bwt/LeanBwt/CertifiedInterior.lean#L25	lean	def count (base lo hi : ℕ) : ℕ :=
+research/lean-bwt/LeanBwt/CertifiedInterior.lean#L28	lean	theorem count_le_ideal (base lo hi : ℕ) (h : base ≤ lo) :
+research/lean-bwt/LeanBwt/CertifiedInterior.lean#L34	lean	theorem margins (base lo hi b k : ℕ)
+research/lean-bwt/LeanBwt/CertifiedInterior.lean#L41	lean	def Certified (p masked : ℕ → Prop) : Prop :=
+research/lean-bwt/LeanBwt/CertifiedInterior.lean#L44	lean	theorem keep (p masked : ℕ → Prop) (ok : Certified p masked)
+research/lean-bwt/LeanBwt/CertifiedInterior.lean#L52	lean	theorem triple_iff (p masked : ℕ → Prop) (ok : Certified p masked) (i : ℕ) :
+research/lean-bwt/LeanBwt/CertifiedInterior.lean#L63	lean	theorem clean_iff (p masked : ℕ → Prop) (ok : Certified p masked) (lo hi : ℕ) :
+research/lean-bwt/LeanBwt/CertifiedInterior.lean#L70	lean	theorem hit_before_iff (i b : ℕ) :
+research/lean-bwt/LeanBwt/CertifiedInterior.lean#L77	lean	def reached (marks data : List ℕ) : List ℕ :=
+research/lean-bwt/LeanBwt/CertifiedInterior.lean#L85	lean	def observations (tag : ℕ) (xs : List ℕ) : List ℕ :=
+research/lean-bwt/LeanBwt/Cost.lean#L37	lean	inductive StepKind where
+research/lean-bwt/LeanBwt/Cost.lean#L53	lean	def stepKind [DecidableEq ι] (S : WordIET α ι) : Option StepKind :=
+research/lean-bwt/LeanBwt/Cost.lean#L66	lean	def rowsRemoved [DecidableEq ι] (S : WordIET α ι) : ℕ :=
+research/lean-bwt/LeanBwt/Cost.lean#L74	lean	private theorem bot_ne_nil_of_top_ne_nil {S : WordIET α ι} (hS : S.WellFormed)
+research/lean-bwt/LeanBwt/Cost.lean#L78	lean	theorem rowsRemoved_eq_min [DecidableEq ι] {S : WordIET α ι}
+research/lean-bwt/LeanBwt/Cost.lean#L89	lean	theorem rowsRemoved_pos [DecidableEq ι] {S : WordIET α ι} (hS : S.WellFormed)
+research/lean-bwt/LeanBwt/Cost.lean#L97	lean	private theorem width_le_totalWidth {S : WordIET α ι} {a : ι} (ha : a ∈ S.top) :
+research/lean-bwt/LeanBwt/Cost.lean#L105	lean	theorem step_totalWidth_add_rowsRemoved [DecidableEq ι] {S : WordIET α ι} (hS : S.WellFormed) :
+research/lean-bwt/LeanBwt/Cost.lean#L118	lean	theorem rowsRemoved_eq_sub [DecidableEq ι] {S : WordIET α ι} (hS : S.WellFormed) :
+research/lean-bwt/LeanBwt/Cost.lean#L123	lean	private theorem insertAfter_length [DecidableEq ι] (l : List ι) (y x : ι) (hy : y ∈ l) :
+research/lean-bwt/LeanBwt/Cost.lean#L135	lean	theorem step_top_length [DecidableEq ι] {S : WordIET α ι} (hS : S.WellFormed)
+research/lean-bwt/LeanBwt/Cost.lean#L176	lean	structure ElimCost where
+research/lean-bwt/LeanBwt/Cost.lean#L196	lean	def zero : ElimCost :=
+research/lean-bwt/LeanBwt/Cost.lean#L206	lean	def cons (k : StepKind) (w : ℕ) (c : ElimCost) : ElimCost :=
+research/lean-bwt/LeanBwt/Cost.lean#L219	lean	def elimToWidth {α ι : Type*} [DecidableEq ι] (target : ℕ) (S : WordIET α ι) (hS : S.WellFormed) :
+research/lean-bwt/LeanBwt/Cost.lean#L239	lean	private theorem stepKind_isSome {α ι : Type*} [DecidableEq ι] {S : WordIET α ι}
+research/lean-bwt/LeanBwt/Cost.lean#L253	lean	theorem elimToWidth_spec {α ι : Type*} [DecidableEq ι] (target : ℕ)
+research/lean-bwt/LeanBwt/Cost.lean#L306	lean	theorem elimToWidth_steps_eq_sum_cases {α ι : Type*} [DecidableEq ι] (target : ℕ)
+research/lean-bwt/LeanBwt/Cost.lean#L313	lean	theorem elimToWidth_removed_sum {α ι : Type*} [DecidableEq ι] (target : ℕ)
+research/lean-bwt/LeanBwt/Cost.lean#L322	lean	theorem elimToWidth_ofColumn_removed_sum {n : ℕ} {α : Type*} [LinearOrder α]
+research/lean-bwt/LeanBwt/Cost.lean#L329	lean	private theorem list_length_le_sum_of_pos (l : List ℕ) (hpos : ∀ w ∈ l, 0 < w) :
+research/lean-bwt/LeanBwt/Cost.lean#L340	lean	theorem elimToWidth_steps_le_removed_sum {α ι : Type*} [DecidableEq ι] (target : ℕ)
+research/lean-bwt/LeanBwt/Cost.lean#L350	lean	theorem elimToWidth_piece_count {α ι : Type*} [DecidableEq ι] (target : ℕ)
+research/lean-bwt/LeanBwt/Cost.lean#L358	lean	theorem elimToWidth_represents {n : ℕ} {α ι : Type*} [DecidableEq ι] (target : ℕ)
+research/lean-bwt/LeanBwt/Cost.lean#L384	lean	def zorichBatchesAux : StepKind → List StepKind → ℕ
+research/lean-bwt/LeanBwt/Cost.lean#L392	lean	def zorichBatches : List StepKind → ℕ
+research/lean-bwt/LeanBwt/Cost.lean#L396	lean	private theorem zorichBatchesAux_le (k : StepKind) (ks : List StepKind) :
+research/lean-bwt/LeanBwt/Cost.lean#L405	lean	theorem zorichBatches_le_length (ks : List StepKind) :
+research/lean-bwt/LeanBwt/Cost.lean#L411	lean	private theorem zorichBatchesAux_ge_nonStrict (k : StepKind) (ks : List StepKind) :
+research/lean-bwt/LeanBwt/Cost.lean#L421	lean	theorem zorichBatches_ge_nonStrict (ks : List StepKind) :
+research/lean-bwt/LeanBwt/Cost.lean#L429	lean	theorem flip_eval_lt {α ι : Type*} [DecidableEq ι] {S : WordIET α ι}
+research/lean-bwt/LeanBwt/Cost.lean#L435	lean	theorem wordAt_pos_of_lt {α ι : Type*} [DecidableEq ι] {S : WordIET α ι}
+research/lean-bwt/LeanBwt/Cost.lean#L451	lean	def tourLength {α ι : Type*} [DecidableEq ι] (S : WordIET α ι)
+research/lean-bwt/LeanBwt/Cost.lean#L465	lean	def readoutTourLength {α ι : Type*} [DecidableEq ι] (S : WordIET α ι)
+research/lean-bwt/LeanBwt/Cost.lean#L471	lean	def spelledLength {α ι : Type*} [DecidableEq ι] (S : WordIET α ι) (p r n : ℕ) : ℕ :=
+research/lean-bwt/LeanBwt/Cost.lean#L475	lean	theorem tourLength_le {α ι : Type*} [DecidableEq ι] (S : WordIET α ι)
+research/lean-bwt/LeanBwt/Cost.lean#L493	lean	theorem tourWords_tourLength_spec {α ι : Type*} [DecidableEq ι] (S : WordIET α ι)
+research/lean-bwt/LeanBwt/Cost.lean#L520	lean	theorem tourReadout_eq_take_tourLength {α ι : Type*} [DecidableEq ι] (S : WordIET α ι)
+research/lean-bwt/LeanBwt/Cost.lean#L536	lean	theorem spelledLength_eq {n : ℕ} {α ι : Type*} [DecidableEq ι]
+research/lean-bwt/LeanBwt/Cost.lean#L546	lean	theorem spelledLength_bwt {n : ℕ} [NeZero n] {α ι : Type*} [LinearOrder α] [DecidableEq ι]
+research/lean-bwt/LeanBwt/Cost.lean#L558	lean	private theorem tourWords_length_succ {α ι : Type*} [DecidableEq ι] (S : WordIET α ι)
+research/lean-bwt/LeanBwt/Cost.lean#L564	lean	private theorem tourLength_le_of_le_tourWords {α ι : Type*} [DecidableEq ι] (S : WordIET α ι)
+research/lean-bwt/LeanBwt/Cost.lean#L587	lean	theorem tourLength_eq_of_bounds {α ι : Type*} [DecidableEq ι] (S : WordIET α ι)
+research/lean-bwt/LeanBwt/Cost.lean#L602	lean	private theorem tourWords_iterate_firstReturn {n : ℕ} {α ι : Type*} [DecidableEq ι]
+research/lean-bwt/LeanBwt/Cost.lean#L645	lean	private theorem tourWords_length_succ_right {n : ℕ} {α ι : Type*} [DecidableEq ι]
+research/lean-bwt/LeanBwt/Cost.lean#L690	lean	private theorem tourWords_length_mono {α ι : Type*} [DecidableEq ι] (S : WordIET α ι)
+research/lean-bwt/LeanBwt/Cost.lean#L710	lean	private theorem exists_excursion_of_lt {α ι : Type*} [DecidableEq ι] (S : WordIET α ι)
+research/lean-bwt/LeanBwt/Cost.lean#L724	lean	private theorem eq_excursion_start_of_mem {n : ℕ} {α ι : Type*} [DecidableEq ι]
+research/lean-bwt/LeanBwt/Cost.lean#L754	lean	private theorem tourWords_length_injective_visits {n : ℕ} {α ι : Type*} [DecidableEq ι]
+research/lean-bwt/LeanBwt/Cost.lean#L791	lean	theorem tourLength_eq_totalWidth_of_singleCycle {n : ℕ} {α ι : Type*} [DecidableEq ι]
+research/lean-bwt/LeanBwt/Elimination.lean#L24	lean	def insertAfter {ι : Type*} [DecidableEq ι] : List ι → ι → ι → List ι
+research/lean-bwt/LeanBwt/Elimination.lean#L32	lean	private theorem locate_append_left (width : ι → ℕ) (l₁ l₂ : List ι) {k : ℕ}
+research/lean-bwt/LeanBwt/Elimination.lean#L36	lean	private theorem locate_append_right (width : ι → ℕ) (l₁ l₂ : List ι) {k : ℕ}
+research/lean-bwt/LeanBwt/Elimination.lean#L42	lean	private theorem locate_cons_lt (width : ι → ℕ) (a : ι) (as : List ι) {k : ℕ}
+research/lean-bwt/LeanBwt/Elimination.lean#L47	lean	private theorem locate_cons_ge (width : ι → ℕ) (a : ι) (as : List ι) {k : ℕ}
+research/lean-bwt/LeanBwt/Elimination.lean#L51	lean	private theorem eval_of_locate {α : Type*} (S : WordIET α ι) {k : ℕ} {a : ι} {off : ℕ}
+research/lean-bwt/LeanBwt/Elimination.lean#L56	lean	private theorem insertAfter_middle {l₁ l₂ : List ι} {y x : ι} (h : y ∉ l₁) :
+research/lean-bwt/LeanBwt/Elimination.lean#L65	lean	private theorem replace_middle {l₁ l₂ : List ι} {y x : ι} (h : y ∉ l₁) :
+research/lean-bwt/LeanBwt/Elimination.lean#L77	lean	private theorem map_update_of_notMem {l : List ι} {w : ι → ℕ} {a : ι} (ha : a ∉ l) (v : ℕ) :
+research/lean-bwt/LeanBwt/Elimination.lean#L83	lean	private theorem locate_update_of_notMem {l : List ι} {w : ι → ℕ} {a : ι} (ha : a ∉ l) (v k : ℕ) :
+research/lean-bwt/LeanBwt/Elimination.lean#L92	lean	private theorem startOf_update_of_notMem {l : List ι} {w : ι → ℕ} {a : ι} (ha : a ∉ l) (v : ℕ)
+research/lean-bwt/LeanBwt/Elimination.lean#L102	lean	private theorem nodup_split_tail {l : List ι} (hnd : l.Nodup) (hne : l ≠ []) :
+research/lean-bwt/LeanBwt/Elimination.lean#L110	lean	private theorem nodup_split_mem {l : List ι} (hnd : l.Nodup) {a : ι} (ha : a ∈ l) :
+research/lean-bwt/LeanBwt/Elimination.lean#L120	lean	private theorem nodup_perm_insertAfter {l₁ l₂ : List ι} {y x : ι}
+research/lean-bwt/LeanBwt/Elimination.lean#L134	lean	private theorem mem_dropLast_of_ne {l : List ι} (hne : l ≠ []) {a : ι}
+research/lean-bwt/LeanBwt/Elimination.lean#L139	lean	private theorem startOf_getLast_eq (width : ι → ℕ) {l : List ι} (hnd : l.Nodup) (hne : l ≠ []) :
+research/lean-bwt/LeanBwt/Elimination.lean#L162	lean	def step [DecidableEq ι] (S : WordIET α ι) : WordIET α ι :=
+research/lean-bwt/LeanBwt/Elimination.lean#L191	lean	private theorem step_of_top_nil [DecidableEq ι] {S : WordIET α ι} (htop : S.top = []) :
+research/lean-bwt/LeanBwt/Elimination.lean#L196	lean	private theorem step_of_selfClose [DecidableEq ι] {S : WordIET α ι}
+research/lean-bwt/LeanBwt/Elimination.lean#L207	lean	private theorem step_of_botWins [DecidableEq ι] {S : WordIET α ι}
+research/lean-bwt/LeanBwt/Elimination.lean#L226	lean	private theorem step_of_topWins [DecidableEq ι] {S : WordIET α ι}
+research/lean-bwt/LeanBwt/Elimination.lean#L248	lean	private theorem step_of_equal [DecidableEq ι] {S : WordIET α ι}
+research/lean-bwt/LeanBwt/Elimination.lean#L272	lean	private theorem totalWidth_eq_top_dropLast_add (S : WordIET α ι) (htop : S.top ≠ []) :
+research/lean-bwt/LeanBwt/Elimination.lean#L278	lean	private theorem totalWidth_eq_bot_dropLast_add {S : WordIET α ι} (hS : S.WellFormed)
+research/lean-bwt/LeanBwt/Elimination.lean#L284	lean	private theorem bot_ne_nil {S : WordIET α ι} (hS : S.WellFormed) (htop : S.top ≠ []) :
+research/lean-bwt/LeanBwt/Elimination.lean#L289	lean	abbrev activePrefix (n m : ℕ) : Set (Fin n) :=
+research/lean-bwt/LeanBwt/Elimination.lean#L295	lean	structure Represents [DecidableEq ι] {n : ℕ}
+research/lean-bwt/LeanBwt/Elimination.lean#L305	lean	theorem ofColumn_represents {n : ℕ} [LinearOrder α] (L : Fin n → α) :
+research/lean-bwt/LeanBwt/Elimination.lean#L317	lean	theorem step_wellFormed [DecidableEq ι] {S : WordIET α ι} (hS : S.WellFormed) :
+research/lean-bwt/LeanBwt/Elimination.lean#L393	lean	theorem step_word_pos [DecidableEq ι] {S : WordIET α ι} (hS : S.WellFormed)
+research/lean-bwt/LeanBwt/Elimination.lean#L429	lean	theorem step_totalWidth [DecidableEq ι] {S : WordIET α ι} (hS : S.WellFormed)
+research/lean-bwt/LeanBwt/Elimination.lean#L479	lean	private theorem unchanged_step_spec [DecidableEq ι] {S : WordIET α ι} {k off : ℕ} {a : ι}
+research/lean-bwt/LeanBwt/Elimination.lean#L497	lean	private theorem step_spec_selfClose [DecidableEq ι] {S : WordIET α ι} (hS : S.WellFormed)
+research/lean-bwt/LeanBwt/Elimination.lean#L529	lean	private theorem step_spec_botWins [DecidableEq ι] {S : WordIET α ι} (hS : S.WellFormed)
+research/lean-bwt/LeanBwt/Elimination.lean#L674	lean	private theorem step_spec_topWins [DecidableEq ι] {S : WordIET α ι} (hS : S.WellFormed)
+research/lean-bwt/LeanBwt/Elimination.lean#L792	lean	private theorem step_spec_equal [DecidableEq ι] {S : WordIET α ι} (hS : S.WellFormed)
+research/lean-bwt/LeanBwt/Elimination.lean#L912	lean	theorem step_eval_wordAt [DecidableEq ι] {S : WordIET α ι} (hS : S.WellFormed)
+research/lean-bwt/LeanBwt/Elimination.lean#L935	lean	theorem step_represents [DecidableEq ι] {n : ℕ} {π : Equiv.Perm (Fin n)} {L : Fin n → α}
+research/lean-bwt/LeanBwt/Elimination.lean#L976	lean	theorem selfClose_eval_eq [DecidableEq ι] {S : WordIET α ι} (hS : S.WellFormed)
+research/lean-bwt/LeanBwt/Elimination.lean#L1002	lean	theorem selfClose_orbit [DecidableEq ι] {n : ℕ} {π : Equiv.Perm (Fin n)} {L : Fin n → α}
+research/lean-bwt/LeanBwt/Elimination.lean#L1020	lean	theorem preimage_in_removed_suffix [DecidableEq ι] {S : WordIET α ι} (hS : S.WellFormed)
+research/lean-bwt/LeanBwt/Elimination.lean#L1065	lean	theorem wordAt_length_le_step [DecidableEq ι] {S : WordIET α ι} (hS : S.WellFormed)
+research/lean-bwt/LeanBwt/FirstReturn.lean#L30	lean	theorem exists_return (π : Equiv.Perm α) {S : Set α} {x : α} (hx : x ∈ S) :
+research/lean-bwt/LeanBwt/FirstReturn.lean#L41	lean	def firstReturnTime (π : Equiv.Perm α) (S : Set α) [DecidablePred (· ∈ S)]
+research/lean-bwt/LeanBwt/FirstReturn.lean#L46	lean	theorem firstReturnTime_pos (π : Equiv.Perm α) (S : Set α) [DecidablePred (· ∈ S)]
+research/lean-bwt/LeanBwt/FirstReturn.lean#L51	lean	theorem iterate_firstReturnTime_mem (π : Equiv.Perm α) (S : Set α) [DecidablePred (· ∈ S)]
+research/lean-bwt/LeanBwt/FirstReturn.lean#L56	lean	theorem iterate_notMem_of_lt_firstReturnTime (π : Equiv.Perm α) (S : Set α)
+research/lean-bwt/LeanBwt/FirstReturn.lean#L62	lean	theorem firstReturnTime_eq_of_spec (π : Equiv.Perm α) (S : Set α) [DecidablePred (· ∈ S)]
+research/lean-bwt/LeanBwt/FirstReturn.lean#L74	lean	theorem perm_iterate_symm_iterate (π : Equiv.Perm α) (j : ℕ) (x : α) :
+research/lean-bwt/LeanBwt/FirstReturn.lean#L84	lean	theorem perm_symm_iterate_iterate (π : Equiv.Perm α) (j : ℕ) (x : α) :
+research/lean-bwt/LeanBwt/FirstReturn.lean#L90	lean	theorem symm_iterate_iterate_eq (π : Equiv.Perm α) {j k : ℕ} (hjk : j ≤ k) (x : α) :
+research/lean-bwt/LeanBwt/FirstReturn.lean#L97	lean	theorem firstReturn_symm_comp (π : Equiv.Perm α) (S : Set α) [DecidablePred (· ∈ S)]
+research/lean-bwt/LeanBwt/FirstReturn.lean#L116	lean	def firstReturn (π : Equiv.Perm α) (S : Set α) [DecidablePred (· ∈ S)] : Equiv.Perm S where
+research/lean-bwt/LeanBwt/FirstReturn.lean#L126	lean	def returnWord (π : Equiv.Perm α) (L : α → β) (S : Set α) [DecidablePred (· ∈ S)]
+research/lean-bwt/LeanBwt/FirstReturn.lean#L132	lean	theorem returnWord_length (π : Equiv.Perm α) (L : α → β) (S : Set α) [DecidablePred (· ∈ S)]
+research/lean-bwt/LeanBwt/FirstReturn.lean#L137	lean	theorem returnWord_getElem (π : Equiv.Perm α) (L : α → β) (S : Set α) [DecidablePred (· ∈ S)]
+research/lean-bwt/LeanBwt/FirstReturn.lean#L144	lean	theorem firstReturnTime_univ (π : Equiv.Perm α) (x : α) :
+research/lean-bwt/LeanBwt/FirstReturn.lean#L149	lean	theorem firstReturn_univ_val (π : Equiv.Perm α) (x : α) :
+research/lean-bwt/LeanBwt/FirstReturn.lean#L154	lean	theorem returnWord_univ (π : Equiv.Perm α) (L : α → β) (x : α) :
+research/lean-bwt/LeanBwt/FirstReturn.lean#L161	lean	theorem firstReturn_subset_one (π : Equiv.Perm α) (L : α → β) {S T : Set α}
+research/lean-bwt/LeanBwt/FirstReturn.lean#L180	lean	theorem firstReturn_subset_two (π : Equiv.Perm α) (L : α → β) {S T : Set α}
+research/lean-bwt/LeanBwt/FirstReturn.lean#L229	lean	theorem firstReturnTime_eq_minimalPeriod_of_fixed (π : Equiv.Perm α) (S : Set α)
+research/lean-bwt/LeanBwt/FirstReturn.lean#L247	lean	theorem returnWord_fixed_getElem (π : Equiv.Perm α) (L : α → β) (S : Set α)
+research/lean-bwt/LeanBwt/HillClimbCounts.lean#L24	lean	structure InlinePutCounts where
+research/lean-bwt/LeanBwt/HillClimbCounts.lean#L32	lean	def InlinePutCounts.total (c : InlinePutCounts) : ℕ :=
+research/lean-bwt/LeanBwt/HillClimbCounts.lean#L35	lean	def classifyPut (c : InlinePutCounts) (sumLen : ℕ) : InlinePutCounts :=
+research/lean-bwt/LeanBwt/HillClimbCounts.lean#L42	lean	def inlinePutCountsOf : List ℕ → InlinePutCounts
+research/lean-bwt/LeanBwt/HillClimbCounts.lean#L46	lean	theorem classifyPut_total (c : InlinePutCounts) (s : ℕ) :
+research/lean-bwt/LeanBwt/HillClimbCounts.lean#L51	lean	theorem inlinePutCountsOf_total (xs : List ℕ) :
+research/lean-bwt/LeanBwt/HillClimbCounts.lean#L59	lean	def packLE : List ℕ → ℕ
+research/lean-bwt/LeanBwt/HillClimbCounts.lean#L65	lean	theorem inline7_concat_eq (x y : List ℕ) :
+research/lean-bwt/LeanBwt/HillClimbCounts.lean#L74	lean	theorem packLE_lt_pow (x : List ℕ) : packLE x < 256 ^ x.length := by
+research/lean-bwt/LeanBwt/HillClimbCounts.lean#L82	lean	theorem inline7_fits_56bits (x y : List ℕ) (h : x.length + y.length ≤ 7) :
+research/lean-bwt/LeanBwt/HillClimbCounts.lean#L92	lean	structure SealBandCounts where
+research/lean-bwt/LeanBwt/HillClimbCounts.lean#L98	lean	def SealBandCounts.total (c : SealBandCounts) : ℕ :=
+research/lean-bwt/LeanBwt/HillClimbCounts.lean#L101	lean	def classifyBand (inlineLimit : ℕ) (c : SealBandCounts) (wlen : ℕ) : SealBandCounts :=
+research/lean-bwt/LeanBwt/HillClimbCounts.lean#L106	lean	def sealBandCountsOf (inlineLimit : ℕ) : List ℕ → SealBandCounts
+research/lean-bwt/LeanBwt/HillClimbCounts.lean#L110	lean	theorem classifyBand_total (inlineLimit : ℕ) (c : SealBandCounts) (w : ℕ) :
+research/lean-bwt/LeanBwt/HillClimbCounts.lean#L115	lean	theorem sealBandCountsOf_total (inlineLimit : ℕ) (ws : List ℕ) :
+research/lean-bwt/LeanBwt/HillClimbCounts.lean#L125	lean	def mtfStep (s : ℕ) (L : List ℕ) : List ℕ :=
+research/lean-bwt/LeanBwt/HillClimbCounts.lean#L130	lean	theorem mtfStep_length (s : ℕ) (L : List ℕ) :
+research/lean-bwt/LeanBwt/HillClimbCounts.lean#L138	lean	def mtfIdx (s i : ℕ) : ℕ :=
+research/lean-bwt/LeanBwt/HillClimbCounts.lean#L144	lean	def pairIdx (s1 s2 i : ℕ) : ℕ :=
+research/lean-bwt/LeanBwt/HillClimbCounts.lean#L149	lean	theorem pairIdx_fixes_ge16 (s1 s2 i : ℕ) (h1 : s1 ≤ 15) (h2 : s2 ≤ 15) (hi : 16 ≤ i) :
+research/lean-bwt/LeanBwt/HillClimbCounts.lean#L157	lean	theorem pairIdx_maps_lt16 (s1 s2 i : ℕ) (h1 : s1 ≤ 15) (h2 : s2 ≤ 15) (hi : i < 16) :
+research/lean-bwt/LeanBwt/HillClimbCounts.lean#L164	lean	theorem getElem_mtfStep (s i : ℕ) (L : List ℕ) (hs : s < L.length) (hi : i < L.length) :
+research/lean-bwt/LeanBwt/HillClimbCounts.lean#L187	lean	theorem pair_rot_eq (s1 s2 i : ℕ) (L : List ℕ)
+research/lean-bwt/LeanBwt/HillClimbCounts.lean#L200	lean	def countNear16Pairs : List ℕ → ℕ
+research/lean-bwt/LeanBwt/HillClimbCounts.lean#L207	lean	def countNear7Triples : List ℕ → ℕ
+research/lean-bwt/LeanBwt/HillClimbCounts.lean#L214	lean	def countNear16Words (symBlocks : List (List ℕ)) : ℕ :=
+research/lean-bwt/LeanBwt/HillClimbCounts.lean#L223	lean	theorem firstLongPartition_eq {α : Type*} (perm : ℕ ≃ ℕ)
+research/lean-bwt/LeanBwt/HillClimbCounts.lean#L234	lean	theorem firstLong_iff (perm : ℕ ≃ ℕ) (isLong : ℕ → Bool) (firstLong : ℕ)
+research/lean-bwt/LeanBwt/HillClimbCounts.lean#L244	lean	theorem bm8_inline32_bounds (pa pb p m n limit vlen : ℕ)
+research/lean-bwt/LeanBwt/HillClimbCounts.lean#L256	lean	theorem v6c_gap_word_in_limit (limit : ℕ) :
+research/lean-bwt/LeanBwt/HillClimbCounts.lean#L262	lean	theorem v6c_atom_word_in_limit (c limit : ℕ) (hc : c < 256) (hlim : 255 ≤ limit) :
+research/lean-bwt/LeanBwt/HillClimbCounts.lean#L274	lean	theorem v6c_append_lt_nodes (ns id tail : ℕ) (hid : id ≤ ns) (htail : tail ≤ ns) :
+research/lean-bwt/LeanBwt/HillClimbCounts.lean#L278	lean	theorem v6c_fresh_node_bounds (nodes tail : ℕ) (htail : tail < nodes) :
+research/lean-bwt/LeanBwt/HillClimbCounts.lean#L285	lean	def i1bQ2 (b : ℕ) : ℕ := ((b + 23) / 16) * 2
+research/lean-bwt/LeanBwt/HillClimbCounts.lean#L288	lean	def i1bQ4 (b : ℕ) : ℕ := ((b + 32) / 32) * 4
+research/lean-bwt/LeanBwt/HillClimbCounts.lean#L295	lean	theorem i1b_q2_covers_and_q4_matches (b : ℕ) :
+research/lean-bwt/LeanBwt/HillClimbCounts.lean#L309	lean	theorem i1b_stripe_filter_iff (b from_ to_ : ℕ)
+research/lean-bwt/LeanBwt/IET.lean#L22	lean	def locate {ι : Type*} (width : ι → ℕ) : List ι → ℕ → Option (ι × ℕ)
+research/lean-bwt/LeanBwt/IET.lean#L27	lean	def startOf {ι : Type*} [DecidableEq ι] (order : List ι) (width : ι → ℕ) (a : ι) : ℕ :=
+research/lean-bwt/LeanBwt/IET.lean#L35	lean	theorem locate_append (width : ι → ℕ) (l₁ l₂ : List ι) (k : ℕ) :
+research/lean-bwt/LeanBwt/IET.lean#L54	lean	theorem locate_eq_none_iff (width : ι → ℕ) (l : List ι) (k : ℕ) :
+research/lean-bwt/LeanBwt/IET.lean#L67	lean	theorem startOf_cons [DecidableEq ι] (width : ι → ℕ) (b : ι) (bs : List ι) (a : ι) :
+research/lean-bwt/LeanBwt/IET.lean#L75	lean	theorem startOf_append_of_notMem [DecidableEq ι] (width : ι → ℕ) {l₁ l₂ : List ι} {a : ι}
+research/lean-bwt/LeanBwt/IET.lean#L87	lean	theorem startOf_append_of_mem [DecidableEq ι] (width : ι → ℕ) {l₁ l₂ : List ι} {a : ι}
+research/lean-bwt/LeanBwt/IET.lean#L100	lean	theorem startOf_middle [DecidableEq ι] (width : ι → ℕ) {l₁ l₂ : List ι} {a : ι} (h : a ∉ l₁) :
+research/lean-bwt/LeanBwt/IET.lean#L106	lean	theorem locate_eq_some_iff [DecidableEq ι] (width : ι → ℕ) {l : List ι} (hnd : l.Nodup)
+research/lean-bwt/LeanBwt/IET.lean#L146	lean	theorem startOf_add_width_le [DecidableEq ι] (width : ι → ℕ) {l : List ι} (hnd : l.Nodup)
+research/lean-bwt/LeanBwt/IET.lean#L157	lean	theorem locate_startOf_add [DecidableEq ι] (width : ι → ℕ) {l : List ι} (hnd : l.Nodup)
+research/lean-bwt/LeanBwt/IET.lean#L163	lean	theorem startOf_eq_sum_take [DecidableEq ι] (width : ι → ℕ) {l : List ι} (hnd : l.Nodup)
+research/lean-bwt/LeanBwt/IET.lean#L180	lean	structure WordIET (α ι : Type*) where
+research/lean-bwt/LeanBwt/IET.lean#L196	lean	def WellFormed (S : WordIET α ι) : Prop :=
+research/lean-bwt/LeanBwt/IET.lean#L200	lean	def totalWidth (S : WordIET α ι) : ℕ :=
+research/lean-bwt/LeanBwt/IET.lean#L204	lean	def flip (S : WordIET α ι) : WordIET α ι :=
+research/lean-bwt/LeanBwt/IET.lean#L208	lean	def eval [DecidableEq ι] (S : WordIET α ι) (k : ℕ) : ℕ :=
+research/lean-bwt/LeanBwt/IET.lean#L214	lean	def wordAt (S : WordIET α ι) (k : ℕ) : List α :=
+research/lean-bwt/LeanBwt/IET.lean#L220	lean	theorem totalWidth_flip {S : WordIET α ι} (hS : S.WellFormed) :
+research/lean-bwt/LeanBwt/IET.lean#L225	lean	theorem WellFormed.flip {S : WordIET α ι} (hS : S.WellFormed) :
+research/lean-bwt/LeanBwt/IET.lean#L230	lean	theorem eval_lt [DecidableEq ι] {S : WordIET α ι} (hS : S.WellFormed)
+research/lean-bwt/LeanBwt/IET.lean#L247	lean	theorem eval_flip_eval [DecidableEq ι] {S : WordIET α ι} (hS : S.WellFormed)
+research/lean-bwt/LeanBwt/IET.lean#L263	lean	def toPerm [DecidableEq ι] (S : WordIET α ι) (hS : S.WellFormed) :
+research/lean-bwt/LeanBwt/IET.lean#L280	lean	noncomputable def ofColumn {n : ℕ} [LinearOrder α] (L : Fin n → α) : WordIET α ℕ :=
+research/lean-bwt/LeanBwt/IET.lean#L291	lean	private theorem mem_splitBy_eq_head [DecidableEq α] {l m : List α}
+research/lean-bwt/LeanBwt/IET.lean#L310	lean	private theorem getElem_flatten_of_locate {l : List (List α)} {k idx off : ℕ}
+research/lean-bwt/LeanBwt/IET.lean#L350	lean	theorem ofColumn_wellFormed {n : ℕ} [LinearOrder α] (L : Fin n → α) :
+research/lean-bwt/LeanBwt/IET.lean#L377	lean	theorem ofColumn_totalWidth {n : ℕ} [LinearOrder α] (L : Fin n → α) :
+research/lean-bwt/LeanBwt/IET.lean#L392	lean	theorem ofColumn_word_pos {n : ℕ} [LinearOrder α] (L : Fin n → α)
+research/lean-bwt/LeanBwt/IET.lean#L400	lean	private theorem ofColumn_locate_sym {n : ℕ} [LinearOrder α] (L : Fin n → α) (j : Fin n)
+research/lean-bwt/LeanBwt/IET.lean#L419	lean	theorem ofColumn_wordAt {n : ℕ} [LinearOrder α] (L : Fin n → α) (i : Fin n) :
+research/lean-bwt/LeanBwt/IET.lean#L434	lean	private theorem list_map_sum_eq_toFinset_sum [DecidableEq ι] {l : List ι} (hnd : l.Nodup)
+research/lean-bwt/LeanBwt/IET.lean#L443	lean	private theorem card_filter_locate_eq_sum {n : ℕ} [LinearOrder α] (L : Fin n → α)
+research/lean-bwt/LeanBwt/IET.lean#L517	lean	private theorem startOf_range_add_width_le (w : ℕ → ℕ) {r a b : ℕ} (hab : a < b) (hbr : b < r) :
+research/lean-bwt/LeanBwt/IET.lean#L533	lean	theorem ofColumn_eval_eq_lf {n : ℕ} [LinearOrder α] (L : Fin n → α) (i : Fin n) :
+research/lean-bwt/LeanBwt/Inversion.lean#L34	lean	def tourWords {α ι : Type*} [DecidableEq ι] (S : WordIET α ι) (p : ℕ) : ℕ → List α
+research/lean-bwt/LeanBwt/Inversion.lean#L43	lean	def tourReadout {α ι : Type*} [DecidableEq ι] (S : WordIET α ι) (p r n : ℕ) : List α :=
+research/lean-bwt/LeanBwt/Inversion.lean#L49	lean	def startOffset {n : ℕ} (π : Equiv.Perm (Fin n)) (m : ℕ) (origPtr : Fin n)
+research/lean-bwt/LeanBwt/Inversion.lean#L54	lean	def startRow {n : ℕ} (π : Equiv.Perm (Fin n)) (m : ℕ) (origPtr : Fin n)
+research/lean-bwt/LeanBwt/Inversion.lean#L61	lean	theorem startRow_spec {n : ℕ} {α ι : Type*} [DecidableEq ι]
+research/lean-bwt/LeanBwt/Inversion.lean#L85	lean	private theorem flip_eval_wordAt {n : ℕ} {α ι : Type*} [DecidableEq ι]
+research/lean-bwt/LeanBwt/Inversion.lean#L131	lean	private theorem tourWords_spec {n : ℕ} {α ι : Type*} [DecidableEq ι]
+research/lean-bwt/LeanBwt/Inversion.lean#L165	lean	theorem tourReadout_eq_walk {n : ℕ} {α ι : Type*} [DecidableEq ι]
+research/lean-bwt/LeanBwt/Inversion.lean#L214	lean	theorem tourReadout_startRow_eq_walk {n : ℕ} {α ι : Type*} [LinearOrder α] [DecidableEq ι]
+research/lean-bwt/LeanBwt/Inversion.lean#L229	lean	theorem tourReadout_bwt {n : ℕ} [NeZero n] {α ι : Type*} [LinearOrder α] [DecidableEq ι]
+research/lean-bwt/LeanBwt/Inversion.lean#L245	lean	def elimToPrefix {α ι : Type*} [DecidableEq ι] (target : ℕ) (S : WordIET α ι) (hS : S.WellFormed)
+research/lean-bwt/LeanBwt/Inversion.lean#L270	lean	theorem elimToPrefix_spec {n : ℕ} {α ι : Type*} [DecidableEq ι] (target : ℕ)
+research/lean-bwt/LeanBwt/Inversion.lean#L339	lean	theorem elimToPrefix_zero_fixed {α ι : Type*} [DecidableEq ι]
+research/lean-bwt/LeanBwt/Inversion.lean#L370	lean	def readout {α : Type*} (n : ℕ) (w : List α) (r : ℕ) (hw : 0 < w.length) : Fin n → α :=
+research/lean-bwt/LeanBwt/Inversion.lean#L373	lean	private theorem tourWords_of_fixed {α ι : Type*} [DecidableEq ι]
+research/lean-bwt/LeanBwt/Inversion.lean#L380	lean	private theorem flatten_replicate_length {α : Type*} (k : ℕ) (w : List α) :
+research/lean-bwt/LeanBwt/Inversion.lean#L386	lean	private theorem flatten_replicate_getElem {α : Type*} (k : ℕ) (w : List α) (hw : 0 < w.length)
+research/lean-bwt/LeanBwt/Inversion.lean#L403	lean	theorem tourReadout_of_fixed {α ι : Type*} [DecidableEq ι]
+research/lean-bwt/LeanBwt/Inversion.lean#L432	lean	private theorem elimFull_spec {n : ℕ} {α : Type*} [LinearOrder α]
+research/lean-bwt/LeanBwt/Inversion.lean#L450	lean	noncomputable def invertBWT {n : ℕ} {α : Type*} [LinearOrder α]
+research/lean-bwt/LeanBwt/Inversion.lean#L463	lean	theorem invertBWT_eq_walk {n : ℕ} {α : Type*} [LinearOrder α]
+research/lean-bwt/LeanBwt/Inversion.lean#L478	lean	theorem invertBWT_bwt {n : ℕ} [NeZero n] {α : Type*} [LinearOrder α] (t : Fin n → α) :
+research/lean-bwt/LeanBwt/LawAwareMath.lean#L47	lean	def dualStreamStep {S₁ S₂ O₁ O₂ : Type*}
+research/lean-bwt/LeanBwt/LawAwareMath.lean#L55	lean	theorem dualStreamStep_eq {S₁ S₂ O₁ O₂ : Type*}
+research/lean-bwt/LeanBwt/LawAwareMath.lean#L66	lean	def packU16Pair (s1 s2 len : ℕ) : ℕ :=
+research/lean-bwt/LeanBwt/LawAwareMath.lean#L69	lean	def unpackU16Pair (e : ℕ) : ℕ × ℕ × ℕ :=
+research/lean-bwt/LeanBwt/LawAwareMath.lean#L72	lean	theorem u16LutPair_exact (s1 s2 len : ℕ) (h1 : s1 < 32) (h2 : s2 < 16) (hl : len < 16) :
+research/lean-bwt/LeanBwt/LawAwareMath.lean#L79	lean	def huffLutBytes (nBlocks nTables rootBits entryBytes : ℕ) : ℕ :=
+research/lean-bwt/LeanBwt/LawAwareMath.lean#L82	lean	theorem dualBlock_b9_u32_fits_l1d : huffLutBytes 2 6 9 4 ≤ 32768 := by decide
+research/lean-bwt/LeanBwt/LawAwareMath.lean#L83	lean	theorem dualBlock_b10_u16_fits_l1d : huffLutBytes 2 6 10 2 ≤ 32768 := by decide
+research/lean-bwt/LeanBwt/LawAwareMath.lean#L84	lean	theorem dualBlock_b9_u16_fits_l1d : huffLutBytes 2 6 9 2 ≤ 32768 := by decide
+research/lean-bwt/LeanBwt/LawAwareMath.lean#L85	lean	theorem dualBlock_b10_u32_exceeds_l1d : ¬ (huffLutBytes 2 6 10 4 ≤ 32768) := by decide
+research/lean-bwt/LeanBwt/LawAwareMath.lean#L90	lean	def affineMtfIndex (k i : ℕ) : ℕ :=
+research/lean-bwt/LeanBwt/LawAwareMath.lean#L96	lean	def affineMtfApply (xs : List ℕ) (k : ℕ) : List ℕ :=
+research/lean-bwt/LeanBwt/LawAwareMath.lean#L100	lean	def mtfMoveList (xs : List ℕ) (k : ℕ) : List ℕ :=
+research/lean-bwt/LeanBwt/LawAwareMath.lean#L106	lean	theorem affineMtfApply_eq_mtfMove (xs : List ℕ) (k : ℕ) (hk : k < xs.length) :
+research/lean-bwt/LeanBwt/LawAwareMath.lean#L139	lean	def dualMtfStep (xsA xsB : List ℕ) (kA kB : ℕ) : List ℕ × List ℕ :=
+research/lean-bwt/LeanBwt/LawAwareMath.lean#L142	lean	theorem dualMtfStep_eq (xsA xsB : List ℕ) (kA kB : ℕ)
+research/lean-bwt/LeanBwt/LawAwareMath.lean#L148	lean	def singleMtfPort5Uops (lits : ℕ) : ℕ := 4 * lits
+research/lean-bwt/LeanBwt/LawAwareMath.lean#L149	lean	def dualMtfPort5Uops (pairs : ℕ) : ℕ := 4 * pairs
+research/lean-bwt/LeanBwt/LawAwareMath.lean#L151	lean	theorem dualMtfPort5Uops_halved (pairs : ℕ) :
+research/lean-bwt/LeanBwt/LawAwareMath.lean#L158	lean	def swapSides (st : WordIETMirror.WordIET) : WordIETMirror.WordIET :=
+research/lean-bwt/LeanBwt/LawAwareMath.lean#L161	lean	theorem swapSides_invol (st : WordIETMirror.WordIET) : swapSides (swapSides st) = st := by
+research/lean-bwt/LeanBwt/LawAwareMath.lean#L166	lean	def strictLoserStep (st : WordIETMirror.WordIET) : WordIETMirror.WordIET :=
+research/lean-bwt/LeanBwt/LawAwareMath.lean#L178	lean	theorem wordIET_strictStep_symm (st : WordIETMirror.WordIET)
+research/lean-bwt/LeanBwt/LawAwareMath.lean#L196	lean	def b2WitnessL : List ℕ := [1, 0, 0, 0]
+research/lean-bwt/LeanBwt/LawAwareMath.lean#L198	lean	theorem b2_left_end_hits_retained_on_top :
+research/lean-bwt/LeanBwt/LawAwareMath.lean#L207	lean	def serialPass1 (lim m0 : ℕ) : List (ℕ × ℕ) → List (ℕ × ℕ × Bool)
+research/lean-bwt/LeanBwt/LawAwareMath.lean#L214	lean	def exclPrefixSum (m0 : ℕ) : List ℕ → List ℕ
+research/lean-bwt/LeanBwt/LawAwareMath.lean#L220	lean	def prefixPass1 (lim m0 : ℕ) (rs : List (ℕ × ℕ)) : List (ℕ × ℕ × Bool) :=
+research/lean-bwt/LeanBwt/LawAwareMath.lean#L227	lean	theorem prefixPass1_eq_serialPass1 (lim m0 : ℕ) (rs : List (ℕ × ℕ)) :
+research/lean-bwt/LeanBwt/LawAwareMath.lean#L244	lean	def spellStream (dict : ℕ → List ℕ) : List ℕ → List ℕ
+research/lean-bwt/LeanBwt/LawAwareMath.lean#L250	lean	def spellLitPrefix (dict : ℕ → List ℕ) : List ℕ → List ℕ
+research/lean-bwt/LeanBwt/LawAwareMath.lean#L256	lean	theorem spellLitPrefix_eq_spellStream (dict : ℕ → List ℕ) (cs : List ℕ) :
+research/lean-bwt/LeanBwt/LawAwareMath.lean#L264	lean	theorem spellStream_lit_append (dict : ℕ → List ℕ) (lits rest : List ℕ)
+research/lean-bwt/LeanBwt/LawAwareMath.lean#L275	lean	def dictLookupsSaved (cs : List ℕ) : ℕ :=
+research/lean-bwt/LeanBwt/LawAwareMath.lean#L278	lean	theorem dictLookups_remaining_add_saved (cs : List ℕ) :
+research/lean-bwt/LeanBwt/LawAwareMath.lean#L296	lean	theorem clusteredAnchors_concat_eq (segs : List (List ℕ)) (want : List ℕ)
+research/lean-bwt/LeanBwt/LawAwareMath.lean#L302	lean	theorem clusteredAnchors_readout_eq (dict : ℕ → List ℕ) (s₁ s₂ : List (List ℕ))
+research/lean-bwt/LeanBwt/LawAwareMath.lean#L310	lean	theorem rle1Quartet_adj_eq (a b c d : ℕ) :
+research/lean-bwt/LeanBwt/LiteralMonotone.lean#L27	lean	theorem psi_m_eq_psi_of_forward_literal (L : Fin n → α) (S : Set (Fin n))
+research/lean-bwt/LeanBwt/LiteralMonotone.lean#L40	lean	theorem psi_m_strictMono_on_literal_bucket (L : Fin n → α) (S : Set (Fin n))
+research/lean-bwt/LeanBwt/LiteralMonotone.lean#L61	lean	theorem no_descent_between_adjacent_literals (L : Fin n → α) (S : Set (Fin n))
+research/lean-bwt/LeanBwt/MathBridges.lean#L44	lean	def FCol {n : ℕ} {α : Type*} [LinearOrder α] (L : Fin n → α) (i : Fin n) : α :=
+research/lean-bwt/LeanBwt/MathBridges.lean#L48	lean	theorem lf_preserves_F {n : ℕ} {α : Type*} [LinearOrder α] (L : Fin n → α) (x : Fin n) :
+research/lean-bwt/LeanBwt/MathBridges.lean#L55	lean	theorem literal_returnWord_eq_F {n : ℕ} {α : Type*} [LinearOrder α]
+research/lean-bwt/LeanBwt/MathBridges.lean#L73	lean	theorem first_emitted_byte_eq_F {n : ℕ} {α : Type*} [LinearOrder α]
+research/lean-bwt/LeanBwt/MathBridges.lean#L81	lean	theorem returnWord_head_eq_F {n : ℕ} {α : Type*} [LinearOrder α]
+research/lean-bwt/LeanBwt/MathBridges.lean#L103	lean	def descents : List ℕ → ℕ
+research/lean-bwt/LeanBwt/MathBridges.lean#L109	lean	def transBreaks : List ℕ → ℕ
+research/lean-bwt/LeanBwt/MathBridges.lean#L115	lean	def transPieces : List ℕ → ℕ
+research/lean-bwt/LeanBwt/MathBridges.lean#L120	lean	theorem descents_le_transBreaks (l : List ℕ) : descents l ≤ transBreaks l := by
+research/lean-bwt/LeanBwt/MathBridges.lean#L136	lean	theorem descents_add_one_le_transPieces {l : List ℕ} (hl : l ≠ []) :
+research/lean-bwt/LeanBwt/MathBridges.lean#L147	lean	theorem transPieces_le_length (l : List ℕ) : transPieces l ≤ l.length := by
+research/lean-bwt/LeanBwt/MathBridges.lean#L169	lean	def cyclicBreaks {n : ℕ} {α : Type*} [DecidableEq α] (L : Fin n → α) : ℕ :=
+research/lean-bwt/LeanBwt/MathBridges.lean#L176	lean	def cyclicShift {n : ℕ} {α : Type*} (k : ℕ) (L : Fin n → α) : Fin n → α :=
+research/lean-bwt/LeanBwt/MathBridges.lean#L181	lean	private def shiftEquiv (n k : ℕ) (hn : n ≠ 0) : Fin n ≃ Fin n :=
+research/lean-bwt/LeanBwt/MathBridges.lean#L217	lean	theorem cyclicBreaks_shift {n : ℕ} {α : Type*} [DecidableEq α] (k : ℕ) (L : Fin n → α) :
+research/lean-bwt/LeanBwt/MathBridges.lean#L261	lean	inductive EdgeClass where
+research/lean-bwt/LeanBwt/MathBridges.lean#L273	lean	def classifyWordLen (len : ℕ) : EdgeClass :=
+research/lean-bwt/LeanBwt/MathBridges.lean#L280	lean	structure EdgeClassCounts where
+research/lean-bwt/LeanBwt/MathBridges.lean#L288	lean	def countEdgeClasses : List ℕ → EdgeClassCounts
+research/lean-bwt/LeanBwt/MathBridges.lean#L299	lean	theorem countEdgeClasses_sum (ws : List ℕ) :
+research/lean-bwt/LeanBwt/MathBridges.lean#L309	lean	theorem countEdgeClasses_long_eq (ws : List ℕ) :
+research/lean-bwt/LeanBwt/MathBridges.lean#L320	lean	def packedEdgeBytes (m bitsPerRow : ℕ) : ℕ :=
+research/lean-bwt/LeanBwt/MathBridges.lean#L324	lean	theorem packedEdgeBytes_mono_bits (m b₁ b₂ : ℕ) (h : b₁ ≤ b₂) :
+research/lean-bwt/LeanBwt/MathBridges.lean#L332	lean	theorem monotone_FCol {n : ℕ} {α : Type*} [LinearOrder α] (L : Fin n → α) :
+research/lean-bwt/LeanBwt/MathBridges.lean#L337	lean	def bucketCount {m : ℕ} {α : Type*} [DecidableEq α] (F : Fin m → α) (c : α) : ℕ :=
+research/lean-bwt/LeanBwt/MathBridges.lean#L341	lean	def bucketStart {m : ℕ} {α : Type*} [LinearOrder α] (F : Fin m → α) (c : α) : ℕ :=
+research/lean-bwt/LeanBwt/MathBridges.lean#L345	lean	def bucketOffset {m : ℕ} {α : Type*} [LinearOrder α] (F : Fin m → α) (x : Fin m) : ℕ :=
+research/lean-bwt/LeanBwt/MathBridges.lean#L349	lean	theorem bucketOffset_lt_bucketCount {m : ℕ} {α : Type*} [LinearOrder α]
+research/lean-bwt/LeanBwt/MathBridges.lean#L368	lean	theorem bucketStart_add_bucketOffset {m : ℕ} {α : Type*} [LinearOrder α]
+research/lean-bwt/LeanBwt/MathBridges.lean#L403	lean	theorem bucketOffset_lt_pow15 {m : ℕ} {α : Type*} [LinearOrder α]
+research/lean-bwt/LeanBwt/MathBridges.lean#L411	lean	theorem bridgeI_lfm_exact {m : ℕ} {α : Type*} [LinearOrder α]
+research/lean-bwt/LeanBwt/NestedRef.lean#L35	lean	abbrev RefWord (ι₁ : Type*) := List ι₁
+research/lean-bwt/LeanBwt/NestedRef.lean#L38	lean	def expandRef {α ι₁ : Type*} (dict₁ : ι₁ → List α) (r : RefWord ι₁) : List α :=
+research/lean-bwt/LeanBwt/NestedRef.lean#L42	lean	theorem expandRef_nil {α ι₁ : Type*} (dict₁ : ι₁ → List α) :
+research/lean-bwt/LeanBwt/NestedRef.lean#L46	lean	theorem expandRef_singleton {α ι₁ : Type*} (dict₁ : ι₁ → List α) (t : ι₁) :
+research/lean-bwt/LeanBwt/NestedRef.lean#L51	lean	theorem expandRef_append {α ι₁ : Type*} (dict₁ : ι₁ → List α) (r₁ r₂ : RefWord ι₁) :
+research/lean-bwt/LeanBwt/NestedRef.lean#L56	lean	theorem expandRef_length {α ι₁ : Type*} (dict₁ : ι₁ → List α) (r : RefWord ι₁) :
+research/lean-bwt/LeanBwt/NestedRef.lean#L68	lean	private theorem iterate_firstReturn_advance {β α : Type*} [Fintype β]
+research/lean-bwt/LeanBwt/NestedRef.lean#L130	lean	private theorem reverse_flatMap_eq {α β : Type*} (l : List α) (f : α → List β) :
+research/lean-bwt/LeanBwt/NestedRef.lean#L140	lean	theorem nested_returnWord_exact {β α ι₁ : Type*} [Fintype β]
+research/lean-bwt/LeanBwt/NestedRef.lean#L238	lean	theorem sum_firstReturnTime_eq_card_of_singleCycle {β : Type*} [Fintype β]
+research/lean-bwt/LeanBwt/NestedRef.lean#L299	lean	theorem nestedRef_chases_eq_m1 {β ι₁ : Type*} [Fintype β]
+research/lean-bwt/LeanBwt/NestedRef.lean#L312	lean	def expandIET {α ι₁ ι₂ : Type*} (dict₁ : ι₁ → List α) (S : WordIET ι₁ ι₂) : WordIET α ι₂ :=
+research/lean-bwt/LeanBwt/NestedRef.lean#L319	lean	theorem refWordIET_wordAt_expand {α ι₁ ι₂ : Type*} [DecidableEq ι₂]
+research/lean-bwt/LeanBwt/NestedRef.lean#L329	lean	theorem refWordIET_step_expand {α ι₁ ι₂ : Type*} [DecidableEq ι₂]
+research/lean-bwt/LeanBwt/NestedRef.lean#L367	lean	theorem refWordIET_step_wordAt_expand {α ι₁ ι₂ : Type*} [DecidableEq ι₂]
+research/lean-bwt/LeanBwt/Observability/Basic.lean#L29	lean	def ObsEquiv {S C O : Type*} (obs : S → C → O) (s₁ s₂ : S) : Prop :=
+research/lean-bwt/LeanBwt/Observability/Basic.lean#L33	lean	def obsSetoid {S C O : Type*} (obs : S → C → O) : Setoid S where
+research/lean-bwt/LeanBwt/Observability/Basic.lean#L42	lean	structure IsCoarsestQuotient {S C O Q : Type*} (obs : S → C → O) (α : S → Q) : Prop where
+research/lean-bwt/LeanBwt/Observability/Basic.lean#L50	lean	theorem not_coarser_of_witness {S C O Q : Type*} {obs : S → C → O} {β : S → Q}
+research/lean-bwt/LeanBwt/Observability/Basic.lean#L57	lean	theorem factor_sound {S C O Q : Type*} {obs : S → C → O} {α : S → Q}
+research/lean-bwt/LeanBwt/Observability/Basic.lean#L64	lean	def PushbackLaw {A S Q : Type*} (stage : A → S) (α : S → Q) (direct : A → Q) : Prop :=
+research/lean-bwt/LeanBwt/Observability/Basic.lean#L68	lean	theorem pushback_preserves_obs {A S Q C O : Type*}
+research/lean-bwt/LeanBwt/Observability/Basic.lean#L75	lean	def CongruenceLaw {S Q : Type*} (α : S → Q) (op : S → S → S) : Prop :=
+research/lean-bwt/LeanBwt/Observability/Basic.lean#L79	lean	def StepCongruence {S Q : Type*} (α : S → Q) (step : S → S) : Prop :=
+research/lean-bwt/LeanBwt/Observability/Basic.lean#L83	lean	theorem iterate_stepCongruence {S Q : Type*} {α : S → Q} {step : S → S}
+research/lean-bwt/LeanBwt/Observability/ChaseSpelling.lean#L34	lean	structure TourTape (code α : Type*) where
+research/lean-bwt/LeanBwt/Observability/ChaseSpelling.lean#L41	lean	def spellTape {code α : Type*} (t : TourTape code α) : List α :=
+research/lean-bwt/LeanBwt/Observability/ChaseSpelling.lean#L46	lean	theorem spellTape_relabel {c₁ c₂ α : Type*} (codes : List c₁) (d : c₂ → List α) (f : c₁ → c₂)
+research/lean-bwt/LeanBwt/Observability/ChaseSpelling.lean#L52	lean	theorem spellTape_unused_dict {code α : Type*} (codes : List code) (d₁ d₂ : code → List α)
+research/lean-bwt/LeanBwt/Observability/ChaseSpelling.lean#L61	lean	theorem spellTape_merge_two {code α : Type*} (pre suf : List code) (c₁ c₂ c₁₂ : code)
+research/lean-bwt/LeanBwt/Observability/ChaseSpelling.lean#L68	lean	theorem spellTape_isCoarsest {code α : Type*} :
+research/lean-bwt/LeanBwt/Observability/ChaseSpelling.lean#L74	lean	def lit1CodeCount {code α : Type*} (t : TourTape code α) : ℕ :=
+research/lean-bwt/LeanBwt/Observability/ChaseSpelling.lean#L79	lean	theorem lit1CodeCount_le_flat_len {code α : Type*} (codes : List code) (d : code → List α) :
+research/lean-bwt/LeanBwt/Observability/ChaseSpelling.lean#L93	lean	theorem tourCodeBytes_eq_two_mul_of_all_lit {code α : Type*} (codes : List code)
+research/lean-bwt/LeanBwt/Observability/ChaseSpelling.lean#L108	lean	def unrleList : List ℕ → Option (List ℕ)
+research/lean-bwt/LeanBwt/Observability/ChaseSpelling.lean#L122	lean	theorem rle1_collision_n10_valid (a : ℕ) :
+research/lean-bwt/LeanBwt/Observability/ChaseSpelling.lean#L133	lean	theorem rle1_collision_n5_unfinished :
+research/lean-bwt/LeanBwt/Observability/ChaseSpelling.lean#L141	lean	theorem preRLE1_strictly_finer_than_postRLE1 :
+research/lean-bwt/LeanBwt/Observability/FrontRigidity.lean#L29	lean	theorem bwt_pair_injective {n : ℕ} [NeZero n] {α : Type*} [LinearOrder α]
+research/lean-bwt/LeanBwt/Observability/FrontRigidity.lean#L40	lean	theorem bwt_pair_not_coarser {n : ℕ} [NeZero n] {α Q : Type*} [LinearOrder α]
+research/lean-bwt/LeanBwt/Observability/FrontRigidity.lean#L56	lean	theorem column_distinct_separable {n : ℕ} {α : Type*} [LinearOrder α]
+research/lean-bwt/LeanBwt/Observability/FrontRigidity.lean#L70	lean	theorem sorted_col_separable_by_origPtr {n : ℕ} {α : Type*} [LinearOrder α]
+research/lean-bwt/LeanBwt/Observability/FrontRigidity.lean#L85	lean	def mtfLookup {α : Type*} (M : List α) (j : ℕ) : Option (α × List α) :=
+research/lean-bwt/LeanBwt/Observability/FrontRigidity.lean#L93	lean	theorem mtf_list_rigid {α : Type*} {M₁ M₂ : List α} (hne : M₁ ≠ M₂) :
+research/lean-bwt/LeanBwt/Observability/FrontRigidity.lean#L106	lean	theorem mtf_state_isCoarsest {α : Type*} :
+research/lean-bwt/LeanBwt/Observability/InductionWiring.lean#L35	lean	structure SameFuncView {α ι₁ ι₂ : Type*} [DecidableEq ι₁] [DecidableEq ι₂]
+research/lean-bwt/LeanBwt/Observability/InductionWiring.lean#L43	lean	theorem tourWords_eq_of_sameFuncView {α ι₁ ι₂ : Type*} [DecidableEq ι₁] [DecidableEq ι₂]
+research/lean-bwt/LeanBwt/Observability/InductionWiring.lean#L59	lean	theorem tourReadout_eq_of_sameFuncView {α ι₁ ι₂ : Type*} [DecidableEq ι₁] [DecidableEq ι₂]
+research/lean-bwt/LeanBwt/Observability/InductionWiring.lean#L69	lean	theorem funcView_wordAt_separable_eq_len {α ι₁ ι₂ : Type*} [DecidableEq ι₁] [DecidableEq ι₂]
+research/lean-bwt/LeanBwt/Observability/InductionWiring.lean#L88	lean	theorem funcView_isCoarsest {α ι : Type*} [DecidableEq ι] (m : ℕ) :
+research/lean-bwt/LeanBwt/Observability/InductionWiring.lean#L99	lean	structure SealedBand (α : Type*) where
+research/lean-bwt/LeanBwt/Observability/InductionWiring.lean#L107	lean	def mergeCoherentBands {α : Type*} [DecidableEq α] : List (SealedBand α) → List (SealedBand α)
+research/lean-bwt/LeanBwt/Observability/InductionWiring.lean#L118	lean	theorem mergeCoherentBands_length_le {α : Type*} [DecidableEq α] (bs : List (SealedBand α)) :
+research/lean-bwt/LeanBwt/Observability/InductionWiring.lean#L131	lean	def bandMaps {α : Type*} (b : SealedBand α) (k dst : ℕ) (w : List α) : Prop :=
+research/lean-bwt/LeanBwt/Observability/InductionWiring.lean#L135	lean	def listBandMaps {α : Type*} (bs : List (SealedBand α)) (k dst : ℕ) (w : List α) : Prop :=
+research/lean-bwt/LeanBwt/Observability/InductionWiring.lean#L139	lean	theorem bandMaps_merge_two {α : Type*} (b₁ b₂ : SealedBand α)
+research/lean-bwt/LeanBwt/Observability/InductionWiring.lean#L157	lean	theorem listBandMaps_perm {α : Type*} {bs₁ bs₂ : List (SealedBand α)} (hp : bs₁.Perm bs₂)
+research/lean-bwt/LeanBwt/Observability/InductionWiring.lean#L166	lean	theorem listBandMaps_mergeCoherentBands {α : Type*} [DecidableEq α]
+research/lean-bwt/LeanBwt/Observability/InductionWiring.lean#L215	lean	def elimPutBytes {α ι : Type*} [DecidableEq ι] (target : ℕ) (S : WordIET α ι) (hS : S.WellFormed) :
+research/lean-bwt/LeanBwt/Observability/InductionWiring.lean#L231	lean	def activeWordBytes {α ι : Type*} (S : WordIET α ι) : ℕ :=
+research/lean-bwt/LeanBwt/Observability/InductionWiring.lean#L236	lean	theorem step_activeWordBytes_le {α ι : Type*} [DecidableEq ι] {S : WordIET α ι}
+research/lean-bwt/LeanBwt/Observability/InductionWiring.lean#L372	lean	theorem dead_tape_strict_gap_witness :
+research/lean-bwt/LeanBwt/Observability/InductionWiring.lean#L383	lean	theorem step_preserves_funcView_rep {n : ℕ} {α ι : Type*} [DecidableEq ι]
+research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L32	lean	abbrev Run := ℕ × ℕ
+research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L35	lean	structure StripSpec where
+research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L42	lean	structure GapProfile where
+research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L57	lean	def scanDomAux (limit : ℕ) : List Run → ℕ → List StripSpec × List ℕ
+research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L67	lean	def scanDom (limit : ℕ) (rs : List Run) : List StripSpec × List ℕ :=
+research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L72	lean	theorem scanDomAux_thin_byte_irrel (limit c c' w curGap : ℕ) (hw : w ≤ limit) (rs : List Run) :
+research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L79	lean	theorem scanDomAux_thin_split_irrel (limit c c₁ c₂ w₁ w₂ curGap : ℕ)
+research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L89	lean	theorem scanDomAux_gaps_sum (limit : ℕ) (rs : List Run) (curGap : ℕ) :
+research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L108	lean	theorem scanDomAux_gaps_len (limit : ℕ) (rs : List Run) (curGap : ℕ) :
+research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L121	lean	structure Pass1State where
+research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L127	lean	def absPass1ToInd (s : Pass1State) : GapProfile := s.profile
+research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L131	lean	def buildAuxLists (gp : GapProfile) : List ℕ × List ℕ × (ℕ → ℕ) × (ℕ → List ℕ) :=
+research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L169	lean	theorem pass1_thinRuns_unobservable {O : Type*} (f : GapProfile → O) (s₁ s₂ : Pass1State)
+research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L176	lean	theorem gapProfile_isCoarsest {O : Type*} (f : GapProfile → O) (hf : Function.Injective f) :
+research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L184	lean	def elimTraceFuel : ℕ → List ℕ → List ℕ → (ℕ → ℕ) → ℕ → List StepKind
+research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L210	lean	def elimTraceOfProfile (gp : GapProfile) : List StepKind :=
+research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L216	lean	def dropZeroGaps (gp : GapProfile) : List StripSpec × List ℕ × List ℕ × List ℕ :=
+research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L221	lean	def witnessProfile1 : GapProfile :=
+research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L232	lean	def witnessL1 : GapProfile :=
+research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L241	lean	def witnessL2 : GapProfile :=
+research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L251	lean	theorem dropped_zero_gaps_not_sound :
+research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L259	lean	structure DomAcc where
+research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L266	lean	def domStep (limit : ℕ) (a : DomAcc) (r : Run) : DomAcc :=
+research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L275	lean	def domFinish (a : DomAcc) : List StripSpec × List ℕ :=
+research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L278	lean	private theorem domFinish_foldl_eq (limit : ℕ) (rs : List Run) (a : DomAcc) :
+research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L294	lean	theorem mtfToDomGap_eq_scanDom (limit : ℕ) (rs : List Run) :
+research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L302	lean	def w127ContinuationCount (rs : List Run) : ℕ :=
+research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L306	lean	def rawRunRecordCount (rs : List Run) : ℕ :=
+research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L310	lean	theorem rawRunRecordCount_eq_merged_add_w127 (rs : List Run) (hpos : ∀ r ∈ rs, 0 < r.2) :
+research/lean-bwt/LeanBwt/Observability/WiringChase.lean#L30	lean	structure WiredGraph (m : ℕ) (α : Type*) where
+research/lean-bwt/LeanBwt/Observability/WiringChase.lean#L37	lean	def graphWalk {m : ℕ} {α : Type*} (g : WiredGraph m α) (q : Fin m) : ℕ → List α
+research/lean-bwt/LeanBwt/Observability/WiringChase.lean#L44	lean	def orbitOutput {m : ℕ} {α : Type*} (g : WiredGraph m α) (n : ℕ) : List α :=
+research/lean-bwt/LeanBwt/Observability/WiringChase.lean#L48	lean	def conjGraph {m : ℕ} {α : Type*} (σ : Equiv.Perm (Fin m)) (g : WiredGraph m α) : WiredGraph m α where
+research/lean-bwt/LeanBwt/Observability/WiringChase.lean#L54	lean	private theorem graphWalk_conj {m : ℕ} {α : Type*} (σ : Equiv.Perm (Fin m))
+research/lean-bwt/LeanBwt/Observability/WiringChase.lean#L71	lean	theorem orbitOutput_conj {m : ℕ} {α : Type*} (σ : Equiv.Perm (Fin m))
+research/lean-bwt/LeanBwt/Observability/WiringChase.lean#L82	lean	theorem orbitOutput_off_orbit {m : ℕ} {α : Type*} (g₁ g₂ : WiredGraph m α)
+research/lean-bwt/LeanBwt/Observability/WiringChase.lean#L105	lean	theorem orbitOutput_isCoarsest {m : ℕ} {α : Type*} :
+research/lean-bwt/LeanBwt/Observability/WiringChase.lean#L114	lean	theorem orbitOutput_not_coarser {m : ℕ} {α Q : Type*} {β : WiredGraph m α → Q}
+research/lean-bwt/LeanBwt/Observability/WiringChase.lean#L124	lean	theorem contraction_drops_retained_count {β : Type*} [DecidableEq β]
+research/lean-bwt/LeanBwt/Observability/WiringChase.lean#L131	lean	theorem contraction_strictly_reduces_m {β : Type*} [DecidableEq β]
+research/lean-bwt/LeanBwt/Primitives/Catalogue.lean#L23	lean	def exclusivePrefixSum (xs : List Nat) : List Nat × Nat :=
+research/lean-bwt/LeanBwt/Primitives/Catalogue.lean#L32	lean	theorem exclusivePrefixSum_length (xs : List Nat) :
+research/lean-bwt/LeanBwt/Primitives/Catalogue.lean#L43	lean	def filterPack {α : Type} (xs : List α) (mask : List Bool) : List α :=
+research/lean-bwt/LeanBwt/Primitives/Catalogue.lean#L46	lean	theorem filterPack_length_eq_count {α : Type} (xs : List α) (mask : List Bool)
+research/lean-bwt/LeanBwt/Primitives/Catalogue.lean#L64	lean	def segmentedScanAdd (vals : List Nat) (heads : List Bool) : List Nat :=
+research/lean-bwt/LeanBwt/Primitives/Catalogue.lean#L74	lean	theorem segmentedScanAdd_head (v : Nat) (vs : List Nat) (hs : List Bool) :
+research/lean-bwt/LeanBwt/Primitives/Catalogue.lean#L79	lean	def mergeSorted : List Nat → List Nat → List Nat
+research/lean-bwt/LeanBwt/Primitives/Catalogue.lean#L86	lean	theorem mergeSorted_length (xs ys : List Nat) :
+research/lean-bwt/LeanBwt/Primitives/Catalogue.lean#L99	lean	def lookupFirstSymbol (first : List Nat) (ends : List Nat) (row shift : Nat) : Nat :=
+research/lean-bwt/LeanBwt/Primitives/Catalogue.lean#L108	lean	def bitmaskToIndices (mask base : Nat) : List Nat :=
+research/lean-bwt/LeanBwt/Primitives/Catalogue.lean#L113	lean	def prefixXor64 (mask : Nat) : Nat :=
+research/lean-bwt/LeanBwt/Primitives/Catalogue.lean#L123	lean	def rankBits (bits : List Bool) (idx : Nat) : Nat :=
+research/lean-bwt/LeanBwt/Primitives/Catalogue.lean#L127	lean	def selectBits (bits : List Bool) (k : Nat) : Nat :=
+research/lean-bwt/LeanBwt/Primitives/Catalogue.lean#L138	lean	def waveletStep (bits : List Bool) (zeroCount pos : Nat) : Bool × Nat :=
+research/lean-bwt/LeanBwt/Primitives/Catalogue.lean#L144	lean	def classifyThick (widths : List Nat) (limit : Nat := 16) : List Bool :=
+research/lean-bwt/LeanBwt/Primitives/Catalogue.lean#L148	lean	def gapProfile (widths : List Nat) (limit : Nat := 16) : List Nat :=
+research/lean-bwt/LeanBwt/Primitives/Catalogue.lean#L157	lean	theorem gapProfile_sum_add_thick (widths : List Nat) (limit : Nat) :
+research/lean-bwt/LeanBwt/Primitives/Catalogue.lean#L176	lean	def thinOrder (runs : List (Nat × Nat)) (limit : Nat := 16) : List (Nat × Nat) :=
+research/lean-bwt/LeanBwt/Primitives/Catalogue.lean#L180	lean	def isRle1Quartet (bs : List Nat) (i : Nat) : Bool :=
+research/lean-bwt/LeanBwt/Primitives/Catalogue.lean#L185	lean	def pointerJump (next : List Nat) : List Nat :=
+research/lean-bwt/LeanBwt/Primitives/Catalogue.lean#L189	lean	def fseStep (state bitVal : Nat) (stateSym stateBits stateBase : List Nat) : Nat × Nat :=
+research/lean-bwt/LeanBwt/RankGapIntervals.lean#L23	lean	def eligible (π : Equiv.Perm α) (S : Set α) (p : α) : Set α :=
+research/lean-bwt/LeanBwt/RankGapIntervals.lean#L29	lean	theorem intervalCut_valid {π : Equiv.Perm α} {S H E : Set α} {p : α}
+research/lean-bwt/LeanBwt/RankGapIntervals.lean#L40	lean	structure Row where
+research/lean-bwt/LeanBwt/RankGapIntervals.lean#L47	lean	def groups (rows : List Row) : List (List Row) :=
+research/lean-bwt/LeanBwt/RankGapIntervals.lean#L56	lean	def prepare (limit p : ℕ) (xs : List ℕ) : ℕ × List (List Row) :=
+research/lean-bwt/LeanBwt/RankGapIntervals.lean#L71	lean	def cut (k : ℕ) (spans : List (List Row)) :
+research/lean-bwt/LeanBwt/RankGapIntervals.lean#L82	lean	def cost (g : List (List Row)) : List ℕ :=
+research/lean-bwt/LeanBwt/RankGapIntervals.lean#L87	lean	def counts (k : ℕ) (input : ℕ × List (List Row)) : List ℕ :=
+research/lean-bwt/LeanBwt/RankGaps.lean#L20	lean	structure Piece where
+research/lean-bwt/LeanBwt/RankGaps.lean#L29	lean	inductive Node where
+research/lean-bwt/LeanBwt/RankGaps.lean#L35	lean	def gap (side : Bool) (w : ℕ) : List Node :=
+research/lean-bwt/LeanBwt/RankGaps.lean#L40	lean	def order (retained side : Bool) (prev x : ℕ) : List Piece → List Node
+research/lean-bwt/LeanBwt/RankGaps.lean#L50	lean	theorem order_eq (side : Bool) (ps : List Piece) (u v h : ℕ) :
+research/lean-bwt/LeanBwt/RankGaps.lean#L64	lean	def terminal : Node → Bool
+research/lean-bwt/LeanBwt/RankGaps.lean#L69	lean	def image (ps : List Piece) : List Piece :=
+research/lean-bwt/LeanBwt/RankGaps.lean#L73	lean	def arena (retained : Bool) (ps : List Piece) : List Node × List Node :=
+research/lean-bwt/LeanBwt/RankGaps.lean#L80	lean	theorem arena_eq (ps : List Piece) : arena false ps = arena true ps := by
+research/lean-bwt/LeanBwt/RankGaps.lean#L85	lean	def thin (ps : List Piece) : ℕ :=
+research/lean-bwt/LeanBwt/RankGaps.lean#L92	lean	theorem image_rank (lower same : List Piece) :
+research/lean-bwt/LeanBwt/RankGaps.lean#L96	lean	private def leByte (p q : Piece) := decide (p.byte ≤ q.byte)
+research/lean-bwt/LeanBwt/RankGaps.lean#L98	lean	private theorem leByte_trans : ∀ a b c, leByte a b → leByte b c → leByte a c := by
+research/lean-bwt/LeanBwt/RankGaps.lean#L102	lean	private theorem leByte_total : ∀ a b, leByte a b || leByte b a := by
+research/lean-bwt/LeanBwt/RankGaps.lean#L106	lean	private def below (c : ℕ) (p : Piece) := decide (p.byte < c)
+research/lean-bwt/LeanBwt/RankGaps.lean#L107	lean	private def same (c : ℕ) (p : Piece) := decide (p.byte = c)
+research/lean-bwt/LeanBwt/RankGaps.lean#L108	lean	private def above (c : ℕ) (p : Piece) := decide (c < p.byte)
+research/lean-bwt/LeanBwt/RankGaps.lean#L110	lean	private theorem stable (ps : List Piece) (c : ℕ) :
+research/lean-bwt/LeanBwt/RankGaps.lean#L125	lean	private theorem buckets (c : ℕ) (ps : List Piece)
+research/lean-bwt/LeanBwt/RankGaps.lean#L156	lean	theorem scatter_rank (pre post : List Piece) (p : Piece) :
+research/lean-bwt/LeanBwt/RankGaps.lean#L182	lean	def runs (xs : List ℕ) : List (ℕ × ℕ) :=
+research/lean-bwt/LeanBwt/RankGaps.lean#L190	lean	def split (limit primary x : ℕ) : List (ℕ × ℕ) → List Piece
+research/lean-bwt/LeanBwt/RankGaps.lean#L204	lean	structure Counts where
+research/lean-bwt/LeanBwt/RankGaps.lean#L219	lean	def Counts.nodes (c : Counts) := c.strips + c.domainGaps + c.imageGaps
+research/lean-bwt/LeanBwt/RankGaps.lean#L222	lean	def gapCount (xs : List Node) := (xs.filter terminal).length
+research/lean-bwt/LeanBwt/RankGaps.lean#L225	lean	def count (limit primary : ℕ) (xs : List ℕ) : Counts :=
+research/lean-bwt/LeanBwt/TicketWire.lean#L19	lean	structure Clip where
+research/lean-bwt/LeanBwt/TicketWire.lean#L27	lean	def Valid (r : ℕ → ℕ) (t : Clip) : Prop :=
+research/lean-bwt/LeanBwt/TicketWire.lean#L30	lean	def edge (r : ℕ → ℕ) (t : Clip) (d c y : ℕ) : Prop :=
+research/lean-bwt/LeanBwt/TicketWire.lean#L35	lean	theorem split (r : ℕ → ℕ) (t : Clip) (cut ep d c y : ℕ) (h : cut ≤ t.len) :
+research/lean-bwt/LeanBwt/TicketWire.lean#L53	lean	def filled (n i : ℕ) : Prop :=
+research/lean-bwt/LeanBwt/TicketWire.lean#L59	lean	theorem filled_iff (n i : ℕ) (h : 0 < n) : filled n i ↔ i < n := by
+research/lean-bwt/LeanBwt/TicketWire.lean#L73	lean	def bins (ts : List Clip) : List Clip :=
+research/lean-bwt/LeanBwt/TicketWire.lean#L77	lean	theorem mem_bins (t : Clip) (ts : List Clip) : t ∈ bins ts ↔ t ∈ ts := by
+research/lean-bwt/LeanBwt/TicketWire.lean#L81	lean	def wire (r : ℕ → ℕ) (ts : List Clip) (d c y : ℕ) : Prop :=
+research/lean-bwt/LeanBwt/TicketWire.lean#L87	lean	theorem wire_iff (r : ℕ → ℕ) (ts : List Clip) (d c y : ℕ)
+research/lean-bwt/LeanBwt/TicketWire.lean#L102	lean	def fence (r : ℕ → ℕ) (base threshold : ℕ) : ℕ → ℕ
+research/lean-bwt/LeanBwt/TicketWire.lean#L106	lean	theorem fence_bounds (r : ℕ → ℕ) (base threshold n : ℕ) :
+research/lean-bwt/LeanBwt/TicketWire.lean#L112	lean	theorem fence_full (r : ℕ → ℕ) (base threshold n : ℕ)
+research/lean-bwt/LeanBwt/TicketWire.lean#L123	lean	theorem lt_fence_iff (r : ℕ → ℕ) (base threshold n j : ℕ)
+research/lean-bwt/LeanBwt/TicketWire.lean#L146	lean	def Between (r : ℕ → ℕ) (base n : ℕ) (t : Clip) : Prop :=
+research/lean-bwt/LeanBwt/TicketWire.lean#L150	lean	theorem valid_of_between (r : ℕ → ℕ) (base n : ℕ) (t : Clip)
+research/lean-bwt/LeanBwt/TicketWire.lean#L165	lean	theorem wire_of_counters (r : ℕ → ℕ) (base n : ℕ) (ts : List Clip) (d c y : ℕ)
+research/lean-bwt/LeanBwt/TicketWire.lean#L175	lean	def packed (code bits epoch rank : ℕ) : ℕ :=
+research/lean-bwt/LeanBwt/TicketWire.lean#L180	lean	theorem packed_fields (code bits epoch rank : ℕ) (hb : bits ≤ 31)
+research/lean-bwt/LeanBwt/TwoStepSelection.lean#L44	lean	def subsetTourWords (π : Equiv.Perm α) (L : α → β) (R : Set α) [DecidablePred (· ∈ R)] :
+research/lean-bwt/LeanBwt/TwoStepSelection.lean#L53	lean	private theorem subsetTour_step_spec (π : Equiv.Perm α) (L : α → β) (R : Set α)
+research/lean-bwt/LeanBwt/TwoStepSelection.lean#L81	lean	theorem subsetTourWords_spec (π : Equiv.Perm α) (L : α → β) (R : Set α)
+research/lean-bwt/LeanBwt/TwoStepSelection.lean#L117	lean	theorem subsetTour_bwt {n : ℕ} [NeZero n] {γ : Type*} [LinearOrder γ]
+research/lean-bwt/LeanBwt/TwoStepSelection.lean#L142	lean	structure IsTwoStepLitElim (π : Equiv.Perm α) (S : Set α) (mark : α) (E : Set α) : Prop where
+research/lean-bwt/LeanBwt/TwoStepSelection.lean#L151	lean	theorem firstReturn_eq_one_of_mem (π : Equiv.Perm α) (L : α → β) {S : Set α}
+research/lean-bwt/LeanBwt/TwoStepSelection.lean#L165	lean	theorem IsTwoStepLitElim.indep_symm {π : Equiv.Perm α} {S : Set α} {mark : α} {E : Set α}
+research/lean-bwt/LeanBwt/TwoStepSelection.lean#L177	lean	theorem twoStepLitElim_valid (π : Equiv.Perm α) (L : α → β) {S E : Set α} {mark : α}
+research/lean-bwt/LeanBwt/TwoStepSelection.lean#L235	lean	def fwdReturn (π : Equiv.Perm α) (S : Set α) [DecidablePred (· ∈ S)] : Equiv.Perm S :=
+research/lean-bwt/LeanBwt/TwoStepSelection.lean#L239	lean	def isLitOutBool (π : Equiv.Perm α) (S : Set α) [DecidablePred (· ∈ S)] (x : S) : Bool :=
+research/lean-bwt/LeanBwt/TwoStepSelection.lean#L245	lean	def oracleState (π : Equiv.Perm α) (S : Set α) [DecidablePred (· ∈ S)]
+research/lean-bwt/LeanBwt/TwoStepSelection.lean#L259	lean	def oracleAltElim (π : Equiv.Perm α) (S : Set α) [DecidablePred (· ∈ S)]
+research/lean-bwt/LeanBwt/TwoStepSelection.lean#L264	lean	private theorem oracleState_elim_spec (π : Equiv.Perm α) (S : Set α) [DecidablePred (· ∈ S)]
+research/lean-bwt/LeanBwt/TwoStepSelection.lean#L284	lean	private theorem oracleState_prevKeptLit_imp_lit (π : Equiv.Perm α) (S : Set α)
+research/lean-bwt/LeanBwt/TwoStepSelection.lean#L301	lean	private theorem oracleState_not_elim_of_prevKeptLit (π : Equiv.Perm α) (S : Set α)
+research/lean-bwt/LeanBwt/TwoStepSelection.lean#L319	lean	private theorem fwdReturn_iterate_inj {π : Equiv.Perm α} {S : Set α} [DecidablePred (· ∈ S)]
+research/lean-bwt/LeanBwt/TwoStepSelection.lean#L336	lean	theorem oracleAltElim_isTwoStepLitElim (π : Equiv.Perm α) (S : Set α) [DecidablePred (· ∈ S)]
+research/lean-bwt/LeanBwt/TwoStepSelection.lean#L388	lean	noncomputable def bwtFirst (L : Fin n → α) (i : Fin n) : α :=
+research/lean-bwt/LeanBwt/TwoStepSelection.lean#L392	lean	noncomputable def bwtSecond (L : Fin n → α) (i : Fin n) : α :=
+research/lean-bwt/LeanBwt/TwoStepSelection.lean#L396	lean	theorem bwtLast_psi_eq_bwtFirst (L : Fin n → α) (i : Fin n) :
+research/lean-bwt/LeanBwt/TwoStepSelection.lean#L400	lean	theorem bwtLF_psi_eq_bwtFF2 (L : Fin n → α) (i : Fin n) :
+research/lean-bwt/LeanBwt/TwoStepSelection.lean#L404	lean	theorem bwtFF2_lf_eq_bwtLF (L : Fin n → α) (i : Fin n) :
+research/lean-bwt/LeanBwt/TwoStepSelection.lean#L413	lean	def witnessText : Fin 6 → Fin 4 := ![0, 1, 2, 3, 1, 2]
+research/lean-bwt/LeanBwt/TwoStepSelection.lean#L416	lean	private def witnessBwtPerm : Equiv.Perm (Fin 6) where
+research/lean-bwt/LeanBwt/TwoStepSelection.lean#L423	lean	def witnessL : Fin 6 → Fin 4 := ![2, 3, 0, 1, 1, 2]
+research/lean-bwt/LeanBwt/TwoStepSelection.lean#L426	lean	private def witnessPsi : Equiv.Perm (Fin 6) where
+research/lean-bwt/LeanBwt/TwoStepSelection.lean#L432	lean	private theorem witness_rot_lt_step (k : Fin 5) :
+research/lean-bwt/LeanBwt/TwoStepSelection.lean#L445	lean	private theorem witness_rot_strictMono :
+research/lean-bwt/LeanBwt/TwoStepSelection.lean#L468	lean	private theorem witness_bwtPerm_eq : bwtPerm witnessText = witnessBwtPerm := by
+research/lean-bwt/LeanBwt/TwoStepSelection.lean#L483	lean	theorem witness_bwtLast : bwtLast witnessText = witnessL := by
+research/lean-bwt/LeanBwt/TwoStepSelection.lean#L490	lean	theorem witness_bwtOrigPtr : bwtOrigPtr witnessText = 0 := by
+research/lean-bwt/LeanBwt/TwoStepSelection.lean#L493	lean	private theorem witness_sort_eq : Tuple.sort witnessL = witnessPsi := by
+research/lean-bwt/LeanBwt/TwoStepSelection.lean#L534	lean	private theorem fwdReturn_univ_val {γ : Type*} [Fintype γ] (π : Equiv.Perm γ) (x : γ) :
+research/lean-bwt/LeanBwt/TwoStepSelection.lean#L538	lean	private theorem fwdReturn_univ_iterate_val {γ : Type*} [Fintype γ] (π : Equiv.Perm γ)
+research/lean-bwt/LeanBwt/TwoStepSelection.lean#L550	lean	private theorem witness_minimalPeriod :
+research/lean-bwt/LeanBwt/TwoStepSelection.lean#L578	lean	private theorem witness_oracleState_val (k : ℕ) (hk : k < 6) :
+research/lean-bwt/LeanBwt/TwoStepSelection.lean#L609	lean	theorem oracleAltElim_not_local_LF :
+research/lean-bwt/LeanBwt/TwoStepSelection.lean#L643	lean	theorem oracleAltElim_ne_any_LF_pred :
+research/lean-bwt/LeanBwt/TwoStepSelection.lean#L661	lean	def bipartite1Elim (L : Fin n → α) (S : Set (Fin n)) (mark : Fin n)
+research/lean-bwt/LeanBwt/TwoStepSelection.lean#L666	lean	theorem bipartite1Elim_isTwoStepLitElim (L : Fin n → α) (S : Set (Fin n)) (mark : Fin n)
+research/lean-bwt/LeanBwt/TwoStepSelection.lean#L682	lean	theorem bipartite1Elim_zero_hole_pred (L : Fin n → α) (S : Set (Fin n)) (mark : Fin n)
+research/lean-bwt/LeanBwt/TwoStepSelection.lean#L689	lean	def debruijn2Elim (L : Fin n → α) (S : Set (Fin n)) (mark : Fin n)
+research/lean-bwt/LeanBwt/TwoStepSelection.lean#L696	lean	theorem debruijn2Elim_isTwoStepLitElim (L : Fin n → α) (S : Set (Fin n)) (mark : Fin n)
+research/lean-bwt/LeanBwt/TwoStepSelection.lean#L713	lean	theorem debruijn2Elim_zero_hole_pred (L : Fin n → α) (S : Set (Fin n)) (mark : Fin n)
+research/lean-bwt/LeanBwt/WordIETMirror.lean#L30	lean	def nth? {α : Type} : List α → Nat → Option α
+research/lean-bwt/LeanBwt/WordIETMirror.lean#L36	lean	def listNoDup (L : List Nat) : Prop :=
+research/lean-bwt/LeanBwt/WordIETMirror.lean#L40	lean	def listTail (L : List Nat) : Nat :=
+research/lean-bwt/LeanBwt/WordIETMirror.lean#L49	lean	def dropLast : List Nat → List Nat
+research/lean-bwt/LeanBwt/WordIETMirror.lean#L55	lean	def insertAfter (anchor ins : Nat) : List Nat → List Nat
+research/lean-bwt/LeanBwt/WordIETMirror.lean#L60	lean	def replaceFirst (old new : Nat) : List Nat → List Nat
+research/lean-bwt/LeanBwt/WordIETMirror.lean#L65	lean	def updateFn {α : Type} (f : Nat → α) (k : Nat) (v : α) : Nat → α :=
+research/lean-bwt/LeanBwt/WordIETMirror.lean#L71	lean	structure WordIET where
+research/lean-bwt/LeanBwt/WordIETMirror.lean#L78	lean	def WordIET.listWidth (st : WordIET) : List Nat → Nat
+research/lean-bwt/LeanBwt/WordIETMirror.lean#L83	lean	def WordIET.totalWidth (st : WordIET) : Nat :=
+research/lean-bwt/LeanBwt/WordIETMirror.lean#L88	lean	def WordIET.WellFormed (st : WordIET) : Prop :=
+research/lean-bwt/LeanBwt/WordIETMirror.lean#L96	lean	def WordIET.step (st : WordIET) : WordIET :=
+research/lean-bwt/LeanBwt/WordIETMirror.lean#L126	lean	def WordIET.elimLoop (target : Nat) : Nat → WordIET → WordIET
+research/lean-bwt/LeanBwt/WordIETMirror.lean#L135	lean	def WordIET.elimToWidth (st : WordIET) (target : Nat) : WordIET :=
+src/bits.rs#L7	rust-source	pub struct Bits<'a> {
+src/bits.rs#L129	rust-source	pub fn at(data: &'a [u8], bit: u64) -> Self {
+src/bits.rs#L168	rust-source	pub fn refill(&mut self) {
+src/bits.rs#L174	rust-source	pub fn peek(&mut self, n: u32) -> u32 {
+src/bits.rs#L181	rust-source	pub fn peek_live(&self, n: u32) -> u32 {
+src/bits.rs#L187	rust-source	pub fn skip_short(&mut self, n: u32) {
+src/bits.rs#L193	rust-source	pub fn skip(&mut self, n: u32) {
+src/bits.rs#L198	rust-source	pub fn bits(&mut self, n: u32) -> u32 {
+src/bits.rs#L205	rust-source	pub fn bit(&mut self) -> bool {
+src/bits.rs#L210	rust-source	pub fn bit_pos(&self) -> u64 {
+src/bits.rs#L215	rust-source	pub fn overran(&self) -> bool {
+src/block.rs#L13	rust-source	pub const BLOCK_MAGIC: u64 = 0x3141_5926_5359;
+src/block.rs#L14	rust-source	pub const END_MAGIC: u64 = 0x1772_4538_5090;
+src/block.rs#L20	rust-source	pub const MAX_SYMS: usize = MAX_SELECTORS * GROUP;
+src/block.rs#L128	rust-source	pub struct Symbols {
+src/block.rs#L144	rust-source	pub enum Item {
+src/block.rs#L153	rust-source	pub struct ScanScratch {
+src/block.rs#L177	rust-source	pub fn read_item(br: &mut Bits, level: u32, syms: Vec<u16>) -> Result<Item, (ErrorKind, Vec<u16>)> {
+src/block.rs#L656	rust-source	pub fn read_item_with_scratch(
+src/bwt.rs#L20	rust-source	pub use crate::cells::{
+src/bwt.rs#L25	rust-source	pub use crate::cells::{ForcedStagedCells, StagedCells};
+src/bwt.rs#L28	rust-source	pub use crate::open::{ForcedOpenCells, OpenCells, OpenCellsOf};
+src/bwt.rs#L33	rust-source	pub trait InverseBwt: Default + Send {
+src/bwt.rs#L207	rust-source	pub enum RunsInvertResult {
+src/bwt.rs#L218	rust-source	pub struct Plain {
+src/bwt.rs#L237	rust-source	pub struct Segmented {
+src/bwt.rs#L326	rust-source	pub struct Cooperative<const K: usize> {
+src/bwt.rs#L338	rust-source	pub const MIN_COOP: usize = 16 * crate::mtf::CHECKPOINT;
+src/bwt.rs#L488	rust-source	pub struct TVector(pub(crate) Vec<u32>);
+src/bwt.rs#L491	rust-source	pub fn new() -> Self {
+src/bwt.rs#L494	rust-source	pub fn len(&self) -> usize {
+src/bwt.rs#L497	rust-source	pub fn is_empty(&self) -> bool {
+src/bwt.rs#L507	rust-source	pub fn build(ll: &[u8], counts: &[u32; 256], tt: &mut TVector) {
+src/bwt.rs#L866	rust-source	pub fn walk(tt: &TVector, orig_ptr: u32, out: &mut Vec<u8>) {
+src/bwt.rs#L894	rust-source	pub const PF_OFF: u8 = 0;
+src/bwt.rs#L895	rust-source	pub const PF_L1: u8 = 1;
+src/bwt.rs#L896	rust-source	pub const PF_L2: u8 = 2;
+src/bwt.rs#L897	rust-source	pub const PF_NTA: u8 = 3;
+src/bwt.rs#L900	rust-source	pub const MIN_SEGMENTED: usize = 1 << 16;
+src/bwt.rs#L904	rust-source	pub struct SegScratch {
+src/bwt.rs#L917	rust-source	pub fn assemble(&self, out: &mut Vec<u8>) {
+src/bwt.rs#L1072	rust-source	pub fn walk_back(tt: &TVector, orig_ptr: u32, out: &mut Vec<u8>) {
+src/bwt.rs#L1095	rust-source	pub fn walk_back_room(tt: &mut TVector, orig_ptr: u32, out: &mut Vec<u8>, s: &mut SegScratch) {
+src/bwt.rs#L1155	rust-source	pub fn walk_fast(tt: &TVector, orig_ptr: u32, out: &mut Vec<u8>, s: &mut SegScratch) {
+src/bwt.rs#L1177	rust-source	pub fn walk_segments(tt: &TVector, orig_ptr: u32, out: &mut Vec<u8>, s: &mut SegScratch) {
+src/bwt.rs#L1270	rust-source	pub fn walk_segments_flagged(
+src/bwt.rs#L1293	rust-source	pub fn walk_segments_flagged_with_prefetch<const L: usize, const PF: u8>(
+src/bwt.rs#L1503	rust-source	pub fn walk_segments_room(tt: &mut TVector, orig_ptr: u32, out: &mut Vec<u8>, s: &mut SegScratch) {
+src/bwt.rs#L1513	rust-source	pub fn walk_segments_room_parts(
+src/bwt.rs#L1547	rust-source	pub fn walk_segments_room_with_prefetch<const L: usize, const PF: u8>(
+src/bwt.rs#L1895	rust-source	pub fn walk_segments_flagged_with<const L: usize, const PF: bool>(
+src/bwt.rs#L1913	rust-source	pub fn walk_segments_room_with<const L: usize, const PF: bool>(
+src/cells.rs#L8	rust-source	pub type Cells = CellsKernel<false>;
+src/cells.rs#L11	rust-source	pub type ForcedCells = CellsKernel<true>;
+src/cells.rs#L15	rust-source	pub struct Counts {
+src/cells.rs#L28	rust-source	pub struct CellsKernel<const FORCED: bool> {
+src/cells.rs#L132	rust-source	pub fn counts(&self) -> Counts {
+src/cells_lazy.rs#L45	rust-source	pub struct CellsVariant<const V: u8, const FORCED: bool = false>(CellsKernel<FORCED>);
+src/cells_lazy.rs#L49	rust-source	pub type LazyCells = CellsVariant<LAZY>;
+src/cells_lazy.rs#L52	rust-source	pub type ForcedLazyCells = CellsVariant<LAZY, true>;
+src/cells_lazy.rs#L63	rust-source	pub fn counts(&self) -> Counts {
+src/cells_lazy.rs#L67	rust-source	pub fn pool(&self) -> (usize, usize) {
+src/cells_lever.rs#L11	rust-source	pub type StagedCells = CellsVariant<STAGED_RULES>;
+src/cells_lever.rs#L14	rust-source	pub type ForcedStagedCells = CellsVariant<STAGED_RULES, true>;
+src/cells_owned.rs#L233	rust-source	pub fn owned_blocks() -> Vec<[u64; 6]> {
+src/cells_owned.rs#L241	rust-source	pub fn owned_phases() -> [u64; 6] {
+src/cells_owned.rs#L262	rust-source	pub fn owned_mode(mode: usize, reps: usize) {
+src/cells_owned.rs#L270	rust-source	pub fn owned_ab() -> [u64; 10] {
+src/cells_replay.rs#L45	rust-source	pub struct ReplayStats {
+src/cells_replay.rs#L101	rust-source	pub fn replay_stats() -> (ReplayStats, [u64; 18]) {
+src/cells_replay.rs#L108	rust-source	pub fn replay_reps(reps: usize) {
+src/cells_w12.rs#L27	rust-source	pub type W12LazyCells = CellsVariant<LAZY_W12>;
+src/cells_w12.rs#L30	rust-source	pub type ForcedW12LazyCells = CellsVariant<LAZY_W12, true>;
+src/census.rs#L15	rust-source	pub struct Rec {
+src/census.rs#L57	rust-source	pub fn take() -> Vec<Rec> {
+src/coop.rs#L54	rust-source	pub mod wait_stats {
+src/coop.rs#L57	rust-source	pub enum Site {
+src/coop.rs#L69	rust-source	pub const SITES: [Site; 4] = [
+src/coop.rs#L77	rust-source	pub fn name(self) -> &'static str {
+src/coop.rs#L89	rust-source	pub struct Counts {
+src/coop.rs#L217	rust-source	"pub const ENABLED: bool = cfg!(feature = ""wait-stats"");"
+src/coop.rs#L220	rust-source	pub fn get(site: Site) -> Counts {
+src/coop.rs#L231	rust-source	pub fn reset() {
+src/coop.rs#L885	rust-source	pub mod walk_stats {
+src/coop.rs#L948	rust-source	pub fn take() -> Vec<String> {
+src/crc.rs#L8	rust-source	pub const POLY: u32 = 0x04C1_1DB7;
+src/crc.rs#L43	rust-source	pub fn crc32(data: &[u8], k: Kernels) -> u32 {
+src/crc.rs#L51	rust-source	pub fn update_with(s: u32, data: &[u8], k: Kernels) -> u32 {
+src/crc.rs#L76	rust-source	pub fn update(mut s: u32, data: &[u8]) -> u32 {
+src/crc.rs#L110	rust-source	pub fn update_bytewise(mut s: u32, data: &[u8]) -> u32 {
+src/crc.rs#L239	rust-source	pub fn has_rle1_quartet(data: &[u8]) -> bool {
+src/crc.rs#L259	rust-source	pub fn try_update_clean_rle1_with(s: u32, data: &[u8], k: Kernels) -> Option<u32> {
+src/crc.rs#L359	rust-source	pub enum CleanRle1Result {
+src/crc.rs#L457	rust-source	pub fn try_update_clean_rle1_v6_with(s: u32, data: &[u8], k: Kernels) -> CleanRle1Result {
+src/dose.rs#L24	rust-source	"pub const DOSE_MB: usize = parse_mb(option_env!(""MIBZ2_DOSE_MB""));"
+src/dose.rs#L27	rust-source	"pub const DOSE_KIND: Kind = parse_kind(option_env!(""MIBZ2_DOSE_KIND""));"
+src/dose.rs#L31	rust-source	pub enum Kind {
+src/dose.rs#L40	rust-source	pub const fn name(self) -> &'static str {
+src/dose.rs#L105	rust-source	pub fn blocks() -> usize {
+src/ideal/construction.rs#L30	rust-source	pub struct PhaseStats {
+src/ideal/construction.rs#L86	rust-source	pub fn set_mode(m: Mode) {
+src/ideal/construction.rs#L95	rust-source	pub fn mode() -> Mode {
+src/ideal/construction.rs#L230	rust-source	pub struct Substitute {
+src/ideal/construction.rs#L241	rust-source	pub type SubstituteFn = fn(records: &[u16], n: u32, p: u32) -> Option<Substitute>;
+src/ideal/construction.rs#L247	rust-source	pub fn set_substitute(f: Option<SubstituteFn>) {
+src/ideal/construction.rs#L252	rust-source	pub fn take_substituted() -> u64 {
+src/ideal/construction.rs#L262	rust-source	pub type KeepIntervalFn = fn(records: &[u16], n: u32, p: u32) -> Option<(u32, u32)>;
+src/ideal/construction.rs#L267	rust-source	pub fn set_keep_interval(f: Option<KeepIntervalFn>) {
+src/ideal/construction.rs#L284	rust-source	pub fn clear_store() {
+src/ideal/construction.rs#L291	rust-source	pub fn store_size() -> (u64, u64, u64, u64, u64) {
+src/ideal/construction.rs#L307	rust-source	pub fn take_constructed() -> u64 {
+src/ideal/construction.rs#L312	rust-source	pub fn take_replayed() -> u64 {
+src/ideal/construction.rs#L317	rust-source	pub fn take_refused_replayed() -> u64 {
+src/ideal/construction.rs#L322	rust-source	pub fn take_lock_acquires() -> u64 {
+src/ideal/construction.rs#L327	rust-source	pub fn is_frozen_lock_free() -> bool {
+src/ideal/construction.rs#L336	rust-source	pub fn phase_stats() -> PhaseStats {
+src/ideal/construction.rs#L356	rust-source	pub fn take_phase_stats() -> PhaseStats {
+src/ideal/construction.rs#L376	rust-source	pub fn reset_phase_stats() {
+src/ideal/delivery.rs#L18	rust-source	pub enum Mode {
+src/ideal/delivery.rs#L28	rust-source	pub fn name(self) -> &'static str {
+src/ideal/delivery.rs#L36	rust-source	pub fn parse(s: &str) -> Option<Mode> {
+src/ideal/delivery.rs#L53	rust-source	pub struct Stats {
+src/ideal/delivery.rs#L65	rust-source	pub fn set_mode(m: Mode) {
+src/ideal/delivery.rs#L70	rust-source	pub fn mode() -> Mode {
+src/ideal/delivery.rs#L75	rust-source	pub fn take_stats() -> Stats {
+src/ideal/delivery.rs#L99	rust-source	pub fn clear_check() {
+src/ideal/delivery.rs#L104	rust-source	pub fn take_check_sha256() -> [u8; 32] {
+src/ideal/mod.rs#L14	rust-source	pub mod construction;
+src/ideal/mod.rs#L16	rust-source	pub mod delivery;
+src/ideal/mod.rs#L25	rust-source	pub mod mtf;
+src/ideal/mod.rs#L27	rust-source	pub mod rle1;
+src/ideal/mod.rs#L45	rust-source	pub enum Mode {
+src/ideal/mod.rs#L60	rust-source	pub fn name(self) -> &'static str {
+src/ideal/mod.rs#L68	rust-source	pub fn parse(s: &str) -> Option<Mode> {
+src/ideal/mtf.rs#L29	rust-source	pub fn set_mode(m: Mode) {
+src/ideal/mtf.rs#L38	rust-source	pub fn mode() -> Mode {
+src/ideal/mtf.rs#L157	rust-source	pub fn clear_store() {
+src/ideal/mtf.rs#L164	rust-source	pub fn store_size() -> (u64, u64, u64, u64, u64) {
+src/ideal/mtf.rs#L179	rust-source	pub fn take_executed() -> u64 {
+src/ideal/mtf.rs#L184	rust-source	pub fn take_replayed() -> u64 {
+src/ideal/mtf.rs#L189	rust-source	pub fn take_lock_acquires() -> u64 {
+src/ideal/mtf.rs#L194	rust-source	pub fn is_frozen_lock_free() -> bool {
+src/ideal/rle1.rs#L20	rust-source	pub fn set_mode(m: Mode) {
+src/ideal/rle1.rs#L25	rust-source	pub fn mode() -> Mode {
+src/ideal/rle1.rs#L61	rust-source	pub fn clear_store() {
+src/ideal/rle1.rs#L67	rust-source	pub fn store_size() -> (u64, u64, u64, u64, u64) {
+src/ideal/rle1.rs#L81	rust-source	pub fn take_executed() -> u64 {
+src/ideal/rle1.rs#L86	rust-source	pub fn take_replayed() -> u64 {
+src/ideal/rle1.rs#L175	rust-source	pub enum Delivery {
+src/ideal/rle1.rs#L185	rust-source	pub fn name(self) -> &'static str {
+src/ideal/rle1.rs#L205	rust-source	pub fn set_delivery(d: Delivery) {
+src/ideal/rle1.rs#L210	rust-source	pub fn delivery() -> Delivery {
+src/ideal/rle1.rs#L230	rust-source	pub const SUMMARY_RUN_BYTES: u64 = 6;
+src/ideal/rle1.rs#L231	rust-source	pub const SUMMARY_BLOCK_BYTES: u64 = 4;
+src/ideal/rle1.rs#L234	rust-source	pub fn clear_summaries() {
+src/ideal/rle1.rs#L240	rust-source	pub fn summary_size() -> (u64, u64, u64, u64, u64) {
+src/itrace.rs#L104	rust-source	pub const EQUAL: u32 = 0;
+src/itrace.rs#L106	rust-source	pub const TOP_WINS: u32 = 1;
+src/itrace.rs#L108	rust-source	pub const BOTTOM_WINS: u32 = 2;
+src/itrace.rs#L111	rust-source	pub const BYTE: u32 = 0;
+src/itrace.rs#L112	rust-source	pub const ARENA: u32 = 1;
+src/itrace.rs#L113	rust-source	pub const RULE: u32 = 2;
+src/itrace.rs#L115	rust-source	pub const MARKED: u32 = 4;
+src/itrace.rs#L117	rust-source	pub const NONE: u32 = u32::MAX;
+src/itrace.rs#L121	rust-source	pub const FRESH_A: u32 = 1;
+src/itrace.rs#L122	rust-source	pub const FRESH_B: u32 = 2;
+src/itrace.rs#L125	rust-source	pub const SLOT_A: u32 = 4;
+src/itrace.rs#L126	rust-source	pub const SLOT_B: u32 = 8;
+src/itrace.rs#L130	rust-source	pub struct Record {
+src/itrace.rs#L175	rust-source	pub fn arrays(&self) -> [(&'static str, &[u32]); 17] {
+src/itrace.rs#L199	rust-source	pub fn to_bytes(&self, corpus: &str, block: usize, index: u64) -> Vec<u8> {
+src/itrace.rs#L330	rust-source	pub fn record(b: &Symbols, k: Kernels) -> Result<Record, String> {
+src/kernel_hits.rs#L14	rust-source	pub enum Site { $(#[doc = $doc] $name,)* }
+src/kernel_hits.rs#L16	rust-source	pub const SITES: &[(Site, &str)] = &[$((Site::$name, stringify!($name)),)*];
+src/kernel_hits.rs#L43	rust-source	pub fn hit(s: Site) {
+src/kernel_hits.rs#L48	rust-source	pub fn reset() {
+src/kernel_hits.rs#L55	rust-source	pub fn snapshot() -> Vec<(&'static str, u64)> {
+src/kernel_hits.rs#L63	rust-source	pub fn get(s: Site) -> u64 {
+src/lib.rs#L89	rust-source	pub mod bits;
+src/lib.rs#L90	rust-source	pub mod block;
+src/lib.rs#L91	rust-source	pub mod bwt;
+src/lib.rs#L95	rust-source	pub mod kernel_hits;
+src/lib.rs#L99	rust-source	pub use cells::{replay_reps, replay_stats, ReplayStats};
+src/lib.rs#L103	rust-source	pub use cells::{owned_ab, owned_blocks, owned_mode, owned_phases};
+src/lib.rs#L106	rust-source	pub mod crc;
+src/lib.rs#L110	rust-source	pub mod dose;
+src/lib.rs#L116	rust-source	pub mod itrace;
+src/lib.rs#L117	rust-source	pub mod mtf;
+src/lib.rs#L123	rust-source	pub mod census;
+src/lib.rs#L133	rust-source	pub mod ideal;
+src/lib.rs#L134	rust-source	pub mod parallel;
+src/lib.rs#L137	rust-source	pub mod phase;
+src/lib.rs#L142	rust-source	pub mod placed;
+src/lib.rs#L149	rust-source	pub mod pooled;
+src/lib.rs#L153	rust-source	pub mod pooled_inc;
+src/lib.rs#L155	rust-source	pub mod rle;
+src/lib.rs#L156	rust-source	pub mod runs;
+src/lib.rs#L160	rust-source	pub mod scan_oracle;
+src/lib.rs#L166	rust-source	pub mod stream;
+src/lib.rs#L170	rust-source	pub mod trace;
+src/lib.rs#L181	rust-source	pub use coop::wait_stats;
+src/lib.rs#L186	rust-source	pub use coop::walk_stats;
+src/lib.rs#L187	rust-source	pub use parallel::{BlockGuard, StreamDecoder};
+src/lib.rs#L188	rust-source	pub use read::{scan, BlockSpan, BzReader, Scan};
+src/lib.rs#L207	rust-source	pub struct Kernels {
+src/lib.rs#L223	rust-source	pub const fn scalar() -> Self {
+src/lib.rs#L235	rust-source	pub fn detect() -> Self {
+src/lib.rs#L273	rust-source	pub const fn restrict(self, avx2: bool, clmul: bool) -> Self {
+src/lib.rs#L293	rust-source	pub const unsafe fn new_unchecked(avx2: bool, clmul: bool) -> Self {
+src/lib.rs#L305	rust-source	pub const fn avx2(self) -> bool {
+src/lib.rs#L310	rust-source	pub const fn clmul(self) -> bool {
+src/lib.rs#L315	rust-source	pub const fn neon(self) -> bool {
+src/lib.rs#L323	rust-source	pub const fn pmull(self) -> bool {
+src/lib.rs#L333	rust-source	pub enum ErrorKind {
+src/lib.rs#L413	rust-source	pub struct Error {
+src/lib.rs#L420	rust-source	pub fn new(kind: ErrorKind) -> Self {
+src/lib.rs#L457	rust-source	pub struct Scratch<I: bwt::InverseBwt = bwt::Segmented> {
+src/lib.rs#L495	rust-source	pub fn allocation_history(&self) -> &[trace::AllocationSample] {
+src/lib.rs#L539	rust-source	pub fn buffers(&self) -> Vec<trace::Buffer> {
+src/lib.rs#L585	rust-source	pub fn decode_block<I: bwt::InverseBwt>(
+src/lib.rs#L1378	rust-source	pub fn decode(data: &[u8]) -> Result<Vec<u8>, Error> {
+src/lib.rs#L1409	rust-source	pub fn decode_parallel(data: &[u8], threads: usize) -> Result<Vec<u8>, Error> {
+src/lib.rs#L1463	rust-source	pub fn decode_with<I: bwt::InverseBwt>(data: &[u8], k: Kernels) -> Result<Vec<u8>, Error> {
+src/lib.rs#L1490	rust-source	pub struct Range {
+src/lib.rs#L1509	rust-source	pub fn decode_blocks(
+src/lib.rs#L1560	rust-source	pub fn combine(crcs: impl IntoIterator<Item = u32>) -> u32 {
+src/lib.rs#L1567	rust-source	pub fn cells_counts(&self) -> bwt::CellsCounts {
+src/lib.rs#L1576	rust-source	pub fn cells_counts(&self) -> bwt::CellsCounts {
+src/lib.rs#L1582	rust-source	pub fn lazy_pool(&self) -> (usize, usize) {
+src/mtf.rs#L12	rust-source	pub fn mtf(
+src/mtf.rs#L65	rust-source	pub fn mtf_scalar(
+src/mtf.rs#L534	rust-source	pub const CHECKPOINT: usize = 16 << 10;
+src/mtf.rs#L540	rust-source	pub fn mtf_checkpoints(
+src/mtf.rs#L580	rust-source	pub fn mtf_checkpoints_scalar(
+src/open.rs#L31	rust-source	pub struct Counts {
+src/open.rs#L105	rust-source	pub struct Kernel {
+src/open.rs#L1520	rust-source	pub fn run<const INDUCE: bool, const QUEUE: bool>(
+src/open.rs#L2393	rust-source	pub type OpenCells = OpenCellsOf<false>;
+src/open.rs#L2397	rust-source	pub type ForcedOpenCells = OpenCellsOf<true>;
+src/open.rs#L2402	rust-source	pub struct OpenCellsOf<const FORCED: bool> {
+src/open.rs#L3478	rust-source	pub mod out_tail_tour;
+src/parallel.rs#L50	rust-source	pub const SLOTS_PER_THREAD: usize = 4;
+src/parallel.rs#L77	rust-source	pub const READY_BYTES: usize = 12 << 20;
+src/parallel.rs#L549	rust-source	pub struct Stopped;
+src/parallel.rs#L559	rust-source	pub struct BlockGuard<'a> {
+src/parallel.rs#L591	rust-source	pub struct StreamDecoder {
+src/parallel.rs#L640	rust-source	pub fn new(threads: usize, slots: usize, k: Kernels) -> StreamDecoder {
+src/parallel.rs#L669	rust-source	pub fn is_service(&self) -> bool {
+src/parallel.rs#L675	rust-source	pub fn window(&self) -> u64 {
+src/parallel.rs#L682	rust-source	pub fn service_counts(&self) -> Option<ServiceCounts> {
+src/parallel.rs#L700	rust-source	pub fn is_pipelined(&self) -> bool {
+src/parallel.rs#L708	rust-source	pub fn planned(plan: Plan, slots: usize, k: Kernels) -> StreamDecoder {
+src/parallel.rs#L733	rust-source	pub fn workers(threads: usize, slots: usize, k: Kernels, lazy: bool) -> StreamDecoder {
+src/parallel.rs#L746	rust-source	pub fn workers_with<I: super::bwt::InverseBwt + 'static>(
+src/parallel.rs#L765	rust-source	pub fn new_lazy_as<I: super::bwt::InverseBwt + 'static>(
+src/parallel.rs#L809	rust-source	pub fn is_lazy(&self) -> bool {
+src/parallel.rs#L819	rust-source	pub fn lever(threads: usize, slots: usize, k: Kernels, lazy: bool) -> StreamDecoder {
+src/parallel.rs#L830	rust-source	pub fn with_inverse<I: super::bwt::InverseBwt + 'static>(
+src/parallel.rs#L864	rust-source	pub fn pipelined(teams: usize, k: usize, slots: usize, kernels: Kernels) -> StreamDecoder {
+src/parallel.rs#L880	rust-source	pub fn pipelined_levers(
+src/parallel.rs#L915	rust-source	pub fn pipeline_counts(&self) -> (u64, u64) {
+src/parallel.rs#L964	rust-source	pub fn threads(&self) -> usize {
+src/parallel.rs#L971	rust-source	pub fn write(&self, data: Vec<u8>) -> Result<(), Stopped> {
+src/parallel.rs#L985	rust-source	pub fn close(&self) {
+src/parallel.rs#L991	rust-source	pub fn cancel(&self) {
+src/parallel.rs#L1002	rust-source	pub fn read(&self, buf: &mut [u8]) -> Result<usize, Error> {
+src/parallel.rs#L1059	rust-source	pub fn next_block(&self) -> Result<Option<BlockGuard<'_>>, Error> {
+src/parallel.rs#L1073	rust-source	pub fn read_block(&self, spent: Vec<u8>) -> Result<Option<Vec<u8>>, Error> {
+src/parallel.rs#L1135	rust-source	pub fn spare(&self) -> Vec<u8> {
+src/parallel.rs#L1209	rust-source	pub fn join(&self) {
+src/parallel.rs#L1872	rust-source	pub struct Levers {
+src/parallel.rs#L2582	rust-source	pub enum ServiceFault {
+src/parallel.rs#L2877	rust-source	pub fn service(
+src/parallel.rs#L2890	rust-source	pub fn service_with_fault(
+src/parallel.rs#L3373	rust-source	pub enum Plan {
+src/parallel.rs#L3381	rust-source	pub const COOP_MIN_CORES: usize = 6;
+src/parallel.rs#L3392	rust-source	pub const WORKERS_BELOW_THREADS: usize = 11;
+src/parallel.rs#L3400	rust-source	pub const LAZY_FROM_THREADS: usize = 8;
+src/parallel.rs#L3415	rust-source	pub const PIPELINED_PLAN: Plan = Plan::Teams { teams: 3, k: 3 };
+src/parallel.rs#L3418	rust-source	pub const PIPELINED_LEVERS: Levers = Levers {
+src/parallel.rs#L3434	rust-source	pub fn with_plan<T>(plan: Plan, f: impl FnOnce() -> T) -> T {
+src/parallel.rs#L3464	rust-source	pub fn for_threads(threads: usize) -> Plan {
+src/parallel.rs#L3478	rust-source	pub fn workers(&self) -> usize {
+src/parallel.rs#L3485	rust-source	pub fn threads(&self) -> usize {
+src/parallel.rs#L3494	rust-source	pub fn lazy(&self) -> bool {
+src/parallel.rs#L3508	rust-source	pub struct ServiceCounts {
+src/parallel.rs#L3527	rust-source	pub struct ServicePlan {
+src/parallel.rs#L3535	rust-source	pub fn as_plan(&self) -> Plan {
+src/parallel.rs#L3544	rust-source	pub fn threads(&self) -> usize {
+src/parallel.rs#L3554	rust-source	pub const SERVICE_PLAN: ServicePlan = ServicePlan {
+src/parallel.rs#L3570	rust-source	pub struct Machine {
+src/parallel.rs#L3590	rust-source	pub struct Topology {
+src/parallel.rs#L3602	rust-source	pub enum Quota {
+src/parallel.rs#L3630	rust-source	pub fn here() -> Machine {
+src/parallel.rs#L3650	rust-source	pub fn of(phys: usize, per_core: usize, l3: u64) -> Machine {
+src/parallel.rs#L3670	rust-source	pub fn pinned(mut self, n: usize) -> Machine {
+src/parallel.rs#L3682	rust-source	pub fn cores(mut self, n: usize) -> Machine {
+src/parallel.rs#L3783	rust-source	pub fn with_machine<T>(m: Machine, f: impl FnOnce() -> T) -> T {
+src/parallel.rs#L3798	rust-source	pub struct Built {
+src/parallel.rs#L3812	rust-source	pub fn observe_builds<T>(f: impl FnOnce() -> T) -> (T, Vec<Built>) {
+src/parallel.rs#L3882	rust-source	pub const TRIMMED_WORKERS: usize = 6;
+src/parallel.rs#L3887	rust-source	pub const PINNED_FROM_CORES: usize = 4;
+src/parallel.rs#L3895	rust-source	pub const SHARED_FROM_CORES: usize = 10;
+src/parallel.rs#L3907	rust-source	pub const DIRECT_FROM_CORES: usize = 8;
+src/parallel.rs#L3921	rust-source	pub const PAR_FUSED_PINNED_FROM_CORES: usize = 1;
+src/parallel.rs#L3928	rust-source	pub const PAR_FUSED_SPARE_TO_THREADS: usize = 3;
+src/parallel.rs#L3942	rust-source	pub fn with_general_from<T>(cores: usize, f: impl FnOnce() -> T) -> T {
+src/parallel.rs#L3969	rust-source	pub fn whole_output_workers(threads: usize, k: Kernels, m: &Machine) -> Option<usize> {
+src/parallel.rs#L4012	rust-source	pub fn pool_workers(threads: usize, k: Kernels, m: &Machine) -> Option<usize> {
+src/parallel.rs#L4065	rust-source	pub const TRIMMED_AT_EIGHT: usize = 6;
+src/parallel.rs#L4072	rust-source	pub const TRIMMED_AT_SIX: usize = 5;
+src/parallel.rs#L4082	rust-source	pub const TRIMMED_AT_FOUR: usize = 3;
+src/parallel.rs#L4138	rust-source	pub fn shared_workers(phys: usize) -> usize {
+src/parallel.rs#L4150	rust-source	pub const SHARED_AT_CORES: usize = 10;
+src/parallel.rs#L4151	rust-source	pub const SHARED_AT_CORES_WORKERS: usize = 6;
+src/parallel.rs#L4159	rust-source	pub const SHARED_AT_TWELVE_WORKERS: usize = 7;
+src/parallel.rs#L4162	rust-source	pub fn shared_workers_at(threads: usize, phys: usize) -> usize {
+src/parallel.rs#L4177	rust-source	pub fn trimmed(threads: usize, plan: Plan, k: Kernels, m: &Machine) -> Option<(usize, bool)> {
+src/parallel.rs#L4218	rust-source	pub fn trimmed_workers(threads: usize, plan: Plan, k: Kernels, m: &Machine) -> Option<usize> {
+src/phase.rs#L39	rust-source	pub type Event = (u32, u64, u64, &'static str);
+src/phase.rs#L44	rust-source	pub const PASSES: [(&str, &[Event]); 1] = [(
+src/phase.rs#L54	rust-source	pub enum Phase {
+src/phase.rs#L62	rust-source	pub fn pass() -> Option<(&'static str, &'static [Event])> {
+src/phase.rs#L200	rust-source	pub struct Win {
+src/phase.rs#L246	rust-source	pub struct Sums {
+src/phase.rs#L311	rust-source	pub fn whole_begin() {
+src/phase.rs#L354	rust-source	pub fn whole_end() {
+src/phase.rs#L391	rust-source	pub struct Scope(bool);
+src/phase.rs#L395	rust-source	pub fn new(p: Phase) -> Scope {
+src/phase.rs#L450	rust-source	pub fn totals() -> Sums {
+src/phase.rs#L460	rust-source	pub fn report() -> String {
+src/placed.rs#L29	rust-source	pub mod contiguous;
+src/placed.rs#L44	rust-source	pub const WINDOW_PER_WORKER: usize = 4;
+src/placed.rs#L46	rust-source	pub const PAGE: usize = 64 << 10;
+src/placed.rs#L50	rust-source	pub struct PlacedStats {
+src/placed.rs#L590	rust-source	pub fn decode_placed_with(
+src/placed.rs#L684	rust-source	pub fn decode_placed(data: &[u8], threads: usize, ring: usize) -> Result<Vec<u8>, Error> {
+src/placed/contiguous.rs#L32	rust-source	pub const MAX_OUTPUT_BYTES: usize = MAX_OUTPUT;
+src/placed/contiguous.rs#L578	rust-source	pub fn try_decode_into(data: &[u8], dst: &mut [u8], workers: usize) -> Option<usize> {
+src/placed/contiguous.rs#L658	rust-source	pub fn decode_whole(data: &[u8], threads: usize, workers: usize) -> Result<(Vec<u8>, bool), Error> {
+src/placed/contiguous.rs#L665	rust-source	pub fn decode_limited(
+src/placed/contiguous.rs#L1017	rust-source	pub use budget::decode_direct_within;
+src/placed/contiguous/budget.rs#L242	rust-source	pub fn decode_direct_within(
+src/pooled.rs#L25	rust-source	pub mod par_fused;
+src/pooled.rs#L184	rust-source	pub fn block_magics(data: &[u8], threads: usize) -> Vec<u64> {
+src/pooled.rs#L230	rust-source	pub struct ReuseStats {
+src/pooled.rs#L548	rust-source	pub fn decode_pooled_into(
+src/pooled.rs#L559	rust-source	pub fn decode_pooled_with(
+src/pooled.rs#L570	rust-source	pub fn decode_pooled_with_reuse(
+src/pooled.rs#L747	rust-source	pub fn live_set_probe(
+src/pooled.rs#L883	rust-source	pub fn decode_pooled(data: &[u8], threads: usize) -> Result<Vec<u8>, Error> {
+src/pooled/par_fused.rs#L57	rust-source	pub struct Stats {
+src/pooled/par_fused.rs#L623	rust-source	pub fn decode_into(data: &[u8], threads: usize, sink: impl FnMut(&[u8])) -> Result<(), Error> {
+src/pooled/par_fused.rs#L628	rust-source	pub fn decode_into_with_stats(
+src/pooled/par_fused.rs#L637	rust-source	pub fn decode_into_with_kernels(
+src/pooled_inc.rs#L35	rust-source	pub const STRIPE_BYTES: usize = 256 * 1024;
+src/pooled_inc.rs#L39	rust-source	pub struct Levers {
+src/pooled_inc.rs#L50	rust-source	pub struct IncStats {
+src/pooled_inc.rs#L407	rust-source	pub fn decode_pooled_levers(
+src/read.rs#L38	rust-source	pub struct BzReader<R> {
+src/read.rs#L138	rust-source	pub fn new(r: R) -> Self {
+src/read.rs#L144	rust-source	pub fn with_kernels(r: R, kernels: Kernels) -> Self {
+src/read.rs#L172	rust-source	pub fn parallel_decoder(&self) -> Option<&StreamDecoder> {
+src/read.rs#L198	rust-source	pub fn parallel_in_memory(data: T, threads: usize) -> Self {
+src/read.rs#L206	rust-source	pub fn parallel_in_memory_as(data: T, threads: usize, workers: Option<usize>) -> Self {
+src/read.rs#L226	rust-source	pub fn parallel(r: R, threads: usize) -> Self {
+src/read.rs#L237	rust-source	pub fn parallel_with(r: R, threads: usize, slots: usize, kernels: Kernels) -> Self {
+src/read.rs#L243	rust-source	pub fn parallel_planned(r: R, plan: Plan, slots: usize, kernels: Kernels) -> Self {
+src/read.rs#L251	rust-source	pub fn parallel_workers(
+src/read.rs#L265	rust-source	pub fn parallel_lazy_as<I: crate::bwt::InverseBwt + 'static>(r: R, threads: usize) -> Self {
+src/read.rs#L280	rust-source	pub fn parallel_workers_with<I: crate::bwt::InverseBwt + 'static>(
+src/read.rs#L294	rust-source	pub fn parallel_lever(
+src/read.rs#L307	rust-source	pub fn parallel_pipelined(
+src/read.rs#L320	rust-source	pub fn parallel_pipelined_levers(
+src/read.rs#L338	rust-source	pub fn parallel_service(
+src/read.rs#L750	rust-source	pub struct BlockSpan {
+src/read.rs#L767	rust-source	pub fn scan(data: &[u8]) -> Scan<'_> {
+src/read.rs#L775	rust-source	pub struct Scan<'a> {
+src/rle.rs#L9	rust-source	pub fn unrle(rle: &[u8], out: &mut Vec<u8>, k: Kernels) -> Result<(), ErrorKind> {
+src/rle.rs#L29	rust-source	pub fn unrle_scalar(rle: &[u8], out: &mut Vec<u8>, mut i: usize) -> Result<(), ErrorKind> {
+src/runs.rs#L66	rust-source	pub fn takes_runs(b: &Symbols) -> bool {
+src/runs.rs#L145	rust-source	pub struct Runs {
+src/runs.rs#L226	rust-source	pub fn records(&self) -> &[u16] {
+src/runs.rs#L232	rust-source	pub fn buffers(&self) -> Vec<crate::trace::Buffer> {
+src/runs.rs#L325	rust-source	pub fn front(b: &Symbols, r: &mut Runs, k: Kernels) -> Result<usize, ErrorKind> {
+src/runs.rs#L369	rust-source	pub fn front_scalar(b: &Symbols, r: &mut Runs) -> Result<usize, ErrorKind> {
+src/runs.rs#L1875	rust-source	pub fn fill(r: &Runs, n: usize, tt: &mut TVector, k: Kernels) -> bool {
+src/runs.rs#L2298	rust-source	pub mod fold;
+src/runs/fold.rs#L56	rust-source	pub enum Outcome {
+src/runs/fold.rs#L82	rust-source	pub fn set_enabled(on: bool) {
+src/runs/fold.rs#L87	rust-source	pub fn enabled() -> bool {
+src/runs/fold.rs#L93	rust-source	pub struct Counts {
+src/runs/fold.rs#L100	rust-source	pub fn take_counts() -> Counts {
+src/runs/ranks.rs#L39	rust-source	pub struct Ranks {
+src/scan_oracle.rs#L26	rust-source	pub enum Mode {
+src/scan_oracle.rs#L36	rust-source	pub fn name(self) -> &'static str {
+src/scan_oracle.rs#L63	rust-source	pub fn set_mode(m: Mode) {
+src/scan_oracle.rs#L72	rust-source	pub fn mode() -> Mode {
+src/scan_oracle.rs#L77	rust-source	pub fn set_scanner_cpu(cpu: Option<usize>) {
+src/scan_oracle.rs#L83	rust-source	pub fn scanner_pin_ok() -> Option<bool> {
+src/scan_oracle.rs#L123	rust-source	pub struct Entry {
+src/scan_oracle.rs#L238	rust-source	pub fn clear_store() {
+src/scan_oracle.rs#L320	rust-source	pub fn store_size() -> (u64, u64, u64, u64, u64) {
+src/scan_oracle.rs#L334	rust-source	pub fn take_scanned() -> u64 {
+src/scan_oracle.rs#L339	rust-source	pub fn take_replayed() -> u64 {
+src/scan_oracle.rs#L344	rust-source	pub fn take_lock_acquires() -> u64 {
+src/scan_oracle.rs#L349	rust-source	pub fn is_frozen_lock_free() -> bool {
+src/stream.rs#L12	rust-source	pub trait Source {
+src/stream.rs#L21	rust-source	pub struct SliceSource<'a>(pub &'a [u8]);
+src/stream.rs#L30	rust-source	pub enum Event {
+src/stream.rs#L62	rust-source	pub struct Scanner<S> {
+src/stream.rs#L77	rust-source	pub fn new(src: S) -> Self {
+src/stream.rs#L105	rust-source	pub fn next(&mut self, mut syms: Vec<u16>) -> Result<Event, Error> {
+src/trace.rs#L37	rust-source	pub enum Kind {
+src/trace.rs#L150	rust-source	pub const NONE: u64 = u64::MAX;
+src/trace.rs#L152	rust-source	pub const UNREAD: u64 = u64::MAX;
+src/trace.rs#L155	rust-source	pub struct Mark {
+src/trace.rs#L173	rust-source	pub struct ThreadTrace {
+src/trace.rs#L182	rust-source	pub enum OutputRoute {
+src/trace.rs#L193	rust-source	pub struct AllocationSample {
+src/trace.rs#L222	rust-source	pub fn owned_capacity_bound() -> usize {
+src/trace.rs#L230	rust-source	pub struct WorkerNeeds {
+src/trace.rs#L280	rust-source	pub fn validate_worker(
+src/trace.rs#L450	rust-source	pub struct Buffer {
+src/trace.rs#L458	rust-source	pub fn of<T>(name: &'static str, v: &Vec<T>) -> Buffer {
+src/trace.rs#L473	rust-source	pub fn set_level(level: u8) {
+src/trace.rs#L482	rust-source	pub fn level() -> u8 {
+src/trace.rs#L488	rust-source	pub fn take() -> Vec<ThreadTrace> {
+src/trace.rs#L500	rust-source	pub fn finished() -> usize {
+src/trace.rs#L584	rust-source	pub fn mark(kind: Kind, place: u64) {
+src/trace.rs#L590	rust-source	pub fn mark_sized(kind: Kind, place: u64, len: u64, cap: u64) {
+src/trace.rs#L606	rust-source	pub fn buffers(list: &[Buffer]) {
+src/trace.rs#L620	rust-source	pub fn allocations(samples: Vec<AllocationSample>) {
+src/trace.rs#L634	rust-source	pub fn thread_cpu_ns() -> u64 {
+src/trace.rs#L662	rust-source	pub fn schedstat(f: &std::fs::File) -> (u64, u64, u64) {
+src/trace.rs#L684	rust-source	pub const LOOKAHEAD: usize = 1 << 20;
+src/trace.rs#L686	rust-source	pub const CHUNK: usize = 4 << 20;
+src/trace.rs#L688	rust-source	pub const TT_ROW: usize = 4;
+src/trace.rs#L692	rust-source	pub struct Settings {
+src/trace.rs#L717	rust-source	pub fn new(level: u32, threads: usize, slots: usize) -> Settings {
+src/trace.rs#L734	rust-source	pub fn block_rows(level: u32) -> usize {
+src/trace.rs#L739	rust-source	pub fn max_decoded(rows: usize) -> usize {
+src/trace.rs#L745	rust-source	pub struct Entry {
+src/trace.rs#L777	rust-source	pub fn ledger(s: &Settings) -> Vec<Entry> {
+src/trace.rs#L990	rust-source	pub fn totals(entries: &[Entry]) -> (usize, Option<usize>, usize, usize) {

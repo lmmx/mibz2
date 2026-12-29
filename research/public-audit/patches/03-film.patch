@@ -1,0 +1,273 @@
+diff --git a/docs/site/assets/film/join-six.svg b/docs/site/assets/film/join-six.svg
+new file mode 100644
+index 000000000..a2c43f66b
+--- /dev/null
++++ b/docs/site/assets/film/join-six.svg
+@@ -0,0 +1,167 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 728 278" role="img" aria-labelledby="ttl desc">
++<title id="ttl">The same six paths before and after a join</title>
++<desc id="desc">From rows 18 to 23, move down nine rows, then up twelve. The joined paths on the right go up three. Each now carries both the circle and the square.</desc>
++<rect width="728" height="278" fill="#f6f5ef" rx="14"/>
++<path d="M28 28 L36 28" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M28 41 L36 41" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M28 54 L36 54" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M28 67 L36 67" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M28 80 L36 80" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M28 93 L36 93" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M28 106 L36 106" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M28 119 L36 119" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M28 132 L36 132" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M28 145 L36 145" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M28 158 L36 158" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M28 171 L36 171" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M28 184 L36 184" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M28 197 L36 197" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M28 210 L36 210" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M28 223 L36 223" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M28 236 L36 236" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M28 249 L36 249" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M166 28 L174 28" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M166 41 L174 41" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M166 54 L174 54" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M166 67 L174 67" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M166 80 L174 80" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M166 93 L174 93" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M166 106 L174 106" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M166 119 L174 119" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M166 132 L174 132" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M166 145 L174 145" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M166 158 L174 158" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M166 171 L174 171" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M166 184 L174 184" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M166 197 L174 197" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M166 210 L174 210" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M166 223 L174 223" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M166 236 L174 236" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M166 249 L174 249" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M304 28 L312 28" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M304 41 L312 41" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M304 54 L312 54" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M304 67 L312 67" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M304 80 L312 80" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M304 93 L312 93" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M304 106 L312 106" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M304 119 L312 119" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M304 132 L312 132" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M304 145 L312 145" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M304 158 L312 158" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M304 171 L312 171" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M304 184 L312 184" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M304 197 L312 197" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M304 210 L312 210" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M304 223 L312 223" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M304 236 L312 236" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M304 249 L312 249" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M416 28 L424 28" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M416 41 L424 41" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M416 54 L424 54" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M416 67 L424 67" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M416 80 L424 80" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M416 93 L424 93" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M416 106 L424 106" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M416 119 L424 119" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M416 132 L424 132" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M416 145 L424 145" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M416 158 L424 158" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M416 171 L424 171" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M416 184 L424 184" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M416 197 L424 197" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M416 210 L424 210" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M416 223 L424 223" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M416 236 L424 236" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M416 249 L424 249" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M692 28 L700 28" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M692 41 L700 41" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M692 54 L700 54" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M692 67 L700 67" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M692 80 L700 80" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M692 93 L700 93" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M692 106 L700 106" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M692 119 L700 119" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M692 132 L700 132" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M692 145 L700 145" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M692 158 L700 158" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M692 171 L700 171" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M692 184 L700 184" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M692 197 L700 197" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M692 210 L700 210" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M692 223 L700 223" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M692 236 L700 236" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M692 249 L700 249" fill="none" stroke="#c8c9c3" stroke-width="2" stroke-linecap="round"/>
++<path d="M32 67 L170 184" fill="none" stroke="#007876" stroke-width="2.3" stroke-linecap="round"/>
++<circle cx="32" cy="67" r="3.6" fill="#007876"/>
++<path d="M170 184 L308 28" fill="none" stroke="#b74419" stroke-width="2.3" stroke-linecap="round"/>
++<circle cx="170" cy="184" r="3.6" fill="#b74419"/>
++<path d="M303 23 l9 5 -9 5 z" fill="#b74419"/>
++<path d="M420 67 L696 28" fill="none" stroke="#273952" stroke-width="2.3" stroke-linecap="round"/>
++<circle cx="420" cy="67" r="3.6" fill="#273952"/>
++<path d="M691 23 l9 5 -9 5 z" fill="#273952"/>
++<circle cx="101" cy="125.5" r="4.5" fill="#006969" stroke="#fff"/>
++<rect x="235" y="102.0" width="8" height="8" fill="#b74419" stroke="#fff"/>
++<circle cx="552" cy="48.5" r="4.5" fill="#006969" stroke="#fff"/>
++<rect x="560" y="42.5" width="8" height="8" fill="#b74419" stroke="#fff"/>
++<path d="M32 80 L170 197" fill="none" stroke="#007876" stroke-width="2.3" stroke-linecap="round"/>
++<circle cx="32" cy="80" r="3.6" fill="#007876"/>
++<path d="M170 197 L308 41" fill="none" stroke="#b74419" stroke-width="2.3" stroke-linecap="round"/>
++<circle cx="170" cy="197" r="3.6" fill="#b74419"/>
++<path d="M303 36 l9 5 -9 5 z" fill="#b74419"/>
++<path d="M420 80 L696 41" fill="none" stroke="#273952" stroke-width="2.3" stroke-linecap="round"/>
++<circle cx="420" cy="80" r="3.6" fill="#273952"/>
++<path d="M691 36 l9 5 -9 5 z" fill="#273952"/>
++<circle cx="101" cy="138.5" r="4.5" fill="#006969" stroke="#fff"/>
++<rect x="235" y="115.0" width="8" height="8" fill="#b74419" stroke="#fff"/>
++<circle cx="552" cy="61.5" r="4.5" fill="#006969" stroke="#fff"/>
++<rect x="560" y="55.5" width="8" height="8" fill="#b74419" stroke="#fff"/>
++<path d="M32 93 L170 210" fill="none" stroke="#007876" stroke-width="2.3" stroke-linecap="round"/>
++<circle cx="32" cy="93" r="3.6" fill="#007876"/>
++<path d="M170 210 L308 54" fill="none" stroke="#b74419" stroke-width="2.3" stroke-linecap="round"/>
++<circle cx="170" cy="210" r="3.6" fill="#b74419"/>
++<path d="M303 49 l9 5 -9 5 z" fill="#b74419"/>
++<path d="M420 93 L696 54" fill="none" stroke="#273952" stroke-width="2.3" stroke-linecap="round"/>
++<circle cx="420" cy="93" r="3.6" fill="#273952"/>
++<path d="M691 49 l9 5 -9 5 z" fill="#273952"/>
++<circle cx="101" cy="151.5" r="4.5" fill="#006969" stroke="#fff"/>
++<rect x="235" y="128.0" width="8" height="8" fill="#b74419" stroke="#fff"/>
++<circle cx="552" cy="74.5" r="4.5" fill="#006969" stroke="#fff"/>
++<rect x="560" y="68.5" width="8" height="8" fill="#b74419" stroke="#fff"/>
++<path d="M32 106 L170 223" fill="none" stroke="#007876" stroke-width="2.3" stroke-linecap="round"/>
++<circle cx="32" cy="106" r="3.6" fill="#007876"/>
++<path d="M170 223 L308 67" fill="none" stroke="#b74419" stroke-width="2.3" stroke-linecap="round"/>
++<circle cx="170" cy="223" r="3.6" fill="#b74419"/>
++<path d="M303 62 l9 5 -9 5 z" fill="#b74419"/>
++<path d="M420 106 L696 67" fill="none" stroke="#273952" stroke-width="2.3" stroke-linecap="round"/>
++<circle cx="420" cy="106" r="3.6" fill="#273952"/>
++<path d="M691 62 l9 5 -9 5 z" fill="#273952"/>
++<circle cx="101" cy="164.5" r="4.5" fill="#006969" stroke="#fff"/>
++<rect x="235" y="141.0" width="8" height="8" fill="#b74419" stroke="#fff"/>
++<circle cx="552" cy="87.5" r="4.5" fill="#006969" stroke="#fff"/>
++<rect x="560" y="81.5" width="8" height="8" fill="#b74419" stroke="#fff"/>
++<path d="M32 119 L170 236" fill="none" stroke="#007876" stroke-width="2.3" stroke-linecap="round"/>
++<circle cx="32" cy="119" r="3.6" fill="#007876"/>
++<path d="M170 236 L308 80" fill="none" stroke="#b74419" stroke-width="2.3" stroke-linecap="round"/>
++<circle cx="170" cy="236" r="3.6" fill="#b74419"/>
++<path d="M303 75 l9 5 -9 5 z" fill="#b74419"/>
++<path d="M420 119 L696 80" fill="none" stroke="#273952" stroke-width="2.3" stroke-linecap="round"/>
++<circle cx="420" cy="119" r="3.6" fill="#273952"/>
++<path d="M691 75 l9 5 -9 5 z" fill="#273952"/>
++<circle cx="101" cy="177.5" r="4.5" fill="#006969" stroke="#fff"/>
++<rect x="235" y="154.0" width="8" height="8" fill="#b74419" stroke="#fff"/>
++<circle cx="552" cy="100.5" r="4.5" fill="#006969" stroke="#fff"/>
++<rect x="560" y="94.5" width="8" height="8" fill="#b74419" stroke="#fff"/>
++<path d="M32 132 L170 249" fill="none" stroke="#007876" stroke-width="2.3" stroke-linecap="round"/>
++<circle cx="32" cy="132" r="3.6" fill="#007876"/>
++<path d="M170 249 L308 93" fill="none" stroke="#b74419" stroke-width="2.3" stroke-linecap="round"/>
++<circle cx="170" cy="249" r="3.6" fill="#b74419"/>
++<path d="M303 88 l9 5 -9 5 z" fill="#b74419"/>
++<path d="M420 132 L696 93" fill="none" stroke="#273952" stroke-width="2.3" stroke-linecap="round"/>
++<circle cx="420" cy="132" r="3.6" fill="#273952"/>
++<path d="M691 88 l9 5 -9 5 z" fill="#273952"/>
++<circle cx="101" cy="190.5" r="4.5" fill="#006969" stroke="#fff"/>
++<rect x="235" y="167.0" width="8" height="8" fill="#b74419" stroke="#fff"/>
++<circle cx="552" cy="113.5" r="4.5" fill="#006969" stroke="#fff"/>
++<rect x="560" y="107.5" width="8" height="8" fill="#b74419" stroke="#fff"/>
++<path d="M350 139h28m-9-9 9 9-9 9" fill="none" stroke="#273952" stroke-width="3"/></svg>
+diff --git a/docs/site/concepts/film.md b/docs/site/concepts/film.md
+index cf1b0f40d..0ee5254e7 100644
+--- a/docs/site/concepts/film.md
++++ b/docs/site/concepts/film.md
+@@ -44,7 +44,7 @@ Choose a chapter to play the film from there.
+ 
+ ## The promise {#the-promise}
+ 
+-The film uses one text nearly all the way through: `a banana, a banana, a banana!!!!!!`. An ordinary decoder needs 33 steps to put its letters back in order, each waiting for the one before. mibz2 joins steps before it sets off, and then crosses the same text in six hops.
++The film uses one text nearly all the way through: `a banana, a banana, a banana!!!!!!`. An ordinary decoder needs 33 steps to put its letters back in order, each waiting for the one before. To see how a shortcut works we let three equal letters count as a long run. That gives us six hops. Open uses 17 as its cutoff. No run in this example is that long, so these six hops are a demonstration. Later we'll see a block large enough for the real thing.
+ 
+ ## Sorting the rotations {#sorting}
+ 
+@@ -54,7 +54,9 @@ bzip2 first shortens long repeats: it keeps four of the six exclamation marks an
+ 
+ ## Packing the last column {#packing}
+ 
+-The last column is packed as places in a list of letters. A letter that has just been used moves to the front of the list, so letters that keep coming back get small numbers, and a run of equal letters needs only a count. Those numbers are then stored as codes of different lengths, 66 bits in all for this column. A real block has two to six tables of codes and may change table after every 50. ([Huffman decoding](../stages/huffman.md), [move-to-front and runs](../stages/mtf-and-runs.md))
++Now turn round. To decompress the block, the first column we need back is the **last** column of the sorted rotations.
++
++The BWT tends to bring identical characters together there. We keep a list of letters and move each one to the front as we use it. In this example the first of six consecutive `n`s is at position 6, counting from zero. Where will the next one be? Right at the front. So the six positions are `6 0 0 0 0 0`. Whatever the letter, we can encode the repeats as a run of zeroes. Those numbers are then stored as codes of different lengths, 66 bits in all for this column. A real block has two to six tables of codes and may change table after every 50. ([Huffman decoding](../stages/huffman.md), [move-to-front and runs](../stages/mtf-and-runs.md))
+ 
+ ## What comes next? {#what-comes-next}
+ 
+@@ -66,7 +68,7 @@ Take the first letter off the front of a rotation and put it at the back, and th
+ 
+ ![Two rows of cells joined by 33 lines: each letter of the sorted column above is joined to the same letter in the last column below. A dot stands at row 14, and the whole text has been written along the top.](../assets/film/walk.webp)
+ 
+-The twelve rows that start with `a` are sorted by what follows the `a`. Put the `a` at the back of each, and what followed it still decides the order. So equal letters stand in the same order in both columns, and the third `a` of the first column is the third `a` of the last. With that, each letter above can be joined to the very same letter below. To read the text, start at row 14, follow the line down, write the letter, go straight up, and follow the next line.
++The twelve rows that start with `a` are sorted by what follows the `a`. Put the `a` at the back of each, and what followed it still decides the order. It's the order of the **rows** we're matching. Moving the final `a` to the front takes the third row ending in `a` (row 5) to the third starting in `a` (row 14). This is the Last-to-First mapping, LF. To read forwards we go the other way, from 14 to 5. With that, each letter above can be joined to the very same letter below. To read the text, start at row 14, follow the line down, write the letter, go straight up, and follow the next line.
+ 
+ ## Why it’s slow {#why-its-slow}
+ 
+@@ -88,7 +90,7 @@ Where a ribbon comes into a row, the decoder can work out the way through that r
+ 
+ ![Two entries of the shorter list. Row 14: visit row 2 next, and write a banana with its comma. Row 2: visit row 13 next, and write a space. Above, the same letters are marked in the text.](../assets/film/first-return.webp)
+ 
+-Follow the ordinary walk from one kept row until it reaches a kept row again. What it has written on the way is the **first-return word** of the row it left. From row 14 that is nine letters, and the walk arrives at row 2. From row 2 it is a single space. Put the word and the arrival row in one entry, and one hop does what nine steps did. The question is how to fill in those entries without making the walk that they are meant to replace.
++Start at a kept row. Take at least one step and stop the first time you reach **any** kept row. That's the return. You can arrive at a different row from the one you left. The bytes you wrote on the way are the **first-return word**. From row 14 that is nine letters, and the walk arrives at row 2. From row 2 it is a single space. A hop needs both the destination and what to write. Many hops can share a word. Where the two fit, mibz2 packs the destination's index and a dictionary code into one 32-bit entry. That keeps the table we keep looking up small. The question is how to fill in those entries without making the walk that they are meant to replace.
+ 
+ ## Joining two ribbons {#joining}
+ 
+@@ -96,13 +98,23 @@ Follow the ordinary walk from one kept row until it reaches a kept row again. Wh
+ 
+ mibz2 looks at the last rows of the diagram. One ribbon arrives there with six `a`s, and another leaves with six `n`s. No kept row is among them, so the two can be joined into one ribbon that writes both letters, in reading order. One join has made six shortcuts, in six places of the text. When the ribbons are not equally wide, the wider one is split, and what is left over waits for a later join.
+ 
++![Six parallel paths descend nine rows then climb twelve. Six shorter paths end at exactly the same rows, each carrying the circle followed by the square.](../assets/film/join-six.svg)
++
++Read either half from left to right. Each circle stands for `a`, each square for `n`. Try the top path. From row 18 we move down nine rows to 27 and up twelve to 15. So we could move up three rows and write `an`. The same addition works for every start from 18 to 23. That's what the width of an LF strip buys us.
++
++This is a discrete variant of Rauzy–Veech induction. We compare the two strips at the right end of the two orderings, remove the overlap and repeat on a shorter interval. In the film the rows run down the screen, so look at the bottom.
++
+ ## What goes in each entry? {#entries}
+ 
+ ![Six columns with gold plates, numbered 0, 1, 2, 12, 13 and 14, each carrying its word as a stack of letters.](../assets/film/six.webp)
+ 
+-Each join keeps the letters of both paths, in the order in which the ordinary walk would have written them. After fourteen joins only the six kept rows are left, and each has its whole word. This is **first-return induction**. Each join leaves every kept row's word and arrival row unchanged, which is [proved in Lean](../stages/induction.md) for the mathematical model as `step_represents`. The proof is about the method and not about every line of the decoder.
++Watch the letters stack up. The entry for row 14 eventually carries `a banana,`. Expand it back out and you get the very same nine steps ending at row 2. Fourteen joins build all six entries.
+ 
+-What a join costs does not depend on how many rows it takes, which is why long runs are joined and short ones kept. The film draws words as stacks of letters, but the decoder stores none. Joining two words copies both to the end of a tape, once for all the rows of the join, and a word is then only a start, a length and one letter more. In a text that repeats exactly, one ribbon can land just where it began. Nothing leads into it, so it is dropped, and the word that is left is written as often as the text repeats.
++A join changes **where the next stop is** if we remove that stop. What survives is the spelling and destination when we compare at the same remaining stops. In Lean, [`step_represents`](../stages/induction.md) says that after a step the smaller model still describes the original walk's first returns to the smaller set.
++
++The stacks show what each path writes. In the flat construction, joining two nonempty words can copy their bytes to a tape once for the whole overlap. The cost can depend on the word lengths. We don't have to make a copy per row.
++
++In a text that repeats exactly, one ribbon can land just where it began. Nothing leads into it, so it is dropped, and the word that is left is written as often as the text repeats.
+ 
+ ## Six hops {#six-hops}
+ 
+@@ -116,15 +128,17 @@ The last word is the count from the beginning: two more of the letter before it.
+ 
+ ## A block from Wikidata {#wikidata}
+ 
+-In the real block 6.7% of the 51,184 runs are 17 letters or longer, and they hold 90% of the rows. So one row in ten is kept, and 11,215 joins turn 899,931 steps into 89,874 hops, about three joins for each long run. The list that has to be walked shrinks from 3.6 MB to 0.36. Five hops in six still write a single letter, but one in thirteen writes a word of 17 letters or more, and those write 86% of the text.
++Now keep the same question and change the scale. How many rows can share a move?
++
++In the real block 6.7% of the 51,184 runs are 17 letters or longer, and they hold 90% of the rows. So one row in ten is kept, and 11,215 joins turn 899,931 steps into 89,874 hops, about three joins for each long run. At four bytes per entry, the table alone goes from 3.6 MB to 0.36 MB. We also need the words and space to record the walk. Five hops in six still write a single letter, but one in thirteen writes a word of 17 letters or more, and those write 86% of the text.
+ 
+-The hops of one walk still depend on one another. But a walk can start at any kept row, so mibz2 starts at 96 of them, and twelve walkers take turns on one thread: while one waits for its answer, the others go on. In the end the 96 parts are put in the text's order. ([The tour's chase](../stages/chase.md) follows this same block.)
++The hops of one walk still depend on one another. We know 96 starting rows in advance. We mark them in the table. When a walk reaches another mark, we know which part follows it. That lets one thread work on twelve parts at a time on this block, recording codes as it goes. We can put the parts back in reading order afterwards. ([The tour's chase](../stages/chase.md) follows this same block.)
+ 
+ ## Where does the time go? {#work}
+ 
+ ![One thread's time as a bar in parts: unpack 21%, prepare and join 29%, hop and write 26%, expand and check 20%, and a little for the rest.](../assets/film/work.webp)
+ 
+-A tenth of the steps is not a tenth of the time. In version 0.5.33, the last with published shares, preparing the shortcuts took 29% of one thread's cycles, and following them and writing the words 26%. The rest goes on unpacking the codes, expanding repeats and checking the sum, and is the same whatever the walk was like. ([The stages and their cost](../stages/index.md)) When mibz2 first used the method, in version 0.5.7, it decoded Wikidata 7 to 11% faster than 0.5.6 on eight threads or more.
++A tenth of the steps is not a tenth of the time. In version 0.5.33, the last with published shares, preparing the shortcuts took 29% of one thread's cycles, and following them and writing the words 26%. The rest goes on unpacking the codes, expanding repeats and checking the sum, and those jobs still have to be done. ([The stages and their cost](../stages/index.md)) When mibz2 first used the method, in version 0.5.7, it decoded Wikidata 7 to 11% faster than 0.5.6 on eight threads or more.
+ 
+ Because the preparation is not free, mibz2 counts a block's runs before it begins. Up to 10 runs for every 100 rows it goes ahead, and up to 21 if few enough rows would be kept; the real block has 6.3. Prose has about 14, but they are so short that two rows in five would be kept. Such a block is walked row by row, in 32 places at once, and so is one with fewer than 1.6 runs for every 100 rows, as a safeguard.
+ 
+@@ -167,8 +181,8 @@ The film has its own plain words for things that these pages and the source call
+ | kept row, gold row | retained row | `retained`, `m` of them |
+ | ribbon | thick strip | `Strip` |
+ | join | elimination step | the elimination in `endpoint.rs` |
+-| first-return word | return word | a code of two bytes |
+-| the shorter list | compressed permutation | `OpenCells` |
++| first-return word | bytes written up to the next retained row | a 16-bit code on the paged tour identifies what to spell |
++| the shorter list | compressed permutation | the links built by `OpenCells` |
+ | hop | hop | `links` |
+ | writing the words | spelling | `spell` |
+ 

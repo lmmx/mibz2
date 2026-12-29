@@ -1,0 +1,172 @@
+diff --git a/docs/site/stages/chase.md b/docs/site/stages/chase.md
+index 0592b25f2..219ede1d2 100644
+--- a/docs/site/stages/chase.md
++++ b/docs/site/stages/chase.md
+@@ -394,7 +394,7 @@ Both the single-thread/streaming route (`phase1_setup`) and the 10T direct defer
+ | [`Arena::phase1_setup`](https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L929) | [src/open/out_tail_tour.rs:929](https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L929) | Checks the block and calls `chase_pages` with the tour pages at the end of the output buffer. Used by every route but `decode_parallel`'s. |
+ | [`Arena::chase_pages`](https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L967) | [src/open/out_tail_tour.rs:967](https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L967) | Places the 96 anchors and their sentinels in `links`, picks the 12-lane or the 8-lane kernel, and puts the links back. |
+ | [`trace_cycle`](https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L1958) | [src/open/out_tail_tour.rs:1958](https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L1958) | Follows `follower` from segment 0 to give the 96 segments in the order of the text, or refuses if they are not one cycle. |
+-| [`Program::record`](https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour/program.rs#L99) | [src/open/out_tail_tour/program.rs:99](https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour/program.rs#L99) | Runs `chase_pages` into a separate page buffer for `decode_parallel`, which spells the block later, straight into its place in the result. |
++| [`Program::record`](https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour/program.rs#L100) | [src/open/out_tail_tour/program.rs:100](https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour/program.rs#L100) | Runs `chase_pages` into a separate page buffer for `decode_parallel`, which spells the block later, straight into its place in the result. |
+ | [`count::cache`](https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/count.rs#L162) | [research/composition-probes/carried-facts/count.rs:162](https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/count.rs#L162) | Research model. Replay canonical visit addresses without interleaving or prefetch. |
+ <!-- stages:end chase-rust-table -->
+ 
+diff --git a/docs/site/stages/induction.md b/docs/site/stages/induction.md
+index 24b316db0..878d04dba 100644
+--- a/docs/site/stages/induction.md
++++ b/docs/site/stages/induction.md
+@@ -125,10 +125,10 @@ The shipped Narrow and Wide flat-tape elimination constructor lives in `src/open
+ | Function | Source | Role |
+ |---|---|---|
+ | [`Kernel::induced_shipped`](https://github.com/lmmx/mibz2/blob/master/src/open.rs#L584) | [src/open.rs:584](https://github.com/lmmx/mibz2/blob/master/src/open.rs#L584) | Dispatches into the flat-tape elimination constructor (`Narrow` ≤ 65,535 nodes, else `Wide`). |
+-| [`induced_out_scratch_flat_with`](https://github.com/lmmx/mibz2/blob/master/src/open/endpoint/out_scratch_flat.rs#L487) | [src/open/endpoint/out_scratch_flat.rs:487](https://github.com/lmmx/mibz2/blob/master/src/open/endpoint/out_scratch_flat.rs#L487) | Builds the open-complement auxiliary arena, executes elimination, and seals final bands. |
+-| [`FlatSliceElim::eliminate`](https://github.com/lmmx/mibz2/blob/master/src/open/endpoint/out_scratch_flat.rs#L1706) | [src/open/endpoint/out_scratch_flat.rs:1706](https://github.com/lmmx/mibz2/blob/master/src/open/endpoint/out_scratch_flat.rs#L1706) | Production four-case elimination loop with spiral contraction (`power`) and inline-16 tape joins. |
+-| [`FlatTape::put`](https://github.com/lmmx/mibz2/blob/master/src/open/endpoint/out_scratch_flat.rs#L88) | [src/open/endpoint/out_scratch_flat.rs:88](https://github.com/lmmx/mibz2/blob/master/src/open/endpoint/out_scratch_flat.rs#L88) | Concatenates two return words onto the flat byte tape (16-byte fast inline copy or cold `memmove`). |
+-| [`FlatSliceElim::assign_bottom`](https://github.com/lmmx/mibz2/blob/master/src/open/endpoint/out_scratch_flat.rs#L1449) | [src/open/endpoint/out_scratch_flat.rs:1449](https://github.com/lmmx/mibz2/blob/master/src/open/endpoint/out_scratch_flat.rs#L1449) | Walks the surviving bottom list after elimination to assign sealed band coordinates. |
++| [`induced_out_scratch_flat_with`](https://github.com/lmmx/mibz2/blob/master/src/open/endpoint/out_scratch_flat.rs#L526) | [src/open/endpoint/out_scratch_flat.rs:526](https://github.com/lmmx/mibz2/blob/master/src/open/endpoint/out_scratch_flat.rs#L526) | Builds the open-complement auxiliary arena, executes elimination, and seals final bands. |
++| [`FlatSliceElim::eliminate`](https://github.com/lmmx/mibz2/blob/master/src/open/endpoint/out_scratch_flat.rs#L1765) | [src/open/endpoint/out_scratch_flat.rs:1765](https://github.com/lmmx/mibz2/blob/master/src/open/endpoint/out_scratch_flat.rs#L1765) | Production four-case elimination loop with spiral contraction (`power`) and inline-16 tape joins. |
++| [`FlatTape::put`](https://github.com/lmmx/mibz2/blob/master/src/open/endpoint/out_scratch_flat.rs#L93) | [src/open/endpoint/out_scratch_flat.rs:93](https://github.com/lmmx/mibz2/blob/master/src/open/endpoint/out_scratch_flat.rs#L93) | Concatenates two return words onto the flat byte tape (16-byte fast inline copy or cold `memmove`). |
++| [`FlatSliceElim::assign_bottom`](https://github.com/lmmx/mibz2/blob/master/src/open/endpoint/out_scratch_flat.rs#L1508) | [src/open/endpoint/out_scratch_flat.rs:1508](https://github.com/lmmx/mibz2/blob/master/src/open/endpoint/out_scratch_flat.rs#L1508) | Walks the surviving bottom list after elimination to assign sealed band coordinates. |
+ | [`rank_nodes`](https://github.com/lmmx/mibz2/blob/master/research/composition-probes/rank-gap-streams/arena.rs#L6) | [research/composition-probes/rank-gap-streams/arena.rs:6](https://github.com/lmmx/mibz2/blob/master/research/composition-probes/rank-gap-streams/arena.rs#L6) | Research probe. Build the narrow lists directly while scattering retained ranks and node IDs. |
+ | [`extra::bias`](https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/extension/count.rs#L56) | [research/composition-probes/carried-facts/extension/count.rs:56](https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/extension/count.rs#L56) | Research census. Reserve the escape field when checking the proposed biased operand test. |
+ <!-- stages:end induction-rust-table -->
+diff --git a/docs/site/stages/pass-1.md b/docs/site/stages/pass-1.md
+index 6fceaa102..265bb0c2c 100644
+--- a/docs/site/stages/pass-1.md
++++ b/docs/site/stages/pass-1.md
+@@ -82,7 +82,7 @@ Pass 1 lives in `src/open.rs` (`construct_first_slot8`, `process_chunk_slot8_avx
+ | Function | Source | Role |
+ |---|---|---|
+ | [`Kernel::construct_capped`](https://github.com/lmmx/mibz2/blob/master/src/open.rs#L696) | [src/open.rs:696](https://github.com/lmmx/mibz2/blob/master/src/open.rs#L696) | Entry point allocating scratch and orchestrating Pass 1, induction, and wiring under the admission cap. |
+-| [`Kernel::construct_first_slot8`](https://github.com/lmmx/mibz2/blob/master/src/open.rs#L894) | [src/open.rs:894](https://github.com/lmmx/mibz2/blob/master/src/open.rs#L894) | Drives Pass 1 over compact run records using 8-byte `(cur, end)` queue descriptors (`Slot8`). |
++| [`Kernel::construct_first_slot8`](https://github.com/lmmx/mibz2/blob/master/src/open.rs#L907) | [src/open.rs:907](https://github.com/lmmx/mibz2/blob/master/src/open.rs#L907) | Drives Pass 1 over compact run records using 8-byte `(cur, end)` queue descriptors (`Slot8`). |
+ | [`process_chunk_slot8_avx2`](https://github.com/lmmx/mibz2/blob/master/src/open.rs#L516) | [src/open.rs:516](https://github.com/lmmx/mibz2/blob/master/src/open.rs#L516) | AVX2 hot loop broadcasting rank `m + iota` via 32-byte unaligned stores for thin runs (`w <= 16`). |
+ | [`take_thick`](https://github.com/lmmx/mibz2/blob/master/src/open.rs#L398) | [src/open.rs:398](https://github.com/lmmx/mibz2/blob/master/src/open.rs#L398) | Outlined handler merging width-127 continuations and appending thick strips (`w > 16`) for elimination. |
+ | [`OutQMeta::push_slow`](https://github.com/lmmx/mibz2/blob/master/src/open/outq.rs#L532) | [src/open/outq.rs:532](https://github.com/lmmx/mibz2/blob/master/src/open/outq.rs#L532) | Allocates a new queue chunk inside the block's output buffer when a per-byte queue fills. |
+diff --git a/docs/site/stages/settle.md b/docs/site/stages/settle.md
+index 802ff1b0d..05d4872df 100644
+--- a/docs/site/stages/settle.md
++++ b/docs/site/stages/settle.md
+@@ -83,7 +83,7 @@ Fused 8 KiB settlement lives in `PageSettlement::settle` (`src/open/out_tail_tou
+ | [`PageSettlement::settle`](https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L151) | [src/open/out_tail_tour.rs:151](https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L151) | Fused 8 KiB L1-resident settlement trying single-pass clean-RLE1+CRC before falling back to expansion. |
+ | [`clmul_update_clean_rle1_avx2`](https://github.com/lmmx/mibz2/blob/master/src/crc.rs#L280) | [src/crc.rs:280](https://github.com/lmmx/mibz2/blob/master/src/crc.rs#L280) | AVX2 + PCLMULQDQ kernel folding 64 bytes per iteration into 4 CRC lanes while checking for 4-byte quartets. |
+ | [`rle::unrle_avx2_2load`](https://github.com/lmmx/mibz2/blob/master/src/rle.rs#L105) | [src/rle.rs:105](https://github.com/lmmx/mibz2/blob/master/src/rle.rs#L105) | Standalone 2-load AVX2 RLE1 expander used on the 1T calling-thread path and fallback blocks. |
+-| [`interval_rle::edited_length`](https://github.com/lmmx/mibz2/blob/master/src/open/interval_rle.rs#L387) | [src/open/interval_rle.rs:387](https://github.com/lmmx/mibz2/blob/master/src/open/interval_rle.rs#L387) | Computes exact post-RLE1 block length before the chase, from the return words and their bands, for `10t_direct`. |
++| [`interval_rle::edited_length`](https://github.com/lmmx/mibz2/blob/master/src/open/interval_rle.rs#L393) | [src/open/interval_rle.rs:393](https://github.com/lmmx/mibz2/blob/master/src/open/interval_rle.rs#L393) | Computes exact post-RLE1 block length before the chase, from the return words and their bands, for `10t_direct`. |
+ | [`crc::clmul_update`](https://github.com/lmmx/mibz2/blob/master/src/crc.rs#L136) | [src/crc.rs:136](https://github.com/lmmx/mibz2/blob/master/src/crc.rs#L136) | Standalone 4-lane PCLMULQDQ CRC-32 kernel (12.0 Skylake port-5 cycles per 64 B). |
+ | [`decode_block_compact`](https://github.com/lmmx/mibz2/blob/master/src/lib.rs#L665) | [src/lib.rs:665](https://github.com/lmmx/mibz2/blob/master/src/lib.rs#L665) | 1T calling-thread path that still calls `invert_runs` followed by separate `finish` (`rle::unrle` + `crc::crc32`). |
+ | [`interior::skip`](https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/trials/interior.rs#L152) | [research/composition-probes/carried-facts/trials/interior.rs:152](https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/trials/interior.rs#L152) | Research overlay. Check that each skipped group and its surrounding bytes contain no quartet. |
+diff --git a/docs/site/stages/spelling.md b/docs/site/stages/spelling.md
+index ec8ac3dd3..e12c22b42 100644
+--- a/docs/site/stages/spelling.md
++++ b/docs/site/stages/spelling.md
+@@ -81,7 +81,7 @@ In-place spelling, pair loops, and evacuation live in `src/open/out_tail_tour.rs
+ | [`Arena::spell_direct_settle`](https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L1328) | [src/open/out_tail_tour.rs:1328](https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L1328) | 10T streaming speller fusing 8 KiB L1-resident page settlement (`PageSettlement::settle`) into spelling. |
+ | [`spell_codes_fast`](https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L773) | [src/open/out_tail_tour.rs:773](https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L773) | Default inner loop since v0.5.35 (`spell-inline-long`): one code at a time, with `LONG` words copied in place, by AVX2 where the CPU has it. It replaced the 2x pair loop `spell_codes_until_long`. |
+ | [`evacuate_to_edges_u16`](https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L1140) | [src/open/out_tail_tour.rs:1140](https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L1140) | Copies remaining tour code pages into `edges` when the growing spelled output approaches the tour tail. |
+-| [`Program::emit`](https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour/program.rs#L140) | [src/open/out_tail_tour/program.rs:140](https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour/program.rs#L140) | Deferred-tour speller used by `decode_parallel` (`10t_direct`), writing straight into the contiguous output and folding the CRC over 32 KiB tiles. |
++| [`Program::emit`](https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour/program.rs#L141) | [src/open/out_tail_tour/program.rs:141](https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour/program.rs#L141) | Deferred-tour speller used by `decode_parallel` (`10t_direct`), writing straight into the contiguous output and folding the CRC over 32 KiB tiles. |
+ | [`interior::visit`](https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/trials/interior.rs#L104) | [research/composition-probes/carried-facts/trials/interior.rs:104](https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/trials/interior.rs#L104) | Research overlay. Map a clean LONG occurrence to complete groups outside both seams. |
+ <!-- stages:end spelling-rust-table -->
+ 
+diff --git a/docs/site/stages/wiring.md b/docs/site/stages/wiring.md
+index 6d8b1c0fd..53f257846 100644
+--- a/docs/site/stages/wiring.md
++++ b/docs/site/stages/wiring.md
+@@ -85,8 +85,8 @@ Wiring is orchestrated by `wire_fwd_edges` and `wire_xor_edges` in `src/open.rs`
+ <!-- stages:begin wiring-rust-table -->
+ | Function | Source | Role |
+ |---|---|---|
+-| [`wire_fwd_edges`](https://github.com/lmmx/mibz2/blob/master/src/open.rs#L1984) | [src/open.rs:1984](https://github.com/lmmx/mibz2/blob/master/src/open.rs#L1984) | Wires forward-only `links[row] = (next_row, word_code)` entries from sealed bands and Pass 1 queues. |
+-| [`wire_xor_edges`](https://github.com/lmmx/mibz2/blob/master/src/open.rs#L1942) | [src/open.rs:1942](https://github.com/lmmx/mibz2/blob/master/src/open.rs#L1942) | Wires bidirectional XOR links (`prev ^ next`) for large blocks whose word codes don't fit the forward walks. |
++| [`wire_fwd_edges`](https://github.com/lmmx/mibz2/blob/master/src/open.rs#L1997) | [src/open.rs:1997](https://github.com/lmmx/mibz2/blob/master/src/open.rs#L1997) | Wires forward-only `links[row] = (next_row, word_code)` entries from sealed bands and Pass 1 queues. |
++| [`wire_xor_edges`](https://github.com/lmmx/mibz2/blob/master/src/open.rs#L1955) | [src/open.rs:1955](https://github.com/lmmx/mibz2/blob/master/src/open.rs#L1955) | Wires bidirectional XOR links (`prev ^ next`) for large blocks whose word codes don't fit the forward walks. |
+ | [`Reader::wire`](https://github.com/lmmx/mibz2/blob/master/src/open/outq.rs#L1155) | [src/open/outq.rs:1155](https://github.com/lmmx/mibz2/blob/master/src/open/outq.rs#L1155) | Drains per-byte `OutQ16` rank queues across chunks and writes forward links in 4/8-wide batches. |
+ | [`XorReader::wire_xor`](https://github.com/lmmx/mibz2/blob/master/src/open/outq.rs#L1073) | [src/open/outq.rs:1073](https://github.com/lmmx/mibz2/blob/master/src/open/outq.rs#L1073) | 4-wide XOR edge writer (`cell_xor_4x`) matching queue ranks against band destinations. |
+ | [`fill_fwd_8`](https://github.com/lmmx/mibz2/blob/master/src/open/outq.rs#L692) | [src/open/outq.rs:692](https://github.com/lmmx/mibz2/blob/master/src/open/outq.rs#L692) | Unrolled 8-row forward link pack writing `(dst, code)` pairs without per-row branches. |
+diff --git a/research/cost-map/results/stage-pages-data.json b/research/cost-map/results/stage-pages-data.json
+index 0d34a9edc..923999f6d 100644
+--- a/research/cost-map/results/stage-pages-data.json
++++ b/research/cost-map/results/stage-pages-data.json
+@@ -503,7 +503,7 @@
+         {
+           "name": "Kernel::construct_first_slot8",
+           "file": "src/open.rs",
+-          "line": 894,
++          "line": 907,
+           "role": "Drives Pass 1 over compact run records using 8-byte `(cur, end)` queue descriptors (`Slot8`)."
+         },
+         {
+@@ -757,25 +757,25 @@
+         {
+           "name": "induced_out_scratch_flat_with",
+           "file": "src/open/endpoint/out_scratch_flat.rs",
+-          "line": 487,
++          "line": 526,
+           "role": "Builds the open-complement auxiliary arena, executes elimination, and seals final bands."
+         },
+         {
+           "name": "FlatSliceElim::eliminate",
+           "file": "src/open/endpoint/out_scratch_flat.rs",
+-          "line": 1706,
++          "line": 1765,
+           "role": "Production four-case elimination loop with spiral contraction (`power`) and inline-16 tape joins."
+         },
+         {
+           "name": "FlatTape::put",
+           "file": "src/open/endpoint/out_scratch_flat.rs",
+-          "line": 88,
++          "line": 93,
+           "role": "Concatenates two return words onto the flat byte tape (16-byte fast inline copy or cold `memmove`)."
+         },
+         {
+           "name": "FlatSliceElim::assign_bottom",
+           "file": "src/open/endpoint/out_scratch_flat.rs",
+-          "line": 1449,
++          "line": 1508,
+           "role": "Walks the surviving bottom list after elimination to assign sealed band coordinates."
+         },
+         {
+@@ -1013,13 +1013,13 @@
+         {
+           "name": "wire_fwd_edges",
+           "file": "src/open.rs",
+-          "line": 1984,
++          "line": 1997,
+           "role": "Wires forward-only `links[row] = (next_row, word_code)` entries from sealed bands and Pass 1 queues."
+         },
+         {
+           "name": "wire_xor_edges",
+           "file": "src/open.rs",
+-          "line": 1942,
++          "line": 1955,
+           "role": "Wires bidirectional XOR links (`prev ^ next`) for large blocks whose word codes don't fit the forward walks."
+         },
+         {
+@@ -1271,7 +1271,7 @@
+         {
+           "name": "Program::record",
+           "file": "src/open/out_tail_tour/program.rs",
+-          "line": 99,
++          "line": 100,
+           "role": "Runs `chase_pages` into a separate page buffer for `decode_parallel`, which spells the block later, straight into its place in the result."
+         },
+         {
+@@ -1475,7 +1475,7 @@
+         {
+           "name": "Program::emit",
+           "file": "src/open/out_tail_tour/program.rs",
+-          "line": 140,
++          "line": 141,
+           "role": "Deferred-tour speller used by `decode_parallel` (`10t_direct`), writing straight into the contiguous output and folding the CRC over 32 KiB tiles."
+         },
+         {
+@@ -1637,7 +1637,7 @@
+         {
+           "name": "interval_rle::edited_length",
+           "file": "src/open/interval_rle.rs",
+-          "line": 387,
++          "line": 393,
+           "role": "Computes exact post-RLE1 block length before the chase, from the return words and their bands, for `10t_direct`."
+         },
+         {

@@ -1,0 +1,1024 @@
+id	source	kind	section	evidence_keys	text
+13d70e33ba51e7	research/lean-bwt/LeanBwt/AdditionalFacts.lean#L5	prose		-	/-!
+8923d4041808c7	research/lean-bwt/LeanBwt/AdditionalFacts.lean#L19	prose		-	/-- P4.
+7d411530f91986	research/lean-bwt/LeanBwt/AdditionalFacts.lean#L19	prose		-	A token gives width in its low five bits.
+a12d122dd8ec2a	research/lean-bwt/LeanBwt/AdditionalFacts.lean#L19	prose		-	Bit five marks
+37c161553bc257	research/lean-bwt/LeanBwt/AdditionalFacts.lean#L22	prose		-	def checkpoints (ws : List ℕ) : Array ℕ := Id.run do
+27ab91793a3ace	research/lean-bwt/LeanBwt/AdditionalFacts.lean#L32	prose		-	/-- The old loop enters one checked step when fewer than sixteen
+6edfefb94e921d	research/lean-bwt/LeanBwt/AdditionalFacts.lean#L35	prose		R	def dispatch (ws : List ℕ) (ends : Array ℕ) : List ℕ := Id.run do
+0b93eb11f7d990	research/lean-bwt/LeanBwt/AdditionalFacts.lean#L59-L60	prose		I	/-- Headers are the insertion flag and the number of original thick strips. -/ def sparse (xs : List ℕ) : List ℕ :=
+83a1dc1ab259fc	research/lean-bwt/LeanBwt/AdditionalFacts.lean#L67	prose		-	/-- I4.
+79b610dc5c5bb7	research/lean-bwt/LeanBwt/AdditionalFacts.lean#L67	prose		-	Charge the first length test for every nonempty concatenation.
+0e6ff433e2f715	research/lean-bwt/LeanBwt/AdditionalFacts.lean#L70	prose		-	def lengths (xs : List ℕ) : List ℕ := Id.run do
+adb65b10a25d62	research/lean-bwt/LeanBwt/AdditionalFacts.lean#L83	prose		-	/-- Valid nonempty packed operands.
+a14e74cf6c2c4b	research/lean-bwt/LeanBwt/AdditionalFacts.lean#L83	prose		-	An escape still lies above the
+6f8da5d2f21d53	research/lean-bwt/LeanBwt/AdditionalFacts.lean#L85	prose		-	def biased (n a : ℕ) : ℕ := (if n ≥ 8191 then 8191 else n-1)*524288+a
+f4861f2dd76e01	research/lean-bwt/LeanBwt/AdditionalFacts.lean#L87	prose		L	theorem shared_test (m n a b : ℕ) (ha : a < 524288) (hb : b < 524288) :
+4768d7763d80aa	research/lean-bwt/LeanBwt/AdditionalFacts.lean#L99	prose		-	/-- W4.
+3fb024c83e721c	research/lean-bwt/LeanBwt/AdditionalFacts.lean#L99	prose		-	Reference by consecutive pairs, independently of the endpoint
+80af544a323828	research/lean-bwt/LeanBwt/AdditionalFacts.lean#L101	prose		-	def ramp (xs : List ℕ) : List ℕ :=
+b0cab3e006cf15	research/lean-bwt/LeanBwt/AdditionalFacts.lean#L107	prose		G	/-- The stable queue is strictly increasing.
+541925815ac933	research/lean-bwt/LeanBwt/AdditionalFacts.lean#L107	prose		-	Endpoint equality forces
+30c88fe01e2426	research/lean-bwt/LeanBwt/AdditionalFacts.lean#L109	prose		L	theorem ramp_of_span (r : ℕ → ℕ) (n : ℕ)
+acfbf9bf97690b	research/lean-bwt/LeanBwt/AdditionalFacts.lean#L127	prose		-	/-- V5.
+6c597a34139611	research/lean-bwt/LeanBwt/AdditionalFacts.lean#L127-L128	prose		-	The primary window is occupied even when it has no singleton. -/ def windows (xs : List ℕ) : List ℕ :=
+7dc70307186d2a	research/lean-bwt/LeanBwt/AdditionalFacts.lean#L134	prose		-	/-- R4.
+eb3f978ae25569	research/lean-bwt/LeanBwt/AdditionalFacts.lean#L134	prose		L	A clean call that actually took the vector path ends in 1..64
+85decdc83691f5	research/lean-bwt/LeanBwt/AdditionalFacts.lean#L136	prose		-	def remainder (xs : List ℕ) : List ℕ :=
+dc5aab4fef51eb	research/lean-bwt/LeanBwt/AdditionalFacts.lean#L141	prose		-	/-- Nonoverlapping pairs only.
+220ae14e004e73	research/lean-bwt/LeanBwt/AdditionalFacts.lean#L141	prose		-	Two histograms, indexed by length minus
+8f73ed5f51fb43	research/lean-bwt/LeanBwt/AdditionalFacts.lean#L143	prose		-	def tails (xs : List ℕ) : List ℕ :=
+c4278638da9a5a	research/lean-bwt/LeanBwt/AdditionalFacts.lean#L152	prose		L	theorem tail_bytes (a b : ℕ) (ha : 0 < a) (hb : 0 < b) (ha' : a ≤ 64) (hb' : b ≤ 64) :
+1517566563d11d	research/lean-bwt/LeanBwt/AdditionalFacts.lean#L156	prose		-	def counts (tag : ℕ) : List ℕ → List ℕ :=
+1d2f4f306f2fb8	research/lean-bwt/LeanBwt/AnnealBridge.lean#L7	prose		-	/-!
+e1e324dc6596b0	research/lean-bwt/LeanBwt/AnnealBridge.lean#L27-L28	prose		BIL	/-- Embed a Mathlib-free `WordIETMirror.WordIET` into `LeanBwt.WordIET UInt8 ℕ`. -/ def toWordIET (st : WordIETMirror.WordIET) : LeanBwt.WordIET UInt8 ℕ :=
+6d1cdd8b079819	research/lean-bwt/LeanBwt/AnnealBridge.lean#L34-L35	prose		BIL	/-- Project a `LeanBwt.WordIET UInt8 ℕ` into `WordIETMirror.WordIET`. -/ def ofWordIET (S : LeanBwt.WordIET UInt8 ℕ) : WordIETMirror.WordIET :=
+df7c551aa00234	research/lean-bwt/LeanBwt/AnnealBridge.lean#L41	prose		BIL	@[simp] theorem toWordIET_ofWordIET (S : LeanBwt.WordIET UInt8 ℕ) :
+c7d83e6b5fce82	research/lean-bwt/LeanBwt/AnnealBridge.lean#L44	prose		IL	@[simp] theorem ofWordIET_toWordIET (st : WordIETMirror.WordIET) :
+4dd57c0e57c156	research/lean-bwt/LeanBwt/AnnealBridge.lean#L47	prose		-	/-! ## Elementary helper equivalences -/
+2c4d781a756aa2	research/lean-bwt/LeanBwt/AnnealBridge.lean#L49	prose		IL	theorem nth?_eq_getElem? {α : Type} : ∀ (L : List α) (i : ℕ), WordIETMirror.nth?
+157acfa10084c1	research/lean-bwt/LeanBwt/AnnealBridge.lean#L49	prose		-	L i = L[i]?
+694776fd73ad8e	research/lean-bwt/LeanBwt/AnnealBridge.lean#L54	prose		IL	theorem listNoDup_iff_nodup (L : List ℕ) : WordIETMirror.listNoDup L ↔ L.Nodup := by
+9e5209103c0cc5	research/lean-bwt/LeanBwt/AnnealBridge.lean#L81	prose		L	theorem listTail_eq_getLast : ∀ (L : List ℕ) (hne : L ≠ []),
+25209ea3c97126	research/lean-bwt/LeanBwt/AnnealBridge.lean#L91	prose		L	theorem listTail_eq_zero_iff {L : List ℕ} (hPos : ∀ u ∈ L, 1 ≤ u) :
+027e3a1406d30e	research/lean-bwt/LeanBwt/AnnealBridge.lean#L105	prose		IL	theorem dropLast_eq : ∀ (L : List ℕ), WordIETMirror.dropLast L = L.dropLast
+6f7db536163dd0	research/lean-bwt/LeanBwt/AnnealBridge.lean#L112	prose		TL	theorem insertAfter_eq (anchor ins : ℕ) : ∀ (L : List ℕ),
+624c522c399e78	research/lean-bwt/LeanBwt/AnnealBridge.lean#L121	prose		L	theorem replaceFirst_eq (old new : ℕ) : ∀ (L : List ℕ),
+7a54c109fd2fb6	research/lean-bwt/LeanBwt/AnnealBridge.lean#L131	prose		L	theorem updateFn_eq {α : Type} (f : ℕ → α) (k : ℕ) (v : α) :
+6b3c2170b8ec7d	research/lean-bwt/LeanBwt/AnnealBridge.lean#L136	prose		IL	theorem listWidth_eq (st : WordIETMirror.WordIET) : ∀ (L : List ℕ),
+4da3167fbd1551	research/lean-bwt/LeanBwt/AnnealBridge.lean#L142	prose		IL	theorem toWordIET_totalWidth (st : WordIETMirror.WordIET) :
+bd72ebb87c73b8	research/lean-bwt/LeanBwt/AnnealBridge.lean#L146	prose		IL	theorem toWordIET_wellFormed_iff (st : WordIETMirror.WordIET) :
+b83442b7d6a86d	research/lean-bwt/LeanBwt/AnnealBridge.lean#L159	prose		-	/-! ## Exact step equivalence -/
+b18fe84e4f1d32	research/lean-bwt/LeanBwt/AnnealBridge.lean#L161	prose		L	/-- On every well-formed state with 1-based piece labels, one step of the Mathlib-free mirror
+85e84f9ed3856c	research/lean-bwt/LeanBwt/AnnealBridge.lean#L163	prose		IL	theorem toWordIET_step (st : WordIETMirror.WordIET)
+b6c8b874765fed	research/lean-bwt/LeanBwt/AnnealBridge.lean#L217-L218	prose		IL	/-- `WordIETMirror.WordIET.step` preserves well-formedness and 1-based piece labels. -/ theorem step_wellFormed_and_pos (st : WordIETMirror.WordIET)
+92d29547cb6b5b	research/lean-bwt/LeanBwt/AnnealBridge.lean#L282	prose		-	/-! ## Loop-level equivalence (`elimToWidth`) -/
+cf423906dc4d62	research/lean-bwt/LeanBwt/AnnealBridge.lean#L284	prose		L	private theorem elimLoop_eq_elimToWidth (target : ℕ) :
+ccddf61743abbb	research/lean-bwt/LeanBwt/AnnealBridge.lean#L328	prose		L	/-- Loop-level bridge: the Mathlib-free mirror `st.elimToWidth target` (which Anneal's
+01facd05909a4b	research/lean-bwt/LeanBwt/AnnealBridge.lean#L331	prose		IL	theorem toWordIET_elimToWidth (st : WordIETMirror.WordIET) (target : ℕ)
+689aefbf7359aa	research/lean-bwt/LeanBwt/AnnealBridge.lean#L337	prose		BIL	/-! ## End-to-end corollaries with `LeanBwt.WordIET.Represents` -/
+60b91e086b5b37	research/lean-bwt/LeanBwt/AnnealBridge.lean#L339-L340	prose		BIL	/-- One mirror step preserves `LeanBwt.WordIET.Represents π L`. -/ theorem mirror_step_represents {n : ℕ} {π : Equiv.Perm (Fin n)} {L : Fin n → UInt8}
+c8308095871a04	research/lean-bwt/LeanBwt/AnnealBridge.lean#L349	prose		L	/-- Full loop corollary: running the mirror `st.elimToWidth target` from any 1-based state
+bbe0918d17d1c3	research/lean-bwt/LeanBwt/AnnealBridge.lean#L352	prose		L	theorem mirror_elimToWidth_represents {n : ℕ} {π : Equiv.Perm (Fin n)} {L : Fin n → UInt8}
+60d0969ddaa1cc	research/lean-bwt/LeanBwt/BWT.lean#L9	prose		-	/-!
+a607579f9d4552	research/lean-bwt/LeanBwt/BWT.lean#L35	prose		B	/-- The `k`-th cyclic rotation of a block `t : Fin n → α`, viewed in the lexicographic order
+ce32ceb4d6c33f	research/lean-bwt/LeanBwt/BWT.lean#L37	prose		B	def rotation (t : Fin n → α) (k : Fin n) : Lex (Fin n → α) :=
+cab332dd28faa9	research/lean-bwt/LeanBwt/BWT.lean#L40	prose		B	/-- The stable permutation `Equiv.Perm (Fin n)` that sorts the cyclic rotations of `t` into
+25071cdbefa8b1	research/lean-bwt/LeanBwt/BWT.lean#L42	prose		B	noncomputable def bwtPerm (t : Fin n → α) : Equiv.Perm (Fin n) :=
+1092632ec392b7	research/lean-bwt/LeanBwt/BWT.lean#L45-L46	prose		B	/-- The BWT last column `L` of a non-empty block `t`: the last symbol of each sorted rotation. -/ noncomputable def bwtLast [NeZero n] (t : Fin n → α) : Fin n → α :=
+a203fdfe309ddc	research/lean-bwt/LeanBwt/BWT.lean#L49	prose		B	/-- The row index `orig_ptr` of the unrotated block `t` (`rotation t 0`) in the sorted BWT
+416458a6100442	research/lean-bwt/LeanBwt/BWT.lean#L51	prose		B	noncomputable def bwtOrigPtr [NeZero n] (t : Fin n → α) : Fin n :=
+893971a1ef9296	research/lean-bwt/LeanBwt/BWT.lean#L54	prose		B	/-- The Last-to-First permutation `LF` of an arbitrary column `L : Fin n → α`, defined directly
+bffedaee346f03	research/lean-bwt/LeanBwt/BWT.lean#L56	prose		B	noncomputable abbrev lf (L : Fin n → α) : Equiv.Perm (Fin n) :=
+df1823e0245a4b	research/lean-bwt/LeanBwt/BWT.lean#L59	prose		B	/-- Order characterization of `lf L`: `lf L j < lf L i` iff `L j < L i`, or `L j = L i` and
+4b7ac81bffc461	research/lean-bwt/LeanBwt/BWT.lean#L61	prose		L	theorem lf_lt_lf_iff (L : Fin n → α) (j i : Fin n) :
+d066d162145470	research/lean-bwt/LeanBwt/BWT.lean#L83	prose		B	/-- Standard counting-sort formula for `LF`: `(lf L i).val` equals the number of entries strictly
+47ac9c134d56d6	research/lean-bwt/LeanBwt/BWT.lean#L85	prose		L	theorem lf_val_eq_count (L : Fin n → α) (i : Fin n) :
+ec27cb76365486	research/lean-bwt/LeanBwt/BWT.lean#L117-L118	prose		BL	/-- Within an equal-symbol run of `L`, `LF` shifts consecutive row indices by `+1`. -/ theorem lf_step_eq_add_one (L : Fin n → α) (i : Fin n) (h : i.val + 1 < n)
+adac621c89d838	research/lean-bwt/LeanBwt/BWT.lean#L138	prose		-	/-- Piecewise translation property: on any contiguous interval `[start, start + len)` where `L`
+b77f991200f414	research/lean-bwt/LeanBwt/BWT.lean#L140	prose		L	theorem lf_const_run_translate (L : Fin n → α) {start len : ℕ} (hlen : start + len ≤ n)
+8e7006152b5073	research/lean-bwt/LeanBwt/BWT.lean#L160-L161	prose		BL	/-- Equal rotations remain equal when both offsets are shifted by the same amount. -/ private theorem rotation_add_eq {t : Fin n → α} {a b : Fin n} (h : rotation t a = rotation t b)
+79a6dd87d28efb	research/lean-bwt/LeanBwt/BWT.lean#L168	prose		L	private theorem neg_one_add_mk_succ [NeZero n] {m : ℕ} (hm : m + 1 < n) :
+bad55d704761fb	research/lean-bwt/LeanBwt/BWT.lean#L175	prose		B	/-- Comparing two shifted rotations `rotation t (u - 1)` and `rotation t (v - 1)` when their
+72d02a54d69d29	research/lean-bwt/LeanBwt/BWT.lean#L177	prose		BL	private theorem rotation_sub_one_le [NeZero n] {t : Fin n → α} {u v : Fin n}
+c61a46b1c32adb	research/lean-bwt/LeanBwt/BWT.lean#L204	prose		B	/-- Fundamental LF property: for every row `i` of the BWT matrix of `t` (primitive or periodic),
+393eda39338131	research/lean-bwt/LeanBwt/BWT.lean#L207	prose		BL	theorem rotation_bwtPerm_lf [NeZero n] (t : Fin n → α) (i : Fin n) :
+c4160a66120639	research/lean-bwt/LeanBwt/BWT.lean#L230-L231	prose		BL	/-- Iterating `LF` `k` times from row `i` visits the rotation shifted backwards by `k`. -/ theorem rotation_bwtPerm_iterate_lf [NeZero n] (t : Fin n → α) (k : ℕ) (i : Fin n) :
+e15926af1d8724	research/lean-bwt/LeanBwt/BWT.lean#L246	prose		B	/-- Reference BWT walk inversion: stepping forward by `Ψ = LF⁻¹ = Tuple.sort L` from
+7fed4b8f0e995f	research/lean-bwt/LeanBwt/BWT.lean#L248	prose		BL	theorem bwtLast_iterate_psi_origPtr [NeZero n] (t : Fin n → α) (j : Fin n) :
+9233cab645990f	research/lean-bwt/LeanBwt/BigLeaps.lean#L5	prose		-	/-!
+6d62293d62afc1	research/lean-bwt/LeanBwt/BigLeaps.lean#L42	prose		H	/-! ## L01: Intra-Block Self-Synchronizing Dual-Cursor Huffman -/
+c842bcd312e280	research/lean-bwt/LeanBwt/BigLeaps.lean#L44-L45	prose		-	/-- Total symbols decoded by two cursors covering `c1` and `c2` symbols plus `sync` overlap. -/ def dualCursorWork (c1 c2 sync : ℕ) : ℕ := c1 + c2 + sync
+8751e86b068242	research/lean-bwt/LeanBwt/BigLeaps.lean#L47-L48	prose		-	/-- Serial critical-path depth of two cursors covering `c1` and `c2` plus `sync` overlap. -/ def dualCursorDepth (c1 c2 sync : ℕ) : ℕ := max c1 c2 + sync
+3d65739202c80a	research/lean-bwt/LeanBwt/BigLeaps.lean#L50	prose		L	theorem dualCursorWork_ge (c1 c2 sync : ℕ) :
+0231e8df6deddb	research/lean-bwt/LeanBwt/BigLeaps.lean#L54	prose		L	theorem dualCursorDepth_le_work (c1 c2 sync : ℕ) :
+a3cce8ca8af18b	research/lean-bwt/LeanBwt/BigLeaps.lean#L58	prose		-	/-! ## L02: 50-Symbol Group-Tiled Zero-Intermediate Front-End -/
+ddb4e81c6ca5c2	research/lean-bwt/LeanBwt/BigLeaps.lean#L60-L61	prose		HM	/-- Memory traffic (bytes R+W) of the separate `SymBuf` + `Runs` intermediates. -/ def separateFrontTraffic (huffSyms mtfRuns : ℕ) : ℕ :=
+3c41ff0f27acc2	research/lean-bwt/LeanBwt/BigLeaps.lean#L64-L65	prose		HM	/-- Memory traffic (bytes R+W) of a 50-symbol L1d-tiled front-end (no `SymBuf` or `Runs`). -/ def tiledFrontTraffic (_huffSyms _mtfRuns : ℕ) : ℕ := 0
+baab5dddfad96e	research/lean-bwt/LeanBwt/BigLeaps.lean#L67	prose		ML	theorem tiledFront_saves_all (huffSyms mtfRuns : ℕ) :
+e54653171c9cb7	research/lean-bwt/LeanBwt/BigLeaps.lean#L72	prose		M	/-! ## L03: Pre-MTF MTF Prefix Non-Commutativity -/
+476c7b7a5a42cb	research/lean-bwt/LeanBwt/BigLeaps.lean#L74-L75	prose		M	/-- Apply one MTF rank move at index `idx` to a list (move `xs[idx]` to front). -/ def mtfMove (xs : List ℕ) (idx : ℕ) : List ℕ :=
+6c0914fad97de2	research/lean-bwt/LeanBwt/BigLeaps.lean#L80-L81	prose		ML	/-- MTF moves at indices `1` and `2` do not commute on `[0, 1, 2]`. -/ theorem mtfPrefixNonComm :
+63148ef4c42281	research/lean-bwt/LeanBwt/BigLeaps.lean#L85-L86	prose		M	/-- Work of a parallel-prefix scan over `r` run updates. -/ def mtfPrefixScanWork (r : ℕ) : ℕ := 2 * r
+4b63e7a69582de	research/lean-bwt/LeanBwt/BigLeaps.lean#L88	prose		T	/-! ## L04: Unexpanded Thin-Run Backward `LF_m` Interval Chaser -/
+c748ed1ce2eb5d	research/lean-bwt/LeanBwt/BigLeaps.lean#L90-L91	prose		-	/-- Deduplicated count of strictly increasing boundary points from merging two endpoint lists. -/ def countDistinctBounds (bs : List ℕ) : ℕ :=
+8547b07eacd7eb	research/lean-bwt/LeanBwt/BigLeaps.lean#L96-L97	prose		-	/-- Exact count of contiguous `F`-intervals generated by `thinEnds` and `bandEnds`. -/ def thinRunLFIntervals (thinEnds bandEnds : List ℕ) : ℕ :=
+e671b2f971148d	research/lean-bwt/LeanBwt/BigLeaps.lean#L100	prose		L	theorem thinRunLFIntervals_le_card (thinEnds bandEnds : List ℕ) :
+cb68760409da83	research/lean-bwt/LeanBwt/BigLeaps.lean#L104-L105	prose		L	/-- Total width of unexpanded thin-run intervals equals `m`. -/ theorem thinRun_widths_sum_eq_m (ws : List ℕ) (m : ℕ) (h : ws.sum = m) :
+c38cbefdc8cb6a	research/lean-bwt/LeanBwt/BigLeaps.lean#L108	prose		I	/-! ## L05: Induction-First Direct Band-Guided `edges` Scatter -/
+afaa5c86cc2b4e	research/lean-bwt/LeanBwt/BigLeaps.lean#L110-L111	prose		MG	/-- Pass 1 (queue construction): emit `(byte, rank)` entries into per-byte order (`L`-order). -/ def buildFlatQ (thinRuns : List (ℕ × ℕ)) (rank0 : ℕ) : List (ℕ × ℕ) :=
+bf2f48abf4cc5a	research/lean-bwt/LeanBwt/BigLeaps.lean#L117	prose		WG	/-- Pass 2 (queue wiring): given one byte `a`'s queue and its destination map `bandDst a`,
+b90ab70f7d8b37	research/lean-bwt/LeanBwt/BigLeaps.lean#L119	prose		G	def wireByteFromQueue (q : List (ℕ × ℕ)) (a : ℕ) (bandDst : ℕ → ℕ → ℕ) : List (ℕ × ℕ) :=
+0a776a60958212	research/lean-bwt/LeanBwt/BigLeaps.lean#L122-L123	prose		WG	/-- Two-pass queue wiring restricted to a single byte `a`. -/ def queueWireByte (thinRuns : List (ℕ × ℕ)) (a : ℕ) (bandDst : ℕ → ℕ → ℕ) : List (ℕ × ℕ) :=
+db4a26ca4b9b0b	research/lean-bwt/LeanBwt/BigLeaps.lean#L126-L127	prose		-	/-- Single-pass direct band-guided scatter emitting `(dst, rank)` without materializing `FlatQ`. -/ def directBandScatterGo (thinRuns : List (ℕ × ℕ)) (rank0 : ℕ) (cur : ℕ → ℕ)
+492b43594e57ff	research/lean-bwt/LeanBwt/BigLeaps.lean#L137-L138	prose		-	/-- Top-level direct band-guided scatter from initial `cur = 0` and `rank0 = 0`. -/ def directBandScatter (thinRuns : List (ℕ × ℕ)) (bandDst : ℕ → ℕ → ℕ) : List (ℕ × ℕ × ℕ) :=
+87963b4e1fcc71	research/lean-bwt/LeanBwt/BigLeaps.lean#L141	prose		-	/-- Helper: `directBandScatterGo` filtered to byte `a` matches mapping `buildFlatQ` ranks
+7e9097f07f96e6	research/lean-bwt/LeanBwt/BigLeaps.lean#L143	prose		L	private theorem directBandScatterGo_filter_eq (thinRuns : List (ℕ × ℕ)) (rank0 : ℕ)
+7b91f2df532923	research/lean-bwt/LeanBwt/BigLeaps.lean#L208	prose		-	/-- **Non-tautological exactness of `L05`:** for every byte `a`, single-pass
+89156c3aa98b0a	research/lean-bwt/LeanBwt/BigLeaps.lean#L211	prose		L	theorem directBandScatter_exact_per_byte (thinRuns : List (ℕ × ℕ)) (bandDst : ℕ → ℕ → ℕ) (a : ℕ) :
+973c205bbe1b05	research/lean-bwt/LeanBwt/BigLeaps.lean#L218	prose		L	private theorem directBandScatterGo_length (thinRuns : List (ℕ × ℕ)) (rank0 : ℕ)
+d24fe73b01134d	research/lean-bwt/LeanBwt/BigLeaps.lean#L229-L230	prose		L	/-- Exact write count of `DirectBandScatter` equals `m = ∑ w`. -/ theorem directBandScatter_writes_eq_m (thinRuns : List (ℕ × ℕ)) (bandDst : ℕ → ℕ → ℕ)
+2754a8b28378a2	research/lean-bwt/LeanBwt/BigLeaps.lean#L236-L237	prose		M	/-- Count how many times a single run `[start, start + w)` crosses band boundaries `ends`. -/ def runBandCrossings (ends : List ℕ) (start w : ℕ) : ℕ :=
+81fb72efe897ef	research/lean-bwt/LeanBwt/BigLeaps.lean#L240-L241	prose		-	/-- Exact total band-crossing count while scattering `thinRuns` against per-byte band ends. -/ def directBandScatterCrossingsGo (thinRuns : List (ℕ × ℕ)) (cur : ℕ → ℕ)
+a9fb076eee8e36	research/lean-bwt/LeanBwt/BigLeaps.lean#L250	prose		-	def directBandScatterCrossings (thinRuns : List (ℕ × ℕ)) (bandEnds : ℕ → List ℕ) : ℕ :=
+db79997e89c4a1	research/lean-bwt/LeanBwt/BigLeaps.lean#L253-L254	prose		G	/-- Zero queue reads/writes in `L05` (deletes `OutQ16`/`FlatQ16`). -/ def directBandScatter_queueBytes : ℕ := 0
+b0ffbd05ae2e18	research/lean-bwt/LeanBwt/BigLeaps.lean#L256	prose		ET	/-! ## L06: Zero-Tour-Buffer `K`-Lane Direct Chase+Spell+Per-Lane-CRC -/
+4ffae40d881386	research/lean-bwt/LeanBwt/BigLeaps.lean#L258-L259	prose		ETFL	/-- Any associative summary monoid (CRC+length / RLE1 edge) splits cleanly across `K` lanes. -/ theorem laneSplitCRC_homomorphic {M : Type*} [Monoid M] (lanes : List (List M)) :
+0760726fdfb07f	research/lean-bwt/LeanBwt/BigLeaps.lean#L266-L267	prose		TF	/-- Deleting `tour_codes` removes `2 * m` (`u16` write + read) plus evacuation traffic. -/ def zeroTourTrafficSaved (m evac : ℕ) : ℕ := 4 * m + 4 * evac
+e2d918e16a3a82	research/lean-bwt/LeanBwt/BigLeaps.lean#L269	prose		EWF	/-! ## L07: `O(1)` Dictionary-Homomorphic RLE1 + CRC Composition -/
+f4f686ccd37b7e	research/lean-bwt/LeanBwt/BigLeaps.lean#L271-L272	prose		EL	/-- Precomputing each distinct word's monoid summary once recovers the full stream product. -/ theorem dictCRC_homomorphic {M : Type*} [Monoid M] (dict : ℕ → List M) (visits : List ℕ) :
+d09f7d3e10bd98	research/lean-bwt/LeanBwt/BigLeaps.lean#L279-L280	prose		TFL	/-- Clean RLE1 composition: if every segment has no quartet and no seam forms one, total is clean. -/ theorem dictRLE1_clean_compose (a b seam : Bool) (ha : a = true) (hb : b = true) (hs : seam = true) :
+249e2e56b0af40	research/lean-bwt/LeanBwt/BigLeaps.lean#L284-L285	prose		FL	/-- Byte-scan cost saved when clean `LONG` visits above threshold `T` use `O(1)` combines. -/ def dictSettleBytesRemaining (totalBytes coveredBytes distinctBytes : ℕ) : ℕ :=
+177fe523a3ee34	research/lean-bwt/LeanBwt/BigLeaps.lean#L288	prose		I	/-! ## L08: Alphabet-Order Byte-Subset Elimination -/
+81fc453af15ac8	research/lean-bwt/LeanBwt/BigLeaps.lean#L290-L291	prose		IL	/-- Conservation of rows when eliminating a byte subset `S_elim` of total mass `elimMass`. -/ theorem alphabetElim_removed_sum (n elimMass keptMass : ℕ) (h : elimMass + keptMass = n) :
+ea36f6c520ac6b	research/lean-bwt/LeanBwt/BigLeaps.lean#L295	prose		-	/-! ## L09 / L10 / L14: Concurrency & Coroutine Overlap Functionals -/
+ddce7ccfd15960	research/lean-bwt/LeanBwt/BigLeaps.lean#L297-L298	prose		-	/-- Idealized overlapped wall time for two orthogonal streams with sync cost `sync`. -/ def overlapWall (tA tB sync : ℕ) : ℕ := max tA tB + sync
+677d00cc86a688	research/lean-bwt/LeanBwt/BigLeaps.lean#L300	prose		L	theorem overlapWall_ge_max (tA tB sync : ℕ) :
+c4eb74ef8020b6	research/lean-bwt/LeanBwt/BigLeaps.lean#L304	prose		L	theorem overlapWall_le_seq (tA tB sync : ℕ) (hs : sync ≤ min tA tB) :
+4962986d8c63d7	research/lean-bwt/LeanBwt/BigLeaps.lean#L308	prose		-	/-! ## L11: Dual-Regime Non-Open Algorithmic Replacement -/
+875656eac4b370	research/lean-bwt/LeanBwt/BigLeaps.lean#L310-L311	prose		L	/-- Exact Open + non-Open block and byte conservation across any corpus. -/ theorem nonOpenPartition_total (openB nonOpenB openN nonOpenN : ℕ) :
+287729a236e302	research/lean-bwt/LeanBwt/BigLeaps.lean#L315	prose		-	/-! ## L12: Depth-1 Non-Recursive Independent-Set Run Contraction -/
+02d96f21c97115	research/lean-bwt/LeanBwt/BigLeaps.lean#L317-L318	prose		I	/-- Contracting an independent set of thin runs with widths `selected` reduces `m` by `selected.sum`. -/ def indepSetContractedM (m : ℕ) (selected : List ℕ) : ℕ := m - selected.sum
+9d1426ad5ccd22	research/lean-bwt/LeanBwt/BigLeaps.lean#L320	prose		L	theorem indepSetContraction_exact (m : ℕ) (selected : List ℕ) (hle : selected.sum ≤ m) :
+d1f5bf11ab6c5c	research/lean-bwt/LeanBwt/BigLeaps.lean#L324-L325	prose		I	/-- Zero recursive `WordIET` splits performed by depth-1 independent-set contraction. -/ def indepSetSplits : ℕ := 0
+42e94074bc5c67	research/lean-bwt/LeanBwt/BigLeaps.lean#L327	prose		I	/-! ## L13: Zero-Tape Binary-SLP `WordIET` at `LIMIT = 16` -/
+40eb71036a0eb5	research/lean-bwt/LeanBwt/BigLeaps.lean#L329-L330	prose		I	/-- A binary straight-line program node produced by `WordIET.step` without eager byte copies. -/ inductive SLPNode (α : Type*) where
+80ade7f451ca66	research/lean-bwt/LeanBwt/BigLeaps.lean#L336-L337	prose		-	/-- Exact semantic evaluation of a binary-SLP node back to a byte string. -/ def slpEval {α : Type*} : SLPNode α → List α
+e4ffea5182f432	research/lean-bwt/LeanBwt/BigLeaps.lean#L342-L343	prose		IL	/-- Binary-SLP concatenation commutes identically with `WordIET` word concatenation. -/ theorem slpWordIET_eval_eq {α : Type*} (l r : SLPNode α) :
+f7ce7879bd9564	research/lean-bwt/LeanBwt/BigLeaps.lean#L346-L347	prose		I	/-- Total internal SLP nodes created during elimination equals `puts` (0 eager tape bytes). -/ def slpNodes (puts : ℕ) : ℕ := puts
+02e308ca40f707	research/lean-bwt/LeanBwt/BigLeaps.lean#L349	prose		L	theorem slpNodes_eq_puts (puts : ℕ) : slpNodes puts = puts := rfl
+30913da3f9c6bc	research/lean-bwt/LeanBwt/BigLeaps.lean#L351	prose		-	def slpEagerTapeBytes : ℕ := 0
+16f257d70eb124	research/lean-bwt/LeanBwt/BigLeaps.lean#L353	prose		L	/-! ## Round 4 Redesign Count Lemmas (`L05-R`, `L07-R`, `L12-R`) -/
+a5429287231905	research/lean-bwt/LeanBwt/BigLeaps.lean#L355-L356	prose		-	/-- `L05-R`: cursor table shrinks from `16 B/byte` (`4096 B`) to `8 B/byte` (`2048 B`). -/ def l05rCursorBytes : ℕ := 256 * 8
+1c7de56f248886	research/lean-bwt/LeanBwt/BigLeaps.lean#L358	prose		L	theorem l05rCursorBytes_lt_l1d : l05rCursorBytes < 32768 := by
+149452a5881fde	research/lean-bwt/LeanBwt/BigLeaps.lean#L361-L362	prose		ET	/-- `L07-R`: 4-lane ILP CRC combine depth over `v` visits is `⌈v / 4⌉` plus 3 final merges. -/ def l07rCombineDepth (v : ℕ) : ℕ := (v + 3) / 4 + 3
+92979de261a681	research/lean-bwt/LeanBwt/BigLeaps.lean#L364	prose		L	theorem l07rCombineDepth_le_serial (v : ℕ) (hv : 5 ≤ v) :
+c07138f423f168	research/lean-bwt/LeanBwt/BigLeaps.lean#L368	prose		-	/-- `L12-R`: byte-bipartite partition `(inA : ℕ → Bool)` ensures any run `(a, w)` with
+92de62019238ee	research/lean-bwt/LeanBwt/BigLeaps.lean#L371	prose		IL	theorem l12r_bipartite_disjoint (inA : ℕ → Bool) {a b : ℕ}
+5213841ff392d4	research/lean-bwt/LeanBwt/CarriedFacts.lean#L5	prose		-	/-!
+0b2cef43aab5c7	research/lean-bwt/LeanBwt/CarriedFacts.lean#L20	prose		-	def yes (b : Bool) : ℕ := if b then 1 else 0
+e25af0e36a2912	research/lean-bwt/LeanBwt/CarriedFacts.lean#L22	prose		-	/-- H1.
+e9c87ec6756f66	research/lean-bwt/LeanBwt/CarriedFacts.lean#L22	prose		-	Distinct ordered pairs require separate tables, including pairs
+4aea5ddf4709ba	research/lean-bwt/LeanBwt/CarriedFacts.lean#L24	prose		-	def seams (xs : List ℕ) : List ℕ :=
+7a97a14ade07ca	research/lean-bwt/LeanBwt/CarriedFacts.lean#L28	prose		-	/-- H4.
+b94273b8a17b81	research/lean-bwt/LeanBwt/CarriedFacts.lean#L28	prose		-	Signatures contain table mode, alphabet size and all code lengths
+6e1a16dbb50511	research/lean-bwt/LeanBwt/CarriedFacts.lean#L30	prose		-	def signatures (xs : List ℕ) : List ℕ :=
+9b3d3490686a04	research/lean-bwt/LeanBwt/CarriedFacts.lean#L38	prose		-	/-- H2.
+8fd33eb1cc46d5	research/lean-bwt/LeanBwt/CarriedFacts.lean#L38	prose		-	A recorded entry has count in the high bits and the first two
+a372b2dd1ccccf	research/lean-bwt/LeanBwt/CarriedFacts.lean#L40	prose		-	def coissued (xs : List ℕ) : List ℕ :=
+5fa1979a61a370	research/lean-bwt/LeanBwt/CarriedFacts.lean#L48	prose		M	/-- Four RUNA digits following a literal give width 16.
+090c28261155e4	research/lean-bwt/LeanBwt/CarriedFacts.lean#L48	prose		-	Replacing any
+d58d2668303471	research/lean-bwt/LeanBwt/CarriedFacts.lean#L50	prose		-	def thick (digits : List ℕ) : Bool :=
+4850ccf7dc8ebc	research/lean-bwt/LeanBwt/CarriedFacts.lean#L53	prose		-	/-- A thin-only word handles its interior literals.
+e2121282d4faff	research/lean-bwt/LeanBwt/CarriedFacts.lean#L53	prose		-	Its last literal
+97dec36c252c07	research/lean-bwt/LeanBwt/CarriedFacts.lean#L55	prose		-	def certified (xs : List ℕ) : ℕ :=
+2c33afc05c06b1	research/lean-bwt/LeanBwt/CarriedFacts.lean#L60	prose		-	/-- M2.
+fc54536ff12267	research/lean-bwt/LeanBwt/CarriedFacts.lean#L60	prose		-	Group from the left within a bitmap word.
+d3dea58c5b64ec	research/lean-bwt/LeanBwt/CarriedFacts.lean#L60	prose		-	A real fourth width
+64b3256f254f1b	research/lean-bwt/LeanBwt/CarriedFacts.lean#L62	prose		-	def packets (xs : List ℕ) : ℕ × ℕ := Id.run do
+8bcb3bc5ed0ddc	research/lean-bwt/LeanBwt/CarriedFacts.lean#L75	prose		-	/-- H3, M1, M2.
+0c43cddc56e161	research/lean-bwt/LeanBwt/CarriedFacts.lean#L75	prose		H	Payload excludes EOB.
+8ab33ea891597b	research/lean-bwt/LeanBwt/CarriedFacts.lean#L75-L76	prose		-	A short final word stays ordinary. -/ def symbols (xs : List ℕ) : List ℕ :=
+835c9b53fbc874	research/lean-bwt/LeanBwt/CarriedFacts.lean#L85	prose		-	/-- P1, P2.
+cc5484ed91486e	research/lean-bwt/LeanBwt/CarriedFacts.lean#L85	prose		-	The header bit indicates a primary inserted in postprocessing.
+81bd2f2fc35e8f	research/lean-bwt/LeanBwt/CarriedFacts.lean#L87	prose		-	def thin (xs : List ℕ) : List ℕ := Id.run do
+e70f6f4e47e3e7	research/lean-bwt/LeanBwt/CarriedFacts.lean#L104	prose		-	/-- P3.
+32f50a39859a90	research/lean-bwt/LeanBwt/CarriedFacts.lean#L104	prose		-	The initial page is zero.
+07ade9d843137a	research/lean-bwt/LeanBwt/CarriedFacts.lean#L104	prose		-	A jump over multiple empty pages
+4f82209dc3a8ea	research/lean-bwt/LeanBwt/CarriedFacts.lean#L106	prose		-	def changes (xs : List ℕ) (size : ℕ) : ℕ :=
+92a0c703443721	research/lean-bwt/LeanBwt/CarriedFacts.lean#L109	prose		-	def bucket (xs : List ℕ) : List ℕ :=
+5bc19bab2a68f6	research/lean-bwt/LeanBwt/CarriedFacts.lean#L112	prose		-	/-- I1–I3.
+cd1b26e28b946b	research/lean-bwt/LeanBwt/CarriedFacts.lean#L112	prose		-	Initial node flags are bit 0 for top and bit 1 for bottom.
+c0fdf6c9e2222b	research/lean-bwt/LeanBwt/CarriedFacts.lean#L116	prose		-	def splices (xs : List ℕ) : List ℕ := Id.run do
+e94c6e1672aef7	research/lean-bwt/LeanBwt/CarriedFacts.lean#L170-L171	prose		-	/-- Split a band whenever the source epoch changes. -/ def widths (xs : List ℕ) (size : ℕ) : List ℕ := Id.run do
+65fad93b3ca49b	research/lean-bwt/LeanBwt/CarriedFacts.lean#L183	prose		-	/-- V3.
+d7c026f67da787	research/lean-bwt/LeanBwt/CarriedFacts.lean#L183	prose		I	A low flag on a source denotes the last position of its thin run.
+969b52bd798091	research/lean-bwt/LeanBwt/CarriedFacts.lean#L185	prose		-	def overlap (d : ℕ) (xs : List ℕ) : ℕ := Id.run do
+37bb66ee9f8f55	research/lean-bwt/LeanBwt/CarriedFacts.lean#L196	prose		-	/-- W1, W2, P3, V1–V3.
+41818d0c01b499	research/lean-bwt/LeanBwt/CarriedFacts.lean#L196	prose		-	Counts include real epoch clips and every
+94c5d8540bb988	research/lean-bwt/LeanBwt/CarriedFacts.lean#L198	prose		-	def band (xs : List ℕ) : List ℕ := Id.run do
+fcbf33f050d49d	research/lean-bwt/LeanBwt/CarriedFacts.lean#L218	prose		-	/-- V2.
+f3cf3693008ba9	research/lean-bwt/LeanBwt/CarriedFacts.lean#L218	prose		-	Remap complete epochs only.
+ea70461f052d00	research/lean-bwt/LeanBwt/CarriedFacts.lean#L218-L219	prose		-	Preserve every 16-row line. -/ def colour (m x : ℕ) : ℕ :=
+254a852d237916	research/lean-bwt/LeanBwt/CarriedFacts.lean#L222	prose		-	/-- Four-way LRU with 1024 sets.
+d0f78b3c62151c	research/lean-bwt/LeanBwt/CarriedFacts.lean#L222	prose		-	Hits promote, misses evict the oldest
+492757970e271b	research/lean-bwt/LeanBwt/CarriedFacts.lean#L224	prose		-	def misses (xs : List ℕ) : ℕ := Id.run do
+dd29942937b779	research/lean-bwt/LeanBwt/CarriedFacts.lean#L235	prose		-	/-- V1, V2.
+e0ed18e52a948f	research/lean-bwt/LeanBwt/CarriedFacts.lean#L235-L236	prose		-	The canonical visit order includes the closing arc. -/ def visits (xs : List ℕ) : List ℕ :=
+c15e30eef9e36e	research/lean-bwt/LeanBwt/CarriedFacts.lean#L242	prose		-	/-- V4 and S1–S3.
+40b8a51103d9e1	research/lean-bwt/LeanBwt/CarriedFacts.lean#L242	prose		-	The header gives the successor width and number of
+47566e582856dc	research/lean-bwt/LeanBwt/CarriedFacts.lean#L246	prose		-	def page (xs : List ℕ) : List ℕ :=
+6114e691db5231	research/lean-bwt/LeanBwt/CarriedFacts.lean#L261-L262	prose		F	/-- First start of a quartet, or the input length on a miss. -/ def quartet (xs : List ℕ) : ℕ :=
+8fa9d991db438d	research/lean-bwt/LeanBwt/CarriedFacts.lean#L267	prose		-	/-- R1.
+cb7b9f914f870b	research/lean-bwt/LeanBwt/CarriedFacts.lean#L267	prose		L	Even on a clean word the seams have to be inspected.
+0dae32d07e29d2	research/lean-bwt/LeanBwt/CarriedFacts.lean#L267	prose		-	Credit
+475798885214a6	research/lean-bwt/LeanBwt/CarriedFacts.lean#L269	prose		-	def interior (xs : List ℕ) : List ℕ :=
+7e6758b1061206	research/lean-bwt/LeanBwt/CarriedFacts.lean#L275	prose		-	/-- R2, R3.
+8c0c31aa55cadd	research/lean-bwt/LeanBwt/CarriedFacts.lean#L275	prose		E	Refuse the entire prefix on a dirty final seam.
+75fe4954b1b346	research/lean-bwt/LeanBwt/CarriedFacts.lean#L275	prose		-	On a hit,
+31a7a9b4e98473	research/lean-bwt/LeanBwt/CarriedFacts.lean#L277	prose		-	def tile (xs : List ℕ) : List ℕ :=
+941f2331b96eaa	research/lean-bwt/LeanBwt/CarriedFacts.lean#L288	prose		-	/-- S2.
+9920f221fdc75a	research/lean-bwt/LeanBwt/CarriedFacts.lean#L288	prose		-	Measure the actual PB6 calls, with the readable output limit
+f86107fbdf3763	research/lean-bwt/LeanBwt/CarriedFacts.lean#L290	prose		-	def copies (xs : List ℕ) : List ℕ := Id.run do
+74481111b1d2a5	research/lean-bwt/LeanBwt/CarriedFacts.lean#L308	prose		-	/-- Audit only.
+e255b9a0eee8ca	research/lean-bwt/LeanBwt/CarriedFacts.lean#L308	prose		-	Reproduce the inner checked remainder after a LONG
+55b83ae98ae545	research/lean-bwt/LeanBwt/CarriedFacts.lean#L311	prose		-	def remainder (xs : List ℕ) : List ℕ := Id.run do
+309ceb30f3348d	research/lean-bwt/LeanBwt/CarriedFacts.lean#L327-L328	prose		-	/-- The tag is part of the small-block cross-check format. -/ def counts (tag : ℕ) : List ℕ → List ℕ :=
+17eb90f05b48a0	research/lean-bwt/LeanBwt/CertifiedInterior.lean#L5	prose		-	/-!
+7289e2d865c105	research/lean-bwt/LeanBwt/CertifiedInterior.lean#L17-L18	prose		F	/-- A quartet starting at `i`, expressed in adjacent-comparison coordinates. -/ def triple (p : ℕ → Prop) (i : ℕ) : Prop := p i ∧ p (i+1) ∧ p (i+2)
+412ab6d35a28be	research/lean-bwt/LeanBwt/CertifiedInterior.lean#L20	prose		L	def clean (p : ℕ → Prop) (lo hi : ℕ) : Prop :=
+de9cbbf5cfc309	research/lean-bwt/LeanBwt/CertifiedInterior.lean#L23	prose		F	/-- The producer offers complete groups relative to the current unsettled
+5eb570ba86510d	research/lean-bwt/LeanBwt/CertifiedInterior.lean#L25	prose		-	def count (base lo hi : ℕ) : ℕ :=
+bd6c2fdff67852	research/lean-bwt/LeanBwt/CertifiedInterior.lean#L28	prose		L	theorem count_le_ideal (base lo hi : ℕ) (h : base ≤ lo) :
+6ef85b1e10c4ad	research/lean-bwt/LeanBwt/CertifiedInterior.lean#L33-L34	prose		L	/-- Every comparison of a granted group is sufficiently far from the seams. -/ theorem margins (base lo hi b k : ℕ)
+26b4492172e03e	research/lean-bwt/LeanBwt/CertifiedInterior.lean#L39	prose		-	/-- Only comparisons meeting both margins in some certified occurrence
+49fa35e53225db	research/lean-bwt/LeanBwt/CertifiedInterior.lean#L41	prose		-	def Certified (p masked : ℕ → Prop) : Prop :=
+472db1e4f3d5c3	research/lean-bwt/LeanBwt/CertifiedInterior.lean#L44	prose		L	theorem keep (p masked : ℕ → Prop) (ok : Certified p masked)
+17bed4869f32fa	research/lean-bwt/LeanBwt/CertifiedInterior.lean#L50	prose		-	/-- Includes the two equalities carried across vector boundaries.
+b13cac74dd84ab	research/lean-bwt/LeanBwt/CertifiedInterior.lean#L50	prose		-	Clearing
+2d9d92bddb493b	research/lean-bwt/LeanBwt/CertifiedInterior.lean#L52	prose		L	theorem triple_iff (p masked : ℕ → Prop) (ok : Certified p masked) (i : ℕ) :
+93d0c23748df82	research/lean-bwt/LeanBwt/CertifiedInterior.lean#L61	prose		-	/-- This equivalence is pointwise, so it also preserves the first
+22c78b824dbc6e	research/lean-bwt/LeanBwt/CertifiedInterior.lean#L63	prose		L	theorem clean_iff (p masked : ℕ → Prop) (ok : Certified p masked) (lo hi : ℕ) :
+12aeb71575e9ef	research/lean-bwt/LeanBwt/CertifiedInterior.lean#L67	prose		F	/-- The filter uses equality at i, i+1 and i+2 for a quartet at i.
+2495cf883f0e3d	research/lean-bwt/LeanBwt/CertifiedInterior.lean#L70	prose		L	theorem hit_before_iff (i b : ℕ) :
+aee1113675f08f	research/lean-bwt/LeanBwt/CertifiedInterior.lean#L73	prose		-	/-- Count reached body groups and grants among them.
+fc15cff86fa797	research/lean-bwt/LeanBwt/CertifiedInterior.lean#L73	prose		-	Group zero is a
+f3e679d1dc42a2	research/lean-bwt/LeanBwt/CertifiedInterior.lean#L77	prose		-	def reached (marks data : List ℕ) : List ℕ :=
+26819dfe7b77dc	research/lean-bwt/LeanBwt/CertifiedInterior.lean#L83	prose		-	/-- Event 20 is a LONG visit.
+1ffbbe178897cb	research/lean-bwt/LeanBwt/CertifiedInterior.lean#L83	prose		-	Event 21 is a vector call.
+bd55162240e7d5	research/lean-bwt/LeanBwt/CertifiedInterior.lean#L83	prose		-	Both are
+0aa18e889e3555	research/lean-bwt/LeanBwt/CertifiedInterior.lean#L85	prose		-	def observations (tag : ℕ) (xs : List ℕ) : List ℕ :=
+8567d6335081d9	research/lean-bwt/LeanBwt/Cost.lean#L5	prose		-	/-!
+8271ed1bfea220	research/lean-bwt/LeanBwt/Cost.lean#L36-L37	prose		I	/-- The four branches of `WordIET.step` on a non-empty `WordIET`. -/ inductive StepKind where
+2510e6c10867b6	research/lean-bwt/LeanBwt/Cost.lean#L52-L53	prose		I	/-- Branch taken by `WordIET.step` on `S`, or `none` if `S` is empty. -/ def stepKind [DecidableEq ι] (S : WordIET α ι) : Option StepKind :=
+a9888eb9440560	research/lean-bwt/LeanBwt/Cost.lean#L65-L66	prose		I	/-- Number of rows removed by a single call to `WordIET.step` (`0` if empty). -/ def rowsRemoved [DecidableEq ι] (S : WordIET α ι) : ℕ :=
+afc5a078b5a712	research/lean-bwt/LeanBwt/Cost.lean#L74	prose		IL	private theorem bot_ne_nil_of_top_ne_nil {S : WordIET α ι} (hS : S.WellFormed)
+55f27b6b3ef95b	research/lean-bwt/LeanBwt/Cost.lean#L78	prose		IL	theorem rowsRemoved_eq_min [DecidableEq ι] {S : WordIET α ι}
+aad5645db2e385	research/lean-bwt/LeanBwt/Cost.lean#L89	prose		IL	theorem rowsRemoved_pos [DecidableEq ι] {S : WordIET α ι} (hS : S.WellFormed)
+78618ad94699ae	research/lean-bwt/LeanBwt/Cost.lean#L97	prose		IL	private theorem width_le_totalWidth {S : WordIET α ι} {a : ι} (ha : a ∈ S.top) :
+a824eed971ffb5	research/lean-bwt/LeanBwt/Cost.lean#L105	prose		IL	theorem step_totalWidth_add_rowsRemoved [DecidableEq ι] {S : WordIET α ι} (hS : S.WellFormed) :
+43a3035e3cfd03	research/lean-bwt/LeanBwt/Cost.lean#L118	prose		IL	theorem rowsRemoved_eq_sub [DecidableEq ι] {S : WordIET α ι} (hS : S.WellFormed) :
+5cb0bb200960b1	research/lean-bwt/LeanBwt/Cost.lean#L123	prose		L	private theorem insertAfter_length [DecidableEq ι] (l : List ι) (y x : ι) (hy : y ∈ l) :
+7021c1ed7ef5dd	research/lean-bwt/LeanBwt/Cost.lean#L134-L135	prose		IL	/-- Exact active piece count change under one step, classified by `stepKind`. -/ theorem step_top_length [DecidableEq ι] {S : WordIET α ι} (hS : S.WellFormed)
+18ab0367cd28de	research/lean-bwt/LeanBwt/Cost.lean#L175-L176	prose		I	/-- Per-run abstract cost summary for right-end elimination. -/ structure ElimCost where
+271e5eafaf6ffc	research/lean-bwt/LeanBwt/Cost.lean#L195-L196	prose		-	/-- Zero cost (zero steps taken). -/ def zero : ElimCost :=
+4d772955401adf	research/lean-bwt/LeanBwt/Cost.lean#L205-L206	prose		-	/-- Prepend one step of kind `k` removing `w` rows to a suffix cost `c`. -/ def cons (k : StepKind) (w : ℕ) (c : ElimCost) : ElimCost :=
+fe414229d24e69	research/lean-bwt/LeanBwt/Cost.lean#L217	prose		I	/-- Run `WordIET.step` until `S.totalWidth ≤ target`, returning the stopped state together
+5fb5c136a2e093	research/lean-bwt/LeanBwt/Cost.lean#L219	prose		I	def elimToWidth {α ι : Type*} [DecidableEq ι] (target : ℕ) (S : WordIET α ι) (hS : S.WellFormed) :
+72e657f376677c	research/lean-bwt/LeanBwt/Cost.lean#L239	prose		IL	private theorem stepKind_isSome {α ι : Type*} [DecidableEq ι] {S : WordIET α ι}
+ac7b7bd325f6de	research/lean-bwt/LeanBwt/Cost.lean#L251	prose		IL	/-- Core structural identities for `elimToWidth` proved simultaneously by strong induction
+010fe71860f768	research/lean-bwt/LeanBwt/Cost.lean#L253	prose		L	theorem elimToWidth_spec {α ι : Type*} [DecidableEq ι] (target : ℕ)
+7e9a16bd0804da	research/lean-bwt/LeanBwt/Cost.lean#L305-L306	prose		L	/-- Total steps equal the sum of the four step-case counts. -/ theorem elimToWidth_steps_eq_sum_cases {α ι : Type*} [DecidableEq ι] (target : ℕ)
+c8d820cac673f9	research/lean-bwt/LeanBwt/Cost.lean#L312-L313	prose		L	/-- Rows removed per step sum to `S.totalWidth - S'.totalWidth`. -/ theorem elimToWidth_removed_sum {α ι : Type*} [DecidableEq ι] (target : ℕ)
+b494daa7bc9b7b	research/lean-bwt/LeanBwt/Cost.lean#L320	prose		I	/-- From `WordIET.ofColumn L` of width `n`, rows removed sum to `n - S'.totalWidth`
+7ccf960cfafafa	research/lean-bwt/LeanBwt/Cost.lean#L322	prose		L	theorem elimToWidth_ofColumn_removed_sum {n : ℕ} {α : Type*} [LinearOrder α]
+bc1b0a72762521	research/lean-bwt/LeanBwt/Cost.lean#L329	prose		L	private theorem list_length_le_sum_of_pos (l : List ℕ) (hpos : ∀ w ∈ l, 0 < w) :
+17e63980159224	research/lean-bwt/LeanBwt/Cost.lean#L339-L340	prose		L	/-- Every step removes at least one row, so `steps ≤ rows removed sum`. -/ theorem elimToWidth_steps_le_removed_sum {α ι : Type*} [DecidableEq ι] (target : ℕ)
+e6172dde155ddd	research/lean-bwt/LeanBwt/Cost.lean#L349-L350	prose		L	/-- Piece-count conservation: `selfClose + equal = S.top.length - S'.top.length`. -/ theorem elimToWidth_piece_count {α ι : Type*} [DecidableEq ι] (target : ℕ)
+cf5f4afda8a7f8	research/lean-bwt/LeanBwt/Cost.lean#L357-L358	prose		L	/-- `elimToWidth` preserves `Represents π L` and positive piece word lengths. -/ theorem elimToWidth_represents {n : ℕ} {α ι : Type*} [DecidableEq ι] (target : ℕ)
+b3d05b0e3ffee8	research/lean-bwt/LeanBwt/Cost.lean#L379	prose		-	/-! ### Zorich batch count on a step trace -/
+8664f3bbfe4e2f	research/lean-bwt/LeanBwt/Cost.lean#L381	prose		-	/-- Auxiliary accumulator for `zorichBatches`: counts remaining batches given the previous
+a56163c54bf403	research/lean-bwt/LeanBwt/Cost.lean#L384	prose		-	def zorichBatchesAux : StepKind → List StepKind → ℕ
+bd2e21c6389048	research/lean-bwt/LeanBwt/Cost.lean#L390	prose		-	/-- Number of Zorich batches in a step-kind trace: maximal contiguous runs of `botWins` or
+4e2ec2da3576a2	research/lean-bwt/LeanBwt/Cost.lean#L392	prose		-	def zorichBatches : List StepKind → ℕ
+69b302a8a79050	research/lean-bwt/LeanBwt/Cost.lean#L396	prose		L	private theorem zorichBatchesAux_le (k : StepKind) (ks : List StepKind) :
+3f71ba1f684eda	research/lean-bwt/LeanBwt/Cost.lean#L404-L405	prose		L	/-- Zorich batching never produces more batches than individual steps. -/ theorem zorichBatches_le_length (ks : List StepKind) :
+67eaf4dde7c1e9	research/lean-bwt/LeanBwt/Cost.lean#L411	prose		L	private theorem zorichBatchesAux_ge_nonStrict (k : StepKind) (ks : List StepKind) :
+01bddad054edbd	research/lean-bwt/LeanBwt/Cost.lean#L419	prose		-	/-- Every non-strict step (`selfClose` or `equal`) forms its own batch, giving a lower bound
+1fb02ae74ff33b	research/lean-bwt/LeanBwt/Cost.lean#L421	prose		L	theorem zorichBatches_ge_nonStrict (ks : List StepKind) :
+f41f821e72ce52	research/lean-bwt/LeanBwt/Cost.lean#L427	prose		T	/-! ### Readout costs: tour length and total spelled length -/
+2fb93fe0b81c13	research/lean-bwt/LeanBwt/Cost.lean#L429	prose		IL	theorem flip_eval_lt {α ι : Type*} [DecidableEq ι] {S : WordIET α ι}
+6dc1af007b6d56	research/lean-bwt/LeanBwt/Cost.lean#L435	prose		IL	theorem wordAt_pos_of_lt {α ι : Type*} [DecidableEq ι] {S : WordIET α ι}
+72f04eb7fd7617	research/lean-bwt/LeanBwt/Cost.lean#L449	prose		-	/-- Minimal number of forward `S.flip.eval` transitions from row `p` needed to accumulate at
+43ebf3a249d4b2	research/lean-bwt/LeanBwt/Cost.lean#L451	prose		IT	def tourLength {α ι : Type*} [DecidableEq ι] (S : WordIET α ι)
+4029ef40460abd	research/lean-bwt/LeanBwt/Cost.lean#L463	prose		T	/-- Tour length of `tourReadout S p r n`: the number of `S.flip.eval` steps required after
+f8788f702ff208	research/lean-bwt/LeanBwt/Cost.lean#L465	prose		IT	def readoutTourLength {α ι : Type*} [DecidableEq ι] (S : WordIET α ι)
+6f1eea6de3c997	research/lean-bwt/LeanBwt/Cost.lean#L470-L471	prose		IT	/-- Total spelled length of `tourReadout S p r n`. -/ def spelledLength {α ι : Type*} [DecidableEq ι] (S : WordIET α ι) (p r n : ℕ) : ℕ :=
+d65d9540b8bb58	research/lean-bwt/LeanBwt/Cost.lean#L474-L475	prose		ITL	/-- Every tour step spells at least one symbol, so `tourLength ≤ rem`. -/ theorem tourLength_le {α ι : Type*} [DecidableEq ι] (S : WordIET α ι)
+b45e7132c41e64	research/lean-bwt/LeanBwt/Cost.lean#L490	prose		T	/-- `tourLength` steps of `tourWords` suffice to produce at least `rem` symbols, and taking
+585613b3ea84fb	research/lean-bwt/LeanBwt/Cost.lean#L493	prose		ITL	theorem tourWords_tourLength_spec {α ι : Type*} [DecidableEq ι] (S : WordIET α ι)
+9d83ec4a2f79bd	research/lean-bwt/LeanBwt/Cost.lean#L518	prose		T	/-- `tourReadout` emits the exact same `n` symbols when `tourWords` stops after
+f031899986a99e	research/lean-bwt/LeanBwt/Cost.lean#L520	prose		ITL	theorem tourReadout_eq_take_tourLength {α ι : Type*} [DecidableEq ι] (S : WordIET α ι)
+49937c0c828191	research/lean-bwt/LeanBwt/Cost.lean#L535-L536	prose		L	/-- Total spelled length equals `n` for any represented state `S` and tracked start `(p, r)`. -/ theorem spelledLength_eq {n : ℕ} {α ι : Type*} [DecidableEq ι]
+d4b904fec9401f	research/lean-bwt/LeanBwt/Cost.lean#L545-L546	prose		BL	/-- Total spelled length equals `n` for any non-empty BWT block `t : Fin n → α`. -/ theorem spelledLength_bwt {n : ℕ} [NeZero n] {α ι : Type*} [LinearOrder α] [DecidableEq ι]
+a1bfe4a036dced	research/lean-bwt/LeanBwt/Cost.lean#L556	prose		TV	/-! ### Single-cycle identities: return-word partition and `readoutTourLength = m` -/
+b448ea28fc2f0c	research/lean-bwt/LeanBwt/Cost.lean#L558	prose		ITL	private theorem tourWords_length_succ {α ι : Type*} [DecidableEq ι] (S : WordIET α ι)
+066064116a4623	research/lean-bwt/LeanBwt/Cost.lean#L564	prose		ITL	private theorem tourLength_le_of_le_tourWords {α ι : Type*} [DecidableEq ι] (S : WordIET α ι)
+448889aceed130	research/lean-bwt/LeanBwt/Cost.lean#L585	prose		T	/-- Exact characterization of `tourLength`: it is the unique `k` such that `k` steps produce
+0652e1744e9ca4	research/lean-bwt/LeanBwt/Cost.lean#L587	prose		ITL	theorem tourLength_eq_of_bounds {α ι : Type*} [DecidableEq ι] (S : WordIET α ι)
+7d831bf10bdd80	research/lean-bwt/LeanBwt/Cost.lean#L600	prose		-	/-- Stepping `k` times under `S.flip.eval` agrees with `(firstReturn π [0, m)).symm^[k]`
+aee46d5437081f	research/lean-bwt/LeanBwt/Cost.lean#L602	prose		TL	private theorem tourWords_iterate_firstReturn {n : ℕ} {α ι : Type*} [DecidableEq ι]
+ba9a950f7558ff	research/lean-bwt/LeanBwt/Cost.lean#L644-L645	prose		TL	/-- Right-append recurrence for `(tourWords S q (k + 1)).length`. -/ private theorem tourWords_length_succ_right {n : ℕ} {α ι : Type*} [DecidableEq ι]
+fd4cf5e941dab7	research/lean-bwt/LeanBwt/Cost.lean#L689-L690	prose		ITL	/-- Monotonicity of `(tourWords S p k).length` in `k`. -/ private theorem tourWords_length_mono {α ι : Type*} [DecidableEq ι] (S : WordIET α ι)
+f73fd94e90aa18	research/lean-bwt/LeanBwt/Cost.lean#L709-L710	prose		ITL	/-- Locate the excursion index `j < k` containing any offset `d < (tourWords S p k).length`. -/ private theorem exists_excursion_of_lt {α ι : Type*} [DecidableEq ι] (S : WordIET α ι)
+efff566249da9e	research/lean-bwt/LeanBwt/Cost.lean#L723-L724	prose		L	/-- Any offset `d` with `π.symm^[d] x ∈ [0, m)` cannot lie strictly inside an excursion. -/ private theorem eq_excursion_start_of_mem {n : ℕ} {α ι : Type*} [DecidableEq ι]
+738d4d1a315697	research/lean-bwt/LeanBwt/Cost.lean#L752	prose		-	/-- Before `φ = (firstReturn π [0, m)).symm` returns to `x`, all intermediate `π.symm`-iterates
+ca7749c74fc0ae	research/lean-bwt/LeanBwt/Cost.lean#L754	prose		TL	private theorem tourWords_length_injective_visits {n : ℕ} {α ι : Type*} [DecidableEq ι]
+80f64e130e1fdc	research/lean-bwt/LeanBwt/Cost.lean#L784	prose		TLV	/-- **Single-cycle partition and tour-length theorem:** if `S.Represents π L` on `[0, m)` with
+eff434d8be1180	research/lean-bwt/LeanBwt/Cost.lean#L791	prose		TLV	theorem tourLength_eq_totalWidth_of_singleCycle {n : ℕ} {α ι : Type*} [DecidableEq ι]
+65d41de2272ff1	research/lean-bwt/LeanBwt/Elimination.lean#L6	prose		-	/-!
+5b1ac25c08534a	research/lean-bwt/LeanBwt/Elimination.lean#L23-L24	prose		-	/-- Insert `x` immediately after the first occurrence of `y` in `l`. -/ def insertAfter {ι : Type*} [DecidableEq ι] : List ι → ι → ι → List ι
+ec64dd31929c46	research/lean-bwt/LeanBwt/Elimination.lean#L32	prose		L	private theorem locate_append_left (width : ι → ℕ) (l₁ l₂ : List ι) {k : ℕ}
+2c22813ef8ac0d	research/lean-bwt/LeanBwt/Elimination.lean#L36	prose		L	private theorem locate_append_right (width : ι → ℕ) (l₁ l₂ : List ι) {k : ℕ}
+0b91ab012843df	research/lean-bwt/LeanBwt/Elimination.lean#L42	prose		L	private theorem locate_cons_lt (width : ι → ℕ) (a : ι) (as : List ι) {k : ℕ}
+58755961039c6a	research/lean-bwt/LeanBwt/Elimination.lean#L47	prose		L	private theorem locate_cons_ge (width : ι → ℕ) (a : ι) (as : List ι) {k : ℕ}
+46eff748b0eff8	research/lean-bwt/LeanBwt/Elimination.lean#L51	prose		IL	private theorem eval_of_locate {α : Type*} (S : WordIET α ι) {k : ℕ} {a : ι} {off : ℕ}
+c0dd5d5b4f8f8c	research/lean-bwt/LeanBwt/Elimination.lean#L56	prose		L	private theorem insertAfter_middle {l₁ l₂ : List ι} {y x : ι} (h : y ∉ l₁) :
+c0766f887a8a6f	research/lean-bwt/LeanBwt/Elimination.lean#L65	prose		L	private theorem replace_middle {l₁ l₂ : List ι} {y x : ι} (h : y ∉ l₁) :
+1d9145900e2f82	research/lean-bwt/LeanBwt/Elimination.lean#L77	prose		L	private theorem map_update_of_notMem {l : List ι} {w : ι → ℕ} {a : ι} (ha : a ∉ l) (v : ℕ) :
+b34e71db00856e	research/lean-bwt/LeanBwt/Elimination.lean#L83	prose		L	private theorem locate_update_of_notMem {l : List ι} {w : ι → ℕ} {a : ι} (ha : a ∉ l) (v k : ℕ) :
+f6f11170c506b7	research/lean-bwt/LeanBwt/Elimination.lean#L92	prose		L	private theorem startOf_update_of_notMem {l : List ι} {w : ι → ℕ} {a : ι} (ha : a ∉ l) (v : ℕ)
+e26581d5df2afe	research/lean-bwt/LeanBwt/Elimination.lean#L102	prose		L	private theorem nodup_split_tail {l : List ι} (hnd : l.Nodup) (hne : l ≠ []) :
+e9450ea3b64585	research/lean-bwt/LeanBwt/Elimination.lean#L110	prose		L	private theorem nodup_split_mem {l : List ι} (hnd : l.Nodup) {a : ι} (ha : a ∈ l) :
+e1c1ed10d167e4	research/lean-bwt/LeanBwt/Elimination.lean#L120	prose		L	private theorem nodup_perm_insertAfter {l₁ l₂ : List ι} {y x : ι}
+03d02b84b18c9b	research/lean-bwt/LeanBwt/Elimination.lean#L134	prose		L	private theorem mem_dropLast_of_ne {l : List ι} (hne : l ≠ []) {a : ι}
+bd605cdeae80cc	research/lean-bwt/LeanBwt/Elimination.lean#L139	prose		L	private theorem startOf_getLast_eq (width : ι → ℕ) {l : List ι} (hnd : l.Nodup) (hne : l ≠ []) :
+55c822c115232f	research/lean-bwt/LeanBwt/Elimination.lean#L152	prose		I	/-- One right-end elimination step on `S`: compare the last piece `x` of `top` and the last
+fd36b82a88b4f1	research/lean-bwt/LeanBwt/Elimination.lean#L162	prose		I	def step [DecidableEq ι] (S : WordIET α ι) : WordIET α ι :=
+a3587362cfac4c	research/lean-bwt/LeanBwt/Elimination.lean#L191	prose		IL	private theorem step_of_top_nil [DecidableEq ι] {S : WordIET α ι} (htop : S.top = []) :
+91b29391e778f6	research/lean-bwt/LeanBwt/Elimination.lean#L196	prose		IL	private theorem step_of_selfClose [DecidableEq ι] {S : WordIET α ι}
+e504066dd6eec2	research/lean-bwt/LeanBwt/Elimination.lean#L207	prose		IL	private theorem step_of_botWins [DecidableEq ι] {S : WordIET α ι}
+6ca73863457462	research/lean-bwt/LeanBwt/Elimination.lean#L226	prose		IL	private theorem step_of_topWins [DecidableEq ι] {S : WordIET α ι}
+e70899202f4bf1	research/lean-bwt/LeanBwt/Elimination.lean#L248	prose		IL	private theorem step_of_equal [DecidableEq ι] {S : WordIET α ι}
+82307f74269993	research/lean-bwt/LeanBwt/Elimination.lean#L272	prose		IL	private theorem totalWidth_eq_top_dropLast_add (S : WordIET α ι) (htop : S.top ≠ []) :
+368f20fe6c0ac7	research/lean-bwt/LeanBwt/Elimination.lean#L278	prose		IL	private theorem totalWidth_eq_bot_dropLast_add {S : WordIET α ι} (hS : S.WellFormed)
+738f4bc47038d1	research/lean-bwt/LeanBwt/Elimination.lean#L284	prose		IL	private theorem bot_ne_nil {S : WordIET α ι} (hS : S.WellFormed) (htop : S.top ≠ []) :
+3bf5c52adda656	research/lean-bwt/LeanBwt/Elimination.lean#L288-L289	prose		-	/-- The active prefix `{ j : Fin n | j.val < m }` of rows retained at stage `m`. -/ abbrev activePrefix (n m : ℕ) : Set (Fin n) :=
+94715de7a9b029	research/lean-bwt/LeanBwt/Elimination.lean#L292	prose		I	/-- The induction invariant: `S` is a well-formed `WordIET` on `m = S.totalWidth ≤ n` rows
+3bf456f91c32b2	research/lean-bwt/LeanBwt/Elimination.lean#L295	prose		-	structure Represents [DecidableEq ι] {n : ℕ}
+4be5a4500d3df1	research/lean-bwt/LeanBwt/Elimination.lean#L304-L305	prose		BL	/-- Base case: `ofColumn L` represents `(lf L, L)` on all `n` rows. -/ theorem ofColumn_represents {n : ℕ} [LinearOrder α] (L : Fin n → α) :
+d55820d91c73f8	research/lean-bwt/LeanBwt/Elimination.lean#L316-L317	prose		IL	/-- One elimination step preserves well-formedness. -/ theorem step_wellFormed [DecidableEq ι] {S : WordIET α ι} (hS : S.WellFormed) :
+a73ccfcc3bdf85	research/lean-bwt/LeanBwt/Elimination.lean#L392-L393	prose		IL	/-- One elimination step preserves positivity of every active piece's word length. -/ theorem step_word_pos [DecidableEq ι] {S : WordIET α ι} (hS : S.WellFormed)
+5139f2e65d4763	research/lean-bwt/LeanBwt/Elimination.lean#L427	prose		-	/-- Exact width drop: for any non-empty well-formed `S`, one step removes
+685e83dbfb47a6	research/lean-bwt/LeanBwt/Elimination.lean#L429	prose		IL	theorem step_totalWidth [DecidableEq ι] {S : WordIET α ι} (hS : S.WellFormed)
+69c8b7530b338a	research/lean-bwt/LeanBwt/Elimination.lean#L478-L479	prose		IL	/-- Shared conclusion for an unchanged piece `a` whose image stays inside `[0, S.step.totalWidth)`. -/ private theorem unchanged_step_spec [DecidableEq ι] {S : WordIET α ι} {k off : ℕ} {a : ι}
+6d2de3d390da2c	research/lean-bwt/LeanBwt/Elimination.lean#L496-L497	prose		IL	/-- Purely combinatorial step specification (Case 1: `x = y`, self-closing). -/ private theorem step_spec_selfClose [DecidableEq ι] {S : WordIET α ι} (hS : S.WellFormed)
+96a6df5d64547d	research/lean-bwt/LeanBwt/Elimination.lean#L528-L529	prose		IL	/-- Purely combinatorial step specification (Case 2: `x ≠ y`, `aw < bw`, bottom wins). -/ private theorem step_spec_botWins [DecidableEq ι] {S : WordIET α ι} (hS : S.WellFormed)
+c3e7877d4de0e0	research/lean-bwt/LeanBwt/Elimination.lean#L673-L674	prose		IL	/-- Purely combinatorial step specification (Case 3: `x ≠ y`, `bw < aw`, top wins). -/ private theorem step_spec_topWins [DecidableEq ι] {S : WordIET α ι} (hS : S.WellFormed)
+229b9876b497c7	research/lean-bwt/LeanBwt/Elimination.lean#L791-L792	prose		IL	/-- Purely combinatorial step specification (Case 4: `x ≠ y`, `aw = bw`, equal). -/ private theorem step_spec_equal [DecidableEq ι] {S : WordIET α ι} (hS : S.WellFormed)
+d975eb62a63808	research/lean-bwt/LeanBwt/Elimination.lean#L911-L912	prose		IL	/-- Unified purely combinatorial specification of one elimination step on `[0, S.step.totalWidth)`. -/ theorem step_eval_wordAt [DecidableEq ι] {S : WordIET α ι} (hS : S.WellFormed)
+9a741716d4184d	research/lean-bwt/LeanBwt/Elimination.lean#L933	prose		IL	/-- Main induction-step theorem: one elimination step preserves the first-return map and the
+bcfc26306193ff	research/lean-bwt/LeanBwt/Elimination.lean#L935	prose		L	theorem step_represents [DecidableEq ι] {n : ℕ} {π : Equiv.Perm (Fin n)} {L : Fin n → α}
+abd01c5679ba48	research/lean-bwt/LeanBwt/Elimination.lean#L974	prose		-	/-- Purely combinatorial self-closing characterization: when `x = y`, every row `p` in the
+b22e42c720f1d1	research/lean-bwt/LeanBwt/Elimination.lean#L976	prose		IL	theorem selfClose_eval_eq [DecidableEq ι] {S : WordIET α ι} (hS : S.WellFormed)
+07c0f674fcfece	research/lean-bwt/LeanBwt/Elimination.lean#L998	prose		-	/-- Self-closing step: when the two right-end pieces coincide (`x = y`), every row `i` in the
+910414632c2e5c	research/lean-bwt/LeanBwt/Elimination.lean#L1002	prose		L	theorem selfClose_orbit [DecidableEq ι] {n : ℕ} {π : Equiv.Perm (Fin n)} {L : Fin n → α}
+615115ad81a92e	research/lean-bwt/LeanBwt/Elimination.lean#L1017	prose		-	/-- Preimage bound when `x ≠ y`: any row `p` in the removed suffix
+8aee9cca4a7ae0	research/lean-bwt/LeanBwt/Elimination.lean#L1020	prose		IL	theorem preimage_in_removed_suffix [DecidableEq ι] {S : WordIET α ι} (hS : S.WellFormed)
+8110ee02a1644e	research/lean-bwt/LeanBwt/Elimination.lean#L1063	prose		-	/-- Monotonicity of word lengths on surviving rows: if `p < S.step.totalWidth`, the length of
+d700cf97c65b8a	research/lean-bwt/LeanBwt/Elimination.lean#L1065	prose		IL	theorem wordAt_length_le_step [DecidableEq ι] {S : WordIET α ι} (hS : S.WellFormed)
+612e3623b6fd17	research/lean-bwt/LeanBwt/FirstReturn.lean#L9	prose		-	/-!
+b4d93d9501c462	research/lean-bwt/LeanBwt/FirstReturn.lean#L28	prose		-	/-- Every element of a subset `S` returns to `S` in finitely many positive iterates of a
+0e4886b8fea8cf	research/lean-bwt/LeanBwt/FirstReturn.lean#L30	prose		L	theorem exists_return (π : Equiv.Perm α) {S : Set α} {x : α} (hx : x ∈ S) :
+8fd45310612ee4	research/lean-bwt/LeanBwt/FirstReturn.lean#L40-L41	prose		I	/-- The first-return time `r_S(x) = min { k ≥ 1 | π^[k] x ∈ S }` of `x ∈ S` under `π`. -/ def firstReturnTime (π : Equiv.Perm α) (S : Set α) [DecidablePred (· ∈ S)]
+863b36048a44df	research/lean-bwt/LeanBwt/FirstReturn.lean#L45-L46	prose		L	/-- `firstReturnTime` is strictly positive. -/ theorem firstReturnTime_pos (π : Equiv.Perm α) (S : Set α) [DecidablePred (· ∈ S)]
+ae727eeed9c623	research/lean-bwt/LeanBwt/FirstReturn.lean#L50-L51	prose		L	/-- Applying `π` `firstReturnTime` times lands back in `S`. -/ theorem iterate_firstReturnTime_mem (π : Equiv.Perm α) (S : Set α) [DecidablePred (· ∈ S)]
+7c4b5a823aa147	research/lean-bwt/LeanBwt/FirstReturn.lean#L55-L56	prose		L	/-- No strictly earlier positive iterate lands in `S`. -/ theorem iterate_notMem_of_lt_firstReturnTime (π : Equiv.Perm α) (S : Set α)
+86eda6f39a473a	research/lean-bwt/LeanBwt/FirstReturn.lean#L61-L62	prose		L	/-- Uniqueness characterization of `firstReturnTime`. -/ theorem firstReturnTime_eq_of_spec (π : Equiv.Perm α) (S : Set α) [DecidablePred (· ∈ S)]
+6c6a6b3ed73ca5	research/lean-bwt/LeanBwt/FirstReturn.lean#L73-L74	prose		BL	/-- Cancelling `j` forward and backward iterates of a permutation. -/ theorem perm_iterate_symm_iterate (π : Equiv.Perm α) (j : ℕ) (x : α) :
+66cdad5c762b0f	research/lean-bwt/LeanBwt/FirstReturn.lean#L83-L84	prose		BL	/-- Cancelling `j` backward and forward iterates of a permutation. -/ theorem perm_symm_iterate_iterate (π : Equiv.Perm α) (j : ℕ) (x : α) :
+ef8a47ff468452	research/lean-bwt/LeanBwt/FirstReturn.lean#L89-L90	prose		L	/-- `π.symm^[j] (π^[k] x) = π^[k - j] x` whenever `j ≤ k`. -/ theorem symm_iterate_iterate_eq (π : Equiv.Perm α) {j k : ℕ} (hjk : j ≤ k) (x : α) :
+fb4ccf00f4c8d5	research/lean-bwt/LeanBwt/FirstReturn.lean#L95	prose		I	/-- Reversibility of first return: `firstReturnTime π.symm S (π^[r] x) = r` and `π.symm^[r]`
+c143c812d2a053	research/lean-bwt/LeanBwt/FirstReturn.lean#L97	prose		L	theorem firstReturn_symm_comp (π : Equiv.Perm α) (S : Set α) [DecidablePred (· ∈ S)]
+024f955812a369	research/lean-bwt/LeanBwt/FirstReturn.lean#L114	prose		I	/-- The first-return map `π_S : Equiv.Perm S` sending each `x ∈ S` to `π^[r_S(x)] x`.
+5216345eb28cdd	research/lean-bwt/LeanBwt/FirstReturn.lean#L116	prose		-	def firstReturn (π : Equiv.Perm α) (S : Set α) [DecidablePred (· ∈ S)] : Equiv.Perm S where
+ba53ed36b6259f	research/lean-bwt/LeanBwt/FirstReturn.lean#L123	prose		-	/-- The forward-order return word carried by `x ∈ S`: the labels `L (π^[j] x)` for
+042acfe42746ca	research/lean-bwt/LeanBwt/FirstReturn.lean#L126	prose		-	def returnWord (π : Equiv.Perm α) (L : α → β) (S : Set α) [DecidablePred (· ∈ S)]
+4cb2d47201f5d5	research/lean-bwt/LeanBwt/FirstReturn.lean#L130	prose		-	/-- The length of `returnWord` equals `firstReturnTime`. -/
+858c63ea289a64	research/lean-bwt/LeanBwt/FirstReturn.lean#L132	prose		L	theorem returnWord_length (π : Equiv.Perm α) (L : α → β) (S : Set α) [DecidablePred (· ∈ S)]
+065840d9c80c8f	research/lean-bwt/LeanBwt/FirstReturn.lean#L136-L137	prose		L	/-- Indexing into `returnWord`: position `u` holds `L (π^[r - 1 - u] x)`. -/ theorem returnWord_getElem (π : Equiv.Perm α) (L : α → β) (S : Set α) [DecidablePred (· ∈ S)]
+a553009aef6283	research/lean-bwt/LeanBwt/FirstReturn.lean#L142	prose		I	/-- On `Set.univ`, the first-return time is `1`, the first-return map is `π`, and the return
+f6dbe243e72d00	research/lean-bwt/LeanBwt/FirstReturn.lean#L144	prose		L	theorem firstReturnTime_univ (π : Equiv.Perm α) (x : α) :
+fb3ea3d8bfdc7d	research/lean-bwt/LeanBwt/FirstReturn.lean#L148-L149	prose		IL	/-- On `Set.univ`, the first-return map agrees with `π`. -/ theorem firstReturn_univ_val (π : Equiv.Perm α) (x : α) :
+17cd0cc2789fc9	research/lean-bwt/LeanBwt/FirstReturn.lean#L153-L154	prose		L	/-- On `Set.univ`, the return word is the singleton `[L x]`. -/ theorem returnWord_univ (π : Equiv.Perm α) (L : α → β) (x : α) :
+7094413d386973	research/lean-bwt/LeanBwt/FirstReturn.lean#L158	prose		I	/-- Tower property (one-step case): if `T ⊆ S`, `x ∈ T`, and the first return of `x` to `S`
+486eaba528ef1f	research/lean-bwt/LeanBwt/FirstReturn.lean#L161	prose		L	theorem firstReturn_subset_one (π : Equiv.Perm α) (L : α → β) {S T : Set α}
+57c18e14562e6c	research/lean-bwt/LeanBwt/FirstReturn.lean#L177	prose		-	/-- Tower property (two-step case): if `T ⊆ S`, `x ∈ T`, `y = π_S(x) ∉ T`, and `π_S(y) ∈ T`,
+073f9384c24ef7	research/lean-bwt/LeanBwt/FirstReturn.lean#L180	prose		L	theorem firstReturn_subset_two (π : Equiv.Perm α) (L : α → β) {S T : Set α}
+074fd50fbfa87b	research/lean-bwt/LeanBwt/FirstReturn.lean#L227	prose		I	/-- A fixed point `x ∈ S` of the first-return map `firstReturn π S` has first-return time equal
+821ad7f2acdbd5	research/lean-bwt/LeanBwt/FirstReturn.lean#L229	prose		L	theorem firstReturnTime_eq_minimalPeriod_of_fixed (π : Equiv.Perm α) (S : Set α)
+a6e466cbef7ba8	research/lean-bwt/LeanBwt/FirstReturn.lean#L244	prose		-	/-- Reading out a closed orbit: if `x ∈ S` is a fixed point of `firstReturn π S` with return
+c61899234e738d	research/lean-bwt/LeanBwt/FirstReturn.lean#L247	prose		L	theorem returnWord_fixed_getElem (π : Equiv.Perm α) (L : α → β) (S : Set α)
+16f82722614dec	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L5	prose		-	/-!
+bd53d63061ad98	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L22	prose		-	/-! ## 1.
+475d66e4be6102	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L22	prose		-	Family D: Inline-word concatenation bins & packed 7-byte concat -/
+5ad850e6cee65d	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L24	prose		-	structure InlinePutCounts where
+ad0c39d7e8ae49	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L32	prose		-	def InlinePutCounts.total (c : InlinePutCounts) : ℕ :=
+4fd5d63af7f10d	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L35	prose		-	def classifyPut (c : InlinePutCounts) (sumLen : ℕ) : InlinePutCounts :=
+bdf355c109b9de	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L42	prose		-	def inlinePutCountsOf : List ℕ → InlinePutCounts
+c60bd27d69d540	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L46	prose		L	theorem classifyPut_total (c : InlinePutCounts) (s : ℕ) :
+846fad1effd776	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L51	prose		L	theorem inlinePutCountsOf_total (xs : List ℕ) :
+c91eb0d9ef54ae	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L58-L59	prose		-	/-- Packed little-endian encoding of a byte list into a natural number (register word). -/ def packLE : List ℕ → ℕ
+8b8daaba7dfc8f	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L63	prose		-	/-- Concatenation in packed 64-bit register form equals `List.append` on bytes:
+25c672c12bbda5	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L65	prose		L	theorem inline7_concat_eq (x y : List ℕ) :
+d833c30d9dd6bd	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L73-L74	prose		L	/-- When `|x| + |y| ≤ 7`, the packed result fits strictly below `2^56` (leaving 8 bits for length). -/ theorem packLE_lt_pow (x : List ℕ) : packLE x < 256 ^ x.length := by
+8677ca41fe86aa	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L82	prose		L	theorem inline7_fits_56bits (x y : List ℕ) (h : x.length + y.length ≤ 7) :
+6e064ed3a6d6f7	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L90	prose		-	/-! ## 2.
+f281fb3c7bd6cf	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L90	prose		-	Family D5: Seal band classification -/
+17ab2fc4262a03	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L92	prose		-	structure SealBandCounts where
+801ee718b92eb8	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L98	prose		-	def SealBandCounts.total (c : SealBandCounts) : ℕ :=
+c998baf7a198c6	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L101	prose		-	def classifyBand (inlineLimit : ℕ) (c : SealBandCounts) (wlen : ℕ) : SealBandCounts :=
+d4c9de7c9613f9	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L106	prose		-	def sealBandCountsOf (inlineLimit : ℕ) : List ℕ → SealBandCounts
+42e24abdb21687	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L110	prose		L	theorem classifyBand_total (inlineLimit : ℕ) (c : SealBandCounts) (w : ℕ) :
+9ce29db161279c	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L115	prose		L	theorem sealBandCountsOf_total (inlineLimit : ℕ) (ws : List ℕ) :
+f871bf41730e70	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L122	prose		-	/-! ## 3.
+71e9b559bd2ecd	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L122	prose		MB	Family B2: Two-literal composed MTF prefix rotation (`PAIR_SHUF16`) -/
+4d0812ca6a5953	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L124-L125	prose		M	/-- One MTF prefix move pulling index `s` to position 0 (list model). -/ def mtfStep (s : ℕ) (L : List ℕ) : List ℕ :=
+12fb5cacfb93b7	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L130	prose		ML	theorem mtfStep_length (s : ℕ) (L : List ℕ) :
+59efe9f44ed60d	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L137-L138	prose		MB	/-- Pure index permutation induced by one MTF move pulling `s` to 0. -/ def mtfIdx (s i : ℕ) : ℕ :=
+932e9ad5a3f958	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L143-L144	prose		M	/-- Composed 2-literal index map `mtfIdx s1 (mtfIdx s2 i)` (emitted by `PAIR_SHUF16`). -/ def pairIdx (s1 s2 i : ℕ) : ℕ :=
+0980730db9efda	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L147	prose		S	/-- Every composed pair with `s1 ≤ 15` and `s2 ≤ 15` leaves every slot `i ≥ 16` fixed:
+8a334d64c81c17	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L149	prose		L	theorem pairIdx_fixes_ge16 (s1 s2 i : ℕ) (h1 : s1 ≤ 15) (h2 : s2 ≤ 15) (hi : 16 ≤ i) :
+e92dab8eefbf30	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L155	prose		-	/-- Every composed pair with `s1, s2 ≤ 15` stays closed inside `[0..15]`:
+362ffcb1d81272	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L157	prose		L	theorem pairIdx_maps_lt16 (s1 s2 i : ℕ) (h1 : s1 ≤ 15) (h2 : s2 ≤ 15) (hi : i < 16) :
+cfe76369fd5bf2	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L163-L164	prose		ML	/-- Exact list-level equivalence: indexing the MTF list through `mtfIdx s` equals `mtfStep s`. -/ theorem getElem_mtfStep (s i : ℕ) (L : List ℕ) (hs : s < L.length) (hi : i < L.length) :
+3d3cc04d7b40be	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L186-L187	prose		L	/-- Composed 2-literal equivalence: pulling `s1` then `s2` equals indexing `L` through `pairIdx s1 s2`. -/ theorem pair_rot_eq (s1 s2 i : ℕ) (L : List ℕ)
+53fd09c6d6c22b	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L199-L200	prose		-	/-- Non-overlapping greedy count of `(s0 ≤ 16 && s1 ≤ 16)` literal pairs (1-based `sym` index `s ∈ 2..256`). -/ def countNear16Pairs : List ℕ → ℕ
+db8b1d2df248b3	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L206-L207	prose		-	/-- Non-overlapping greedy count of `(s0 ≤ 7 && s1 ≤ 7 && s2 ≤ 7)` literal triples. -/ def countNear7Triples : List ℕ → ℕ
+1c8f29eb3f02dc	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L213-L214	prose		-	/-- Count of 64-symbol words (with ≥1 literal) whose literals all satisfy `s ≤ 16`. -/ def countNear16Words (symBlocks : List (List ℕ)) : ℕ :=
+4e8b4acc5a893d	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L219	prose		-	/-! ## 4.
+8efbcc8a666976	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L219	prose		F	Family G1: Partitioned `first_long` code-space spelling invariance -/
+91cd26dacfb68c	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L221	prose		W	/-- Permuting codes by a bijection `perm` while updating the dictionary identically preserves
+30949050d4139f	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L223	prose		L	theorem firstLongPartition_eq {α : Type*} (perm : ℕ ≃ ℕ)
+7a8559d2ed165f	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L231	prose		-	/-- Partition property: if `firstLong` separates short codes (`< firstLong`) from long codes
+49bd98ae503698	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L234	prose		L	theorem firstLong_iff (perm : ℕ ≃ ℕ) (isLong : ℕ → Bool) (firstLong : ℕ)
+beebfdcf56ac86	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L239	prose		-	/-! ## 5.
+2a22b53eaac5a7	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L239	prose		-	Family D1 (`BM8`): 32-byte inline tape-access bounds -/
+6764177aeab6f1	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L241	prose		-	/-- Whenever `1 ≤ m ≤ 32`, `1 ≤ n ≤ 32`, `pa, pb ≤ limit`, `p + m + n ≤ limit`,
+61471c4b2f71c8	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L244	prose		L	theorem bm8_inline32_bounds (pa pb p m n limit vlen : ℕ)
+6ab443ffed312b	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L253	prose		-	/-! ## 6.
+f84776784b4a39	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L253	prose		-	Family D9 (`V6c`): Hoisted construction bounds -/
+6e963e3370aff9	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L255-L256	prose		L	/-- A gap word (`0`) always has its tape offset (`word &&& (524288 - 1)`) within `limit`. -/ theorem v6c_gap_word_in_limit (limit : ℕ) :
+81f37b9a880499	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L260	prose		-	/-- Any atom word `524288 ||| c` with `c < 256` masks to `c`, which lies within `limit`
+58b2649c88157b	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L262	prose		L	theorem v6c_atom_word_in_limit (c limit : ℕ) (hc : c < 256) (hlim : 255 ≤ limit) :
+800ceb74e4e1cf	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L271	prose		I	/-- Sequential node creation starting at `nodes = ns + 1` (after allocating strips `1..=ns`)
+8c53deb9ba0997	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L274	prose		L	theorem v6c_append_lt_nodes (ns id tail : ℕ) (hid : id ≤ ns) (htail : tail ≤ ns) :
+6e30b50a9d3ee2	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L278	prose		L	theorem v6c_fresh_node_bounds (nodes tail : ℕ) (htail : tail < nodes) :
+410e4fd92625a3	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L282	prose		-	/-! ## 7.
+fb0107e27ae9a1	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L282	prose		DI	Family I1b: Stride-2 magic scan coverage & canonical `q4` stripe ownership -/
+083cfc60d29369	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L284-L285	prose		-	/-- Canonical stride-2 byte offset covering bit `b` with `8 ≤ q2 * 8 - b ≤ 23`. -/ def i1bQ2 (b : ℕ) : ℕ := ((b + 23) / 16) * 2
+b3e0206754b9b4	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L287-L288	prose		D	/-- Canonical stride-4 byte offset used by `src/pooled.rs` `PAT32` (`1 ≤ q4 * 8 - b ≤ 32`). -/ def i1bQ4 (b : ℕ) : ℕ := ((b + 32) / 32) * 4
+0e505fc38211a1	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L290	prose		-	/-- For every bit position `b`:
+406fff0c575b50	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L295	prose		L	theorem i1b_q2_covers_and_q4_matches (b : ℕ) :
+324a18ac8a5c9e	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L306	prose		I	/-- Stripe filter equivalence: for any stripe `(from, to]` (both multiples of 4) and any
+3bb7f764a0d79d	research/lean-bwt/LeanBwt/HillClimbCounts.lean#L309	prose		IL	theorem i1b_stripe_filter_iff (b from_ to_ : ℕ)
+53444735d3271f	research/lean-bwt/LeanBwt/IET.lean#L6	prose		-	/-!
+e6671f3cdb310c	research/lean-bwt/LeanBwt/IET.lean#L21-L22	prose		-	/-- Locate the unique piece and intra-piece offset containing row `k` in an ordered tiling. -/ def locate {ι : Type*} (width : ι → ℕ) : List ι → ℕ → Option (ι × ℕ)
+660388e393fed6	research/lean-bwt/LeanBwt/IET.lean#L26-L27	prose		-	/-- The starting coordinate of piece `a` in an ordered tiling `order`. -/ def startOf {ι : Type*} [DecidableEq ι] (order : List ι) (width : ι → ℕ) (a : ι) : ℕ :=
+54dbf96778b972	research/lean-bwt/LeanBwt/IET.lean#L34-L35	prose		L	/-- `locate` distributes cleanly across list concatenation `++`. -/ theorem locate_append (width : ι → ℕ) (l₁ l₂ : List ι) (k : ℕ) :
+b3da378a283bc7	research/lean-bwt/LeanBwt/IET.lean#L53-L54	prose		L	/-- `locate` returns `none` iff `k` is at least the total tiled width. -/ theorem locate_eq_none_iff (width : ι → ℕ) (l : List ι) (k : ℕ) :
+06ffd3bf9d712d	research/lean-bwt/LeanBwt/IET.lean#L66-L67	prose		L	/-- `startOf` on `a :: as` unfolds by comparing against `a`. -/ theorem startOf_cons [DecidableEq ι] (width : ι → ℕ) (b : ι) (bs : List ι) (a : ι) :
+78b24661c508c4	research/lean-bwt/LeanBwt/IET.lean#L74-L75	prose		L	/-- `startOf` for the first occurrence of `a` after a prefix `l₁` not containing `a`. -/ theorem startOf_append_of_notMem [DecidableEq ι] (width : ι → ℕ) {l₁ l₂ : List ι} {a : ι}
+9efdff28c5d9c7	research/lean-bwt/LeanBwt/IET.lean#L86-L87	prose		L	/-- `startOf` for `a ∈ l₁` is unaffected by appending `l₂`. -/ theorem startOf_append_of_mem [DecidableEq ι] (width : ι → ℕ) {l₁ l₂ : List ι} {a : ι}
+3222c6c23032e2	research/lean-bwt/LeanBwt/IET.lean#L99-L100	prose		L	/-- `startOf` of `a` in `l₁ ++ a :: l₂` when `a ∉ l₁`. -/ theorem startOf_middle [DecidableEq ι] (width : ι → ℕ) {l₁ l₂ : List ι} {a : ι} (h : a ∉ l₁) :
+036320a9902b93	research/lean-bwt/LeanBwt/IET.lean#L104	prose		-	/-- For a duplicate-free list `l`, `locate width l k = some (a, off)` iff `a ∈ l`,
+1ed70e787191d4	research/lean-bwt/LeanBwt/IET.lean#L106	prose		L	theorem locate_eq_some_iff [DecidableEq ι] (width : ι → ℕ) {l : List ι} (hnd : l.Nodup)
+60ea21bf2d6bd5	research/lean-bwt/LeanBwt/IET.lean#L145-L146	prose		L	/-- Every piece `a ∈ l` fits inside `(l.map width).sum`: `startOf l width a + width a ≤ sum`. -/ theorem startOf_add_width_le [DecidableEq ι] (width : ι → ℕ) {l : List ι} (hnd : l.Nodup)
+d5526f9de07823	research/lean-bwt/LeanBwt/IET.lean#L156-L157	prose		L	/-- A piece `a ∈ l` with positive width has `locate width l (startOf l width a + off) = some (a, off)`. -/ theorem locate_startOf_add [DecidableEq ι] (width : ι → ℕ) {l : List ι} (hnd : l.Nodup)
+3c26c5da8d546b	research/lean-bwt/LeanBwt/IET.lean#L162-L163	prose		L	/-- `startOf` equals the sum of widths of pieces strictly preceding `a` in `l`. -/ theorem startOf_eq_sum_take [DecidableEq ι] (width : ι → ℕ) {l : List ι} (hnd : l.Nodup)
+fcc0c6471be516	research/lean-bwt/LeanBwt/IET.lean#L178	prose		I	/-- A discrete weighted interval exchange on rows whose pieces carry symbolic return words
+ad229e44397aca	research/lean-bwt/LeanBwt/IET.lean#L180	prose		I	structure WordIET (α ι : Type*) where
+3da7f07124d289	research/lean-bwt/LeanBwt/IET.lean#L194	prose		BI	/-- Validity of a `WordIET`: `top` and `bot` are duplicate-free permutations of the same
+27b47070b563e4	research/lean-bwt/LeanBwt/IET.lean#L196	prose		I	def WellFormed (S : WordIET α ι) : Prop :=
+7197dc11fc35ac	research/lean-bwt/LeanBwt/IET.lean#L199-L200	prose		I	/-- Total number of rows tiled by `S` (the active interval length `m`). -/ def totalWidth (S : WordIET α ι) : ℕ :=
+1a814f77882094	research/lean-bwt/LeanBwt/IET.lean#L203-L204	prose		I	/-- Swap domain and image orders; this represents the inverse interval exchange. -/ def flip (S : WordIET α ι) : WordIET α ι :=
+b5be43fa355f47	research/lean-bwt/LeanBwt/IET.lean#L207-L208	prose		I	/-- Evaluate the piecewise translation of `S` at row `k` (returning `k` if `k ≥ S.totalWidth`). -/ def eval [DecidableEq ι] (S : WordIET α ι) (k : ℕ) : ℕ :=
+6aeac3f15bf92e	research/lean-bwt/LeanBwt/IET.lean#L213-L214	prose		I	/-- The return word carried by row `k` in `S` (or `[]` if `k ≥ S.totalWidth`). -/ def wordAt (S : WordIET α ι) (k : ℕ) : List α :=
+510ef235f469c6	research/lean-bwt/LeanBwt/IET.lean#L219-L220	prose		IL	/-- `top` and `bot` tile the same total number of rows. -/ theorem totalWidth_flip {S : WordIET α ι} (hS : S.WellFormed) :
+5de01be685eb43	research/lean-bwt/LeanBwt/IET.lean#L224-L225	prose		IL	/-- Swapping `top` and `bot` preserves well-formedness. -/ theorem WellFormed.flip {S : WordIET α ι} (hS : S.WellFormed) :
+9de65554b92ae0	research/lean-bwt/LeanBwt/IET.lean#L229-L230	prose		IL	/-- Evaluating a well-formed `WordIET` maps `[0, S.totalWidth)` into `[0, S.totalWidth)`. -/ theorem eval_lt [DecidableEq ι] {S : WordIET α ι} (hS : S.WellFormed)
+fa9b6ed6798bc0	research/lean-bwt/LeanBwt/IET.lean#L246-L247	prose		IL	/-- Evaluating `S.flip` after `S` is the identity on `[0, S.totalWidth)`. -/ theorem eval_flip_eval [DecidableEq ι] {S : WordIET α ι} (hS : S.WellFormed)
+6683c5e83de56a	research/lean-bwt/LeanBwt/IET.lean#L262-L263	prose		I	/-- The bijection `Equiv.Perm (Fin S.totalWidth)` induced by a well-formed `WordIET`. -/ def toPerm [DecidableEq ι] (S : WordIET α ι) (hS : S.WellFormed) :
+29e69a7cb6de7d	research/lean-bwt/LeanBwt/IET.lean#L275	prose		I	/-- Build the initial run-based `WordIET` of a column `L : Fin n → α`:
+b69ddf89d0a314	research/lean-bwt/LeanBwt/IET.lean#L280	prose		I	noncomputable def ofColumn {n : ℕ} [LinearOrder α] (L : Fin n → α) : WordIET α ℕ :=
+b6f85b4e481f9a	research/lean-bwt/LeanBwt/IET.lean#L290-L291	prose		L	/-- Every element in a run produced by `List.splitBy (decide (· = ·))` equals its head. -/ private theorem mem_splitBy_eq_head [DecidableEq α] {l m : List α}
+22d506d22374d3	research/lean-bwt/LeanBwt/IET.lean#L309-L310	prose		L	/-- Indexing into a flattened list of lists via `locate`. -/ private theorem getElem_flatten_of_locate {l : List (List α)} {k idx off : ℕ}
+8b07d2b2dbd675	research/lean-bwt/LeanBwt/IET.lean#L349-L350	prose		IL	/-- `ofColumn L` is a well-formed `WordIET`. -/ theorem ofColumn_wellFormed {n : ℕ} [LinearOrder α] (L : Fin n → α) :
+620569a9bc0f76	research/lean-bwt/LeanBwt/IET.lean#L376-L377	prose		L	/-- The total width of `ofColumn L` equals the block length `n`. -/ theorem ofColumn_totalWidth {n : ℕ} [LinearOrder α] (L : Fin n → α) :
+f4252fbcc64adb	research/lean-bwt/LeanBwt/IET.lean#L391-L392	prose		L	/-- Every active piece of `ofColumn L` carries a non-empty word (length 1). -/ theorem ofColumn_word_pos {n : ℕ} [LinearOrder α] (L : Fin n → α)
+ea6aeaf11f411e	research/lean-bwt/LeanBwt/IET.lean#L399-L400	prose		L	/-- Helper: every row `j` in run `k` of `ofColumn L` has `L j = sym k`. -/ private theorem ofColumn_locate_sym {n : ℕ} [LinearOrder α] (L : Fin n → α) (j : Fin n)
+9ac0bfe0767a39	research/lean-bwt/LeanBwt/IET.lean#L418-L419	prose		L	/-- Every row `i` of `ofColumn L` carries the singleton word `[L i]`. -/ theorem ofColumn_wordAt {n : ℕ} [LinearOrder α] (L : Fin n → α) (i : Fin n) :
+6770d11ff0c097	research/lean-bwt/LeanBwt/IET.lean#L433-L434	prose		L	/-- Sum of `f` over a duplicate-free list equals the `Finset.sum` over `l.toFinset`. -/ private theorem list_map_sum_eq_toFinset_sum [DecidableEq ι] {l : List ι} (hnd : l.Nodup)
+c46e9b97284e16	research/lean-bwt/LeanBwt/IET.lean#L442-L443	prose		L	/-- Sum of widths of a filtered subset of runs equals the number of rows landing in those runs. -/ private theorem card_filter_locate_eq_sum {n : ℕ} [LinearOrder α] (L : Fin n → α)
+4b446258fc4db1	research/lean-bwt/LeanBwt/IET.lean#L516-L517	prose		L	/-- Helper: in `List.range r`, earlier pieces start strictly before later pieces. -/ private theorem startOf_range_add_width_le (w : ℕ → ℕ) {r a b : ℕ} (hab : a < b) (hbr : b < r) :
+d44c947a07b66d	research/lean-bwt/LeanBwt/IET.lean#L532-L533	prose		BIL	/-- LF as an interval exchange on rows: evaluating `ofColumn L` agrees with `lf L` on every row. -/ theorem ofColumn_eval_eq_lf {n : ℕ} [LinearOrder α] (L : Fin n → α) (i : Fin n) :
+1708138ebb74c8	research/lean-bwt/LeanBwt/Inversion.lean#L5	prose		-	/-!
+489fbdbbf7bf1d	research/lean-bwt/LeanBwt/Inversion.lean#L32	prose		BI	/-- Walk the forward first-return map `S.flip.eval` (`Ψ_m`) for `k` steps from `p`,
+69390af08c1207	research/lean-bwt/LeanBwt/Inversion.lean#L34	prose		IT	def tourWords {α ι : Type*} [DecidableEq ι] (S : WordIET α ι) (p : ℕ) : ℕ → List α
+3b277cf642ce86	research/lean-bwt/LeanBwt/Inversion.lean#L40	prose		TF	/-- Tour-and-spelling readout of `n` symbols from a state `S` on `[0, m)` starting at row `p`
+3a38793548091a	research/lean-bwt/LeanBwt/Inversion.lean#L43	prose		IT	def tourReadout {α ι : Type*} [DecidableEq ι] (S : WordIET α ι) (p r n : ℕ) : List α :=
+ef2133d77f5dde	research/lean-bwt/LeanBwt/Inversion.lean#L46	prose		-	/-- Intrinsic starting-offset characterization when `origPtr` may lie outside `[0, m)`:
+28fbc6d3754beb	research/lean-bwt/LeanBwt/Inversion.lean#L49	prose		-	def startOffset {n : ℕ} (π : Equiv.Perm (Fin n)) (m : ℕ) (origPtr : Fin n)
+b614c701bc95f7	research/lean-bwt/LeanBwt/Inversion.lean#L53-L54	prose		-	/-- Intrinsic starting row in `[0, m)` for `origPtr`: `π.symm^[startOffset …] origPtr`. -/ def startRow {n : ℕ} (π : Equiv.Perm (Fin n)) (m : ℕ) (origPtr : Fin n)
+3e1136b774d962	research/lean-bwt/LeanBwt/Inversion.lean#L58	prose		-	/-- The intrinsic starting pair `(startRow, startOffset)` lies in `[0, m)`, has offset
+ff691ab8cea9f2	research/lean-bwt/LeanBwt/Inversion.lean#L61	prose		L	theorem startRow_spec {n : ℕ} {α ι : Type*} [DecidableEq ι]
+40e90d040f9dbe	research/lean-bwt/LeanBwt/Inversion.lean#L82	prose		-	/-- One forward step under `S.flip.eval`: its destination `x'` stays in `[0, S.totalWidth)`,
+bf29c51ff87f11	research/lean-bwt/LeanBwt/Inversion.lean#L85	prose		L	private theorem flip_eval_wordAt {n : ℕ} {α ι : Type*} [DecidableEq ι]
+bb5d4160630c69	research/lean-bwt/LeanBwt/Inversion.lean#L129	prose		-	/-- Concatenating `steps` return words along `S.flip.eval` from `x` produces at least `steps`
+b9f8e10a293932	research/lean-bwt/LeanBwt/Inversion.lean#L131	prose		TL	private theorem tourWords_spec {n : ℕ} {α ι : Type*} [DecidableEq ι]
+f5b1edc7f03616	research/lean-bwt/LeanBwt/Inversion.lean#L162	prose		TL	/-- Prefix tour-readout theorem (arbitrary column): if `S` represents `(π, L)` on `[0, m)`
+9a2e0b1755ced5	research/lean-bwt/LeanBwt/Inversion.lean#L165	prose		TL	theorem tourReadout_eq_walk {n : ℕ} {α ι : Type*} [DecidableEq ι]
+45e35e9fc355c5	research/lean-bwt/LeanBwt/Inversion.lean#L212	prose		TL	/-- Prefix tour-readout theorem using the intrinsic starting row `(startRow, startOffset)` when
+5e94b69771f7bb	research/lean-bwt/LeanBwt/Inversion.lean#L214	prose		TL	theorem tourReadout_startRow_eq_walk {n : ℕ} {α ι : Type*} [LinearOrder α] [DecidableEq ι]
+d5b6be5713f688	research/lean-bwt/LeanBwt/Inversion.lean#L225	prose		BTL	/-- Prefix tour-readout BWT inversion theorem: for any non-empty block `t : Fin n → α` and any
+9a861841d55854	research/lean-bwt/LeanBwt/Inversion.lean#L229	prose		BTL	theorem tourReadout_bwt {n : ℕ} [NeZero n] {α ι : Type*} [LinearOrder α] [DecidableEq ι]
+3e4440fcf4905e	research/lean-bwt/LeanBwt/Inversion.lean#L242	prose		I	/-- Run right-end elimination steps until `S.totalWidth ≤ target` or the tracked row `p` falls
+beefee8099bc85	research/lean-bwt/LeanBwt/Inversion.lean#L245	prose		I	def elimToPrefix {α ι : Type*} [DecidableEq ι] (target : ℕ) (S : WordIET α ι) (hS : S.WellFormed)
+8afb452f6b6647	research/lean-bwt/LeanBwt/Inversion.lean#L268	prose		-	/-- `elimToPrefix` preserves the `Represents` invariant, non-empty piece words, and the tracked
+2680e01eef0d54	research/lean-bwt/LeanBwt/Inversion.lean#L270	prose		L	theorem elimToPrefix_spec {n : ℕ} {α ι : Type*} [DecidableEq ι] (target : ℕ)
+ef4dedbc088b93	research/lean-bwt/LeanBwt/Inversion.lean#L337	prose		-	/-- When `target = 0`, `elimToPrefix` stops at a self-closing state where `p'` is a fixed point
+5c9b10f7d0233a	research/lean-bwt/LeanBwt/Inversion.lean#L339	prose		L	theorem elimToPrefix_zero_fixed {α ι : Type*} [DecidableEq ι]
+56d023ed3d11ca	research/lean-bwt/LeanBwt/Inversion.lean#L368	prose		-	/-- Read out `n` symbols cyclically from a non-empty closed orbit word `w` starting at phase
+d540ae2171df63	research/lean-bwt/LeanBwt/Inversion.lean#L370	prose		-	def readout {α : Type*} (n : ℕ) (w : List α) (r : ℕ) (hw : 0 < w.length) : Fin n → α :=
+d4566739118c56	research/lean-bwt/LeanBwt/Inversion.lean#L373	prose		TL	private theorem tourWords_of_fixed {α ι : Type*} [DecidableEq ι]
+aebfdeb7040c88	research/lean-bwt/LeanBwt/Inversion.lean#L380	prose		L	private theorem flatten_replicate_length {α : Type*} (k : ℕ) (w : List α) :
+af726415a78187	research/lean-bwt/LeanBwt/Inversion.lean#L386	prose		L	private theorem flatten_replicate_getElem {α : Type*} (k : ℕ) (w : List α) (hw : 0 < w.length)
+a6c915bca95fb1	research/lean-bwt/LeanBwt/Inversion.lean#L401	prose		T	/-- When `p` is a fixed point of `S.flip.eval` with `r < (S.wordAt p).length`, `tourReadout`
+514b49271c4002	research/lean-bwt/LeanBwt/Inversion.lean#L403	prose		TL	theorem tourReadout_of_fixed {α ι : Type*} [DecidableEq ι]
+e78d34df87a235	research/lean-bwt/LeanBwt/Inversion.lean#L432	prose		L	private theorem elimFull_spec {n : ℕ} {α : Type*} [LinearOrder α]
+cbfb26b3d245ce	research/lean-bwt/LeanBwt/Inversion.lean#L447	prose		B	/-- Full BWT inversion (retaining nothing, `target = 0`): run `elimToPrefix 0` from
+763ba18ef04aa2	research/lean-bwt/LeanBwt/Inversion.lean#L450	prose		B	noncomputable def invertBWT {n : ℕ} {α : Type*} [LinearOrder α]
+38846198810678	research/lean-bwt/LeanBwt/Inversion.lean#L460	prose		L	/-- Arbitrary-column theorem: for any column `L : Fin n → α` and origin row `origPtr`,
+5efab5ac84ee1a	research/lean-bwt/LeanBwt/Inversion.lean#L463	prose		BL	theorem invertBWT_eq_walk {n : ℕ} {α : Type*} [LinearOrder α]
+18e030a6e2966d	research/lean-bwt/LeanBwt/Inversion.lean#L475	prose		BL	/-- Main BWT inversion theorem: for any non-empty block `t : Fin n → α` (primitive or
+2e6bdac93fad74	research/lean-bwt/LeanBwt/Inversion.lean#L478	prose		BL	theorem invertBWT_bwt {n : ℕ} [NeZero n] {α : Type*} [LinearOrder α] (t : Fin n → α) :
+04ec88185a3846	research/lean-bwt/LeanBwt/LawAwareMath.lean#L7	prose		-	/-!
+7e033168f5ede1	research/lean-bwt/LeanBwt/LawAwareMath.lean#L44	prose		H	/-! ## A1: 2-Block L1d-Resident Interleaved Dual-Stream Huffman -/
+58de41d621f54a	research/lean-bwt/LeanBwt/LawAwareMath.lean#L46-L47	prose		-	/-- Product transducer running two independent stream decoders in lockstep. -/ def dualStreamStep {S₁ S₂ O₁ O₂ : Type*}
+df7e8435f42ade	research/lean-bwt/LeanBwt/LawAwareMath.lean#L54-L55	prose		L	/-- Equivalence law for `decoder-algebra`: dual-stream lockstep equals independent decoding. -/ theorem dualStreamStep_eq {S₁ S₂ O₁ O₂ : Type*}
+b179b262f172f6	research/lean-bwt/LeanBwt/LawAwareMath.lean#L64	prose		H	/-- Pack a Huffman pair `(s1 < 32, s2 < 16, totalLen < 16)` or single `(s1 < 256, len < 16)`
+104d063895dbae	research/lean-bwt/LeanBwt/LawAwareMath.lean#L66	prose		-	def packU16Pair (s1 s2 len : ℕ) : ℕ :=
+76b79ed682eac7	research/lean-bwt/LeanBwt/LawAwareMath.lean#L69	prose		-	def unpackU16Pair (e : ℕ) : ℕ × ℕ × ℕ :=
+19e41be38aec69	research/lean-bwt/LeanBwt/LawAwareMath.lean#L72	prose		L	theorem u16LutPair_exact (s1 s2 len : ℕ) (h1 : s1 < 32) (h2 : s2 < 16) (hl : len < 16) :
+0a7033a5105722	research/lean-bwt/LeanBwt/LawAwareMath.lean#L78-L79	prose		H	/-- L1d footprint (bytes) of 6 Huffman tables per block for `nBlocks` blocks. -/ def huffLutBytes (nBlocks nTables rootBits entryBytes : ℕ) : ℕ :=
+59f51eff91ab48	research/lean-bwt/LeanBwt/LawAwareMath.lean#L82-L85	prose		L	theorem dualBlock_b9_u32_fits_l1d : huffLutBytes 2 6 9 4 ≤ 32768 := by decide theorem dualBlock_b10_u16_fits_l1d : huffLutBytes 2 6 10 2 ≤ 32768 := by decide theorem dualBlock_b9_u16_fits_l1d : huffLutBytes 2 6 9 2 ≤ 32768 := by decide theorem dualBlock_b10_u32_exceeds_l1d : ¬ (huffLutBytes 2 6 10 4 ≤ 32768) := by decide
+2caec7879dd5db	research/lean-bwt/LeanBwt/LawAwareMath.lean#L87	prose		MT	/-! ## A2: 2-Block YMM Lane-Parallel Algebraic-Mask MTF (`S_32` Affine Monoid) -/
+e217bd31f01e3d	research/lean-bwt/LeanBwt/LawAwareMath.lean#L89-L90	prose		M	/-- Piecewise-linear index map of MTF move-to-front at rank `k` on a 32-byte register pair. -/ def affineMtfIndex (k i : ℕ) : ℕ :=
+ed896414803a21	research/lean-bwt/LeanBwt/LawAwareMath.lean#L95-L96	prose		M	/-- Apply `affineMtfIndex k` to an explicit list of length 32 (or any length `> k`). -/ def affineMtfApply (xs : List ℕ) (k : ℕ) : List ℕ :=
+a75cadacc6f166	research/lean-bwt/LeanBwt/LawAwareMath.lean#L99-L100	prose		M	/-- Standard list MTF move at index `k`. -/ def mtfMoveList (xs : List ℕ) (k : ℕ) : List ℕ :=
+73c554d8d0cc3f	research/lean-bwt/LeanBwt/LawAwareMath.lean#L105-L106	prose		ML	/-- Equivalence law for `decoder-algebra`: the piecewise-linear mask computes exact MTF. -/ theorem affineMtfApply_eq_mtfMove (xs : List ℕ) (k : ℕ) (hk : k < xs.length) :
+39f297c7218839	research/lean-bwt/LeanBwt/LawAwareMath.lean#L138-L139	prose		MT	/-- Dual-block YMM lane-parallel MTF applies `affineMtfApply` independently to both lanes. -/ def dualMtfStep (xsA xsB : List ℕ) (kA kB : ℕ) : List ℕ × List ℕ :=
+71e1fda72c59cf	research/lean-bwt/LeanBwt/LawAwareMath.lean#L142	prose		ML	theorem dualMtfStep_eq (xsA xsB : List ℕ) (kA kB : ℕ)
+db43140c21f779	research/lean-bwt/LeanBwt/LawAwareMath.lean#L147-L149	prose		M	/-- Port-5 shuffle uOps for `pairs` dual-block MTF steps vs `2 * pairs` single-block steps. -/ def singleMtfPort5Uops (lits : ℕ) : ℕ := 4 * lits def dualMtfPort5Uops (pairs : ℕ) : ℕ := 4 * pairs
+62f74c44b20982	research/lean-bwt/LeanBwt/LawAwareMath.lean#L151	prose		ML	theorem dualMtfPort5Uops_halved (pairs : ℕ) :
+6da94922d218df	research/lean-bwt/LeanBwt/LawAwareMath.lean#L155	prose		I	/-! ## B1: `ℤ_2`-Symmetric Branch-Free `WordIET` Step -/
+9daa570380f9e4	research/lean-bwt/LeanBwt/LawAwareMath.lean#L157-L158	prose		IL	/-- Swap the two sides (`side0 ↔ side1`) of a `WordIETMirror.WordIET`. -/ def swapSides (st : WordIETMirror.WordIET) : WordIETMirror.WordIET :=
+34f112a75add33	research/lean-bwt/LeanBwt/LawAwareMath.lean#L161	prose		IL	theorem swapSides_invol (st : WordIETMirror.WordIET) : swapSides (swapSides st) = st := by
+740b1d92d02cbc	research/lean-bwt/LeanBwt/LawAwareMath.lean#L164	prose		-	/-- One unified winner-cuts-loser step assuming `width (listTail side0) < width (listTail side1)`
+db7f79b5fc85c8	research/lean-bwt/LeanBwt/LawAwareMath.lean#L166	prose		IL	def strictLoserStep (st : WordIETMirror.WordIET) : WordIETMirror.WordIET :=
+d0c73d2f0d355f	research/lean-bwt/LeanBwt/LawAwareMath.lean#L176	prose		-	/-- `ℤ_2` symmetry law: when `bw < aw` (`topWins`), `step` is exactly `swapSides` composed
+dbe53ccbd2bbf8	research/lean-bwt/LeanBwt/LawAwareMath.lean#L178	prose		IL	theorem wordIET_strictStep_symm (st : WordIETMirror.WordIET)
+7129c6969e8ca3	research/lean-bwt/LeanBwt/LawAwareMath.lean#L190	prose		I	/-! ## B2: Formal Obstruction to Unguarded Left-End Elimination -/
+76eaf98a5eac36	research/lean-bwt/LeanBwt/LawAwareMath.lean#L192	prose		-	/-- Witness column `L = [1, 0, 0, 0]` with `LIMIT = 1`: the retained thin row `1` sits at
+8471b5a7a6bf93	research/lean-bwt/LeanBwt/LawAwareMath.lean#L196	prose		-	def b2WitnessL : List ℕ := [1, 0, 0, 0]
+25b980d4c27b51	research/lean-bwt/LeanBwt/LawAwareMath.lean#L198	prose		L	theorem b2_left_end_hits_retained_on_top :
+86e1f863b1f7d4	research/lean-bwt/LeanBwt/LawAwareMath.lean#L204	prose		M	/-! ## B3: `(ℕ, +)` Parallel-Prefix Scan for Pass 1 (Preserving B3b Thin Order) -/
+d479e834bbdcc9	research/lean-bwt/LeanBwt/LawAwareMath.lean#L206-L207	prose		M	/-- Serial Pass 1 retained-rank accumulator over `(byte, width)` run records with cutoff `lim`. -/ def serialPass1 (lim m0 : ℕ) : List (ℕ × ℕ) → List (ℕ × ℕ × Bool)
+0cfb5771e171de	research/lean-bwt/LeanBwt/LawAwareMath.lean#L213-L214	prose		R	/-- Exclusive prefix sum over a list of natural numbers (models Hillis-Steele AVX2 scan). -/ def exclPrefixSum (m0 : ℕ) : List ℕ → List ℕ
+c6f72fbab4cb6b	research/lean-bwt/LeanBwt/LawAwareMath.lean#L218	prose		M	/-- Batch parallel-prefix Pass 1: compute thin weights `if w ≤ lim then w else 0`, run
+236de8554707d7	research/lean-bwt/LeanBwt/LawAwareMath.lean#L220	prose		-	def prefixPass1 (lim m0 : ℕ) (rs : List (ℕ × ℕ)) : List (ℕ × ℕ × Bool) :=
+cee8961fa46174	research/lean-bwt/LeanBwt/LawAwareMath.lean#L225	prose		M	/-- Equivalence law for `decoder-algebra`: parallel-prefix Pass 1 equals serial Pass 1
+b012abb1e91d17	research/lean-bwt/LeanBwt/LawAwareMath.lean#L227	prose		L	theorem prefixPass1_eq_serialPass1 (lim m0 : ℕ) (rs : List (ℕ × ℕ)) :
+f20acb6637518b	research/lean-bwt/LeanBwt/LawAwareMath.lean#L241	prose		F	/-! ## C1: Bit-Parallel Homomorphic Literal-Run Compaction in `spelling` -/
+36ea8bbc98756f	research/lean-bwt/LeanBwt/LawAwareMath.lean#L243-L244	prose		F	/-- Exact spelling of a stream of codes (`c < 256` is a 1-byte literal `[c]`). -/ def spellStream (dict : ℕ → List ℕ) : List ℕ → List ℕ
+388d63f4f27b24	research/lean-bwt/LeanBwt/LawAwareMath.lean#L248	prose		-	/-- Compact a leading run of literal codes (`c < 256`) directly, stopping at the first
+6e8a0aa5827ccb	research/lean-bwt/LeanBwt/LawAwareMath.lean#L250	prose		-	def spellLitPrefix (dict : ℕ → List ℕ) : List ℕ → List ℕ
+4942ba75c75fc2	research/lean-bwt/LeanBwt/LawAwareMath.lean#L256	prose		L	theorem spellLitPrefix_eq_spellStream (dict : ℕ → List ℕ) (cs : List ℕ) :
+5145983b26392d	research/lean-bwt/LeanBwt/LawAwareMath.lean#L263-L264	prose		L	/-- Homomorphism law for leading chunk `lits` (all `< 256`) followed by `rest`. -/ theorem spellStream_lit_append (dict : ℕ → List ℕ) (lits rest : List ℕ)
+81e3825efb4da7	research/lean-bwt/LeanBwt/LawAwareMath.lean#L274-L275	prose		SW	/-- Number of `widths[]`/`slots[]` dictionary lookups avoided by literal compaction. -/ def dictLookupsSaved (cs : List ℕ) : ℕ :=
+0d7bad3f819c9e	research/lean-bwt/LeanBwt/LawAwareMath.lean#L278	prose		L	theorem dictLookups_remaining_add_saved (cs : List ℕ) :
+493871ac73b8ca	research/lean-bwt/LeanBwt/LawAwareMath.lean#L292	prose		BT	/-! ## C2: Clustered-Anchor BWT-LCP Co-Travel Chase -/
+4345c3a0a4affe	research/lean-bwt/LeanBwt/LawAwareMath.lean#L294	prose		TV	/-- Any partition of a cycle readout list into non-empty anchor-delimited segments
+a99d68e12235b6	research/lean-bwt/LeanBwt/LawAwareMath.lean#L296	prose		TL	theorem clusteredAnchors_concat_eq (segs : List (List ℕ)) (want : List ℕ)
+0546243d86c830	research/lean-bwt/LeanBwt/LawAwareMath.lean#L300	prose		T	/-- Concrete law: if two anchor lists `A₁, A₂` split a full tour `T` into segments whose
+311590d1f7434c	research/lean-bwt/LeanBwt/LawAwareMath.lean#L302	prose		TL	theorem clusteredAnchors_readout_eq (dict : ℕ → List ℕ) (s₁ s₂ : List (List ℕ))
+7d960dd3ce5a21	research/lean-bwt/LeanBwt/LawAwareMath.lean#L307	prose		F	/-! ## C3: Unaligned Adjacent-Byte RLE1 Quartet Equivalence -/
+d38588308ac5c1	research/lean-bwt/LeanBwt/LawAwareMath.lean#L309-L310	prose		FL	/-- Four consecutive bytes form an RLE1 quartet iff all three adjacent pairs are equal. -/ theorem rle1Quartet_adj_eq (a b c d : ℕ) :
+a5c28e6d6bbb5b	research/lean-bwt/LeanBwt/LiteralMonotone.lean#L6	prose		-	/-!
+7bc2f864a968bc	research/lean-bwt/LeanBwt/LiteralMonotone.lean#L26-L27	prose		BIL	/-- On a forward-literal row the first-return map `Ψ_m` is the ground forward map `Ψ`. -/ theorem psi_m_eq_psi_of_forward_literal (L : Fin n → α) (S : Set (Fin n))
+7d0dfe16ca7a4c	research/lean-bwt/LeanBwt/LiteralMonotone.lean#L38	prose		-	/-- **Literal-pair monotonicity.** If `k < k'` are rows of `S` in one `F`-bucket and both are
+c7cde68f19e6b0	research/lean-bwt/LeanBwt/LiteralMonotone.lean#L40	prose		L	theorem psi_m_strictMono_on_literal_bucket (L : Fin n → α) (S : Set (Fin n))
+2e36f0ce0424d5	research/lean-bwt/LeanBwt/LiteralMonotone.lean#L59	prose		-	"/-- Restatement of `psi_m_strictMono_on_literal_bucket` as ""no descent"": no two forward-literal"
+c0f429405b0d82	research/lean-bwt/LeanBwt/LiteralMonotone.lean#L61	prose		L	theorem no_descent_between_adjacent_literals (L : Fin n → α) (S : Set (Fin n))
+950781a70fba8e	research/lean-bwt/LeanBwt/MathBridges.lean#L5	prose		-	/-!
+96515add7d3240	research/lean-bwt/LeanBwt/MathBridges.lean#L41	prose		-	/-! ### 1.
+ddf8f37d3dd0c7	research/lean-bwt/LeanBwt/MathBridges.lean#L41	prose		-	Optimal-Transport / F-Bucket Literal Factorization -/
+928557d0fc9c1c	research/lean-bwt/LeanBwt/MathBridges.lean#L43-L44	prose		B	/-- The sorted first column `F` of a BWT column `L`: `F i = L (Tuple.sort L i)`. -/ def FCol {n : ℕ} {α : Type*} [LinearOrder α] (L : Fin n → α) (i : Fin n) : α :=
+5498158352ab41	research/lean-bwt/LeanBwt/MathBridges.lean#L47-L48	prose		BL	/-- Fundamental LF-to-F identity: `F (lf L x) = L x` for every row `x`. -/ theorem lf_preserves_F {n : ℕ} {α : Type*} [LinearOrder α] (L : Fin n → α) (x : Fin n) :
+cc9d49b3256402	research/lean-bwt/LeanBwt/MathBridges.lean#L53	prose		I	/-- For every `x ∈ S` whose first return to `S` has return time `1` (a 1-byte literal),
+860ba4a7a7b01a	research/lean-bwt/LeanBwt/MathBridges.lean#L55	prose		L	theorem literal_returnWord_eq_F {n : ℕ} {α : Type*} [LinearOrder α]
+8a635aa8e4e5c1	research/lean-bwt/LeanBwt/MathBridges.lean#L70	prose		-	/-- General forward-step identity (valid for ALL return words, literal or multi-byte):
+936ea64993ab3e	research/lean-bwt/LeanBwt/MathBridges.lean#L73	prose		L	theorem first_emitted_byte_eq_F {n : ℕ} {α : Type*} [LinearOrder α]
+8a9705390138b0	research/lean-bwt/LeanBwt/MathBridges.lean#L78	prose		B	/-- Corollary: the last element of any `returnWord (lf L) L S x` is `L x`, and hence for any
+e11d86638d403a	research/lean-bwt/LeanBwt/MathBridges.lean#L81	prose		L	theorem returnWord_head_eq_F {n : ℕ} {α : Type*} [LinearOrder α]
+612a174e63e61a	research/lean-bwt/LeanBwt/MathBridges.lean#L100	prose		-	/-! ### 2.
+314efd22c99a57	research/lean-bwt/LeanBwt/MathBridges.lean#L100	prose		-	Piecewise-Monotone / PGM-Index Piece Lower Bound -/
+67650b50f235e0	research/lean-bwt/LeanBwt/MathBridges.lean#L102-L103	prose		-	/-- Number of descents (`l[i+1] < l[i]`) in a list of natural numbers. -/ def descents : List ℕ → ℕ
+3155fcebec87ce	research/lean-bwt/LeanBwt/MathBridges.lean#L108-L109	prose		-	/-- Number of translation breaks (`l[i+1] ≠ l[i] + 1`) in a list of natural numbers. -/ def transBreaks : List ℕ → ℕ
+326f5ce5fd3524	research/lean-bwt/LeanBwt/MathBridges.lean#L114-L115	prose		-	/-- Number of maximal unit-slope translation pieces (`1 + transBreaks` for non-empty lists). -/ def transPieces : List ℕ → ℕ
+5c66b463a67366	research/lean-bwt/LeanBwt/MathBridges.lean#L119-L120	prose		L	/-- Every descent `b < a` forces a translation break `b ≠ a + 1`. -/ theorem descents_le_transBreaks (l : List ℕ) : descents l ≤ transBreaks l := by
+2ab350c8836adc	research/lean-bwt/LeanBwt/MathBridges.lean#L134	prose		B	/-- Lower bound for any monotone/piecewise-linear index over a permutation's one-line image:
+b1c8968a7a59b4	research/lean-bwt/LeanBwt/MathBridges.lean#L136	prose		L	theorem descents_add_one_le_transPieces {l : List ℕ} (hl : l ≠ []) :
+39193e1291d2cb	research/lean-bwt/LeanBwt/MathBridges.lean#L145	prose		-	/-- The minimal routing alphabet size `1 + descents l` is always bounded above by
+bdd3b0d8984e5a	research/lean-bwt/LeanBwt/MathBridges.lean#L147	prose		L	theorem transPieces_le_length (l : List ℕ) : transPieces l ≤ l.length := by
+ea906c248f9f90	research/lean-bwt/LeanBwt/MathBridges.lean#L166	prose		-	/-! ### 3.
+019908535f7de4	research/lean-bwt/LeanBwt/MathBridges.lean#L166	prose		-	SL(2,ℤ) Origami Horizontal-Shear Run-Count Invariance -/
+ec68b19b5b9fcc	research/lean-bwt/LeanBwt/MathBridges.lean#L168-L169	prose		-	/-- Number of cyclic run boundaries `L[i] ≠ L[(i+1) mod n]` in a column `L : Fin n → α`. -/ def cyclicBreaks {n : ℕ} {α : Type*} [DecidableEq α] (L : Fin n → α) : ℕ :=
+83e66f63263e64	research/lean-bwt/LeanBwt/MathBridges.lean#L175-L176	prose		-	/-- Cyclic shift (horizontal origami shear `T^k = [[1, k], [0, 1]] ∈ SL(2, ℤ)`). -/ def cyclicShift {n : ℕ} {α : Type*} (k : ℕ) (L : Fin n → α) : Fin n → α :=
+1f8befec92b1a8	research/lean-bwt/LeanBwt/MathBridges.lean#L180-L181	prose		-	/-- Helper: cyclic shift by `k` is a bijection on `Fin n`. -/ private def shiftEquiv (n k : ℕ) (hn : n ≠ 0) : Fin n ≃ Fin n :=
+44e3a4863c8141	research/lean-bwt/LeanBwt/MathBridges.lean#L214	prose		L	/-- **SL(2,ℤ) horizontal-shear obstruction theorem:** shifting a column cyclically by any `k`
+26989e938fec69	research/lean-bwt/LeanBwt/MathBridges.lean#L217	prose		L	theorem cyclicBreaks_shift {n : ℕ} {α : Type*} [DecidableEq α] (k : ℕ) (L : Fin n → α) :
+05f6ba8e65ad43	research/lean-bwt/LeanBwt/MathBridges.lean#L258	prose		-	/-! ### 4.
+e3e20feaf6719a	research/lean-bwt/LeanBwt/MathBridges.lean#L258	prose		-	Return-Word Class Partition and Conservation -/
+2511cd33a78a49	research/lean-bwt/LeanBwt/MathBridges.lean#L260-L261	prose		-	/-- Return-word length class driving packed-edge factoring and `LONG` tiering. -/ inductive EdgeClass where
+0566b90e819532	research/lean-bwt/LeanBwt/MathBridges.lean#L272-L273	prose		-	/-- Classify a positive return-word length into its `EdgeClass`. -/ def classifyWordLen (len : ℕ) : EdgeClass :=
+e10d4266ecb1ef	research/lean-bwt/LeanBwt/MathBridges.lean#L279-L280	prose		-	/-- Per-block count breakdown across the four `EdgeClass` categories. -/ structure EdgeClassCounts where
+2823e37d25ed81	research/lean-bwt/LeanBwt/MathBridges.lean#L287-L288	prose		-	/-- Accumulate `EdgeClassCounts` over a list of return-word lengths. -/ def countEdgeClasses : List ℕ → EdgeClassCounts
+3ca7ea873158a0	research/lean-bwt/LeanBwt/MathBridges.lean#L298-L299	prose		L	/-- Exact conservation: the four `EdgeClass` counts sum to `ws.length` (`= m`). -/ theorem countEdgeClasses_sum (ws : List ℕ) :
+04d3142ba0cf25	research/lean-bwt/LeanBwt/MathBridges.lean#L308-L309	prose		L	/-- Exact `LONG` count identity: `long17_64 + longGt64 = (ws.filter (· > 16)).length`. -/ theorem countEdgeClasses_long_eq (ws : List ℕ) :
+1e2067e820b8fc	research/lean-bwt/LeanBwt/MathBridges.lean#L319-L320	prose		-	/-- Minimum packed-edge array bytes for `m` rows at `bitsPerRow` bits (rounded up to 8-bit bytes). -/ def packedEdgeBytes (m bitsPerRow : ℕ) : ℕ :=
+92286ad461ec0f	research/lean-bwt/LeanBwt/MathBridges.lean#L323-L324	prose		L	/-- Exact L2 capacity condition: `packedEdgeBytes m bitsPerRow ≤ 262144` (256 KiB). -/ theorem packedEdgeBytes_mono_bits (m b₁ b₂ : ℕ) (h : b₁ ≤ b₂) :
+a50cd49d9ba46c	research/lean-bwt/LeanBwt/MathBridges.lean#L329	prose		-	/-! ### 5.
+ce5a24d581e47d	research/lean-bwt/LeanBwt/MathBridges.lean#L329	prose		-	Bridge I: `F`-Bucket Coordinate Factorization (`15-bit` `LF_m` Offset) -/
+ed450327b9581d	research/lean-bwt/LeanBwt/MathBridges.lean#L331-L332	prose		BL	/-- The sorted first column `FCol L` is monotone non-decreasing. -/ theorem monotone_FCol {n : ℕ} {α : Type*} [LinearOrder α] (L : Fin n → α) :
+eb2d88564fb087	research/lean-bwt/LeanBwt/MathBridges.lean#L336-L337	prose		-	/-- Number of rows in the `F`-bucket of symbol `c`. -/ def bucketCount {m : ℕ} {α : Type*} [DecidableEq α] (F : Fin m → α) (c : α) : ℕ :=
+3d32cce98b6d99	research/lean-bwt/LeanBwt/MathBridges.lean#L340-L341	prose		-	/-- Starting index (`C_kept[c]`) of the `F`-bucket of symbol `c`. -/ def bucketStart {m : ℕ} {α : Type*} [LinearOrder α] (F : Fin m → α) (c : α) : ℕ :=
+a0d267f4b09354	research/lean-bwt/LeanBwt/MathBridges.lean#L344-L345	prose		-	/-- Local offset of row `x` within its `F`-bucket (`F x`). -/ def bucketOffset {m : ℕ} {α : Type*} [LinearOrder α] (F : Fin m → α) (x : Fin m) : ℕ :=
+1be537b5680800	research/lean-bwt/LeanBwt/MathBridges.lean#L348-L349	prose		L	/-- Strict local bound: `bucketOffset F x < bucketCount F (F x)` (no monotonicity needed). -/ theorem bucketOffset_lt_bucketCount {m : ℕ} {α : Type*} [LinearOrder α]
+372cc7a03773bd	research/lean-bwt/LeanBwt/MathBridges.lean#L366	prose		-	/-- Exact `F`-bucket reconstruction identity for any monotone column `F`:
+10f732249c5398	research/lean-bwt/LeanBwt/MathBridges.lean#L368	prose		L	theorem bucketStart_add_bucketOffset {m : ℕ} {α : Type*} [LinearOrder α]
+391c4fd308c528	research/lean-bwt/LeanBwt/MathBridges.lean#L401	prose		-	/-- If every `F`-bucket contains fewer than `2^15 = 32768` rows, then `bucketOffset F x` fits
+9160d5cd15da86	research/lean-bwt/LeanBwt/MathBridges.lean#L403	prose		L	theorem bucketOffset_lt_pow15 {m : ℕ} {α : Type*} [LinearOrder α]
+77a5f7409c72f0	research/lean-bwt/LeanBwt/MathBridges.lean#L408	prose		L	/-- Combined Bridge I exactness theorem for `LF_m` targets:
+6f4fa760d31230	research/lean-bwt/LeanBwt/MathBridges.lean#L411	prose		L	theorem bridgeI_lfm_exact {m : ℕ} {α : Type*} [LinearOrder α]
+d93322e9b16f9c	research/lean-bwt/LeanBwt/NestedRef.lean#L5	prose		-	/-!
+8bce292ae4cf15	research/lean-bwt/LeanBwt/NestedRef.lean#L34-L35	prose		W	/-- A non-expanding level-2 return word storing a sequence of level-1 dictionary references. -/ abbrev RefWord (ι₁ : Type*) := List ι₁
+677e0f84b3bae0	research/lean-bwt/LeanBwt/NestedRef.lean#L37-L38	prose		-	/-- Expand a sequence of level-1 token references through `dict₁` into output symbols. -/ def expandRef {α ι₁ : Type*} (dict₁ : ι₁ → List α) (r : RefWord ι₁) : List α :=
+8b11ff82507ab1	research/lean-bwt/LeanBwt/NestedRef.lean#L42	prose		L	theorem expandRef_nil {α ι₁ : Type*} (dict₁ : ι₁ → List α) :
+2d815707144b91	research/lean-bwt/LeanBwt/NestedRef.lean#L46	prose		L	theorem expandRef_singleton {α ι₁ : Type*} (dict₁ : ι₁ → List α) (t : ι₁) :
+6501b6c55dc05c	research/lean-bwt/LeanBwt/NestedRef.lean#L50-L51	prose		L	/-- Concatenating reference words commutes with expansion (`expandRef` is a monoid morphism). -/ theorem expandRef_append {α ι₁ : Type*} (dict₁ : ι₁ → List α) (r₁ r₂ : RefWord ι₁) :
+5245f0f2417646	research/lean-bwt/LeanBwt/NestedRef.lean#L55-L56	prose		L	/-- Expanded byte length is the sum of the referenced level-1 word lengths. -/ theorem expandRef_length {α ι₁ : Type*} (dict₁ : ι₁ → List α) (r : RefWord ι₁) :
+4c82d56af9aa16	research/lean-bwt/LeanBwt/NestedRef.lean#L65	prose		L	/-- Auxiliary lemma: `π₁`-iterates of a subtype element advance `π` by the sum of
+0c00fa676153cd	research/lean-bwt/LeanBwt/NestedRef.lean#L68	prose		L	private theorem iterate_firstReturn_advance {β α : Type*} [Fintype β]
+5216a7dd16f7f9	research/lean-bwt/LeanBwt/NestedRef.lean#L130	prose		L	private theorem reverse_flatMap_eq {α β : Type*} (l : List α) (f : α → List β) :
+570010aa5fa21a	research/lean-bwt/LeanBwt/NestedRef.lean#L136	prose		IW	/-- Transitivity of first-return times and return words through a reference dictionary:
+f3baa95c0651c5	research/lean-bwt/LeanBwt/NestedRef.lean#L140	prose		L	theorem nested_returnWord_exact {β α ι₁ : Type*} [Fintype β]
+218f36bd5993ac	research/lean-bwt/LeanBwt/NestedRef.lean#L236	prose		V	/-- On any finite type `β`, if `φ : Equiv.Perm β` acts as a single cycle (`∀ u v, ∃ k, φ^[k] u = v`)
+cf885f3e2c066d	research/lean-bwt/LeanBwt/NestedRef.lean#L238	prose		LV	theorem sum_firstReturnTime_eq_card_of_singleCycle {β : Type*} [Fintype β]
+071beca92786e1	research/lean-bwt/LeanBwt/NestedRef.lean#L291	prose		I	/-- **Reference-chasing conservation law for nested first-return induction:**
+817b6469a635e3	research/lean-bwt/LeanBwt/NestedRef.lean#L299	prose		TL	theorem nestedRef_chases_eq_m1 {β ι₁ : Type*} [Fintype β]
+3b56d18c9f7a92	research/lean-bwt/LeanBwt/NestedRef.lean#L310	prose		I	/-- Expanding a `WordIET ι₁ ι₂` (whose piece words are `RefWord ι₁`) through `dict₁` yields
+bb85ac00ce3db8	research/lean-bwt/LeanBwt/NestedRef.lean#L312	prose		I	def expandIET {α ι₁ ι₂ : Type*} (dict₁ : ι₁ → List α) (S : WordIET ι₁ ι₂) : WordIET α ι₂ :=
+4f55a03ef92c83	research/lean-bwt/LeanBwt/NestedRef.lean#L318-L319	prose		IL	/-- Expanding a `WordIET` over token alphabet `ι₁` commutes identically with `wordAt`. -/ theorem refWordIET_wordAt_expand {α ι₁ ι₂ : Type*} [DecidableEq ι₂]
+46b80385d99765	research/lean-bwt/LeanBwt/NestedRef.lean#L327	prose		I	/-- Applying `WordIET.step` directly on token references commutes identically with `expandIET`:
+9d9466066f6cf9	research/lean-bwt/LeanBwt/NestedRef.lean#L329	prose		IL	theorem refWordIET_step_expand {α ι₁ ι₂ : Type*} [DecidableEq ι₂]
+9e84b6a0d7af6d	research/lean-bwt/LeanBwt/NestedRef.lean#L365	prose		I	/-- Corollary: `wordAt` after one reference-level elimination step equals `wordAt` after one
+92d567e301caa8	research/lean-bwt/LeanBwt/NestedRef.lean#L367	prose		IL	theorem refWordIET_step_wordAt_expand {α ι₁ ι₂ : Type*} [DecidableEq ι₂]
+a78425ed5afaaa	research/lean-bwt/LeanBwt/Observability/Basic.lean#L5	prose		-	/-!
+9e0607f631f4db	research/lean-bwt/LeanBwt/Observability/Basic.lean#L27	prose		-	/-- Two states are observationally equivalent under observer `obs` when no continuation
+125378fded6ef2	research/lean-bwt/LeanBwt/Observability/Basic.lean#L29	prose		-	def ObsEquiv {S C O : Type*} (obs : S → C → O) (s₁ s₂ : S) : Prop :=
+9b207e2c5ce06d	research/lean-bwt/LeanBwt/Observability/Basic.lean#L32-L33	prose		-	/-- Myhill–Nerode setoid induced by `obs`. -/ def obsSetoid {S C O : Type*} (obs : S → C → O) : Setoid S where
+e3892f3d9e0b2f	research/lean-bwt/LeanBwt/Observability/Basic.lean#L40	prose		-	/-- `α : S → Q` is a coarsest observability quotient for `obs` iff it identifies exactly
+075e4e8531929a	research/lean-bwt/LeanBwt/Observability/Basic.lean#L42	prose		-	structure IsCoarsestQuotient {S C O Q : Type*} (obs : S → C → O) (α : S → Q) : Prop where
+f1b07fc62a5c76	research/lean-bwt/LeanBwt/Observability/Basic.lean#L48	prose		-	/-- Any concrete continuation separating `s₁` and `s₂` rules out identifying them in any sound
+3432a7ead0b1a8	research/lean-bwt/LeanBwt/Observability/Basic.lean#L50	prose		L	theorem not_coarser_of_witness {S C O Q : Type*} {obs : S → C → O} {β : S → Q}
+a541215af5acb7	research/lean-bwt/LeanBwt/Observability/Basic.lean#L56-L57	prose		L	/-- A sound abstraction refines any downstream continuation factored through `α`. -/ theorem factor_sound {S C O Q : Type*} {obs : S → C → O} {α : S → Q}
+423cc06a4bc9f0	research/lean-bwt/LeanBwt/Observability/Basic.lean#L62	prose		-	/-- Push-back (data-refinement) law: computing `α ∘ stage` directly via `direct` avoids
+36308945e55222	research/lean-bwt/LeanBwt/Observability/Basic.lean#L64	prose		-	def PushbackLaw {A S Q : Type*} (stage : A → S) (α : S → Q) (direct : A → Q) : Prop :=
+114b51a4c841c3	research/lean-bwt/LeanBwt/Observability/Basic.lean#L67-L68	prose		L	/-- Lifting a push-back law through any observer that factors through `α`. -/ theorem pushback_preserves_obs {A S Q C O : Type*}
+fbedd9683676e2	research/lean-bwt/LeanBwt/Observability/Basic.lean#L74-L75	prose		-	/-- Congruence law: `α` is preserved under binary composition `op`. -/ def CongruenceLaw {S Q : Type*} (α : S → Q) (op : S → S → S) : Prop :=
+b58fcafaa45240	research/lean-bwt/LeanBwt/Observability/Basic.lean#L78-L79	prose		-	/-- Unary congruence: a step transformation `step` respects `α`. -/ def StepCongruence {S Q : Type*} (α : S → Q) (step : S → S) : Prop :=
+f3fa5d39e99db5	research/lean-bwt/LeanBwt/Observability/Basic.lean#L82-L83	prose		L	/-- Iterating a step congruence preserves equality of abstractions. -/ theorem iterate_stepCongruence {S Q : Type*} {α : S → Q} {step : S → S}
+235919f97cd36f	research/lean-bwt/LeanBwt/Observability/ChaseSpelling.lean#L5	prose		-	/-!
+c3d9100111bef4	research/lean-bwt/LeanBwt/Observability/ChaseSpelling.lean#L31	prose		TF	/-! ### B6: Chase → Spelling -/
+bf2532a0d6d792	research/lean-bwt/LeanBwt/Observability/ChaseSpelling.lean#L33-L34	prose		TF	/-- A chased tour tape handed from Chase to Spelling. -/ structure TourTape (code α : Type*) where
+9b45ed98548227	research/lean-bwt/LeanBwt/Observability/ChaseSpelling.lean#L40-L41	prose		TF	/-- Flattened pre-RLE1 byte output produced by Spelling from a `TourTape`. -/ def spellTape {code α : Type*} (t : TourTape code α) : List α :=
+150b7412e7a5bb	research/lean-bwt/LeanBwt/Observability/ChaseSpelling.lean#L44	prose		-	/-- Code-ID relabelling invariance: replacing codes by `f c` and dict by `d ∘ f⁻¹` leaves
+1da1bdf982f495	research/lean-bwt/LeanBwt/Observability/ChaseSpelling.lean#L46	prose		L	theorem spellTape_relabel {c₁ c₂ α : Type*} (codes : List c₁) (d : c₂ → List α) (f : c₁ → c₂)
+633eb5fb3df492	research/lean-bwt/LeanBwt/Observability/ChaseSpelling.lean#L51-L52	prose		WFL	/-- Unused dictionary entries are unobservable to Spelling. -/ theorem spellTape_unused_dict {code α : Type*} (codes : List code) (d₁ d₂ : code → List α)
+4f57e3e7d81bae	research/lean-bwt/LeanBwt/Observability/ChaseSpelling.lean#L59	prose		T	/-- Word-boundary segmentation invariance: merging adjacent codes `c₁, c₂` into a combined
+216738b4c94409	research/lean-bwt/LeanBwt/Observability/ChaseSpelling.lean#L61	prose		L	theorem spellTape_merge_two {code α : Type*} (pre suf : List code) (c₁ c₂ c₁₂ : code)
+1d4739c6bca9df	research/lean-bwt/LeanBwt/Observability/ChaseSpelling.lean#L67-L68	prose		FL	/-- Under pre-RLE1 exact-byte observation, `spellTape` is the coarsest quotient. -/ theorem spellTape_isCoarsest {code α : Type*} :
+e77463aaf23c6d	research/lean-bwt/LeanBwt/Observability/ChaseSpelling.lean#L73-L74	prose		WT	/-- Cost count: number of tour codes whose dictionary word has length `1` (2B code → 1B byte). -/ def lit1CodeCount {code α : Type*} (t : TourTape code α) : ℕ :=
+8fcf5ddc9f8577	research/lean-bwt/LeanBwt/Observability/ChaseSpelling.lean#L77	prose		-	/-- Exact byte-length bound: `lit1CodeCount` contributes at most `1` byte each, so the
+94655d804f5711	research/lean-bwt/LeanBwt/Observability/ChaseSpelling.lean#L79	prose		L	theorem lit1CodeCount_le_flat_len {code α : Type*} (codes : List code) (d : code → List α) :
+f423cc4cd85b32	research/lean-bwt/LeanBwt/Observability/ChaseSpelling.lean#L91	prose		-	/-- Concrete byte overhead law: if every code in `t` is a 1-byte literal (`2B` code → `1B` byte),
+4f4f4e167011f3	research/lean-bwt/LeanBwt/Observability/ChaseSpelling.lean#L93	prose		TL	theorem tourCodeBytes_eq_two_mul_of_all_lit {code α : Type*} (codes : List code)
+c08bbb53315351	research/lean-bwt/LeanBwt/Observability/ChaseSpelling.lean#L105	prose		FV	/-! ### B7: RLE1 Sharpness Witnesses (reusing `cut-cocycle-decoder` for cut monoid) -/
+6d887c4fa710ad	research/lean-bwt/LeanBwt/Observability/ChaseSpelling.lean#L107-L108	prose		-	/-- Exact list transcription of `src/rle.rs` `unrle_scalar`, returning `none` on `RunUnfinished`. -/ def unrleList : List ℕ → Option (List ℕ)
+a5b005b0f1a706	research/lean-bwt/LeanBwt/Observability/ChaseSpelling.lean#L120	prose		F	/-- **B7 Fixed-`n = 10` valid collision:** for every byte `a`, two distinct 10-byte pre-RLE1
+1197eb88dcc64f	research/lean-bwt/LeanBwt/Observability/ChaseSpelling.lean#L122	prose		FL	theorem rle1_collision_n10_valid (a : ℕ) :
+d8be6500c21059	research/lean-bwt/LeanBwt/Observability/ChaseSpelling.lean#L130	prose		-	/-- **B7 Fixed-`n = 5` `RunUnfinished` collision:** `[0,1,1,1,1]` and `[0,2,2,2,2]` differ at
+c830235de5e0ea	research/lean-bwt/LeanBwt/Observability/ChaseSpelling.lean#L133	prose		FL	theorem rle1_collision_n5_unfinished :
+d6c4cd1bcd7686	research/lean-bwt/LeanBwt/Observability/ChaseSpelling.lean#L139	prose		F	/-- Corollary: `spellTape` (pre-RLE1 bytes) is strictly finer than post-RLE1 observability
+f7378755db1640	research/lean-bwt/LeanBwt/Observability/ChaseSpelling.lean#L141	prose		FL	theorem preRLE1_strictly_finer_than_postRLE1 :
+33eec17c002589	research/lean-bwt/LeanBwt/Observability/FrontRigidity.lean#L6	prose		-	/-!
+2369034799e549	research/lean-bwt/LeanBwt/Observability/FrontRigidity.lean#L25	prose		-	/-! ### 1.
+eaf7be77b5d0b6	research/lean-bwt/LeanBwt/Observability/FrontRigidity.lean#L25	prose		B	B2 Valid-BWT Injectivity -/
+c744ba149f63ad	research/lean-bwt/LeanBwt/Observability/FrontRigidity.lean#L27	prose		B	/-- **B2 Rigidity (valid BWTs):** if two non-empty blocks produce the same `(bwtLast, bwtOrigPtr)`,
+8e90c003b39140	research/lean-bwt/LeanBwt/Observability/FrontRigidity.lean#L29	prose		BL	theorem bwt_pair_injective {n : ℕ} [NeZero n] {α : Type*} [LinearOrder α]
+76729eb01f6ac7	research/lean-bwt/LeanBwt/Observability/FrontRigidity.lean#L39-L40	prose		BL	/-- **B2 Corollary:** `fun t => (bwtLast t, bwtOrigPtr t)` is injective on non-empty blocks. -/ theorem bwt_pair_not_coarser {n : ℕ} [NeZero n] {α Q : Type*} [LinearOrder α]
+e7413ef03ba756	research/lean-bwt/LeanBwt/Observability/FrontRigidity.lean#L51	prose		-	/-! ### 2.
+b95d3ac1914c12	research/lean-bwt/LeanBwt/Observability/FrontRigidity.lean#L51	prose		-	B2 Column-Prefix Rigidity -/
+0345a39bd7e3ae	research/lean-bwt/LeanBwt/Observability/FrontRigidity.lean#L53	prose		-	/-- **B2 Column Rigidity:** any two distinct columns `L₁ ≠ L₂ : Fin n → α` (even arbitrary,
+9f786466ae8402	research/lean-bwt/LeanBwt/Observability/FrontRigidity.lean#L56	prose		L	theorem column_distinct_separable {n : ℕ} {α : Type*} [LinearOrder α]
+c5b3573bd63bdd	research/lean-bwt/LeanBwt/Observability/FrontRigidity.lean#L68	prose		B	/-- Strengthened direct witness: comparing the first emitted byte of the `Ψ`-walk across all
+a13edcd54b110b	research/lean-bwt/LeanBwt/Observability/FrontRigidity.lean#L70	prose		L	theorem sorted_col_separable_by_origPtr {n : ℕ} {α : Type*} [LinearOrder α]
+0a85a722dbbc7f	research/lean-bwt/LeanBwt/Observability/FrontRigidity.lean#L82	prose		-	/-! ### 3.
+1bf57d075c33f5	research/lean-bwt/LeanBwt/Observability/FrontRigidity.lean#L82	prose		MB	B1 MTF Permutation-State Lower Bound -/
+9ba12fae0e295d	research/lean-bwt/LeanBwt/Observability/FrontRigidity.lean#L84-L85	prose		M	/-- Single MTF literal decode step: read symbol at position `j` and move it to the front. -/ def mtfLookup {α : Type*} (M : List α) (j : ℕ) : Option (α × List α) :=
+856584e657970a	research/lean-bwt/LeanBwt/Observability/FrontRigidity.lean#L90	prose		M	/-- **B1 MTF Cut-State Rigidity (Myhill–Nerode lower bound):**
+bbf6128db615b6	research/lean-bwt/LeanBwt/Observability/FrontRigidity.lean#L93	prose		ML	theorem mtf_list_rigid {α : Type*} {M₁ M₂ : List α} (hne : M₁ ≠ M₂) :
+0790fcb6aeb5a8	research/lean-bwt/LeanBwt/Observability/FrontRigidity.lean#L104	prose		M	/-- Corollary: `IsCoarsestQuotient` for single-step MTF lookup is the identity on the full
+008448e54f3bce	research/lean-bwt/LeanBwt/Observability/FrontRigidity.lean#L106	prose		ML	theorem mtf_state_isCoarsest {α : Type*} :
+2e4b5ec25d83d0	research/lean-bwt/LeanBwt/Observability/InductionWiring.lean#L5	prose		-	/-!
+3060192b621e5d	research/lean-bwt/LeanBwt/Observability/InductionWiring.lean#L31	prose		-	/-! ### 1.
+36ce8e3d0ccb2b	research/lean-bwt/LeanBwt/Observability/InductionWiring.lean#L31	prose		-	Functional-view quotient soundness & sharpness -/
+e253f71fc4fc19	research/lean-bwt/LeanBwt/Observability/InductionWiring.lean#L33	prose		I	/-- Two `WordIET`s agree functionally on `[0, m)` when they share total width `m`,
+3cfdb67f254ce6	research/lean-bwt/LeanBwt/Observability/InductionWiring.lean#L35	prose		-	structure SameFuncView {α ι₁ ι₂ : Type*} [DecidableEq ι₁] [DecidableEq ι₂]
+a7d6f7283c6c80	research/lean-bwt/LeanBwt/Observability/InductionWiring.lean#L41	prose		T	/-- `tourWords` depends solely on `SameFuncView` (assuming well-formedness so `flip.eval`
+efee518f8e8eb8	research/lean-bwt/LeanBwt/Observability/InductionWiring.lean#L43	prose		TL	theorem tourWords_eq_of_sameFuncView {α ι₁ ι₂ : Type*} [DecidableEq ι₁] [DecidableEq ι₂]
+b6c32665f618ae	research/lean-bwt/LeanBwt/Observability/InductionWiring.lean#L57	prose		I	/-- **B4 Soundness:** two well-formed `WordIET`s with the same `SameFuncView` yield identical
+b9141feb50eab3	research/lean-bwt/LeanBwt/Observability/InductionWiring.lean#L59	prose		TL	theorem tourReadout_eq_of_sameFuncView {α ι₁ ι₂ : Type*} [DecidableEq ι₁] [DecidableEq ι₂]
+b7a142a1c734a6	research/lean-bwt/LeanBwt/Observability/InductionWiring.lean#L67	prose		-	/-- **B4 Sharpness (wordAt, equal length):** if `S₁.wordAt k ≠ S₂.wordAt k` with equal word
+26c4f2fd82186d	research/lean-bwt/LeanBwt/Observability/InductionWiring.lean#L69	prose		L	theorem funcView_wordAt_separable_eq_len {α ι₁ ι₂ : Type*} [DecidableEq ι₁] [DecidableEq ι₂]
+8517d9f5b0ed17	research/lean-bwt/LeanBwt/Observability/InductionWiring.lean#L84	prose		-	/-- **B4 Complete Quotient (direct `(totalWidth, flip.eval, wordAt)` observer):**
+ab6bfd6848ce6c	research/lean-bwt/LeanBwt/Observability/InductionWiring.lean#L88	prose		L	theorem funcView_isCoarsest {α ι : Type*} [DecidableEq ι] (m : ℕ) :
+94f68fcc40a826	research/lean-bwt/LeanBwt/Observability/InductionWiring.lean#L95	prose		-	/-! ### 2.
+0fe5565daa1b4b	research/lean-bwt/LeanBwt/Observability/InductionWiring.lean#L95	prose		-	Band-order invariance & adjacent equal-word band merging -/
+322148ddecf2d6	research/lean-bwt/LeanBwt/Observability/InductionWiring.lean#L97	prose		W	/-- A sealed band in bot (`F`) order: source start `src`, destination start `dst`, width `w`,
+2614e9a9bbc469	research/lean-bwt/LeanBwt/Observability/InductionWiring.lean#L99	prose		W	structure SealedBand (α : Type*) where
+ed20aa5dd52b83	research/lean-bwt/LeanBwt/Observability/InductionWiring.lean#L106-L107	prose		W	/-- Merge adjacent translation-coherent equal-word bands in one linear pass. -/ def mergeCoherentBands {α : Type*} [DecidableEq α] : List (SealedBand α) → List (SealedBand α)
+8e461b8f6adacc	research/lean-bwt/LeanBwt/Observability/InductionWiring.lean#L117-L118	prose		WL	/-- Merging bands never increases band count (`mergedBandCount ≤ rawBandCount`). -/ theorem mergeCoherentBands_length_le {α : Type*} [DecidableEq α] (bs : List (SealedBand α)) :
+1c9e99ab16fe49	research/lean-bwt/LeanBwt/Observability/InductionWiring.lean#L130-L131	prose		W	/-- Logical wired relation induced by a band list: maps `src + i` to `(dst + i, word)` for `i < width`. -/ def bandMaps {α : Type*} (b : SealedBand α) (k dst : ℕ) (w : List α) : Prop :=
+54bc59e8653664	research/lean-bwt/LeanBwt/Observability/InductionWiring.lean#L134-L135	prose		W	/-- Semantic equivalence of two band lists (independent of splitting and emission order!). -/ def listBandMaps {α : Type*} (bs : List (SealedBand α)) (k dst : ℕ) (w : List α) : Prop :=
+d6f212fa5d06d2	research/lean-bwt/LeanBwt/Observability/InductionWiring.lean#L138-L139	prose		WL	/-- Merging two adjacent translation-coherent equal-word bands preserves `bandMaps` identically. -/ theorem bandMaps_merge_two {α : Type*} (b₁ b₂ : SealedBand α)
+7d9bcc6bf8a3f0	research/lean-bwt/LeanBwt/Observability/InductionWiring.lean#L156-L157	prose		WL	/-- **B4 Band-Order Invariance:** permuting sealed bands preserves the wired relation identically. -/ theorem listBandMaps_perm {α : Type*} {bs₁ bs₂ : List (SealedBand α)} (hp : bs₁.Perm bs₂)
+e5db42a3a41cb8	research/lean-bwt/LeanBwt/Observability/InductionWiring.lean#L165-L166	prose		L	/-- **B4 Band-Merge Soundness:** `mergeCoherentBands` preserves `listBandMaps` identically! -/ theorem listBandMaps_mergeCoherentBands {α : Type*} [DecidableEq α]
+b413d6270cb7a6	research/lean-bwt/LeanBwt/Observability/InductionWiring.lean#L211	prose		-	/-! ### 3.
+e790be94ede226	research/lean-bwt/LeanBwt/Observability/InductionWiring.lean#L211	prose		L	Dead-tape `Cost.lean` accounting & concrete gap witness -/
+1a7e93613190c4	research/lean-bwt/LeanBwt/Observability/InductionWiring.lean#L213	prose		I	/-- Total non-trivial tape bytes written during an elimination trace when every merge step
+c257b7275858b8	research/lean-bwt/LeanBwt/Observability/InductionWiring.lean#L215	prose		I	def elimPutBytes {α ι : Type*} [DecidableEq ι] (target : ℕ) (S : WordIET α ι) (hS : S.WellFormed) :
+d94a85f628204a	research/lean-bwt/LeanBwt/Observability/InductionWiring.lean#L230-L231	prose		I	/-- Total surviving word bytes across all active pieces of `S`. -/ def activeWordBytes {α ι : Type*} (S : WordIET α ι) : ℕ :=
+6090dd335f17ed	research/lean-bwt/LeanBwt/Observability/InductionWiring.lean#L234	prose		-	/-- Single-step dead-tape accounting: every surviving active word byte originates either from
+5af91e3a188b1e	research/lean-bwt/LeanBwt/Observability/InductionWiring.lean#L236	prose		IL	theorem step_activeWordBytes_le {α ι : Type*} [DecidableEq ι] {S : WordIET α ι}
+db08f71d6d699d	research/lean-bwt/LeanBwt/Observability/InductionWiring.lean#L369	prose		I	/-- **B4 Dead-tape strictness witness:** concrete 2-put elimination sequence writing `5` bytes
+b4eec05a9b0dac	research/lean-bwt/LeanBwt/Observability/InductionWiring.lean#L372	prose		L	theorem dead_tape_strict_gap_witness :
+116f4ca9ac2851	research/lean-bwt/LeanBwt/Observability/InductionWiring.lean#L379	prose		-	/-! ### 4.
+1d41e74040e80f	research/lean-bwt/LeanBwt/Observability/InductionWiring.lean#L379	prose		I	Push-back congruence: `WordIET.step` preserves `Represents` -/
+b94d71372aacb1	research/lean-bwt/LeanBwt/Observability/InductionWiring.lean#L381	prose		I	/-- Direct re-export of `WordIET.step_represents`: right-end elimination preserves the
+2f62c410e9ce21	research/lean-bwt/LeanBwt/Observability/InductionWiring.lean#L383	prose		L	theorem step_preserves_funcView_rep {n : ℕ} {α ι : Type*} [DecidableEq ι]
+f944b17bcbd37a	research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L5	prose		-	/-!
+fe6673525f9b3e	research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L31-L32	prose		-	/-- A maximal or split run `(byte, width)` matching `decoder-algebra`'s `Run`. -/ abbrev Run := ℕ × ℕ
+5f3a3a11ee4343	research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L34-L35	prose		I	/-- A thick strip retained for right-end elimination. -/ structure StripSpec where
+127755e79bc38a	research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L40	prose		I	/-- The B3a gap-profile quotient observed by Induction alone:
+9fac31af64302e	research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L42	prose		-	structure GapProfile where
+ed1a4108a8e65f	research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L54	prose		M	/-- Build Pass 1's domain-side `GapProfile` components directly from a run list `(sym, width)`
+0c4fc3a3556ace	research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L57	prose		I	def scanDomAux (limit : ℕ) : List Run → ℕ → List StripSpec × List ℕ
+56546d7e888ad7	research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L66-L67	prose		I	/-- Domain-side gap profile from raw runs (forgets thin-row bytes and thin-run splits). -/ def scanDom (limit : ℕ) (rs : List Run) : List StripSpec × List ℕ :=
+d92dea5a26d1eb	research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L70	prose		I	/-- Thin-run invariance: replacing a thin run `(c, w)` (`w ≤ limit`) with ANY other byte `c'`
+8b22cbd1f8d8c9	research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L72	prose		L	theorem scanDomAux_thin_byte_irrel (limit c c' w curGap : ℕ) (hw : w ≤ limit) (rs : List Run) :
+f7ecab12949b0f	research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L77	prose		I	/-- Thin-run split invariance: splitting a thin run `(c, w₁ + w₂)` (`w₁ + w₂ ≤ limit`) into
+99f9349a1aded5	research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L79	prose		L	theorem scanDomAux_thin_split_irrel (limit c c₁ c₂ w₁ w₂ curGap : ℕ)
+f49d7715a33038	research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L88-L89	prose		IL	/-- Domain gap sum conservation: `domGaps.sum` equals the total width of all thin runs. -/ theorem scanDomAux_gaps_sum (limit : ℕ) (rs : List Run) (curGap : ℕ) :
+b71de1f3ad4a2c	research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L107-L108	prose		IL	/-- Gap list length invariant: `domGaps.length = strips.length + 1`. -/ theorem scanDomAux_gaps_len (limit : ℕ) (rs : List Run) (curGap : ℕ) :
+0909c7ec2e7012	research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L119	prose		MI	/-- Full Pass 1 state carrying both thin runs (forgotten by Induction) and precomputed
+627470cfceab5b	research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L121	prose		-	structure Pass1State where
+9821df662e4b8c	research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L126-L127	prose		I	/-- The B3a abstraction function forgetting all thin runs. -/ def absPass1ToInd (s : Pass1State) : GapProfile := s.profile
+1f3fa2a2af3ba5	research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L129	prose		I	/-- Construct an auxiliary `WordIET` solely from a `GapProfile` (domain/image strip IDs `1..ns`,
+9dcc0f4a7a1b39	research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L131	prose		-	def buildAuxLists (gp : GapProfile) : List ℕ × List ℕ × (ℕ → ℕ) × (ℕ → List ℕ) :=
+6bd39f08c55a1b	research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L167	prose		-	/-- Any observer defined via `buildAuxLists ∘ absPass1ToInd` (including `elimToWidth` and its
+01cb74077c31bd	research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L169	prose		L	theorem pass1_thinRuns_unobservable {O : Type*} (f : GapProfile → O) (s₁ s₂ : Pass1State)
+07328ce5bc7d72	research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L174	prose		-	/-- Complete quotient characterization of `buildAuxLists ∘ absPass1ToInd` against the full
+48b1d1dc97ec5a	research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L176	prose		L	theorem gapProfile_isCoarsest {O : Type*} (f : GapProfile → O) (hf : Function.Injective f) :
+1eaf8b08b8b374	research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L181	prose		-	/-! ### Executable small-block trace helper and B3a sharpness counterexample -/
+27e8b1708c3c57	research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L183-L184	prose		I	/-- Executable elimination step-kind trace matching `WordIET.step` on concrete lists. -/ def elimTraceFuel : ℕ → List ℕ → List ℕ → (ℕ → ℕ) → ℕ → List StepKind
+25abc61f3fdcf3	research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L209-L210	prose		-	/-- Run `elimTraceFuel` on a `GapProfile` with fuel `2 * (ns + n) + 16`. -/ def elimTraceOfProfile (gp : GapProfile) : List StepKind :=
+b410ffcffcd13b	research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L215-L216	prose		I	/-- Drop zero-width gaps from a `GapProfile` (the strictly coarser candidate abstraction). -/ def dropZeroGaps (gp : GapProfile) : List StripSpec × List ℕ × List ℕ × List ℕ :=
+abc2a4dffa50db	research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L219	prose		-	/-- Witness 1 from Round 1 exhaustive check (`L₁ = [0,0,1,0,1,1,0,0]`, `limit = 1`):
+3a05f44afcf485	research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L221	prose		-	def witnessProfile1 : GapProfile :=
+74a2ccba9e4905	research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L228	prose		-	/-- Witness 2 from Round 1 exhaustive check (`L₂ = [0,0,1,1,0,0,1,0]`, `limit = 1`):
+0e8bb7a80e18dc	research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L232	prose		-	def witnessL1 : GapProfile :=
+aeb6323df5293d	research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L239	prose		I	/-- `L₂ = [0,0,1,1,0,0,1,0]`: same strips `[(0,2),(1,2),(0,2)]`, same `imgOrder = [0,2,1]`,
+ab10f88262ca7c	research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L241	prose		-	def witnessL2 : GapProfile :=
+16dce0693d7df2	research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L248	prose		L	/-- **Sharpness theorem (nothing coarser than zero-gap retention works):**
+9732ff1a4b28cf	research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L251	prose		L	theorem dropped_zero_gaps_not_sound :
+fc32bd66850457	research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L256	prose		M	/-! ### Push-back law: MTF computes `GapProfile` directly without a `Runs` buffer -/
+f4a53b250d447a	research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L258-L259	prose		M	/-- Direct single-pass accumulator pushing `scanDom` back into MTF run emission. -/ structure DomAcc where
+7893f7ec4c43c9	research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L265-L266	prose		-	/-- Process one run `(c, w)` directly into `DomAcc`. -/ def domStep (limit : ℕ) (a : DomAcc) (r : Run) : DomAcc :=
+1f3056aa1bb27b	research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L274-L275	prose		HI	/-- Finalize `DomAcc` after EOB. -/ def domFinish (a : DomAcc) : List StripSpec × List ℕ :=
+bcbcda941e7110	research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L278	prose		L	private theorem domFinish_foldl_eq (limit : ℕ) (rs : List Run) (a : DomAcc) :
+cb726883bd62fe	research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L292	prose		ML	/-- **Push-back theorem (B2→B3):** folding `domStep` directly inside MTF computes the exact
+134c5c76930dcf	research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L294	prose		ML	theorem mtfToDomGap_eq_scanDom (limit : ℕ) (rs : List Run) :
+f3287f3b03f970	research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L298	prose		L	/-! ### Effect on `Cost.lean` counts: width-127 continuation records -/
+90d6acec458554	research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L300	prose		M	/-- Number of extra capped run records emitted when each run width is capped at 127
+9feb32ce7dbc0b	research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L302	prose		-	def w127ContinuationCount (rs : List Run) : ℕ :=
+9746b58f158f2f	research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L305-L306	prose		M	/-- Total capped run records emitted across B2. -/ def rawRunRecordCount (rs : List Run) : ℕ :=
+ffceead5acf53c	research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean#L309-L310	prose		L	/-- Exact conservation law relating B2's raw capped records to maximal runs and w127 splits. -/ theorem rawRunRecordCount_eq_merged_add_w127 (rs : List Run) (hpos : ∀ r ∈ rs, 0 < r.2) :
+d48499dc50f5e1	research/lean-bwt/LeanBwt/Observability/WiringChase.lean#L5	prose		-	/-!
+a767c7957ba680	research/lean-bwt/LeanBwt/Observability/WiringChase.lean#L29-L30	prose		IWT	/-- A wired first-return graph handed from Wiring to Chase. -/ structure WiredGraph (m : ℕ) (α : Type*) where
+605cda68ba62e2	research/lean-bwt/LeanBwt/Observability/WiringChase.lean#L36-L37	prose		-	/-- Walk `steps` transitions of `g.psi` from `q`, concatenating `g.word` of each visited row. -/ def graphWalk {m : ℕ} {α : Type*} (g : WiredGraph m α) (q : Fin m) : ℕ → List α
+24109c6858cf58	research/lean-bwt/LeanBwt/Observability/WiringChase.lean#L43-L44	prose		-	/-- Readout of `n` symbols from `g`. -/ def orbitOutput {m : ℕ} {α : Type*} (g : WiredGraph m α) (n : ℕ) : List α :=
+beceb9bd884549	research/lean-bwt/LeanBwt/Observability/WiringChase.lean#L47-L48	prose		B	/-- Conjugate a `WiredGraph` by any row permutation `σ : Equiv.Perm (Fin m)`. -/ def conjGraph {m : ℕ} {α : Type*} (σ : Equiv.Perm (Fin m)) (g : WiredGraph m α) : WiredGraph m α where
+c4aba380aac709	research/lean-bwt/LeanBwt/Observability/WiringChase.lean#L54	prose		L	private theorem graphWalk_conj {m : ℕ} {α : Type*} (σ : Equiv.Perm (Fin m))
+3b77c17e1a955a	research/lean-bwt/LeanBwt/Observability/WiringChase.lean#L69	prose		-	/-- **B5 Corollary 1 (`S_m` conjugation gauge freedom):** renumbering all `m` rows by ANY
+f6a13091201478	research/lean-bwt/LeanBwt/Observability/WiringChase.lean#L71	prose		L	theorem orbitOutput_conj {m : ℕ} {α : Type*} (σ : Equiv.Perm (Fin m))
+81dd1db37d9679	research/lean-bwt/LeanBwt/Observability/WiringChase.lean#L80	prose		V	/-- **B5 Corollary 2 (Unreachable-cycle invisibility):** modifying `psi` or `word` arbitrarily
+eec90b26595682	research/lean-bwt/LeanBwt/Observability/WiringChase.lean#L82	prose		L	theorem orbitOutput_off_orbit {m : ℕ} {α : Type*} (g₁ g₂ : WiredGraph m α)
+f69438a12d372f	research/lean-bwt/LeanBwt/Observability/WiringChase.lean#L103	prose		-	/-- **B5 Coarsest Quotient (infinite stream equivalence under length continuations `n`):**
+e67fe9cc7d0246	research/lean-bwt/LeanBwt/Observability/WiringChase.lean#L105	prose		L	theorem orbitOutput_isCoarsest {m : ℕ} {α : Type*} :
+67c15d84cb2c85	research/lean-bwt/LeanBwt/Observability/WiringChase.lean#L112	prose		-	/-- Exact separating witness: if two graphs differ in `orbitOutput g k` for some `k`,
+58ed7cb59be517	research/lean-bwt/LeanBwt/Observability/WiringChase.lean#L114	prose		L	theorem orbitOutput_not_coarser {m : ℕ} {α Q : Type*} {β : WiredGraph m α → Q}
+b17e31d4189f85	research/lean-bwt/LeanBwt/Observability/WiringChase.lean#L120	prose		-	/-- **B5 Corollary 3 (Contraction drops `m` while conserving exact bytes):**
+b9de933d40cbc8	research/lean-bwt/LeanBwt/Observability/WiringChase.lean#L124	prose		L	theorem contraction_drops_retained_count {β : Type*} [DecidableEq β]
+2165e2d2ab0c7f	research/lean-bwt/LeanBwt/Observability/WiringChase.lean#L129	prose		-	/-- **B5 Concrete Push-back Check:** for any `S, E` with `E ⊆ S` and `0 < E.card`,
+b3539e3a5b8107	research/lean-bwt/LeanBwt/Observability/WiringChase.lean#L131	prose		L	theorem contraction_strictly_reduces_m {β : Type*} [DecidableEq β]
+30d5dd8bcdcfae	research/lean-bwt/LeanBwt/Primitives/Catalogue.lean#L5	prose		-	/-!
+e3534eb42fa380	research/lean-bwt/LeanBwt/Primitives/Catalogue.lean#L22-L23	prose		-	/-- Exclusive prefix sum over natural numbers. -/ def exclusivePrefixSum (xs : List Nat) : List Nat × Nat :=
+88dcbafbb938ac	research/lean-bwt/LeanBwt/Primitives/Catalogue.lean#L31-L32	prose		L	/-- Adjacent differences recover the input list of `exclusivePrefixSum`. -/ theorem exclusivePrefixSum_length (xs : List Nat) :
+f8f46ff3eeabfd	research/lean-bwt/LeanBwt/Primitives/Catalogue.lean#L42-L43	prose		-	/-- Stream compaction (stable `filter_pack`). -/ def filterPack {α : Type} (xs : List α) (mask : List Bool) : List α :=
+c099ab4df6f95a	research/lean-bwt/LeanBwt/Primitives/Catalogue.lean#L46	prose		L	theorem filterPack_length_eq_count {α : Type} (xs : List α) (mask : List Bool)
+a42969b9b2355f	research/lean-bwt/LeanBwt/Primitives/Catalogue.lean#L63-L64	prose		T	/-- Head-flagged inclusive segmented prefix sum (Blelloch 1990). -/ def segmentedScanAdd (vals : List Nat) (heads : List Bool) : List Nat :=
+5926dcd774332f	research/lean-bwt/LeanBwt/Primitives/Catalogue.lean#L73-L74	prose		TL	/-- Resetting at a segment head makes the output equal to the head value. -/ theorem segmentedScanAdd_head (v : Nat) (vs : List Nat) (hs : List Bool) :
+3288f36caff306	research/lean-bwt/LeanBwt/Primitives/Catalogue.lean#L78	prose		-	/-- Sorted merge specification (merge-path output semantics, Green et al.
+f929c383d5cc53	research/lean-bwt/LeanBwt/Primitives/Catalogue.lean#L78-L79	prose		-	2012). -/ def mergeSorted : List Nat → List Nat → List Nat
+bfaceb82839786	research/lean-bwt/LeanBwt/Primitives/Catalogue.lean#L86	prose		L	theorem mergeSorted_length (xs ys : List Nat) :
+5cfe06af5547ce	research/lean-bwt/LeanBwt/Primitives/Catalogue.lean#L98-L99	prose		-	/-- First-symbol coarse table lookup (row >> shift, then advance while end <= row). -/ def lookupFirstSymbol (first : List Nat) (ends : List Nat) (row shift : Nat) : Nat :=
+762feb4b3f4b98	research/lean-bwt/LeanBwt/Primitives/Catalogue.lean#L107-L108	prose		R	/-- Bitmask-to-index extraction for 64-bit masks (simdjson `tzcnt + blsr` semantics). -/ def bitmaskToIndices (mask base : Nat) : List Nat :=
+1fef671f90702c	research/lean-bwt/LeanBwt/Primitives/Catalogue.lean#L112-L113	prose		-	/-- Carryless prefix-XOR over 64 bits (CLMUL `mask * ~0` semantics). -/ def prefixXor64 (mask : Nat) : Nat :=
+318154580ee23a	research/lean-bwt/LeanBwt/Primitives/Catalogue.lean#L122-L123	prose		-	/-- Bitvector rank: number of 1-bits strictly before `idx` (Vigna 2008). -/ def rankBits (bits : List Bool) (idx : Nat) : Nat :=
+c353d1d6479bd3	research/lean-bwt/LeanBwt/Primitives/Catalogue.lean#L126-L127	prose		-	/-- In-word select: index of the `k`-th set bit (0-based), or `bits.length` if absent. -/ def selectBits (bits : List Bool) (k : Nat) : Nat :=
+306416529e0f56	research/lean-bwt/LeanBwt/Primitives/Catalogue.lean#L137-L138	prose		B	/-- Wavelet matrix single-level LF transition (Claude & Navarro 2012). -/ def waveletStep (bits : List Bool) (zeroCount pos : Nat) : Bool × Nat :=
+1c19467d517533	research/lean-bwt/LeanBwt/Primitives/Catalogue.lean#L143-L144	prose		M	/-- Pass 1 thick/thin classification (`w > limit`). -/ def classifyThick (widths : List Nat) (limit : Nat := 16) : List Bool :=
+e0a74056550080	research/lean-bwt/LeanBwt/Primitives/Catalogue.lean#L147-L148	prose		MI	/-- Pass 1 gap profile preserving zero-width gaps (required by `Pass1Induction`). -/ def gapProfile (widths : List Nat) (limit : Nat := 16) : List Nat :=
+e4cb811154cc9a	research/lean-bwt/LeanBwt/Primitives/Catalogue.lean#L156-L157	prose		IL	/-- Total width of thin runs plus thick runs equals total block width. -/ theorem gapProfile_sum_add_thick (widths : List Nat) (limit : Nat) :
+668e71881b99f8	research/lean-bwt/LeanBwt/Primitives/Catalogue.lean#L175-L176	prose		W	/-- Wiring's required thin-run order stream. -/ def thinOrder (runs : List (Nat × Nat)) (limit : Nat := 16) : List (Nat × Nat) :=
+c148f425a7b3a6	research/lean-bwt/LeanBwt/Primitives/Catalogue.lean#L179-L180	prose		F	/-- Equal-quartet RLE1 run detector specification. -/ def isRle1Quartet (bs : List Nat) (i : Nat) : Bool :=
+7498929b18aa98	research/lean-bwt/LeanBwt/Primitives/Catalogue.lean#L184-L185	prose		-	/-- Pointer-jumping doubling step (Wyllie 1979). -/ def pointerJump (next : List Nat) : List Nat :=
+c37682959356c9	research/lean-bwt/LeanBwt/Primitives/Catalogue.lean#L188-L189	prose		-	/-- FSE/tANS single decode transition (Collet 2013 / zstd). -/ def fseStep (state bitVal : Nat) (stateSym stateBits stateBase : List Nat) : Nat × Nat :=
+3116475062688a	research/lean-bwt/LeanBwt/RankGapIntervals.lean#L6	prose		-	/-!
+e38c54317d1421	research/lean-bwt/LeanBwt/RankGapIntervals.lean#L21	prose		-	/-- Candidate vertices, before checking whether their predecessor is retained
+7e4242e7bad0f2	research/lean-bwt/LeanBwt/RankGapIntervals.lean#L23	prose		-	def eligible (π : Equiv.Perm α) (S : Set α) (p : α) : Set α :=
+3ae34b77f7fb93	research/lean-bwt/LeanBwt/RankGapIntervals.lean#L26	prose		-	/-- Admit any subset of the wide candidates whose predecessors are outside
+44e61af08944aa	research/lean-bwt/LeanBwt/RankGapIntervals.lean#L29	prose		L	theorem intervalCut_valid {π : Equiv.Perm α} {S H E : Set α} {p : α}
+68f234db755490	research/lean-bwt/LeanBwt/RankGapIntervals.lean#L38	prose		B	/-- An eligible row in domain order, carrying absolute LF position and
+431720d1672f0a	research/lean-bwt/LeanBwt/RankGapIntervals.lean#L40	prose		-	structure Row where
+6080350867f466	research/lean-bwt/LeanBwt/RankGapIntervals.lean#L46-L47	prose		-	/-- A gap in the domain or a change to either letter ends an interval. -/ def groups (rows : List Row) : List (List Row) :=
+a9e3a79b6b7d9b	research/lean-bwt/LeanBwt/RankGapIntervals.lean#L54	prose		-	/-- Construct the small-column specification from an independent stable
+886a6e9c144dc4	research/lean-bwt/LeanBwt/RankGapIntervals.lean#L56	prose		-	def prepare (limit p : ℕ) (xs : List ℕ) : ℕ × List (List Row) :=
+6a69a08734e23b	research/lean-bwt/LeanBwt/RankGapIntervals.lean#L69	prose		-	/-- B1 drops conflicting intervals.
+c82cae3aca738f	research/lean-bwt/LeanBwt/RankGapIntervals.lean#L69	prose		-	B2 cuts at all conflicts, keeping
+d0dcfddb6d94f2	research/lean-bwt/LeanBwt/RankGapIntervals.lean#L71	prose		-	def cut (k : ℕ) (spans : List (List Row)) :
+0417954e383e4b	research/lean-bwt/LeanBwt/RankGapIntervals.lean#L81-L82	prose		-	/-- Number of descriptors, scatter rows and distinct two-letter labels. -/ def cost (g : List (List Row)) : List ℕ :=
+a8110d4e401ab3	research/lean-bwt/LeanBwt/RankGapIntervals.lean#L85	prose		-	/-- Count all candidate and accepted intervals, including the unfiltered
+cc71de8ca9ba70	research/lean-bwt/LeanBwt/RankGapIntervals.lean#L87	prose		-	def counts (k : ℕ) (input : ℕ × List (List Row)) : List ℕ :=
+ff6f93c1a29088	research/lean-bwt/LeanBwt/RankGaps.lean#L5	prose		-	/-!
+05b7e5cb4b22ac	research/lean-bwt/LeanBwt/RankGaps.lean#L18	prose		-	/-- One piece of a split run.
+72258bcccab179	research/lean-bwt/LeanBwt/RankGaps.lean#L18	prose		-	`pos` is the original row and identifies
+348594e077af17	research/lean-bwt/LeanBwt/RankGaps.lean#L20	prose		-	structure Piece where
+728b90d2eacbae	research/lean-bwt/LeanBwt/RankGaps.lean#L27	prose		-	/-- Given an axis, identify each terminal by its side and its position
+dd5dc6d46b9c7b	research/lean-bwt/LeanBwt/RankGaps.lean#L29	prose		-	inductive Node where
+943c697dd8b93e	research/lean-bwt/LeanBwt/RankGaps.lean#L34-L35	prose		-	/-- Empty terminal gaps do not become nodes. -/ def gap (side : Bool) (w : ℕ) : List Node :=
+eccbe54b315eb7	research/lean-bwt/LeanBwt/RankGaps.lean#L38	prose		-	/-- Build one order by subtracting the previous end from the current
+409ef8869687a9	research/lean-bwt/LeanBwt/RankGaps.lean#L40	prose		-	def order (retained side : Bool) (prev x : ℕ) : List Piece → List Node
+091f4dc0a124e2	research/lean-bwt/LeanBwt/RankGaps.lean#L48	prose		-	/-- The transformation preserves each labelled node, including the first
+53b5de37275c87	research/lean-bwt/LeanBwt/RankGaps.lean#L50	prose		L	theorem order_eq (side : Bool) (ps : List Piece) (u v h : ℕ) :
+241f3dea5292bf	research/lean-bwt/LeanBwt/RankGaps.lean#L63-L64	prose		-	/-- Filter on the other axis before closing the two lists. -/ def terminal : Node → Bool
+fd44c78f02ed35	research/lean-bwt/LeanBwt/RankGaps.lean#L68-L69	prose		-	/-- Same-byte ties keep their domain order. -/ def image (ps : List Piece) : List Piece :=
+f2fc4db9ebc1db	research/lean-bwt/LeanBwt/RankGaps.lean#L72-L73	prose		-	/-- Both lists, with the opposite terminals prepended in order. -/ def arena (retained : Bool) (ps : List Piece) : List Node × List Node :=
+4b3c08ec0472b5	research/lean-bwt/LeanBwt/RankGaps.lean#L78	prose		I	/-- Equality of both inputs to elimination, up to the choice of physical
+fc0e1ae78a820e	research/lean-bwt/LeanBwt/RankGaps.lean#L80	prose		L	theorem arena_eq (ps : List Piece) : arena false ps = arena true ps := by
+756f606dcff907	research/lean-bwt/LeanBwt/RankGaps.lean#L84-L85	prose		-	/-- Thin width of a sequence of pieces. -/ def thin (ps : List Piece) : ℕ :=
+dec202d441d5a9	research/lean-bwt/LeanBwt/RankGaps.lean#L88	prose		-	/-- The stable byte bucket prefix and the thin count of this byte seen
+ab66b49935ec96	research/lean-bwt/LeanBwt/RankGaps.lean#L92	prose		L	theorem image_rank (lower same : List Piece) :
+19ab5c1e5471fa	research/lean-bwt/LeanBwt/RankGaps.lean#L96	prose		-	private def leByte (p q : Piece) := decide (p.byte ≤ q.byte)
+853e5c692230c5	research/lean-bwt/LeanBwt/RankGaps.lean#L98	prose		L	private theorem leByte_trans : ∀ a b c, leByte a b → leByte b c → leByte a c := by
+e49a9c7d1bb98c	research/lean-bwt/LeanBwt/RankGaps.lean#L102	prose		L	private theorem leByte_total : ∀ a b, leByte a b || leByte b a := by
+31c9bad65da0d8	research/lean-bwt/LeanBwt/RankGaps.lean#L106-L108	prose		-	private def below (c : ℕ) (p : Piece) := decide (p.byte < c) private def same (c : ℕ) (p : Piece) := decide (p.byte = c) private def above (c : ℕ) (p : Piece) := decide (c < p.byte)
+92b9bb0a71f59c	research/lean-bwt/LeanBwt/RankGaps.lean#L110	prose		L	private theorem stable (ps : List Piece) (c : ℕ) :
+8cf393e4ebb18a	research/lean-bwt/LeanBwt/RankGaps.lean#L125	prose		L	private theorem buckets (c : ℕ) (ps : List Piece)
+29ca2eac7cf836	research/lean-bwt/LeanBwt/RankGaps.lean#L152	prose		-	/-- A stable scatter can emit the image coordinate without reconstructing
+9b2e14fe647228	research/lean-bwt/LeanBwt/RankGaps.lean#L156	prose		L	theorem scatter_rank (pre post : List Piece) (p : Piece) :
+5dce218196ae04	research/lean-bwt/LeanBwt/RankGaps.lean#L181-L182	prose		-	/-- Run lengths in input order. -/ def runs (xs : List ℕ) : List (ℕ × ℕ) :=
+604d2220876923	research/lean-bwt/LeanBwt/RankGaps.lean#L188	prose		-	/-- Never reclassify a thick fragment by its shortened width.
+de6a5d38755cb9	research/lean-bwt/LeanBwt/RankGaps.lean#L188	prose		-	The
+6184be3ea20323	research/lean-bwt/LeanBwt/RankGaps.lean#L190	prose		-	def split (limit primary x : ℕ) : List (ℕ × ℕ) → List Piece
+a62f826fc1f3cb	research/lean-bwt/LeanBwt/RankGaps.lean#L203-L204	prose		-	/-- Count the quantities priced by the two constructors for one column. -/ structure Counts where
+ed1e5880478566	research/lean-bwt/LeanBwt/RankGaps.lean#L218-L219	prose		I	/-- Nodes excluding the sentinel. -/ def Counts.nodes (c : Counts) := c.strips + c.domainGaps + c.imageGaps
+ee62a433ff4e14	research/lean-bwt/LeanBwt/RankGaps.lean#L221-L222	prose		-	/-- Number of nonempty terminal gaps on one axis. -/ def gapCount (xs : List Node) := (xs.filter terminal).length
+7b8190bdcf8958	research/lean-bwt/LeanBwt/RankGaps.lean#L224-L225	prose		-	/-- Emit the model counts for the primary split. -/ def count (limit primary : ℕ) (xs : List ℕ) : Counts :=
+5f3419d27b88cc	research/lean-bwt/LeanBwt/TicketWire.lean#L5	prose		-	/-!
+f3d3f32a39d180	research/lean-bwt/LeanBwt/TicketWire.lean#L18-L19	prose		G	/-- A contiguous piece in one byte's queue. -/ structure Clip where
+6f66819621f115	research/lean-bwt/LeanBwt/TicketWire.lean#L26	prose		G	/-- A queue stores just the low sixteen bits.
+1754429f9cba89	research/lean-bwt/LeanBwt/TicketWire.lean#L26-L27	prose		-	A fence certifies the high part. -/ def Valid (r : ℕ → ℕ) (t : Clip) : Prop :=
+57a689f9fe6ac9	research/lean-bwt/LeanBwt/TicketWire.lean#L30	prose		-	def edge (r : ℕ → ℕ) (t : Clip) (d c y : ℕ) : Prop :=
+19e3e1ff1c3dda	research/lean-bwt/LeanBwt/TicketWire.lean#L33	prose		-	/-- Fence split at a source offset, advancing the two coordinates together.
+3b1adc687a720d	research/lean-bwt/LeanBwt/TicketWire.lean#L35	prose		L	theorem split (r : ℕ → ℕ) (t : Clip) (cut ep d c y : ℕ) (h : cut ≤ t.len) :
+ff9243c547ed33	research/lean-bwt/LeanBwt/TicketWire.lean#L52-L53	prose		-	/-- Exact offsets touched in the scalar, four-wide and eight-wide families. -/ def filled (n i : ℕ) : Prop :=
+2480a9d3c1f947	research/lean-bwt/LeanBwt/TicketWire.lean#L58-L59	prose		L	/-- In particular the duplicate end writes introduce no out-of-clip row. -/ theorem filled_iff (n i : ℕ) (h : 0 < n) : filled n i ↔ i < n := by
+9eb6131010d028	research/lean-bwt/LeanBwt/TicketWire.lean#L73	prose		-	def bins (ts : List Clip) : List Clip :=
+3a8b39ea12bea9	research/lean-bwt/LeanBwt/TicketWire.lean#L77	prose		L	theorem mem_bins (t : Clip) (ts : List Clip) : t ∈ bins ts ↔ t ∈ ts := by
+311516ff2cf90e	research/lean-bwt/LeanBwt/TicketWire.lean#L81	prose		-	def wire (r : ℕ → ℕ) (ts : List Clip) (d c y : ℕ) : Prop :=
+0e126c2e977c9a	research/lean-bwt/LeanBwt/TicketWire.lean#L85	prose		R	/-- No clipping or dispatch cost is assumed away.
+75388028775888	research/lean-bwt/LeanBwt/TicketWire.lean#L85	prose		-	Only nonempty tickets
+e7a38f6a17a34a	research/lean-bwt/LeanBwt/TicketWire.lean#L87	prose		L	theorem wire_iff (r : ℕ → ℕ) (ts : List Clip) (d c y : ℕ)
+8ee03a16939480	research/lean-bwt/LeanBwt/TicketWire.lean#L100	prose		G	/-- The cursor saved in one byte's queue when global rank `threshold`
+0913b8b5a6d3ff	research/lean-bwt/LeanBwt/TicketWire.lean#L102	prose		-	def fence (r : ℕ → ℕ) (base threshold : ℕ) : ℕ → ℕ
+5db70c2ae59942	research/lean-bwt/LeanBwt/TicketWire.lean#L106	prose		L	theorem fence_bounds (r : ℕ → ℕ) (base threshold n : ℕ) :
+1dec22f138a995	research/lean-bwt/LeanBwt/TicketWire.lean#L112	prose		L	theorem fence_full (r : ℕ → ℕ) (base threshold n : ℕ)
+79b10d1b6cd3cb	research/lean-bwt/LeanBwt/TicketWire.lean#L121	prose		G	/-- In a stable byte queue, counting the ranks already issued locates
+22da79bc44f1e4	research/lean-bwt/LeanBwt/TicketWire.lean#L123	prose		L	theorem lt_fence_iff (r : ℕ → ℕ) (base threshold n j : ℕ)
+0f627f341fdbb9	research/lean-bwt/LeanBwt/TicketWire.lean#L143	prose		-	/-- A ticket lies between the saved counters at its two surrounding
+e5587b77ab7251	research/lean-bwt/LeanBwt/TicketWire.lean#L146	prose		-	def Between (r : ℕ → ℕ) (base n : ℕ) (t : Clip) : Prop :=
+ae73e306b2e0d1	research/lean-bwt/LeanBwt/TicketWire.lean#L150	prose		L	theorem valid_of_between (r : ℕ → ℕ) (base n : ℕ) (t : Clip)
+d8dc041e9b707d	research/lean-bwt/LeanBwt/TicketWire.lean#L162	prose		-	/-- The writer needs only stable ranks and the producer's snapshot counts.
+640c4f097fa321	research/lean-bwt/LeanBwt/TicketWire.lean#L165	prose		L	theorem wire_of_counters (r : ℕ → ℕ) (base n : ℕ) (ts : List Clip) (d c y : ℕ)
+971fd0f9d01aa8	research/lean-bwt/LeanBwt/TicketWire.lean#L172	prose		V	/-- The two OR operations the drain actually performs.
+7ca13e4fe7fcfb	research/lean-bwt/LeanBwt/TicketWire.lean#L172	prose		-	The low half of a
+f9d4559a525318	research/lean-bwt/LeanBwt/TicketWire.lean#L175	prose		-	def packed (code bits epoch rank : ℕ) : ℕ :=
+94327c29b334b9	research/lean-bwt/LeanBwt/TicketWire.lean#L178	prose		-	/-- The packing guard makes the writer's natural-number calculation fit
+a0774c265cd67f	research/lean-bwt/LeanBwt/TicketWire.lean#L180	prose		L	theorem packed_fields (code bits epoch rank : ℕ) (hb : bits ≤ 31)
+107bd1f441eb27	research/lean-bwt/LeanBwt/TwoStepSelection.lean#L6	prose		-	/-!
+cbf1223fb093c5	research/lean-bwt/LeanBwt/TwoStepSelection.lean#L42	prose		I	/-- Walk the forward first-return map `(firstReturn π R).symm` for `k` steps from `x ∈ R`,
+0ea11af6be5574	research/lean-bwt/LeanBwt/TwoStepSelection.lean#L44	prose		T	def subsetTourWords (π : Equiv.Perm α) (L : α → β) (R : Set α) [DecidablePred (· ∈ R)] :
+4457ba130a217a	research/lean-bwt/LeanBwt/TwoStepSelection.lean#L51	prose		-	/-- One forward step under `(firstReturn π R).symm`: its return word has positive length `k'`,
+7ffbedd5320335	research/lean-bwt/LeanBwt/TwoStepSelection.lean#L53	prose		TL	private theorem subsetTour_step_spec (π : Equiv.Perm α) (L : α → β) (R : Set α)
+9ea47bdc9bf12c	research/lean-bwt/LeanBwt/TwoStepSelection.lean#L79	prose		-	/-- Concatenating `steps` return words along `(firstReturn π R).symm` from `x ∈ R` yields at least
+088af7d64113ee	research/lean-bwt/LeanBwt/TwoStepSelection.lean#L81	prose		TL	theorem subsetTourWords_spec (π : Equiv.Perm α) (L : α → β) (R : Set α)
+41dffddfa7a9de	research/lean-bwt/LeanBwt/TwoStepSelection.lean#L115	prose		B	/-- Exact BWT inversion for any retained subset `R` containing `bwtOrigPtr t`: taking the first `n`
+30b4aee240dc63	research/lean-bwt/LeanBwt/TwoStepSelection.lean#L117	prose		BTL	theorem subsetTour_bwt {n : ℕ} [NeZero n] {γ : Type*} [LinearOrder γ]
+22ca911cfe5e38	research/lean-bwt/LeanBwt/TwoStepSelection.lean#L137	prose		I	/-- A subset `E ⊆ S` is a valid two-step literal elimination relative to `(π, S, mark)` if:
+9c620b058c59ee	research/lean-bwt/LeanBwt/TwoStepSelection.lean#L142	prose		-	structure IsTwoStepLitElim (π : Equiv.Perm α) (S : Set α) (mark : α) (E : Set α) : Prop where
+584c7d5d066712	research/lean-bwt/LeanBwt/TwoStepSelection.lean#L149	prose		-	/-- If `x ∈ S` and `π x ∈ S`, then `firstReturnTime π S x = 1`, `firstReturn π S x = π x`, and
+570609c7061e2b	research/lean-bwt/LeanBwt/TwoStepSelection.lean#L151	prose		L	theorem firstReturn_eq_one_of_mem (π : Equiv.Perm α) (L : α → β) {S : Set α}
+28e67f8849b153	research/lean-bwt/LeanBwt/TwoStepSelection.lean#L164-L165	prose		L	/-- Forward independence follows from backward independence for any `IsTwoStepLitElim`. -/ theorem IsTwoStepLitElim.indep_symm {π : Equiv.Perm α} {S : Set α} {mark : α} {E : Set α}
+661f25aa450aa9	research/lean-bwt/LeanBwt/TwoStepSelection.lean#L172	prose		IL	/-- **Two-Step Literal Elimination Validity Theorem**: for any `hE : IsTwoStepLitElim π S mark E`,
+55006a27b01ab2	research/lean-bwt/LeanBwt/TwoStepSelection.lean#L177	prose		L	theorem twoStepLitElim_valid (π : Equiv.Perm α) (L : α → β) {S E : Set α} {mark : α}
+2b012afa70fb5a	research/lean-bwt/LeanBwt/TwoStepSelection.lean#L234-L235	prose		BI	/-- Forward first-return permutation `Ψ_S = (firstReturn π S).symm` on `S`. -/ def fwdReturn (π : Equiv.Perm α) (S : Set α) [DecidablePred (· ∈ S)] : Equiv.Perm S :=
+7f668626a0051d	research/lean-bwt/LeanBwt/TwoStepSelection.lean#L238-L239	prose		-	/-- Predicate indicating that `x ∈ S` has a 1-step forward literal edge (`π.symm x ∈ S`). -/ def isLitOutBool (π : Equiv.Perm α) (S : Set α) [DecidablePred (· ∈ S)] (x : S) : Bool :=
+dc5ac67b55fc28	research/lean-bwt/LeanBwt/TwoStepSelection.lean#L242	prose		V	/-- Exact greedy alternating recurrence along `mark`'s forward cycle in `S`, matching
+98b329a594f2df	research/lean-bwt/LeanBwt/TwoStepSelection.lean#L245	prose		-	def oracleState (π : Equiv.Perm α) (S : Set α) [DecidablePred (· ∈ S)]
+fdedeca0ebe344	research/lean-bwt/LeanBwt/TwoStepSelection.lean#L257	prose		-	/-- The canonical alternating 2-step literal-pair oracle `D_alt_2step_lit_oracle`:
+23305ef86a9ee1	research/lean-bwt/LeanBwt/TwoStepSelection.lean#L259	prose		-	def oracleAltElim (π : Equiv.Perm α) (S : Set α) [DecidablePred (· ∈ S)]
+9259e8ceee3b70	research/lean-bwt/LeanBwt/TwoStepSelection.lean#L264	prose		L	private theorem oracleState_elim_spec (π : Equiv.Perm α) (S : Set α) [DecidablePred (· ∈ S)]
+6dfad4a6070e94	research/lean-bwt/LeanBwt/TwoStepSelection.lean#L284	prose		L	private theorem oracleState_prevKeptLit_imp_lit (π : Equiv.Perm α) (S : Set α)
+a032f5161ddeb5	research/lean-bwt/LeanBwt/TwoStepSelection.lean#L301	prose		L	private theorem oracleState_not_elim_of_prevKeptLit (π : Equiv.Perm α) (S : Set α)
+ad75cf265d85ab	research/lean-bwt/LeanBwt/TwoStepSelection.lean#L319	prose		L	private theorem fwdReturn_iterate_inj {π : Equiv.Perm α} {S : Set α} [DecidablePred (· ∈ S)]
+44a18910d18971	research/lean-bwt/LeanBwt/TwoStepSelection.lean#L333	prose		L	/-- **Oracle Validity Theorem**: `oracleAltElim` unconditionally satisfies `IsTwoStepLitElim`
+240b4d975002be	research/lean-bwt/LeanBwt/TwoStepSelection.lean#L336	prose		L	theorem oracleAltElim_isTwoStepLitElim (π : Equiv.Perm α) (S : Set α) [DecidablePred (· ∈ S)]
+23ce4a1bdbc3bf	research/lean-bwt/LeanBwt/TwoStepSelection.lean#L387-L388	prose		B	/-- The BWT first column `F` of a last column `L`: `F(i) = L(Ψ(i)) = L(Tuple.sort L i)`. -/ noncomputable def bwtFirst (L : Fin n → α) (i : Fin n) : α :=
+31b852f8fc8d42	research/lean-bwt/LeanBwt/TwoStepSelection.lean#L391-L392	prose		B	/-- The BWT second column `F₂` of a last column `L`: `F₂(i) = F(Ψ(i))`. -/ noncomputable def bwtSecond (L : Fin n → α) (i : Fin n) : α :=
+d718dfe0aafa75	research/lean-bwt/LeanBwt/TwoStepSelection.lean#L395-L396	prose		BL	/-- Shifting `L` forward by `Ψ = Tuple.sort L` recovers `F`. -/ theorem bwtLast_psi_eq_bwtFirst (L : Fin n → α) (i : Fin n) :
+0aa6e900474ab2	research/lean-bwt/LeanBwt/TwoStepSelection.lean#L399-L400	prose		BL	/-- Shifting `(L, F)` forward by `Ψ = Tuple.sort L` yields `(F, F₂)`. -/ theorem bwtLF_psi_eq_bwtFF2 (L : Fin n → α) (i : Fin n) :
+ac1984f94e70df	research/lean-bwt/LeanBwt/TwoStepSelection.lean#L403-L404	prose		BL	/-- Shifting `(F, F₂)` backward by `LF = lf L` yields `(L, F)`. -/ theorem bwtFF2_lf_eq_bwtLF (L : Fin n → α) (i : Fin n) :
+0fac7cbde4e62e	research/lean-bwt/LeanBwt/TwoStepSelection.lean#L412-L413	prose		-	"/-- The 6-symbol witness block `t = ""$abxab""` over `Fin 4` (`$ = 0, a = 1, b = 2, x = 3`). -/ def witnessText : Fin 6 → Fin 4 := ![0, 1, 2, 3, 1, 2]"
+4609f4ab981849	research/lean-bwt/LeanBwt/TwoStepSelection.lean#L415-L416	prose		B	/-- The expected sorted rotation permutation `bwtPerm witnessText`. -/ private def witnessBwtPerm : Equiv.Perm (Fin 6) where
+0d26e51cd4e5b7	research/lean-bwt/LeanBwt/TwoStepSelection.lean#L422-L423	prose		B	"/-- The explicit BWT last column `L = ""bx$aab""` of `witnessText`. -/ def witnessL : Fin 6 → Fin 4 := ![2, 3, 0, 1, 1, 2]"
+f6f67675805eb2	research/lean-bwt/LeanBwt/TwoStepSelection.lean#L425-L426	prose		B	/-- The explicit forward `Ψ` permutation `0 ↦ 2 ↦ 4 ↦ 5 ↦ 1 ↦ 3 ↦ 0` of `witnessL`. -/ private def witnessPsi : Equiv.Perm (Fin 6) where
+5a91bba316ebfc	research/lean-bwt/LeanBwt/TwoStepSelection.lean#L432	prose		L	private theorem witness_rot_lt_step (k : Fin 5) :
+c0e8f3a1672c22	research/lean-bwt/LeanBwt/TwoStepSelection.lean#L445	prose		L	private theorem witness_rot_strictMono :
+8e204e51ae1ab8	research/lean-bwt/LeanBwt/TwoStepSelection.lean#L468	prose		BL	private theorem witness_bwtPerm_eq : bwtPerm witnessText = witnessBwtPerm := by
+693f2815cd7981	research/lean-bwt/LeanBwt/TwoStepSelection.lean#L482-L483	prose		BL	/-- The BWT last column of `witnessText` is `witnessL = ![2, 3, 0, 1, 1, 2]`. -/ theorem witness_bwtLast : bwtLast witnessText = witnessL := by
+ade16a67bcbda5	research/lean-bwt/LeanBwt/TwoStepSelection.lean#L489-L490	prose		BL	/-- The BWT origin row of `witnessText` is row `0`. -/ theorem witness_bwtOrigPtr : bwtOrigPtr witnessText = 0 := by
+e057ef40a9ed79	research/lean-bwt/LeanBwt/TwoStepSelection.lean#L493	prose		L	private theorem witness_sort_eq : Tuple.sort witnessL = witnessPsi := by
+ee679ed0b8c8b9	research/lean-bwt/LeanBwt/TwoStepSelection.lean#L534	prose		L	private theorem fwdReturn_univ_val {γ : Type*} [Fintype γ] (π : Equiv.Perm γ) (x : γ) :
+cb5011f2c4d9a6	research/lean-bwt/LeanBwt/TwoStepSelection.lean#L538	prose		L	private theorem fwdReturn_univ_iterate_val {γ : Type*} [Fintype γ] (π : Equiv.Perm γ)
+5f15ad9ef33da0	research/lean-bwt/LeanBwt/TwoStepSelection.lean#L550	prose		L	private theorem witness_minimalPeriod :
+8b9490dc1c6893	research/lean-bwt/LeanBwt/TwoStepSelection.lean#L578	prose		L	private theorem witness_oracleState_val (k : ℕ) (hk : k < 6) :
+1092e2d6a259ba	research/lean-bwt/LeanBwt/TwoStepSelection.lean#L604	prose		BL	"/-- **Non-Locality Obstruction Theorem**: on the 6-symbol BWT `witnessText = ""$abxab""` (with all"
+60c58c139b8970	research/lean-bwt/LeanBwt/TwoStepSelection.lean#L609	prose		L	theorem oracleAltElim_not_local_LF :
+9ff2f7f47f9c28	research/lean-bwt/LeanBwt/TwoStepSelection.lean#L641	prose		-	/-- Corollary: no predicate depending only on `(L i, F i)` can agree with `oracleAltElim` on
+dac823354678e6	research/lean-bwt/LeanBwt/TwoStepSelection.lean#L643	prose		L	theorem oracleAltElim_ne_any_LF_pred :
+24d78e730246ca	research/lean-bwt/LeanBwt/TwoStepSelection.lean#L659	prose		I	/-- Local 1-gram bipartite elimination: eliminate literal-in / literal-out non-`mark` rows `x ∈ S`
+04ae84eafa8169	research/lean-bwt/LeanBwt/TwoStepSelection.lean#L661	prose		-	def bipartite1Elim (L : Fin n → α) (S : Set (Fin n)) (mark : Fin n)
+6fa938cf60df19	research/lean-bwt/LeanBwt/TwoStepSelection.lean#L665-L666	prose		IL	/-- Any disjoint 1-gram bipartition `Disjoint A B` yields a valid two-step literal elimination. -/ theorem bipartite1Elim_isTwoStepLitElim (L : Fin n → α) (S : Set (Fin n)) (mark : Fin n)
+bf3d3322e12e5b	research/lean-bwt/LeanBwt/TwoStepSelection.lean#L679	prose		IL	/-- **1-Gram Zero-Hole Predecessor Theorem**: when `Disjoint A B`, no row `u` in any `F`-bucket
+1bac0363b7a2f5	research/lean-bwt/LeanBwt/TwoStepSelection.lean#L682	prose		L	theorem bipartite1Elim_zero_hole_pred (L : Fin n → α) (S : Set (Fin n)) (mark : Fin n)
+70efedb24a65c2	research/lean-bwt/LeanBwt/TwoStepSelection.lean#L687	prose		I	/-- Local 2-gram De Bruijn bipartite elimination: eliminate literal-in / literal-out non-`mark`
+8c75769512dd5f	research/lean-bwt/LeanBwt/TwoStepSelection.lean#L689	prose		-	def debruijn2Elim (L : Fin n → α) (S : Set (Fin n)) (mark : Fin n)
+04e822951639b2	research/lean-bwt/LeanBwt/TwoStepSelection.lean#L694	prose		I	/-- Any disjoint 2-gram De Bruijn bipartition `Disjoint A₂ B₂` yields a valid two-step literal
+08eeb1cb22ce7e	research/lean-bwt/LeanBwt/TwoStepSelection.lean#L696	prose		L	theorem debruijn2Elim_isTwoStepLitElim (L : Fin n → α) (S : Set (Fin n)) (mark : Fin n)
+fe208e2d18f7eb	research/lean-bwt/LeanBwt/TwoStepSelection.lean#L709	prose		IL	/-- **2-Gram Zero-Hole Predecessor Theorem**: when `Disjoint A₂ B₂`, no row `u` in any 2-gram
+c973b874ad2ba1	research/lean-bwt/LeanBwt/TwoStepSelection.lean#L713	prose		L	theorem debruijn2Elim_zero_hole_pred (L : Fin n → α) (S : Set (Fin n)) (mark : Fin n)
+c7c43f7a82766f	research/lean-bwt/LeanBwt/WordIETMirror.lean#L8	prose		-	/-!
+8387d7432bed7c	research/lean-bwt/LeanBwt/WordIETMirror.lean#L28	prose		-	/-- Purely recursive list indexing (`none` if out of range), avoiding any dependency on
+059fc3c0e37555	research/lean-bwt/LeanBwt/WordIETMirror.lean#L30	prose		-	def nth? {α : Type} : List α → Nat → Option α
+40b12d0b3b140a	research/lean-bwt/LeanBwt/WordIETMirror.lean#L35	prose		-	/-- Duplicate-free list predicate (`nth?
+584dd8afadc9cc	research/lean-bwt/LeanBwt/WordIETMirror.lean#L35	prose		-	L i = some u → nth?
+c5ebb90e74078a	research/lean-bwt/LeanBwt/WordIETMirror.lean#L35-L36	prose		-	L j = some u → i = j`). -/ def listNoDup (L : List Nat) : Prop :=
+0ff3722ecfe6ef	research/lean-bwt/LeanBwt/WordIETMirror.lean#L39-L40	prose		-	/-- Rightmost element of a list of 1-based node IDs (`0` for the empty list). -/ def listTail (L : List Nat) : Nat :=
+e4c840fa556c4e	research/lean-bwt/LeanBwt/WordIETMirror.lean#L48-L49	prose		-	/-- Drop the last element of a list (`[]` on `[]`). -/ def dropLast : List Nat → List Nat
+7d3b1e4ccf5512	research/lean-bwt/LeanBwt/WordIETMirror.lean#L54-L55	prose		T	/-- Insert `ins` immediately after the first occurrence of `anchor` in a list. -/ def insertAfter (anchor ins : Nat) : List Nat → List Nat
+903a434669cf4e	research/lean-bwt/LeanBwt/WordIETMirror.lean#L59-L60	prose		-	/-- Replace the first occurrence of `old` with `new` in a list. -/ def replaceFirst (old new : Nat) : List Nat → List Nat
+7cad1d78993bd4	research/lean-bwt/LeanBwt/WordIETMirror.lean#L64-L65	prose		-	/-- Pointwise function update on `Nat`. -/ def updateFn {α : Type} (f : Nat → α) (k : Nat) (v : α) : Nat → α :=
+3e00b7c981ee34	research/lean-bwt/LeanBwt/WordIETMirror.lean#L68	prose		IL	/-- Abstract state of a word-carrying interval exchange (Mathlib-free mirror of
+ef5943081dc874	research/lean-bwt/LeanBwt/WordIETMirror.lean#L71	prose		I	structure WordIET where
+904df8c969920f	research/lean-bwt/LeanBwt/WordIETMirror.lean#L77-L78	prose		I	/-- Total width of a list of interval labels under `st.width`. -/ def WordIET.listWidth (st : WordIET) : List Nat → Nat
+8b0acf8e24d647	research/lean-bwt/LeanBwt/WordIETMirror.lean#L82-L83	prose		I	/-- Total active width of a `WordIET` state (measured along `side0`). -/ def WordIET.totalWidth (st : WordIET) : Nat :=
+6ed8702ace1d52	research/lean-bwt/LeanBwt/WordIETMirror.lean#L86	prose		I	/-- Well-formedness of a `WordIET` state: duplicate-free sides over the same active label
+a02d9983dbaefb	research/lean-bwt/LeanBwt/WordIETMirror.lean#L88	prose		I	def WordIET.WellFormed (st : WordIET) : Prop :=
+68dd42cf57c725	research/lean-bwt/LeanBwt/WordIETMirror.lean#L94	prose		I	/-- One step of right-end Rauzy / elimination-chain induction on `WordIET`, matching the
+a83bdfd7f8d336	research/lean-bwt/LeanBwt/WordIETMirror.lean#L96	prose		I	def WordIET.step (st : WordIET) : WordIET :=
+52372c456098e4	research/lean-bwt/LeanBwt/WordIETMirror.lean#L125-L126	prose		I	/-- Fuel-bounded right-end elimination loop: step while `totalWidth > target`. -/ def WordIET.elimLoop (target : Nat) : Nat → WordIET → WordIET
+755cf3ed6c9d0a	research/lean-bwt/LeanBwt/WordIETMirror.lean#L132	prose		BIL	/-- Mathlib-free mirror of `(LeanBwt.elimToWidth target S hS).1`: run `WordIET.step`
+abc28c769b199c	research/lean-bwt/LeanBwt/WordIETMirror.lean#L135	prose		I	def WordIET.elimToWidth (st : WordIET) (target : Nat) : WordIET :=
