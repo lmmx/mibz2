@@ -1,0 +1,416 @@
+{
+  "audit_1_qf4_and_packing": {
+    "adversarial_qf_words_tested": 363,
+    "all_1025_state_eval_checks": 372075,
+    "promote_vs_cutglue_nf_direct_checks": 363,
+    "pack28_roundtrip_checks": 363,
+    "l2b_1025_collision_failures": 0,
+    "eager_vs_unrle_scalar_checks": 363,
+    "empty_string_checks_ok": true,
+    "fuzz_pair_checks": 15000,
+    "fuzz_seam_quartet_pairs": 1432,
+    "fuzz_qf_closed_pairs": 9598,
+    "fuzz_triple_associativity_checks": 10000,
+    "fuzz_chain_5_to_10_checks": 1000,
+    "bugs_found": [],
+    "caveats": [
+      "Empty-segment guard required for L2b/QF4 28-bit packing: on b'', byte_len==head_run_cap3 is True (0==0), while is_mono_short is False; implementations MUST guard L==0 (or h==0 sentinel) before computing is_mono=(L==h). Also cutglue.nf_direct assumes nonempty words.",
+      "grammar.ATOMS['next_after_head_byte'] returns -1 on monochrome/empty segments (257 distinct values, >8 bits, e.g. b'\\x00'->-1 vs b'\\x01\\x00'->0) while charging summary_bits=8. Packing next_b as 8 bits (0 when is_mono) is lossless ONLY because (byte_len, head_run_cap3) already determine is_mono=(L==h) for L>=1; standalone use of next_after_head_byte without is_mono/L would require 9 bits."
+    ]
+  },
+  "audit_2_morita": {
+    "qf3_wri_checks": 98,
+    "qf3_pair_homomorphism_checks": 3600,
+    "qf3_associativity_checks": 1000,
+    "qf4_wri_exhaustive_edge_checks": 661,
+    "qf4_max_wri_tokens": 8,
+    "qf4_morita_combine_vs_direct_checks": 29964,
+    "qf4_morita_seam_promotions": 7867,
+    "qf4_associativity_checks": 2000,
+    "qf4_sym_right_step_spacer_direct_checks": 384,
+    "spacer_mono_bug_count": 26,
+    "spacer_twotrack_bug_count": 0,
+    "unreachable_qf4_silently_accepted": [
+      {
+        "bad_q": "('qf4', 3, 65, 66, 66, 1, 1, False)",
+        "toks": "[('lit', 65), ('lit', 66), ('lit', 66)]",
+        "rebuilt": "('qf4', 3, 65, 66, 66, 1, 2, False)",
+        "roundtrip_matched": false
+      },
+      {
+        "bad_q": "('qf4', 4, 65, 65, 66, 1, 1, False)",
+        "toks": "[('lit', 65), ('lit', 65), ('lit', 0), ('lit', 66)]",
+        "rebuilt": "('qf4', 4, 65, 0, 66, 2, 1, False)",
+        "roundtrip_matched": false
+      }
+    ],
+    "bugs_found": [
+      {
+        "area": "qf4_sym_right_step_spacer_on_monochrome_qf4",
+        "count": 26,
+        "severity": "BUG_IN_STANDALONE_STEP_FN (unreachable inside qf4_morita_combine because spacer is always preceded by lit(next_b) with sp1!=next_b)",
+        "sample": [
+          {
+            "state": "('qf4', 1, 0, 0, 0, 1, 1, True)",
+            "tok": "('spacer', 2, 0, 1)",
+            "realized_bytes": "000001",
+            "got": "('qf4', 3, 0, 0, 1, 2, 1, False)",
+            "expected": "('qf4', 3, 0, 1, 1, 2, 1, False)"
+          },
+          {
+            "state": "('qf4', 1, 0, 0, 0, 1, 1, True)",
+            "tok": "('spacer', 2, 0, 2)",
+            "realized_bytes": "000002",
+            "got": "('qf4', 3, 0, 0, 2, 2, 1, False)",
+            "expected": "('qf4', 3, 0, 2, 2, 2, 1, False)"
+          },
+          {
+            "state": "('qf4', 1, 0, 0, 0, 1, 1, True)",
+            "tok": "('spacer', 3, 0, 1)",
+            "realized_bytes": "00000201",
+            "got": "('qf4', 4, 0, 0, 1, 2, 1, False)",
+            "expected": "('qf4', 4, 0, 2, 1, 2, 1, False)"
+          }
+        ]
+      }
+    ],
+    "caveats": [
+      "morita_verification.json reports max_wri_literal_bytes=6 (from words of len 1..6), whereas the true worst-case QF3 WRI length is 7 bytes (e.g. a=b, h=3, t=3 -> a^3 ++ sep ++ a^3 = 00000001000000, len 7, matching the docstring comment '<= 7 B').",
+      "morita_verification.json reports max_wri_symbolic_tokens=6 (from words of len 1..6), whereas the true worst-case QF4 WRI length is 8 tokens (h=3 + lit(next_b) + spacer + t=3 = 8 tokens, matching the docstring comment '<= 8 tokens').",
+      "qf4_sym_weak_right_inverse only partially asserts range preconditions: 2/4 invalid out-of-range QF4 tuples were silently accepted and produced non-roundtripping tokens (e.g. ('qf4', 3, 65, 66, 66, 1, 1, False) -> rebuilt ('qf4', 3, 65, 66, 66, 1, 2, False))."
+    ]
+  },
+  "audit_3_witnesses_and_autolifter": {
+    "bwt_graphs_independently_verified": 7,
+    "cegar_witnesses_verified": 15,
+    "cegar_cross_graph_witnesses": [
+      "W001_C1_TourSpell",
+      "W002_C1_TourSpell",
+      "W003_C1_TourSpell",
+      "W004_C2_ByteSlice",
+      "W005_C2_ByteSlice",
+      "W006_C3_QuartetFree",
+      "W007_C3_QuartetFree",
+      "W008_C3_QuartetFree",
+      "W009_C3_QuartetFree",
+      "W010_C4_RLE1Action",
+      "W011_C4_RLE1Action",
+      "W013_C4_RLE1Action",
+      "W015_C5_ClippedTourRLE1"
+    ],
+    "cegar_empty_word_witnesses": [
+      "W002_C1_TourSpell",
+      "W005_C2_ByteSlice",
+      "W006_C3_QuartetFree",
+      "W015_C5_ClippedTourRLE1"
+    ],
+    "cegar_details": [
+      {
+        "witness_id": "W001_C1_TourSpell",
+        "consumer": "C1_TourSpell",
+        "equates_schema": true,
+        "separation_verified": true,
+        "cross_graph": true,
+        "uses_empty_word_graph": false,
+        "graphs": [
+          "bwt_a6_per",
+          "syn_mono_sep"
+        ]
+      },
+      {
+        "witness_id": "W002_C1_TourSpell",
+        "consumer": "C1_TourSpell",
+        "equates_schema": true,
+        "separation_verified": true,
+        "cross_graph": true,
+        "uses_empty_word_graph": true,
+        "graphs": [
+          "bwt_aabaab_per",
+          "gen_empty_words"
+        ]
+      },
+      {
+        "witness_id": "W003_C1_TourSpell",
+        "consumer": "C1_TourSpell",
+        "equates_schema": true,
+        "separation_verified": true,
+        "cross_graph": true,
+        "uses_empty_word_graph": false,
+        "graphs": [
+          "syn_qf_nextbyte",
+          "syn_seam_quartet"
+        ]
+      },
+      {
+        "witness_id": "W004_C2_ByteSlice",
+        "consumer": "C2_ByteSlice",
+        "equates_schema": true,
+        "separation_verified": true,
+        "cross_graph": true,
+        "uses_empty_word_graph": false,
+        "graphs": [
+          "bwt_a6_per",
+          "bwt_rle_counts"
+        ]
+      },
+      {
+        "witness_id": "W005_C2_ByteSlice",
+        "consumer": "C2_ByteSlice",
+        "equates_schema": true,
+        "separation_verified": true,
+        "cross_graph": true,
+        "uses_empty_word_graph": true,
+        "graphs": [
+          "bwt_aabaab_per",
+          "gen_empty_words"
+        ]
+      },
+      {
+        "witness_id": "W006_C3_QuartetFree",
+        "consumer": "C3_QuartetFree",
+        "equates_schema": true,
+        "separation_verified": true,
+        "cross_graph": true,
+        "uses_empty_word_graph": true,
+        "graphs": [
+          "gen_empty_words",
+          "bwt_a6_per"
+        ]
+      },
+      {
+        "witness_id": "W007_C3_QuartetFree",
+        "consumer": "C3_QuartetFree",
+        "equates_schema": true,
+        "separation_verified": true,
+        "cross_graph": true,
+        "uses_empty_word_graph": false,
+        "graphs": [
+          "bwt_a6_per",
+          "bwt_rle_counts"
+        ]
+      },
+      {
+        "witness_id": "W008_C3_QuartetFree",
+        "consumer": "C3_QuartetFree",
+        "equates_schema": true,
+        "separation_verified": true,
+        "cross_graph": true,
+        "uses_empty_word_graph": false,
+        "graphs": [
+          "bwt_a6_per",
+          "syn_mono_sep"
+        ]
+      },
+      {
+        "witness_id": "W009_C3_QuartetFree",
+        "consumer": "C3_QuartetFree",
+        "equates_schema": true,
+        "separation_verified": true,
+        "cross_graph": true,
+        "uses_empty_word_graph": false,
+        "graphs": [
+          "bwt_a6_per",
+          "bwt_aabaab_per"
+        ]
+      },
+      {
+        "witness_id": "W010_C4_RLE1Action",
+        "consumer": "C4_RLE1Action",
+        "equates_schema": true,
+        "separation_verified": true,
+        "cross_graph": true,
+        "uses_empty_word_graph": false,
+        "graphs": [
+          "bwt_a6_per",
+          "bwt_rle_counts"
+        ]
+      },
+      {
+        "witness_id": "W011_C4_RLE1Action",
+        "consumer": "C4_RLE1Action",
+        "equates_schema": true,
+        "separation_verified": true,
+        "cross_graph": true,
+        "uses_empty_word_graph": false,
+        "graphs": [
+          "syn_start_w1",
+          "syn_start_w2"
+        ]
+      },
+      {
+        "witness_id": "W012_C4_RLE1Action",
+        "consumer": "C4_RLE1Action",
+        "equates_schema": true,
+        "separation_verified": true,
+        "cross_graph": false,
+        "uses_empty_word_graph": false,
+        "graphs": [
+          "syn_qf_nextbyte",
+          "syn_qf_nextbyte"
+        ]
+      },
+      {
+        "witness_id": "W013_C4_RLE1Action",
+        "consumer": "C4_RLE1Action",
+        "equates_schema": true,
+        "separation_verified": true,
+        "cross_graph": true,
+        "uses_empty_word_graph": false,
+        "graphs": [
+          "syn_rle_5phase",
+          "syn_seam_quartet"
+        ]
+      },
+      {
+        "witness_id": "W014_C4_RLE1Action_QuartetFreeDomain",
+        "consumer": "C4_RLE1Action_QuartetFreeDomain",
+        "equates_schema": true,
+        "separation_verified": true,
+        "cross_graph": false,
+        "uses_empty_word_graph": false,
+        "graphs": [
+          "syn_qf_nextbyte",
+          "syn_qf_nextbyte"
+        ]
+      },
+      {
+        "witness_id": "W015_C5_ClippedTourRLE1",
+        "consumer": "C5_ClippedTourRLE1",
+        "equates_schema": true,
+        "separation_verified": true,
+        "cross_graph": true,
+        "uses_empty_word_graph": true,
+        "graphs": [
+          "bwt_aabaab_per",
+          "gen_empty_words"
+        ]
+      }
+    ],
+    "intrag_nonempty_exit_len_uniqueness_violations": 0,
+    "autolifter_impossibility_witnesses_verified": 4,
+    "autolifter_minimality_witnesses_verified": 12,
+    "autolifter_overfit_witnesses_verified": 10,
+    "autolifter_cross_graph_witness_count": 23,
+    "bugs_found": [],
+    "caveats": [
+      "INTRA-GRAPH vs CROSS-GRAPH WITNESS DISTINCTION (CRITICAL): 13/15 CEGAR witnesses (W001_C1_TourSpell, W002_C1_TourSpell, W003_C1_TourSpell, W004_C2_ByteSlice, W005_C2_ByteSlice, W006_C3_QuartetFree, W007_C3_QuartetFree, W008_C3_QuartetFree, W009_C3_QuartetFree, W010_C4_RLE1Action, W011_C4_RLE1Action, W013_C4_RLE1Action, W015_C5_ClippedTourRLE1) compare segments from TWO DIFFERENT TourGraphs! Specifically, inside ANY fixed non-empty-word TourGraph G (which holds for 100% of real BWT first-return graphs, verified with 0 violations across all 15 non-empty graphs), (1) entry_row uniquely determines entry_word_bytes via G's word table (so W002/W003/W015 ONLY separate schemas across graphs or without dictionary lookup), and (2) because psi is a bijection with word lengths >= 1, (exit_row, byte_len) mathematically determines (entry_row, step_count) inside a fixed BWT graph (so W001/W004/W005/L4b minimality require EITHER cross-graph/graph-independent O(1) composition OR empty words like gen_empty_words/adv_empty_fixedpt).",
+      "L3b_GeneralRLE1 modeling artifact: AutoLifter selects lifted_atoms=['idle_rle_exit', 'idle_rle_len', 'rle_hybrid_qf4_2t'] (80 bits) and prunes rle_twotrack (176 bits) via observational covering ONLY because grammar.py assigns rle_hybrid_qf4_2t summary_bits=32 (omitting both its required 32-bit byte_len dependency and its 22 B cold-pool fallback) while returning the full lossless tagged union. Furthermore, idle_rle_exit (16b) and idle_rle_len (32b) are redundant once rle_hybrid_qf4_2t is stored.",
+      "L4a_ByteSlice_FAILED_no_step_count impossibility witness uses adv_empty_fixedpt (words=(b'',), allow_empty_words=True), which is intra-graph but outside BWT first-return graphs (all BWT return words have length >= 1). L4b minimality witness for step_count (syn_qf_nextbyte vs bwt_banana_m3) is cross-graph.",
+      "L2b_QF4_RLE1_SYNTHESIZED_seam_exact lifts rle1_idle_action on QF inputs (not all 1,025 states directly in AutoLifter), relying on seam-quartet pairs (t1+h2>=4) to force all 6 atoms; our independent Audit 1 confirms these 6 atoms ARE indeed exact on all 1,025 states for non-empty QF inputs, but AutoLifter's target only checked IDLE entry directly."
+    ]
+  },
+  "audit_4_pricing_and_storage": {
+    "tsv_233_open_exact_matches": "12/12",
+    "i9_atlas_primitive_exact_matches": "12/12",
+    "recomputed_233_open_totals": {
+      "blocks_open": 233,
+      "n_bytes": 209697662,
+      "m_rows": 26567581,
+      "bands": 827858,
+      "puts": 1647746,
+      "put_bytes": 32908218,
+      "long_spells": 1707792,
+      "rle1_runs": 12026,
+      "strips": 755021,
+      "init_nodes": 1802974,
+      "final_nodes": 816102,
+      "zero_rle_blocks": 0,
+      "max_m_block": 231600,
+      "max_bands_block": 6788,
+      "max_rle1_runs_block": 1234
+    },
+    "rle1_runs_per_block_distribution": {
+      "min": 1,
+      "p25": 15,
+      "median": 29,
+      "mean": 51.61,
+      "p90": 110,
+      "p99": 272,
+      "max": 1234,
+      "stdev": 92.24
+    },
+    "poisson_heterogeneity_check": {
+      "256": {
+        "pooled_poisson_reported": 0.98543,
+        "per_block_weighted_poisson": 0.98574,
+        "worst_block_poisson": 0.70398
+      },
+      "1024": {
+        "pooled_poisson_reported": 0.94297,
+        "per_block_weighted_poisson": 0.94687,
+        "worst_block_poisson": 0.24561
+      },
+      "4096": {
+        "pooled_poisson_reported": 0.79065,
+        "per_block_weighted_poisson": 0.82331,
+        "worst_block_poisson": 0.00364
+      },
+      "16384": {
+        "pooled_poisson_reported": 0.39078,
+        "per_block_weighted_poisson": 0.5412,
+        "worst_block_poisson": 0.0
+      },
+      "56250": {
+        "pooled_poisson_reported": 0.03972,
+        "per_block_weighted_poisson": 0.23217,
+        "worst_block_poisson": 0.0
+      }
+    },
+    "normalized_apples_to_apples_comparison": {
+      "band_puts_828K": {
+        "reported_hybrid_inc_vs_2t_u64": {
+          "hybrid_B_inc_no_len": 4.32,
+          "twotrack_u64_B": 22.0,
+          "ratio": 0.196,
+          "savings_x": 5.09
+        },
+        "fair_u32_incremental_aligned": {
+          "note": "byte_len:u32 already stored by tour summary; TwoTrackNF u32/i32 = 14 B logical -> 16 B aligned (4B align); cold pool entry = 16 B",
+          "hybrid_B_inc_aligned": 4.23,
+          "twotrack_u32_aligned_B": 16.0,
+          "savings_x": 3.78
+        },
+        "fair_u32_standalone_aligned": {
+          "note": "Standalone RLE1 monoid (charging QF4's required 4 B byte_len!): 8 B inline + 16 B cold pool vs 16 B TwoTrackNF (u32/i32)",
+          "hybrid_B_standalone_aligned": 8.23,
+          "twotrack_u32_aligned_B": 16.0,
+          "fivecase_u32_aligned_B": 32.0,
+          "savings_vs_twotrack_x": 1.94,
+          "savings_vs_fivecase_x": 3.89
+        },
+        "fair_u64_standalone_aligned": {
+          "note": "Standalone with u64/i64 counters: 12 B (16 B aligned) QF4 vs 24 B aligned TwoTrackNF",
+          "hybrid_B_standalone_packed": 12.35,
+          "twotrack_u64_aligned_B": 24.0,
+          "savings_x": 1.94
+        }
+      },
+      "band_puts_build_apples_to_apples_ms_x1": {
+        "reported_twotrack_build_ms_scan_putbytes": 29.617,
+        "fair_twotrack_build_ms_bottomup_puts": 9.886,
+        "reported_fivecase_build_ms_scan_putbytes": 74.043,
+        "fair_fivecase_build_ms_bottomup_puts": 24.716,
+        "reported_hybrid_build_ms_bottomup_puts": 3.391,
+        "uncharged_leaf_strips_count": 755021,
+        "uncharged_init_nodes_count": 1802974
+      }
+    },
+    "discrepancies_found": [
+      {
+        "field": "decision_gate.r1_retrospective_explanation",
+        "reported_in_prose": "<= 4.1 ms x1 bottom-up on puts",
+        "actual_in_table": "build=2.472 ms, compose=2.472 ms, sum=4.944 ms (fits_rle1_budget=False)",
+        "note": "Stale prose number (4.1 ms) disagrees with table sum (4.944 ms) and contradicts table verdict STOP_OVER_RLE1_BUDGET for per-band/put!"
+      }
+    ],
+    "caveats": [
+      "STANDALONE vs INCREMENTAL QF4 SIZE (4 B vs 8 B) & COUNTER WIDTH (u32 vs u64): QF4's 28-bit payload REQUIRES byte_len (u32 = 4 B) for eval, is_mono=(L==h), and promotion (N=L). Standalone QF4 is 8 B (not 4 B). Meanwhile TwoTrackNF's 22 B assumes u64/i64 counters (pads to 24 B); on bzip2 blocks (<=900 KiB, max expanded <45 MB < 2^32), u32/i32 TwoTrackNF is 14 B logical / 16 B aligned (and u32 FiveCase is 31 B / 32 B aligned). Thus the 5.1x\u20135.5x storage reduction ONLY holds for incremental QF4 (free byte_len) vs u64 TwoTrackNF. Fair u32 aligned ratios on bands are 3.78x (incremental) and 1.94x (standalone).",
+      "APPLES-TO-ORANGES BUILD COST ON band_puts_828K: pricing.py lets Hybrid_QF4_2T build bottom-up via puts joins (3.391 ms) while forcing TwoTrackNF (29.617 ms) and FiveCase (74.043 ms) to rescan 32.9 MB of put_bytes! Building TwoTrackNF bottom-up via the same puts joins costs 9.886 ms (3x lower than reported), and FiveCase costs 24.716 ms. Also, pricing.py omits base leaf initialization (755,021 strips / 1,802,974 init_nodes) and charges puts twice (once as build, once as compose).",
+      "UNCHARGED HYBRID RUNTIME OVERHEADS: pricing.py omits (a) cold-pool Vec/bump-allocator allocation & write cost on promotion, (b) tag-check branch/indirection and cold-pool cache miss latency on non-QF lookup, (c) 28-bit bitfield unpack/repack shift-mask overhead (est_qf4_combine_ns=2.0 ns / ~10 cyc is unmeasured and optimistic for 2x5-field unpack + seam/mono logic + repack), and (d) struct alignment padding (22 B -> 24 B).",
+      "POISSON INDEPENDENCE vs REAL BLOCK HETEROGENEITY: rle1_runs across the 233 Open Wikidata blocks has min=1, median=29, mean=51.61, p90=110, max=1234 (24x mean, stdev=92.24). By Jensen's inequality, per-block Poisson QF fraction at 16 KiB/56 KiB is higher than pooled Poisson (56 KiB: 0.23217 vs 0.03972), while the worst block drops to 0.24561 even at 1 KiB! Also, within-block clustering of RLE1 runs is unmeasured in block-costs.tsv (only block totals exist).",
+      "BAND BYTE-LENGTH & RLE1-RUN SEMANTIC CONFLATION: pricing.py reports mean_bytes_per_band = n_bytes/bands = 253.3 B (tour-visit weighted), whereas unique dictionary bytes per band is put_bytes/bands = 39.75 B. Likewise rle1_runs=12026 counts tour-decoded runs (not unique dictionary-band interior quartets or seam-created quartets at puts).",
+      "MINOR I9 ANCHOR MIXING: (1) 14.523 ms / 50.640 ms come from jcc32/10t_direct role-median sums (14.523 / 50.64 ms), vs default/10t_direct stage medians (14.512 / 51.008 ms \u2014 <0.7% difference, harmless); (2) baseline_chase_spell_ms_x1 mixes 1T distillate_m3_i9['default-w1'] m-coeff (2.111 ns/row @ 5.294 GHz, whose own long_spells coeff is 15.674 ns) with 10T atlas_primitives word_copy_long_exit (14.11 ns @ 4.881 GHz).",
+      "LANE GRANULARITY REGRESSION: At 16 lanes/blk (56.25 KiB/lane), Hybrid_QF4_2T is 1.147x LARGER than TwoTrackNF (0.39 vs 0.34 KiB/blk, or 25.13 vs 22.0 B/lane) with 1.0x speedup, because >96% of lanes contain at least one quartet and pay BOTH the 4 B inline tag and the 22 B cold-pool entry."
+    ]
+  }
+}

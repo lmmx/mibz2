@@ -3,7 +3,7 @@
     "left_right_fold_agreements": 1092,
     "distinct_states_checked": 88,
     "wri_roundtrip_checks": 1092,
-    "max_wri_literal_bytes": 6,
+    "max_wri_literal_bytes": 7,
     "homomorphism_pair_checks": 14400,
     "associativity_triple_checks": 1728,
     "periodic_power_checks": 200,
@@ -12,7 +12,7 @@
   "M2_QF4_symbolic_token_morita": {
     "literal_byte_obstruction": "Proved Omega(L): no O(1)-byte literal string has length L",
     "wri_roundtrip_checks": 1011,
-    "max_wri_symbolic_tokens": 6,
+    "max_wri_symbolic_tokens": 8,
     "homomorphism_pair_checks": 14400,
     "seam_promotions_verified": 918,
     "direct_oracle_state_eval_checks": 67779,

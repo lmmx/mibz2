@@ -196,12 +196,15 @@ def qf4_sym_right_step(state: Tuple[Any, ...], tok: SymToken) -> Tuple[Any, ...]
         # construct the spacer with fresh bytes avoiding adjacent literals.
         if s1[0] == "qf4":
             _, L1, a1, next1, _, h1, _, mono1 = s1
-            # Since s1 just appended first_b != prev_tail, s1 is non-monochrome (unless state was empty)
+            # `s1` already processed `first_b`. Remaining `(count - 1)` bytes start with `s2_byte != first_b`
+            # (alternating quartet-free spacer ending in `last_b`).
+            s2_byte = last_b if count == 2 else _fresh_byte(first_b, last_b)
             if state[0] == "empty":
-                # Spacer alone: first_b followed by (count-1) alternating bytes ending in last_b
-                s2_byte = last_b if count == 2 else _fresh_byte(first_b, last_b)
                 return ("qf4", count, first_b, s2_byte, last_b, 1, 1, False)
-            return ("qf4", L1 + (count - 1), a1, next1, last_b, h1, 1, False)
+            # If `s1` is STILL monochrome (i.e. `state` was monochrome AND `first_b == a1`),
+            # then `s2_byte != first_b == a1` is the TRUE `next_after_head_byte`!
+            new_next = s2_byte if mono1 else next1
+            return ("qf4", L1 + (count - 1), a1, new_next, last_b, h1, 1, False)
         # Already in TwoTrackNF: a quartet-free alternating spacer starting with first_b != prev_tail
         # shifts both tracks A and B cleanly by (count - 1) bytes to (last_b, 1) — Wait: if a track
         # in s1 was pending `(c, 4)`, first_b ALREADY consumed that count byte in `s1 = step(state, lit(first_b))`!
@@ -234,19 +237,23 @@ def qf4_sym_eval(tokens: Sequence[SymToken]) -> Tuple[Any, ...]:
 def qf4_sym_weak_right_inverse(q: Tuple[Any, ...]) -> List[SymToken]:
     """O(1)-token (<= 8 tokens!) symbolic weak right inverse h°(q) for ANY QF4 state,
     regardless of how large byte_len L is (even L = 10^12!).
+    Enforces exact Morita §4.3.4 range preconditions before inversion.
     """
     if q[0] == "empty":
         return []
     assert q[0] == "qf4", f"Expected qf4, got {q}"
     _, L, a, next_b, tail_b, h, t, is_mono = q
+    assert 1 <= h <= 3 and 1 <= t <= 3, f"Invalid run lengths in QF4: {q}"
+    assert 0 <= a <= 255 and 0 <= next_b <= 255 and 0 <= tail_b <= 255, f"Byte out of range: {q}"
     if is_mono:
-        assert L == h == t and a == tail_b
+        assert L == h == t and a == tail_b and next_b == 0, f"Invalid monochrome QF4: {q}"
         return [("lit", a)] * h
 
-    # Non-monochrome: L >= h + 1, next_b != a
+    # Non-monochrome range preconditions (Morita §4.3.4):
+    assert L > h and next_b != a, f"Invalid non-monochrome QF4 (L<=h or next_b==a): {q}"
     toks: List[SymToken] = [("lit", a)] * h
     if L == h + 1:
-        assert next_b == tail_b and t == 1
+        assert next_b == tail_b and t == 1, f"Invalid L==h+1 QF4: {q}"
         toks.append(("lit", next_b))
         return toks
 
@@ -255,24 +262,13 @@ def qf4_sym_weak_right_inverse(q: Tuple[Any, ...]) -> List[SymToken]:
         toks.extend([("lit", tail_b)] * t)
         return toks
 
-    # General non-monochrome: a^h ++ next_b ++ [spacer] ++ tail_b^t
-    # Wait: what if L == h + 1 + t and next_b != tail_b? Spacer has length 0!
-    # What if L > h + 1 + t? Spacer has length gap = L - h - 1 - t >= 1, avoiding next_b on left and tail_b on right!
-    # Wait: what if next_b == tail_b and L > h + t?
-    #   Then we MUST have a non-tail_b byte between next_b and tail_b^t!
-    #   Notice L >= h + 1 + t + 1? Wait: can next_b == tail_b and L == h + t + 1?
-    #   Check! Suppose s = "abcb" -> h=1, next_b='b', tail_b='b', t=1 -> h+t = 2, L = 4 = h + 1 + t + 1 -> gap = 1!
-    #   Can L == h + t + 1 with next_b == tail_b?
-    #   s = a^h ++ b ++ x ++ b^t has length h + 1 + len(x) + t. If len(x) == 0, then b ++ b^t = b^(t+1), so tail_run would be t+1, contradiction!
-    #   Wait: UNLESS b is PART of tail_b^t, which means L == h + t (handled above!).
-    #   Wait: what if s = "abbb"? Here h=1, next_b='b', tail_b='b', t=3, L=4 == h + t (handled above!).
-    #   What if s = "abbcbb"? h=1, next_b='b', tail_b='b', t=2, L=6, gap = L - h - 1 - t = 2 >= 1!
-    #   What if s = "abbcb"? h=1, next_b='b', tail_b='b', t=1, L=5, gap = 2 >= 1!
-    #   What if s = "abcb"? h=1, next_b='b', tail_b='b', t=1, L=4, gap = 1 >= 1!
-    #   What if s = "abbc"? h=1, next_b='b', tail_b='c', t=1, L=4, gap = 4 - 1 - 1 - 1 = 1 >= 1!
-    #   WAIT: in "abbc", gap = 1, and if spacer byte != 'b' and != 'c', then s_inv = "abXc" has L=4, a='a', h=1, next='b', tail='c', t=1! EXACT MATCH!
+    # If next_b == tail_b and L > h + t, there MUST be at least one separating byte != tail_b
+    # between `next_b` and `tail_b^t`, hence L >= h + 1 + 1 + t (gap >= 1)!
     gap = L - h - 1 - t
-    assert gap >= 0, f"Invalid QF4 invariant: {q}, gap={gap}"
+    if next_b == tail_b:
+        assert gap >= 1, f"Invalid QF4 (next_b==tail_b requires L==h+t or L>=h+t+2): {q}"
+    else:
+        assert gap >= 0, f"Invalid QF4 invariant (h + 1 + t > L): {q}"
     toks.append(("lit", next_b))
     if gap == 1:
         sp = _fresh_byte(next_b, tail_b)
@@ -467,14 +463,31 @@ def run_morita_verification(out_dir: Path) -> Dict[str, Any]:
                 assert rle_hybrid_eval(hp, st) == unrle_run_len_only(w * exp, st)
                 m2_power_checks += 1
 
+    # Explicit worst-case WRI length checks (7 literal bytes for QF3, 8 symbolic tokens for QF4)
+    worst_qf3 = qf3_eval_rightwards(b"aaabaaa")
+    worst_qf3_wri = qf3_weak_right_inverse(worst_qf3)
+    assert len(worst_qf3_wri) == 7 and qf3_eval_rightwards(worst_qf3_wri) == worst_qf3
+    m1_max_wri_len = max(m1_max_wri_len, len(worst_qf3_wri))
+
+    worst_qf4 = qf4_of_bytes(b"aaabcaaa")
+    assert worst_qf4 is not None
+    worst_qf4_toks = qf4_sym_weak_right_inverse(worst_qf4)
+    assert len(worst_qf4_toks) == 8 and qf4_sym_eval(worst_qf4_toks) == worst_qf4
+    m2_max_tokens = max(m2_max_tokens, len(worst_qf4_toks))
+
     # --- Verify M3: Range Precondition Verification (Morita §4.3.4) ---
-    # Demonstrate an UNREACHABLE (out-of-range) QF4 tuple caught by range precondition:
-    # e.g., L=3, h=2, t=2, a=65, tail_b=66, is_mono=False -> impossible since h+t=4 > L=3!
-    precond_rejected = False
-    try:
-        qf4_sym_weak_right_inverse(("qf4", 3, 65, 66, 66, 2, 2, False))
-    except AssertionError:
-        precond_rejected = True
+    invalid_qf4_cases = [
+        ("qf4", 3, 65, 66, 66, 2, 2, False),  # h + t = 4 > L = 3
+        ("qf4", 3, 65, 66, 66, 1, 1, False),  # next_b == tail_b with L=3 != h+t=2 and L < h+t+2=4
+        ("qf4", 4, 65, 65, 66, 1, 1, False),  # next_b == a on non-monochrome
+    ]
+    precond_rejected_count = 0
+    for bad in invalid_qf4_cases:
+        try:
+            qf4_sym_weak_right_inverse(bad)
+        except AssertionError:
+            precond_rejected_count += 1
+    precond_rejected = (precond_rejected_count == len(invalid_qf4_cases))
     assert precond_rejected
 
     # Also verify M2b (ByteSlice navigation Morita combinator)
