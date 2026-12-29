@@ -1,0 +1,86 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.15
+   Compiling libm v0.2.16
+   Compiling cc v1.10.0
+   Compiling syn v3.0.9
+   Compiling pkg-config v0.3.34
+   Compiling thiserror v2.0.21
+   Compiling bzip2-sys v0.1.13+1.0.8
+   Compiling thiserror-impl v2.0.21
+   Compiling libc v0.2.191
+    Checking fearless_simd v1.2.0
+    Checking bytemuck v1.25.2
+    Checking bzip2 v0.4.4
+    Checking mibz2 v0.5.39 (/workspace/scratch/src-fj1-tree)
+warning: method `push` is never used
+    --> src/block.rs:1960:19
+     |
+1947 | impl Column<'_> {
+     | --------------- method in this implementation
+...
+1960 |     pub(crate) fn push(&mut self, b: u8) {
+     |                   ^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `mibz2` (lib) generated 1 warning
+    Checking pbz2-core v0.2.0
+    Checking pbz2 v0.2.0
+error[E0308]: mismatched types
+    --> src/mtf.rs:1428:24
+     |
+1428 |                 bytes: vec![2, 255, 3, 255],
+     |                        ^^^^^^^^^^^^^^^^^^^^ expected `Column<'_>`, found `Vec<{integer}>`
+     |
+     = note: expected struct `Column<'static>`
+                found struct `Vec<{integer}>`
+help: call `Into::into` on this expression to convert `Vec<{integer}>` into `Column<'static>`
+     |
+1428 |                 bytes: vec![2, 255, 3, 255].into(),
+     |                                            +++++++
+
+error[E0308]: mismatched types
+   --> src/runs/ranks.rs:680:17
+    |
+680 |                 bytes,
+    |                 ^^^^^ expected `Column<'_>`, found `Vec<u8>`
+    |
+    = note: expected struct `Column<'static>`
+               found struct `Vec<u8>`
+help: call `Into::into` on this expression to convert `Vec<u8>` into `Column<'static>`
+    |
+680 |                 bytes: bytes.into(),
+    |                 ++++++      +++++++
+
+error[E0599]: no method named `extend` found for struct `Column<'_>` in the current scope
+    --> src/runs/ranks.rs:1119:26
+     |
+1119 |             b.syms.bytes.extend(vec![0; digits]);
+     |                          ^^^^^^ method not found in `Column<'_>`
+     |
+    ::: src/block.rs:1946:1
+     |
+1946 | pub(crate) struct Column<'a>(std::borrow::Cow<'a, [u8]>);
+     | ---------------------------- method `extend` not found for this struct
+     |
+     = help: items from traits can only be used if the trait is implemented and in scope
+     = note: the following trait defines an item `extend`, perhaps you need to implement it:
+             candidate #1: `Extend`
+
+error[E0599]: no method named `clear` found for struct `Column<'_>` in the current scope
+    --> src/runs/ranks.rs:1124:22
+     |
+1124 |         b.syms.bytes.clear();
+     |                      ^^^^^ method not found in `Column<'_>`
+     |
+    ::: src/block.rs:1946:1
+     |
+1946 | pub(crate) struct Column<'a>(std::borrow::Cow<'a, [u8]>);
+     | ---------------------------- method `clear` not found for this struct
+
+Some errors have detailed explanations: E0308, E0599.
+For more information about an error, try `rustc --explain E0308`.
+error: could not compile `mibz2` (lib test) due to 4 previous errors

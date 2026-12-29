@@ -7,8 +7,9 @@ w=Path(sys.argv[1]).resolve()
 arm,mode=sys.argv[2:4]
 dst=w/(arm+'-'+mode)
 tree=w/('src-'+dst.name)
-tree.mkdir(parents=True,exist_ok=True)
-with tarfile.open(fileobj=io.BytesIO(subprocess.check_output(['git','archive',base,'src','Cargo.toml','research/composition-probes/cycle-tape-emitter-i9/src']))) as t:
+tree.mkdir(parents=True,exist_ok=False)
+extra=['Cargo.lock','tests','examples','benches','rust-toolchain.toml','README.md'] if mode=='tree' else []
+with tarfile.open(fileobj=io.BytesIO(subprocess.check_output(['git','archive',base,'src','Cargo.toml','research/composition-probes/cycle-tape-emitter-i9/src',*extra]))) as t:
     t.extractall(tree,filter='data')
 src=tree/'src'
 lib=src/'lib.rs'
@@ -54,8 +55,10 @@ elif mode in ('probe','export'):
         crate::put(23,&f);
     }''')
     append(lib,(d/'probe.rs').read_text())
-else:
+elif mode=='direct':
     append(lib,(d/'direct.rs').read_text())
+elif mode!='tree':
+    raise ValueError(mode)
 if mode=='export' and not framed:
     before(op,'let heads = ranks.queues.heads.as_ref()?;', 'dump_fixture(&self.open, ranks, work, bits);')
     append(op,(d/'dump.rs').read_text())
@@ -63,6 +66,9 @@ if mode=='export' and not framed:
     append(tour,(d/'review_export.rs').read_text())
 if arm!='stock':
     exec((d/'arms.py').read_text())
+if mode=='tree':
+    print(tree)
+    sys.exit(0)
 features=tomllib.loads((tree/'Cargo.toml').read_text())['features']
 select={'default'}
 while True:

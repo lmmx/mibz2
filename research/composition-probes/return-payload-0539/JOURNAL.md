@@ -561,3 +561,35 @@ and 76.79 vs 83.58M references (−8.1%). Inside meet incl. settlement
 130.53M Ir vs 133.49M in I1 and 35.54 vs 38.64M references. Stack
 references actually increase to 15.98M. No third I trial. Six
 constructor designs remain.
+
+## J0 and J1. Use the future graph to hold every symbol
+
+The direct compact reader writes all symbols as before, via a safe
+chunk sink into an initialized u32 allocation viewed temporarily as
+bytes. A borrowed column has a lifetime, even when returned in a
+CompactSymbols. The new reader shares the parser and decode_runs. It
+preserves the position-256 patches and charges every byte in both
+controls. Existing owned jobs and the public stream retain owned
+storage. edges_as_bytes_mut is a pre-existing safe API with an
+unchanged body. No new unsafe operation or allocator conversion. Once
+retired, the borrowed slice cannot be read again. An error means the
+same whole input is reread as in FRAMES. J0 gives the vector back to a
+separate shelf. J1 passes its ownership directly to the graph. Neither
+uses the pending page frames for a new purpose.
+
+117/117 real pre-edit and captured objects unchanged, directly checked
+including pages and every independent LF return. All 12503500 symbol
+bytes fit in the future graph, 99.17% fit even within its initial node
+bound. 2 MiB LL inclusive attempt 2503463 data fills vs 3211784 FRAMES
+(−22.05%), 2819753 F1 (−11.22%) and 2810594 J0 (−10.93%). +0.30%
+Ir vs FRAMES, −0.01% vs J0. The threshold passes, but only −1.33%
+at 256 KiB. Capture the 16 MiB result separately. For a scale only,
+708321 fewer fills times 64 times the ×4/evens decoded ratio is about
+361 MB, subject to both sharing and traffic exposure. This is a cache
+trace, in particular a data write miss is not a measured memory write.
+
+The first cargo test build found four test fixtures still constructing
+a vector directly or extending one. Give the vector to the new column,
+or explicitly extend its owned vector. No assertions changed. The same
+isolated source now passes cargo check --tests (one dead-code warning
+for the test push helper in the non-test library).

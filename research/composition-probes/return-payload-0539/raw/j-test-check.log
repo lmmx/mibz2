@@ -1,0 +1,14 @@
+    Checking mibz2 v0.5.39 (/workspace/scratch/src-fj1-tree)
+warning: method `push` is never used
+    --> src/block.rs:1960:19
+     |
+1947 | impl Column<'_> {
+     | --------------- method in this implementation
+...
+1960 |     pub(crate) fn push(&mut self, b: u8) {
+     |                   ^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `mibz2` (lib) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.09s

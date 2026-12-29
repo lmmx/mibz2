@@ -573,3 +573,9 @@ keeper and matched six serial pairs as before. A survivor gets the
 fresh W4 development comparison. No inference that a simulator saving
 is a change in physical traffic. Further combinations require a
 separate freeze. Count the provisioning-only control within the budget.
+
+J price details, before time comparisons. Twelve W4 even ×8 blocks
+including FRAMES, F1, J0 and J1 in the original cyclic protocol. Use
+the C incidence checks, thresholds and summaries. Six serial pairs
+each for J0 against F1 and J1 against FRAMES and J0. No credit for
+assembly, allocation, or faults outside the full fresh call.

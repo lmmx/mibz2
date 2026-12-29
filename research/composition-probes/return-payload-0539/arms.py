@@ -1,5 +1,6 @@
 if framed:
-    if arm.startswith('fi'):exec((d/'index_stage.py').read_text())
+    if arm.startswith('fj'):exec((d/'symbol_stage.py').read_text())
+    elif arm.startswith('fi'):exec((d/'index_stage.py').read_text())
     elif arm=='fh3s':
         exec((d/'chart_patch.py').read_text())
         exec((d/'address_finish.py').read_text())
