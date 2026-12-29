@@ -1,0 +1,58 @@
+--- a/src/placed/contiguous.rs
++++ b/src/placed/contiguous.rs
+@@ -81,6 +81,7 @@
+     #[cfg(feature = "out-scratch-flat")]
+     program: Option<Box<crate::open::Program>>,
+     pre: Vec<u8>,
++    spare: Vec<u8>,
+     runs: Vec<Run>,
+     settled_crc: Option<u32>,
+ }
+@@ -189,6 +190,7 @@
+                     });
+                 }
+             }
++            buf.protect(n);
+             buf.pre.reserve(n.saturating_sub(buf.pre.len()));
+             match s
+                 .inverse
+@@ -222,6 +224,7 @@
+             if ptr as usize >= n {
+                 return None;
+             }
++            buf.protect(n);
+             if s.inverse.invert_in_place(&mut s.ll, &s.counts, ptr) {
+                 mem::swap(&mut buf.pre, &mut s.ll);
+             } else {
+@@ -246,6 +249,18 @@
+ const SHORT: usize = 32;
+ 
+ impl Buffer {
++    fn protect(&mut self, n: usize) {
++        if n <= 4096 && self.pre.len() > 65536 && self.spare.len() <= 65536 {
++            mem::swap(&mut self.pre, &mut self.spare);
++        }
++    }
++
++    fn restore(&mut self) {
++        if self.spare.len() > self.pre.len() {
++            mem::swap(&mut self.pre, &mut self.spare);
++        }
++    }
++
+     fn finish(&self, dst: &mut [u8], k: Kernels) -> Option<u32> {
+         if let Some(sum) = self.settled_crc {
+             if self.pre.len() != dst.len() {
+@@ -397,10 +412,11 @@
+                         self.moved.notify_all();
+                     }
+                 }
+-                Work::Finish(buf, dst, stored) => {
++                Work::Finish(mut buf, dst, stored) => {
+                     if buf.finish(dst, k)? != stored {
+                         return None;
+                     }
++                    buf.restore();
+                     self.state.lock().unwrap().free.push(buf);
+                 }
+             }

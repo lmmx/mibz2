@@ -114,3 +114,47 @@ def apply(arm,edit,C,B):
         for size in ['capacity.min(reserve)','capacity.min(reserve).min(limit)']:
             line='|capacity| crate::demand_zero::try_zeroed('+size+')'
             edit(B,line,line.replace('|capacity|','|capacity, _|'))
+    if arm in ('inline64','inline192'):
+        size=arm[6:]
+        edit(C,'struct Decoder {','''struct Decoder {
+    idle: Vec<u8>,''')
+        for line in ['buf.pre.reserve(n.saturating_sub(buf.pre.len()));',
+                     'if s.inverse.invert_in_place(&mut s.ll, &s.counts, ptr) {']:
+            edit(C,line,'''if n <= SHORT_JOB && buf.pre.len() > SHORT_JOB {
+                mem::swap(&mut self.idle, &mut buf.pre);
+            }
+            '''+line)
+        edit(C,"enum Work<'a> {",'''const SHORT_JOB: usize = '''+size+''';
+
+enum Packet {
+    Ready([u8; SHORT_JOB]),
+    Full(Buffer),
+}
+
+enum Work<'a> {''')
+        edit(C,'Finish(Buffer,','Finish(Packet,')
+        edit(C,'pending: Vec<Option<Buffer>>,','pending: Vec<Option<Packet>>,')
+        edit(C,'                    st.pending[i] = Some(buf);','''                    #[cfg(feature = "out-scratch-flat")]
+                    let program = buf.program.as_ref().is_some_and(|p| p.len > 0);
+                    #[cfg(not(feature = "out-scratch-flat"))]
+                    let program = false;
+                    st.pending[i] = Some(if !program && buf.runs.is_empty()
+                        && buf.pre.len() == plan.len && plan.len <= SHORT_JOB {
+                        let mut bytes = [0; SHORT_JOB];
+                        bytes[..plan.len].copy_from_slice(&buf.pre);
+                        if decoder.idle.len() > buf.pre.len() {
+                            mem::swap(&mut decoder.idle, &mut buf.pre);
+                        }
+                        st.free.push(buf);
+                        Packet::Ready(bytes)
+                    } else {
+                        Packet::Full(buf)
+                    });''')
+        edit(C,'Work::Finish(buf, dst, stored) => {','''Work::Finish(Packet::Ready(bytes), dst, stored) => {
+                    let src = bytes.get(..dst.len())?;
+                    if !crc::update_with(!0, src, k) != stored {
+                        return None;
+                    }
+                    dst.copy_from_slice(src);
+                }
+                Work::Finish(Packet::Full(buf), dst, stored) => {''')

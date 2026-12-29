@@ -1,0 +1,14 @@
+--- a/src/placed/contiguous/budget.rs
++++ b/src/placed/contiguous/budget.rs
+@@ -61,7 +61,10 @@
+         workers,
+         usize::MAX,
+         |capacity| {
+-            crate::demand_zero::try_zeroed(capacity).or_else(|| {
++            let guess = capacity.saturating_add((capacity / 8).min(64 << 20));
++            let expanded = (capacity >= 8 << 20 && guess <= reserve)
++                .then(|| crate::demand_zero::try_zeroed(guess)).flatten();
++            expanded.or_else(|| crate::demand_zero::try_zeroed(capacity)).or_else(|| {
+                 (capacity > reserve)
+                     .then(|| crate::demand_zero::try_zeroed(reserve))
+                     .flatten()

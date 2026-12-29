@@ -1,0 +1,89 @@
+--- a/src/placed/contiguous/budget.rs
++++ b/src/placed/contiguous/budget.rs
+@@ -4,6 +4,7 @@
+ 
+ #[derive(Debug, Eq, PartialEq)]
+ struct Budget {
++    nominal: usize,
+     capacity: usize,
+     workers: usize,
+ }
+@@ -15,6 +16,7 @@
+     let eof = u64::try_from(data.len()).ok()?.checked_mul(8)?;
+     let mut capacity = 0usize;
+     let mut weight = 0usize;
++    let mut nominal = 0usize;
+     // Every offset is speculative, even if a plausible level precedes it.
+     let mut first = header_level(data, bits[0]).is_some();
+     for (i, (&start, &level)) in bits.iter().zip(levels).enumerate() {
+@@ -24,6 +26,9 @@
+         }
+         let span = usize::try_from((end - start).div_ceil(8)).ok()?;
+         let next = i + 1 == bits.len() || header_level(data, end).is_some();
++        if !first || !next {
++            nominal = nominal.saturating_add(level as usize * 100_000);
++        }
+         let estimate = if first && next { 4 } else { 24 };
+         let share = (PER_BLOCK * level as usize).div_ceil(9);
+         let charge = share.min(span.saturating_mul(estimate));
+@@ -38,7 +43,7 @@
+     let capacity = capacity.min(data.len().saturating_mul(24));
+     let limit = if eof > weight as u64 { 8 } else { MAX_WORKERS };
+     let workers = workers.clamp(1, limit).min(bits.len());
+-    Some(Budget { capacity, workers })
++    Some(Budget { nominal, capacity, workers })
+ }
+ 
+ /// One speculative attempt into a single contiguous destination: the exact bytes of
+@@ -60,7 +65,15 @@
+         data,
+         workers,
+         usize::MAX,
+-        |capacity| {
++        |capacity, nominal| {
++            let guess = nominal.saturating_add(nominal / 128);
++            if capacity >= 8 << 20 && capacity < nominal
++                && guess <= reserve && guess - capacity <= (capacity / 4).min(64 << 20)
++            {
++                if let Some(dst) = crate::demand_zero::try_zeroed(guess) {
++                    return Some(dst);
++                }
++            }
+             crate::demand_zero::try_zeroed(capacity).or_else(|| {
+                 (capacity > reserve)
+                     .then(|| crate::demand_zero::try_zeroed(reserve))
+@@ -85,7 +98,7 @@
+         data,
+         workers,
+         limit,
+-        |capacity| crate::demand_zero::try_zeroed(capacity.min(reserve).min(limit)),
++        |capacity, _| crate::demand_zero::try_zeroed(capacity.min(reserve).min(limit)),
+         reserve_past,
+     )
+ }
+@@ -107,14 +120,14 @@
+     data: &[u8],
+     workers: usize,
+     limit: usize,
+-    first: impl FnOnce(usize) -> Option<Vec<u8>>,
++    first: impl FnOnce(usize, usize) -> Option<Vec<u8>>,
+     mut extend: impl FnMut(&mut Vec<u8>, usize, usize) -> Option<()>,
+ ) -> Option<(Vec<u8>, usize)> {
+     let workers = workers.clamp(1, MAX_WORKERS);
+     let bits = candidates(data, workers)?;
+     let mut decode = Decode::new(data, &bits, 1)?;
+     let shape = budget(data, &bits, &decode.levels, workers)?;
+-    let mut dst = first(shape.capacity.min(limit))?;
++    let mut dst = first(shape.capacity.min(limit), shape.nominal)?;
+     decode.decoders.resize_with(shape.workers, Decoder::default);
+     let mut carry = State::fresh(bits.len());
+     let mut at = 0;
+@@ -225,7 +238,7 @@
+         data,
+         workers,
+         usize::MAX,
+-        |capacity| crate::demand_zero::try_zeroed(capacity.min(reserve)),
++        |capacity, _| crate::demand_zero::try_zeroed(capacity.min(reserve)),
+         |dst, at, n| (n <= cap).then(|| reserve_past(dst, at, n)).flatten(),
+     )
+ }

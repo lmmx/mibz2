@@ -1,0 +1,115 @@
+--- a/src/placed/contiguous.rs
++++ b/src/placed/contiguous.rs
+@@ -78,6 +78,7 @@
+ 
+ #[derive(Default)]
+ struct Buffer {
++    used: Option<usize>,
+     #[cfg(feature = "out-scratch-flat")]
+     program: Option<Box<crate::open::Program>>,
+     pre: Vec<u8>,
+@@ -95,6 +96,7 @@
+ 
+ #[derive(Default)]
+ struct Decoder {
++    idle: Vec<u8>,
+     scratch: Scratch<OpenCells>,
+     scan: ScanScratch,
+     syms: SymBuf,
+@@ -137,6 +139,8 @@
+         if br.overran() {
+             return None;
+         }
++        buf.used = None;
++        let mut preserve = false;
+         let s = &mut self.scratch;
+         #[cfg(feature = "out-scratch-flat")]
+         if let Some(prog) = buf.program.as_mut() {
+@@ -189,6 +193,10 @@
+                     });
+                 }
+             }
++            preserve = n <= 4096 && buf.pre.len() > 65536;
++            if preserve {
++                mem::swap(&mut self.idle, &mut buf.pre);
++            }
+             buf.pre.reserve(n.saturating_sub(buf.pre.len()));
+             match s
+                 .inverse
+@@ -222,6 +230,10 @@
+             if ptr as usize >= n {
+                 return None;
+             }
++            preserve = n <= 4096 && buf.pre.len() > 65536;
++            if preserve {
++                mem::swap(&mut self.idle, &mut buf.pre);
++            }
+             if s.inverse.invert_in_place(&mut s.ll, &s.counts, ptr) {
+                 mem::swap(&mut buf.pre, &mut s.ll);
+             } else {
+@@ -232,6 +244,12 @@
+             }
+             rle::plan(&buf.pre, &mut buf.runs, k).ok()?
+         };
++        if preserve && buf.pre.len() <= 4096 {
++            let count = buf.pre.len();
++            self.idle.get_mut(..count)?.copy_from_slice(&buf.pre);
++            mem::swap(&mut self.idle, &mut buf.pre);
++            buf.used = Some(count);
++        }
+         self.syms = b.syms;
+         Some(Plan {
+             end: br.bit_pos(),
+@@ -247,11 +265,12 @@
+ 
+ impl Buffer {
+     fn finish(&self, dst: &mut [u8], k: Kernels) -> Option<u32> {
++        let pre = self.pre.get(..self.used.unwrap_or(self.pre.len()))?;
+         if let Some(sum) = self.settled_crc {
+-            if self.pre.len() != dst.len() {
++            if pre.len() != dst.len() {
+                 return None;
+             }
+-            dst.copy_from_slice(&self.pre);
++            dst.copy_from_slice(pre);
+             return Some(sum);
+         }
+         #[cfg(feature = "out-scratch-flat")]
+@@ -263,11 +282,11 @@
+         // A literal block is already contiguous. Read the CRC from hot
+         // scratch instead of rereading the newly faulted destination.
+         if self.runs.is_empty() {
+-            if self.pre.len() != dst.len() {
++            if pre.len() != dst.len() {
+                 return None;
+             }
+-            let sum = !crc::update_with(!0, &self.pre, k);
+-            dst.copy_from_slice(&self.pre);
++            let sum = !crc::update_with(!0, pre, k);
++            dst.copy_from_slice(pre);
+             return Some(sum);
+         }
+         // We own the complete range. No ring boundary can interrupt
+@@ -279,11 +298,11 @@
+         let mut sum = !0;
+         for &(offset, byte, extra) in &self.runs {
+             let from = offset as usize;
+-            let literal = self.pre.get(src..from)?;
++            let literal = pre.get(src..from)?;
+             if !literal.is_empty() {
+                 let stop = end + literal.len();
+                 match (
+-                    self.pre.get(src..src + SHORT),
++                    pre.get(src..src + SHORT),
+                     dst.get_mut(end..end + SHORT),
+                 ) {
+                     (Some(piece), Some(to)) if literal.len() <= SHORT => to.copy_from_slice(piece),
+@@ -305,7 +324,7 @@
+                 at = tiled;
+             }
+         }
+-        let rest = self.pre.get(src..)?;
++        let rest = pre.get(src..)?;
+         if dst.len() - end != rest.len() {
+             return None;
+         }

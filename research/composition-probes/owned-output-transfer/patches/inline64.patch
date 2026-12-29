@@ -1,0 +1,94 @@
+--- a/src/placed/contiguous.rs
++++ b/src/placed/contiguous.rs
+@@ -95,6 +95,7 @@
+ 
+ #[derive(Default)]
+ struct Decoder {
++    idle: Vec<u8>,
+     scratch: Scratch<OpenCells>,
+     scan: ScanScratch,
+     syms: SymBuf,
+@@ -189,6 +190,9 @@
+                     });
+                 }
+             }
++            if n <= SHORT_JOB && buf.pre.len() > SHORT_JOB {
++                mem::swap(&mut self.idle, &mut buf.pre);
++            }
+             buf.pre.reserve(n.saturating_sub(buf.pre.len()));
+             match s
+                 .inverse
+@@ -221,6 +225,9 @@
+             let n = mtf::mtf_compact(&b, &mut s.ll, &mut s.counts, k).ok()?;
+             if ptr as usize >= n {
+                 return None;
++            }
++            if n <= SHORT_JOB && buf.pre.len() > SHORT_JOB {
++                mem::swap(&mut self.idle, &mut buf.pre);
+             }
+             if s.inverse.invert_in_place(&mut s.ll, &s.counts, ptr) {
+                 mem::swap(&mut buf.pre, &mut s.ll);
+@@ -314,9 +321,16 @@
+     }
+ }
+ 
++const SHORT_JOB: usize = 64;
++
++enum Packet {
++    Ready([u8; SHORT_JOB]),
++    Full(Buffer),
++}
++
+ enum Work<'a> {
+     Plan(usize, Buffer),
+-    Finish(Buffer, &'a mut [u8], u32),
++    Finish(Packet, &'a mut [u8], u32),
+ }
+ 
+ struct State<'a> {
+@@ -327,7 +341,7 @@
+     front: usize,
+     tail: &'a mut [u8],
+     plans: Vec<Option<Plan>>,
+-    pending: Vec<Option<Buffer>>,
++    pending: Vec<Option<Packet>>,
+     free: Vec<Buffer>,
+     failed: bool,
+     /// Whole length required by the next unassigned block. Zero while running.
+@@ -392,12 +406,34 @@
+                     let plan = decoder.plan(data, bits[i], levels[i], &mut buf, k)?;
+                     let mut st = self.state.lock().unwrap();
+                     st.plans[i] = Some(plan);
+-                    st.pending[i] = Some(buf);
++                    #[cfg(feature = "out-scratch-flat")]
++                    let program = buf.program.as_ref().is_some_and(|p| p.len > 0);
++                    #[cfg(not(feature = "out-scratch-flat"))]
++                    let program = false;
++                    st.pending[i] = Some(if !program && buf.runs.is_empty()
++                        && buf.pre.len() == plan.len && plan.len <= SHORT_JOB {
++                        let mut bytes = [0; SHORT_JOB];
++                        bytes[..plan.len].copy_from_slice(&buf.pre);
++                        if decoder.idle.len() > buf.pre.len() {
++                            mem::swap(&mut decoder.idle, &mut buf.pre);
++                        }
++                        st.free.push(buf);
++                        Packet::Ready(bytes)
++                    } else {
++                        Packet::Full(buf)
++                    });
+                     if i == st.front {
+                         self.moved.notify_all();
+                     }
+                 }
+-                Work::Finish(buf, dst, stored) => {
++                Work::Finish(Packet::Ready(bytes), dst, stored) => {
++                    let src = bytes.get(..dst.len())?;
++                    if !crc::update_with(!0, src, k) != stored {
++                        return None;
++                    }
++                    dst.copy_from_slice(src);
++                }
++                Work::Finish(Packet::Full(buf), dst, stored) => {
+                     if buf.finish(dst, k)? != stored {
+                         return None;
+                     }

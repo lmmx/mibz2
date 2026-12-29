@@ -54,7 +54,7 @@ pub fn counts(){eprintln!("counts {:?}",COUNTS.each_ref().map(|c|c.load(std::syn
 if __name__=='__main__':
     p=argparse.ArgumentParser()
     p.add_argument('work',type=Path)
-    p.add_argument('arm',choices='base park park64 hint hint2 slack both exchange prefix envelope'.split())
+    p.add_argument('arm',choices='base park park64 hint hint2 slack both exchange prefix envelope inline64 inline192'.split())
     p.add_argument('--trace',action='store_true')
     a=p.parse_args()
     work=a.work.resolve()
@@ -75,3 +75,6 @@ pub fn admitted(d:&[u8],n:usize)->Option<(Vec<u8>,usize)>{decode_parallel_direct
     if a.trace:
         trace()
         if a.arm=='prefix': edit(C,'buf.used = Some(count);','crate::meter(9,count); buf.used = Some(count);')
+        if a.arm.startswith('inline'):
+            edit(C,'let old=buf.pre.len();','crate::meter(10,2*mem::size_of::<Option<Packet>>()); let old=buf.pre.len();')
+            edit(C,'let mut bytes = [0; SHORT_JOB];','crate::meter(9, plan.len); crate::meter(11,SHORT_JOB); let mut bytes = [0; SHORT_JOB];')

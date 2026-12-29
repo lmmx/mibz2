@@ -1,0 +1,40 @@
+--- a/src/placed/contiguous.rs
++++ b/src/placed/contiguous.rs
+@@ -95,6 +95,7 @@
+ 
+ #[derive(Default)]
+ struct Decoder {
++    idle: Vec<u8>,
+     scratch: Scratch<OpenCells>,
+     scan: ScanScratch,
+     syms: SymBuf,
+@@ -137,6 +138,9 @@
+         if br.overran() {
+             return None;
+         }
++        if self.idle.len() > buf.pre.len() {
++            mem::swap(&mut self.idle, &mut buf.pre);
++        }
+         let s = &mut self.scratch;
+         #[cfg(feature = "out-scratch-flat")]
+         if let Some(prog) = buf.program.as_mut() {
+@@ -189,6 +193,9 @@
+                     });
+                 }
+             }
++            if n <= 4096 && buf.pre.len() > 65536 && self.idle.len() <= 65536 {
++                mem::swap(&mut self.idle, &mut buf.pre);
++            }
+             buf.pre.reserve(n.saturating_sub(buf.pre.len()));
+             match s
+                 .inverse
+@@ -221,6 +228,9 @@
+             let n = mtf::mtf_compact(&b, &mut s.ll, &mut s.counts, k).ok()?;
+             if ptr as usize >= n {
+                 return None;
++            }
++            if n <= 4096 && buf.pre.len() > 65536 && self.idle.len() <= 65536 {
++                mem::swap(&mut self.idle, &mut buf.pre);
+             }
+             if s.inverse.invert_in_place(&mut s.ll, &s.counts, ptr) {
+                 mem::swap(&mut buf.pre, &mut s.ll);
