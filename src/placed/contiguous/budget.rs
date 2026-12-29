@@ -112,7 +112,8 @@ fn attempt_with(
 ) -> Option<(Vec<u8>, usize)> {
     let workers = workers.clamp(1, MAX_WORKERS);
     let bits = candidates(data, workers)?;
-    let mut decode = Decode::new(data, &bits, 1)?;
+    let mut slab = slab(workers, bits.len());
+    let mut decode = Decode::new(data, &bits, 1, slab.frames())?;
     let shape = budget(data, &bits, &decode.levels, workers)?;
     let mut dst = first(shape.capacity.min(limit))?;
     decode.decoders.resize_with(shape.workers, Decoder::default);
@@ -194,7 +195,7 @@ fn grow_toward(
     }
 }
 
-impl State<'_> {
+impl State<'_, '_> {
     /// The bytes expected from the first unassigned block on: the exact lengths of the blocks
     /// planned, and for each one not yet planned the longest of those
     fn projected(&self) -> usize {
@@ -299,7 +300,8 @@ fn guarded(data: &[u8], threads: usize) -> Result<(Vec<u8>, usize), Error> {
 #[cfg(all(test, not(miri)))]
 fn projected(data: &[u8], workers: usize) -> Option<(usize, usize, usize)> {
     let bits = candidates(data, workers.clamp(1, MAX_WORKERS))?;
-    let dec = Decode::new(data, &bits, 1)?;
+    let mut none = Slab::new(0);
+    let dec = Decode::new(data, &bits, 1, none.frames())?;
     let v = budget(data, &bits, &dec.levels, workers)?;
     Some((bits.len(), v.capacity, v.workers))
 }

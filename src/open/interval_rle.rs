@@ -390,13 +390,13 @@ fn emit_band_range_hits(
 /// Main entry point called from `Kernel::walk` when a pre-tour RLE1 arm is active.
 /// Returns `true` if the block was completely spelled (post-RLE1) into `out` and handled;
 /// returns `false` (leaving `edges`, `inline16`, `lens`, `spelling` pristine) on decline.
-pub(super) fn edited_length<const ORDERED: bool>(
+pub(super) fn edited_length<const ORDERED: bool, Q: super::outq::Chunks + ?Sized>(
     o: &mut Kernel,
     n: usize,
     m: usize,
     mark: u32,
     bits: u32,
-    queues: Option<super::outq::PrefixQueues<'_>>,
+    queues: Option<super::outq::PrefixQueues<'_, Q>>,
 ) -> Option<usize> {
     if !o.rle_meta.valid || o.predecessor.is_some() || !o.extra.is_empty() || n < 5 || m < 96 {
         return None;
@@ -872,9 +872,9 @@ impl Prefix<'_> {
     }
 
     #[inline]
-    fn find(
+    fn find<Q: super::outq::Chunks + ?Sized>(
         &self,
-        queues: super::outq::PrefixQueues<'_>,
+        queues: super::outq::PrefixQueues<'_, Q>,
         starts: &[u32; 257],
         suffix: &[SuffixBand],
         hits: &mut Vec<Hit>,

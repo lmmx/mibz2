@@ -148,3 +148,108 @@ fn deterministic_differential_damage() {
         parity(&damaged, 1 + i % 3, MAX_OUTPUT);
     }
 }
+
+fn frame_input() -> Vec<u8> {
+    // Widen only the declared bound. At level 1 the first block misses
+    // the rank front's literal screen, so neither test would lend a tape.
+    let mut one =
+        include_bytes!("../../../open/out_tail_tour/program/fixtures/runs-185k.bz2").to_vec();
+    one[3] = b'2';
+    one.repeat(3)
+}
+
+/// Witness the routes of the growth and damage tests below on the first block.
+#[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+#[test]
+fn frame_input_lends_queues_then_codes_unless_refused() {
+    let k = Kernels::detect();
+    if !(k.avx2
+        && std::is_x86_feature_detected!("bmi2")
+        && std::is_x86_feature_detected!("lzcnt")
+        && std::is_x86_feature_detected!("popcnt"))
+    {
+        return;
+    }
+    let _lock = crate::open::witness::LOCK
+        .lock()
+        .unwrap_or_else(|e| e.into_inner());
+    let data = frame_input();
+    let raw = crate::decode(&data).unwrap();
+    for untaped in [false, true] {
+        let mut slab = Slab::new(3000);
+        let mut shelf = Shelf::new(slab.frames());
+        shelf.untaped = untaped;
+        let mut decoder = Decoder::default();
+        let mut buf = Buffer::default();
+        let plan = decoder.plan(&data, 32, 2, &mut buf, k, &shelf).unwrap();
+        assert!(decoder.lent.last.1 > 0);
+        assert_eq!(buf.tape.is_empty(), untaped);
+        let mut out = vec![0; plan.len];
+        assert_eq!(buf.finish(&mut out, k), Some(plan.crc));
+        assert_eq!(out, raw[..plan.len]);
+    }
+}
+
+/// Whatever number of frames a call has, none included, its output and its error are the same: with
+/// too few for all who ask, with buffers that hold frames across growth, and on damaged input.
+#[test]
+fn any_number_of_frames_gives_one_answer() {
+    use crate::placed::contiguous::FRAMES;
+    let good = frame_input();
+    let raw = crate::decode(&good).unwrap();
+    let given = noise(72, 90125);
+    for (i, n) in [0, 1, 150, 300, 696, 700, 1100, 3000, usize::MAX]
+        .into_iter()
+        .enumerate()
+    {
+        FRAMES.with(|f| f.set(Some(n)));
+        for w in [1, 3, 8] {
+            assert!(
+                attempt_budget(&good, w, MAX_OUTPUT).unwrap().0 == raw,
+                "{n} frames, {w}"
+            );
+            // a first reservation of one block: the destination grows with plans pending
+            let ((out, fell), epochs) =
+                epochs(|| decode_direct_within(&good, w, raw.len() / 5, MAX_OUTPUT).unwrap());
+            assert!(
+                out == raw && !fell && epochs > 1,
+                "{n} frames, {w}, {epochs} epochs"
+            );
+        }
+        for j in 0..8 {
+            let mut z = good.clone();
+            let k = (given[8 * i + j] as usize * 7919 + 40 * j) % z.len();
+            match j % 3 {
+                0 => z[k] ^= 4,
+                1 => z.truncate(k),
+                _ => z[k..].iter_mut().take(9).for_each(|b| *b = 0x5A),
+            }
+            parity(&z, 1 + j % 4, MAX_OUTPUT);
+        }
+    }
+    FRAMES.with(|f| f.set(None));
+}
+
+/// Refusing frames for the codes must preserve the result even across growth.
+#[test]
+fn codes_that_get_no_frames_give_one_answer() {
+    use crate::placed::contiguous::UNTAPED;
+    let good = frame_input();
+    let raw = crate::decode(&good).unwrap();
+    UNTAPED.with(|u| u.set(true));
+    for w in [1, 3, 8] {
+        assert!(
+            attempt_budget(&good, w, MAX_OUTPUT).unwrap().0 == raw,
+            "{w}"
+        );
+        let ((out, fell), epochs) =
+            epochs(|| decode_direct_within(&good, w, raw.len() / 5, MAX_OUTPUT).unwrap());
+        assert!(out == raw && !fell && epochs > 1, "{w}, {epochs} epochs");
+    }
+    for k in (300..good.len()).step_by(good.len() / 24) {
+        let mut z = good.clone();
+        z[k] ^= 4;
+        parity(&z, 3, MAX_OUTPUT);
+    }
+    UNTAPED.with(|u| u.set(false));
+}

@@ -34,6 +34,41 @@ pub(super) enum SettleOutcome {
     RetryFromRuns,
 }
 
+/// Where a chase writes its pages of codes
+pub(super) trait Tape {
+    /// Codes a page holds: whole quanta, so a quantum never straddles a page
+    const CODES: usize;
+    /// `len` codes of a page, `at` codes in, two bytes each
+    fn codes(&mut self, page: u16, at: usize, len: usize) -> &mut [u8];
+}
+
+/// Pages of one buffer, backwards from its byte `n`
+pub(super) struct Back<'a> {
+    out: &'a mut [u8],
+    n: usize,
+}
+
+impl Tape for Back<'_> {
+    const CODES: usize = PAGE_CODES;
+    #[inline(always)]
+    fn codes(&mut self, page: u16, at: usize, len: usize) -> &mut [u8] {
+        let base = page_start(self.n, page, U16_PAGE_BYTES) + at * 2;
+        &mut self.out[base..base + len * 2]
+    }
+}
+
+/// Codes a frame holds
+const FRAME_CODES: usize = 1024;
+
+/// A page a frame
+impl Tape for &mut [&mut [u8; 2 * FRAME_CODES]] {
+    const CODES: usize = FRAME_CODES;
+    #[inline(always)]
+    fn codes(&mut self, page: u16, at: usize, len: usize) -> &mut [u8] {
+        &mut self[usize::from(page)][at * 2..(at + len) * 2]
+    }
+}
+
 /// The tour's only retained state: the page list
 #[derive(Default)]
 pub(super) struct Arena {
@@ -955,7 +990,7 @@ impl Arena {
         if out.len() < n + INLINE {
             out.resize(n + INLINE, 0);
         }
-        self.chase_pages(links, root, bits, stop, n, max_pages, out)
+        self.chase_pages(links, root, bits, stop, max_pages, &mut Back { out, n })
     }
 
     /// Phase 1: chase the `N` anchored segments of `links` and write their codes as pages of
@@ -964,15 +999,14 @@ impl Arena {
     /// Shared by the shipped walk (`phase1_setup`) and a deferred `Program`
     /// (`program::Program::record`), which supplies its own page tape.
     #[allow(clippy::too_many_arguments)]
-    fn chase_pages(
+    fn chase_pages<T: Tape>(
         &mut self,
         links: &mut [u32],
         root: u32,
         bits: u32,
         stop: u32,
-        n: usize,
         max_pages: usize,
-        out: &mut [u8],
+        out: &mut T,
     ) -> Option<Phase1Setup> {
         let m = links.len();
         self.next_page.clear();
@@ -994,24 +1028,22 @@ impl Arena {
             #[cfg(feature = "chase-wide-const-bits")]
             {
                 match bits {
-                    17 => self.run_out_u16_const_bits::<17, 12>(
+                    17 => self.run_out_u16_const_bits::<17, 12, T>(
                         links,
                         &initial,
                         root,
                         stop,
-                        n,
                         max_pages,
                         out,
                         &mut seg_head,
                         &mut seg_tail,
                         &mut seg_tail_len,
                     ),
-                    18 => self.run_out_u16_const_bits::<18, 12>(
+                    18 => self.run_out_u16_const_bits::<18, 12, T>(
                         links,
                         &initial,
                         root,
                         stop,
-                        n,
                         max_pages,
                         out,
                         &mut seg_head,
@@ -1024,7 +1056,6 @@ impl Arena {
                         root,
                         bits,
                         stop,
-                        n,
                         max_pages,
                         out,
                         &mut seg_head,
@@ -1041,7 +1072,6 @@ impl Arena {
                     root,
                     bits,
                     stop,
-                    n,
                     max_pages,
                     out,
                     &mut seg_head,
@@ -1477,16 +1507,15 @@ impl Arena {
     /// Every entry `e` in `links` and `initial` must satisfy `((e & ((1 << bits) - 1)) as usize) < links.len()`.
     #[inline(never)]
     #[allow(clippy::too_many_arguments)]
-    unsafe fn run_out_u16_v2_fast(
+    unsafe fn run_out_u16_v2_fast<T: Tape>(
         &mut self,
         links: &[u32],
         initial: &[u32; N],
         root: u32,
         bits: u32,
         stop: u32,
-        n: usize,
         max_pages: usize,
-        out: &mut [u8],
+        out: &mut T,
         seg_head: &mut [u16; N],
         seg_tail: &mut [u16; N],
         seg_tail_len: &mut [u16; N],
@@ -1536,7 +1565,7 @@ impl Arena {
                 }
                 let mut tpage = seg_tail[part];
                 let mut tlen = usize::from(seg_tail_len[part]);
-                if tpage == NONE_PAGE || tlen == PAGE_CODES {
+                if tpage == NONE_PAGE || tlen == T::CODES {
                     if num_pages >= max_pages {
                         return None;
                     }
@@ -1552,14 +1581,11 @@ impl Arena {
                     tpage = p;
                     tlen = 0;
                 }
-                let base = page_start(n, tpage, U16_PAGE_BYTES) + tlen * 2;
+                let to = out.codes(tpage, tlen, len);
                 if len == QUANTUM {
-                    write_u16_quantum32_fast(
-                        (&mut out[base..base + 64]).try_into().unwrap(),
-                        &batch[lane],
-                    );
+                    write_u16_quantum32_fast(to.try_into().unwrap(), &batch[lane]);
                 } else {
-                    write_u16_slice_le(&mut out[base..base + len * 2], &batch[lane][..len]);
+                    write_u16_slice_le(to, &batch[lane][..len]);
                 }
                 seg_tail_len[part] = (tlen + len) as u16;
 
@@ -1603,15 +1629,14 @@ impl Arena {
     #[cfg(feature = "chase-wide-const-bits")]
     #[inline(never)]
     #[allow(clippy::too_many_arguments)]
-    unsafe fn run_out_u16_const_bits<const BITS: u32, const L: usize>(
+    unsafe fn run_out_u16_const_bits<const BITS: u32, const L: usize, T: Tape>(
         &mut self,
         links: &[u32],
         initial: &[u32; N],
         root: u32,
         stop: u32,
-        n: usize,
         max_pages: usize,
-        out: &mut [u8],
+        out: &mut T,
         seg_head: &mut [u16; N],
         seg_tail: &mut [u16; N],
         seg_tail_len: &mut [u16; N],
@@ -1665,7 +1690,7 @@ impl Arena {
                 }
                 let mut tpage = seg_tail[part];
                 let mut tlen = usize::from(seg_tail_len[part]);
-                if tpage == NONE_PAGE || tlen == PAGE_CODES {
+                if tpage == NONE_PAGE || tlen == T::CODES {
                     if num_pages >= max_pages {
                         return None;
                     }
@@ -1681,14 +1706,11 @@ impl Arena {
                     tpage = p;
                     tlen = 0;
                 }
-                let base = page_start(n, tpage, U16_PAGE_BYTES) + tlen * 2;
+                let to = out.codes(tpage, tlen, len);
                 if len == QUANTUM {
-                    write_u16_quantum32_fast(
-                        (&mut out[base..base + 64]).try_into().unwrap(),
-                        &batch[lane],
-                    );
+                    write_u16_quantum32_fast(to.try_into().unwrap(), &batch[lane]);
                 } else {
-                    write_u16_slice_le(&mut out[base..base + len * 2], &batch[lane][..len]);
+                    write_u16_slice_le(to, &batch[lane][..len]);
                 }
                 seg_tail_len[part] = (tlen + len) as u16;
 
@@ -2153,19 +2175,41 @@ mod const_bits_chase_tests {
         let r = unsafe {
             if konst {
                 match bits {
-                    17 => arena.run_out_u16_const_bits::<17, 12>(
-                        &links, &initial, root, stop, n, max_pages, &mut out, &mut sh, &mut st,
+                    17 => arena.run_out_u16_const_bits::<17, 12, _>(
+                        &links,
+                        &initial,
+                        root,
+                        stop,
+                        max_pages,
+                        &mut Back { out: &mut out, n },
+                        &mut sh,
+                        &mut st,
                         &mut sl,
                     ),
-                    18 => arena.run_out_u16_const_bits::<18, 12>(
-                        &links, &initial, root, stop, n, max_pages, &mut out, &mut sh, &mut st,
+                    18 => arena.run_out_u16_const_bits::<18, 12, _>(
+                        &links,
+                        &initial,
+                        root,
+                        stop,
+                        max_pages,
+                        &mut Back { out: &mut out, n },
+                        &mut sh,
+                        &mut st,
                         &mut sl,
                     ),
                     _ => unreachable!(),
                 }
             } else {
                 arena.run_out_u16_v2_fast(
-                    &links, &initial, root, bits, stop, n, max_pages, &mut out, &mut sh, &mut st,
+                    &links,
+                    &initial,
+                    root,
+                    bits,
+                    stop,
+                    max_pages,
+                    &mut Back { out: &mut out, n },
+                    &mut sh,
+                    &mut st,
                     &mut sl,
                 )
             }

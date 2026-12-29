@@ -113,6 +113,51 @@ fn disjoint_page_order_and_overflow_tile() {
 }
 
 #[test]
+fn miri_codes_in_frames_finish_like_codes_in_one_buffer() {
+    let m = if cfg!(miri) { 2000 } else { 40_000 };
+    let bits = usize::BITS - (m - 1usize).leading_zeros();
+    let stop = (u32::MAX >> bits).min(u16::MAX as u32);
+    let mut p = fixture();
+    let mut slab = vec![0xa5u8; Program::pages(m) * 2 * FRAME_CODES];
+    let mut frames: Vec<&mut Frame> = slab
+        .chunks_exact_mut(2 * FRAME_CODES)
+        .rev()
+        .map(|f| f.try_into().unwrap())
+        .collect();
+    for root in [0, 13, m as u32 - 1] {
+        let links: Vec<u32> = (0..m)
+            .map(|i| (((i % 251) << bits) | ((i + 1) % m)) as u32)
+            .collect();
+        let (n, pages) = (900_000, m / PAGE_CODES + N + 2);
+        let (mut a, mut b, mut scratch) = (links.clone(), links.clone(), Vec::new());
+        let k = Kernels::scalar();
+        p.len = m;
+        p.record(&mut a, root, bits, stop, n, pages, &mut scratch)
+            .unwrap();
+        assert_eq!((p.framed(), a), (0, links.clone()));
+        let mut want = vec![0; m];
+        let sum = p.finish(&scratch, &mut want, k);
+        assert!(sum.is_some());
+        assert_eq!(p.finish_in(&frames, &mut want, k), None);
+        let most = frames.len();
+        // too few frames, then enough: the links are whole after either
+        for lent in [N - 1, most] {
+            p.framed = true;
+            let got = p.follow(&mut b, root, bits, stop, lent, &mut &mut frames[..lent]);
+            assert_eq!(got.is_some(), lent == most);
+            assert_eq!(b, links);
+        }
+        let mut out = vec![0; m];
+        assert!(p.framed() >= N && p.framed() <= most);
+        assert_eq!(p.finish_in(&frames[..p.framed()], &mut out, k), sum);
+        assert_eq!(out, want);
+        assert_eq!(p.finish_in(&frames[..1], &mut out, k), None);
+        assert_eq!(p.finish(&scratch, &mut out, k), None);
+        p.framed = false;
+    }
+}
+
+#[test]
 fn miri_reject_a_disconnected_primary_cycle() {
     let mut p = Program::default();
     let mut links: Vec<_> = (0..4096u32).collect();
