@@ -111,6 +111,7 @@ fn main() {
         match args[2].as_str() {
             "1" => check::<1>(&mut r, i, &mut book),
             "2" => check::<2>(&mut r, i, &mut book),
+            "3" => check::<3>(&mut r, i, &mut book),
             _ => panic!(),
         };
         i += 1;

@@ -441,3 +441,14 @@ The 18 remaining failures all need 18-bit targets and run out of short
 addresses before the sentinel. See h-width.csv. The nominal book costs
 in h1.txt and h2.txt include their usize remap, the original ordinary
 dictionary still exists on top. Both fail.
+
+## H3. Ranged short words fit
+
+116/117 dictionaries fit even after editing, 98.91% of visits,
+12,335,184 short and 1,096,636 extended. Block 52 needs 1,413
+extended names in 1,024 slots. The original graph keeps it. Standalone
+builder cost 2.319 ms median across ten warm rebuilds. This experiment
+makes the semantic width and addressing question real but leaves
+rewriting the bands and serving RLE out. The nominal representation
+plus standalone map is 1.354 times the ordinary book. H3 earns the
+integrated price, no writer yet.

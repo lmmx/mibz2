@@ -97,3 +97,4 @@ python3 "$D/incoming_price.py" "$W/displace"
 bash "$D/shape.sh" "$W" 1
 bash "$D/shape.sh" "$W" 2
 python3 "$D/hwidth.py" "$W/train.fr.edited" >"$W/h-width.csv"
+bash "$D/shape.sh" "$W" 3

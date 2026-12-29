@@ -449,3 +449,19 @@ blocks and the cost of 32 KiB provisioning. A refusal can stay on the
 original path before any poisoning of ordinary names. No code collision
 or omitted count permitted. If this passes geometry, price the actual
 construction against FRAMES and then decide on consumer spend.
+
+## H3. Price through edit in the registered producer
+
+Control fhm is the unchanged FRAMES with a non-inlined paired boundary
+from shelf.build through Program::edit. fh3 maps before wire. Read the
+actual small or extended word on RLE demand, extend the chart for newly
+appended words, fix only reverted ranks. Reuse the existing long bytes
+and append medium words to that vector. Leave ordinary entries alive
+for now. After pricing validate and translate back only for a working
+old consumer. No part of that artificial conversion may be credited.
+Same six serial pairs, separate direct uninstrumented Callgrind isolates
+the named builder. Independent pre/post export in ordinal coordinates.
+Use the observed 193530725 Ir of the old spell path times exact admitted
+visit share in the optimistic accounting, measured difference in entire
+named constructor Ir. Use the measured actual hot full writer on E2's
+same real blocks for the second check. No transfer across machines.
