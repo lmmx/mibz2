@@ -1,0 +1,56 @@
+# Fused front-end constructor journal
+
+Research only. Start at 10a5ffb1917a1a45bf7d0541e3a2b8977aea3c7c, immediately
+after the capacity freeze 1c9ca3772 on 71dd4526dddf17ebf99e3552dde503a21492dace.
+All paths below relative to ../compressed-front-end unless noted. The old
+campaign's build limits and verdicts stand. This separate owner-requested
+exploration reads its trees and runs additional experiments outside it.
+No CI request, registration, ready signal, dispatch, merge or physical run.
+
+## Recovery and decision rule, before new comparisons
+
+* Stock S comes from join/make.py --stock, 29ce1ebc829a26a770188988df7dc0b1af9ec30c.
+  V5 rebuilt via fused/make.py, 1fa05e2817363c95c18f0465746ad3aba2d80108b21f7623bd1e0e2473d86f7c.
+  See prices/P-fused.md, prices/Q-fused-build.md §2, fused/results/{meter,review}.
+  V5 saved 748k model cycles, 160k from fusion, worst later +7.1k.
+  STOP remains on the valid mixed L9→L3 stream (+7.25% at one,
+  maximum ratios +6.50/+6.18/+6.35% at 2/4/10). Its i9 draft was withdrawn.
+* G and A are the unedited guarded/build.py and --alone. Verify both
+  tree digests in pins.txt. V6 is evaluated once under prices/P-guarded.md.
+  It requires capacity for both buffers, even if records grew the queues,
+  and screens before either grows apart. A disables just speculative fusion.
+* For each new arm carry all original gates. Pinned rustc 1.99.1 default
+  release, same join/meter, one warm pair and stages 1–8. Require ≥600k
+  mean saved per full block vs S on all 15 join/sample.json Wikidata pairs,
+  ≥140k vs own apart at the file mean (OLS with symbols and literals),
+  no later stage above +15k mean vs S. Report 17 h06 pairs separately.
+  A pair may include intervening tiny blocks. Model cycles are a worker
+  estimate, exclude scan and final chain check and cannot qualify i9.
+* Attempt peak ≤105% of S on every input, compare refusal and retained
+  state separately. At 2/4/10 workers use 31 alternating runs and compare
+  maxima if medians breach, check disputed cases against S/S and forced
+  overlap. Ambiguous or missing evidence stays open. Require exact output,
+  errors and positions, sound blocks accepted, guard pages both ways,
+  fault sensitivity, MSRV 1.80, frame pointers, two copies and independent
+  review before proposal. Retain stopped arms, never rescue a verdict.
+* Within this session bound the search to 12 distinct builds plus matched
+  controls, diagnostic builds and checks. Screen by measured construction
+  instructions (Huffman builder separately from stage 3), live allocation
+  at equivalent times and paid full decode. Prefer fewer instructions and
+  lower retained storage with no mean model regression vs G on Wikidata.
+  Use alternating, untimed-warmup, byte-checked VM calls as a diagnostic
+  for end-to-end regressions, report uncertainty. No selecting by best run.
+  Stop a screen on mismatch, clear cost regression or no credible advantage.
+  Carry promising combinations through the full gates. Revisit interaction
+  with existing position construction separately from front-only credit.
+
+## First hypotheses
+
+The existing end-of-batch check in joined/dense.rs already limits the
+inherited strip count to NARROW_STRIPS + 4. Test capping the row-derived
+part at that limit while keeping **additional** slack for a whole batch,
+primary split and final store. Then test reading the strips by reference
+instead of copying into the rank arena, and improving the domain/image
+emission loops. For Huffman, measure Quick::build independently and test
+reducing suffix scratch/redundant work. All builds are generated outside
+the checkout. Decisions on these changed mechanisms do not amend V6.
