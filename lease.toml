@@ -1,0 +1,10 @@
+id = "frame-demand-i9-queue"
+holder = "claude-code"
+instance = "48240ad20228c123"
+session = "96dc776a2c0c"
+claimed_at = "2026-12-29T09:08:11+00:00"
+expires = "2026-12-29T15:08:11+00:00"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["workstation-queue"]
+base = "124d8cf7392c897f740377c8313a466b75efc664"
+released = false
