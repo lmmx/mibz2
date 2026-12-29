@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-frame-demand-i9/20261229T091547Z-521a6f5942f1",
+ "bundle": "frame-demand-i9/run-20261229T091815Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "66f70cc147ea3ec62cff18d7f4378deb0deff19e",
+ "head": "",
+ "outcome": "no verdict: the run did not reach its scorer",
+ "repo": "lmmx/mibz2",
+ "run": "frame-demand-i9/run-20261229T091815Z",
+ "schema": 1,
+ "sha256": "2d79794e947ce95234ff87740f75a4f84cbe95a17dfacd355580ade7ff41c7fe",
+ "size": 3484
+}
