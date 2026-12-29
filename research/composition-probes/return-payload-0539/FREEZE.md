@@ -238,3 +238,16 @@ hit but the final one at a collision. Keep the paid D1 gate. No hash
 search or fill. Refuse to the unmodified recovery method on short tape.
 A separate structural census may justify generalization only with a new
 source of >=20% BM8 savings in total and a credible construction plan.
+
+## D3. Partial contacts without new nodes
+
+Use the merge form. Store partial contacts at the opposite end of the
+same spare header. Exact paths have priority. Only on a free pair, cut
+out the common prefix or suffix in both orders. Move the shorter node
+beside the longer one on *one* side, and decrement the longer width.
+No path search, new node, pass over rows or hardware. Full graph and
+ordered byte equality required per physical rank and emitted stream.
+If a code number changes, compare the resolved bytes and successor.
+Measure as D1. Do not continue the splice approach unless the main
+constructor gate passes or >=20% fewer BM8 steps **and** inclusive
+constructor Ir improves with no increase in predicted branch misses.

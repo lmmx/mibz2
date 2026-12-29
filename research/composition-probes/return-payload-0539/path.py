@@ -45,3 +45,4 @@ if mode!='export':
 assert 'let mut at_x' in p and 'let domain=at_x' in p and 'match' in p
 ret.write_text(s[:start]+p+s[end:])
 if mode=='export':append(ret,(d/'check_stitched.rs').read_text())
+if arm=='d2':exec((d/'cell.py').read_text())

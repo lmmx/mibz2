@@ -51,3 +51,9 @@ for size in 262144 16777216; do
 done
 python3 "$D/guards.py" "$W"
 bash "$D/measure_d.sh" d1 "$W"
+bash "$D/measure_d.sh" d2 "$W"
+for name in seams partial; do
+    rustc --edition=2021 -O "$D/$name.rs" -o "$W/$name"
+    "$W/$name" "$W/train.bin" > "$W/$name.csv"
+done
+python3 "$D/seam_price.py" "$W/seams.csv"

@@ -228,3 +228,20 @@ ratio 1.387, induction 0.817, through wire 1.041. Inclusive constructor
 instructions +1.69%, conditional misses +23.91% in Callgrind. The
 missing work reappears in deciding where the matches are. Reject D1,
 keep one direct-lookup test under its 8% condition.
+
+## D2. A tape-resident inverse directory
+
+A lookup at (row >> 4) gives an untrusted u16 strip candidate. Validate
+both start and width against the source. Each occupied cell was written
+and unwritten ones cannot match, even with stale data. The independent
+checker accounts for collisions at the cut mark. Same folding and both
+exports as D1. The lookup does cut simulated excess constructor branch
+misses from 495k to 336k but adds 2.58M data reads vs D1. Setup 1.722,
+through wire 1.115, through edits 1.107. Reject.
+
+The census independent of projection in seams.rs also finds 125019 S/S
+contacts with one boundary in common. Greedy selection after following
+the exact aliases keeps 62823 contacts, 12017940 rows. A left-only arm
+would keep 42638. D1's measured removal plus one step per disjoint
+unequal pair would be 21.14%. This is a reason to measure a generalized
+substitution, not a lower bound on its net value.
