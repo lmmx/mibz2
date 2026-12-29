@@ -117,7 +117,7 @@ for mode in probe direct; do python3 "$D/stage.py" "$W" fh3s "$mode"; done
 bash "$D/traffic.sh" fh3s "$W/cg-fh3s"
 python3 "$D/paired.py" "$W" fh3s "$W/fh3s" train fr
 python3 "$D/traffic_price.py" "$W"/cg-{fr,fh3s}.cg.gz
-for arm in fi1; do
+for arm in fi1 fi2; do
     bash "$D/export.sh" "$arm" 2>"$W/$arm.export.log"
     grep '^paired,' "$W/$arm.export.log" >"$W/$arm-shadow.csv"
     "$W/independent" "$W" train "$arm"

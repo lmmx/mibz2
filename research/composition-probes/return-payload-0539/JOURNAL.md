@@ -549,3 +549,15 @@ In the fast case the emitted code spills two 16-byte halves and
 loads them back, in addition to saves around lengths and publication.
 At 36.0% of even the 41.40M stock loop references the stack charge
 earns one repair. Keep the rejection on the original.
+
+## I2. Overlap copies reduce references, stop on work
+
+The direct transfers use copy_within. The source prefix of the second
+word ends no later than the first destination. Each size and offset
+is checked. Same 117 meeting traces, all exports and 2748842 exhaustive
+cases, including the same refusal on the extra wide rotation. Through
+edit 1.217 paired median. Inclusive induction +3.63% Ir against FRAMES
+and 76.79 vs 83.58M references (−8.1%). Inside meet incl. settlement
+130.53M Ir vs 133.49M in I1 and 35.54 vs 38.64M references. Stack
+references actually increase to 15.98M. No third I trial. Six
+constructor designs remain.

@@ -1,4 +1,4 @@
-assert arm in ('fi1',)
+assert arm in ('fi1','fi2')
 ret=flat.parent/'out_scratch_flat/retained.rs'
 engine=ret.with_name('indexed.rs')
 shutil.copy(d/'indexed.rs',engine)
@@ -45,3 +45,4 @@ if mode=='export':
         'PRODUCT':'model.replace(x,y,product,t);',
         'END':'model.finish(v,t,x,y,steps);',
     }.items():change(engine,'// CHECK_'+tag,snip)
+if arm=='fi2':exec((d/'index_copy.py').read_text())
