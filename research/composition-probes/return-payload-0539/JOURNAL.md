@@ -65,3 +65,18 @@ packing. Already over the full 52.81 ms budget. 422207 itineraries cross
 The 64 guide additionally scans 1002302 entries vs 3098288 at 256.
 Time is an optimistic isolated price in a different binary, never summed
 as a paid delta. Target the duplication, not finer fences.
+
+## A2. Paid suffix reuse stops
+
+Correction to A1. SHIFT 8 median after excluding round zero is 100.016 ms
+(96.348 was its last round). See hole_price.py.
+A2 (106) copies from the previous answer only inside a proven translated
+interval. Both margins come from a reverse pass over the current path, clipped
+by every subsequent boundary. Since each strip letter is prepended in reverse,
+the shortcut bytes are the *beginning* of an older word. This is a direct
+one-slot certificate, with no ordered-map lookup. All paths verified.
+62629 hits remove 2197765 crossings (39.3%) and 143276 guide scans.
+The trail and cache grow summed block live bytes from 25.22 to 34.08 MB,
+excluding vector slack and fixed tables. 103.337 ms vs co-built 110.009,
+still nearly twice stock with costs omitted. The >=50% repair condition
+fails. Stop this family. No consumer.

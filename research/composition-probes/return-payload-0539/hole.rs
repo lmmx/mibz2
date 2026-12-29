@@ -9,6 +9,9 @@ struct Out {
     bands: Vec<[u32; 4]>,
     payload: Vec<u8>,
     path: Vec<u8>,
+    cache: Vec<[u32; 5]>,
+    trail: Vec<(usize, u32)>,
+    hits: usize,
     crossings: usize,
     scans: usize,
     longest: usize,
@@ -24,7 +27,7 @@ fn prefix(mut a: [u32; 256]) -> [u32; 256] {
 }
 impl Out {
     #[inline(never)]
-    fn make<const SHIFT: usize>(&mut self, b: &Block) {
+    fn make<const SHIFT: usize, const CACHE: bool>(&mut self, b: &Block) {
         let mut y = prefix(b.rows);
         let mut count = [0; 256];
         for &[_, _, wb] in &b.strips {
@@ -38,6 +41,11 @@ impl Out {
         self.crossings = 0;
         self.scans = 0;
         self.longest = 0;
+        self.hits = 0;
+        if CACHE {
+            self.cache.clear();
+            self.cache.resize(b.strips.len(), [0; 5]);
+        }
         let mut removed = 0;
         for &[x, rank, wb] in &b.strips {
             let c = (wb & 255) as usize;
@@ -72,6 +80,10 @@ impl Out {
                 let mut width = (end - start).min(top - at);
                 let mut r = start;
                 self.path.clear();
+                let p = self.payload.len();
+                let mut left;
+                let mut right;
+                self.trail.clear();
                 let dst = loop {
                     let mut i = self.index[(r >> SHIFT) as usize] as usize;
                     while self.strips[i][1] <= r {
@@ -80,15 +92,38 @@ impl Out {
                     }
                     let [x, h, y, rem] = self.strips[i];
                     if r < x {
-                        width = width.min(x - r);
+                        left = r - if i == 0 { 0 } else { self.strips[i - 1][1] };
+                        right = x - r;
                         break r - rem;
+                    }
+                    if CACHE {
+                        let [lo, hi, base, off, len] = self.cache[i];
+                        if r >= lo && r < hi {
+                            self.hits += 1;
+                            self.payload
+                                .extend_from_within(off as usize..(off + len) as usize);
+                            left = r - lo;
+                            right = hi - r;
+                            break base + left;
+                        }
+                        self.trail.push((i, r));
                     }
                     width = width.min(h - r);
                     self.path.push(b.strips[i][2] as u8);
                     r = y + (r - x);
                     assert!(self.path.len() <= b.n as usize);
                 };
-                let p = self.payload.len();
+                width = width.min(right);
+                if CACHE {
+                    let mut len = (self.payload.len() - p) as u32;
+                    for &(i, r) in self.trail.iter().rev() {
+                        let [x, h, _, _] = self.strips[i];
+                        left = left.min(r - x);
+                        right = right.min(h - r);
+                        len += 1;
+                        self.cache[i] = [r - left, r + right, dst - left, p as u32, len];
+                    }
+                }
                 self.crossings += self.path.len();
                 self.longest = self.longest.max(self.path.len());
                 self.payload.extend(self.path.iter().rev());
@@ -124,20 +159,20 @@ impl Out {
 fn main() {
     let blocks = fixture::load();
     let mut o = Out::default();
-    println!("round,id,shift,ns,cross,scans,bands,payload,longest,live");
+    println!("round,id,shift,ns,cross,scans,bands,payload,longest,live,hits");
     for run in 0..8 {
         for (i, b) in blocks.iter().enumerate() {
-            for shift in if run % 2 == 0 { [6, 8] } else { [8, 6] } {
+            for shift in if run % 2 == 0 { [6, 106] } else { [106, 6] } {
                 let t = std::time::Instant::now();
                 if shift == 6 {
-                    o.make::<6>(b)
+                    o.make::<6, false>(b)
                 } else {
-                    o.make::<8>(b)
+                    o.make::<6, true>(b)
                 }
                 let ns = t.elapsed().as_nanos();
                 o.verify(b);
                 println!(
-                    "{run},{i},{shift},{ns},{},{},{},{},{},{}",
+                    "{run},{i},{shift},{ns},{},{},{},{},{},{},{}",
                     o.crossings,
                     o.scans,
                     o.bands.len(),
@@ -149,6 +184,12 @@ fn main() {
                         + 16 * o.bands.len()
                         + o.payload.len()
                         + o.longest
+                        + if shift == 106 {
+                            20 * b.strips.len() + 16 * o.longest
+                        } else {
+                            0
+                        },
+                    o.hits
                 );
             }
         }
