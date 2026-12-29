@@ -49,3 +49,20 @@ nominating physical validation. Freeze prediction and comparison before
 holdout. Report all variants, raw pairs, peak memory, guards and confidence.
 Stop on exhausted budget, decisive scoped obstruction or no credible lever.
 Handoff must allow a no-go. Independent validation before qualification.
+
+## A. Invert only the holes, before building a mutable arena
+
+Setup, induction and seal occupy 16.1% of serial time. Use the two
+coordinates that #4111 now has at the point it builds the RLE1 projection.
+Enumerate missing images in order, jump forward over translated domains
+to their first missing domain, split only on an actually encountered end.
+Deliver words in reverse path order plus the original queued letter. No
+node, implicit pair, gap list or ordered map per row. Compare against
+ordinary row successor and full word at every retained rank. Unlike
+precollapse, never reinsert the answer into BM8. Unlike a standalone
+lazy walk, discovery must deliver the full forward map at seal and pay
+for the directory, output labels and restoration. First measure crossings,
+duplication and constant per-crossing headroom. A failed first mechanism
+can be rescued with shared work if repeated interiors are the cause.
+Up to four forms, development only, strict 0.90 build or measured work rule
+above. A later new family gets its own forward decision rule.

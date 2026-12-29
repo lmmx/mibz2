@@ -1,0 +1,12 @@
+raw/base.csv {'bytes': 105300105, 'whole': 627628688, 'open': 117, 'n': 105298607, 'm': 13580276, 'strips': 378358, 'nodes': 697017, 'steps': 1149238, 'bands': 315840, 'codes': 197678, 'long': 3363667, 'bits': 2013, 'tape': 16147261, 'common': 9103052, 'finalcodes': 204115, 'finallong': 4132527, 'pages': 33826304, 'zero': 1882, 'one': 10974632, 'two4': 919432, 'five8': 512096, 'nine16': 305989, 'to32': 240290, 'to64': 299069, 'to128': 126156, 'big': 200730, 'setup': 18660829, 'induce': 25909531, 'seal': 13868486, 'wire': 25173343, 'edit': 5238154, 'chase': 49698546, 'build': 83612189, 'constructor': 88850343, 'program': 138548889, 'emit': 318574265}
+setup 13.404 ms 0.1273 ns/B 5.16 %
+induce 20.022 ms 0.1901 ns/B 7.71 %
+seal 8.414 ms 0.0799 ns/B 3.24 %
+wire 11.583 ms 0.11 ns/B 4.46 %
+edit 2.758 ms 0.0262 ns/B 1.06 %
+chase 28.531 ms 0.2709 ns/B 10.99 %
+emit 97.307 ms 0.9241 ns/B 37.47 %
+build 52.813 ms 0.5016 ns/B 20.34 %
+constructor 55.571 ms 0.5277 ns/B 21.4 %
+program 84.223 ms 0.7998 ns/B 32.43 %
+whole 259.685 ms 2.4661 ns/B 100.0 %

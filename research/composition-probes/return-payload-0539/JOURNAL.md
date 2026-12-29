@@ -30,3 +30,24 @@ no open flag, dedicated branch and lease only.
   for ownership. Dual-terminal discharge 010f812d and Schur's direct pairs
   already attack the terminal copy. LB64 and settled word quanta already
   tested width-coded CRC reuse. Do not count a renamed version as new.
+
+## Development census
+
+The serial reproduction runs the actual Decoder::plan and Buffer::finish
+with a fresh zeroed vector per round and one recycled buffer. All 210 blocks
+exact, 117 on the ranked path. Round zero alone scans the edited links for
+widths. Discard it for time. Nine more rounds give median plan+finish 259.685
+ms, of which 52.813 through wire, 55.571 through edit, 28.531 chase (incl.
+page capture), 97.307 finish (incl. first touch). These are individual
+medians on a VM, excluding candidate search, job scheduling, final chain and
+buffer drop. The 0.0954 ns/B physical scale is not a VM threshold.
+
+The front feeds 378358 strips, 13.58M ranks. After 9.10M rows of common
+gap removal, 697017 nodes, 1149238 meetings, 16.15 MB tape including its
+reserved prefix, 315840 bands, 54.32 MB links, 27.16 MB used codes and
+33.83 MB scratch lengths across blocks. Width census counts *rows*, including
+1882 zero, 10974632 one, 866245 over 16. #3878's psi-closure-decay,
+implicit-first-link, PackedQuantumV4 and the long-visit PMU result preclude
+a large gain just from removing a subset of literals, limiting copy
+instructions or relabelling a two-stage alphabet. The serial emit price
+includes VM page faults which no speller gets for free.
