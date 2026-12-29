@@ -610,3 +610,22 @@ All 12 balanced W4 even ×8 groups complete. Per new process, J1 sees
 F1 and 1.10666 [0.84185,1.41774] vs J0. Neither fresh result resolves
 the sign of speed. Need to see if sharing destroys the 2 MiB effect
 before deciding on the physical question.
+
+### Controls at 12:06 UTC
+
+Refreshed brief. master 44072e6c3bb9691c146443fc556a46bc4b82edb1
+adds analysis only after #4162. The inversion build / size / apply
+comparison and strong discount on paper forecasts of novel operations
+in its 29 Dec journal are relevant. Keep both measured prices and
+best-case room explicit. Compared #4163 b1dc417de5fd1eb0350bc30f8fabdf68209d9e20
+to the exact FRAMES arm. Changes are tests in runs/ranks.rs and
+placed/contiguous/budget/pooled_budget_tests.rs and an out-scratch-flat
+cfg in open.rs for non-default builds. No default path algorithm change.
+The live production lease is separate. Keep the measured control frozen.
+
+### J1 fails the first shared test
+
+Quantum 25000, total data fills 4571246 J1 against 4759662 FRAMES
+(−3.959%) and 4535149 F1 (+0.796%). Already fails the frozen gate.
+Do not choose by the second quantum. Keep the real page exchange,
+code and symbol kernels of this control fixed in the next diagnosis.

@@ -599,3 +599,36 @@ A positive direction in both quanta with at least 5% fewer data fills
 vs FRAMES and <=2% extra work supports a traffic handoff, subject to
 whole fresh evidence. Require <1.05x median peak. No physical promotion
 yet. A separate replay or counter audit may refute a marginal result.
+
+## Independent cache accounting and handoff filter
+
+The first W10 schedule alone already rules out the frozen 5% shared
+criterion for J1. Do not re-select a winner by trying schedules or
+models. Diagnose interference and check the FRAMES calibration with
+a separate reducer and actual complete input, before spending the
+remaining construction budget. Measure stock, FRAMES, F1 and J1 using
+Lackey on this VM, 10 requested, 25000 basic blocks, fair scheduling,
+one complete even stream each. Instrument only the wrapper. Keep the
+input and result addresses, route, post-hash and complete line trace
+inside call bounds, count cross-line accesses and combine consecutive
+same-line references only once the first write is kept. A trace may
+be replayed from the driver and hash-identified compact line stream.
+Preserve ordered aggregate receipts per trace interval plus binary and
+stream digests. No commitment to push multi-GB intermediates. Test the
+reducer against independent little traces before applying it.
+
+Use 20 MiB, 20 ways, 64 B. Count fills on reads and stores separately,
+writebacks, dirty lines remaining, and first accesses at 4 KiB. Report
+destination, input and everything else separately. LRU with write
+allocate, with and without a 4 KiB clearing model. For clearing, zero
+and dirty a whole page only at a first store to a previously untouched
+non-input page. Count those lines as allocations, separate from demand
+fills, with possible writebacks. Charge a modify as a read and write
+of that line. Run a seeded uniform random replacement sensitivity
+also with clearing. Include boundary lines intersecting the byte
+range. Cold start, no accounting for coherent L1/L2, file-backed
+pages, physical indexing, remaps, speculative references or timing.
+This is data-only. Compare signs and scale with W10 Callgrind and
+the FRAMES observations. No resurrection from a failed time or shared
+gate on the basis of simulation. Use the measurements to prioritize
+a distinct elimination with plausible room over FRAMES.

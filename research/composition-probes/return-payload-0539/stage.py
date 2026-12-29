@@ -55,6 +55,8 @@ elif mode in ('probe','export'):
         crate::put(23,&f);
     }''')
     append(lib,(d/'probe.rs').read_text())
+elif mode=='cache':
+    exec((d/'markers.py').read_text())
 elif mode=='direct':
     append(lib,(d/'direct.rs').read_text())
 elif mode!='tree':
