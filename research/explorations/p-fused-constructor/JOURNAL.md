@@ -119,3 +119,38 @@ probe G/instructions.txt includes tiny blocks and different code layout.
 Next T tries draining equal-length tail octets, P combines C with the
 archived b2v9 position patch. Neither H's local win nor P's earlier price
 is end-to-end evidence. No approval, registration or hardware action.
+
+## Borrowing and two canonical suffix variants
+
+10:38 UTC. B eliminates the strips copy on the retained-rank path, but
+the shared arena also has to hold the position permutation. It saves no
+further retained bytes on either file in the initial screen. P is less
+attractive on October at +46,612 live bytes vs G. Check its stages anyway
+to isolate position costs. S/G/C/B/H/P agree in screen.sh on success,
+output digest, fallback and error lines on direct and public calls.
+See receipts/ARM/{screen,exact}.txt. G passed the locked Rust 1.80 dev
+library build. Forced overlap (5 ms, S/G/S) resolves the handoff outlier
+at +0.081% median, +0.078% maximum (G/overlap4.tsv).
+
+T after H writes eight equal lengths at a time from the end of the
+alphabet. All lengths and counts have been validated before the peel.
+The exclusive end of each bucket decreases by exactly the keys already
+written for that bucket. Remaining symbols still exactly cover all lower
+parts. Keeping at least three retains the original two-ended pointer
+argument. U instead credits identical final octets to the histogram
+before the scalar count and scatters that one suffix. It misses groups
+of other lengths following that suffix in reverse order.
+
+| arm | October Ir | conditional misses | h06 Ir | conditional misses |
+|---|---:|---:|---:|---:|
+| G | 5911308 | 23973 | 3485400 | 13435 |
+| H | 5739263 | 25249 | 3389921 | 15108 |
+| T | 5462809 | 27450 | 3241577 | 16417 |
+| U | 5611064 | 28182 | 3350673 | 16783 |
+
+Both agree with Plain (tables.sh). Stop U at this screen. T saves
+7.59% / 7.00% builder instructions vs G, with a branch cost to test
+in the full model. TA disables only speculation in T. First run of the
+stock damage harness chose empty.bz2 as a block source and panicked
+in the generator. Discard that partial run. Use a fixed list of
+block-bearing streams for damage, retain empty among direct checks.

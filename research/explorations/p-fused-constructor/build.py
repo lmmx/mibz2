@@ -131,8 +131,52 @@ def tails(src):
     change(p, "let (mut f, mut g) = (len, len.add(alpha - 1));", "let (mut f, mut g) = (len, len.add(remaining - 1));")
     change(p, "first + (alpha as u32 - 1) * L::STEP", "first + (remaining as u32 - 1) * L::STEP")
 
+def fold(src):
+    """Charge each uniform suffix octet once, both to counts and to scattering."""
+    p = src / "joined/fast.rs"
+    change(p, "    let (mut a, mut b) = (zero, zero);\n    let mut i = 0;\n    while i < alpha {",
+           """    // Peel only a suffix of the final length. Each octet
+    // contributes four to each histogram. Even the largest alphabet
+    // contributes at most 129 per counter. Keep >= 3 scalar symbols.
+    let tail = z.lens[alpha - 1] as usize;
+    let mut prefix = alpha;
+    while prefix >= 11 && z.lens[prefix - 8..prefix] == [tail as u8; 8] {
+        prefix -= 8;
+    }
+    let mut seed = [0u8; 32];
+    seed[31 - tail] = ((alpha - prefix) / 2) as u8;
+    let hist = _mm256_loadu_si256(seed.as_ptr().cast());
+    let (mut a, mut b) = (hist, hist);
+    let mut i = 0;
+    while i + 1 < prefix {""")
+    change(p, "        // (in an odd alphabet the last read is a 0 past it)\n", "")
+    change(p, "    let mut counts = [zero; 2];", """    if i < prefix {
+        a = _mm256_add_epi8(
+            a,
+            _mm256_loadu_si256(HOT.0.as_ptr().add(*len.add(i) as usize).cast()),
+        );
+    }
+    let mut counts = [zero; 2];""")
+    change(p, "    let keys = z.keys.as_mut_ptr();", """    // All lengths are validated. A uniform suffix is last in its
+    // bucket, in increasing symbol order. Prefix and suffix are disjoint.
+    let stop = at[tail + 1] as usize;
+    let base = stop - (alpha - prefix);
+    for j in (prefix..alpha).step_by(8) {
+        let start = base + (j - prefix);
+        let initial = L::cell(0, 0) as u32 + j as u32 * L::STEP + tail as u32;
+        for (k, slot) in z.keys[start..start + 8].iter_mut().enumerate() {
+            *slot = (initial + k as u32 * L::STEP) as u16;
+        }
+    }
+    let keys = z.keys.as_mut_ptr();""")
+    change(p, "        let (lo, hi) = (lo.as_mut_ptr(), hi.as_mut_ptr());",
+           "        hi[tail] = base as u32;\n        let (lo, hi) = (lo.as_mut_ptr(), hi.as_mut_ptr());")
+    change(p, "let (mut f, mut g) = (len, len.add(alpha - 1));", "let (mut f, mut g) = (len, len.add(prefix - 1));")
+    change(p, "first + (alpha as u32 - 1) * L::STEP", "first + (prefix as u32 - 1) * L::STEP")
+
 ARMS = {"G": [], "C": [cap], "B": [cap, borrow],
-        "H": [cap, skip], "P": [cap, position], "T": [cap, skip, tails]}
+        "H": [cap, skip], "P": [cap, position], "T": [cap, skip, tails],
+        "U": [cap, skip, fold]}
 
 def make(tree, arm, apart=False):
     assert not tree.exists()
