@@ -80,3 +80,26 @@ The trail and cache grow summed block live bytes from 25.22 to 34.08 MB,
 excluding vector slack and fixed tables. 103.337 ms vs co-built 110.009,
 still nearly twice stock with costs omitted. The >=50% repair condition
 fails. Stop this family. No consumer.
+
+## B1 and B2. Overlap is real, successful writes are not visits saved
+
+Real same-worker pre-edit OutQ and call to stock wire on 117/117, all
+13,580,276 entries per trial checked, 96 anchors preserved per block.
+B1 writes in place in groups of eight (whole batch read before store).
+B2 writes separately. Printable heads 32..126, suffix 0..127, pair
+number 128a+b fits under the stop; reserved above the verified dictionary
+of fewer than 4096 words. Mark anchors ineligible in both directions.
+The pins bound each interval, so steps have positive length, cannot cross
+a pin and cannot introduce a reachable shorter cycle on a valid path.
+Check every changed edge and require the reached cycle to weigh m. The
+actual decode in the harness uses stock, candidate verification is local.
+
+B1 skips 4430647 (32.63%) at +1.442 VM ns/m or +0.706 scaled. Stop,
+0.4684 below threshold even at c=3.6. B2, no hit voting or interning,
+skips 5104534 (37.59%) despite *9653439* pair codes. Raw +1.362 ns/m,
+scaled +0.635. At c=3.6 it passes 0.718 scaled, fails raw. At c=2
+only 0.116 scaled. Each arm reads and rewrites 4m plus up to 4m gathers
+and 96 tagging/untagging pairs. B2 also needs a second 4m destination.
+Time includes pin arithmetic and restoration but excludes workspace
+allocation and weighted verification. No speedup claim. The A1 dump
+explains the word comparisons since the unedited <256 book is literal.

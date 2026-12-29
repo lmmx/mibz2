@@ -13,3 +13,7 @@ echo "53c9117fc182c123e296d44ecf2d85ad36f48463f708dae71f6165e482ce89cf  $W/train
 rustc --edition=2021 -O -Ctarget-cpu=x86-64-v3 "$D/hole.rs" -o "$W/hole"
 taskset -c 2 "$W/hole" "$W/train.bin" > "$W/hole.csv"
 python3 "$D/hole_price.py" "$D/raw/hole.csv.gz" "$W/hole.csv"
+python3 "$D/stage.py" "$W" jump1 probe -Ctarget-cpu=x86-64-v3
+echo m,root,bits,round,arm,wire,ns,all,cut > "$W/jump1.csv"
+taskset -c 2 "$W/jump1-probe" "$W/train.bz2" "$W/train.ref" 1 > "$W/jumpcheck.csv" 2>> "$W/jump1.csv"
+python3 "$D/jump_price.py" "$W/jump1.csv"

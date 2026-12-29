@@ -111,3 +111,17 @@ jump against the original path and exact weighted pinned cycle. Use
 even windows, alternate ordering, 1 warm + 10 scored per block.
 Rescue if attainable D >=25% and a distinct build can eliminate
 a material share of new operations. No change to A's verdict.
+
+## B3 through B5. Remove a complete link stream
+
+B2 earns a rescue. Eliminate the separate all-row scan by combining
+destination and pair policy at original queue drain. Include an alternative
+that never writes the expanded table twice and uses no count or vote.
+For these optimistic versions reserve the original 96 pins by excluding
+their entire destination bands or by tagging the pins. Recheck at *every*
+slot, keep the B cost gate. Charge any fill or extra writes. For a surviving
+optimistic product require the raw incremental cost also to pass at c=3.6
+and a way to pay edits, validation and dictionary without spending that
+margin before building a consumer. B2 remains an optimistic pass. If
+necessary measure the actual dictionary deployment and physical counted
+weight before that decision. No discount for a hidden suffix.
