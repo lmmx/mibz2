@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+## [0.5.40](https://github.com/lmmx/mibz2/compare/v0.5.39...v0.5.40) - 2026-12-29
+
+### Performance
+
+- `decode_parallel` is faster on Wikidata. On an i9-10900K with 10 threads and every CPU allowed, a fresh decode of four copies takes 0.927 of the time (0.925 to 0.929) and of one copy 0.912 (0.904 to 0.920), against the same source without the change. The `records` test file takes 1.3% longer. A process that decodes several files in turn can peak up to 12 MiB higher, and a very tight address-space limit can abort a decode that used to fit.
 ## [0.5.39](https://github.com/lmmx/mibz2/compare/v0.5.38...v0.5.39) - 2026-12-27
 
 ### Performance
