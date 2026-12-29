@@ -26,7 +26,7 @@ def before(path,at,code):
     change(path,at,code+'\n'+at)
 def after(path,at,code):
     change(path,at,at+'\n'+code)
-if mode=='probe':
+if mode in ('probe','export'):
     append(cont,(d/'serial.rs').read_text())
     append(lib,'use placed::contiguous::serial;')
     before(op,'let built = self.open.construct_ranks','crate::stamp(1);')
@@ -50,6 +50,11 @@ if mode=='probe':
     append(lib,(d/'probe.rs').read_text())
 else:
     append(lib,(d/'direct.rs').read_text())
+if mode=='export':
+    before(op,'let heads = ranks.queues.heads.as_ref()?;', 'dump_fixture(&self.open, ranks, work, bits);')
+    append(op,(d/'dump.rs').read_text())
+    after(tour,'self.len = end;','self.witness(&o.edges[..m],scratch,root,bits);')
+    append(tour,(d/'review_export.rs').read_text())
 if arm!='stock':
     exec((d/'arms.py').read_text())
 features=tomllib.loads((tree/'Cargo.toml').read_text())['features']

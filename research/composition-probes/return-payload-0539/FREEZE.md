@@ -166,3 +166,20 @@ less logical address footprint in an affected major representation
 or >=10% fewer modelled whole-call LL fills at no >2% instruction loss
 for further work. Report physical faults separately. Same m, words,
 ranks, successor and public errors mandatory. Up to eight C variants.
+
+## C2/C3. Change the lifetime of the rank column
+
+No frame metadata, mutex, exchange, loan, entropy change or other worker
+access to live scratch. Rank queues start at byte zero of a job-owned
+vector. At edit completion their entire storage dies and the first
+pages overwrite the same address range. Measured concern is reversed
+order of demand and allocation count for pending jobs. C2 only does this.
+C3 also uses C1 for induction (small-strip control keeps its full tail).
+Charge guarded queue slack, actual growth, swapped dictionaries, private
+capacity, faults and unchanged fallback. Same panel and exports as C1,
+price Ir and LL at 2 MiB process totals and inclusive attempt, report
+coverage of page envelope by occupied queue extent. At least 20% logical
+envelope cut or 10% whole fills, <=2% Ir premium and <=5% through edits
+as before. If qualified, test x4 direct VM with guards. A headroom
+failure with a distinct placement can earn one further move. Otherwise
+stop this segment. Other C mechanisms must replace a separate expense.

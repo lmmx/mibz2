@@ -124,3 +124,31 @@ still costs +1.490 raw VM ns/m (net −0.136 at c=3.6) and +0.580 scaled
 (net +0.773 generous, +0.172 conservative). Keep B2 and B5 optimistic
 passes, reject consumer spend under the raw gate. A 4m extra live table
 and unreachable pair writes would also need repayment. No 10T credit.
+
+## C1. Destructive tape in link storage
+
+Place the existing 19-bit tape immediately past the maximum arena. Split
+with exclusive borrows. Use the existing safe byte view. Keep the original
+tape limit up to 512 KiB plus 32. Grow the vector to at least 262144 u32
+on first request, zeroed by the allocator. This changes growth and first
+touch as well as storage. The measured envelope is 14,724,033 shared of
+16,147,261 tape bytes, 20.90% of 70,468,365 separate link + tape bytes.
+Logical high-water extents per block, not physical touches. All pre-edit
+and post-edit exports are identical to stock, including the exact tour
+payload, paths and page IDs. Serial through edits median ratio 0.995, whole
+1.026, noisy pairs 0.799–1.592 (compilation may have overlapped an endpoint).
+C1 earns an extension, not a wall result. Small-strip review risk identified
+before extension: when 5s < 1024, cutting the tail can suppress optional
+long-word dedup. Preserve the control's available table for that case
+before promoting any composition.
+
+Callgrind 3.24 directly identifies 117 ranked constructor and 117 chase
+calls. Primary process totals give −399927 LL data fills (−6.99%), of
+which −331950 in inclusive construct_ranks, +0.19% Ir. The inclusive top
+attempt alone shows −10.58%, excluding the loader and checksum. The
+profiler's summary and totals disagree slightly (e.g. stock 5,758,308 vs
+5,723,538 LL data fills). Both recorded. Compare like with like. At 64
+bytes per simulated fill, scaling the *training* difference by decoded
+size gives about 204 MB over ×4, not DRAM. No first-touch or time credit.
+One harness startup omitted the rounds argument, panicked before input
+and was corrected before profiling.

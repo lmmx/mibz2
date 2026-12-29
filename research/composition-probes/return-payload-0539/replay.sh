@@ -25,3 +25,11 @@ python3 "$D/stage.py" "$W" jump5 probe -Ctarget-cpu=skylake
 echo m,root,bits,round,arm,wire,ns,all,cut > "$W/jump5.csv"
 taskset -c 2 "$W/jump5-probe" "$W/train.bz2" "$W/train.ref" 1 > "$W/jumpcheck.csv" 2>> "$W/jump5.csv"
 python3 "$D/jump_price.py" "$W/jump5.csv"
+for arm in stock c1; do
+    bash "$D/export.sh" "$arm"
+    python3 "$D/stage.py" "$W" "$arm" direct
+    bash "$D/traffic.sh" "$arm" "$W/cg-$arm"
+done
+python3 "$D/traffic_price.py" "$W"/cg-{stock,c1}.cg.gz
+python3 "$D/stage.py" "$W" c1 probe
+python3 "$D/paired.py" "$W" c1 "$W/c1"

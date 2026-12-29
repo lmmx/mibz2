@@ -5,6 +5,8 @@ elif arm.startswith("jump"):
     before(op,"Some((stats, r.mark, bits))", """jump::bench(r,out,&self.bands,&cursors,bits,&self.edges[..m as usize]);""")
     append(op,"mod jump;")
     shutil.copy(d/"jump.rs",src/"open/jump.rs")
+elif arm.startswith("c"):
+    exec((d/"overlay.py").read_text())
 else:
     raise ValueError(arm)
 if arm=='jump34':
