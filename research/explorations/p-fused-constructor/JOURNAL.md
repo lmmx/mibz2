@@ -196,3 +196,95 @@ window oracle on boundaries, generated words, runs and special byte values.
 No target flags, new unsafe or ISA requirements. Look for a real stage 3
 reduction over K, not just smaller generated code. Charge any effects on
 the downstream stages in the same 32-pair model if the screen succeeds.
+
+## K/X/Z constructor comparisons, 32-pair model and VM diagnostic
+
+13:38 UTC. Built Z = K with safe Rust `chunks_exact(16)` plus `chunks_exact(8)`
+and scalar tail quartet checks in `scan_long_word_flags` (Z.pin
+`3fec90e89ca81834cd5f0fad409b249d37b6123d248e28696fc0a2c4a0c948cf`). Checked
+against a naive window oracle over lengths 17..=80 (all positions and special
+byte values), runs of three, final-byte-only quartets and 50,000 random words.
+Baseline x86-64 SSE2 (`movdqu`/`pcmpeqb`/`pand`/`pmovmskb`, 15 instructions per
+16 starts), zero new unsafe, no target flags. Verified K and X tree pins match
+K.pin and X.pin.
+
+`screen.sh` agrees bit-for-bit with S on T/K/X/Z (`receipts/*/exact.txt`).
+Retained heap bytes on Wikidata (vs G 247,535,691 / S 248,321,468) and h06
+(vs G 149,097,263 / S 149,878,258): T 247,181,007 / 148,742,579 (-355 KiB vs G);
+P 247,582,303 / 148,732,707 (+47 KiB / -365 KiB vs G); K and Z 246,688,867 /
+147,992,035 (-847 KiB / -1,105 KiB vs G); X 246,679,443 / 147,982,163
+(-856 KiB / -1,115 KiB vs G). Across all 573 standalone real blocks in
+`singles.sh`, every arm peaks below S on every block: maximum ratio vs S is
+-12.13% for G and -14.54% for T/P/K/X/Z (`receipts/*/singles.txt`).
+
+`boundary.sh` passed `continuation_capacity_and_last_partial_batch` (380 edge
+cases including scalar fallbacks), `strips_must_fit_before_speculation` and
+`quick_tables_are_the_plain_ones` on K, X and Z. Note an existing test defect
+in unmodified V6 (`guarded/guards.patch`, `made.rs:maximum_claim_after_shipped_reader`):
+it asserts `syms.bytes.capacity() == room(18_002)` (900,119), but `head.rs:173-174`
+clamps `groups` to `(max_len + 1).div_ceil(50) == 18_001` whose `room(18_001)` is
+900,069 <= 900,100, so `head` never needs to grow from 900,100. Reproduced
+identically on unmodified G; V6 verdict and `guards.patch` left untouched.
+
+Stage-3 Callgrind attribution on Wikidata pair 1 (`11+12`, after `7+9` warmup,
+`receipts/profiles/*/wikidata-1*.tsv`):
+
+| arm | stage 1 Ir | stage 3 Ir | stage 4 Ir | stage 5 Ir | `scan_long_word_flags` Ir |
+|---|---:|---:|---:|---:|---:|
+| G | 3,712,905 | 4,268,852 | 802,107 | 323,042 | 212,462 |
+| T | 3,711,217 | 4,270,454 | 802,107 | 323,763 | 212,462 |
+| P | 3,712,401 | 4,139,613 | 447,593 | 243,855 | 0 |
+| K | 3,711,223 | 4,270,542 | 802,107 | 323,763 | 212,462 |
+| X | 3,710,457 | 4,234,366 | 527,699 | 245,634 | 0 |
+| Z | 3,711,223 | 4,148,092 | 802,107 | 323,763 | 90,012 |
+
+Z cuts `scan_long_word_flags` by 122,450 Ir (-57.6%) and stage 3 by the exact
+same 122,450 Ir with no change in other stages. X vs P attributes `b2v9` gap
+projection separately: removing `PROJECT_WORDS` in X forces `recover_positions`
+(1,104,033 Ir on `11+12`) instead of `project_gaps`, costing +94,753 stage-3 Ir
+and +80,106 stage-4 Ir vs P on that pair.
+
+Full 32-pair core model (`audit-kxz.txt`, reusing archived `join/results/S/model.tsv`,
+identical 4 unmeasured forms across all arms; per full block):
+
+| arm | Wikidata saved (sample / file) | vs G | stage 3 Ir | h06 saved (sample / file) | vs G | stage 3 Ir |
+|---|---:|---:|---:|---:|---:|---:|
+| G | 749,620.8 / 729,568.6 (loop 162,303.0) | 0.0 | 1,974,800.1 | 1,260,016.9 / 1,251,957.2 | 0.0 | 2,372,977.3 |
+| T | 756,673.8 / 736,376.9 | -7,053.0 | 1,974,800.1 | 1,269,087.3 / 1,260,927.8 | -9,070.5 | 2,372,977.3 |
+| K | 761,042.8 / 740,625.8 | -11,422.0 | 1,974,879.8 | 1,274,909.3 / 1,266,907.3 | -14,892.4 | 2,373,027.6 |
+| Z | 773,430.3 / 753,165.2 | -23,809.4 | 1,920,284.0 | 1,280,824.7 / 1,272,749.8 | -20,807.9 | 2,336,937.5 |
+| X | 849,812.9 / 828,382.2 | -100,192.1 | 1,963,599.9 | 1,407,675.3 / 1,400,843.0 | -147,658.4 | 2,378,420.3 |
+| P | 903,286.4 / 886,227.3 | -153,665.6 | 1,932,087.0 | 1,411,089.5 / 1,404,449.4 | -151,072.7 | 2,378,378.8 |
+
+Worst later stage vs S on Wikidata: G +6,539.8, T +2,655.7, K +438.0, Z +2,251.0,
+X +1,460.2, P +3,362.0 (all well under +15,000). Z gives a real stage-3
+constructor win over K on both corpora (-54,595.8 Ir / -15,458.8 stage-3 cycles
+on Wikidata; -36,090.1 Ir / -9,686.2 stage-3 cycles on h06). On h06 X matches P
+within 3.4k cycles (arena already covers `PROJECT_WORDS`), while on Wikidata
+dropping `PROJECT_WORDS` costs X +53,473.5 cycles/block vs P (+39.8k constructor,
++14.1k wiring).
+
+Paired VM timing diagnostic (`receipts/vm/*.tsv`, 28 paired rounds after untimed
+warmup, all bytes checked; KVM noise IQR 4–15pp at 1t, 14–33pp at 4t):
+- `wikidata-1` median ms: S 561.99, G 508.34 (-9.55%), T 505.29, K 496.84 (-11.59%),
+  Z 504.88 (-10.16%), X 483.46 (-13.97%), P 477.29 (-15.07%).
+- `h06-1` median ms: S 515.30, G 471.85 (-8.43%), T 448.87, K 467.03 (-9.37%),
+  Z 442.70 (-14.09%), P 443.83 (-13.87%), X 428.18 (-16.91%).
+- `wikidata-4` / `h06-4` medians all 8–19% faster than S; no end-to-end regression.
+
+## Next step, frozen at 13:38 UTC
+
+Two justified continuations remain within the 12-build budget (10/12 used):
+1. Test **Y** (build 11/12) = `K + position` (keeps `PROJECT_WORDS` reservation
+   with `growth` so `edges` grows by 1/8 instead of doubling, separating arena
+   growth from dropping projection). Note `origin/master` already carries `b2v9`
+   (`position_nodes`/`PROJECT_WORDS`), so Y tests the live position-constructor
+   composition while Z tests the front-only improvement on `29ce1ebc`.
+2. Carry the surviving front-only candidate (**Z** with **ZA**) and position-composed
+   candidate (**Y** or **X**, with its own-apart control) through the remaining
+   full gates: 32-pair own-apart loop gate (>=140k at file mean), full 429-file
+   + 2/4/10-worker allocation campaign (`memory.sh`, isolated refusals, forced
+   overlap if needed), `exact.sh` (guard pages start/end, 421 cases, 2/4/10
+   workers, 1,500 damage cases), planted faults, MSRV 1.80, frame pointers,
+   two crate copies and independent review.
+

@@ -1,0 +1,21 @@
+Ir	function
+1740091	<mibz2::open::endpoint::out_scratch_flat::FlatSliceElim<mibz2::open::endpoint::Narrow>>::eliminate_narrow_bm8_avx2
+577929	<mibz2::open::Kernel>::induced_out_scratch_flat_with::<mibz2::open::endpoint::Narrow>
+576146	mibz2::open::endpoint::out_scratch_flat::retained::domain_nodes
+563371	mibz2::open::endpoint::out_scratch_flat::retained::merge_gaps
+285550	mibz2::open::endpoint::out_scratch_flat::retained::image_links
+192464	mibz2::open::endpoint::out_scratch_flat::put_cold_bm8
+122437	<mibz2::open::endpoint::out_scratch_flat::retained::Project>::inverse
+28556	<mibz2::open::endpoint::out_scratch_flat::retained::Project>::gather
+22771	__memcpy_avx_unaligned_erms
+14948	__memset_avx2_unaligned_erms
+10084	__memcmp_avx2_movbe
+2534	<mibz2::placed::contiguous::Decoder>::plan
+2320	mibz2::open::endpoint::out_scratch_flat::begin_inline_reset
+160	mibz2::meter::turn
+56	<mibz2::Kernels>::detect
+54	mibz2::meter::stage
+52	mibz2::open::wire_fwd_edges::<1008, 1024>
+50	<mibz2::open::out_tail_tour::program::Program>::record
+32	mibz2::meter::request
+8	<mibz2::meter::Stage as core::ops::drop::Drop>::drop

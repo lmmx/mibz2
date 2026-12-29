@@ -232,11 +232,90 @@ def reuse(src):
     p = src / "open/endpoint/out_scratch_flat/retained.rs"
     change(p, "pub(in crate::open) const PROJECT_WORDS", "#[cfg(test)]\nconst PROJECT_WORDS")
 
+def flags(src):
+    """Safe Rust 16-start (and 8-start tail) quartet reduction in scan_long_word_flags."""
+    p = src / "open/interval_rle.rs"
+    change(p, """    const MASK13: u128 = !0u128 << (13 * 8);
+    const LO: u128 = 0x0101_0101_0101_0101_0101_0101_0101_0101;
+    const HI: u128 = 0x8080_8080_8080_8080_8080_8080_8080_8080;
+    let check16 = |slice: &[u8]| -> bool {
+        let u = u128::from_le_bytes(slice.try_into().unwrap());
+        let d = u ^ (u >> 8);
+        let q = d | (d >> 8) | (d >> 16) | MASK13;
+        (q.wrapping_sub(LO) & !q & HI) != 0
+    };
+    let mut has_int = 0u8;
+    let mut i = 0usize;
+    let limit = len - 17;
+    while i < limit {
+        if check16(&bytes[i..i + 16]) {
+            has_int = 1;
+            break;
+        }
+        i += 13;
+    }
+    if has_int == 0 && check16(&bytes[limit..limit + 16]) {
+        has_int = 1;
+    }
+    (has_int << 3) | suff""", """    let body = &bytes[..len - 1];
+    let n = body.len() - 3;
+    let a = &body[..n];
+    let b = &body[1..n + 1];
+    let c = &body[2..n + 2];
+    let d = &body[3..n + 3];
+    let mut hit = false;
+    let mut ca = a.chunks_exact(16);
+    let mut cb = b.chunks_exact(16);
+    let mut cc = c.chunks_exact(16);
+    let mut cd = d.chunks_exact(16);
+    for (((xa, xb), xc), xd) in (&mut ca).zip(&mut cb).zip(&mut cc).zip(&mut cd) {
+        let mut any = false;
+        for j in 0..16 {
+            any |= (xa[j] == xb[j]) & (xc[j] == xd[j]) & (xa[j] == xc[j]);
+        }
+        if any {
+            hit = true;
+            break;
+        }
+    }
+    if !hit {
+        let mut ea = ca.remainder().chunks_exact(8);
+        let mut eb = cb.remainder().chunks_exact(8);
+        let mut ec = cc.remainder().chunks_exact(8);
+        let mut ed = cd.remainder().chunks_exact(8);
+        for (((xa, xb), xc), xd) in (&mut ea).zip(&mut eb).zip(&mut ec).zip(&mut ed) {
+            let mut any = false;
+            for j in 0..8 {
+                any |= (xa[j] == xb[j]) & (xc[j] == xd[j]) & (xa[j] == xc[j]);
+            }
+            if any {
+                hit = true;
+                break;
+            }
+        }
+        if !hit {
+            for (((&x0, &x1), &x2), &x3) in ea
+                .remainder()
+                .iter()
+                .zip(eb.remainder())
+                .zip(ec.remainder())
+                .zip(ed.remainder())
+            {
+                if (x0 == x1) & (x2 == x3) & (x0 == x2) {
+                    hit = true;
+                    break;
+                }
+            }
+        }
+    }
+    (u8::from(hit) << 3) | suff""")
+
 ARMS = {"G": [], "C": [cap], "B": [cap, borrow],
         "H": [cap, skip], "P": [cap, position], "T": [cap, skip, tails],
         "U": [cap, skip, fold],
         "K": [cap, skip, tails, tighter, growth],
-        "X": [cap, skip, tails, tighter, position, reuse, growth]}
+        "X": [cap, skip, tails, tighter, position, reuse, growth],
+        "Z": [cap, skip, tails, tighter, growth, flags]}
 
 def make(tree, arm, apart=False):
     assert not tree.exists()
