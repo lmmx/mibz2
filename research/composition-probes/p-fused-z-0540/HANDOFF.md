@@ -8,7 +8,7 @@ qualified `0.5.40` decoder (`2791a628ebc6c0fd42ce40f86455119b1481cf64`), keeping
 position-composed **Y** and `b2v9` / `src/open/endpoint/out_scratch_flat/retained.rs`
 strictly separate (`retained.rs` is untouched).
 
-All three review caveats from `receipts/review/independent-review.md` are resolved,
+All three review caveats from `research/explorations/p-fused-constructor/receipts/review/independent-review.md` are resolved,
 independent B5/soundness review passed (`0` defects), every correctness, guard-page,
 damage, allocation, and machine-code gate passed, and 0.5.40 screening confirmed a
 material end-to-end gain on fresh `wikidata-x4`:
@@ -50,7 +50,7 @@ A reviewed, dry-validated, bounded physical i9-10900K qualification recipe is re
 | Receipt | Contents |
 |---|---|
 | `verification-gates.txt` | Full unit/integration/clippy/rustfmt/feature/frame-pointers/two-copies/guard-page/exact/damage summary |
-| `join-census-0540.txt` | `--cfg join_census` across all 9 corpora (0 differs; 928/928 dense took on `wikidata-x4`) |
+| `join-census-0540.txt` | `--cfg join_census` across all 9 corpora (0 differs; 928/928 dense-taken blocks taken by constructor on `wikidata-x4`, 1,724 lane-read, 923 fused beside lane) |
 | `memory-0540.txt` | Split-allocator 1w/2w/4w/10w (0 ms and 5 ms overlap) peak & idle heap comparison (`S0540` vs `Z0540`) |
 | `callgrind-0540.txt` | 1w Callgrind whole-process `Ir` (`wikidata` and `wikidata-h06`) |
 | `callgrind-0540-breakdown.txt` | `callgrind_annotate --inclusive=yes` showing `-20.64%` / `-22.89%` in `decode_direct_within` and `0` change in `spell_inline_long_avx2` |

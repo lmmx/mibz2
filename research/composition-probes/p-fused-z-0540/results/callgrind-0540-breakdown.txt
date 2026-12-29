@@ -22,12 +22,12 @@
          .                                       super::super::interval_rle::scan_long_word_flags(bytes)
 --- Z0540-D ---
 2,479,914,529 (100.0%)  PROGRAM TOTALS
-1,771,827,451 (71.45%)  /home/antigravity/lmmx/mibz2/src/placed/contiguous/budget.rs:mibz2::placed::contiguous::budget::decode_direct_within
+1,771,827,451 (71.45%)  src/placed/contiguous/budget.rs:mibz2::placed::contiguous::budget::decode_direct_within
 1,771,745,462 (71.44%)  src/placed/contiguous.rs:mibz2::placed::contiguous::budget::decode_direct_within
-  492,373,464 (19.85%)  /home/antigravity/lmmx/mibz2/src/joined/front.rs:<mibz2::joined::front::Front>::read
+  492,373,464 (19.85%)  src/joined/front.rs:<mibz2::joined::front::Front>::read
   489,340,940 (19.73%)  src/joined/front.rs:<mibz2::joined::front::Front>::read [/tmp/pfc-screen/fresh-Z0540-D]
   478,342,127 (19.29%)  src/joined/dense.rs:<mibz2::joined::dense::Dense>::front [/tmp/pfc-screen/fresh-Z0540-D]
-  475,374,146 (19.17%)  /home/antigravity/lmmx/mibz2/src/joined/dense.rs:<mibz2::joined::dense::Dense>::beside
+  475,374,146 (19.17%)  src/joined/dense.rs:<mibz2::joined::dense::Dense>::beside
   475,169,832 (19.16%)  src/joined/dense.rs:<mibz2::joined::dense::Dense>::beside [/tmp/pfc-screen/fresh-Z0540-D]
   379,546,446 (15.30%)  src/joined/dense.rs:mibz2::joined::dense::appends [/tmp/pfc-screen/fresh-Z0540-D]
   379,462,581 (15.30%)  src/open/out_tail_tour.rs:mibz2::open::out_tail_tour::spell_inline_long_avx2 [/tmp/pfc-screen/fresh-Z0540-D]
@@ -39,7 +39,7 @@
    32,697,693 ( 1.32%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mut_ptr.rs:mibz2::open::out_tail_tour::spell_inline_long_avx2
           .           //! Reads FILE, times `decode_direct_within(&data, workers, usize::MAX, usize::MAX)`,
           4 ( 0.00%)      let (out, fallback) = mibz2::placed::contiguous::decode_direct_within(&data, workers, usize::MAX, usize::MAX).unwrap();
-1,771,827,451 (71.45%)  => /home/antigravity/lmmx/mibz2/src/placed/contiguous/budget.rs:mibz2::placed::contiguous::budget::decode_direct_within (1x)
+1,771,827,451 (71.45%)  => src/placed/contiguous/budget.rs:mibz2::placed::contiguous::budget::decode_direct_within (1x)
          .           use crate::open::interval_rle::{Hit, RleMeta};
 === wikidata-h06 ===
 --- S0540-D ---
@@ -65,12 +65,12 @@
      2,934 ( 0.00%)                                  super::super::interval_rle::scan_long_word_flags(bytes)
 --- Z0540-D ---
 2,027,362,991 (100.0%)  PROGRAM TOTALS
-1,613,914,281 (79.61%)  /home/antigravity/lmmx/mibz2/src/placed/contiguous/budget.rs:mibz2::placed::contiguous::budget::decode_direct_within
+1,613,914,281 (79.61%)  src/placed/contiguous/budget.rs:mibz2::placed::contiguous::budget::decode_direct_within
 1,613,877,718 (79.60%)  src/placed/contiguous.rs:mibz2::placed::contiguous::budget::decode_direct_within
-  506,309,625 (24.97%)  /home/antigravity/lmmx/mibz2/src/joined/front.rs:<mibz2::joined::front::Front>::read
+  506,309,625 (24.97%)  src/joined/front.rs:<mibz2::joined::front::Front>::read
   503,520,561 (24.84%)  src/joined/front.rs:<mibz2::joined::front::Front>::read [/tmp/pfc-screen/fresh-Z0540-D]
   493,798,875 (24.36%)  src/joined/dense.rs:<mibz2::joined::dense::Dense>::front [/tmp/pfc-screen/fresh-Z0540-D]
-  491,516,250 (24.24%)  /home/antigravity/lmmx/mibz2/src/joined/dense.rs:<mibz2::joined::dense::Dense>::beside
+  491,516,250 (24.24%)  src/joined/dense.rs:<mibz2::joined::dense::Dense>::beside
   491,365,199 (24.24%)  src/joined/dense.rs:<mibz2::joined::dense::Dense>::beside [/tmp/pfc-screen/fresh-Z0540-D]
   416,341,572 (20.54%)  src/joined/dense.rs:mibz2::joined::dense::appends [/tmp/pfc-screen/fresh-Z0540-D]
   406,697,476 (20.06%)  src/joined/fused.rs:mibz2::joined::dense::appends

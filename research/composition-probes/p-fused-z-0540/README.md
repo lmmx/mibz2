@@ -3,7 +3,7 @@
 This probe ports the front-only fused constructor candidate **Z** from the preserved
 study on `research/p-fused-constructor@95b2b412` onto the current qualified `0.5.40`
 decoder (`2791a628ebc6c0fd42ce40f86455119b1481cf64`), resolves all three caveats from
-`receipts/review/independent-review.md`, verifies exactness, memory safety, allocation,
+`research/explorations/p-fused-constructor/receipts/review/independent-review.md`, verifies exactness, memory safety, allocation,
 and machine-code parity, screens the actual `0.5.40` port on valid pinned workloads,
 and packages a bounded physical i9-10900K qualification recipe.
 
@@ -62,7 +62,7 @@ with `#4163`'s `Shelf<'f>` / `Frames<'f>` architecture:
 
 ## Resolution of All Documented Review Caveats
 
-All three caveats from `research/p-fused-constructor@95b2b412` (`receipts/review/independent-review.md`)
+All three caveats from `research/p-fused-constructor@95b2b412` (`research/explorations/p-fused-constructor/receipts/review/independent-review.md`)
 are resolved in-tree:
 
 1. **Inherited V6 unit test defect (`src/joined/made.rs`)**: `maximum_claim_after_shipped_reader`
