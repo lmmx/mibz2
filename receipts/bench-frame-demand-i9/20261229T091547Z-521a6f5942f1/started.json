@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-frame-demand-i9/20261229T091547Z-521a6f5942f1",
+ "branch": "research/frame-demand",
+ "eta": "2026-12-29T09:45:47Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 1800,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-frame-demand-i9-20261229T091535Z.log",
+ "overdue_at": "2026-12-29T10:15:47Z",
+ "overrun_factor": 2,
+ "pin": "521a6f5942f1ee9495a891f386d82c6df3bee8ef",
+ "recipe": "bench-frame-demand-i9",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-29T09:15:47Z"
+}
