@@ -629,3 +629,26 @@ Quantum 25000, total data fills 4571246 J1 against 4759662 FRAMES
 (−3.959%) and 4535149 F1 (+0.796%). Already fails the frozen gate.
 Do not choose by the second quantum. Keep the real page exchange,
 code and symbol kernels of this control fixed in the next diagnosis.
+
+### Shared capacity, final
+
+Both scheduling groups calibrate directionally, reducing simulated
+data fills 22.39% / 22.17% and dirty evictions 28.09% / 29.69%
+for FRAMES over base. They disagree about J1 over FRAMES. Data fills
+−3.96% / +3.05%, dirty −3.06% / +3.50%, instructions −0.41% /
+−0.19%. J1 over F1 increases fills and dirty in both groups. F1 alone
+gives −4.72% / −1.67%. Each trade at this scale is smaller than the
+uncertainty from interleaving. The totals/summary event attribution
+difference does not explain the sign change. In all cases sums of
+instruction and data misses recheck against the log and every job
+returns the W10 route and correct length and hash. The native brk
+limit warning inside Valgrind can change allocation layout.
+No incremental nomination on either, even if the second accounting
+method is more favourable.
+
+First marker trial on three bytes agreed about boundaries. A modify
+must read before store even if it opens a line. Corrected before
+pricing, then checked the compact stream by byte expansion over the
+small decode and 200000 generated accesses (crossings, loads, stores,
+modifies). Retain the first write even after many copies of a read.
+Five ill-formed traces refused.

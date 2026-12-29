@@ -142,3 +142,11 @@ for arm in fj0 fj1; do
 done
 for tag in '' -262144 -16777216; do python3 "$D/column_price.py" "$W" "$tag"; done
 bash "$D/j_times.sh" "$W"
+bash "$D/shared.sh" "$W"
+python3 "$D/shared_price.py" "$W"
+rustc --edition 2021 -O "$D/lines.rs" -o "$W/lines"
+python3 "$D/stage.py" "$W" stock cache
+python3 -c "import bz2;open('$W/abc.bz2','wb').write(bz2.compress(b'abc'))"
+valgrind --tool=lackey --log-fd=1 --trace-mem=yes --basic-counts=no --fair-sched=yes --scheduling-quantum=25000 "$W/stock-cache" "$W/abc.bz2" - 1 10 1 >"$W/abc.lackey"
+python3 "$D/line_check.py" "$W"
+bash "$D/line_run.sh" "$W" stock fr f1 fj1

@@ -1,0 +1,35 @@
+==46655== Callgrind, a call-graph generating cache profiler
+==46655== Copyright (C) 2002-2017, and GNU GPL'd, by Josef Weidendorfer et al.
+==46655== Using Valgrind-3.24.0 and LibVEX; rerun with -h for copyright info
+==46655== Command: /workspace/scratch/f1-direct /workspace/scratch/train.bz2 - 1 10 1
+==46655== 
+--46655-- warning: L3 cache found, using its data for the LL simulation.
+--46655-- warning: specified LL cache: line_size 64  assoc 1  total_size 335,544,320
+--46655-- warning: simulated LL cache: line_size 64  assoc 1  total_size 268,435,456
+==46655== For interactive control, run 'callgrind_control -h'.
+==46655== brk segment overflow in thread #1: can't grow to 0x489a000
+==46655== (see section Limitations in user manual)
+==46655== NOTE: further instances of this message will not be shown
+==46655== 
+==46655== Events    : Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw ILdmr DLdmr DLdmw Bc Bcm Bi Bim
+==46655== Collected : 1522386424 331913738 124005151 294256 20303919 5770894 18418 1977354 2547362 13473 540037 2087946 165750960 5304416 166250 824
+==46655== 
+==46655== I   refs:      1,522,386,424
+==46655== I1  misses:          294,256
+==46655== LLi misses:           18,418
+==46655== I1  miss rate:          0.02%
+==46655== LLi miss rate:          0.00%
+==46655== 
+==46655== D   refs:        455,918,889  (331,913,738 rd + 124,005,151 wr)
+==46655== D1  misses:       26,074,813  ( 20,303,919 rd +   5,770,894 wr)
+==46655== LLd misses:        4,524,716  (  1,977,354 rd +   2,547,362 wr)
+==46655== D1  miss rate:           5.7% (        6.1%   +         4.7%  )
+==46655== LLd miss rate:           1.0% (        0.6%   +         2.1%  )
+==46655== 
+==46655== LL refs:          26,369,069  ( 20,598,175 rd +   5,770,894 wr)
+==46655== LL misses:         4,543,134  (  1,995,772 rd +   2,547,362 wr)
+==46655== LL miss rate:            0.2% (        0.1%   +         2.1%  )
+==46655== 
+==46655== Branches:        165,917,210  (165,750,960 cond +     166,250 ind)
+==46655== Mispredicts:       5,305,240  (  5,304,416 cond +         824 ind)
+==46655== Mispred rate:            3.2% (        3.2%     +         0.5%   )
