@@ -1,0 +1,45 @@
+id = "pricing-by-value-lifetimes"
+title = "Pricing an implementation by following its values through memory"
+kind = "blog"
+zone = "smooth"
+needs = ["long-context"]
+priority = 2
+status = "done"
+pr = 4167
+owned_paths = []
+needs_louis = ""
+stage = "review"
+post = "docs/site/blog/2026-12-29-pricing-an-implementation-by-following-its-values-through-memory.md"
+drafted_by = "claude-code"
+reviewed_by = ""
+news_kind = "methodology"
+news = "One description of how long values are needed and where they are copied can decide whether reusing memory is safe and what work it takes, provided each possible outcome is kept together with the work that led to it."
+evidence = [
+  "docs/journal/2026-12-19-cost-map.md",
+  "docs/journal/2026-12-29-storage-effects/README.md",
+  "docs/journal/2026-12-29-tour-page-tail/investigation.md",
+  "docs/journal/2026-12-29-evacuation-census/README.md",
+  "docs/journal/2026-12-29-evacuation-contract/investigation.md",
+  "docs/journal/2026-12-29-tour-observations/investigation.md",
+  "docs/journal/2026-12-29-count-calibration/README.md",
+]
+use = [
+  "docs/journal/2026-12-29-storage-effects/residual_search.py",
+  "docs/journal/2026-12-29-tour-page-tail/page_evidence.py",
+  "docs/journal/2026-12-29-tour-observations/evidence.py",
+]
+question = """
+Owner-commissioned post (Louis, 29 December 2026). How did the performance interfaces lead to describing an implementation by the lifetimes of its values, what does that description decide about correctness and work together, and where do separate summaries of storage, switching and work lose information?
+"""
+unproven = """
+No faster decoder, no net saving of effort and no general source recogniser are shown. The relational description is mathematics without a tool, and has not chosen between two real continuations.
+"""
+why = "It introduces a change in how optimisations are checked and priced, with its negative results and limits."
+stop_test = "Figures match the journals and rerun checkers; strict build, render check and reader gate pass."
+done_when = "Published on master after the owner's review, with index, navigation and social card."
+premises = ["docs/journal/2026-12-29-tour-observations/investigation.md"]
+links = [
+  "docs/site/blog/2026-12-18-performance-interface-and-ideation.md",
+  "docs/site/blog/2026-12-22-unwritten-output-as-scratch-space.md",
+  "docs/site/blog/2026-12-26-using-what-the-last-stage-already-knew.md",
+]
