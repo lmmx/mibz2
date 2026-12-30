@@ -3850,41 +3850,121 @@ impl OpenCellsOf<false> {
         }
         captured
     }
+}
 
-    /// `try_program` where the front queued the ranks in the frames `lent` holds (`front-ranks`)
+/// Outcome of the rank-front program step: either finished directly into a claimed `dst`
+/// slice (skipping `Frames` and `st.pending`), captured into a pending `Program` tape,
+/// failed after claiming `dst` (caller must cancel pool), or refused before claiming `dst`.
+#[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+pub(crate) enum RanksPlan {
+    Direct(u32),
+    Pending(usize),
+    DirectFailed,
+    Refused,
+}
+
+impl<const FORCED: bool> OpenCellsOf<FORCED> {
+    /// Overlay `FlatSlice` word tape (`words` bytes) onto dead `syms` buffer without per-block
+    /// zeroing when `syms` retains the same allocation previously initialized to `words` bytes.
+    #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+    fn prepare_words_overlay<'a>(
+        syms: &'a mut Vec<u8>,
+        tag: &mut (usize, usize),
+        words: usize,
+    ) -> &'a mut [u8] {
+        let cur = (syms.as_ptr() as usize, syms.capacity());
+        if cur.1 >= words && *tag == cur && cur.0 != 0 {
+            // SAFETY (B5): Ownership of `tag` travels strictly with ownership of `syms`
+            // (zero ABA: tags are cleared whenever a `SymBuf` is dropped or replaced).
+            // `*tag == (syms.as_ptr() as usize, syms.capacity())` with `capacity >= words`
+            // holds only for an allocation previously initialized across `[0..words]` by
+            // `syms.resize(words, 0)` below. Every writer between that resize and here
+            // (`joined::head::read`, `joined::lanes::run`, `block::read_item_compact_with_scratch`,
+            // `FlatSlice`) writes only initialized `u8`/`u64` bytes or calls `Vec::clear()`,
+            // which leaves `u8` storage initialized. Therefore `[0..words]` is initialized.
+            unsafe {
+                syms.set_len(words);
+            }
+        } else {
+            if syms.capacity() < words {
+                syms.reserve_exact(words - syms.len());
+            }
+            syms.resize(words, 0);
+            *tag = (syms.as_ptr() as usize, syms.capacity());
+        }
+        &mut syms[..words]
+    }
     #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
     #[allow(clippy::too_many_arguments)]
-    pub(crate) fn try_program_ranks<'f>(
+    pub(crate) fn try_program_ranks<'a, 'f>(
         &mut self,
         ranks: &mut crate::runs::ranks::Ranks,
         n: usize,
+        overlay_words: bool,
+        syms: &mut Vec<u8>,
+        syms_tag: &mut (usize, usize),
         lent: &mut crate::placed::contiguous::Lent<'f>,
         tape: &mut Vec<&'f mut crate::placed::contiguous::frames::Frame>,
         scratch: &mut Vec<u8>,
         plan: &mut Program,
         k: Kernels,
         shelf: &crate::placed::contiguous::Shelf<'f>,
-    ) -> Option<usize> {
+        mut claim_dst: impl FnMut(usize) -> Option<&'a mut [u8]>,
+    ) -> RanksPlan {
         shelf.build(&mut self.open.edges);
         self.open.rle_meta.enabled = true;
-        shelf.spell(&mut lent.words);
         let built = self.open.seat_strips(ranks).and_then(|ns| {
+            let words = if overlay_words {
+                Self::prepare_words_overlay(syms, syms_tag, crate::placed::contiguous::WORDS)
+            } else {
+                shelf.spell(&mut lent.words);
+                &mut lent.words[..]
+            };
             self.open
-                .construct_ranks(ranks, ns, &lent.used[..], &mut lent.words, k.avx2)
+                .construct_ranks(ranks, ns, &lent.used[..], words, k.avx2)
         });
+        shelf.release_words(overlay_words, syms, syms_tag, &mut lent.words);
         self.open.rle_meta.enabled = false;
-        let (stats, root, bits) = built?;
+        let Some((stats, root, bits)) = built else {
+            return RanksPlan::Refused;
+        };
         // (the strips are read where the front left them)
         shelf.seated(&mut ranks.strips);
         let m = stats.retained;
+        let Some(heads) = ranks.queues.heads.as_ref() else {
+            return RanksPlan::Refused;
+        };
         let queues = outq::PrefixQueues {
             out: &lent.used[..],
             spill: &ranks.queues.spill,
-            heads: ranks.queues.heads.as_ref()?,
+            heads,
             thin: &ranks.thin.0,
         };
         // (a refused capture starts again from the block's symbols, with no queues)
-        let end = Program::edit::<true, _>(&mut self.open, n, m, root, bits, Some(queues))?;
+        let Some(end) = Program::edit::<true, _>(&mut self.open, n, m, root, bits, Some(queues))
+        else {
+            return RanksPlan::Refused;
+        };
+        if out_tail_tour::Arena::can_direct_into(m, end) {
+            if let Some(dst) = claim_dst(end) {
+                shelf.release_direct(lent);
+                let Some(crc) = self.open.tour.try_direct_crc(
+                    &mut self.open.edges[..m],
+                    root,
+                    bits,
+                    &self.open.inline16,
+                    &self.open.lens,
+                    &self.open.spelling,
+                    dst,
+                    k,
+                ) else {
+                    return RanksPlan::DirectFailed;
+                };
+                Program::record_accepted();
+                kernel_hit!(ProgramCaptured);
+                return RanksPlan::Direct(crc);
+            }
+        }
         let captured = if shelf.wired(lent, tape, Program::pages(m)) {
             let captured = plan.tape_in(&mut self.open, m, root, bits, end, &mut tape[..]);
             shelf.taped(lent, tape, plan.framed());
@@ -3892,50 +3972,91 @@ impl OpenCellsOf<false> {
         } else {
             plan.tape_back(&mut self.open, n, m, root, bits, end, scratch)
         };
-        if captured.is_some() {
-            kernel_hit!(ProgramCaptured);
+        match captured {
+            Some(len) => {
+                kernel_hit!(ProgramCaptured);
+                RanksPlan::Pending(len)
+            }
+            None => RanksPlan::Refused,
         }
-        captured
     }
 
     /// `try_program` where `joined::Front` queued the ranks in the contiguous `queues_buf`
     /// buffer (`front-ranks`). Returns `queues_buf` to `shelf` as soon as `Program::edit`
-    /// finishes, before `tape_in` runs.
+    /// finishes, before direct-claim or `tape_in` runs.
     #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
     #[allow(clippy::too_many_arguments)]
-    pub(crate) fn try_program_ranks_slice<'f>(
+    pub(crate) fn try_program_ranks_slice<'a, 'f>(
         &mut self,
         ranks: &mut crate::runs::ranks::Ranks,
         n: usize,
         queues_buf: &mut Vec<u8>,
+        overlay_words: bool,
+        syms: &mut Vec<u8>,
+        syms_tag: &mut (usize, usize),
         lent: &mut crate::placed::contiguous::Lent<'f>,
         tape: &mut Vec<&'f mut crate::placed::contiguous::frames::Frame>,
         scratch: &mut Vec<u8>,
         plan: &mut Program,
         k: Kernels,
         shelf: &crate::placed::contiguous::Shelf<'f>,
-    ) -> Option<usize> {
+        mut claim_dst: impl FnMut(usize) -> Option<&'a mut [u8]>,
+    ) -> RanksPlan {
         shelf.build(&mut self.open.edges);
         self.open.rle_meta.enabled = true;
-        shelf.spell(&mut lent.words);
         let built = self.open.seat_strips(ranks).and_then(|ns| {
+            let words = if overlay_words {
+                Self::prepare_words_overlay(syms, syms_tag, crate::placed::contiguous::WORDS)
+            } else {
+                shelf.spell(&mut lent.words);
+                &mut lent.words[..]
+            };
             self.open
-                .construct_ranks(ranks, ns, &queues_buf[..], &mut lent.words, k.avx2)
+                .construct_ranks(ranks, ns, &queues_buf[..], words, k.avx2)
         });
+        shelf.release_words(overlay_words, syms, syms_tag, &mut lent.words);
         self.open.rle_meta.enabled = false;
-        let (stats, root, bits) = built?;
+        let Some((stats, root, bits)) = built else {
+            return RanksPlan::Refused;
+        };
         // (the strips are read where the front left them)
         shelf.seated(&mut ranks.strips);
         let m = stats.retained;
+        let Some(heads) = ranks.queues.heads.as_ref() else {
+            return RanksPlan::Refused;
+        };
         let queues = outq::PrefixQueues {
             out: &queues_buf[..],
             spill: &ranks.queues.spill,
-            heads: ranks.queues.heads.as_ref()?,
+            heads,
             thin: &ranks.thin.0,
         };
         // (a refused capture starts again from the block's symbols, with no queues)
-        let end = Program::edit::<true, _>(&mut self.open, n, m, root, bits, Some(queues))?;
+        let Some(end) = Program::edit::<true, _>(&mut self.open, n, m, root, bits, Some(queues))
+        else {
+            return RanksPlan::Refused;
+        };
         shelf.queues_done(queues_buf);
+        if out_tail_tour::Arena::can_direct_into(m, end) {
+            if let Some(dst) = claim_dst(end) {
+                shelf.release_direct(lent);
+                let Some(crc) = self.open.tour.try_direct_crc(
+                    &mut self.open.edges[..m],
+                    root,
+                    bits,
+                    &self.open.inline16,
+                    &self.open.lens,
+                    &self.open.spelling,
+                    dst,
+                    k,
+                ) else {
+                    return RanksPlan::DirectFailed;
+                };
+                Program::record_accepted();
+                kernel_hit!(ProgramCaptured);
+                return RanksPlan::Direct(crc);
+            }
+        }
         let captured = if shelf.wired(lent, tape, Program::pages(m)) {
             let captured = plan.tape_in(&mut self.open, m, root, bits, end, &mut tape[..]);
             shelf.taped(lent, tape, plan.framed());
@@ -3943,10 +4064,13 @@ impl OpenCellsOf<false> {
         } else {
             plan.tape_back(&mut self.open, n, m, root, bits, end, scratch)
         };
-        if captured.is_some() {
-            kernel_hit!(ProgramCaptured);
+        match captured {
+            Some(len) => {
+                kernel_hit!(ProgramCaptured);
+                RanksPlan::Pending(len)
+            }
+            None => RanksPlan::Refused,
         }
-        captured
     }
 }
 

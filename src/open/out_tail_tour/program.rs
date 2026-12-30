@@ -13,7 +13,7 @@ use super::{
 use crate::open::outq::{Chunks, PrefixQueues};
 use crate::{crc, Kernels};
 
-const TILE: usize = 32 << 10;
+const TILE: usize = 16 << 10;
 
 /// A page of codes in a storage of its own
 type Frame = [u8; 2 * FRAME_CODES];
@@ -49,6 +49,15 @@ pub(crate) struct Program {
 impl Program {
     pub(crate) fn reset(&mut self) {
         self.len = 0;
+    }
+
+    #[inline]
+    pub(in crate::open) fn record_accepted() {
+        #[cfg(test)]
+        {
+            witness::ACCEPTED.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+            witness::ACCEPTED_HERE.with(|c| c.set(c.get() + 1));
+        }
     }
 
     /// The BWT calculation edits the dictionary. Keep the edited suffix

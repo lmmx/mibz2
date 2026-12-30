@@ -1,0 +1,11 @@
+[package]
+name = "v0541-probe"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+mibz2 = { path = "../../.." }
+libc = "0.2"
+
+[profile.release]
+debug = true

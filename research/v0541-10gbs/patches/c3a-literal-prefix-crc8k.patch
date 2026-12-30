@@ -1,0 +1,34 @@
+diff --git a/src/open/out_tail_tour.rs b/src/open/out_tail_tour.rs
+index 7844fc1c2..e5169ac92 100644
+--- a/src/open/out_tail_tour.rs
++++ b/src/open/out_tail_tour.rs
+@@ -612,7 +612,7 @@ unsafe fn spell_inline_long_portable(
+ /// - `widths.len() >= 256` and for every `c in 0..256`, `widths[c] == 1 && slots[c][0] == c as u8`
+ ///   (guaranteed by `begin_inline_reset` and preserved by `interval_rle::edited_length`).
+ /// - Caller has verified `avx2` is available on the running x86-64 CPU.
+-#[cfg(all(feature = "spell-literal-prefix", target_arch = "x86_64"))]
++#[cfg(all(feature = "spell-inline-long", target_arch = "x86_64"))]
+ #[target_feature(enable = "avx2")]
+ #[inline(never)]
+ #[allow(clippy::too_many_arguments)]
+@@ -826,7 +826,6 @@ pub(super) unsafe fn spell_codes_fast(
+                 page_bytes, start_wi, cnt, out_ptr, d, slots, widths, long, end_max, limit,
+             );
+         }
+-        #[cfg(feature = "spell-literal-prefix")]
+         if widths.len() >= 256 {
+             return spell_literal_prefix_avx2(
+                 page_bytes, start_wi, cnt, out_ptr, d, slots, widths, long, end_max, limit,
+diff --git a/src/open/out_tail_tour/program.rs b/src/open/out_tail_tour/program.rs
+index b55c4abca..f15349b37 100644
+--- a/src/open/out_tail_tour/program.rs
++++ b/src/open/out_tail_tour/program.rs
+@@ -13,7 +13,7 @@ use super::{
+ use crate::open::outq::{Chunks, PrefixQueues};
+ use crate::{crc, Kernels};
+ 
+-const TILE: usize = 32 << 10;
++const TILE: usize = 8 << 10;
+ 
+ /// A page of codes in a storage of its own
+ type Frame = [u8; 2 * FRAME_CODES];

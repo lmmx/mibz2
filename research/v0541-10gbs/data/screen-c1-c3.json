@@ -1,0 +1,288 @@
+{
+  "wikidata-h06.bz2": {
+    "corpus": "/home/antigravity/lmmx/mibz2/corpora/wikidata-h06.bz2",
+    "workers": 4,
+    "rounds": 10,
+    "out_bytes": 122400000,
+    "hash": "27d8fdfe8a3cb025",
+    "layouts": {
+      "D": {
+        "base": {
+          "api_med_ms": 132.25,
+          "user_med_ms": 387.86,
+          "sys_med_ms": 112.06,
+          "minflt_med": 33423,
+          "rss_kb_med": 146496,
+          "api_ratio_gm": 1.0,
+          "api_ratio_ci95": [
+            1.0,
+            1.0
+          ],
+          "user_ratio_gm": 1.0
+        },
+        "c1": {
+          "api_med_ms": 126.44,
+          "user_med_ms": 384.54,
+          "sys_med_ms": 106.0,
+          "minflt_med": 33333,
+          "rss_kb_med": 147320,
+          "api_ratio_gm": 0.9826,
+          "api_ratio_ci95": [
+            0.9167,
+            1.0608
+          ],
+          "user_ratio_gm": 0.986
+        },
+        "c2": {
+          "api_med_ms": 130.81,
+          "user_med_ms": 359.89,
+          "sys_med_ms": 124.84,
+          "minflt_med": 33222,
+          "rss_kb_med": 145816,
+          "api_ratio_gm": 1.0428,
+          "api_ratio_ci95": [
+            0.9697,
+            1.1342
+          ],
+          "user_ratio_gm": 0.9989
+        },
+        "c3a": {
+          "api_med_ms": 137.3,
+          "user_med_ms": 422.61,
+          "sys_med_ms": 102.17,
+          "minflt_med": 33458,
+          "rss_kb_med": 146982,
+          "api_ratio_gm": 1.0612,
+          "api_ratio_ci95": [
+            1.0107,
+            1.1172
+          ],
+          "user_ratio_gm": 1.0759
+        },
+        "c3b": {
+          "api_med_ms": 134.96,
+          "user_med_ms": 390.39,
+          "sys_med_ms": 124.83,
+          "minflt_med": 33539,
+          "rss_kb_med": 147110,
+          "api_ratio_gm": 1.0539,
+          "api_ratio_ci95": [
+            0.9994,
+            1.1174
+          ],
+          "user_ratio_gm": 1.0283
+        }
+      },
+      "J": {
+        "base": {
+          "api_med_ms": 114.28,
+          "user_med_ms": 324.59,
+          "sys_med_ms": 108.55,
+          "minflt_med": 33316,
+          "rss_kb_med": 146572,
+          "api_ratio_gm": 1.0,
+          "api_ratio_ci95": [
+            1.0,
+            1.0
+          ],
+          "user_ratio_gm": 1.0
+        },
+        "c1": {
+          "api_med_ms": 105.12,
+          "user_med_ms": 322.79,
+          "sys_med_ms": 89.06,
+          "minflt_med": 33260,
+          "rss_kb_med": 146960,
+          "api_ratio_gm": 0.9853,
+          "api_ratio_ci95": [
+            0.8921,
+            1.0856
+          ],
+          "user_ratio_gm": 1.0374
+        },
+        "c2": {
+          "api_med_ms": 107.28,
+          "user_med_ms": 318.26,
+          "sys_med_ms": 94.18,
+          "minflt_med": 32991,
+          "rss_kb_med": 145082,
+          "api_ratio_gm": 0.9514,
+          "api_ratio_ci95": [
+            0.8968,
+            1.0066
+          ],
+          "user_ratio_gm": 0.9589
+        },
+        "c3a": {
+          "api_med_ms": 120.37,
+          "user_med_ms": 347.05,
+          "sys_med_ms": 97.44,
+          "minflt_med": 33454,
+          "rss_kb_med": 147024,
+          "api_ratio_gm": 1.0616,
+          "api_ratio_ci95": [
+            0.9967,
+            1.1321
+          ],
+          "user_ratio_gm": 1.0874
+        },
+        "c3b": {
+          "api_med_ms": 112.4,
+          "user_med_ms": 342.6,
+          "sys_med_ms": 103.8,
+          "minflt_med": 33363,
+          "rss_kb_med": 146556,
+          "api_ratio_gm": 1.0251,
+          "api_ratio_ci95": [
+            0.9533,
+            1.1029
+          ],
+          "user_ratio_gm": 1.0627
+        }
+      }
+    }
+  },
+  "wikidata-x4.bz2": {
+    "corpus": "/home/antigravity/lmmx/mibz2/corpora/wikidata-x4.bz2",
+    "workers": 4,
+    "rounds": 10,
+    "out_bytes": 838800784,
+    "hash": "a863161270fb45a5",
+    "layouts": {
+      "D": {
+        "base": {
+          "api_med_ms": 532.19,
+          "user_med_ms": 1509.8,
+          "sys_med_ms": 569.96,
+          "minflt_med": 210405,
+          "rss_kb_med": 888788,
+          "api_ratio_gm": 1.0,
+          "api_ratio_ci95": [
+            1.0,
+            1.0
+          ],
+          "user_ratio_gm": 1.0
+        },
+        "c1": {
+          "api_med_ms": 542.23,
+          "user_med_ms": 1486.02,
+          "sys_med_ms": 603.97,
+          "minflt_med": 210190,
+          "rss_kb_med": 888774,
+          "api_ratio_gm": 1.02,
+          "api_ratio_ci95": [
+            0.9988,
+            1.0427
+          ],
+          "user_ratio_gm": 0.9985
+        },
+        "c2": {
+          "api_med_ms": 529.22,
+          "user_med_ms": 1504.4,
+          "sys_med_ms": 570.15,
+          "minflt_med": 210197,
+          "rss_kb_med": 888032,
+          "api_ratio_gm": 0.9978,
+          "api_ratio_ci95": [
+            0.9779,
+            1.0211
+          ],
+          "user_ratio_gm": 0.9914
+        },
+        "c3a": {
+          "api_med_ms": 540.53,
+          "user_med_ms": 1540.7,
+          "sys_med_ms": 564.24,
+          "minflt_med": 210420,
+          "rss_kb_med": 888946,
+          "api_ratio_gm": 1.0242,
+          "api_ratio_ci95": [
+            0.9908,
+            1.0621
+          ],
+          "user_ratio_gm": 1.0288
+        },
+        "c3b": {
+          "api_med_ms": 541.78,
+          "user_med_ms": 1587.61,
+          "sys_med_ms": 557.71,
+          "minflt_med": 210288,
+          "rss_kb_med": 888518,
+          "api_ratio_gm": 1.0292,
+          "api_ratio_ci95": [
+            1.0012,
+            1.0578
+          ],
+          "user_ratio_gm": 1.0442
+        }
+      },
+      "J": {
+        "base": {
+          "api_med_ms": 550.57,
+          "user_med_ms": 1527.4,
+          "sys_med_ms": 601.36,
+          "minflt_med": 210629,
+          "rss_kb_med": 889548,
+          "api_ratio_gm": 1.0,
+          "api_ratio_ci95": [
+            1.0,
+            1.0
+          ],
+          "user_ratio_gm": 1.0
+        },
+        "c1": {
+          "api_med_ms": 571.04,
+          "user_med_ms": 1551.79,
+          "sys_med_ms": 593.87,
+          "minflt_med": 210342,
+          "rss_kb_med": 889402,
+          "api_ratio_gm": 1.0007,
+          "api_ratio_ci95": [
+            0.94,
+            1.0575
+          ],
+          "user_ratio_gm": 0.9982
+        },
+        "c2": {
+          "api_med_ms": 548.02,
+          "user_med_ms": 1552.8,
+          "sys_med_ms": 568.16,
+          "minflt_med": 210415,
+          "rss_kb_med": 888788,
+          "api_ratio_gm": 0.9817,
+          "api_ratio_ci95": [
+            0.9275,
+            1.0328
+          ],
+          "user_ratio_gm": 0.9901
+        },
+        "c3a": {
+          "api_med_ms": 553.79,
+          "user_med_ms": 1603.08,
+          "sys_med_ms": 581.73,
+          "minflt_med": 210461,
+          "rss_kb_med": 889006,
+          "api_ratio_gm": 1.0054,
+          "api_ratio_ci95": [
+            0.9448,
+            1.0638
+          ],
+          "user_ratio_gm": 1.0238
+        },
+        "c3b": {
+          "api_med_ms": 570.12,
+          "user_med_ms": 1583.17,
+          "sys_med_ms": 600.73,
+          "minflt_med": 210554,
+          "rss_kb_med": 889472,
+          "api_ratio_gm": 1.0138,
+          "api_ratio_ci95": [
+            0.9592,
+            1.0634
+          ],
+          "user_ratio_gm": 1.0321
+        }
+      }
+    }
+  }
+}

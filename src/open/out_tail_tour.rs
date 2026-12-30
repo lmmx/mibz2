@@ -57,6 +57,30 @@ impl Tape for Back<'_> {
     }
 }
 
+/// Wider 1 KiB pages (`512` u16 codes) for direct-claim tour into `dst`, halving page-flush
+/// branches in `chase_pages` and page transitions in `spell_direct_crc` while still fitting
+/// comfortably in `dst` tail with ~50% pre-crossing spelling headroom.
+#[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+const DIRECT_CODES: usize = 512;
+#[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+const DIRECT_PAGE_BYTES: usize = DIRECT_CODES * 2;
+
+#[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+struct BackDirect<'a> {
+    out: &'a mut [u8],
+    n: usize,
+}
+
+#[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+impl Tape for BackDirect<'_> {
+    const CODES: usize = DIRECT_CODES;
+    #[inline(always)]
+    fn codes(&mut self, page: u16, at: usize, len: usize) -> &mut [u8] {
+        let base = page_start(self.n, page, DIRECT_PAGE_BYTES) + at * 2;
+        &mut self.out[base..base + len * 2]
+    }
+}
+
 /// Codes a frame holds
 const FRAME_CODES: usize = 1024;
 
@@ -1180,6 +1204,37 @@ impl Arena {
         out: &[u8],
         edges_buf: &mut [u32],
     ) -> usize {
+        self.evacuate_to_edges_u16_with::<PAGE_CODES>(
+            cur_rem_bytes,
+            path,
+            cur_idx,
+            next_in_cur,
+            seg_head,
+            seg_tail,
+            seg_tail_len,
+            n,
+            out,
+            edges_buf,
+        )
+    }
+
+    #[cold]
+    #[inline(never)]
+    #[allow(clippy::too_many_arguments)]
+    fn evacuate_to_edges_u16_with<const CODES: usize>(
+        &self,
+        cur_rem_bytes: &[u8],
+        path: &[usize; N],
+        cur_idx: usize,
+        next_in_cur: u16,
+        seg_head: &[u16; N],
+        seg_tail: &[u16; N],
+        seg_tail_len: &[u16; N],
+        n: usize,
+        out: &[u8],
+        edges_buf: &mut [u32],
+    ) -> usize {
+        let page_bytes = CODES * 2;
         let dst = edges_as_bytes_mut(edges_buf);
         let mut bpos = cur_rem_bytes.len();
         dst[..bpos].copy_from_slice(cur_rem_bytes);
@@ -1189,9 +1244,9 @@ impl Arena {
             let cnt = if p == seg_tail[cur_seg] {
                 usize::from(seg_tail_len[cur_seg])
             } else {
-                PAGE_CODES
+                CODES
             };
-            let base = page_start(n, p, U16_PAGE_BYTES);
+            let base = page_start(n, p, page_bytes);
             let bytes = cnt * 2;
             dst[bpos..bpos + bytes].copy_from_slice(&out[base..base + bytes]);
             bpos += bytes;
@@ -1203,9 +1258,9 @@ impl Arena {
                 let cnt = if q == seg_tail[seg] {
                     usize::from(seg_tail_len[seg])
                 } else {
-                    PAGE_CODES
+                    CODES
                 };
-                let base = page_start(n, q, U16_PAGE_BYTES);
+                let base = page_start(n, q, page_bytes);
                 let bytes = cnt * 2;
                 dst[bpos..bpos + bytes].copy_from_slice(&out[base..base + bytes]);
                 bpos += bytes;
@@ -1351,6 +1406,218 @@ impl Arena {
             }
         }
         finish(d, n, out)
+    }
+
+    /// Whether a block with `m` retained codes and exact post-RLE1 length `end` can run the
+    /// direct 512-code out-tail tour inside its claimed `dst` slice (zero `Frames` / `st.pending`).
+    #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+    #[inline]
+    pub(in crate::open) fn can_direct_into(m: usize, end: usize) -> bool {
+        let pages = m / DIRECT_CODES + N + 2;
+        pages < usize::from(NONE_PAGE) && pages.saturating_mul(DIRECT_PAGE_BYTES) <= end
+    }
+
+    /// Direct-claim out-tail tour into an already-claimed `dst` slice (length `end` from
+    /// `Program::edit`), using 512-code (1 KiB) pages and folding CRC over L1d-resident 16 KiB
+    /// tiles on the same core.
+    #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+    #[inline(never)]
+    #[allow(clippy::too_many_arguments)]
+    pub(in crate::open) fn try_direct_crc(
+        &mut self,
+        links: &mut [u32],
+        root: u32,
+        bits: u32,
+        slots: &[[u8; INLINE]],
+        widths: &[u8],
+        long: &[u8],
+        dst: &mut [u8],
+        k: crate::Kernels,
+    ) -> Option<u32> {
+        let end = dst.len();
+        let m = links.len();
+        let max_pages = m / DIRECT_CODES + N + 2;
+        if max_pages >= usize::from(NONE_PAGE)
+            || max_pages.checked_mul(DIRECT_PAGE_BYTES)? > end
+            || slots.len() != widths.len()
+        {
+            return None;
+        }
+        let stop = (u32::MAX >> bits).min(u16::MAX as u32);
+        let (path, num_pages, seg_head, seg_tail, seg_tail_len) = self.chase_pages(
+            links,
+            root,
+            bits,
+            stop,
+            max_pages,
+            &mut BackDirect { out: dst, n: end },
+        )?;
+        let safe_top = end.checked_sub(num_pages * DIRECT_PAGE_BYTES)?;
+        self.spell_direct_crc(
+            &path,
+            &seg_head,
+            &seg_tail,
+            &seg_tail_len,
+            safe_top,
+            slots,
+            widths,
+            long,
+            dst,
+            links,
+            k,
+        )
+    }
+
+    #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+    #[inline(never)]
+    #[allow(clippy::too_many_arguments)]
+    fn spell_direct_crc(
+        &self,
+        path: &[usize; N],
+        seg_head: &[u16; N],
+        seg_tail: &[u16; N],
+        seg_tail_len: &[u16; N],
+        safe_top: usize,
+        slots: &[[u8; INLINE]],
+        widths: &[u8],
+        long: &[u8],
+        dst: &mut [u8],
+        links: &mut [u32],
+        k: crate::Kernels,
+    ) -> Option<u32> {
+        const CRC_TILE: usize = 16 << 10;
+        let end = dst.len();
+        let mut d = 0usize;
+        let mut at = 0usize;
+        let mut sum = !0u32;
+
+        for (idx, &seg) in path.iter().enumerate() {
+            let mut p = seg_head[seg];
+            while p != NONE_PAGE {
+                let cnt = if p == seg_tail[seg] {
+                    usize::from(seg_tail_len[seg])
+                } else {
+                    DIRECT_CODES
+                };
+                let next_p = self.next_page[usize::from(p)];
+                let base = page_start(end, p, DIRECT_PAGE_BYTES);
+                if d + cnt * INLINE > safe_top {
+                    let evac_codes = self.evacuate_to_edges_u16_with::<DIRECT_CODES>(
+                        &dst[base..base + cnt * 2],
+                        path,
+                        idx,
+                        next_p,
+                        seg_head,
+                        seg_tail,
+                        seg_tail_len,
+                        end,
+                        dst,
+                        links,
+                    );
+                    return spell_evac_u16_crc(
+                        &edges_as_bytes_mut(links)[..evac_codes * 2],
+                        d,
+                        at,
+                        sum,
+                        slots,
+                        widths,
+                        long,
+                        dst,
+                        k,
+                    );
+                }
+                let mut wi = 0usize;
+                while wi < cnt {
+                    let hit = {
+                        let (head, tail) = dst.split_at_mut(safe_top);
+                        let page_bytes = &tail[base - safe_top..base - safe_top + cnt * 2];
+                        // SAFETY: `d + (cnt - wi) * INLINE <= safe_top == head.len()`, `head` and
+                        // `tail` are disjoint, `slots.len() == widths.len()`, and `Program::edit`
+                        // verified every code in `links` is `< widths.len()` with non-LONG widths
+                        // `<= INLINE` (and `0..256` unedited 1-byte literals).
+                        unsafe {
+                            #[cfg(feature = "spell-inline-long")]
+                            {
+                                spell_codes_fast(
+                                    k.avx2,
+                                    page_bytes,
+                                    wi,
+                                    cnt,
+                                    head.as_mut_ptr(),
+                                    d,
+                                    slots,
+                                    widths,
+                                    long,
+                                    end,
+                                    safe_top,
+                                )
+                            }
+                            #[cfg(not(feature = "spell-inline-long"))]
+                            {
+                                spell_codes_until_long(
+                                    page_bytes,
+                                    wi,
+                                    cnt,
+                                    head.as_mut_ptr(),
+                                    d,
+                                    slots,
+                                    widths,
+                                )
+                            }
+                        }
+                    };
+                    match hit {
+                        ChunkHit::Done(new_d) => {
+                            d = new_d;
+                            break;
+                        }
+                        ChunkHit::Long { wi: lwi, w, d: ld } => {
+                            let value = long_word(&slots[w], long);
+                            let next_d = ld.checked_add(value.len())?;
+                            if next_d > end {
+                                return None;
+                            }
+                            if next_d + (cnt - lwi - 1) * INLINE > safe_top {
+                                let evac_codes = self.evacuate_to_edges_u16_with::<DIRECT_CODES>(
+                                    &dst[base + (lwi + 1) * 2..base + cnt * 2],
+                                    path,
+                                    idx,
+                                    next_p,
+                                    seg_head,
+                                    seg_tail,
+                                    seg_tail_len,
+                                    end,
+                                    dst,
+                                    links,
+                                );
+                                copy_long_slice(&mut dst[ld..next_d], value);
+                                return spell_evac_u16_crc(
+                                    &edges_as_bytes_mut(links)[..evac_codes * 2],
+                                    next_d,
+                                    at,
+                                    sum,
+                                    slots,
+                                    widths,
+                                    long,
+                                    dst,
+                                    k,
+                                );
+                            }
+                            copy_long_slice(&mut dst[ld..next_d], value);
+                            d = next_d;
+                            wi = lwi + 1;
+                        }
+                    }
+                }
+                if d - at >= CRC_TILE {
+                    sum = crate::crc::update_with(sum, &dst[at..d], k);
+                    at = d;
+                }
+                p = next_p;
+            }
+        }
+        sum = crate::crc::update_with(sum, &dst[at..d], k);
+        (d == end).then_some(!sum)
     }
 
     #[inline(never)]
@@ -1745,6 +2012,49 @@ impl Arena {
 /// for every 256-code chunk where `d + cnt * INLINE <= n`, falling back to per-code checking
 /// only on the final chunk(s) near `n`.
 #[inline(never)]
+#[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+#[allow(clippy::too_many_arguments)]
+fn spell_evac_u16_crc(
+    evac_bytes: &[u8],
+    mut d: usize,
+    mut at: usize,
+    mut sum: u32,
+    slots: &[[u8; INLINE]],
+    widths: &[u8],
+    long: &[u8],
+    dst: &mut [u8],
+    k: crate::Kernels,
+) -> Option<u32> {
+    const CRC_TILE: usize = 16 << 10;
+    let end = dst.len();
+    for chunk in evac_bytes.chunks(DIRECT_PAGE_BYTES) {
+        #[cfg(feature = "spell-inline-long")]
+        {
+            d += spell_program_page(chunk, dst.get_mut(d..)?, slots, widths, long, k.avx2)?;
+        }
+        #[cfg(not(feature = "spell-inline-long"))]
+        {
+            for pair in chunk.chunks_exact(2) {
+                let w = usize::from(u16::from_le_bytes([pair[0], pair[1]]));
+                let len = *widths.get(w)?;
+                let bytes = if len == LONG {
+                    long_word(&slots[w], long)
+                } else {
+                    &slots[w][..usize::from(len)]
+                };
+                dst.get_mut(d..d + bytes.len())?.copy_from_slice(bytes);
+                d += bytes.len();
+            }
+        }
+        if d - at >= CRC_TILE {
+            sum = crate::crc::update_with(sum, &dst[at..d], k);
+            at = d;
+        }
+    }
+    sum = crate::crc::update_with(sum, &dst[at..d], k);
+    (d == end).then_some(!sum)
+}
+
 #[allow(clippy::too_many_arguments)]
 fn spell_evac_u16_no_settle(
     evac_bytes: &[u8],
