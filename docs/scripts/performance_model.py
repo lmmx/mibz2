@@ -60,7 +60,7 @@ STEP5_HINDSIGHT = (
 )
 
 # The walk was timed before t_phase_sum_us was written (research/projectors/README.md compares them).
-PHASE_AWARE_NOTE = "Post hoc: written after the walk was timed, with no fitted parameter; not part of the frozen prediction."
+PHASE_AWARE_NOTE = "The phase-aware figure is post hoc: written after the walk was timed, with no fitted parameter; not part of the frozen prediction."
 
 # What a retrospective case's shown ratios are of, where research/cost-map/plan.py's comments say the
 # recorded "wall" ratio was measured on something narrower.
