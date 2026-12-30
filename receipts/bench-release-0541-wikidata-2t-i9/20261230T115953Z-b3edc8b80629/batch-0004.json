@@ -1,0 +1,23 @@
+{
+ "active_ended_at": "2026-12-30T12:39:07Z",
+ "active_started_at": "2026-12-30T12:33:09Z",
+ "attempt": "bench-release-0541-wikidata-2t-i9/20261230T115953Z-b3edc8b80629",
+ "batch_seconds": 480,
+ "bundle": "bench-release-0541-wikidata-2t-i9/20261230T115953Z-b3edc8b80629-batch-0004.tar.gz",
+ "completeness": "partial",
+ "effort_seconds": 358.2180397480115,
+ "event": "batch-0004",
+ "evidence_commit": "06c15e762250ed4ae902c6e9e4bb24d114f59eb8",
+ "head": "b3edc8b8062906efb129d9e48baea200387130c5",
+ "index": 4,
+ "occupancy_seconds": 5.497,
+ "outcome": "PARTIAL balanced batch; no acceptance verdict",
+ "overran": false,
+ "published_at": "2026-12-30T12:39:13Z",
+ "registration": "de2589c99922e8f9c5b5d85b3520ac122e3fdbe876d45ea252fbbc5d2a44d615",
+ "repo": "lmmx/mibz2",
+ "run": "bench-release-0541-wikidata-2t-i9/20261230T115953Z-b3edc8b80629-batch-0004",
+ "schema": 1,
+ "sha256": "9226949aa3e70483fa74ac464280763af70a97f8c2d25b5b1996560b8f2387ce",
+ "size": 4772
+}
