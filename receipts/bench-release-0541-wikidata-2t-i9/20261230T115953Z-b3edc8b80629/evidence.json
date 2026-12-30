@@ -1,0 +1,21 @@
+{
+ "attempt": "bench-release-0541-wikidata-2t-i9/20261230T115953Z-b3edc8b80629",
+ "batches": 8,
+ "bundle": "bench-release-0541-wikidata-2t-i9/20261230T115953Z-b3edc8b80629-batch-0007.tar.gz",
+ "completeness": "final",
+ "event": "evidence",
+ "evidence_commit": "7ad7b8aed444a06e4abf13a27671a7362d0801cb",
+ "head": "b3edc8b8062906efb129d9e48baea200387130c5",
+ "outcome": "COMPLETE registered grid; no acceptance verdict",
+ "published_at": "2026-12-30T12:59:02Z",
+ "registration": "de2589c99922e8f9c5b5d85b3520ac122e3fdbe876d45ea252fbbc5d2a44d615",
+ "repo": "lmmx/mibz2",
+ "roles": {
+  "baseline": "432979e7f2adf298bd5d4d08e7899fe8c97a7235",
+  "candidate": "4e16f51447db5de00dfe1b5d7a854b1b9794f120"
+ },
+ "run": "bench-release-0541-wikidata-2t-i9/20261230T115953Z-b3edc8b80629-batch-0007",
+ "schema": 1,
+ "sha256": "434266d35bee1b8a449977f5fa59e6714eeef425495b42b7e6f32e5dc5d7def8",
+ "size": 33297
+}
