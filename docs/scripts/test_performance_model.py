@@ -100,6 +100,29 @@ class TestPerformanceModelReadout(unittest.TestCase):
         self.assertAlmostEqual(obs["p25_us"], 381.0, places=1)
         self.assertAlmostEqual(obs["median_us"], 405.3, places=1)
 
+    def test_block85_is_retrospective_and_oos_rankings_stay_frozen(self) -> None:
+        """The walk timings predate the block 85 combine; only the out-of-sample rankings were frozen."""
+        revs = {r["id"]: r for r in self.data["model_revisions"]}
+        self.assertEqual(revs["block85_combined_projector"]["validation_class"], "retrospective_replay")
+        self.assertEqual(revs["core_projector_oos"]["validation_class"], "frozen_prediction")
+        self.assertEqual(revs["core_projector_oos"]["scope_id"], "vm_emeraldrapids_oos_core_projector")
+        proj = self.data["projections"]
+        self.assertEqual(proj["block85_combine"]["validation_class"], "retrospective_replay")
+        self.assertEqual(proj["core_projector_details"]["oos_ranking"]["validation_class"], "frozen_prediction")
+        md = pm.render_markdown_summary(self.data)
+        self.assertIn("block 85 combined projector, retrospective replay", md)
+        self.assertIn(pm.STEP5_HINDSIGHT, md)
+
+    def test_unknown_prices_are_never_shown_as_current(self) -> None:
+        """A price git cannot check (a shallow clone) leaves the head snapshot unknown and the gap listed."""
+        prov = pm.evaluate_price_provenance(ROOT, "0" * 40, "unknown")
+        oracle = self.data["extensions"]["oracle_contrasts"]
+        snaps = {s["id"]: s for s in pm.build_historical_snapshots("0.5.35", "unknown", prov, oracle)}
+        self.assertEqual(snaps["head_current"]["status"], "unknown")
+        self.assertEqual(snaps["cost_map_0535"]["status"], "unknown")
+        gaps = pm.build_missing_coverage("0.5.35", prov, oracle, {})
+        self.assertIn("current_release_unpriced", {g["id"] for g in gaps})
+
     def test_station_accounting_residual_and_pmu_slots_distinct(self) -> None:
         """Verify worker station accounting residual stays distinct from PMU top-down slot percentages."""
         mo = self.data["machine_observations"]

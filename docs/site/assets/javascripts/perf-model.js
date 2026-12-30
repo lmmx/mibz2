@@ -227,14 +227,15 @@
     const banner = el("div", { class: "pm-banner", role: "status" }, [
       el("span", {
         class: "pm-banner__badge",
-        text: eff.invalidated > 0 ? "Archived example" : "Current receipts",
+        text: eff.invalidated > 0 ? "Archived example" : eff.unknown > 0 ? "Unverified receipts" : "Current receipts",
       }),
       el("span", {
         class: "pm-banner__text",
         text:
           `18–19 Dec & v${prov.cost_map_profile_release} receipts · v${data.project.current_version} ` +
-          `(${data.project.current_commit.slice(0, 8)}) is not priced by these archived snapshots ` +
-          `(${eff.invalidated}/${prov.summary_counts.total_prices} registered prices invalidated on ${prov.target_ref}; ` +
+          `(${data.project.current_commit.slice(0, 8)}): ` +
+          `${eff.invalidated}/${prov.summary_counts.total_prices} registered prices invalidated on ${prov.target_ref}` +
+          `${eff.unknown > 0 ? `, ${eff.unknown} could not be checked` : ""} (` +
           `v0.5.24 oracle receipt ${prov.oracle_receipt.live_state}).`,
       }),
       el("a", { class: "pm-banner__link", href: "#pm-provenance", text: "Provenance ↓" }),
@@ -292,6 +293,7 @@
             ? "CPU-time change · i9 · same five historical cells (MAE in percentage points; 95% CIs shown)."
             : "Wall-time change · i9 · same five historical cells (separate metric, never averaged with CPU ratios).",
       }),
+      el("p", { class: "pm-footnote", text: activeStep5.hindsight_note }),
       el("ul", { class: "pm-legend" }, [
         el("li", null, [el("span", { class: "pm-dot", style: "background:var(--pm-grey);border-radius:1px;transform:rotate(45deg)" }), "Old R4"]),
         el("li", null, [el("span", { class: "pm-dot", style: "background:var(--pm-teal)" }), "Projector"]),
@@ -327,7 +329,7 @@
         el("div", null, [
           el("p", {
             class: "pm-card__eyebrow",
-            text: state.b1Mode === "vm" ? "Static projection · VM archive" : "Combined projector · Block 85",
+            text: state.b1Mode === "vm" ? "Static projection · VM archive" : "Retrospective replay · Combined projector · Block 85",
           }),
           el("h3", { id: "pm-b1-title", class: "pm-card__title", text: "Work, wait and overlap" }),
         ]),
@@ -415,6 +417,7 @@
           barItem("Overlap · max(core, mem)", b85All.overlap_us, "var(--pm-teal-pale)", true),
           barItem("Core + miss penalty", b85All.serial_us, "var(--pm-ink-muted)", false),
         ]),
+        el("p", { class: "pm-footnote", text: b85.validation_note }),
         el("div", { class: "pm-callout pm-callout--warn" }, [
           el("strong", { text: `Dominance (${state.b85Arch}): ` }),
           `${b85All.dominant}. `,
@@ -490,7 +493,7 @@
       el("div", { class: "pm-stage-inspector" }, [
         el("strong", { text: `${selStage.label}: ` }),
         `Retiring ${selStage.retiring_pct.toFixed(1)}% · FE ${selStage.fe_bound_pct.toFixed(1)}% · BE ${selStage.be_bound_pct.toFixed(1)}% · Bad spec ${selStage.bad_spec_pct.toFixed(1)}% · ` +
-        `IPC ${selStage.ipc.toFixed(2)} · Br-miss ${selStage.br_miss_rate_pct.toFixed(2)}% · timed wall ${selStage.wall_ms_med.toFixed(1)} ms.`,
+        `IPC ${selStage.ipc.toFixed(2)} · Br-miss ${selStage.br_miss_rate_pct.toFixed(2)}% · stage time summed over threads ${selStage.wall_ms_med.toFixed(1)} ms.`,
       ]),
     ]);
 
@@ -610,7 +613,7 @@
         pill("current", `v${prov.cost_map_profile_release} registered: ${reg.current} current`),
         pill("stale", `${reg.stale} stale`),
         pill("provisional", `${reg.provisional} provisional`),
-        pill(eff.invalidated > 0 ? "invalidated" : "current", `On ${prov.target_ref}: ${eff.invalidated} invalidated`),
+        pill(eff.invalidated > 0 ? "invalidated" : eff.unknown > 0 ? "unknown" : "current", `On ${prov.target_ref}: ${eff.invalidated} invalidated, ${eff.unknown} unknown`),
         pill(prov.oracle_receipt.live_state, `Oracle receipt (v${prov.oracle_receipt.baseline_version}): ${prov.oracle_receipt.live_state}`),
       ]),
       el("div", { class: "pm-snapshots", role: "group", "aria-label": "Historical snapshots" }, snaps.map((s) =>
@@ -704,6 +707,7 @@
           [
             { label: "Candidate / case" },
             { label: "Scope" },
+            { label: "Ratio of" },
             { label: "Pred ratio", num: true },
             { label: "Measured ratio", num: true },
             { label: "Verdict" },
@@ -714,6 +718,7 @@
             return [
               c.name,
               c.scope,
+              c.actual_wall_ratio !== null || (c.pred_stage_ratio ?? null) === null ? "wall" : "stage",
               p !== null && p !== undefined ? p.toFixed(4) : "—",
               a !== null && a !== undefined ? a.toFixed(4) : "—",
               c.verdict,
@@ -797,7 +802,7 @@
       ]);
       compBody = el("div", { style: "display:flex;flex-direction:column;gap:0.65rem" }, [
         el("div", { style: "display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem" }, [
-          el("span", { class: "pm-card__sub", text: "Block 85 combined projector (walk-block85.txt @ 3.5 GHz). Miss penalty = memory replay − all-L1 replay." }),
+          el("span", { class: "pm-card__sub", text: "Block 85 combined projector, retrospective replay (walk-block85.txt @ 3.5 GHz). Miss penalty = memory replay − all-L1 replay." }),
           segSwitch(
             [{ id: "skylake", label: "Skylake (d=4)" }, { id: "emeraldrapids", label: "Emerald Rapids (d=6)" }],
             state.b85Arch,

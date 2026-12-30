@@ -17,8 +17,9 @@ Without JavaScript, every generated figure and its source lineage appears in the
 
 This page is rendered from a single build-generated JSON file conforming to
 [`perf-model-readout/v1`](../assets/data/performance-model-schema.json), produced by
-`docs/scripts/performance_model.py` from versioned repository artifacts with no network calls
-and no manual transcription.
+`docs/scripts/performance_model.py` from versioned repository artifacts with no network calls.
+The tables and charts are parsed from those artifacts. Scope descriptions, notes and snapshot
+summaries are written in the script, from the records they cite.
 
 The schema keeps four invariants explicit so the same format works for both **mibz2** and **upigz**:
 

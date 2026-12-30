@@ -52,6 +52,13 @@ DEFAULT_MD = ROOT / "docs" / "generated" / "performance-model-summary.md"
 SCHEMA_ID = "perf-model-readout/v1"
 REPO_URL = "https://github.com/lmmx/mibz2"
 
+# Both step-5 models were committed before they were scored, but not before the releases were measured.
+# Sources: research/distillate/README.md (step 5) and research/performance-model/REVISIONS.md (v1).
+STEP5_HINDSIGHT = (
+    "Frozen before scoring, not blind: the releases had already been measured, their ratios were known in "
+    "outline when the projector's prediction was committed, and R4 is a replay of known outcomes."
+)
+
 # Stage display order & labels for v0.5.33 top-down PMU slot chart
 STAGE_LABELS = {
     "huffman_scan": "Huffman",
@@ -253,6 +260,7 @@ def parse_step5(root: Path) -> tuple[dict[str, Any], dict[str, Any]]:
             "quantity": quantity,
             "unit": "pp",
             "validation_class": "frozen_prediction",
+            "hindsight_note": STEP5_HINDSIGHT,
             "source": "research/distillate/results/step5-comparison.tsv",
             "models_compared": [
                 {"id": "r4", "label": "Old R4", "validation_class": "retrospective_replay", "commit": "9a2ff28f"},
@@ -553,7 +561,7 @@ def parse_vm_walk(root: Path) -> tuple[dict[str, Any], dict[str, Any]]:
                 "measured_median_us": float(b85_w["median_us"]),
                 "mae_us": round(abs(float(b85_p["prediction_us"]) - float(b85_w["min_us"])), 1),
                 "ratio": float(b85_w["min_over_prediction"]),
-                "note": "Phase-aware t_phase_sum_us at 3.0 IPC = 326.7 us (0.951x measured min).",
+                "note": "Phase-aware t_phase_sum_us at 3.0 IPC = 326.7 us (measured min / predicted = 0.951).",
             },
         ],
     }
@@ -685,6 +693,11 @@ def parse_walk_block85_combine(root: Path) -> dict[str, Any]:
 
     return {
         "scope_id": "block85_combined_projector",
+        "validation_class": "retrospective_replay",
+        "validation_note": (
+            "Post hoc: the observed walk timings (walktime-vm.tsv) predate this projection "
+            "(docs/journal/2026-12-19-core-projector.md, Combining with memory)."
+        ),
         "source": "research/explorations/core-projector/combine/walk-block85.txt",
         "definitions": {
             "core_us": "Core issue/execution projection assuming all loads hit L1 (core cycles at 3.5 GHz).",
@@ -798,6 +811,7 @@ def parse_core_calibration_and_hazards(root: Path) -> dict[str, Any]:
         },
         "oos_ranking": {
             "scope_id": "vm_emeraldrapids_oos_core_projector",
+            "validation_class": "frozen_prediction",
             "source": "research/explorations/core-projector/oos/SCORE.md",
             "freeze_commit": "9b10511",
             "verdict": "2/2 misses for host-matched emeraldrapids model; unscored skylake model matched MTF class order (Spearman +0.76).",
@@ -1193,7 +1207,8 @@ def build_missing_coverage(
 ) -> list[dict[str, Any]]:
     """Explicitly surface unpriced, unmeasured, or unnamed-residual gaps (never represented as zero)."""
     gaps: list[dict[str, Any]] = []
-    if prov["profile_release"] != current_version or prov["effective_counts"]["invalidated"] > 0:
+    unusable = prov["effective_counts"]["invalidated"] + prov["effective_counts"]["unknown"]
+    if prov["profile_release"] != current_version or unusable > 0:
         gaps.append(
             {
                 "id": "current_release_unpriced",
@@ -1203,7 +1218,8 @@ def build_missing_coverage(
                 "reason": (
                     f"Latest calibrated cost-map profile is v{prov['profile_release']} "
                     f"({prov['profile_commit'][:8]}); {prov['effective_counts']['invalidated']} of "
-                    f"{len(prov['entries'])} registered prices are INVALIDATED against {prov['target_ref']}."
+                    f"{len(prov['entries'])} registered prices are INVALIDATED against {prov['target_ref']} "
+                    f"and {prov['effective_counts']['unknown']} could not be checked."
                 ),
                 "source": "research/cost-map/price-provenance.json",
             }
@@ -1281,16 +1297,24 @@ def build_historical_snapshots(
     oracle: dict[str, Any],
 ) -> list[dict[str, Any]]:
     """Navigable inventory of historical model & calibration snapshots."""
+    # An entry whose pin git cannot resolve (a shallow clone) is unknown, never current.
+    if prov["effective_counts"]["invalidated"] > 0:
+        head_status = "unpriced"
+    elif prov["effective_counts"]["unknown"] > 0:
+        head_status = "unknown"
+    else:
+        head_status = "current"
     return [
         {
             "id": "head_current",
             "label": f"v{current_version} (HEAD)",
             "date": "2026-12-30",
             "commit": ref_commit[:8],
-            "status": "unpriced" if prov["effective_counts"]["invalidated"] > 0 else "current",
+            "status": head_status,
             "scope": f"Shipped decoder v{current_version}",
             "summary": (
-                f"{prov['effective_counts']['invalidated']}/{len(prov['entries'])} registered prices invalidated; "
+                f"{prov['effective_counts']['invalidated']}/{len(prov['entries'])} registered prices invalidated, "
+                f"{prov['effective_counts']['unknown']} unverifiable; "
                 f"oracle receipt {oracle['live_state']}. Rebuilding documentation does not recalibrate prices."
             ),
             "artifacts": ["Cargo.toml", "research/cost-map/price-provenance.json", "frontier/model/receipt.json"],
@@ -1313,7 +1337,7 @@ def build_historical_snapshots(
             "label": "v0.5.35 · Cost-map profile",
             "date": "2026-12-23",
             "commit": prov["profile_commit"][:8],
-            "status": "invalidated_on_head" if prov["effective_counts"]["invalidated"] > 0 else "current",
+            "status": "invalidated_on_head" if head_status == "unpriced" else head_status,
             "scope": "i9-10900K · Wikidata ×4 · default build",
             "summary": (
                 f"Registered profile: {prov['registered_counts']['current']} current, "
@@ -1841,17 +1865,28 @@ def build_readout(root: Path = ROOT, ref: str = "HEAD") -> dict[str, Any]:
             "source_files": ["research/explorations/model-calibration/results/score.tsv"],
         },
         {
-            "id": "core_and_combine_projector",
-            "name": "Core + combined core/memory projector",
+            "id": "core_projector_oos",
+            "name": "Core projector, out-of-sample Huffman and MTF rankings",
             "date": "2026-12-19",
             "family": "core_projector",
             "commit": "9b10511",
             "validation_class": "frozen_prediction",
+            "scope_id": "vm_emeraldrapids_oos_core_projector",
+            "summary": "Rankings frozen at 9b10511 before any timing was read; the host-matched emeraldrapids model missed 2/2.",
+            "source_files": ["research/explorations/core-projector/oos/SCORE.md"],
+        },
+        {
+            "id": "block85_combined_projector",
+            "name": "Combined core/memory projector (block 85)",
+            "date": "2026-12-19",
+            "family": "core_projector",
+            "commit": None,
+            "validation_class": "retrospective_replay",
             "scope_id": "block85_combined_projector",
-            "summary": "Block 85 Skylake combine (core 282.9 / mem 254.0 / miss 99.1 / serial 381.9 us); OOS emeraldrapids missed 2/2.",
+            "summary": "Post-hoc Skylake combine (core 282.9 / mem 254.0 / miss 99.1 / serial 381.9 us); the walk timings predate it.",
             "source_files": [
                 "research/explorations/core-projector/combine/walk-block85.txt",
-                "research/explorations/core-projector/oos/SCORE.md",
+                "docs/journal/2026-12-19-core-projector.md",
             ],
         },
         {
@@ -2028,14 +2063,16 @@ def render_markdown_summary(data: dict[str, Any]) -> str:
         f"(`{proj['current_commit'][:8]}`, inputs digest `{proj['inputs_digest'][:12]}`). "
         f"**Status:** {prov['summary_counts']['effective_on_target']['invalidated']} of "
         f"{prov['summary_counts']['total_prices']} registered cost-map prices (v{prov['cost_map_profile_release']}) "
-        f"are invalidated on `{prov['target_ref']}`; the v0.5.24 ideal-parts oracle receipt is `{prov['oracle_receipt']['live_state']}`.",
+        f"are invalidated on `{prov['target_ref']}` and "
+        f"{prov['summary_counts']['effective_on_target']['unknown']} could not be checked; the v0.5.24 ideal-parts oracle receipt is `{prov['oracle_receipt']['live_state']}`.",
         "",
         "### A. Forecast accuracy (five matched historical i9 CPU-ratio cells)",
         "",
         f"Archived worked example from `step5-comparison.tsv` (not a claim about v{proj['current_version']}): "
         f"Old R4 MAE is **{cpu['summary']['mae_pp']['r4']:.3f} pp**; the frozen distillate projector MAE is "
         f"**{cpu['summary']['mae_pp']['distillate_projector']:.3f} pp** "
-        f"({cpu['summary']['mae_reduction_pct']:.1f}% lower). Neither correctly predicted the CPU-cost increase on 0.5.1 lazy workers.",
+        f"({cpu['summary']['mae_reduction_pct']:.1f}% lower). Neither correctly predicted the CPU-cost increase on 0.5.1 lazy workers. "
+        f"{cpu['hindsight_note']}",
         "",
         "| Cell | Workers | Measured (95% CI) | Old R4 | Projector | Direction (Projector) |",
         "|---|---|---:|---:|---:|---|",
@@ -2055,12 +2092,13 @@ def render_markdown_summary(data: dict[str, Any]) -> str:
         f"memory replay {vm_walk['memory_replay_us']} µs, dependent span {vm_walk['dependent_span_us']} µs, "
         f"full-overlap estimate {vm_walk['full_overlap_us']} µs, no-overlap bound {vm_walk['no_overlap_upper_us']} µs; "
         f"measured minimum {vm_walk['measured_min_us']} µs (MAE **{vm_walk['mae_vs_min_us']} µs**; phase-aware replay 1.30× → 1.028×).",
-        f"- **Archived block 85 combined projector (Skylake dispatch 4 @ 3.5 GHz):** "
+        f"- **Archived block 85 combined projector, retrospective replay (Skylake dispatch 4 @ 3.5 GHz):** "
         f"core {b85_skl['all']['core_us']} µs, memory replay {b85_skl['all']['mem_us']} µs, "
         f"miss penalty {b85_skl['all']['miss_penalty_us']} µs (replay minus all-L1), "
         f"overlap {b85_skl['all']['overlap_us']} µs, core plus miss penalty {b85_skl['all']['serial_us']} µs "
         f"({b85_skl['all']['dominant']}). Separate observed VM block 85 walk: min {b85_obs['min_us']} µs, "
-        f"p25 {b85_obs['p25_us']} µs, median {b85_obs['median_us']} µs.",
+        f"p25 {b85_obs['p25_us']} µs, median {b85_obs['median_us']} µs. "
+        f"{data['projections']['block85_combine']['validation_note']}",
         "",
         "### C. Hardware stage slots and station accounting (v0.5.33, i9, Wikidata ×4, 10T streaming)",
         "",
@@ -2069,7 +2107,9 @@ def render_markdown_summary(data: dict[str, Any]) -> str:
         f"(mean worker span {st['worker_mean_span_ms']} ms; scanner service {st['scanner_service_ms']} ms, binding station: {st['binding_station']}). "
         "This residual is an accounting residual attributed to waiting on the scanner, not a directly measured memory stall.",
         "",
-        "| Stage | Wall med (ms) | Retiring % | Front-end % | Back-end % | Bad spec % | IPC |",
+        "Stage times are summed over all threads, so they exceed the elapsed time.",
+        "",
+        "| Stage | Summed time, median (ms) | Retiring % | Front-end % | Back-end % | Bad spec % | IPC |",
         "|---|---:|---:|---:|---:|---:|---:|",
     ]
     for s in td:
