@@ -42,6 +42,13 @@
    ],
    "builds": true
   },
+  "bench-release-0541-wikidata-2t-i9": {
+   "paths": [
+    "bench/primary_tradeoff.py",
+    "research/composition-probes/release-0541-wikidata-2t"
+   ],
+   "builds": true
+  },
   "bench-scanner-input-window-i9": {
    "paths": [
     "research/composition-probes/scanner-input-window"
