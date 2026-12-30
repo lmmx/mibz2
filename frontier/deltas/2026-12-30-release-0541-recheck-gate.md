@@ -13,5 +13,6 @@ evidence: bench/test_release_recheck.py (14 cases, one over a scratch repository
 - **One small difference:** the gate computes its own Student t for 639 degrees of freedom, where `score.py` fixes 1.964. The interval ends differ by under 0.0001. Both must clear before 0.5.41 is published.
 - **What it does not do:** it sets no verdict from the receipt's text, passes no other failed cell, and leaves the waiver route and the release chain as they were.
 - **What its review changed:** at c4c1e0d7 a second recipe on the same cell, or an evidence branch that could not be fetched, hid a second attempt (review 6560501405). Both now refuse the release, each with a test.
+- **How it judged 0.5.41:** its recheck reads STANDS, 1.0036 [1.0011, 1.0061], and this code refuses it. 0.5.41 is published by Louis's own exception instead (`docs/journal/decisions.md`, 13:15 UTC).
 
 incidents: none
