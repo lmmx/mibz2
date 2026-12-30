@@ -1,10 +1,10 @@
-id = "p-fused-z-0540-i9-queue"
+id = "release-0-5-41"
 holder = "claude-code"
 instance = "005ee3ad142a70b0"
-session = "c63c3806b23c"
-claimed_at = "2026-12-29T22:04:16+00:00"
-expires = "2026-12-30T10:04:16+00:00"
-owned_paths = ["bench/workstation-queue.txt"]
-mechanisms = ["workstation-queue"]
-base = "8c7a3476f5b373cc31d70acfc487cc373b538bf3"
+session = "75b269fc80bc"
+claimed_at = "2026-12-30T00:58:20+00:00"
+expires = "2026-12-30T12:58:20+00:00"
+owned_paths = ["bench/release-chain.toml"]
+mechanisms = ["release-0541"]
+base = "61e7ae9c3b0c5cfc3589647a9d52ca8de0701725"
 released = false
