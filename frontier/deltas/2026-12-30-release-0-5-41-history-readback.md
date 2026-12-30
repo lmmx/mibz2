@@ -17,8 +17,6 @@ All four RELEASING §5 runs ended with exit 0 on the i9-10900K at queue pin 0017
 | x1 | 10 | **0.935 [0.914, 0.956]** | 30.6 against 32.6 | 1.019 |
 | x1 | 20 | **0.957 [0.937, 0.976]** | 30.7 against 32.4 | 1.021 |
 
-These agree with #4171's qualified 0.929 [0.926, 0.932] on x4 and 0.931 on x1 at ten threads. The 10 GB/s target is 83.88 ms.
-
 **Release scaling** (`BzReader::parallel`) and **whole-output `decode_parallel`**, Wikidata x1, ten rounds each, one CPU a core up to 10 threads:
 
 | threads | reader, wall | `decode_parallel`, the call (`api_s`) | `decode_parallel`, whole process |
@@ -34,6 +32,7 @@ These agree with #4171's qualified 0.929 [0.926, 0.932] on x4 and 0.931 on x1 at
 
 - **One cell is a loss beyond noise:** eight pinned threads, whole process, 2.3%. The call alone is unresolved. Every run is in the fast clock mode, and CPU is 0.9% higher [0.1%, 1.8%]. It is one marginal cell among many, not followed up here. As in 0.5.40, the gain needs unpinned threads.
 - **The accepted two-thread streaming loss** (0.4% [0.1%, 0.6%] over 640 rounds) is far inside this run's interval, so it neither confirms nor contradicts it.
+- **The unpinned gains** agree with #4171's qualified 0.929 [0.926, 0.932] on x4 and 0.931 on x1 at ten threads. The 10 GB/s target is 83.88 ms.
 - **No attribution row:** no release-scaling step clears the §5b bar.
 
 **In-memory reader:** x4 at 10 pinned threads, lent 7.94 GB/s and read 6.92 (7.93 and 6.87 in 0.5.40's separate run). "Which API should I use?" now quotes 0.5.41's `Read` leads: 45%, 9% and 8% at 1, 2 and 4 threads. **Open:** the live History page, the downstream bump, and the claim close.
