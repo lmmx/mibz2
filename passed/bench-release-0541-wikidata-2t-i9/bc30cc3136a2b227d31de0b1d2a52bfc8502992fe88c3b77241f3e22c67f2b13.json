@@ -1,0 +1,44 @@
+{
+ "at": "2026-12-30T13:12:21Z",
+ "commit": "1d528be04ef55d694806514ed086b8c98dc711f4",
+ "components": {
+  "bench": "a16a5b31591b1a878ea8e49b570d80ec8ce0aa5e411754b35540037507b808c4",
+  "build": {
+   "Cargo.lock": "a62b0bd30321ee2664fa3aa5ca09bab33038adec",
+   "Cargo.toml": "4d14cdfb3a3324ff3c19252179b4aa79e8e42834",
+   "benches": "a22d2879f0cfe3f20918740caca569929a016947",
+   "build.rs": "absent",
+   "examples": "f183f85231dd184c19f67151360e8286931a7c99",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7",
+   "src": "ee0d7dafc7208e4f49661285bb23fc626e839777",
+   "tests": "0eba696d163a1c90ce1ec7b238318e60db943fe8"
+  },
+  "definition": "87d0a0b09a1cfe52a224a3f0bcc873caa63cfa8fcc90cee988784461fb4e4e04",
+  "entry": "400dc1f2742fa11263b89f1cff36721513b5bb823d2caa9180c06051cc736820",
+  "listed": {
+   "frontier/tools": "fe4015fd5172fb3f516c0a4aabbcc16fd3b938ae1cc036638c0e989760dc7271"
+  },
+  "paths": {
+   "bench/primary_tradeoff.py": "f3239ea2506fb35eb2b81f62a71b55de25ddcdc6",
+   "research/composition-probes/release-0541-wikidata-2t": "4b1fcd01c0d5abf42639299f4dfcdeefe8bc0ad2"
+  },
+  "plan": "bb50fd8e1be2476d14e0eb896b9d1dc208cc61b9",
+  "preamble": "8f1fb5925a15cb672cbb998c4d3bbce78ccd998151592201b52cf74e160ddd40",
+  "queue_rows": "56cddb14b3eda5dbf693b703204e6bfd8045970b65ffbfa50d4598ffa9a0ee01",
+  "shared": {
+   ".github/workflows/ab-recipe-validation.yml": "f67df270ed8727d4b770df0734b7c709553edac6",
+   "Cargo.lock": "a62b0bd30321ee2664fa3aa5ca09bab33038adec",
+   "Cargo.toml": "4d14cdfb3a3324ff3c19252179b4aa79e8e42834",
+   "bench/ab_recipe_ci.py": "0edd737e5a8bb76fb0b427737dd98ea7efc63707",
+   "examples/ab.rs": "b0a09e0fe2ddb9c8dc432e3ff5f86df714cd6c18",
+   "frontier/tools/experiment_lifecycle.py": "fab9a8ce231b235e899cedf3b3032c8429b08f42",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7"
+  },
+  "version": 1
+ },
+ "full": false,
+ "key": "bc30cc3136a2b227d31de0b1d2a52bfc8502992fe88c3b77241f3e22c67f2b13",
+ "recipe": "bench-release-0541-wikidata-2t-i9",
+ "run_id": "52755051265",
+ "run_url": "https://github.com/lmmx/mibz2/actions/runs/52755051265"
+}
