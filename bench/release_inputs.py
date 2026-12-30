@@ -59,6 +59,7 @@ MEASUREMENT_EXACT = frozenset({
     ".just/release-preflight.just",
     "bench/primary_tradeoff.py",
     "bench/release_preflight.py",
+    "bench/release_recheck.py",
     "bench/wikidata.json",
     "examples/ab.rs",
     "examples/windows.rs",

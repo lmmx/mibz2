@@ -1144,7 +1144,7 @@ class ReleasePreflightFrozenFixtures(unittest.TestCase):
         self.assertFalse(result["allowed"])
 
     def test_release_tag_and_version_sync_keep_concurrent_master_commits(self) -> None:
-        for name in ("release_preflight.py", "release_inputs.py", "primary_tradeoff.py", "sync_release_version.sh"):
+        for name in ("release_preflight.py", "release_inputs.py", "release_recheck.py", "primary_tradeoff.py", "sync_release_version.sh"):
             self.repo.write(f"bench/{name}", (REPO_ROOT / "bench" / name).read_bytes())
         self.repo.write("src/open/dense.rs", "// qualified decoder\n")
         candidate = self.repo.commit("perf: qualify decoder")
@@ -1712,7 +1712,7 @@ class ReleasePreflightFrozenFixtures(unittest.TestCase):
         self.repo.write("src/open/dense.rs", "// unverified change\n")
         self.repo.commit("perf(open): unverified")
         (self.repo.work / "bench").mkdir(parents=True, exist_ok=True)
-        for module in ("release_preflight.py", "release_inputs.py", "primary_tradeoff.py"):
+        for module in ("release_preflight.py", "release_inputs.py", "release_recheck.py", "primary_tradeoff.py"):
             shutil.copyfile(REPO_ROOT / "bench" / module, self.repo.work / "bench" / module)
         # Keep bench/release_preflight.py tracked & clean
         self.repo.commit("ops: add preflight verifier")
