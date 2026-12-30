@@ -17,7 +17,7 @@ To adopt the readout in **upigz** without rewriting its model, emit a `perf-mode
 
 ## Generated evidence summary (no-JavaScript fallback)
 
-Generated deterministically from pinned versioned artifacts against **v0.5.41** (`9c5d9ef8`, inputs digest `66c758c4f272`). **Status:** 17 of 17 registered cost-map prices (v0.5.35) are invalidated on `HEAD` and 0 could not be checked; the v0.5.24 ideal-parts oracle receipt is `stale`.
+Generated deterministically from pinned versioned artifacts against **v0.5.41** (`26ea069d`, inputs digest `adacc51b495a`). **Status:** 17 of 17 registered cost-map prices (v0.5.35) are invalidated on `HEAD` and 0 could not be checked; the v0.5.24 ideal-parts oracle receipt is `stale`.
 
 ### A. Forecast accuracy (five matched historical i9 CPU-ratio cells)
 
