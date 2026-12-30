@@ -1,0 +1,37 @@
+id = "release-0-5-41"
+title = "Release 0.5.41: faster whole-output decoding, from starting the inverse BWT inside Huffman decoding"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write", "rust", "workflow-dispatch"]
+priority = 1      # a release is P1, always, once recognised (Louis, 27 November 2026)
+status = "open"
+candidate_pin = "4e16f51447db5de00dfe1b5d7a854b1b9794f120"
+previous_release = "432979e7f2adf298bd5d4d08e7899fe8c97a7235"
+owned_paths = ["bench/release-chain.toml"]
+mechanisms = ["release-0541"]
+needs_louis = ""
+question = """
+Release mibz2 0.5.41 by docs/RELEASING.md (owner direction, 29 December 2026: if the frozen physical result passes, integrate only the front-only Z port and proceed through ordinary 0.5.41 release qualification).
+
+The candidate is 4e16f51447db5de00dfe1b5d7a854b1b9794f120, the merge of #4171, the only change to src/ since v0.5.40.
+
+The holder's steps:
+1. Every check on the candidate finishes without failure, or has an equivalent pass under section 2b.
+2. Read the paired Benchmark of v0.5.40 against it.
+3. Run the section 5c sweep registered in docs/journal/2026-12-30-recalibration-0541-registration.md, one attempt.
+4. If it adopts nothing, signal the section 3.5 preflight by hand, one attempt.
+5. On a valid pass, publish, verify, and queue the released-tag History runs.
+
+No new optimisation, no position-composed Y or b2v9 constructor, and no change to the qualified decoder.
+"""
+why = """
+On the i9-10900K a fresh decode_parallel at ten threads takes 7.1% less time than 0.5.40 on Wikidata x4 and 6.9% less on x1 (verdict PASS, evidence 488854f2).
+"""
+stop_test = """
+A failed or missing section 3 gate stops publication: an adoption or VOID in the sweep, a VALID FAIL in the preflight, or a loss in the paired Benchmark outside PERFORMANCE-POLICY section 2. Record it; never re-run to chase a pass.
+"""
+done_when = """
+0.5.41 is on crates.io, PyPI and docs.rs with every section 3 gate recorded, and the released-tag History runs are read back; or a documented hold or revert.
+"""
+premises = ["docs/RELEASING.md", "docs/journal/2026-12-30-recalibration-0541-registration.md", "frontier/deltas/2026-12-29-p-fused-z-0540-readback.md"]
+links = ["https://github.com/lmmx/mibz2/pull/4171"]
