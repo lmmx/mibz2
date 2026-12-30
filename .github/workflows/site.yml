@@ -32,11 +32,18 @@ on:
       - "bench/release-decode-parallel-x4/**"
       - "CHANGELOG.md"
       - "docs/conftest.py"
+      - "docs/journal/2026-12-29-count-calibration/**"
       - "docs/journal/bibliography.toml"
       - "docs/scripts/**"
       - "docs/site/**"
+      - "frontier/model/**"
       - "python/**"
+      - "research/cost-map/price-provenance.json"
       - "research/cost-map/results/**"
+      - "research/distillate/checks.tsv"
+      - "research/distillate/results/**"
+      - "research/explorations/core-projector/**"
+      - "research/explorations/model-calibration/results/**"
       - "research/lean-bwt/**"
       - "src/**"
       - "zensical.toml"
@@ -151,6 +158,8 @@ jobs:
           python3 docs/scripts/test_record_release_x4.py
           python3 docs/scripts/release_notes.py
           python3 docs/scripts/test_release_notes.py
+          python3 docs/scripts/performance_model.py
+          python3 docs/scripts/test_performance_model.py
           python3 docs/scripts/render_stages.py --check
           python3 docs/scripts/test_render_stages.py
           python3 docs/scripts/test_build_lean_docs.py

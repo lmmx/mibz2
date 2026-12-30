@@ -7,6 +7,7 @@ docs-bench:
    python3 docs/scripts/bench_history.py
    python3 docs/scripts/bench_release_scaling.py
    python3 docs/scripts/release_notes.py
+   python3 docs/scripts/performance_model.py
 
 # Build the site, serve it and rebuild on change
 docs-serve: docs-bench
@@ -21,6 +22,7 @@ docs-check: docs-build
    python3 docs/scripts/render_stages.py --check
    python3 docs/scripts/test_render_stages.py
    python3 docs/scripts/test_build_lean_docs.py
+   python3 docs/scripts/test_performance_model.py
    uv run --no-project -p 3.13 python docs/scripts/check_site.py
    uv run --no-project -p 3.13 python docs/scripts/check_render.py
    uv run pytest docs/site
