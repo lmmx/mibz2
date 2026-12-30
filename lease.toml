@@ -10,4 +10,4 @@ programmes = ["explore"]
 question = "Does the front-only fused constructor Z, ported onto 0.5.40, pass its frozen i9 rule in one attempt of bench-p-fused-z-0540-i9, and so proceed to a production PR?"
 checkpoint = "claude/project-thread-nln37f"
 base = "6658cec45bd8c70c416c30cd4b1ec2e499937782"
-released = false
+released = true
