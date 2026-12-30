@@ -59,6 +59,27 @@ STEP5_HINDSIGHT = (
     "outline when the projector's prediction was committed, and R4 is a replay of known outcomes."
 )
 
+# The walk was timed before t_phase_sum_us was written (research/projectors/README.md compares them).
+PHASE_AWARE_NOTE = "Post hoc: written after the walk was timed, with no fitted parameter; not part of the frozen prediction."
+
+# What a retrospective case's shown ratios are of, where research/cost-map/plan.py's comments say the
+# recorded "wall" ratio was measured on something narrower.
+RETRO_RATIO_OF = {
+    "v6b_in_context": "predicted wall; measured VM stage net",
+    "residual_elim_row140": "predicted wall; measured construction + walk",
+}
+# Each top-down mode is its own route and thread count.
+TOPDOWN_SCOPES = {
+    "10t_stream": "i9_v0533_10t_stream_stage_counters",
+    "10t_direct": "i9_v0533_10t_direct_stage_counters",
+    "1t": "i9_v0533_1t_stage_counters",
+}
+# The composed stacks that plan.py's COMPOSITION_OVERLAP_ALPHA was fitted to.
+RETRO_FITTED = {
+    "composed_overlap_stack_plus_split_flatq_3780_control",
+    "composed_overlap_stack_plus_split_flatq_retained_rank_3786",
+}
+
 # Stage display order & labels for v0.5.33 top-down PMU slot chart
 STAGE_LABELS = {
     "huffman_scan": "Huffman",
@@ -371,7 +392,7 @@ def parse_chronological_five_cell_models(
             "2026-12-18",
             "frozen_prediction",
             {(c["release"], c["threads"]): c["predictions"]["distillate_projector"] for c in cpu_eval["cells"]},
-            "Committed at ef1670ce before comparison. Cuts MAE 52% vs R4; still wrong sign on 0.5.1.",
+            "Committed at ef1670ce before comparison. W10 walk is the calibration re-trace (frozen i9 prediction: 351.6 µs). Cuts MAE 52% vs R4; still wrong sign on 0.5.1.",
             "research/distillate/results/step5-comparison.tsv",
             walk_w10_us=350.4,
         ),
@@ -509,6 +530,8 @@ def parse_vm_walk(root: Path) -> tuple[dict[str, Any], dict[str, Any]]:
         "mean_measured_over_predicted": round(statistics.mean(ratios), 3),
         "phase_aware_measured_over_predicted": 1.028,
         "phase_aware_source": "research/projectors/README.md (compute projector t_phase_sum_us at 4.0 IPC, zero fitted parameters)",
+        "phase_aware_validation_class": "post_hoc_variant",
+        "phase_aware_note": PHASE_AWARE_NOTE,
         "blocks_inside_overlap_band": in_band,
         "block85": {
             "m": int(b85_p["m"]),
@@ -542,6 +565,7 @@ def parse_vm_walk(root: Path) -> tuple[dict[str, Any], dict[str, Any]]:
             "mae_vs_median_us": round(mae_med, 3),
             "mean_ratio_min_over_pred": round(statistics.mean(ratios), 3),
             "phase_aware_ratio": 1.028,
+            "phase_aware_validation_class": "post_hoc_variant",
             "blocks_in_overlap_band": in_band,
         },
         "cells": [
@@ -561,7 +585,7 @@ def parse_vm_walk(root: Path) -> tuple[dict[str, Any], dict[str, Any]]:
                 "measured_median_us": float(b85_w["median_us"]),
                 "mae_us": round(abs(float(b85_p["prediction_us"]) - float(b85_w["min_us"])), 1),
                 "ratio": float(b85_w["min_over_prediction"]),
-                "note": "Phase-aware t_phase_sum_us at 3.0 IPC = 326.7 us (measured min / predicted = 0.951).",
+                "note": "Post-hoc phase-aware t_phase_sum_us at 3.0 IPC = 326.7 us (measured min / predicted = 0.951).",
             },
         ],
     }
@@ -800,7 +824,7 @@ def parse_core_calibration_and_hazards(root: Path) -> dict[str, Any]:
         "calibration_1t": {
             "scope_id": "i9_v0533_1t_stage_counters",
             "source": "research/explorations/core-projector/calibration/i9-1t-default.txt",
-            "note": "Modelled core loop bottlenecks are static/Callum-profiled mechanisms; i9_backend% and i9_bad_spec% are measured PMU slots.",
+            "note": "Modelled core loop bottlenecks are static/Callgrind-profiled mechanisms; i9_backend% and i9_bad_spec% are measured PMU slots.",
             "stages": stages,
         },
         "static_hazards": {
@@ -814,7 +838,7 @@ def parse_core_calibration_and_hazards(root: Path) -> dict[str, Any]:
             "validation_class": "frozen_prediction",
             "source": "research/explorations/core-projector/oos/SCORE.md",
             "freeze_commit": "9b10511",
-            "verdict": "2/2 misses for host-matched emeraldrapids model; unscored skylake model matched MTF class order (Spearman +0.76).",
+            "verdict": "2/2 misses for host-matched emeraldrapids model; unscored skylake model matched MTF class order (Spearman +0.76) but not Huffman's (+0.07).",
             "rows": oos_rows,
         },
     }
@@ -856,6 +880,7 @@ def parse_machine_observations(root: Path) -> dict[str, Any]:
             "mode": mode,
             "overall": mdata["overall"],
             "unit": "pmu_slot_pct",
+            "scope_id": TOPDOWN_SCOPES[mode],
             "note": "Measured Intel Comet Lake top-down CPU slots (SMT-corrected), not wall-clock fractions.",
             "stages": rows,
         }
@@ -1304,11 +1329,12 @@ def build_historical_snapshots(
         head_status = "unknown"
     else:
         head_status = "current"
+    ref_date = _git(ROOT, "show", "-s", "--format=%cs", ref_commit)[1] or "unknown"
     return [
         {
             "id": "head_current",
             "label": f"v{current_version} (HEAD)",
-            "date": "2026-12-30",
+            "date": ref_date,
             "commit": ref_commit[:8],
             "status": head_status,
             "scope": f"Shipped decoder v{current_version}",
@@ -1632,8 +1658,19 @@ def build_readout(root: Path = ROOT, ref: str = "HEAD") -> dict[str, Any]:
         "summary": {
             "total_cases": len(retro_cases),
             "recombined_regime_note": "Recombined already-measured loops stayed within ~0.01–1.3 pp; novel unmeasured operations were often 30–150%+ optimistic (calibration-record-2026-12-20.md).",
+            "fitted_note": "The two stack + split-flatq overlap cases are the points alpha = 0.1641 was fitted to, so their match is not validation; the worker-kernel-stack case was not in the fit.",
         },
-        "cells": retro_cases,
+        "cells": [
+            {
+                **c,
+                "ratio_of": RETRO_RATIO_OF.get(
+                    c["id"],
+                    "wall" if c["actual_wall_ratio"] is not None or c["pred_stage_ratio"] is None else "stage",
+                ),
+                "validation_class": "calibration_fit" if c["id"] in RETRO_FITTED else "retrospective_replay",
+            }
+            for c in retro_cases
+        ],
     }
 
     scopes = {
@@ -1678,7 +1715,7 @@ def build_readout(root: Path = ROOT, ref: str = "HEAD") -> dict[str, Any]:
             "workers": "1 and 10",
             "threads": "1 and 10",
             "build": "default and jcc32",
-            "placement": "pinned cores, warm",
+            "placement": "unpinned, warm",
             "timing_boundary": "try_walk_settle per block, minimum of 25 reps",
             "decoder_version": "master@9a5bb2f5",
             "decoder_commit": "9a5bb2f5",
@@ -1715,6 +1752,20 @@ def build_readout(root: Path = ROOT, ref: str = "HEAD") -> dict[str, Any]:
             "decoder_version": "v0.5.33",
             "decoder_commit": "3271d52f660922c0d5d08856b407fa67e069f665",
             "trace_identity": "PR #3718 bench-stage-counters-i9",
+            "measurement_identity": "stage-counters-i9/run-20261219T092751Z.tar.gz",
+        },
+        "i9_v0533_10t_direct_stage_counters": {
+            "id": "i9_v0533_10t_direct_stage_counters",
+            "label": "v0.5.33 · i9-10900K · Wikidata ×4 · 10T direct",
+            "machine": "Intel Core i9-10900K (10C/20T, Comet Lake, sysfs_skl SMT-corrected)",
+            "corpus": "Wikidata ×4 (1,724 blocks, 838,800,784 B output)",
+            "route": "mibz2::decode_parallel(&data, 10), direct contiguous route",
+            "workers": 10,
+            "threads": 10,
+            "build": "default",
+            "timing_boundary": "PMU top-down slots & per-stage timers",
+            "decoder_version": "v0.5.33",
+            "decoder_commit": "3271d52f660922c0d5d08856b407fa67e069f665",
             "measurement_identity": "stage-counters-i9/run-20261219T092751Z.tar.gz",
         },
         "i9_v0533_1t_stage_counters": {
@@ -1762,12 +1813,12 @@ def build_readout(root: Path = ROOT, ref: str = "HEAD") -> dict[str, Any]:
             "timing_boundary": "paired kernel medians vs arm A",
             "decoder_version": "sweep branches (frozen 9b10511)",
             "decoder_commit": "9b10511",
-            "trace_identity": "PREDICTIONS.txt frozen before timing",
+            "trace_identity": "PREDICTIONS.txt frozen before any timing was read",
             "measurement_identity": "research/explorations/core-projector/oos/SCORE.md",
         },
         "i9_v0533_cost_map_retrospective": {
             "id": "i9_v0533_cost_map_retrospective",
-            "label": "i9-10900K · Cost-map retrospective validation (0.5.33/0.5.35 era)",
+            "label": "i9-10900K · Cost-map retrospective validation (0.5.33-era prices)",
             "machine": "Intel Core i9-10900K (plus VM kernel checks where noted per row)",
             "corpus": "Wikidata ×4 / ×1 (233 Open blocks) + runs guardrail",
             "route": "1T, 1T fused, 10T stream, 10T par_fused (labelled per row)",
@@ -1776,8 +1827,8 @@ def build_readout(root: Path = ROOT, ref: str = "HEAD") -> dict[str, Any]:
             "build": "default",
             "placement": "per-case scope recorded in row",
             "timing_boundary": "stage or full-decode wall ratio",
-            "decoder_version": "0.5.33–0.5.35",
-            "decoder_commit": "3271d52f / de62367f",
+            "decoder_version": "0.5.33, and a build before 0.5.34 for par_fused",
+            "decoder_commit": "3271d52f / a736fc31",
             "trace_identity": "LeanBwt/Cost.lean per-block counts × i9-prices.json",
             "measurement_identity": "research/cost-map/results/retrospective-validation.json",
         },
@@ -1912,7 +1963,7 @@ def build_readout(root: Path = ROOT, ref: str = "HEAD") -> dict[str, Any]:
             "commit": prov["profile_commit"][:8],
             "validation_class": "calibration_fit",
             "scope_id": "i9_v0533_cost_map_retrospective",
-            "summary": "Call-only decode_parallel anchor, par_fused stages, 8.685 ns 1T long-visit, descriptive first-touch parts; invalidated on HEAD.",
+            "summary": "Call-only decode_parallel anchor, par_fused stages, 8.685 ns 1T long-visit, descriptive first-touch parts.",
             "source_files": [
                 "research/cost-map/results/release-prices.json",
                 "research/cost-map/price-provenance.json",
@@ -2091,7 +2142,7 @@ def render_markdown_summary(data: dict[str, Any]) -> str:
         f"- **VM settled walk (233 Open blocks, warm, 1T):** core issue floor {vm_walk['core_issue_floor_us']} µs, "
         f"memory replay {vm_walk['memory_replay_us']} µs, dependent span {vm_walk['dependent_span_us']} µs, "
         f"full-overlap estimate {vm_walk['full_overlap_us']} µs, no-overlap bound {vm_walk['no_overlap_upper_us']} µs; "
-        f"measured minimum {vm_walk['measured_min_us']} µs (MAE **{vm_walk['mae_vs_min_us']} µs**; phase-aware replay 1.30× → 1.028×).",
+        f"measured minimum {vm_walk['measured_min_us']} µs (MAE **{vm_walk['mae_vs_min_us']} µs**; phase-aware replay 1.30× → 1.028×). {PHASE_AWARE_NOTE}",
         f"- **Archived block 85 combined projector, retrospective replay (Skylake dispatch 4 @ 3.5 GHz):** "
         f"core {b85_skl['all']['core_us']} µs, memory replay {b85_skl['all']['mem_us']} µs, "
         f"miss penalty {b85_skl['all']['miss_penalty_us']} µs (replay minus all-L1), "
@@ -2107,7 +2158,7 @@ def render_markdown_summary(data: dict[str, Any]) -> str:
         f"(mean worker span {st['worker_mean_span_ms']} ms; scanner service {st['scanner_service_ms']} ms, binding station: {st['binding_station']}). "
         "This residual is an accounting residual attributed to waiting on the scanner, not a directly measured memory stall.",
         "",
-        "Stage times are summed over all threads, so they exceed the elapsed time.",
+        "Stage times are summed over all threads, so a stage can exceed the elapsed time.",
         "",
         "| Stage | Summed time, median (ms) | Retiring % | Front-end % | Back-end % | Bad spec % | IPC |",
         "|---|---:|---:|---:|---:|---:|---:|",

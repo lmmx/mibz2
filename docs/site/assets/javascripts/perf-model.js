@@ -380,7 +380,7 @@
         ]),
         el("p", { class: "pm-footnote" }, [
           el("strong", { text: "Phase-aware replay: " }),
-          `${vmWalk.mean_measured_over_predicted.toFixed(2)}× → ${vmWalk.phase_aware_measured_over_predicted.toFixed(3)}× (same archive, zero fitted parameters).`,
+          `${vmWalk.mean_measured_over_predicted.toFixed(2)}× → ${vmWalk.phase_aware_measured_over_predicted.toFixed(3)}× (same archive). ${vmWalk.phase_aware_note}`,
         ])
       );
     } else {
@@ -701,12 +701,13 @@
       accBody = el("div", { style: "display:flex;flex-direction:column;gap:0.75rem" }, [
         el("div", { class: "pm-callout pm-callout--warn" }, [
           el("strong", { text: "Regime & OOS honesty: " }),
-          `${retro.summary.recombined_regime_note} Frozen core-projector OOS on Emerald Rapids (${oos.freeze_commit}): ${oos.verdict}`,
+          `${retro.summary.recombined_regime_note} ${retro.summary.fitted_note} Frozen core-projector OOS on Emerald Rapids (${oos.freeze_commit}): ${oos.verdict}`,
         ]),
         makeTable(
           [
             { label: "Candidate / case" },
             { label: "Scope" },
+            { label: "Class" },
             { label: "Ratio of" },
             { label: "Pred ratio", num: true },
             { label: "Measured ratio", num: true },
@@ -718,7 +719,8 @@
             return [
               c.name,
               c.scope,
-              c.actual_wall_ratio !== null || (c.pred_stage_ratio ?? null) === null ? "wall" : "stage",
+              pill(c.validation_class, validationLabel(c.validation_class)),
+              c.ratio_of,
               p !== null && p !== undefined ? p.toFixed(4) : "—",
               a !== null && a !== undefined ? a.toFixed(4) : "—",
               c.verdict,

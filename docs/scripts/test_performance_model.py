@@ -113,6 +113,21 @@ class TestPerformanceModelReadout(unittest.TestCase):
         self.assertIn("block 85 combined projector, retrospective replay", md)
         self.assertIn(pm.STEP5_HINDSIGHT, md)
 
+    def test_post_hoc_fitted_and_narrower_figures_are_labelled(self) -> None:
+        """Figures written after, fitted to, or narrower than what they sit beside say so."""
+        walk = self.data["projections"]["vm_settled_walk"]
+        self.assertEqual(walk["phase_aware_validation_class"], "post_hoc_variant")
+        self.assertIn(pm.PHASE_AWARE_NOTE, pm.render_markdown_summary(self.data))
+        cells = {c["id"]: c for c in self.evals["cost_map_retrospective_validation"]["cells"]}
+        for ids in (pm.RETRO_FITTED, pm.RETRO_RATIO_OF):
+            self.assertLessEqual(set(ids), set(cells))
+        fitted = {i for i, c in cells.items() if c["validation_class"] == "calibration_fit"}
+        self.assertEqual(fitted, pm.RETRO_FITTED)
+        self.assertNotEqual(cells["v6b_in_context"]["ratio_of"], "wall")
+        self.assertEqual(cells["zorich_mech"]["ratio_of"], "stage")
+        for mode in self.data["machine_observations"]["topdown_slots"]["modes"].values():
+            self.assertIn(mode["scope_id"], self.data["scopes"])
+
     def test_unknown_prices_are_never_shown_as_current(self) -> None:
         """A price git cannot check (a shallow clone) leaves the head snapshot unknown and the gap listed."""
         prov = pm.evaluate_price_provenance(ROOT, "0" * 40, "unknown")

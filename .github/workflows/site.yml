@@ -38,6 +38,8 @@ on:
       - "docs/scripts/**"
       - "docs/site/**"
       - "frontier/model/**"
+      - "frontier/tools/frontier.py"
+      - "frontier/tools/model_pressure.py"
       - "python/**"
       - "research/cost-map/plan.py"
       - "research/cost-map/price-provenance.json"
