@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T11:24:11Z",
+ "at": "2026-12-30T12:44:47Z",
  "commit": "4bec7aef2d999d05c10695f9801b30288438a96e",
  "full": false,
  "live": [
@@ -122,9 +122,10 @@
   },
   "bench-release-0541-wikidata-2t-i9": {
    "key": "9dc313935ce5e8fa1c5f2fbdcaf4093b15d1c1b87b9830b73956985703416a2b",
-   "reused": false,
+   "reused": true,
    "run_id": "52739013682",
    "status": "passed",
+   "validated_at": "4bec7aef2d999d05c10695f9801b30288438a96e",
    "validated_by": "https://github.com/lmmx/mibz2/actions/runs/52739013682"
   },
   "bench-release-decode-parallel": {
