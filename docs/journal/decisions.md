@@ -1056,3 +1056,15 @@ release-preflight-waiver: 1167b7d6c46f031a12facd7c44b9ec3266155620 7260721710205
 - **The rule excepted:** RELEASING §3.4 ships an adopted worker retune in the same release. The §5c sweep at `61e7ae9c` adopted lazy 4/16 over 5/20 at 6 threads pinned one a core (`frontier/deltas/2026-12-30-release-0541-sweep-adopts.md`). That verdict stands as recorded.
 - **Decision:** `TRIMMED_AT_SIX` stays 5 in 0.5.41. The retune is a separate claim, `pinned6-lazy-4-16-retune`. The §3.5 preflight and every publication gate are unchanged, and this entry waives none of them.
 - **Applies:** 0.5.41 only, candidate `4e16f514` against v0.5.40, and that one cell.
+
+## 2026-12-30: one precision recheck of Wikidata at 2 threads for 0.5.41, published only if it clears
+
+- **Source:** Louis, in the project chat on 30 December 2026 (RULES A4, D), in answer to the question on `release-0-5-41`'s claim card.
+- **Observed:** 2026-12-30, 10:22 UTC.
+- **The words, verbatim:**
+
+> I authorise one independently reviewed, prospectively registered precision recheck of the failing 2T Wikidata streaming cell only, using the approximately 640 paired rounds proposed in #4177. Keep the actual VALID FAIL and its receipt intact. Freeze the decision rule before collecting data, retain the exact candidate and base, and balance run order. Publish 0.5.41 only if the recheck clears the ordinary policy. No waiver, full preflight rerun or further retries.
+
+- **The failed result, which stands:** the i9 pre-release gate of `4e16f514` against v0.5.40 read the streaming reader on Wikidata at 2 threads 1.0214 [1.0027, 1.0404] over 12 rounds (`frontier/deltas/2026-12-30-release-0541-preflight-fail.md`).
+- **Decision:** (1) `bench-release-0541-wikidata-2t-i9` runs once, under the rule frozen in #4178. (2) If it reads CLEARED, 0.5.41 may be published at that candidate and its notes report both runs. (3) If it reads anything else, 0.5.41 stays held. (4) There is no third run of the cell and no second preflight. This entry carries no waiver line.
+- **Applies:** `release-0-5-41`, candidate `4e16f514` against v0.5.40. PERFORMANCE-POLICY and the release gate are unchanged.
