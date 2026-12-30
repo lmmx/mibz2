@@ -17,6 +17,7 @@ impl Decoder<'_> {
     fn unlent<'g>(self) -> Decoder<'g> {
         Decoder {
             scratch: self.scratch,
+            joined: self.joined,
             scan: self.scan,
             syms: self.syms,
             #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]

@@ -110,6 +110,11 @@ pub mod crc;
 pub mod dose;
 mod huff;
 mod into;
+// the direct placement's front end for full blocks: its own lookup loop, and the dense literal front
+mod joined;
+#[cfg(join_census)]
+#[doc(hidden)]
+pub use joined::census as join_census;
 // (research only: the phase attribution's per-thread counters, with `phase-counters`)
 // (research only: the lazy kernel's induction, recorded, with `induction-trace`)
 #[cfg(feature = "induction-trace")]

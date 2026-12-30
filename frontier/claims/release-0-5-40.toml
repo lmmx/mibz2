@@ -1,0 +1,37 @@
+id = "release-0-5-40"
+title = "Release 0.5.40: faster whole-output decoding, from scratch frames allocated on first demand"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write", "rust", "workflow-dispatch"]
+priority = 1      # a release is P1, always, once recognised (Louis, 27 November 2026)
+status = "done"
+candidate_pin = "80350326291c860a5082c145cd789277a037312d"
+previous_release = "5678c94bf682455c91e78ab06d4fd605a5ea2119"
+owned_paths = ["bench/release-chain.toml"]
+mechanisms = ["release-0540"]
+needs_louis = ""
+question = """
+Release mibz2 0.5.40 by docs/RELEASING.md (owner direction, 29 December 2026: integrate the exact reviewed green head of the frame-demand production PR once the normal release gates hold, ship 0.5.40 and update History from the actual release evidence).
+
+The candidate is 80350326291c860a5082c145cd789277a037312d, the merge of #4163, the only change to src/ since v0.5.39.
+
+The holder's steps:
+1. Every check on the candidate finishes without failure, or has an equivalent pass under section 2b.
+2. Read the paired Benchmark of v0.5.39 against it.
+3. Run the section 5c sweep registered in docs/journal/2026-12-29-recalibration-0540-registration.md, one attempt.
+4. If it adopts nothing, signal the section 3.5 preflight by hand, one attempt.
+5. On a valid pass, publish, verify, and queue the released-tag History runs.
+
+No new optimisation, no repeat of the research qualification, and no change to the qualified decoder.
+"""
+why = """
+On the i9-10900K a fresh decode_parallel at ten threads takes 7.3% less time on Wikidata x4 and 8.8% less on x1 (verdict FRAMES, evidence b169c1dc), measured on the research build of the same decoder source.
+"""
+stop_test = """
+A failed or missing section 3 gate stops publication: an adoption or VOID in the sweep, a VALID FAIL in the preflight, or a loss in the paired Benchmark outside PERFORMANCE-POLICY section 2. Record it; never re-run to chase a pass.
+"""
+done_when = """
+0.5.40 is on crates.io, PyPI and docs.rs with every section 3 gate recorded, and the released-tag History runs are read back; or a documented hold or revert.
+"""
+premises = ["docs/RELEASING.md", "docs/journal/2026-12-29-recalibration-0540-registration.md", "frontier/deltas/2026-12-29-frame-demand-repeat-readback.md", "frontier/deltas/2026-12-29-frame-demand-production.md"]
+links = ["https://github.com/lmmx/mibz2/pull/4163"]

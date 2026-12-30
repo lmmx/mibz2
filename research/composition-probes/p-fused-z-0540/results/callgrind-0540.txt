@@ -1,0 +1,4 @@
+wikidata S0540-D: Ir=2940693437 {"api_s":15.083884,"cpu_s":14.916258,"rss_kb":255776,"fallback":false,"out":209700196,"hash":"7e03818a3b10adaa"}
+wikidata Z0540-D: Ir=2479914529 {"api_s":12.578488,"cpu_s":12.129418,"rss_kb":257176,"fallback":false,"out":209700196,"hash":"7e03818a3b10adaa"}
+wikidata-h06 S0540-D: Ir=2506377984 {"api_s":15.332730,"cpu_s":14.093426,"rss_kb":167856,"fallback":false,"out":122400000,"hash":"b979f4c3cf71e48b"}
+wikidata-h06 Z0540-D: Ir=2027362991 {"api_s":13.779307,"cpu_s":10.488769,"rss_kb":169696,"fallback":false,"out":122400000,"hash":"b979f4c3cf71e48b"}

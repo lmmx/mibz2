@@ -37,7 +37,7 @@ name = "mibz2"
 readme = "README.md"
 repository = "https://github.com/lmmx/mibz2"
 rust-version = "1.80"
-version = "0.5.39"
+version = "0.5.40"
 
 [lib]
 crate-type = ["cdylib", "rlib"]
@@ -330,6 +330,7 @@ overflow-checks = true
 # examples/ab.rs's arms built by bench/alternatives only (its build.rs sets the cfg)
 [lints.rust]
 unexpected_cfgs = { check-cfg = [
+  "cfg(join_census)",
   "cfg(mibz2_alternatives)",
   "cfg(mibz2_plain_room)",
 ], level = "warn" }

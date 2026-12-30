@@ -6,20 +6,20 @@ use super::Room;
 pub(crate) type Best = Map;
 
 mod sys {
-    use core::ffi::{c_int, c_long, c_void};
+    use core::ffi::{c_int, c_long};
     // On 64-bit Linux `off_t` is `long`. The flag values are those of the architectures in the
     // parent's allow-list; MIPS, for one, has others.
     extern "C" {
         pub fn mmap(
-            addr: *mut c_void,
+            addr: *mut u8,
             len: usize,
             prot: c_int,
             flags: c_int,
             fd: c_int,
             off: c_long,
-        ) -> *mut c_void;
-        pub fn mremap(addr: *mut c_void, old: usize, new: usize, flags: c_int, ...) -> *mut c_void;
-        pub fn munmap(addr: *mut c_void, len: usize) -> c_int;
+        ) -> *mut u8;
+        pub fn mremap(addr: *mut u8, old: usize, new: usize, flags: c_int, ...) -> *mut u8;
+        pub fn munmap(addr: *mut u8, len: usize) -> c_int;
     }
     pub const PROT_READ_WRITE: c_int = 1 | 2;
     pub const MAP_PRIVATE_ANONYMOUS: c_int = 0x02 | 0x20;

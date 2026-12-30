@@ -748,6 +748,13 @@ impl Kernel {
         }
         let need = (5 * ns + 4 * Self::nodes_most(ns)).max(r.m as usize);
         if self.edges.len() < need {
+            // A slightly bigger successive block need not double the
+            // retained arena. Keep geometric growth past 64K words.
+            let cap = self.edges.capacity();
+            if cap >= 65_536 && need > cap {
+                let target = need.max(cap + cap / 8);
+                self.edges.reserve_exact(target - self.edges.len());
+            }
             self.edges.resize(need, 0);
         }
         if !self.rle_meta.enabled {
@@ -760,6 +767,7 @@ impl Kernel {
     /// `queues` and `seat_strips` has copied its `ns` strips. The words are first spelled in
     /// `tape`, which is free after. `None` where any step declines.
     #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+    #[inline(never)]
     fn construct_ranks<Q: outq::Chunks + ?Sized>(
         &mut self,
         r: &crate::runs::ranks::Ranks,
@@ -3877,6 +3885,57 @@ impl OpenCellsOf<false> {
         };
         // (a refused capture starts again from the block's symbols, with no queues)
         let end = Program::edit::<true, _>(&mut self.open, n, m, root, bits, Some(queues))?;
+        let captured = if shelf.wired(lent, tape, Program::pages(m)) {
+            let captured = plan.tape_in(&mut self.open, m, root, bits, end, &mut tape[..]);
+            shelf.taped(lent, tape, plan.framed());
+            captured
+        } else {
+            plan.tape_back(&mut self.open, n, m, root, bits, end, scratch)
+        };
+        if captured.is_some() {
+            kernel_hit!(ProgramCaptured);
+        }
+        captured
+    }
+
+    /// `try_program` where `joined::Front` queued the ranks in the contiguous `queues_buf`
+    /// buffer (`front-ranks`). Returns `queues_buf` to `shelf` as soon as `Program::edit`
+    /// finishes, before `tape_in` runs.
+    #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn try_program_ranks_slice<'f>(
+        &mut self,
+        ranks: &mut crate::runs::ranks::Ranks,
+        n: usize,
+        queues_buf: &mut Vec<u8>,
+        lent: &mut crate::placed::contiguous::Lent<'f>,
+        tape: &mut Vec<&'f mut crate::placed::contiguous::frames::Frame>,
+        scratch: &mut Vec<u8>,
+        plan: &mut Program,
+        k: Kernels,
+        shelf: &crate::placed::contiguous::Shelf<'f>,
+    ) -> Option<usize> {
+        shelf.build(&mut self.open.edges);
+        self.open.rle_meta.enabled = true;
+        shelf.spell(&mut lent.words);
+        let built = self.open.seat_strips(ranks).and_then(|ns| {
+            self.open
+                .construct_ranks(ranks, ns, &queues_buf[..], &mut lent.words, k.avx2)
+        });
+        self.open.rle_meta.enabled = false;
+        let (stats, root, bits) = built?;
+        // (the strips are read where the front left them)
+        shelf.seated(&mut ranks.strips);
+        let m = stats.retained;
+        let queues = outq::PrefixQueues {
+            out: &queues_buf[..],
+            spill: &ranks.queues.spill,
+            heads: ranks.queues.heads.as_ref()?,
+            thin: &ranks.thin.0,
+        };
+        // (a refused capture starts again from the block's symbols, with no queues)
+        let end = Program::edit::<true, _>(&mut self.open, n, m, root, bits, Some(queues))?;
+        shelf.queues_done(queues_buf);
         let captured = if shelf.wired(lent, tape, Program::pages(m)) {
             let captured = plan.tape_in(&mut self.open, m, root, bits, end, &mut tape[..]);
             shelf.taped(lent, tape, plan.framed());
