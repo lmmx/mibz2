@@ -113,7 +113,7 @@ pub(crate) fn swar_u128_has_interior_quartet(arr: [u8; INLINE], len: usize) -> b
     z != 0
 }
 
-/// Fast SWAR-u128 13-byte-stride scan of a newly created unique `LONG` word (`len >= 17`) to
+/// Safe Rust 16-start and 8-start tail scan of a newly created unique `LONG` word (`len >= 17`) to
 /// certify whether it contains any interior quartet (`k + 4 < len`) and count its trailing run
 /// length (`1..=4`). Zero `unsafe`, zero false negatives.
 #[inline]
@@ -131,29 +131,58 @@ pub(crate) fn scan_long_word_flags(bytes: &[u8]) -> u8 {
             }
         }
     }
-    const MASK13: u128 = !0u128 << (13 * 8);
-    const LO: u128 = 0x0101_0101_0101_0101_0101_0101_0101_0101;
-    const HI: u128 = 0x8080_8080_8080_8080_8080_8080_8080_8080;
-    let check16 = |slice: &[u8]| -> bool {
-        let u = u128::from_le_bytes(slice.try_into().unwrap());
-        let d = u ^ (u >> 8);
-        let q = d | (d >> 8) | (d >> 16) | MASK13;
-        (q.wrapping_sub(LO) & !q & HI) != 0
-    };
-    let mut has_int = 0u8;
-    let mut i = 0usize;
-    let limit = len - 17;
-    while i < limit {
-        if check16(&bytes[i..i + 16]) {
-            has_int = 1;
+    let body = &bytes[..len - 1];
+    let n = body.len() - 3;
+    let a = &body[..n];
+    let b = &body[1..n + 1];
+    let c = &body[2..n + 2];
+    let d = &body[3..n + 3];
+    let mut hit = false;
+    let mut ca = a.chunks_exact(16);
+    let mut cb = b.chunks_exact(16);
+    let mut cc = c.chunks_exact(16);
+    let mut cd = d.chunks_exact(16);
+    for (((xa, xb), xc), xd) in (&mut ca).zip(&mut cb).zip(&mut cc).zip(&mut cd) {
+        let mut any = false;
+        for j in 0..16 {
+            any |= (xa[j] == xb[j]) & (xc[j] == xd[j]) & (xa[j] == xc[j]);
+        }
+        if any {
+            hit = true;
             break;
         }
-        i += 13;
     }
-    if has_int == 0 && check16(&bytes[limit..limit + 16]) {
-        has_int = 1;
+    if !hit {
+        let mut ea = ca.remainder().chunks_exact(8);
+        let mut eb = cb.remainder().chunks_exact(8);
+        let mut ec = cc.remainder().chunks_exact(8);
+        let mut ed = cd.remainder().chunks_exact(8);
+        for (((xa, xb), xc), xd) in (&mut ea).zip(&mut eb).zip(&mut ec).zip(&mut ed) {
+            let mut any = false;
+            for j in 0..8 {
+                any |= (xa[j] == xb[j]) & (xc[j] == xd[j]) & (xa[j] == xc[j]);
+            }
+            if any {
+                hit = true;
+                break;
+            }
+        }
+        if !hit {
+            for (((&x0, &x1), &x2), &x3) in ea
+                .remainder()
+                .iter()
+                .zip(eb.remainder())
+                .zip(ec.remainder())
+                .zip(ed.remainder())
+            {
+                if (x0 == x1) & (x2 == x3) & (x0 == x2) {
+                    hit = true;
+                    break;
+                }
+            }
+        }
     }
-    (has_int << 3) | suff
+    (u8::from(hit) << 3) | suff
 }
 
 // ---------------------------------------------------------------------------
@@ -1020,5 +1049,131 @@ impl Prefix<'_> {
         // Every nonempty original packet emits at most its own width.
         debug_assert!(hits.len() < 4096);
         Some(())
+    }
+}
+
+#[cfg(test)]
+mod scan_long_word_flags_tests {
+    use super::scan_long_word_flags;
+
+    fn naive_flags(bytes: &[u8]) -> u8 {
+        let len = bytes.len();
+        assert!(len >= 17);
+        let last = bytes[len - 1];
+        let mut suff = 1u8;
+        while usize::from(suff) < 4 && bytes[len - 1 - usize::from(suff)] == last {
+            suff += 1;
+        }
+        let has_int = bytes[..len - 1]
+            .windows(4)
+            .any(|w| w[0] == w[1] && w[1] == w[2] && w[2] == w[3]);
+        (u8::from(has_int) << 3) | suff
+    }
+
+    #[test]
+    fn scan_long_word_flags_matches_naive_oracle() {
+        // Exhaustive lengths 17..=80 across clean, run-of-3, single interior quartet,
+        // final-byte-only quartet, and combined suffix + interior placements.
+        for len in 17..=80usize {
+            let base: Vec<u8> = (0..len)
+                .map(|i| (i as u8).wrapping_mul(37).wrapping_add(11))
+                .collect();
+            assert_eq!(
+                scan_long_word_flags(&base),
+                naive_flags(&base),
+                "base len={len}"
+            );
+
+            // Every possible run-of-3 placement (must not report interior quartet).
+            for pos in 0..=len - 3 {
+                let mut w = base.clone();
+                let v = 0xA5u8.wrapping_add(pos as u8);
+                w[pos] = v;
+                w[pos + 1] = v;
+                w[pos + 2] = v;
+                if pos > 0 && w[pos - 1] == v {
+                    w[pos - 1] ^= 1;
+                }
+                if pos + 3 < len && w[pos + 3] == v {
+                    w[pos + 3] ^= 1;
+                }
+                assert_eq!(
+                    scan_long_word_flags(&w),
+                    naive_flags(&w),
+                    "triple len={len} pos={pos}"
+                );
+            }
+
+            // Every possible quartet placement, including final-byte-only (pos == len - 4).
+            for pos in 0..=len - 4 {
+                let mut w = base.clone();
+                let v = 0x5Au8.wrapping_add(pos as u8);
+                w[pos..pos + 4].fill(v);
+                if pos > 0 && w[pos - 1] == v {
+                    w[pos - 1] ^= 1;
+                }
+                if pos + 4 < len && w[pos + 4] == v {
+                    w[pos + 4] ^= 1;
+                }
+                assert_eq!(
+                    scan_long_word_flags(&w),
+                    naive_flags(&w),
+                    "quartet len={len} pos={pos}"
+                );
+                // Check exact interior bit at boundary pos == len - 4 vs pos == len - 5.
+                if pos == len - 4 {
+                    let flags = scan_long_word_flags(&w);
+                    assert_eq!(flags & 0x07, 4, "final quartet suffix len={len}");
+                    assert_eq!(flags >> 3, 0, "final quartet is not interior len={len}");
+                } else if pos == len - 5 {
+                    assert_eq!(
+                        scan_long_word_flags(&w) >> 3,
+                        1,
+                        "last interior quartet len={len}"
+                    );
+                }
+            }
+
+            // Suffix runs of length 1..=4 combined with interior quartet or clean body.
+            for suff in 1..=4usize {
+                let mut w = base.clone();
+                let tail = 0xEEu8;
+                w[len - suff..].fill(tail);
+                if w[len - suff - 1] == tail {
+                    w[len - suff - 1] ^= 1;
+                }
+                assert_eq!(
+                    scan_long_word_flags(&w),
+                    naive_flags(&w),
+                    "suffix-only len={len} suff={suff}"
+                );
+                w[0..4].fill(0x33);
+                assert_eq!(
+                    scan_long_word_flags(&w),
+                    naive_flags(&w),
+                    "suffix+interior len={len} suff={suff}"
+                );
+            }
+        }
+
+        // Deterministic pseudo-random words across small and larger lengths, small alphabets.
+        let mut state = 0x9E37_79B9_7F4A_7C15u64;
+        let mut next_u64 = || {
+            state ^= state << 13;
+            state ^= state >> 7;
+            state ^= state << 17;
+            state
+        };
+        for &alpha in &[2u8, 3, 4, 8, 255] {
+            for case in 0..200 {
+                let len = 17 + (next_u64() as usize % 240);
+                let w: Vec<u8> = (0..len).map(|_| (next_u64() as u8) % alpha).collect();
+                assert_eq!(
+                    scan_long_word_flags(&w),
+                    naive_flags(&w),
+                    "random alpha={alpha} case={case} len={len}"
+                );
+            }
+        }
     }
 }

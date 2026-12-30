@@ -12,8 +12,11 @@ use frames::{Frame, Frames, Slab};
 
 use super::{header_level, read48, PAGE, WINDOW_PER_WORKER};
 use crate::bits::Bits;
-use crate::block::{self, CompactItem, Item, ScanScratch, SymBuf, BLOCK_MAGIC, END_MAGIC};
+use crate::block::{
+    self, CompactItem, CompactSymbols, Item, ScanScratch, SymBuf, BLOCK_MAGIC, END_MAGIC, MAX_SYMS,
+};
 use crate::bwt::{InverseBwt, OpenCells};
+use crate::joined::{self, tally, Front, Job};
 use crate::pooled::{find_blocks, last_probe};
 use crate::rle::{self, Run};
 use crate::{crc, mtf, runs, Error, Kernels, Scratch};
@@ -150,8 +153,12 @@ const WORDS: usize = (1 << 19) + 32;
 /// The frames a call can use: the queues of a full block for every worker, and the codes of as many
 /// blocks as can be planned at once where each keeps at most 27% of its rows. Where they keep more, or
 /// a worker holds frames it has not filled, some blocks come up short and take the older buffers.
-fn frames_for(workers: usize, blocks: usize) -> usize {
-    let queues = (900_000 + 16) / frames::BYTES + 257;
+fn frames_for(workers: usize, blocks: usize, joined_able: bool) -> usize {
+    let queues = if joined_able {
+        0
+    } else {
+        (900_000 + 16) / frames::BYTES + 257
+    };
     let codes = 900_000 * 27 / 100 / (frames::BYTES / 2) + 98;
     workers * queues + blocks.min(workers * (WINDOW_PER_WORKER + 1)) * codes
 }
@@ -247,6 +254,11 @@ impl<'f> Shelf<'f> {
         give(&self.strips, strips);
     }
 
+    /// Once `Program::edit` has read the contiguous rank queues
+    pub(crate) fn queues_done(&self, queues: &mut Vec<u8>) {
+        give(&self.queues, queues);
+    }
+
     /// Before the block's words are spelled
     pub(crate) fn spell(&self, words: &mut Vec<u8>) {
         borrow(&self.words, words);
@@ -292,7 +304,10 @@ impl<'f> Shelf<'f> {
 #[derive(Default)]
 struct Decoder<'f> {
     scratch: Scratch<OpenCells>,
-    scan: ScanScratch,
+    /// The tables of the lane, or those of the shipped reader: of the one that had the last block. A worker never has both, which
+    /// would be a tenth more than all it needs for a small file
+    joined: Option<Box<Front>>,
+    scan: Option<ScanScratch>,
     syms: SymBuf,
     /// what `front-ranks` writes. Here and not in `Scratch`, whose layout every other route shares.
     #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
@@ -309,19 +324,147 @@ fn item_window(data: &[u8], bit: u64) -> &[u8] {
 }
 
 impl<'f> Decoder<'f> {
+    /// The block at `bit`, which ends before `until` if it is sound: its symbols, the bit after it, and whether the lane has read them.
+    /// Where it can run it has all blocks but those of all 256 byte values, and tiny ones behind those: such a block is not worth new tables. The shipped
+    /// reader has the others.
+    fn read(
+        &mut self,
+        data: &[u8],
+        bit: u64,
+        until: u64,
+        level: u32,
+        k: Kernels,
+        shelf: &Shelf<'f>,
+    ) -> Option<(CompactSymbols, u64, bool)> {
+        let data = item_window(data, bit);
+        shelf.read(&mut self.syms);
+        if joined::all_bytes(data, bit) {
+            tally!(Wide);
+        } else if self.scan.is_some() && until.saturating_sub(bit) < joined::FULL {
+            tally!(Tiny);
+        } else {
+            if self.joined.is_none() && Front::able(k) {
+                self.scan = None;
+                self.joined = Front::new(k).map(Box::new);
+            }
+            if let Some(front) = &mut self.joined {
+                #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+                borrow(&shelf.strips, &mut self.ranks.strips);
+                borrow(&shelf.queues, &mut self.scratch.rle);
+                let job = Job {
+                    data,
+                    bit,
+                    until,
+                    level,
+                };
+                let to = joined::Place {
+                    queues: &mut self.scratch.rle,
+                    #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+                    ranks: &mut self.ranks,
+                };
+                // What it does not take is malformed, as far as anyone has seen: then the attempt is over. Had it left a sound block, the
+                // decoder behind this pool would still decode it
+                return match front.read(job, mem::take(&mut self.syms), to) {
+                    Ok((b, end)) => Some((b, end, true)),
+                    Err(syms) => {
+                        self.syms = syms;
+                        None
+                    }
+                };
+            }
+        }
+        tally!(Asked);
+        self.joined = None;
+        if self.syms.bytes.capacity() < MAX_SYMS {
+            // (that reader makes room for as many, and a smaller buffer would grow to twice its size)
+            self.syms = SymBuf::default();
+        }
+        let mut br = Bits::at(data, bit);
+        let (CompactItem::Block(b), _) = block::read_item_compact_with_scratch(
+            &mut br,
+            level,
+            mem::take(&mut self.syms),
+            self.scan.get_or_insert_with(ScanScratch::default),
+        )
+        .ok()?
+        else {
+            return None;
+        };
+        if br.overran() {
+            return None;
+        }
+        tally!(Reread);
+        Some((b, br.bit_pos(), false))
+    }
+
+    /// Re-read a block whose symbols were already returned to `shelf.symbols` when the open
+    /// constructor declined. Never speculates on rank queues.
+    #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+    fn reread(
+        &mut self,
+        data: &[u8],
+        bit: u64,
+        until: u64,
+        level: u32,
+        by_lane: bool,
+        shelf: &Shelf<'f>,
+    ) -> Option<(CompactSymbols, u64)> {
+        let data = item_window(data, bit);
+        shelf.read(&mut self.syms);
+        if by_lane {
+            if let Some(front) = &mut self.joined {
+                let mut no_queues = Vec::new();
+                let job = Job {
+                    data,
+                    bit,
+                    until,
+                    level,
+                };
+                let to = joined::Place {
+                    queues: &mut no_queues,
+                    ranks: &mut self.ranks,
+                };
+                return match front.read(job, mem::take(&mut self.syms), to) {
+                    Ok((b, end)) => Some((b, end)),
+                    Err(syms) => {
+                        self.syms = syms;
+                        None
+                    }
+                };
+            }
+        }
+        if self.syms.bytes.capacity() < MAX_SYMS {
+            self.syms = SymBuf::default();
+        }
+        let mut br = Bits::at(data, bit);
+        let (CompactItem::Block(b), _) = block::read_item_compact_with_scratch(
+            &mut br,
+            level,
+            mem::take(&mut self.syms),
+            self.scan.get_or_insert_with(ScanScratch::default),
+        )
+        .ok()?
+        else {
+            return None;
+        };
+        (!br.overran()).then_some((b, br.bit_pos()))
+    }
+
     /// The compact pool's scan and inversion, followed by #2835's RLE1 plan (or directly
     /// settled into `buf.pre` with its verified CRC when `invert_and_unrle_runs` succeeds).
     /// The column path transfers its scratch allocation to the same buffer.
+    #[allow(clippy::too_many_arguments)]
     fn plan(
         &mut self,
         data: &[u8],
         bit: u64,
+        until: u64,
         level: u32,
         buf: &mut Buffer<'f>,
         k: Kernels,
         shelf: &Shelf<'f>,
     ) -> Option<Plan> {
-        let plan = self.plan_block(data, bit, level, buf, k, shelf);
+        let plan = self.plan_block(data, bit, until, level, buf, k, shelf);
         // whatever the block's route left it holding
         give(&shelf.symbols, &mut self.syms.bytes);
         #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
@@ -337,73 +480,115 @@ impl<'f> Decoder<'f> {
         not(all(feature = "front-ranks", target_arch = "x86_64")),
         allow(unused_mut)
     )]
+    #[allow(clippy::too_many_arguments)]
     fn plan_block(
         &mut self,
         data: &[u8],
         bit: u64,
+        until: u64,
         level: u32,
         buf: &mut Buffer<'f>,
         k: Kernels,
         shelf: &Shelf<'f>,
     ) -> Option<Plan> {
-        let mut read = |mut syms: SymBuf| {
-            shelf.read(&mut syms);
-            let mut br = Bits::at(item_window(data, bit), bit);
-            let (CompactItem::Block(b), _) =
-                block::read_item_compact_with_scratch(&mut br, level, syms, &mut self.scan).ok()?
-            else {
-                return None;
-            };
-            (!br.overran()).then_some((b, br))
-        };
-        let (mut b, mut br) = read(mem::take(&mut self.syms))?;
-        let s = &mut self.scratch;
+        let (mut b, mut end, by_lane) = self.read(data, bit, until, level, k, shelf)?;
+        let _ = by_lane; // (unused where there is no rank front)
         #[cfg(feature = "out-scratch-flat")]
         if let Some(prog) = buf.program.as_mut() {
             prog.reset();
         }
         let ptr = b.orig_ptr;
         buf.settled_crc = None;
-        let len = if s.inverse.reads_runs() && runs::takes_runs_compact(&b) {
+        let len = if self.scratch.inverse.reads_runs() && runs::takes_runs_compact(&b) {
             #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
             if b.max_len >= 65_536 {
-                borrow(&shelf.strips, &mut self.ranks.strips);
-                let lent = &mut self.lent;
-                if let Some(n) =
-                    runs::ranks::try_front_in(&b, &mut self.ranks, k, |literals, most| {
-                        shelf.front(lent, literals, most)
-                    })
-                {
-                    shelf.fronted(&mut self.lent, self.ranks.queues.chunks());
-                    if n >= 65_536 {
-                        let program = buf.program.get_or_insert_with(Box::default);
-                        let away = shelf.queued(&mut b.syms);
-                        if let Some(len) = s.inverse.try_program_ranks(
-                            &mut self.ranks,
-                            n,
-                            &mut self.lent,
-                            &mut buf.tape,
-                            &mut buf.pre,
-                            program,
-                            k,
-                            shelf,
-                        ) {
-                            self.syms = b.syms;
-                            return Some(Plan {
-                                end: br.bit_pos(),
-                                level,
-                                len,
-                                crc: b.crc,
-                            });
+                if by_lane && self.joined.is_some() {
+                    let rows = self.joined.as_mut().unwrap().front(
+                        &b,
+                        &mut self.ranks,
+                        &mut self.scratch.rle,
+                        k,
+                    );
+                    if let Some(n) = rows {
+                        if n >= 65_536 {
+                            let program = buf.program.get_or_insert_with(Box::default);
+                            let away = shelf.queued(&mut b.syms);
+                            if let Some(len) = self.scratch.inverse.try_program_ranks_slice(
+                                &mut self.ranks,
+                                n,
+                                &mut self.scratch.rle,
+                                &mut self.lent,
+                                &mut buf.tape,
+                                &mut buf.pre,
+                                program,
+                                k,
+                                shelf,
+                            ) {
+                                tally!(Built);
+                                self.syms = b.syms;
+                                return Some(Plan {
+                                    end,
+                                    level,
+                                    len,
+                                    crc: b.crc,
+                                });
+                            }
+                            tally!(NoRanks);
+                            if away {
+                                // Another block's by now. The same bits give the same symbols.
+                                shelf.refused.store(true, Relaxed);
+                                self.syms = b.syms;
+                                (b, end) = self.reread(data, bit, until, level, true, shelf)?;
+                            }
+                        } else {
+                            tally!(FewRows);
                         }
-                        if away {
-                            // Another block's by now. The same bits give the same symbols.
-                            shelf.refused.store(true, Relaxed);
-                            (b, br) = read(mem::take(&mut b.syms))?;
+                    }
+                } else {
+                    borrow(&shelf.strips, &mut self.ranks.strips);
+                    let lent = &mut self.lent;
+                    if let Some(n) =
+                        runs::ranks::try_front_in(&b, &mut self.ranks, k, |literals, most| {
+                            shelf.front(lent, literals, most)
+                        })
+                    {
+                        shelf.fronted(&mut self.lent, self.ranks.queues.chunks());
+                        if n >= 65_536 {
+                            let program = buf.program.get_or_insert_with(Box::default);
+                            let away = shelf.queued(&mut b.syms);
+                            if let Some(len) = self.scratch.inverse.try_program_ranks(
+                                &mut self.ranks,
+                                n,
+                                &mut self.lent,
+                                &mut buf.tape,
+                                &mut buf.pre,
+                                program,
+                                k,
+                                shelf,
+                            ) {
+                                tally!(Built);
+                                self.syms = b.syms;
+                                return Some(Plan {
+                                    end,
+                                    level,
+                                    len,
+                                    crc: b.crc,
+                                });
+                            }
+                            tally!(NoRanks);
+                            if away {
+                                // Another block's by now. The same bits give the same symbols.
+                                shelf.refused.store(true, Relaxed);
+                                self.syms = b.syms;
+                                (b, end) = self.reread(data, bit, until, level, false, shelf)?;
+                            }
+                        } else {
+                            tally!(FewRows);
                         }
                     }
                 }
             }
+            let s = &mut self.scratch;
             // (small blocks too, so that every buffer lent has been through a full one's growth)
             shelf.build(s.inverse.links());
             let n = runs::front_compact(&b, &mut s.runs, k).ok()?;
@@ -420,7 +605,7 @@ impl<'f> Decoder<'f> {
                 {
                     self.syms = b.syms;
                     return Some(Plan {
-                        end: br.bit_pos(),
+                        end,
                         level,
                         len,
                         crc: b.crc,
@@ -456,6 +641,7 @@ impl<'f> Decoder<'f> {
                 }
             }
         } else {
+            let s = &mut self.scratch;
             let n = mtf::mtf_compact(&b, &mut s.ll, &mut s.counts, k).ok()?;
             if ptr as usize >= n {
                 return None;
@@ -472,7 +658,7 @@ impl<'f> Decoder<'f> {
         };
         self.syms = b.syms;
         Some(Plan {
-            end: br.bit_pos(),
+            end,
             level,
             len,
             crc: b.crc,
@@ -631,7 +817,8 @@ impl<'a, 'f> Pool<'a, 'f> {
         while let Some(job) = self.take() {
             match job {
                 Work::Plan(i, mut buf) => {
-                    let plan = decoder.plan(data, bits[i], levels[i], &mut buf, k, shelf)?;
+                    let until = bits.get(i + 1).copied().unwrap_or(data.len() as u64 * 8);
+                    let plan = decoder.plan(data, bits[i], until, levels[i], &mut buf, k, shelf)?;
                     let mut st = self.state.lock().unwrap();
                     st.plans[i] = Some(plan);
                     st.pending[i] = Some(buf);
@@ -759,13 +946,20 @@ impl<'a, 'f> Decode<'a, 'f> {
                 level
             })
             .collect();
+        let k = Kernels::detect();
+        let mut decoders: Vec<_> = (0..workers).map(|_| Decoder::default()).collect();
+        // The calling thread is there before the others: with tables from the start, it ends the attempt on a malformed first block before
+        // they have made anything. Skip allocation on empty streams with no blocks.
+        if !bits.is_empty() {
+            decoders[0].joined = Front::new(k).map(Box::new);
+        }
         Some(Decode {
             data,
             bits,
             levels,
-            decoders: (0..workers).map(|_| Decoder::default()).collect(),
+            decoders,
             shelf: Shelf::new(frames),
-            k: Kernels::detect(),
+            k,
         })
     }
 
@@ -833,9 +1027,11 @@ fn slab(workers: usize, blocks: usize) -> Slab {
     if let Some(n) = FRAMES.with(|n| n.get()) {
         return Slab::new(n);
     }
+    let joined_able = Front::able(Kernels::detect());
     Slab::new(frames_for(
         workers.clamp(1, MAX_WORKERS).min(blocks.max(1)),
         blocks,
+        joined_able,
     ))
 }
 
@@ -1287,6 +1483,9 @@ mod pooled_contiguous_tests {
         }
     }
 }
+
+#[cfg(all(test, not(miri)))]
+mod pool_tests;
 
 pub(crate) mod budget;
 pub(crate) mod frames;
