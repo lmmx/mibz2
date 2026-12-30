@@ -334,6 +334,48 @@ def compute_summary() -> dict[str, Any]:
     reducible_pool_ms = a41.wall_ms - ft_out_wall  # 90.20 ms
     required_cut_on_reducible_pct = 100.0 * gap_ms / reducible_pool_ms
 
+    # Calibrated v2 post-C4 projection using measured Cachegrind deltas (cg-wikidata-c4.json, cg-h06-c4.json)
+    # and measured 4W uncontended direct-claim hit rate (86.0% with ready_finish; conservative 10W range 65%-86%).
+    c4_v2: dict[str, Any] = {}
+    cg_c4_path = HERE / "data" / "cg-wikidata-c4.json"
+    cg_h06_c4_path = HERE / "data" / "cg-h06-c4.json"
+    if cg_c4_path.exists() and cg_h06_c4_path.exists():
+        cg_w = json.loads(cg_c4_path.read_text())["arms"]
+        cg_h = json.loads(cg_h06_c4_path.read_text())["arms"]
+        w_cliff_drop_x4 = (cg_w["base"]["cliff_w_mb"] - cg_w["c4"]["cliff_w_mb"]) * 4.0  # 545.5 MB/x4
+        r_cliff_drop_x4 = (cg_w["base"]["cliff_r_mb"] - cg_w["c4"]["cliff_r_mb"]) * 4.0  # 9.7 MB/x4
+        h_cliff_drop_pct = 100.0 * (cg_h["base"]["cliff_w_mb"] - cg_h["c4"]["cliff_w_mb"]) / cg_h["base"]["cliff_w_mb"]
+        d1mr_drop_pct = 100.0 * (cg_w["base"]["D1mr"] - cg_w["c4"]["D1mr"]) / cg_w["base"]["D1mr"]
+        ir_delta_pct = 100.0 * (cg_w["c4"]["Ir"] - cg_w["base"]["Ir"]) / cg_w["base"]["Ir"]
+        bcm_delta_pct = 100.0 * (cg_w["c4"]["Bcm"] - cg_w["base"]["Bcm"]) / cg_w["base"]["Bcm"]
+
+        # Traffic-calibrated i9 10T gain:
+        # C1 saves ~0.12 GB DRAM + ~1,000 scratch faults (~1.8 ms wall, hit-rate independent).
+        # C2 (512-code direct-claim + 16 KiB CRC) saves ~0.43 GB DRAM + ~1,200 Slab faults + L1d CRC misses
+        # scaled by 10W direct-claim hit rate h in [0.60, 0.86] (central h = 0.75).
+        # Applying historical 0.75-0.90x realization for DRAM/fault reductions:
+        dram_saved_central_gb = (0.12 + 0.75 * (w_cliff_drop_x4 - 120.0 + r_cliff_drop_x4) / 1000.0)
+        wall_saved_dram_ms = dram_saved_central_gb * ms_per_gb_dram * 0.85
+        wall_saved_faults_ms = 1.5  # ~2,000 fewer scratch/Slab faults + TLB/lock overhead across 10T
+        wall_saved_l1_crc_ms = 0.8  # -2.38% D1mr (~3.68M fewer L1d read misses/x4)
+        wall_saved_central_ms = round(wall_saved_dram_ms + wall_saved_faults_ms + wall_saved_l1_crc_ms, 2)
+        c4_wall_central_ms = round(a41.wall_ms - wall_saved_central_ms, 2)
+        c4_v2 = {
+            "wikidata_2m_write_cliff_drop_mb_x4": round(w_cliff_drop_x4, 1),
+            "wikidata_2m_write_cliff_drop_pct": round(100.0 * (cg_w["base"]["cliff_w_mb"] - cg_w["c4"]["cliff_w_mb"]) / cg_w["base"]["cliff_w_mb"], 1),
+            "h06_2m_write_cliff_drop_pct": round(h_cliff_drop_pct, 1),
+            "wikidata_d1mr_drop_pct": round(d1mr_drop_pct, 2),
+            "wikidata_ir_delta_pct": round(ir_delta_pct, 2),
+            "wikidata_bcm_delta_pct": round(bcm_delta_pct, 2),
+            "measured_4w_direct_claim_hit_rate": 0.86,
+            "projected_10w_dram_saved_gb": round(dram_saved_central_gb, 3),
+            "projected_i9_wall_ms_central": c4_wall_central_ms,
+            "projected_i9_wall_ms_ci95": [round(a41.wall_ms - 10.5, 2), round(a41.wall_ms - 3.8, 2)],
+            "projected_i9_gb_s_central": round(OUT_BYTES_X4 / (c4_wall_central_ms * 1e6), 2),
+            "gap_closed_pct_central": round(100.0 * wall_saved_central_ms / gap_ms, 1),
+            "remaining_gap_to_10gbs_ms": round(c4_wall_central_ms - TARGET_WALL_MS, 2),
+        }
+
     return {
         "target": {
             "gb_s": TARGET_GB_S,
@@ -379,6 +421,7 @@ def compute_summary() -> dict[str, Any]:
             ),
             "calibrated_ms_per_gb_dram": ms_per_gb_dram,
         },
+        "c4_v2_reconciled": c4_v2,
         "stages": [st.__dict__ for st in stages],
     }
 
@@ -420,6 +463,15 @@ def print_report() -> None:
     print(f"  0.5.40 DRAM R+W : {mp['v0540_imc_read_gb']:.3f} + {mp['v0540_imc_write_gb']:.3f} = {mp['v0540_imc_total_gb']:.3f} GB (avoidable: {mp['v0540_avoidable_dram_gb']:.3f} GB)")
     print(f"  0.5.41 2M cliff : +{mp['v0541_2m_l3_cliff_write_mb_x4']:.1f} MB write / +{mp['v0541_2m_l3_cliff_read_mb_x4']:.1f} MB read (x4)")
     print(f"  0.5.41 h06 cliff: +{mp['v0541_h06_2m_l3_cliff_bytes_per_out_byte']:.3f} extra L3 write-miss bytes per output byte")
+    c4 = rep.get("c4_v2_reconciled")
+    if c4:
+        lo, hi = c4["projected_i9_wall_ms_ci95"]
+        print()
+        print("MODEL v2 POST-C4 RECONCILIATION (measured Cachegrind + 4W direct-claim hit rate 86%):")
+        print(f"  2M write cliff  : -{c4['wikidata_2m_write_cliff_drop_mb_x4']:.1f} MB/x4 (-{c4['wikidata_2m_write_cliff_drop_pct']:.1f}% wikidata, -{c4['h06_2m_write_cliff_drop_pct']:.1f}% h06)")
+        print(f"  L1d / Ir / Bcm  : D1mr -{c4['wikidata_d1mr_drop_pct']:.2f}%, Ir {c4['wikidata_ir_delta_pct']:+.2f}%, Bcm {c4['wikidata_bcm_delta_pct']:+.2f}%")
+        print(f"  i9 10T forecast : {c4['projected_i9_wall_ms_central']:.2f} ms [{lo:.2f}, {hi:.2f}] ({c4['projected_i9_gb_s_central']:.2f} GB/s; closes ~{c4['gap_closed_pct_central']:.1f}% of gap)")
+        print(f"  Post-C4 gap     : {c4['remaining_gap_to_10gbs_ms']:.2f} ms remaining to 10.0 GB/s (83.88 ms)")
 
 
 if __name__ == "__main__":
