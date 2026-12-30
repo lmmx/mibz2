@@ -1068,3 +1068,21 @@ release-preflight-waiver: 1167b7d6c46f031a12facd7c44b9ec3266155620 7260721710205
 - **The failed result, which stands:** the i9 pre-release gate of `4e16f514` against v0.5.40 read the streaming reader on Wikidata at 2 threads 1.0214 [1.0027, 1.0404] over 12 rounds (`frontier/deltas/2026-12-30-release-0541-preflight-fail.md`).
 - **Decision:** (1) `bench-release-0541-wikidata-2t-i9` runs once, under the rule frozen in #4178. (2) If it reads CLEARED, 0.5.41 may be published at that candidate and its notes report both runs. (3) If it reads anything else, 0.5.41 stays held. (4) There is no third run of the cell and no second preflight. This entry carries no waiver line.
 - **Applies:** `release-0-5-41`, candidate `4e16f514` against v0.5.40. PERFORMANCE-POLICY and the release gate are unchanged.
+
+## 2026-12-30: 0.5.41 ships with one confirmed streaming loss, by an exception for that release alone
+
+- **Source:** Louis, in the project chat on 30 December 2026 (RULES A4, D), after the question on `release-0-5-41`'s claim card.
+- **Observed:** 2026-12-30, 13:15 UTC.
+- **The words, verbatim:**
+
+> I explicitly authorise publishing mibz2 0.5.41 at the already qualified Z-only candidate 4e16f51447db5de00dfe1b5d7a854b1b9794f120, despite the one confirmed 2-thread Wikidata streaming regression. The 640-pair recheck reads 1.0036 [1.0011, 1.0061], STANDS: approximately 0.36% more time. This very small loss is an acceptable trade-off for the independently qualified approximately 7.1% reduction in fresh whole-output time on Wikidata ×4 (0.9287 [0.9258, 0.9316]), and comparable gains on ×1. Record this as an explicit owner-authorised exception bound to the exact candidate and base, referencing both the original VALID FAIL and the recheck receipt. Do not change their verdicts, loosen correctness or memory gates, rerun either benchmark, or silently generalise the exception to other releases. The earlier no-waiver instruction is superseded only for this specific measured trade-off. Complete the normal publication and release benchmark workflow for 0.5.41, and clearly disclose the small streaming loss in its release notes. Keep the deferred 6-thread retune separate. No further owner decision is needed for this release unless another genuine integrity or qualification issue emerges.
+
+- **The failed results, which stand as recorded:**
+  - The i9 preflight, VALID FAIL: Wikidata at 2 threads 1.0214 [1.0027, 1.0404] over 12 rounds, attempt `bench-release-preflight/20261230T093252Z-3445959c7edb` (`frontier/deltas/2026-12-30-release-0541-preflight-fail.md`).
+  - Its one recheck, STANDS: 1.0036 [1.0011, 1.0061] over 640 rounds, attempt `bench-release-0541-wikidata-2t-i9/20261230T115953Z-b3edc8b80629` (`frontier/deltas/2026-12-30-release-0541-wikidata-2t-stands.md`).
+- **Decision:** an exception to RELEASING §3.5 for that one cell, bound to the candidate and to v0.5.40:
+
+release-preflight-waiver: 4e16f51447db5de00dfe1b5d7a854b1b9794f120 432979e7f2adf298bd5d4d08e7899fe8c97a7235
+
+- **What it does not cover:** any other cell, candidate or release. Correctness and memory gates are unchanged, neither benchmark is run again, and the 0.5.41 release notes state the loss. The 6-thread retune stays with `pinned6-lazy-4-16-retune`.
+- **Supersedes:** "No waiver" in the 10:22 UTC entry above, for this measured trade-off only.
