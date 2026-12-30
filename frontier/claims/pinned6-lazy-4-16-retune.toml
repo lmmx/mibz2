@@ -1,0 +1,24 @@
+id = "pinned6-lazy-4-16-retune"
+title = "Decide the streaming reader's worker count at 6 pinned threads: lazy 4/16 against the shipped 5/20"
+kind = "explore"
+zone = "striated"
+needs = ["shell", "repo-write", "rust"]
+priority = 2
+status = "idea"
+owned_paths = []
+mechanisms = ["trimmed-at-six"]
+needs_louis = ""
+question = """
+0.5.41's section 5c sweep adopted lazy 4/16 over 5/20 at exactly 6 threads pinned one a core. Louis deferred that retune from 0.5.41 because of the pooled text regression (docs/journal/decisions.md, 30 December 2026). Should TRIMMED_AT_SIX in src/parallel.rs go from 5 to 4?
+
+Over twelve sweeps since 21 December, each taken as one observation, 4/16 over 5/20 is 0.956 [0.949, 0.963] on Wikidata x4, 1.026 [1.019, 1.032] on text and 1.002 [0.999, 1.006] on random. Peak memory is about 0.88, 0.83 and 0.92 of 5/20's in the last sweep. Another sweep of the same size will not settle text; a paired run of that cell with a precision and rule fixed first would.
+"""
+why = """
+A 4.4% gain on the principal workload with less memory, in one narrow cell: the streaming reader at 6 threads pinned one a core. Whole-output decode_parallel does not use this trim.
+"""
+stop_test = """
+Text is slower beyond noise and outside PERFORMANCE-POLICY section 2's envelope, which asks for a conservative Wikidata gain of at least three times a text loss above 1.5%. On the pooled figures it is outside (3.7% against 2.6%).
+"""
+done_when = "A registered i9 comparison of this cell is read back, and the retune is adopted with its C6 review or closed."
+premises = ["frontier/deltas/2026-12-30-release-0541-sweep-adopts.md", "docs/journal/decisions.md", "docs/team/PERFORMANCE-POLICY.md"]
+links = ["https://github.com/lmmx/mibz2/pull/4175"]

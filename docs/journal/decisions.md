@@ -1044,3 +1044,15 @@ The waiver covers only that candidate, or a head whose difference from it is ent
 release-preflight-waiver: 1167b7d6c46f031a12facd7c44b9ec3266155620 726072171020517853f96e9714f7ac6af80faf56
 
 - **Applies:** 0.5.38 only, for that candidate against that base and that one cell. PERFORMANCE-POLICY and the gate are unchanged.
+
+## 2026-12-30: 0.5.41 ships without the worker retune its sweep adopted
+
+- **Source:** Louis, in the project chat on 30 December 2026 (RULES A4, D), in answer to the question on `release-0-5-41`'s claim card.
+- **Observed:** 2026-12-30, 09:29 UTC.
+- **The words, verbatim:**
+
+> Ship 0.5.41 with the qualified front-only Z change alone. I approve the specific §3.4 exception to defer the 6-thread 4/16 retune, given the pooled text regression. Keep the existing 5/20 setting, record this decision, and proceed directly through the registered preflight and normal publication gates. Preserve the sweep evidence for separate qualification.
+
+- **The rule excepted:** RELEASING §3.4 ships an adopted worker retune in the same release. The §5c sweep at `61e7ae9c` adopted lazy 4/16 over 5/20 at 6 threads pinned one a core (`frontier/deltas/2026-12-30-release-0541-sweep-adopts.md`). That verdict stands as recorded.
+- **Decision:** `TRIMMED_AT_SIX` stays 5 in 0.5.41. The retune is a separate claim, `pinned6-lazy-4-16-retune`. The §3.5 preflight and every publication gate are unchanged, and this entry waives none of them.
+- **Applies:** 0.5.41 only, candidate `4e16f514` against v0.5.40, and that one cell.

@@ -9,7 +9,7 @@ candidate_pin = "4e16f51447db5de00dfe1b5d7a854b1b9794f120"
 previous_release = "432979e7f2adf298bd5d4d08e7899fe8c97a7235"
 owned_paths = ["bench/release-chain.toml"]
 mechanisms = ["release-0541"]
-needs_louis = "The section 5c sweep adopts lazy 4/16 over 5/20 at 6 pinned threads (frontier/deltas/2026-12-30-release-0541-sweep-adopts.md). Ship 0.5.41 with #4171 alone and leave the retune to a later release (recommended), or put the retune in 0.5.41 and requalify it?"
+needs_louis = ""
 question = """
 Release mibz2 0.5.41 by docs/RELEASING.md (owner direction, 29 December 2026: if the frozen physical result passes, integrate only the front-only Z port and proceed through ordinary 0.5.41 release qualification).
 
@@ -19,7 +19,7 @@ The holder's steps:
 1. Every check on the candidate finishes without failure, or has an equivalent pass under section 2b.
 2. Read the paired Benchmark of v0.5.40 against it.
 3. Run the section 5c sweep registered in docs/journal/2026-12-30-recalibration-0541-registration.md, one attempt.
-4. If it adopts nothing, signal the section 3.5 preflight by hand, one attempt.
+4. The sweep adopted 4/16 at 6 pinned threads. By Louis's exception of 30 December 2026 (docs/journal/decisions.md) that retune is deferred to pinned6-lazy-4-16-retune. Signal the section 3.5 preflight by hand, one attempt.
 5. On a valid pass, publish, verify, and queue the released-tag History runs.
 
 No new optimisation, no position-composed Y or b2v9 constructor, and no change to the qualified decoder.
