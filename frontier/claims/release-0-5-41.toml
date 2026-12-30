@@ -9,7 +9,7 @@ candidate_pin = "4e16f51447db5de00dfe1b5d7a854b1b9794f120"
 previous_release = "432979e7f2adf298bd5d4d08e7899fe8c97a7235"
 owned_paths = ["bench/release-chain.toml"]
 mechanisms = ["release-0541"]
-needs_louis = "0.5.41 is held: the one recheck of Wikidata at 2 threads STANDS at 1.0036 [1.0011, 1.0061]. Choose: repair the streaming loss and qualify a new candidate (recommended), hold 0.5.41, or revert #4171."
+needs_louis = ""
 question = """
 Release mibz2 0.5.41 by docs/RELEASING.md (owner direction, 29 December 2026: if the frozen physical result passes, integrate only the front-only Z port and proceed through ordinary 0.5.41 release qualification).
 
