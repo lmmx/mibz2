@@ -25,7 +25,7 @@ verification hashing; **API call (`api_s`)** times the `decode_parallel` call al
 allocation and return of the contiguous vector. **Wikidata ×4** (`api_s`, from 0.5.30) under
 **Unrestricted** placement has only 10T and 20T requested thread counts measured, both running at
 most 10 production workers on this 10-core CPU; the separately measured **Pinned sweep** (4T, 10T,
-20T) stays separate. **In-memory reader** defaults to **All releases** (`0.5.27`–`0.5.40`) with
+20T) stays separate. **In-memory reader** defaults to **All releases** (`0.5.27`–`0.5.41`) with
 **In-memory, lent** selected and easy switching across all four reader/delivery variants; individual
 releases preserve the four-way comparison. The frozen 0.5.27 research screen is kept separately
 labelled and never blended into release curves; **Text** has only that historical research screen.
@@ -87,7 +87,7 @@ figures are measured on GitHub's runners ([methodology](index.md)).
   `random`, never blending timing boundaries. It defaults to **All releases** overlays, in
   absolute MB/s or relative to the baseline ([below](#whole-output-decode_parallel)).
 - **The in-memory reader.** Under **Release scaling → In-memory reader**, this view defaults to
-  an **All releases** overlay (`0.5.27`–`0.5.40`) of **In-memory, lent**, with controls for all
+  an **All releases** overlay (`0.5.27`–`0.5.41`) of **In-memory, lent**, with controls for all
   four reader/delivery variants (`parallel_in_memory` and `BzReader::parallel`, lent through
   `fill_buf` or read through `Read`). Individual-release mode keeps the four-way comparison. The
   0.5.27 research screen is kept separately labelled; `text` has only that research screen
@@ -243,7 +243,7 @@ From 0.5.27, each release's record comes from `just bench-release-decode-paralle
 runs the new release's and the last release's own `decode_parallel` from their own harness
 builds, beside the release-scaling run and with the same thread counts and rounds (release
 runbook §5). Process wall covers `decode_parallel` returning its buffer plus input reading and
-output verification hashing; `api_s` (available from 0.5.28 onward, covering 0.5.27–0.5.40) times
+output verification hashing; `api_s` (available from 0.5.28 onward, covering 0.5.27–0.5.41) times
 the `decode_parallel` call alone.
 
 **0.5.26's whole-output first-touch** writes ahead of the decoder into the output buffer, so
@@ -266,7 +266,7 @@ The records, with their raw samples and evidence checksum, are in
 
 [`BzReader::parallel_in_memory`](https://github.com/lmmx/mibz2/pull/3364), new in 0.5.27,
 reads a `.bz2` held whole in memory. Under **Release scaling → In-memory reader**, the view
-defaults to **All releases** (`0.5.27`–`0.5.40`) on shared axes with **In-memory, lent**
+defaults to **All releases** (`0.5.27`–`0.5.41`) on shared axes with **In-memory, lent**
 selected, and lets you switch among all four reader/delivery variants:
 
 - **All releases overlay.** Select **In-memory, lent** (default), **In-memory, Read**,
@@ -277,7 +277,7 @@ selected, and lets you switch among all four reader/delivery variants:
   arms together — `Read` (dashed) and `fill_buf` lent (solid) — with paired lent and `Read` 95%
   intervals below.
 - **Corpora and research screen.** **Wikidata ×1** (210 MB) and **Wikidata ×4** (838.8 MB) have
-  full release runs from 0.5.27–0.5.40. The frozen 0.5.27 research screen (`bench-pool-lent-bzreader`,
+  full release runs from 0.5.27–0.5.41. The frozen 0.5.27 research screen (`bench-pool-lent-bzreader`,
   pin `c1e36815`, unpinned, hashing outside clock) is kept separately labelled and never blended
   into release curves; **Text** has only that historical research screen (10 and 20 threads).
 - **What a time covers.** Building the reader over input already in memory, decoding, and
