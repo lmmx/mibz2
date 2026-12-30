@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-release-in-memory/20261230T142705Z-00172d22dc8d",
+ "ended_at": "2026-12-30T14:51:45Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-release-in-memory-20261230T142654Z.log",
+ "outcome": "passed",
+ "pin": "00172d22dc8d9579bd27271138d2410a0934d060",
+ "recipe": "bench-release-in-memory",
+ "schema": 1,
+ "started_at": "2026-12-30T14:27:05Z"
+}
