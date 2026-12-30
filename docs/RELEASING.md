@@ -201,6 +201,20 @@ Apply §2b: satisfy these gates before publication; start independent validation
      not required for an otherwise worthwhile release. Do not use the §5b 3% attribution threshold
      as a regression allowance. Invalid, missing, stale or unread evidence is not a pass.
      Any repeat must follow the existing frozen rule and performance policy, not chase a pass.
+   - **One recheck of one failed primary cell** (Louis, 30 December 2026). PERFORMANCE-POLICY §2
+     allows a flagged primary regression one re-run. When a single primary cell is a VALID FAIL's
+     only failure, Louis may authorise that re-run for the exact candidate and base. Nobody else can.
+     - Register it on master before it runs, with an independent review: the preflight's pair, file,
+       thread count, placement and settle, at least 320 paired rounds in balanced order, and a frozen
+       rule. It is attempted once. A second attempt refuses the release, whatever it read.
+     - Record the authorisation in `docs/journal/decisions.md` under his own words, with the line
+       `release-preflight-recheck: <candidate> <base> <corpus>:<threads> <recipe>`. It waives nothing.
+     - If it clears, commit a new receipt that repeats the preflight's fields and adds
+       `preflight_recheck_recipe`, `_attempt`, `_pin`, `_evidence_commit`, `_bundle` and `_sha256`.
+       `bench/release_recheck.py` then re-judges both archives from their raw samples. It allows the
+       release only if the cell is not slower beyond noise, its half-width is at most 1%, and every
+       primary cell passes the policy with the recheck in place of the failed reading.
+     - The FAIL stays recorded as a FAIL, and the release notes report both runs.
    - If a regression is found, block publication, record the scoped evidence, repair or revert the
      offending change through the normal frontier, then validate the resulting candidate. When
      correcting a known regression, also demonstrate recovery against the last known good release

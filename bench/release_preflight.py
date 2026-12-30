@@ -18,6 +18,8 @@ Fail-closed by design:
   recalibration ordering, and recovery against the last known good tag when correcting a regression).
 - Allows only verified non-performance metadata-only exceptions or explicit owner-authorised waivers
   committed to docs/journal/decisions.md (RULES D / E2) bound to exact candidate and base SHAs.
+- A VALID FAIL on one primary cell allows a release only with that cell's single owner-authorised,
+  registered recheck, re-judged from its own archive (release_recheck.py). The FAIL stays recorded.
 """
 
 from __future__ import annotations
@@ -40,6 +42,7 @@ import tomllib
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import release_inputs  # noqa: E402
+import release_recheck  # noqa: E402  (the one recheck of a failed primary cell, §3.5)
 import primary_tradeoff  # noqa: E402  (PERFORMANCE-POLICY §2 rule 2, shared with the other scorers)
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -797,6 +800,8 @@ def judge_bundle(
         "measurement_contract": contract,
         "runner_commit": runner_commit,
         "recorded_outcome": recorded_outcome,
+        "inputs": build_inputs,
+        "output_hashes": {r["corpus"]: r["hash"] for r in rows} if valid else {},
         "problems": all_problems,
         "regressions": run_verdict["regressions"],
         "recovery_failures": run_verdict["recovery_failures"],
@@ -976,16 +981,10 @@ def detect_known_regression(
     return None
 
 
-def find_owner_exception(
-    decisions_text: str,
-    *,
-    head_sha: str,
-    base_sha: str,
-    repo: Path | None = None,
-) -> dict | None:
-    """Find an explicit owner-authorised §3.5 waiver committed in `docs/journal/decisions.md`."""
-    sections = re.split(r"(?m)^(?=## )", decisions_text)
-    for sec in sections:
+def owner_sections(decisions_text: str) -> list[tuple[str, str]]:
+    """(heading, text) of each decision that carries the owner's own words on the §3.5 gate."""
+    found: list[tuple[str, str]] = []
+    for sec in re.split(r"(?m)^(?=## )", decisions_text):
         if not sec.startswith("## "):
             continue
         lines = sec.splitlines()
@@ -1017,7 +1016,19 @@ def find_owner_exception(
             r"(RELEASING\s*§?\s*3\.5|pre-release-i9-gate|release-preflight)", sec, re.I
         ):
             continue
+        found.append((heading, sec))
+    return found
 
+
+def find_owner_exception(
+    decisions_text: str,
+    *,
+    head_sha: str,
+    base_sha: str,
+    repo: Path | None = None,
+) -> dict | None:
+    """Find an explicit owner-authorised §3.5 waiver committed in `docs/journal/decisions.md`."""
+    for heading, sec in owner_sections(decisions_text):
         # Must explicitly bind exact 40-hex candidate and base SHAs
         m = re.search(r"release-preflight-waiver:\s*([0-9a-f]{40})\s+([0-9a-f]{40})", sec)
         if not m:
@@ -1637,6 +1648,27 @@ def verify_release(
             require_i9=True,
         )
 
+    # 12. A VALID FAIL whose receipt names the failed cell's one recheck (release_recheck.py)
+    if any(key.startswith("preflight_recheck_") for key in receipt):
+        return _verify_recheck(
+            repo,
+            receipt,
+            verdict,
+            recal_problems,
+            decisions=dec_text if rc_dec == 0 and isinstance(dec_text, str) else "",
+            remote=remote,
+            records_ref=records_ref,
+            fetch=fetch,
+            result={
+                "head": head_sha,
+                "base_tag": resolved_tag,
+                "base_sha": base_sha,
+                "candidate_sha": cand_sha,
+                "receipt": receipt["_path"],
+                "verdict": verdict,
+            },
+        )
+
     recorded_outcome = verdict.get("recorded_outcome")
     if (verdict.get("measurement_contract") or recorded_outcome) and recorded_outcome != "VALID PASS":
         recal_problems.append(f"archived measurement outcome is {recorded_outcome or 'missing'}")
@@ -1673,6 +1705,69 @@ def verify_release(
         "candidate_sha": cand_sha,
         "receipt": receipt["_path"],
         "verdict": verdict,
+    }
+
+
+def _verify_recheck(
+    repo: Path,
+    receipt: dict,
+    verdict: dict,
+    recal_problems: list[str],
+    *,
+    decisions: str,
+    remote: str,
+    records_ref: str,
+    fetch: bool,
+    result: dict,
+) -> dict:
+    """Allow a VALID FAIL only when the failed cell's single registered recheck clears."""
+
+    def bundle(commit: str, rel: str) -> tuple[bytes, str | None]:
+        with tempfile.TemporaryDirectory(prefix="mibz2-recheck-") as td:
+            path, sidecar, problems = _extract_evidence_tarball(
+                repo, remote=remote, ev_commit=commit, bundle_rel=rel, tmp_dir=Path(td), fetch=fetch
+            )
+            if problems or path is None:
+                raise release_recheck.Refused("; ".join(problems))
+            return path.read_bytes(), sidecar
+
+    problems = list(recal_problems)
+    recheck = None
+    try:
+        pin = receipt.get("preflight_recheck_pin", "")
+        if SHA40_RE.fullmatch(pin) and not _ensure_commit_present(repo, remote, pin, fetch=fetch):
+            raise release_recheck.Refused(f"the recheck's commit {pin[:12]} is unavailable")
+        recheck = release_recheck.judge(
+            receipt,
+            verdict,
+            candidate=result["candidate_sha"],
+            base=result["base_sha"],
+            inputs=verdict.get("inputs", {}),
+            output_hashes=verdict.get("output_hashes", {}),
+            sections=owner_sections(decisions),
+            git=lambda *args, binary=False: _git(repo, *args, binary=binary),
+            changed=lambda before, after: _changed_paths(repo, before, after),
+            classify=classify_paths,
+            on_master=lambda sha: _git(repo, "merge-base", "--is-ancestor", sha, records_ref)[0] == 0,
+            bundle=bundle,
+            tip=f"refs/remotes/{remote}/evidence",
+            ratio_ci=paired_ratio_ci,
+        )
+    except (release_recheck.Refused, PreflightError) as exc:
+        problems.append(f"recheck: {exc}")
+    if problems or recheck is None:
+        problems += verdict["problems"] + verdict["regressions"]
+        return {**result, "allowed": False, "mode": "rejected", "reason": "; ".join(problems), "problems": problems}
+    return {
+        **result,
+        "allowed": True,
+        "mode": "verified-i9-recheck",
+        "reason": (
+            f"the i9 preflight is a VALID FAIL on {recheck['corpus']} at {recheck['threads']}T alone, and that "
+            f"cell's one registered recheck clears: {recheck['summary']} ({recheck['attempt']})"
+        ),
+        "problems": [],
+        "recheck": recheck,
     }
 
 
