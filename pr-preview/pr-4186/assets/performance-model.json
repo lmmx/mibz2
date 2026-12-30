@@ -1,0 +1,4041 @@
+{
+  "schema": "perf-model-readout/v1",
+  "project": {
+    "name": "mibz2",
+    "repo": "https://github.com/lmmx/mibz2",
+    "subject": "parallel bzip2 decoder",
+    "current_version": "0.5.41",
+    "current_ref": "HEAD",
+    "current_commit": "9c5d9ef8d70909fd37119c6af5c5bd8e95081cc3",
+    "inputs_digest": "66c758c4f272a69b461a45159cd9a321c957a34aa51fc0adc05cb82b4d237670"
+  },
+  "kpis": {
+    "forecast_error_i9_cpu_ratio": {
+      "label": "FORECAST ERROR \u00b7 i9",
+      "old_mae_pp": 30.854,
+      "new_mae_pp": 14.876,
+      "reduction_pct": 51.79,
+      "sublabel": "CPU-ratio MAE \u00b7 five matched validation cells",
+      "scope_id": "i9_step5_release_scaling"
+    },
+    "trace_coverage": {
+      "label": "TRACE COVERAGE",
+      "covered": 233,
+      "total": 233,
+      "sublabel": "Open blocks \u00b7 byte-exact distillate",
+      "scope_id": "vm_settled_walk_233"
+    },
+    "worker_utilisation_i9": {
+      "label": "WORKER TIMED SHARE \u00b7 i9",
+      "timed_pct": 73.0,
+      "timed_ms": 107.89,
+      "residual_ms": 39.85,
+      "sublabel": "0.5.33 streaming \u00b7 eight workers (27% accounting residual)",
+      "scope_id": "i9_v0533_10t_stream_stage_counters"
+    }
+  },
+  "scopes": {
+    "i9_step5_release_scaling": {
+      "id": "i9_step5_release_scaling",
+      "label": "i9-10900K \u00b7 Historical releases 0.5.1 & 0.5.10 (5 matched cells)",
+      "machine": "Intel Core i9-10900K (10C/20T, Comet Lake, 20 MiB L3)",
+      "corpus": "Wikidata \u00d71 (431 blocks, 209.7 MB output, SHA-256 82f65ace)",
+      "route": "BzReader::parallel (0.5.10 Open 6\u20137W; 0.5.1 lazy Cells 10W)",
+      "workers": "6\u20137 Open / 10 lazy",
+      "threads": "8, 10, 20",
+      "build": "default (cargo --release)",
+      "placement": "unpinned (release-scaling runs)",
+      "timing_boundary": "whole-process CPU and wall ratio vs predecessor release",
+      "decoder_version": "0.5.0\u21920.5.1; 0.5.9\u21920.5.10",
+      "decoder_commit": "ef1670ce (step-5 prediction freeze)",
+      "trace_identity": "Lackey whole-worker traces on 10 Open blocks (81\u201399)",
+      "measurement_identity": "docs/journal/2026-12-17-performance-model-proposal/releases.tsv"
+    },
+    "vm_settled_walk_233": {
+      "id": "vm_settled_walk_233",
+      "label": "VM Xeon \u00b7 Settled walk \u00b7 warm \u00b7 1T \u00b7 233 Open blocks",
+      "machine": "4-vCPU Intel Xeon VM (48 KiB L1d, 2 MiB L2, 260 MiB L3, 3.5 GHz)",
+      "corpus": "Wikidata \u00d71 Open blocks (233/431 blocks, mean m=114,024)",
+      "route": "Arena::try_walk_settle (Open out-tail paged tour + fused 8 KiB settle)",
+      "workers": 1,
+      "threads": 1,
+      "build": "default (cargo --release)",
+      "placement": "single worker, warm inputs",
+      "timing_boundary": "try_walk_settle per block, minimum of 25 decodes",
+      "decoder_version": "master@9a5bb2f5",
+      "decoder_commit": "9a5bb2f5",
+      "trace_identity": "byte-exact dstl 1 walk logs (233/233 Open blocks)",
+      "measurement_identity": "research/distillate/results/walktime-vm.tsv"
+    },
+    "i9_settled_walk_233": {
+      "id": "i9_settled_walk_233",
+      "label": "i9-10900K \u00b7 Settled walk \u00b7 warm \u00b7 1W & 10W \u00b7 233 Open blocks",
+      "machine": "Intel Core i9-10900K (10C/20T, Comet Lake)",
+      "corpus": "Wikidata \u00d71 Open blocks (233 blocks)",
+      "route": "Arena::try_walk_settle (1 worker and 10 workers)",
+      "workers": "1 and 10",
+      "threads": "1 and 10",
+      "build": "default and jcc32",
+      "placement": "unpinned, warm",
+      "timing_boundary": "try_walk_settle per block, minimum of 25 reps",
+      "decoder_version": "master@9a5bb2f5",
+      "decoder_commit": "9a5bb2f5",
+      "trace_identity": "predictions frozen at 05c92d65",
+      "measurement_identity": "distillate-i9/run-20261218T105848Z.tar.gz (m3)"
+    },
+    "block85_combined_projector": {
+      "id": "block85_combined_projector",
+      "label": "Block 85 (median Open block) \u00b7 Combined core + memory projector",
+      "machine": "Modelled Skylake (dispatch 4) & Emerald Rapids (dispatch 6) @ 3.5 GHz",
+      "corpus": "Wikidata block 85 (n=900,000, m=101,980, 697,648 access records)",
+      "route": "Open settled walk (all, chase, spell, settle, evac)",
+      "workers": 1,
+      "threads": 1,
+      "build": "default (llvm-mca + Callgrind branch profile)",
+      "placement": "single-core static projection (post-hoc)",
+      "timing_boundary": "static core + memory replay projection (not observed wall)",
+      "decoder_version": "master@9a5bb2f5",
+      "decoder_commit": "9a5bb2f5",
+      "trace_identity": "block85.dstl (697,648 records)",
+      "measurement_identity": "walk-block85.txt (observed VM block 85 kept separate: min 310.6 / p25 381.0 / med 405.3 us)"
+    },
+    "i9_v0533_10t_stream_stage_counters": {
+      "id": "i9_v0533_10t_stream_stage_counters",
+      "label": "v0.5.33 \u00b7 i9-10900K \u00b7 Wikidata \u00d74 \u00b7 10T streaming (8 workers)",
+      "machine": "Intel Core i9-10900K (10C/20T, Comet Lake, sysfs_skl SMT-corrected)",
+      "corpus": "Wikidata \u00d74 (1,724 blocks, 838,800,784 B output)",
+      "route": "BzReader::parallel streaming (1 scanner, 8 workers, 1 feeder, 1 reader)",
+      "workers": 8,
+      "threads": 10,
+      "build": "default (jcc32 also archived)",
+      "placement": "unpinned (10T on 10C/20T)",
+      "timing_boundary": "PMU top-down slots & per-stage wall timers (7 PMU reps / 18 timing reps)",
+      "decoder_version": "v0.5.33",
+      "decoder_commit": "3271d52f660922c0d5d08856b407fa67e069f665",
+      "trace_identity": "PR #3718 bench-stage-counters-i9",
+      "measurement_identity": "stage-counters-i9/run-20261219T092751Z.tar.gz"
+    },
+    "i9_v0533_10t_direct_stage_counters": {
+      "id": "i9_v0533_10t_direct_stage_counters",
+      "label": "v0.5.33 \u00b7 i9-10900K \u00b7 Wikidata \u00d74 \u00b7 10T direct",
+      "machine": "Intel Core i9-10900K (10C/20T, Comet Lake, sysfs_skl SMT-corrected)",
+      "corpus": "Wikidata \u00d74 (1,724 blocks, 838,800,784 B output)",
+      "route": "mibz2::decode_parallel(&data, 10), direct contiguous route",
+      "workers": 10,
+      "threads": 10,
+      "build": "default",
+      "timing_boundary": "PMU top-down slots & per-stage timers",
+      "decoder_version": "v0.5.33",
+      "decoder_commit": "3271d52f660922c0d5d08856b407fa67e069f665",
+      "measurement_identity": "stage-counters-i9/run-20261219T092751Z.tar.gz"
+    },
+    "i9_v0533_1t_stage_counters": {
+      "id": "i9_v0533_1t_stage_counters",
+      "label": "v0.5.33 \u00b7 i9-10900K \u00b7 Wikidata \u00d74 \u00b7 1T stage calibration",
+      "machine": "Intel Core i9-10900K (Comet Lake, 5.294 GHz 1T)",
+      "corpus": "Wikidata \u00d74 (838.8 MB) vs VM Callgrind branch profile (\u00d71)",
+      "route": "1T unfused decode (examples/decode1)",
+      "workers": 1,
+      "threads": 1,
+      "build": "default",
+      "placement": "1 thread",
+      "timing_boundary": "cycles/byte (frequency-free) vs core projector covered loops",
+      "decoder_version": "v0.5.33",
+      "decoder_commit": "3271d52f660922c0d5d08856b407fa67e069f665",
+      "trace_identity": "Callgrind --branch-sim=yes on VM",
+      "measurement_identity": "stage-counters-i9/run-20261219T092751Z.tar.gz (1t default)"
+    },
+    "static_asm_audit_47b4dd2d91": {
+      "id": "static_asm_audit_47b4dd2d91",
+      "label": "Static x86-64 hot-loop hazard audit (master 47b4dd2d91)",
+      "machine": "x86-64 static disassembly (no hardware PMU)",
+      "corpus": "N/A (static binary analysis of examples/bzcat)",
+      "route": "Shipped decoder hot loops (tools/hot_loops.txt)",
+      "workers": null,
+      "threads": null,
+      "build": "release binary at 47b4dd2d91",
+      "placement": "static (unweighted by branch profile)",
+      "timing_boundary": "instruction/hazard counts only",
+      "decoder_version": "master@47b4dd2d91",
+      "decoder_commit": "47b4dd2d91",
+      "trace_identity": "hot_loop_audit.py",
+      "measurement_identity": "research/explorations/core-projector/audit-47b4dd2d91.md"
+    },
+    "vm_emeraldrapids_oos_core_projector": {
+      "id": "vm_emeraldrapids_oos_core_projector",
+      "label": "4-vCPU Emerald Rapids VM \u00b7 Out-of-sample Huffman & MTF sweeps",
+      "machine": "4-vCPU Emerald Rapids VM (Raptor Cove cores)",
+      "corpus": "Wikidata \u00d71",
+      "route": "Huffman & MTF-front kernel arm sweeps (15 paired rounds)",
+      "workers": 1,
+      "threads": 1,
+      "build": "default",
+      "placement": "VM single worker",
+      "timing_boundary": "paired kernel medians vs arm A",
+      "decoder_version": "sweep branches (frozen 9b10511)",
+      "decoder_commit": "9b10511",
+      "trace_identity": "PREDICTIONS.txt frozen before any timing was read",
+      "measurement_identity": "research/explorations/core-projector/oos/SCORE.md"
+    },
+    "i9_v0533_cost_map_retrospective": {
+      "id": "i9_v0533_cost_map_retrospective",
+      "label": "i9-10900K \u00b7 Cost-map retrospective validation (0.5.33-era prices)",
+      "machine": "Intel Core i9-10900K (plus VM kernel checks where noted per row)",
+      "corpus": "Wikidata \u00d74 / \u00d71 (233 Open blocks) + runs guardrail",
+      "route": "1T, 1T fused, 10T stream, 10T par_fused (labelled per row)",
+      "workers": "1\u201310",
+      "threads": "1 or 10",
+      "build": "default",
+      "placement": "per-case scope recorded in row",
+      "timing_boundary": "stage or full-decode wall ratio",
+      "decoder_version": "0.5.33, and a build before 0.5.34 for par_fused",
+      "decoder_commit": "3271d52f / a736fc31",
+      "trace_identity": "LeanBwt/Cost.lean per-block counts \u00d7 i9-prices.json",
+      "measurement_identity": "research/cost-map/results/retrospective-validation.json"
+    },
+    "i9_v0524_ideal_parts_oracle": {
+      "id": "i9_v0524_ideal_parts_oracle",
+      "label": "v0.5.24 \u00b7 i9-10900K \u00b7 Wikidata \u00d74 \u00b7 10T ideal-parts oracle screen",
+      "machine": "Intel Core i9-10900K (10C/20T)",
+      "corpus": "Wikidata \u00d74 (SHA-256 0b820d14, 1,724 blocks, 932 Open)",
+      "route": "Shipped BzReader::parallel (8 lazy workers / 32 slots, 4-lane walk)",
+      "workers": 8,
+      "threads": 10,
+      "build": "default (v0.5.24 baseline)",
+      "placement": "10T requested unpinned",
+      "timing_boundary": "12 complete paired rounds, log-wall oracle contrasts (opportunity only)",
+      "decoder_version": "v0.5.24",
+      "decoder_commit": "ebaec66307e554ae36789f83ec220ef1a539b6d6",
+      "trace_identity": "ideal-screen/run-20261208T010309Z.tar.gz",
+      "measurement_identity": "frontier/model/2026-12-08-wikidata-x4-10T-unpinned-i9-scmrd.jsonl"
+    },
+    "wikidata_count_calibration_holdout": {
+      "id": "wikidata_count_calibration_holdout",
+      "label": "Archived i9/VM walk timings \u00b7 Disjoint window holdout (w00\u201305 \u2192 w06\u201311)",
+      "machine": "i9-10900K (m3 default/jcc32, 1W & 10W) & VM (direct/walk)",
+      "corpus": "Wikidata \u00d71 233 Open blocks split by disjoint source windows (115 strict hold blocks)",
+      "route": "Open settled walk linear regression on block work counts",
+      "workers": "1 and 10",
+      "threads": "1 and 10",
+      "build": "default and jcc32",
+      "placement": "archived m3 timing observations (no new physical run)",
+      "timing_boundary": "per-block RMSE (us) on unseen source windows",
+      "decoder_version": "archived m3 pin + 29 Dec count audit",
+      "decoder_commit": "05c92d65 (m3 archive)",
+      "trace_identity": "probed 1,707,792 vs sealed 1,708,133 vs edited 1,708,051 long visits",
+      "measurement_identity": "docs/journal/2026-12-29-count-calibration/results.txt"
+    }
+  },
+  "model_revisions": [
+    {
+      "id": "ideal_parts_oracle_v0524",
+      "name": "Ideal-parts oracle matrix (S, C, M, R, D)",
+      "date": "2026-12-08",
+      "family": "oracle_screen",
+      "commit": "ebaec663",
+      "validation_class": "oracle_characterisation",
+      "scope_id": "i9_v0524_ideal_parts_oracle",
+      "summary": "Paired warm-oracle contrasts establishing direct and complementary room (C\u00d7S, M\u00d7S). Not a cost predictor.",
+      "source_files": [
+        "frontier/MODEL.md",
+        "frontier/model/receipt.json"
+      ]
+    },
+    {
+      "id": "release_model_v1_r4",
+      "name": "Release model v1 (R4 scratch spill)",
+      "date": "2026-12-17",
+      "family": "analytic_release_model",
+      "commit": "9a2ff28f",
+      "validation_class": "retrospective_replay",
+      "scope_id": "i9_step5_release_scaling",
+      "summary": "30-cell 6-release model; 28/30 direction calls but 30.854 pp CPU-ratio MAE on 5-cell spill set (STOP).",
+      "source_files": [
+        "research/performance-model/REVISIONS.md",
+        "research/performance-model/comparison.tsv"
+      ]
+    },
+    {
+      "id": "distillate_projectors_step4_5",
+      "name": "CFAR-derived distillate + latency/cache projectors",
+      "date": "2026-12-18",
+      "family": "trace_projector",
+      "commit": "ef1670ce",
+      "validation_class": "frozen_prediction",
+      "scope_id": "i9_step5_release_scaling",
+      "summary": "Byte-exact 233/233 walk distillate; cuts 5-cell CPU MAE 52% (30.854 \u2192 14.876 pp); VM walk MAE 78.9 us.",
+      "source_files": [
+        "research/distillate/results/step5-comparison.tsv",
+        "research/distillate/results/prediction-vm-walk.tsv",
+        "research/distillate/results/i9-score.txt"
+      ]
+    },
+    {
+      "id": "model_calibration_20261218",
+      "name": "Projector calibration (settle + spill F=0.131 + L3 queue)",
+      "date": "2026-12-18",
+      "family": "trace_projector",
+      "commit": "5b741d56",
+      "validation_class": "calibration_fit",
+      "scope_id": "i9_step5_release_scaling",
+      "summary": "NOT CALIBRATED: settlement fixes walk level; spill F=0.131 confirmed; no single L3 axis holds walk and 0.5.1.",
+      "source_files": [
+        "research/explorations/model-calibration/results/score.tsv"
+      ]
+    },
+    {
+      "id": "core_projector_oos",
+      "name": "Core projector, out-of-sample Huffman and MTF rankings",
+      "date": "2026-12-19",
+      "family": "core_projector",
+      "commit": "9b10511",
+      "validation_class": "frozen_prediction",
+      "scope_id": "vm_emeraldrapids_oos_core_projector",
+      "summary": "Rankings frozen at 9b10511 before any timing was read; the host-matched emeraldrapids model missed 2/2.",
+      "source_files": [
+        "research/explorations/core-projector/oos/SCORE.md"
+      ]
+    },
+    {
+      "id": "block85_combined_projector",
+      "name": "Combined core/memory projector (block 85)",
+      "date": "2026-12-19",
+      "family": "core_projector",
+      "commit": null,
+      "validation_class": "retrospective_replay",
+      "scope_id": "block85_combined_projector",
+      "summary": "Post-hoc Skylake combine (core 282.9 / mem 254.0 / miss 99.1 / serial 381.9 us); the walk timings predate it.",
+      "source_files": [
+        "research/explorations/core-projector/combine/walk-block85.txt",
+        "docs/journal/2026-12-19-core-projector.md"
+      ]
+    },
+    {
+      "id": "cost_map_0533",
+      "name": "Cost map v0.5.33 (stage-counters-i9)",
+      "date": "2026-12-19",
+      "family": "cost_map",
+      "commit": "3271d52f",
+      "validation_class": "measured_reference",
+      "scope_id": "i9_v0533_10t_stream_stage_counters",
+      "summary": "Per-block Lean counts \u00d7 i9 stage counters; recombined loops within 0.01\u20131.3 pp, novel ops 30\u2013150%+ optimistic.",
+      "source_files": [
+        "research/cost-map/results/i9-stage-counters.json",
+        "research/cost-map/results/i9-prices.json",
+        "research/cost-map/results/retrospective-validation.json"
+      ]
+    },
+    {
+      "id": "cost_map_0535",
+      "name": "Cost map v0.5.35 release overlay",
+      "date": "2026-12-23",
+      "family": "cost_map",
+      "commit": "de62367f",
+      "validation_class": "calibration_fit",
+      "scope_id": "i9_v0533_cost_map_retrospective",
+      "summary": "Call-only decode_parallel anchor, par_fused stages, 8.685 ns 1T long-visit, descriptive first-touch parts.",
+      "source_files": [
+        "research/cost-map/results/release-prices.json",
+        "research/cost-map/price-provenance.json"
+      ]
+    },
+    {
+      "id": "count_calibration_20261229",
+      "name": "Count-calibration disjoint holdout check",
+      "date": "2026-12-29",
+      "family": "calibration_audit",
+      "commit": "count-cal",
+      "validation_class": "held_out_evaluation",
+      "scope_id": "wikidata_count_calibration_holdout",
+      "summary": "Audited 341 missed long visits; disjoint holdout showed ns-scale mixed RMSE shifts, retaining published prices.",
+      "source_files": [
+        "docs/journal/2026-12-29-count-calibration/results.txt"
+      ]
+    }
+  ],
+  "evaluations": [
+    {
+      "id": "step5_i9_cpu_ratio",
+      "title": "Frozen CPU-ratio validation (5 matched historical i9 cells)",
+      "scope_id": "i9_step5_release_scaling",
+      "metric_kind": "ratio_change",
+      "quantity": "cpu_ratio",
+      "unit": "pp",
+      "validation_class": "frozen_prediction",
+      "hindsight_note": "Frozen before scoring, not blind: the releases had already been measured, their ratios were known in outline when the projector's prediction was committed, and R4 is a replay of known outcomes.",
+      "source": "research/distillate/results/step5-comparison.tsv",
+      "models_compared": [
+        {
+          "id": "r4",
+          "label": "Old R4",
+          "validation_class": "retrospective_replay",
+          "commit": "9a2ff28f"
+        },
+        {
+          "id": "distillate_projector",
+          "label": "Projector",
+          "validation_class": "frozen_prediction",
+          "commit": "ef1670ce"
+        }
+      ],
+      "cells": [
+        {
+          "id": "0.5.10-8T-cpu_ratio",
+          "label": "0.5.10 \u00b7 8T",
+          "release": "0.5.10",
+          "threads": 8,
+          "workers": "6 Open",
+          "quantity": "cpu_ratio",
+          "measured": 0.951,
+          "ci95": [
+            0.9464,
+            0.9556
+          ],
+          "predictions": {
+            "r4": 0.6185,
+            "distillate_projector": 0.8783
+          },
+          "error_pp": {
+            "r4": -33.25,
+            "distillate_projector": -7.27
+          },
+          "abs_error_pp": {
+            "r4": 33.25,
+            "distillate_projector": 7.27
+          },
+          "direction_ok": {
+            "r4": true,
+            "distillate_projector": true
+          },
+          "strict_sign_match": {
+            "r4": true,
+            "distillate_projector": true
+          },
+          "recorded_ratio_flag": {
+            "r4": "7.79",
+            "distillate_projector": "2.49"
+          }
+        },
+        {
+          "id": "0.5.10-10T-cpu_ratio",
+          "label": "0.5.10 \u00b7 10T",
+          "release": "0.5.10",
+          "threads": 10,
+          "workers": "7 Open",
+          "quantity": "cpu_ratio",
+          "measured": 0.9064,
+          "ci95": [
+            0.8987,
+            0.9142
+          ],
+          "predictions": {
+            "r4": 0.5253,
+            "distillate_projector": 0.8293
+          },
+          "error_pp": {
+            "r4": -38.11,
+            "distillate_projector": -7.71
+          },
+          "abs_error_pp": {
+            "r4": 38.11,
+            "distillate_projector": 7.71
+          },
+          "direction_ok": {
+            "r4": true,
+            "distillate_projector": true
+          },
+          "strict_sign_match": {
+            "r4": true,
+            "distillate_projector": true
+          },
+          "recorded_ratio_flag": {
+            "r4": "5.06",
+            "distillate_projector": "1.82"
+          }
+        },
+        {
+          "id": "0.5.10-20T-cpu_ratio",
+          "label": "0.5.10 \u00b7 20T",
+          "release": "0.5.10",
+          "threads": 20,
+          "workers": "7 Open",
+          "quantity": "cpu_ratio",
+          "measured": 0.9389,
+          "ci95": [
+            0.897,
+            0.9828
+          ],
+          "predictions": {
+            "r4": 0.524,
+            "distillate_projector": 0.8288
+          },
+          "error_pp": {
+            "r4": -41.49,
+            "distillate_projector": -11.01
+          },
+          "abs_error_pp": {
+            "r4": 41.49,
+            "distillate_projector": 11.01
+          },
+          "direction_ok": {
+            "r4": true,
+            "distillate_projector": true
+          },
+          "strict_sign_match": {
+            "r4": true,
+            "distillate_projector": true
+          },
+          "recorded_ratio_flag": {
+            "r4": "7.79",
+            "distillate_projector": "2.80"
+          }
+        },
+        {
+          "id": "0.5.1-10T-cpu_ratio",
+          "label": "0.5.1 \u00b7 10T",
+          "release": "0.5.1",
+          "threads": 10,
+          "workers": "10 lazy",
+          "quantity": "cpu_ratio",
+          "measured": 1.1038,
+          "ci95": [
+            1.0881,
+            1.1197
+          ],
+          "predictions": {
+            "r4": 1.0068,
+            "distillate_projector": 0.9711
+          },
+          "error_pp": {
+            "r4": -9.7,
+            "distillate_projector": -13.27
+          },
+          "abs_error_pp": {
+            "r4": 9.7,
+            "distillate_projector": 13.27
+          },
+          "direction_ok": {
+            "r4": false,
+            "distillate_projector": false
+          },
+          "strict_sign_match": {
+            "r4": true,
+            "distillate_projector": false
+          },
+          "recorded_ratio_flag": {
+            "r4": "wrong sign",
+            "distillate_projector": "wrong sign"
+          }
+        },
+        {
+          "id": "0.5.1-20T-cpu_ratio",
+          "label": "0.5.1 \u00b7 20T",
+          "release": "0.5.1",
+          "threads": 20,
+          "workers": "10 lazy",
+          "quantity": "cpu_ratio",
+          "measured": 1.2886,
+          "ci95": [
+            1.219,
+            1.3622
+          ],
+          "predictions": {
+            "r4": 0.9714,
+            "distillate_projector": 0.9374
+          },
+          "error_pp": {
+            "r4": -31.72,
+            "distillate_projector": -35.12
+          },
+          "abs_error_pp": {
+            "r4": 31.72,
+            "distillate_projector": 35.12
+          },
+          "direction_ok": {
+            "r4": false,
+            "distillate_projector": false
+          },
+          "strict_sign_match": {
+            "r4": false,
+            "distillate_projector": false
+          },
+          "recorded_ratio_flag": {
+            "r4": "wrong sign",
+            "distillate_projector": "wrong sign"
+          }
+        }
+      ],
+      "summary": {
+        "n_cells": 5,
+        "mae_pp": {
+          "r4": 30.854,
+          "distillate_projector": 14.876
+        },
+        "mae_reduction_pct": 51.79,
+        "direction_errors": {
+          "r4": [
+            "0.5.1 \u00b7 10T",
+            "0.5.1 \u00b7 20T"
+          ],
+          "distillate_projector": [
+            "0.5.1 \u00b7 10T",
+            "0.5.1 \u00b7 20T"
+          ]
+        },
+        "inside_ci95": {
+          "r4": 0,
+          "distillate_projector": 0
+        }
+      }
+    },
+    {
+      "id": "step5_i9_wall_ratio",
+      "title": "Frozen wall-ratio validation (same 5 historical i9 cells, separate metric)",
+      "scope_id": "i9_step5_release_scaling",
+      "metric_kind": "ratio_change",
+      "quantity": "wall_ratio",
+      "unit": "pp",
+      "validation_class": "frozen_prediction",
+      "hindsight_note": "Frozen before scoring, not blind: the releases had already been measured, their ratios were known in outline when the projector's prediction was committed, and R4 is a replay of known outcomes.",
+      "source": "research/distillate/results/step5-comparison.tsv",
+      "models_compared": [
+        {
+          "id": "r4",
+          "label": "Old R4",
+          "validation_class": "retrospective_replay",
+          "commit": "9a2ff28f"
+        },
+        {
+          "id": "distillate_projector",
+          "label": "Projector",
+          "validation_class": "frozen_prediction",
+          "commit": "ef1670ce"
+        }
+      ],
+      "cells": [
+        {
+          "id": "0.5.10-8T-wall_ratio",
+          "label": "0.5.10 \u00b7 8T",
+          "release": "0.5.10",
+          "threads": 8,
+          "workers": "6 Open",
+          "quantity": "wall_ratio",
+          "measured": 0.9409,
+          "ci95": [
+            0.9303,
+            0.9516
+          ],
+          "predictions": {
+            "r4": 0.6764,
+            "distillate_projector": 0.869
+          },
+          "error_pp": {
+            "r4": -26.45,
+            "distillate_projector": -7.19
+          },
+          "abs_error_pp": {
+            "r4": 26.45,
+            "distillate_projector": 7.19
+          },
+          "direction_ok": {
+            "r4": true,
+            "distillate_projector": true
+          },
+          "strict_sign_match": {
+            "r4": true,
+            "distillate_projector": true
+          },
+          "recorded_ratio_flag": {
+            "r4": "5.48",
+            "distillate_projector": "2.22"
+          }
+        },
+        {
+          "id": "0.5.10-10T-wall_ratio",
+          "label": "0.5.10 \u00b7 10T",
+          "release": "0.5.10",
+          "threads": 10,
+          "workers": "7 Open",
+          "quantity": "wall_ratio",
+          "measured": 0.9218,
+          "ci95": [
+            0.9139,
+            0.9298
+          ],
+          "predictions": {
+            "r4": 0.7343,
+            "distillate_projector": 0.822
+          },
+          "error_pp": {
+            "r4": -18.75,
+            "distillate_projector": -9.98
+          },
+          "abs_error_pp": {
+            "r4": 18.75,
+            "distillate_projector": 9.98
+          },
+          "direction_ok": {
+            "r4": true,
+            "distillate_projector": true
+          },
+          "strict_sign_match": {
+            "r4": true,
+            "distillate_projector": true
+          },
+          "recorded_ratio_flag": {
+            "r4": "3.40",
+            "distillate_projector": "2.28"
+          }
+        },
+        {
+          "id": "0.5.10-20T-wall_ratio",
+          "label": "0.5.10 \u00b7 20T",
+          "release": "0.5.10",
+          "threads": 20,
+          "workers": "7 Open",
+          "quantity": "wall_ratio",
+          "measured": 0.9514,
+          "ci95": [
+            0.9145,
+            0.9899
+          ],
+          "predictions": {
+            "r4": 0.7511,
+            "distillate_projector": 0.8314
+          },
+          "error_pp": {
+            "r4": -20.03,
+            "distillate_projector": -12.0
+          },
+          "abs_error_pp": {
+            "r4": 20.03,
+            "distillate_projector": 12.0
+          },
+          "direction_ok": {
+            "r4": true,
+            "distillate_projector": true
+          },
+          "strict_sign_match": {
+            "r4": true,
+            "distillate_projector": true
+          },
+          "recorded_ratio_flag": {
+            "r4": "5.12",
+            "distillate_projector": "3.47"
+          }
+        },
+        {
+          "id": "0.5.1-10T-wall_ratio",
+          "label": "0.5.1 \u00b7 10T",
+          "release": "0.5.1",
+          "threads": 10,
+          "workers": "10 lazy",
+          "quantity": "wall_ratio",
+          "measured": 0.9269,
+          "ci95": [
+            0.9171,
+            0.9367
+          ],
+          "predictions": {
+            "r4": 0.8252,
+            "distillate_projector": 0.8007
+          },
+          "error_pp": {
+            "r4": -10.17,
+            "distillate_projector": -12.62
+          },
+          "abs_error_pp": {
+            "r4": 10.17,
+            "distillate_projector": 12.62
+          },
+          "direction_ok": {
+            "r4": true,
+            "distillate_projector": true
+          },
+          "strict_sign_match": {
+            "r4": true,
+            "distillate_projector": true
+          },
+          "recorded_ratio_flag": {
+            "r4": "2.39",
+            "distillate_projector": "2.72"
+          }
+        },
+        {
+          "id": "0.5.1-20T-wall_ratio",
+          "label": "0.5.1 \u00b7 20T",
+          "release": "0.5.1",
+          "threads": 20,
+          "workers": "10 lazy",
+          "quantity": "wall_ratio",
+          "measured": 0.9222,
+          "ci95": [
+            0.8835,
+            0.9626
+          ],
+          "predictions": {
+            "r4": 0.7924,
+            "distillate_projector": 0.769
+          },
+          "error_pp": {
+            "r4": -12.98,
+            "distillate_projector": -15.32
+          },
+          "abs_error_pp": {
+            "r4": 12.98,
+            "distillate_projector": 15.32
+          },
+          "direction_ok": {
+            "r4": true,
+            "distillate_projector": true
+          },
+          "strict_sign_match": {
+            "r4": true,
+            "distillate_projector": true
+          },
+          "recorded_ratio_flag": {
+            "r4": "2.67",
+            "distillate_projector": "2.97"
+          }
+        }
+      ],
+      "summary": {
+        "n_cells": 5,
+        "mae_pp": {
+          "r4": 17.676,
+          "distillate_projector": 11.422
+        },
+        "mae_reduction_pct": 35.38,
+        "direction_errors": {
+          "r4": [],
+          "distillate_projector": []
+        },
+        "inside_ci95": {
+          "r4": 0,
+          "distillate_projector": 0
+        }
+      }
+    },
+    {
+      "id": "chronological_five_cell_cpu_ratio",
+      "title": "Chronological model revisions on the same 5-cell i9 CPU-ratio set",
+      "scope_id": "i9_step5_release_scaling",
+      "metric_kind": "ratio_change",
+      "unit": "pp",
+      "validation_class": "mixed_labelled_per_revision",
+      "source": "research/distillate/results/step5-comparison.tsv; research/distillate/results/step5-posthoc-i9-summary.tsv; research/explorations/model-calibration/results/score.tsv",
+      "series": [
+        {
+          "id": "r4_v1",
+          "label": "Release model v1 (R4 scratch spill)",
+          "date": "2026-12-17",
+          "validation_class": "retrospective_replay",
+          "mae_pp": 30.854,
+          "lazy_051_right_sign": false,
+          "direction_error_count": 2,
+          "direction_errors": [
+            "0.5.1 \u00b7 10T",
+            "0.5.1 \u00b7 20T"
+          ],
+          "predictions": {
+            "0.5.10-8T": 0.6185,
+            "0.5.10-10T": 0.5253,
+            "0.5.10-20T": 0.524,
+            "0.5.1-10T": 1.0068,
+            "0.5.1-20T": 0.9714
+          },
+          "walk_w10_us": null,
+          "note": "Scratch-size spill assumption; 5\u20138x too optimistic on 0.5.10, misses 0.5.1 CPU rise.",
+          "source": "research/performance-model/predictions.tsv"
+        },
+        {
+          "id": "distillate_frozen",
+          "label": "Distillate projector (frozen step 5)",
+          "date": "2026-12-18",
+          "validation_class": "frozen_prediction",
+          "mae_pp": 14.876,
+          "lazy_051_right_sign": false,
+          "direction_error_count": 2,
+          "direction_errors": [
+            "0.5.1 \u00b7 10T",
+            "0.5.1 \u00b7 20T"
+          ],
+          "predictions": {
+            "0.5.10-8T": 0.8783,
+            "0.5.10-10T": 0.8293,
+            "0.5.10-20T": 0.8288,
+            "0.5.1-10T": 0.9711,
+            "0.5.1-20T": 0.9374
+          },
+          "walk_w10_us": 350.4,
+          "note": "Committed at ef1670ce before comparison. W10 walk is the calibration re-trace (frozen i9 prediction: 351.6 \u00b5s). Cuts MAE 52% vs R4; still wrong sign on 0.5.1.",
+          "source": "research/distillate/results/step5-comparison.tsv"
+        },
+        {
+          "id": "posthoc_l3",
+          "label": "Post-hoc: i9 L3 curve (by core count)",
+          "date": "2026-12-18",
+          "validation_class": "post_hoc_variant",
+          "mae_pp": 13.386,
+          "lazy_051_right_sign": false,
+          "direction_error_count": 1,
+          "direction_errors": [
+            "0.5.1 \u00b7 20T"
+          ],
+          "predictions": {
+            "0.5.10-8T": 0.8629,
+            "0.5.10-10T": 0.8362,
+            "0.5.10-20T": 0.8358,
+            "0.5.1-10T": 1.01,
+            "0.5.1-20T": 0.9745
+          },
+          "walk_w10_us": null,
+          "note": "Turns 0.5.1 10T (1.010) but not 20T (0.975); post-hoc sensitivity only.",
+          "source": "research/distillate/results/step5-posthoc-i9-summary.tsv"
+        },
+        {
+          "id": "posthoc_l3dram",
+          "label": "Post-hoc: i9 L3 + DRAM curves",
+          "date": "2026-12-18",
+          "validation_class": "post_hoc_variant",
+          "mae_pp": 12.218,
+          "lazy_051_right_sign": true,
+          "direction_error_count": 0,
+          "direction_errors": [],
+          "predictions": {
+            "0.5.10-8T": 0.8546,
+            "0.5.10-10T": 0.829,
+            "0.5.10-20T": 0.8286,
+            "0.5.1-10T": 1.0515,
+            "0.5.1-20T": 1.0141
+          },
+          "walk_w10_us": null,
+          "note": "Right sign on both 0.5.1 cells (1.052, 1.014), but over-prices 10-worker walk by >50% (621 vs 404 \u00b5s).",
+          "source": "research/distillate/results/step5-posthoc-i9-summary.tsv"
+        },
+        {
+          "id": "posthoc_l3dram_rate",
+          "label": "Post-hoc: rate-matched L3 + DRAM",
+          "date": "2026-12-18",
+          "validation_class": "post_hoc_variant",
+          "mae_pp": 15.162,
+          "lazy_051_right_sign": false,
+          "direction_error_count": 2,
+          "direction_errors": [
+            "0.5.1 \u00b7 10T",
+            "0.5.1 \u00b7 20T"
+          ],
+          "predictions": {
+            "0.5.10-8T": 0.8638,
+            "0.5.10-10T": 0.8261,
+            "0.5.10-20T": 0.8256,
+            "0.5.1-10T": 0.9745,
+            "0.5.1-20T": 0.9406
+          },
+          "walk_w10_us": null,
+          "note": "Rate-matched core load fixes walk, loses 0.5.1 sign again.",
+          "source": "research/distillate/results/step5-posthoc-i9-summary.tsv"
+        },
+        {
+          "id": "posthoc_l3dram_prefetch",
+          "label": "Post-hoc: L3 + DRAM + stream prefetch",
+          "date": "2026-12-18",
+          "validation_class": "post_hoc_variant",
+          "mae_pp": 11.122,
+          "lazy_051_right_sign": false,
+          "direction_error_count": 3,
+          "direction_errors": [
+            "0.5.10 \u00b7 8T",
+            "0.5.1 \u00b7 10T",
+            "0.5.1 \u00b7 20T"
+          ],
+          "predictions": {
+            "0.5.10-8T": 1.0017,
+            "0.5.10-10T": 0.9576,
+            "0.5.10-20T": 0.9575,
+            "0.5.1-10T": 0.9958,
+            "0.5.1-20T": 0.961
+          },
+          "walk_w10_us": null,
+          "note": "Stream prefetch flips 0.5.10 8T (1.002) and misses 0.5.1 sign.",
+          "source": "research/distillate/results/step5-posthoc-i9-summary.tsv"
+        },
+        {
+          "id": "cal_settle_spill",
+          "label": "Calibration: settle + spill (F=0.131)",
+          "date": "2026-12-18",
+          "validation_class": "calibration_fit",
+          "mae_pp": 17.412,
+          "lazy_051_right_sign": false,
+          "direction_error_count": 5,
+          "direction_errors": [
+            "0.5.10 \u00b7 8T",
+            "0.5.10 \u00b7 10T",
+            "0.5.10 \u00b7 20T",
+            "0.5.1 \u00b7 10T",
+            "0.5.1 \u00b7 20T"
+          ],
+          "predictions": {
+            "0.5.10-8T": 1.0172,
+            "0.5.10-10T": 1.0157,
+            "0.5.10-20T": 1.0157,
+            "0.5.1-10T": 0.9023,
+            "0.5.1-20T": 0.8718
+          },
+          "walk_w10_us": 373.6,
+          "note": "Fixes 1W/10W walk level (371/374 vs 358/404 \u00b5s); 0.5.10 kernel gains vanish, 0.5.1 wrong sign.",
+          "source": "research/explorations/model-calibration/results/score.tsv"
+        },
+        {
+          "id": "cal_all_primary",
+          "label": "Calibration: settle + spill + L3 queue (primary)",
+          "date": "2026-12-18",
+          "validation_class": "calibration_fit",
+          "mae_pp": 10.156,
+          "lazy_051_right_sign": true,
+          "direction_error_count": 3,
+          "direction_errors": [
+            "0.5.10 \u00b7 8T",
+            "0.5.10 \u00b7 10T",
+            "0.5.10 \u00b7 20T"
+          ],
+          "predictions": {
+            "0.5.10-8T": 1.0172,
+            "0.5.10-10T": 1.0157,
+            "0.5.10-20T": 1.0157,
+            "0.5.1-10T": 1.088,
+            "0.5.1-20T": 1.0489
+          },
+          "walk_w10_us": 651.9,
+          "note": "NOT CALIBRATED: gets 0.5.1 sign (1.088, 1.049) only by over-pricing 10W walk to 651.9 \u00b5s (+61%).",
+          "source": "research/explorations/model-calibration/results/score.tsv"
+        },
+        {
+          "id": "cal_rate_settle_spill",
+          "label": "Calibration: settle + spill + rate-matched L3",
+          "date": "2026-12-18",
+          "validation_class": "calibration_fit",
+          "mae_pp": 17.022,
+          "lazy_051_right_sign": false,
+          "direction_error_count": 5,
+          "direction_errors": [
+            "0.5.10 \u00b7 8T",
+            "0.5.10 \u00b7 10T",
+            "0.5.10 \u00b7 20T",
+            "0.5.1 \u00b7 10T",
+            "0.5.1 \u00b7 20T"
+          ],
+          "predictions": {
+            "0.5.10-8T": 1.0172,
+            "0.5.10-10T": 1.0157,
+            "0.5.10-20T": 1.0157,
+            "0.5.1-10T": 0.9123,
+            "0.5.1-20T": 0.8813
+          },
+          "walk_w10_us": 411.1,
+          "note": "Walk within 2% (411.1 vs 404.2 \u00b5s); 0.5.1 back to wrong sign (0.912, 0.881).",
+          "source": "research/explorations/model-calibration/results/score.tsv"
+        }
+      ]
+    },
+    {
+      "id": "vm_settled_walk_absolute_us",
+      "title": "Frozen VM settled-walk absolute time (233 Open blocks)",
+      "scope_id": "vm_settled_walk_233",
+      "metric_kind": "absolute_time",
+      "unit": "us",
+      "validation_class": "frozen_prediction",
+      "source": "research/distillate/results/prediction-vm-walk.tsv; research/distillate/results/walktime-vm.tsv",
+      "summary": {
+        "blocks": 233,
+        "predicted_mean_us": 275.72,
+        "measured_min_mean_us": 354.63,
+        "measured_median_mean_us": 440.57,
+        "mae_us": 78.911,
+        "mae_vs_median_us": 164.856,
+        "mean_ratio_min_over_pred": 1.3,
+        "phase_aware_ratio": 1.028,
+        "phase_aware_validation_class": "post_hoc_variant",
+        "blocks_in_overlap_band": 233
+      },
+      "cells": [
+        {
+          "label": "233 Open blocks \u00b7 mean",
+          "predicted_us": 275.7,
+          "measured_min_us": 354.6,
+          "measured_median_us": 440.6,
+          "mae_us": 78.9,
+          "ratio": 1.3,
+          "note": "Every block falls between full-overlap max(t_mem, t_ins) and no-overlap sum; ~65 us fixed per-byte miss."
+        },
+        {
+          "label": "Block 85 (median m=101,980)",
+          "predicted_us": 242.0,
+          "measured_min_us": 310.6,
+          "measured_median_us": 405.3,
+          "mae_us": 68.6,
+          "ratio": 1.284,
+          "note": "Post-hoc phase-aware t_phase_sum_us at 3.0 IPC = 326.7 us (measured min / predicted = 0.951)."
+        }
+      ]
+    },
+    {
+      "id": "i9_settled_walk_absolute_us",
+      "title": "Frozen i9 settled-walk absolute time (233 Open blocks, 1W and 10W)",
+      "scope_id": "i9_settled_walk_233",
+      "metric_kind": "absolute_time",
+      "unit": "us",
+      "validation_class": "frozen_prediction",
+      "source": "research/distillate/results/i9-score.txt (Measurement 3)",
+      "summary": {
+        "blocks": 233,
+        "w1_measured_us": 358.1,
+        "w1_predicted_us": 325.8,
+        "w1_gap_us": 32.3,
+        "w10_measured_us": 404.2,
+        "w10_predicted_us": 351.6,
+        "w10_gap_us": 52.6,
+        "w10_over_w1_measured": 1.129,
+        "w10_over_w1_predicted": 1.079
+      },
+      "cells": [
+        {
+          "build": "default",
+          "workers": 1,
+          "blocks": 233,
+          "measured_mean_us": 358.1,
+          "predicted_mean_us": 325.8,
+          "ratio": 1.099,
+          "mae_mean_gap_us": 32.3,
+          "in_band": "212/233",
+          "slope_ns_row": 2.685,
+          "pred_slope_ns_row": 3.192,
+          "corr": 0.994,
+          "secondary_ratio": 0.962
+        },
+        {
+          "build": "default",
+          "workers": 10,
+          "blocks": 233,
+          "measured_mean_us": 404.2,
+          "predicted_mean_us": 351.6,
+          "ratio": 1.15,
+          "mae_mean_gap_us": 52.6,
+          "in_band": "232/233",
+          "slope_ns_row": 3.093,
+          "pred_slope_ns_row": 3.345,
+          "corr": 0.985,
+          "secondary_ratio": 1.016
+        }
+      ]
+    },
+    {
+      "id": "count_calibration_disjoint_holdout",
+      "title": "Disjoint held-out count calibration (w00\u201305 \u2192 w06\u201311, 115 strict hold blocks)",
+      "scope_id": "wikidata_count_calibration_holdout",
+      "metric_kind": "absolute_time",
+      "unit": "us",
+      "validation_class": "held_out_evaluation",
+      "source": "docs/journal/2026-12-29-count-calibration/results.txt",
+      "summary": {
+        "train_windows": "w00\u2013w05",
+        "hold_windows": "w06\u2013w11",
+        "strict_hold_blocks": 115,
+        "decision": "Correct the work description (+341 missed long visits); keep published prices unchanged because held-out RMSE shifts are nanosecond-scale and flip sign across targets."
+      },
+      "cells": [
+        {
+          "model": "default-w1-min",
+          "rmse_old_us": 8.83607,
+          "rmse_frozen_us": 8.842707,
+          "rmse_refit_us": 8.839267,
+          "delta_rmse_ns": 3.196986,
+          "delta_mae_ns": 1.778023,
+          "rmse_win": false
+        },
+        {
+          "model": "default-w1-med",
+          "rmse_old_us": 9.3668,
+          "rmse_frozen_us": 9.366836,
+          "rmse_refit_us": 9.363987,
+          "delta_rmse_ns": -2.813214,
+          "delta_mae_ns": -6.868402,
+          "rmse_win": true
+        },
+        {
+          "model": "default-w10-min",
+          "rmse_old_us": 13.376555,
+          "rmse_frozen_us": 13.369203,
+          "rmse_refit_us": 13.37559,
+          "delta_rmse_ns": -0.965473,
+          "delta_mae_ns": -3.623045,
+          "rmse_win": true
+        },
+        {
+          "model": "default-w10-med",
+          "rmse_old_us": 49.0329,
+          "rmse_frozen_us": 49.032432,
+          "rmse_refit_us": 49.03285,
+          "delta_rmse_ns": -0.049775,
+          "delta_mae_ns": -2.011022,
+          "rmse_win": true
+        },
+        {
+          "model": "jcc32-w1-min",
+          "rmse_old_us": 8.844576,
+          "rmse_frozen_us": 8.851193,
+          "rmse_refit_us": 8.847263,
+          "delta_rmse_ns": 2.686801,
+          "delta_mae_ns": -0.607199,
+          "rmse_win": false
+        },
+        {
+          "model": "jcc32-w1-med",
+          "rmse_old_us": 9.436298,
+          "rmse_frozen_us": 9.437588,
+          "rmse_refit_us": 9.43547,
+          "delta_rmse_ns": -0.82758,
+          "delta_mae_ns": -2.244475,
+          "rmse_win": true
+        },
+        {
+          "model": "jcc32-w10-min",
+          "rmse_old_us": 15.475722,
+          "rmse_frozen_us": 15.466093,
+          "rmse_refit_us": 15.469191,
+          "delta_rmse_ns": -6.531225,
+          "delta_mae_ns": -11.146898,
+          "rmse_win": true
+        },
+        {
+          "model": "jcc32-w10-med",
+          "rmse_old_us": 48.850269,
+          "rmse_frozen_us": 48.851183,
+          "rmse_refit_us": 48.852286,
+          "delta_rmse_ns": 2.017146,
+          "delta_mae_ns": 1.686149,
+          "rmse_win": false
+        },
+        {
+          "model": "vm-direct-2",
+          "rmse_old_us": 15.71969,
+          "rmse_frozen_us": 15.722083,
+          "rmse_refit_us": 15.731265,
+          "delta_rmse_ns": 11.575373,
+          "delta_mae_ns": 5.246881,
+          "rmse_win": false
+        },
+        {
+          "model": "vm-direct-3",
+          "rmse_old_us": 15.88419,
+          "rmse_frozen_us": 15.882201,
+          "rmse_refit_us": 15.892388,
+          "delta_rmse_ns": 8.197258,
+          "delta_mae_ns": 7.182801,
+          "rmse_win": false
+        },
+        {
+          "model": "vm-walk-3",
+          "rmse_old_us": 30.920454,
+          "rmse_frozen_us": 30.93516,
+          "rmse_refit_us": 30.928609,
+          "delta_rmse_ns": 8.154788,
+          "delta_mae_ns": 7.89913,
+          "rmse_win": false
+        },
+        {
+          "model": "default-w1-min-2",
+          "rmse_old_us": 9.243932,
+          "rmse_frozen_us": 9.250385,
+          "rmse_refit_us": 9.246794,
+          "delta_rmse_ns": 2.86258,
+          "delta_mae_ns": 9.20478,
+          "rmse_win": false
+        }
+      ]
+    },
+    {
+      "id": "cost_map_retrospective_validation",
+      "title": "Cost-map retrospective validation (18 historical candidates & controls)",
+      "scope_id": "i9_v0533_cost_map_retrospective",
+      "metric_kind": "ratio_change",
+      "unit": "pp",
+      "validation_class": "retrospective_replay",
+      "source": "research/cost-map/results/retrospective-validation.json",
+      "summary": {
+        "total_cases": 18,
+        "recombined_regime_note": "Recombined already-measured loops stayed within ~0.01\u20131.3 pp; novel unmeasured operations were often 30\u2013150%+ optimistic (calibration-record-2026-12-20.md).",
+        "fitted_note": "The two stack + split-flatq overlap cases are the points alpha = 0.1641 was fitted to, so their match is not validation; the worker-kernel-stack case was not in the fit."
+      },
+      "cells": [
+        {
+          "id": "zorich_naive",
+          "name": "Zorich batching (#3696) \u2014 naive batch count",
+          "scope": "elim kernel / 1T decode",
+          "mode": "1t",
+          "pred_stage_ratio": 0.6162291071087348,
+          "actual_stage_ratio": 1.246,
+          "pred_wall_ratio": 0.9643783392355746,
+          "actual_wall_ratio": null,
+          "breakeven": "<= 1.623x step price",
+          "actual_price_ratio": "2.02-2.07x step price (FAILS break-even)",
+          "verdict": "WRONG SIGN (naive); break-even flags why (2.02x > 1.623x)",
+          "ratio_of": "stage",
+          "validation_class": "retrospective_replay"
+        },
+        {
+          "id": "zorich_mech",
+          "name": "Zorich batching (#3696) \u2014 calibrated Z impl",
+          "scope": "elim kernel (Z vs B)",
+          "mode": "1t",
+          "pred_stage_ratio": 1.255,
+          "actual_stage_ratio": 1.264,
+          "pred_wall_ratio": 1.0132316939073573,
+          "actual_wall_ratio": null,
+          "breakeven": "n/a (price-only)",
+          "actual_price_ratio": "Z/B=1.246x (VM), 1.273x/1.254x (#3696)",
+          "verdict": "MATCH (+0.7 pp on kernel)",
+          "ratio_of": "stage",
+          "validation_class": "retrospective_replay"
+        },
+        {
+          "id": "v6_kernel_naive",
+          "name": "V6 (#3733 kernel-only -> 1T full decode)",
+          "scope": "1T streaming wall (i9)",
+          "mode": "1t_fused",
+          "pred_stage_ratio": 0.7303,
+          "actual_stage_ratio": 0.78,
+          "pred_wall_ratio": 0.9705570639038777,
+          "actual_wall_ratio": 0.9938523666013651,
+          "actual_ci": [
+            0.9842397287957101,
+            1.003558886824971
+          ],
+          "actual_cycles_ratio": 0.997429842552219,
+          "breakeven": "n/a (omits elim_construct)",
+          "verdict": "OVERPREDICTS by 2.3 pp (omitted +62% elim_construct memset)",
+          "ratio_of": "wall",
+          "validation_class": "retrospective_replay"
+        },
+        {
+          "id": "v6_in_context_1t",
+          "name": "V6 in context (#3747, 1T default, loop+construct)",
+          "scope": "1T streaming wall & cycles (i9)",
+          "mode": "1t_fused",
+          "pred_stage_ratio": 0.9751806551608063,
+          "actual_stage_ratio": 0.9752196440639785,
+          "pred_wall_ratio": 0.9964760396829155,
+          "actual_wall_ratio": 0.9938523666013651,
+          "actual_ci": [
+            0.9842397287957101,
+            1.003558886824971
+          ],
+          "actual_cycles_ratio": 0.997429842552219,
+          "breakeven": "construct overhead <= +57% to break even",
+          "verdict": "MATCH (pred 0.9965 vs i9 cycles 0.9974, wall 0.9939)",
+          "ratio_of": "wall",
+          "validation_class": "retrospective_replay"
+        },
+        {
+          "id": "v6_in_context_10t",
+          "name": "V6 in context (#3747, 10T stream)",
+          "scope": "10T streaming wall (i9)",
+          "mode": "10t_stream",
+          "pred_stage_ratio": null,
+          "actual_stage_ratio": null,
+          "pred_wall_ratio": 1.0,
+          "actual_wall_ratio": 0.9957832639849561,
+          "actual_ci": [
+            0.9577346395971897,
+            1.0353434738975085
+          ],
+          "breakeven": "scanner-bound (kappa=0)",
+          "verdict": "MATCH (pred 1.0000 vs actual 0.9958, 0 inside CI)",
+          "ratio_of": "wall",
+          "validation_class": "retrospective_replay"
+        },
+        {
+          "id": "v6b_in_context",
+          "name": "V6b direct stores (#3747 VM stage net & wall)",
+          "scope": "1T decode",
+          "mode": "1t_fused",
+          "pred_stage_ratio": 0.8908599929613885,
+          "actual_stage_ratio": 0.8907411579184501,
+          "pred_wall_ratio": 0.9845038192465484,
+          "actual_wall_ratio": 0.986,
+          "breakeven": "n/a",
+          "verdict": "MATCH (pred 0.9845 vs VM stage net 0.986, wall 0.970 [0.951,0.991])",
+          "ratio_of": "predicted wall; measured VM stage net",
+          "validation_class": "retrospective_replay"
+        },
+        {
+          "id": "fused_settle_1t",
+          "name": "Fused settle (1T spelling+rle1+crc -> L1 spell_settle)",
+          "scope": "1T decode (i9)",
+          "mode": "1t -> 1t_fused",
+          "pred_stage_ratio": 0.8502408383150777,
+          "actual_stage_ratio": 0.847345350129853,
+          "pred_wall_ratio": 0.8502408383150777,
+          "actual_wall_ratio": 0.847345350129853,
+          "actual_cycles_ratio": 0.86250434725689,
+          "breakeven": "n/a (machine/layout lever)",
+          "verdict": "MATCH (pred 0.8502 vs m3-anchored 0.8473, #3747 1T cyc 0.863)",
+          "ratio_of": "wall",
+          "validation_class": "retrospective_replay"
+        },
+        {
+          "id": "spelling_t5",
+          "name": "Spelling T5 (#3733 i9 kernel -> 1T decode)",
+          "scope": "1T decode",
+          "mode": "1t_fused",
+          "pred_stage_ratio": 0.9125,
+          "actual_stage_ratio": 0.91,
+          "pred_wall_ratio": 0.9850693585995025,
+          "actual_wall_ratio": 0.979,
+          "breakeven": "n/a",
+          "verdict": "MATCH (pred 0.9851 vs VM def 0.979 [0.957,1.001], jcc32 1.00)",
+          "ratio_of": "wall",
+          "validation_class": "retrospective_replay"
+        },
+        {
+          "id": "idea4_fanout1",
+          "name": "Idea 4 fanout-1 pullback (#3654 actual counts)",
+          "scope": "1T decode (construction vs walk)",
+          "mode": "1t_fused",
+          "pred_stage_ratio": null,
+          "actual_stage_ratio": null,
+          "pred_wall_ratio": 1.1995406400941337,
+          "actual_wall_ratio": null,
+          "breakeven": "added work <= 0.25x base",
+          "verdict": "MATCH DIRECTION (pred 1.200x SLOWER; #3654 LOST on strips)",
+          "ratio_of": "wall",
+          "validation_class": "retrospective_replay"
+        },
+        {
+          "id": "residual_elim_row140",
+          "name": "Residual elimination LIMIT 1->0 (dead-end row 140)",
+          "scope": "C+E (construction vs walk)",
+          "mode": "1t_fused",
+          "pred_stage_ratio": 13.70080916690285,
+          "actual_stage_ratio": 8.26,
+          "pred_wall_ratio": 2.409839857352641,
+          "actual_wall_ratio": 1.59,
+          "breakeven": "construction <= 0.073x (cost/saving = 13.70x)",
+          "verdict": "MATCH (pred cost/saving 13.70x vs measured 8.26x; STOP)",
+          "ratio_of": "predicted wall; measured construction + walk",
+          "validation_class": "retrospective_replay"
+        },
+        {
+          "id": "limit_sweep_limit_4",
+          "name": "LIMIT sweep: limit_4 vs limit_16 (rauzy-census)",
+          "scope": "C+E ratio (233 Open blks)",
+          "mode": "1t_fused",
+          "pred_stage_ratio": 1.2639548273084409,
+          "actual_stage_ratio": 1.0964,
+          "pred_wall_ratio": 1.187549815851214,
+          "actual_wall_ratio": null,
+          "breakeven": "Added work must cost <= 0.366x baseline price (saving 103.0 ms vs +281.4 ms added CPU on x4)",
+          "verdict": "pred C+E 1.2640x vs measured 1.0964x (err +16.8 pp)",
+          "ratio_of": "stage",
+          "validation_class": "retrospective_replay"
+        },
+        {
+          "id": "limit_sweep_limit_8",
+          "name": "LIMIT sweep: limit_8 vs limit_16 (rauzy-census)",
+          "scope": "C+E ratio (233 Open blks)",
+          "mode": "1t_fused",
+          "pred_stage_ratio": 1.1049643134859437,
+          "actual_stage_ratio": 1.0183,
+          "pred_wall_ratio": 1.07458108596072,
+          "actual_wall_ratio": null,
+          "breakeven": "Added work must cost <= 0.483x baseline price (saving 66.4 ms vs +137.3 ms added CPU on x4)",
+          "verdict": "pred C+E 1.1050x vs measured 1.0183x (err +8.7 pp)",
+          "ratio_of": "stage",
+          "validation_class": "retrospective_replay"
+        },
+        {
+          "id": "limit_sweep_limit_32",
+          "name": "LIMIT sweep: limit_32 vs limit_16 (rauzy-census)",
+          "scope": "C+E ratio (233 Open blks)",
+          "mode": "1t_fused",
+          "pred_stage_ratio": 0.9881357222401848,
+          "actual_stage_ratio": 1.071,
+          "pred_wall_ratio": 0.9915699851684818,
+          "actual_wall_ratio": null,
+          "breakeven": "Added work must cost <= 1.110x baseline price (saving 80.9 ms vs +72.8 ms added CPU on x4)",
+          "verdict": "pred C+E 0.9881x vs measured 1.0710x (err -8.3 pp)",
+          "ratio_of": "stage",
+          "validation_class": "retrospective_replay"
+        },
+        {
+          "id": "limit_sweep_limit_64",
+          "name": "LIMIT sweep: limit_64 vs limit_16 (rauzy-census)",
+          "scope": "C+E ratio (233 Open blks)",
+          "mode": "1t_fused",
+          "pred_stage_ratio": 1.031524301327001,
+          "actual_stage_ratio": 1.1692,
+          "pred_wall_ratio": 1.0223991997759843,
+          "actual_wall_ratio": null,
+          "breakeven": "Added work must cost <= 0.857x baseline price (saving 127.7 ms vs +149.0 ms added CPU on x4)",
+          "verdict": "pred C+E 1.0315x vs measured 1.1692x (err -13.8 pp)",
+          "ratio_of": "stage",
+          "validation_class": "retrospective_replay"
+        },
+        {
+          "id": "composed_overlap_worker_kernel_stack_3772",
+          "name": "Composed 10T overlap: worker_kernel_stack_3772",
+          "scope": "10T par_fused wall (i9)",
+          "mode": "10t_par_fused",
+          "pred_stage_ratio": null,
+          "actual_stage_ratio": null,
+          "pred_wall_ratio": 0.9311846167950129,
+          "actual_wall_ratio": 0.9271177117711771,
+          "breakeven": "alpha=0.1641 (+1.47 ms overlap)",
+          "verdict": "MATCH (naive 100.10 -> adj 101.57 vs i9 101.13 ms, err -0.44 ms)",
+          "ratio_of": "wall",
+          "validation_class": "retrospective_replay"
+        },
+        {
+          "id": "composed_overlap_stack_plus_split_flatq_3780_control",
+          "name": "Composed 10T overlap: stack_plus_split_flatq_3780_control",
+          "scope": "10T par_fused wall (i9)",
+          "mode": "10t_par_fused",
+          "pred_stage_ratio": null,
+          "actual_stage_ratio": null,
+          "pred_wall_ratio": 0.898156298129813,
+          "actual_wall_ratio": 0.9040520718738541,
+          "breakeven": "alpha=0.1641 (+2.18 ms overlap)",
+          "verdict": "MATCH (naive 95.79 -> adj 97.97 vs i9 98.61 ms, err +0.64 ms)",
+          "ratio_of": "wall",
+          "validation_class": "calibration_fit"
+        },
+        {
+          "id": "composed_overlap_stack_plus_split_flatq_retained_rank_3786",
+          "name": "Composed 10T overlap: stack_plus_split_flatq_retained_rank_3786",
+          "scope": "10T par_fused wall (i9)",
+          "mode": "10t_par_fused",
+          "pred_stage_ratio": null,
+          "actual_stage_ratio": null,
+          "pred_wall_ratio": 0.8709443353502018,
+          "actual_wall_ratio": 0.8662816281628163,
+          "breakeven": "alpha=0.1641 (+2.76 ms overlap)",
+          "verdict": "MATCH (naive 92.24 -> adj 95.00 vs i9 94.49 ms, err -0.51 ms)",
+          "ratio_of": "wall",
+          "validation_class": "calibration_fit"
+        },
+        {
+          "id": "flatq_stop_3800_runs_10t",
+          "name": "FlatQ STOP (#3800): runs 10T non-Open waste",
+          "scope": "10T runs guardrail wall (i9)",
+          "mode": "10t_par_fused",
+          "pred_stage_ratio": null,
+          "actual_stage_ratio": null,
+          "pred_wall_ratio": 1.0424,
+          "actual_wall_ratio": 1.1459,
+          "breakeven": "sf_wasted=1/1 (cold SplitRuns/FlatQ16 + double MTF)",
+          "verdict": "STOP REPRODUCED (pred 1.0424x vs i9 1.1459x; Wikidata 150 wasted blks = +0.190 ms wall, l2 miss 0.9996x)",
+          "ratio_of": "wall",
+          "validation_class": "retrospective_replay"
+        }
+      ]
+    }
+  ],
+  "resource_counts": {
+    "trace_coverage": {
+      "open_blocks_exact": 233,
+      "open_blocks_total": 233,
+      "all_byte_exact": true,
+      "whole_walk_footprint_kib_mean": 1382.3,
+      "whole_walk_footprint_kib_range": [
+        1166.0,
+        1845.7
+      ],
+      "source": "research/distillate/checks.tsv; research/distillate/results/footprint-233.tsv"
+    },
+    "footprint_by_stage_233": [
+      {
+        "stage": "chase",
+        "blocks": 233,
+        "kib_mean": 446.3,
+        "kib_min": 255.2,
+        "kib_max": 905.6,
+        "miss_32kib_pct": 37.66,
+        "miss_256kib_pct": 14.04
+      },
+      {
+        "stage": "spell",
+        "blocks": 233,
+        "kib_mean": 624.9,
+        "kib_min": 362.6,
+        "kib_max": 1103.4,
+        "miss_32kib_pct": 2.9,
+        "miss_256kib_pct": 1.76
+      },
+      {
+        "stage": "long",
+        "blocks": 233,
+        "kib_mean": 894.0,
+        "kib_min": 808.5,
+        "kib_max": 929.2,
+        "miss_32kib_pct": 18.87,
+        "miss_256kib_pct": 11.51
+      },
+      {
+        "stage": "settle",
+        "blocks": 233,
+        "kib_mean": 878.9,
+        "kib_min": 877.8,
+        "kib_max": 879.0,
+        "miss_32kib_pct": 0.61,
+        "miss_256kib_pct": 0.01
+      },
+      {
+        "stage": "evac",
+        "blocks": 233,
+        "kib_mean": 143.2,
+        "kib_min": 44.8,
+        "kib_max": 530.4,
+        "miss_32kib_pct": 55.16,
+        "miss_256kib_pct": 53.6
+      },
+      {
+        "stage": "ALL",
+        "blocks": 233,
+        "kib_mean": 1382.3,
+        "kib_min": 1166.0,
+        "kib_max": 1845.7,
+        "miss_32kib_pct": 15.71,
+        "miss_256kib_pct": 7.12
+      }
+    ],
+    "footprint_block85_regions": [
+      {
+        "region": "links",
+        "lines": 6374,
+        "kib": 398.4,
+        "line_accesses": 131223
+      },
+      {
+        "region": "long",
+        "lines": 489,
+        "kib": 30.6,
+        "line_accesses": 42553
+      },
+      {
+        "region": "next_page",
+        "lines": 15,
+        "kib": 0.9,
+        "line_accesses": 1236
+      },
+      {
+        "region": "out",
+        "lines": 14064,
+        "kib": 879.0,
+        "line_accesses": 254586
+      },
+      {
+        "region": "slots",
+        "lines": 356,
+        "kib": 22.2,
+        "line_accesses": 101980
+      },
+      {
+        "region": "stack",
+        "lines": 47,
+        "kib": 2.9,
+        "line_accesses": 129726
+      },
+      {
+        "region": "widths",
+        "lines": 23,
+        "kib": 1.4,
+        "line_accesses": 106213
+      }
+    ],
+    "cachegrind_validation": {
+      "source": "research/distillate/results/validation-block85.tsv",
+      "checks": [
+        {
+          "group": "A",
+          "quantity": "D1 misses (all)",
+          "reference": 270689,
+          "projector": 270728,
+          "difference": "+0.014%"
+        },
+        {
+          "group": "A",
+          "quantity": "D1 read misses",
+          "reference": 176469,
+          "projector": 176488,
+          "difference": "+0.011%"
+        },
+        {
+          "group": "A",
+          "quantity": "D1 write misses",
+          "reference": 94220,
+          "projector": 94240,
+          "difference": "+0.021%"
+        },
+        {
+          "group": "A",
+          "quantity": "LL data misses (all)",
+          "reference": 153542,
+          "projector": 152906,
+          "difference": "-0.41%"
+        },
+        {
+          "group": "A",
+          "quantity": "LL read misses",
+          "reference": 68282,
+          "projector": 67891,
+          "difference": "-0.57%"
+        },
+        {
+          "group": "A",
+          "quantity": "LL write misses",
+          "reference": 85260,
+          "projector": 85015,
+          "difference": "-0.29%"
+        },
+        {
+          "group": "B",
+          "quantity": "walk line accesses",
+          "reference": 1067991,
+          "projector": 767517,
+          "difference": "-28.1% (real code's extra accesses are stack and spills, L1 hits)"
+        },
+        {
+          "group": "B",
+          "quantity": "walk distinct lines (footprint)",
+          "reference": 21766,
+          "projector": 21368,
+          "difference": "-1.8%"
+        },
+        {
+          "group": "B",
+          "quantity": "FA-LRU 256 KiB misses",
+          "reference": 59914,
+          "projector": 59099,
+          "difference": "-1.4%"
+        },
+        {
+          "group": "B",
+          "quantity": "FA-LRU 32 KiB misses",
+          "reference": 139052,
+          "projector": 129327,
+          "difference": "-7.0%"
+        },
+        {
+          "group": "B",
+          "quantity": "i9 cold, seed 1: load L1 misses",
+          "reference": 120706,
+          "projector": 111621,
+          "difference": "-7.5%"
+        },
+        {
+          "group": "B",
+          "quantity": "i9 cold, seed 1: load L2 misses",
+          "reference": 47710,
+          "projector": 44471,
+          "difference": "-6.8%"
+        },
+        {
+          "group": "B",
+          "quantity": "i9 cold, seed 1: load L3 misses (DRAM)",
+          "reference": 7534,
+          "projector": 7242,
+          "difference": "-3.9%"
+        },
+        {
+          "group": "B",
+          "quantity": "i9 cold, seed 1: L2-served lines",
+          "reference": 74527,
+          "projector": 68066,
+          "difference": "-8.7%"
+        },
+        {
+          "group": "B",
+          "quantity": "i9 cold, seed 1: L3-served lines",
+          "reference": 43868,
+          "projector": 40671,
+          "difference": "-7.3%"
+        }
+      ]
+    },
+    "i9_spill_confirmation": [
+      {
+        "build": "default",
+        "tag": "059",
+        "workers": 1,
+        "llc_misses": 59,
+        "spill_measured": 0,
+        "spill_predicted": 0,
+        "spill_over_pred": null,
+        "us_decode": 1462.9,
+        "pred_t_max_us": 718.7,
+        "ipc": 1.84
+      },
+      {
+        "build": "default",
+        "tag": "059",
+        "workers": 6,
+        "llc_misses": 35439,
+        "spill_measured": 35380,
+        "spill_predicted": 31635,
+        "spill_over_pred": 1.118,
+        "us_decode": 1547.6,
+        "pred_t_max_us": 1030.1,
+        "ipc": 1.85
+      },
+      {
+        "build": "default",
+        "tag": "059",
+        "workers": 7,
+        "llc_misses": 55982,
+        "spill_measured": 55930,
+        "spill_predicted": 44585,
+        "spill_over_pred": 1.254,
+        "us_decode": 1588.2,
+        "pred_t_max_us": 1202.2,
+        "ipc": 1.79
+      },
+      {
+        "build": "default",
+        "tag": "0510",
+        "workers": 1,
+        "llc_misses": 46,
+        "spill_measured": 0,
+        "spill_predicted": 0,
+        "spill_over_pred": null,
+        "us_decode": 1511.4,
+        "pred_t_max_us": 757.8,
+        "ipc": 1.9
+      },
+      {
+        "build": "default",
+        "tag": "0510",
+        "workers": 6,
+        "llc_misses": 8044,
+        "spill_measured": 8003,
+        "spill_predicted": 8128,
+        "spill_over_pred": 0.985,
+        "us_decode": 1546.0,
+        "pred_t_max_us": 753.8,
+        "ipc": 1.96
+      },
+      {
+        "build": "default",
+        "tag": "0510",
+        "workers": 7,
+        "llc_misses": 16067,
+        "spill_measured": 16020,
+        "spill_predicted": 16308,
+        "spill_over_pred": 0.982,
+        "us_decode": 1550.0,
+        "pred_t_max_us": 779.3,
+        "ipc": 1.94
+      }
+    ],
+    "cost_map_counts_x1": {
+      "blocks_all": 431,
+      "blocks_open": 233,
+      "n_all": 209706557.0,
+      "out_bytes_all": 209700196.0,
+      "huff_syms_all": 24978868.0,
+      "mtf_runs_all": 16326954.0,
+      "n": 209697662.0,
+      "out_bytes": 209691304.0,
+      "huff_syms": 24970771.0,
+      "mtf_runs": 16320934.0,
+      "m": 26567581.0,
+      "strips": 755021.0,
+      "init_nodes": 1802974.0,
+      "final_nodes": 816102.0,
+      "steps": 2668970.0,
+      "bot_wins": 632144.0,
+      "top_wins": 1049954.0,
+      "equal": 986872.0,
+      "zorich_batches": 1644697.0,
+      "puts": 1647746.0,
+      "put_bytes": 32908218.0,
+      "bands": 827858.0,
+      "bands_long": 106866.0,
+      "long_spells": 1707792.0,
+      "rle1_runs": 12026.0,
+      "rle1_runs_all": 12029.0
+    },
+    "count_calibration_audit": {
+      "long_visits": {
+        "historical_probe": 1707792,
+        "sealed_original": 1708133,
+        "post_edit_kernel": 1708051,
+        "missed_by_old_probe": 341,
+        "blocks_changed_at_edit": 8
+      },
+      "evac_store_records": {
+        "hypothetical_merged": 254581,
+        "actual_recorded_trace": 257675,
+        "lost_if_merged": 3094,
+        "already_in_recorded_trace": true
+      }
+    }
+  },
+  "projections": {
+    "vm_settled_walk": {
+      "scope_id": "vm_settled_walk_233",
+      "blocks": 233,
+      "core_issue_floor_us": 272.7,
+      "memory_replay_us": 266.5,
+      "dependent_span_us": 26.5,
+      "full_overlap_us": 275.7,
+      "no_overlap_upper_us": 539.1,
+      "measured_min_us": 354.6,
+      "measured_p25_us": 419.0,
+      "measured_median_us": 440.6,
+      "mae_vs_min_us": 78.9,
+      "mae_vs_min_exact_us": 78.911,
+      "mae_vs_median_us": 164.9,
+      "mean_measured_over_predicted": 1.3,
+      "phase_aware_measured_over_predicted": 1.028,
+      "phase_aware_source": "research/projectors/README.md (compute projector t_phase_sum_us at 4.0 IPC, zero fitted parameters)",
+      "phase_aware_validation_class": "post_hoc_variant",
+      "phase_aware_note": "The phase-aware figure is post hoc: written after the walk was timed, with no fitted parameter; not part of the frozen prediction.",
+      "blocks_inside_overlap_band": 233,
+      "block85": {
+        "m": 101980,
+        "records": 697648,
+        "span_us": 22.1,
+        "t_mem_us": 236.6,
+        "t_ins_us": 242.0,
+        "prediction_us": 242.0,
+        "upper_us": 478.6,
+        "measured_min_us": 310.6,
+        "measured_p25_us": 381.0,
+        "measured_median_us": 405.3
+      },
+      "source": "research/distillate/results/prediction-vm-walk.tsv; research/distillate/results/walktime-vm.tsv"
+    },
+    "block85_combine": {
+      "scope_id": "block85_combined_projector",
+      "validation_class": "retrospective_replay",
+      "validation_note": "Post hoc: the observed walk timings (walktime-vm.tsv) predate this projection (docs/journal/2026-12-19-core-projector.md, Combining with memory).",
+      "source": "research/explorations/core-projector/combine/walk-block85.txt",
+      "definitions": {
+        "core_us": "Core issue/execution projection assuming all loads hit L1 (core cycles at 3.5 GHz).",
+        "mem_us": "Memory replay estimate from latency projector (cache levels + fill-buffer replay).",
+        "miss_penalty_us": "Replay minus all-L1 replay (stall_us); not a directly measured PMU stall.",
+        "overlap_us": "Full-overlap projection: max(core_us, mem_us).",
+        "serial_us": "Core plus miss penalty: core_us + miss_penalty_us (named projection, not a universal confidence bound)."
+      },
+      "models": {
+        "skylake": {
+          "model": "skylake",
+          "dispatch": "dispatch 4",
+          "clock_ghz": 3.5,
+          "stages": [
+            {
+              "stage": "chase",
+              "iters": 1,
+              "core_cyc_iter": 267929.0,
+              "core_us": 76.6,
+              "mem_us": 98.5,
+              "miss_penalty_us": 63.4,
+              "overlap_us": 98.5,
+              "serial_us": 139.9,
+              "mem_cyc_iter": 344834.6,
+              "dominant": "memory"
+            },
+            {
+              "stage": "spell",
+              "iters": 1,
+              "core_cyc_iter": 521347.0,
+              "core_us": 149.0,
+              "mem_us": 155.4,
+              "miss_penalty_us": 24.0,
+              "overlap_us": 155.4,
+              "serial_us": 172.9,
+              "mem_cyc_iter": 543921.89,
+              "dominant": "memory"
+            },
+            {
+              "stage": "settle",
+              "iters": 1,
+              "core_cyc_iter": 198980.0,
+              "core_us": 56.9,
+              "mem_us": 152.9,
+              "miss_penalty_us": 23.6,
+              "overlap_us": 152.9,
+              "serial_us": 80.5,
+              "mem_cyc_iter": 535323.14,
+              "dominant": "memory"
+            },
+            {
+              "stage": "evac",
+              "iters": 1,
+              "core_cyc_iter": 1770.0,
+              "core_us": 0.5,
+              "mem_us": 1.5,
+              "miss_penalty_us": 1.2,
+              "overlap_us": 1.5,
+              "serial_us": 1.7,
+              "mem_cyc_iter": 5136.22,
+              "dominant": "memory"
+            }
+          ],
+          "all": {
+            "stage": "all",
+            "iters": 1,
+            "core_cyc_iter": 990026.0,
+            "core_us": 282.9,
+            "mem_us": 254.0,
+            "miss_penalty_us": 99.1,
+            "overlap_us": 282.9,
+            "serial_us": 381.9,
+            "mem_cyc_iter": 889156.91,
+            "dominant": "core (misses not hidden would add >25%)"
+          }
+        },
+        "emeraldrapids": {
+          "model": "emeraldrapids",
+          "dispatch": "dispatch 6",
+          "clock_ghz": 3.5,
+          "stages": [
+            {
+              "stage": "chase",
+              "iters": 1,
+              "core_cyc_iter": 164392.0,
+              "core_us": 47.0,
+              "mem_us": 98.5,
+              "miss_penalty_us": 63.4,
+              "overlap_us": 98.5,
+              "serial_us": 110.3,
+              "mem_cyc_iter": 344834.6,
+              "dominant": "memory"
+            },
+            {
+              "stage": "spell",
+              "iters": 1,
+              "core_cyc_iter": 416444.0,
+              "core_us": 119.0,
+              "mem_us": 155.4,
+              "miss_penalty_us": 24.0,
+              "overlap_us": 155.4,
+              "serial_us": 143.0,
+              "mem_cyc_iter": 543921.89,
+              "dominant": "memory"
+            },
+            {
+              "stage": "settle",
+              "iters": 1,
+              "core_cyc_iter": 143659.0,
+              "core_us": 41.0,
+              "mem_us": 152.9,
+              "miss_penalty_us": 23.6,
+              "overlap_us": 152.9,
+              "serial_us": 64.7,
+              "mem_cyc_iter": 535323.14,
+              "dominant": "memory"
+            },
+            {
+              "stage": "evac",
+              "iters": 1,
+              "core_cyc_iter": 1398.0,
+              "core_us": 0.4,
+              "mem_us": 1.5,
+              "miss_penalty_us": 1.2,
+              "overlap_us": 1.5,
+              "serial_us": 1.6,
+              "mem_cyc_iter": 5136.22,
+              "dominant": "memory"
+            }
+          ],
+          "all": {
+            "stage": "all",
+            "iters": 1,
+            "core_cyc_iter": 725893.0,
+            "core_us": 207.4,
+            "mem_us": 254.0,
+            "miss_penalty_us": 99.1,
+            "overlap_us": 254.0,
+            "serial_us": 306.5,
+            "mem_cyc_iter": 889156.91,
+            "dominant": "memory"
+          }
+        }
+      },
+      "observed_reference": {
+        "scope_id": "vm_settled_walk_233",
+        "note": "Observed VM walk timings for block 85 (kept strictly separate from static core/memory projections).",
+        "min_us": 310.6,
+        "p25_us": 381.0,
+        "median_us": 405.3
+      }
+    },
+    "core_projector_details": {
+      "calibration_1t": {
+        "scope_id": "i9_v0533_1t_stage_counters",
+        "source": "research/explorations/core-projector/calibration/i9-1t-default.txt",
+        "note": "Modelled core loop bottlenecks are static/Callgrind-profiled mechanisms; i9_backend% and i9_bad_spec% are measured PMU slots.",
+        "stages": [
+          {
+            "stage": "huffman_scan",
+            "label": "Huffman",
+            "i9_cyc_per_b": 0.801,
+            "core_cyc_per_b": 0.539,
+            "ratio": 0.67,
+            "insn_coverage": 0.8,
+            "i9_ipc": 2.0,
+            "core_ipc": 2.37,
+            "i9_bad_spec_pct": 14.915,
+            "i9_backend_pct": 32.19,
+            "modelled_primary_bottleneck": "dependency chain (llvm-mca, registers)",
+            "hot_loops": [
+              "SymBuf>@39d10 2800312x38.0 [dependency chain (llvm-mca, registers)]",
+              "SymBuf>@3addd 545752x12.2 [branch mispredicts and their resolution (0.38/iter",
+              "+4.7 cycles/iter)]"
+            ]
+          },
+          {
+            "stage": "mtf_rle2",
+            "label": "MTF / RLE2",
+            "i9_cyc_per_b": 0.693,
+            "core_cyc_per_b": 0.651,
+            "ratio": 0.94,
+            "insn_coverage": 0.97,
+            "i9_ipc": 2.92,
+            "core_ipc": 3.03,
+            "i9_bad_spec_pct": 12.187,
+            "i9_backend_pct": 5.092,
+            "modelled_primary_bottleneck": "front end / dispatch width",
+            "hot_loops": [
+              "front_avx2_u8@31279 15147621x8.7 [front end / dispatch width]",
+              "front_avx2_u8@31540 1115733x4.2 [branch mispredicts and their resolution (0.14/iter",
+              "+1.2 cycles/iter)]"
+            ]
+          },
+          {
+            "stage": "pass1",
+            "label": "Pass 1",
+            "i9_cyc_per_b": 0.759,
+            "core_cyc_per_b": 0.791,
+            "ratio": 1.04,
+            "insn_coverage": 0.74,
+            "i9_ipc": 2.66,
+            "core_ipc": 1.89,
+            "i9_bad_spec_pct": 17.595,
+            "i9_backend_pct": 15.331,
+            "modelled_primary_bottleneck": "dependency chain (llvm-mca, registers)",
+            "hot_loops": [
+              "construct_first_slot8@474a4 63566x33.2 [dependency chain (llvm-mca, registers)]",
+              "construct_first_slot8@47730 7456x6.5 [front end / dispatch width]",
+              "<true, true>@56d60 13870155x11.3 [dependency chain (llvm-mca, registers)]"
+            ]
+          },
+          {
+            "stage": "induction",
+            "label": "Induction",
+            "i9_cyc_per_b": 1.072,
+            "core_cyc_per_b": 0.952,
+            "ratio": 0.89,
+            "insn_coverage": 0.97,
+            "i9_ipc": 2.67,
+            "core_ipc": 2.92,
+            "i9_bad_spec_pct": 27.913,
+            "i9_backend_pct": 11.974,
+            "modelled_primary_bottleneck": "front end / dispatch width",
+            "hot_loops": [
+              "Narrow>@47b10 755021x8.3 [front end / dispatch width]",
+              "Narrow>@47bb0 755021x26.2 [branch mispredicts and their resolution (0.26/iter",
+              "+4.2 cycles/iter)]"
+            ]
+          },
+          {
+            "stage": "wiring",
+            "label": "Wiring",
+            "i9_cyc_per_b": 0.263,
+            "core_cyc_per_b": 0.083,
+            "ratio": 0.31,
+            "insn_coverage": 0.35,
+            "i9_ipc": 1.65,
+            "core_ipc": 1.84,
+            "i9_bad_spec_pct": 42.03,
+            "i9_backend_pct": 12.731,
+            "modelled_primary_bottleneck": "<1008, 1024>@2d960 2021908x6.9 [branch mispredicts and their resolution (0.26/iter",
+            "hot_loops": [
+              "<1008, 1024>@2d960 2021908x6.9 [branch mispredicts and their resolution (0.26/iter",
+              "+4.2 cycles/iter)]",
+              "<1008, 1024>@2e1d0 0x3.7 [front end / dispatch width]"
+            ]
+          },
+          {
+            "stage": "chase_or_walk",
+            "label": "Walk / chase",
+            "i9_cyc_per_b": 0.905,
+            "core_cyc_per_b": 0.343,
+            "ratio": 0.38,
+            "insn_coverage": 0.75,
+            "i9_ipc": 1.21,
+            "core_ipc": 2.4,
+            "i9_bad_spec_pct": 3.768,
+            "i9_backend_pct": 55.129,
+            "modelled_primary_bottleneck": "ports: SKLPort6 (14.5 cycles/iter)",
+            "hot_loops": [
+              "run_out_u16_v2_fast@46ac0 3843680x17.0 [ports: SKLPort6 (14.5 cycles/iter)]",
+              "run_out_u16_v2_fast@46bc0 960920x4.9 [branch mispredicts and their resolution (0.16/iter",
+              "+3.1 cycles/iter)]"
+            ]
+          },
+          {
+            "stage": "spelling",
+            "label": "Spelling",
+            "i9_cyc_per_b": 0.954,
+            "core_cyc_per_b": 0.629,
+            "ratio": 0.66,
+            "insn_coverage": 0.75,
+            "i9_ipc": 2.19,
+            "core_ipc": 2.49,
+            "i9_bad_spec_pct": 34.995,
+            "i9_backend_pct": 10.168,
+            "modelled_primary_bottleneck": "spell_direct_no_settle@43490 9558931x7.3 [branch mispredicts and their resolution (0.12/iter",
+            "hot_loops": [
+              "spell_direct_no_settle@43490 9558931x7.3 [branch mispredicts and their resolution (0.12/iter",
+              "+2.1 cycles/iter)]",
+              "spell_direct_no_settle@43640 3189914x7.0 [branch mispredicts and their resolution (0.28/iter"
+            ]
+          },
+          {
+            "stage": "rle1",
+            "label": "RLE1",
+            "i9_cyc_per_b": 1.209,
+            "core_cyc_per_b": 0.13,
+            "ratio": 0.11,
+            "insn_coverage": 0.3,
+            "i9_ipc": 1.26,
+            "core_ipc": 3.49,
+            "i9_bad_spec_pct": 5.788,
+            "i9_backend_pct": 40.851,
+            "modelled_primary_bottleneck": "front end / dispatch width",
+            "hot_loops": [
+              "unrle_avx2_2load@2ff51 3381988x8.0 [front end / dispatch width]",
+              "unrle_scalar@2fcb0 21352x8.2 [dependency chain (llvm-mca, registers)]"
+            ]
+          },
+          {
+            "stage": "crc",
+            "label": "CRC",
+            "i9_cyc_per_b": 0.259,
+            "core_cyc_per_b": 0.188,
+            "ratio": 0.72,
+            "insn_coverage": 0.98,
+            "i9_ipc": 1.9,
+            "core_ipc": 2.58,
+            "i9_bad_spec_pct": -0.075,
+            "i9_backend_pct": 51.748,
+            "modelled_primary_bottleneck": "ports: SKLPort5 (12.0 cycles/iter)",
+            "hot_loops": [
+              "clmul_update@28e40 3276128x12.0 [ports: SKLPort5 (12.0 cycles/iter)]"
+            ]
+          }
+        ]
+      },
+      "static_hazards": {
+        "scope_id": "static_asm_audit_47b4dd2d91",
+        "source": "research/explorations/core-projector/audit-47b4dd2d91.md",
+        "note": "Static binary loop hazards (no branch profile weighting); not measured PMU stall counts.",
+        "rows": [
+          {
+            "stage": "huffman",
+            "function": "mibz2::block::decode_runs_bmi2::<mibz2::block::SymBuf>",
+            "loops": 6,
+            "func_rsp_refs": 1054,
+            "loop_rsp_ld": 101,
+            "loop_rsp_st": 48,
+            "loop_calls": 8,
+            "partial_fwd": 8,
+            "reload_cross": 104,
+            "reload_same": 31,
+            "possible_partial": 0,
+            "is_modelled_hazard": true
+          },
+          {
+            "stage": "mtf",
+            "function": "mibz2::mtf::mtf_avx2_compact",
+            "loops": 2,
+            "func_rsp_refs": 94,
+            "loop_rsp_ld": 0,
+            "loop_rsp_st": 0,
+            "loop_calls": 0,
+            "partial_fwd": 0,
+            "reload_cross": 0,
+            "reload_same": 0,
+            "possible_partial": 0,
+            "is_modelled_hazard": true
+          },
+          {
+            "stage": "mtf-front",
+            "function": "mibz2::runs::front_avx2_u8",
+            "loops": 9,
+            "func_rsp_refs": 156,
+            "loop_rsp_ld": 2,
+            "loop_rsp_st": 1,
+            "loop_calls": 0,
+            "partial_fwd": 0,
+            "reload_cross": 0,
+            "reload_same": 0,
+            "possible_partial": 0,
+            "is_modelled_hazard": true
+          },
+          {
+            "stage": "pass1",
+            "function": "<mibz2::open::Kernel>::construct_first_slot8",
+            "loops": 2,
+            "func_rsp_refs": 100,
+            "loop_rsp_ld": 25,
+            "loop_rsp_st": 2,
+            "loop_calls": 8,
+            "partial_fwd": 0,
+            "reload_cross": 0,
+            "reload_same": 0,
+            "possible_partial": 0,
+            "is_modelled_hazard": true
+          },
+          {
+            "stage": "elimination",
+            "function": "<mibz2::open::Kernel>::induced_out_scratch_flat_with::<mibz2::open::endpoint::Narrow>",
+            "loops": 12,
+            "func_rsp_refs": 637,
+            "loop_rsp_ld": 115,
+            "loop_rsp_st": 48,
+            "loop_calls": 4,
+            "partial_fwd": 6,
+            "reload_cross": 58,
+            "reload_same": 50,
+            "possible_partial": 74,
+            "is_modelled_hazard": true
+          },
+          {
+            "stage": "wiring",
+            "function": "mibz2::open::wire_xor_edges::<1008, 1024>",
+            "loops": 3,
+            "func_rsp_refs": 124,
+            "loop_rsp_ld": 0,
+            "loop_rsp_st": 0,
+            "loop_calls": 0,
+            "partial_fwd": 0,
+            "reload_cross": 0,
+            "reload_same": 0,
+            "possible_partial": 0,
+            "is_modelled_hazard": true
+          },
+          {
+            "stage": "wiring",
+            "function": "mibz2::open::wire_fwd_edges::<1008, 1024>",
+            "loops": 4,
+            "func_rsp_refs": 109,
+            "loop_rsp_ld": 1,
+            "loop_rsp_st": 0,
+            "loop_calls": 0,
+            "partial_fwd": 0,
+            "reload_cross": 0,
+            "reload_same": 0,
+            "possible_partial": 0,
+            "is_modelled_hazard": true
+          },
+          {
+            "stage": "chase",
+            "function": "<mibz2::open::out_tail_tour::Arena>::chase_pages",
+            "loops": 3,
+            "func_rsp_refs": 80,
+            "loop_rsp_ld": 8,
+            "loop_rsp_st": 4,
+            "loop_calls": 0,
+            "partial_fwd": 0,
+            "reload_cross": 0,
+            "reload_same": 0,
+            "possible_partial": 5,
+            "is_modelled_hazard": true
+          },
+          {
+            "stage": "spelling",
+            "function": "<mibz2::open::out_tail_tour::Arena>::spell_direct_settle::<true>",
+            "loops": 3,
+            "func_rsp_refs": 122,
+            "loop_rsp_ld": 0,
+            "loop_rsp_st": 0,
+            "loop_calls": 0,
+            "partial_fwd": 0,
+            "reload_cross": 0,
+            "reload_same": 0,
+            "possible_partial": 0,
+            "is_modelled_hazard": true
+          },
+          {
+            "stage": "spelling",
+            "function": "mibz2::open::out_tail_tour::spell_evac_u16_settle::<true>",
+            "loops": 4,
+            "func_rsp_refs": 108,
+            "loop_rsp_ld": 0,
+            "loop_rsp_st": 0,
+            "loop_calls": 0,
+            "partial_fwd": 0,
+            "reload_cross": 0,
+            "reload_same": 0,
+            "possible_partial": 0,
+            "is_modelled_hazard": true
+          },
+          {
+            "stage": "settle",
+            "function": "<mibz2::open::out_tail_tour::PageSettlement<true>>::settle",
+            "loops": 4,
+            "func_rsp_refs": 67,
+            "loop_rsp_ld": 6,
+            "loop_rsp_st": 1,
+            "loop_calls": 2,
+            "partial_fwd": 0,
+            "reload_cross": 0,
+            "reload_same": 1,
+            "possible_partial": 0,
+            "is_modelled_hazard": true
+          },
+          {
+            "stage": "crc",
+            "function": "mibz2::crc::clmul_update_clean_rle1_avx2",
+            "loops": 2,
+            "func_rsp_refs": 0,
+            "loop_rsp_ld": 0,
+            "loop_rsp_st": 0,
+            "loop_calls": 0,
+            "partial_fwd": 0,
+            "reload_cross": 0,
+            "reload_same": 0,
+            "possible_partial": 0,
+            "is_modelled_hazard": true
+          }
+        ]
+      },
+      "oos_ranking": {
+        "scope_id": "vm_emeraldrapids_oos_core_projector",
+        "validation_class": "frozen_prediction",
+        "source": "research/explorations/core-projector/oos/SCORE.md",
+        "freeze_commit": "9b10511",
+        "verdict": "2/2 misses for host-matched emeraldrapids model; unscored skylake model matched MTF class order (Spearman +0.76) but not Huffman's (+0.07).",
+        "rows": [
+          {
+            "kernel": "Huffman",
+            "arm": "V1",
+            "pred_emeraldrapids": 1.206,
+            "class_emeraldrapids": 3,
+            "pred_skylake": 0.955,
+            "class_skylake": 1,
+            "measured": 0.986
+          },
+          {
+            "kernel": "Huffman",
+            "arm": "V5",
+            "pred_emeraldrapids": 1.399,
+            "class_emeraldrapids": 4,
+            "pred_skylake": 0.961,
+            "class_skylake": 1,
+            "measured": 0.992
+          },
+          {
+            "kernel": "Huffman",
+            "arm": "V2",
+            "pred_emeraldrapids": 1.125,
+            "class_emeraldrapids": 3,
+            "pred_skylake": 1.136,
+            "class_skylake": 3,
+            "measured": 0.997
+          },
+          {
+            "kernel": "Huffman",
+            "arm": "V3",
+            "pred_emeraldrapids": 0.921,
+            "class_emeraldrapids": 1,
+            "pred_skylake": 1.027,
+            "class_skylake": 2,
+            "measured": 0.998
+          },
+          {
+            "kernel": "Huffman",
+            "arm": "A",
+            "pred_emeraldrapids": 1.0,
+            "class_emeraldrapids": 2,
+            "pred_skylake": 1.0,
+            "class_skylake": 1,
+            "measured": 1.0
+          },
+          {
+            "kernel": "Huffman",
+            "arm": "V4",
+            "pred_emeraldrapids": 1.368,
+            "class_emeraldrapids": 4,
+            "pred_skylake": 0.947,
+            "class_skylake": 1,
+            "measured": 1.004
+          },
+          {
+            "kernel": "Huffman",
+            "arm": "V6",
+            "pred_emeraldrapids": 1.017,
+            "class_emeraldrapids": 2,
+            "pred_skylake": 1.002,
+            "class_skylake": 1,
+            "measured": 1.006
+          },
+          {
+            "kernel": "MTF front",
+            "arm": "V0 (\u2261V2)",
+            "pred_emeraldrapids": 0.999,
+            "class_emeraldrapids": 2,
+            "pred_skylake": 0.992,
+            "class_skylake": 1,
+            "measured": 0.99
+          },
+          {
+            "kernel": "MTF front",
+            "arm": "A (\u2261A2)",
+            "pred_emeraldrapids": 1.0,
+            "class_emeraldrapids": 2,
+            "pred_skylake": 1.0,
+            "class_skylake": 1,
+            "measured": 1.0
+          },
+          {
+            "kernel": "MTF front",
+            "arm": "V3b",
+            "pred_emeraldrapids": 0.895,
+            "class_emeraldrapids": 1,
+            "pred_skylake": 0.949,
+            "class_skylake": 1,
+            "measured": 1.002
+          },
+          {
+            "kernel": "MTF front",
+            "arm": "V3",
+            "pred_emeraldrapids": 0.891,
+            "class_emeraldrapids": 1,
+            "pred_skylake": 0.965,
+            "class_skylake": 1,
+            "measured": 1.007
+          },
+          {
+            "kernel": "MTF front",
+            "arm": "V13 (\u2261V123)",
+            "pred_emeraldrapids": 0.899,
+            "class_emeraldrapids": 1,
+            "pred_skylake": 1.058,
+            "class_skylake": 2,
+            "measured": 1.039
+          },
+          {
+            "kernel": "MTF front",
+            "arm": "V1 (\u2261V12)",
+            "pred_emeraldrapids": 1.0,
+            "class_emeraldrapids": 2,
+            "pred_skylake": 1.051,
+            "class_skylake": 2,
+            "measured": 1.081
+          },
+          {
+            "kernel": "MTF front",
+            "arm": "V4",
+            "pred_emeraldrapids": 1.172,
+            "class_emeraldrapids": 3,
+            "pred_skylake": 1.242,
+            "class_skylake": 3,
+            "measured": 1.102
+          },
+          {
+            "kernel": "MTF front",
+            "arm": "V1234",
+            "pred_emeraldrapids": 1.073,
+            "class_emeraldrapids": 2,
+            "pred_skylake": 1.212,
+            "class_skylake": 3,
+            "measured": 1.163
+          }
+        ]
+      }
+    },
+    "i9_l3_latency_curve": [
+      {
+        "busy_cores": 1,
+        "clock_ghz": 5.294,
+        "size_kib": 2048,
+        "ns_median": 11.02,
+        "cycles_median": 58.3
+      },
+      {
+        "busy_cores": 1,
+        "clock_ghz": 5.294,
+        "size_kib": 65536,
+        "ns_median": 78.71,
+        "cycles_median": 416.7
+      },
+      {
+        "busy_cores": 2,
+        "clock_ghz": 5.289,
+        "size_kib": 2048,
+        "ns_median": 11.3,
+        "cycles_median": 59.8
+      },
+      {
+        "busy_cores": 2,
+        "clock_ghz": 5.289,
+        "size_kib": 65536,
+        "ns_median": 79.71,
+        "cycles_median": 421.6
+      },
+      {
+        "busy_cores": 4,
+        "clock_ghz": 4.992,
+        "size_kib": 2048,
+        "ns_median": 11.91,
+        "cycles_median": 59.5
+      },
+      {
+        "busy_cores": 4,
+        "clock_ghz": 4.992,
+        "size_kib": 65536,
+        "ns_median": 80.91,
+        "cycles_median": 403.9
+      },
+      {
+        "busy_cores": 6,
+        "clock_ghz": 4.894,
+        "size_kib": 2048,
+        "ns_median": 12.92,
+        "cycles_median": 63.2
+      },
+      {
+        "busy_cores": 6,
+        "clock_ghz": 4.894,
+        "size_kib": 65536,
+        "ns_median": 80.87,
+        "cycles_median": 395.8
+      },
+      {
+        "busy_cores": 8,
+        "clock_ghz": 4.892,
+        "size_kib": 2048,
+        "ns_median": 15.64,
+        "cycles_median": 76.5
+      },
+      {
+        "busy_cores": 8,
+        "clock_ghz": 4.892,
+        "size_kib": 65536,
+        "ns_median": 82.22,
+        "cycles_median": 402.2
+      },
+      {
+        "busy_cores": 10,
+        "clock_ghz": 4.881,
+        "size_kib": 2048,
+        "ns_median": 24.55,
+        "cycles_median": 119.9
+      },
+      {
+        "busy_cores": 10,
+        "clock_ghz": 4.881,
+        "size_kib": 65536,
+        "ns_median": 87.83,
+        "cycles_median": 428.8
+      }
+    ]
+  },
+  "machine_observations": {
+    "source_metadata": {
+      "pr": 3718,
+      "recipe": "bench-stage-counters-i9",
+      "bundle": "stage-counters-i9/run-20261219T092751Z.tar.gz",
+      "bundle_sha256": "4577168d1fb0ba427a527c4dd491bf61e6a1be7771332537c1bdc1f4fef92333",
+      "decoder_version": "v0.5.33",
+      "decoder_commit": "3271d52f660922c0d5d08856b407fa67e069f665",
+      "cpu": "Intel Core i9-10900K (10C/20T, Comet Lake, sysfs_skl SMT-corrected)",
+      "corpus": "wikidata-x4.bz2",
+      "out_bytes": 838800784,
+      "blocks": 1724,
+      "reps": 7,
+      "summary_tsv": "research/explorations/stage-counters-i9/readback/summary-smt.tsv"
+    },
+    "topdown_slots": {
+      "scope_id": "i9_v0533_10t_stream_stage_counters",
+      "default_mode": "10t_stream",
+      "modes": {
+        "10t_stream": {
+          "mode": "10t_stream",
+          "overall": {
+            "wall_ms_min": 148.31,
+            "wall_ms_med": 150.03,
+            "gb_s_med": 5.59
+          },
+          "unit": "pmu_slot_pct",
+          "scope_id": "i9_v0533_10t_stream_stage_counters",
+          "note": "Measured Intel Comet Lake top-down CPU slots (SMT-corrected), not wall-clock fractions.",
+          "stages": [
+            {
+              "stage": "huffman_scan",
+              "label": "Huffman",
+              "wall_ms_med": 145.51,
+              "retiring_pct": 46.3,
+              "fe_bound_pct": 4.7,
+              "be_bound_pct": 36.0,
+              "bad_spec_pct": 13.0,
+              "ipc": 1.92,
+              "br_miss_rate_pct": 2.58,
+              "cycle_share_pct": 13.9
+            },
+            {
+              "stage": "mtf_rle2",
+              "label": "MTF / RLE2",
+              "wall_ms_med": 123.12,
+              "retiring_pct": 77.7,
+              "fe_bound_pct": 3.2,
+              "be_bound_pct": 7.2,
+              "bad_spec_pct": 12.0,
+              "ipc": 2.81,
+              "br_miss_rate_pct": 2.16,
+              "cycle_share_pct": 11.9
+            },
+            {
+              "stage": "pass1",
+              "label": "Pass 1",
+              "wall_ms_med": 123.92,
+              "retiring_pct": 66.3,
+              "fe_bound_pct": 3.4,
+              "be_bound_pct": 12.0,
+              "bad_spec_pct": 18.4,
+              "ipc": 2.79,
+              "br_miss_rate_pct": 2.23,
+              "cycle_share_pct": 11.9
+            },
+            {
+              "stage": "induction",
+              "label": "Induction",
+              "wall_ms_med": 189.16,
+              "retiring_pct": 54.8,
+              "fe_bound_pct": 3.6,
+              "be_bound_pct": 14.2,
+              "bad_spec_pct": 27.4,
+              "ipc": 2.59,
+              "br_miss_rate_pct": 2.81,
+              "cycle_share_pct": 18.2
+            },
+            {
+              "stage": "wiring",
+              "label": "Wiring",
+              "wall_ms_med": 48.22,
+              "retiring_pct": 36.9,
+              "fe_bound_pct": 5.4,
+              "be_bound_pct": 18.3,
+              "bad_spec_pct": 39.3,
+              "ipc": 1.55,
+              "br_miss_rate_pct": 12.56,
+              "cycle_share_pct": 4.6
+            },
+            {
+              "stage": "chase_or_walk",
+              "label": "Walk / chase",
+              "wall_ms_med": 147.93,
+              "retiring_pct": 38.6,
+              "fe_bound_pct": 1.2,
+              "be_bound_pct": 56.2,
+              "bad_spec_pct": 4.0,
+              "ipc": 1.27,
+              "br_miss_rate_pct": 2.62,
+              "cycle_share_pct": 14.2
+            },
+            {
+              "stage": "spell_settle",
+              "label": "Spell + settle",
+              "wall_ms_med": 232.55,
+              "retiring_pct": 52.2,
+              "fe_bound_pct": 4.0,
+              "be_bound_pct": 18.0,
+              "bad_spec_pct": 25.8,
+              "ipc": 2.19,
+              "br_miss_rate_pct": 5.12,
+              "cycle_share_pct": 22.4
+            }
+          ]
+        },
+        "10t_direct": {
+          "mode": "10t_direct",
+          "overall": {
+            "wall_ms_min": 155.38,
+            "wall_ms_med": 193.84,
+            "gb_s_med": 4.33
+          },
+          "unit": "pmu_slot_pct",
+          "scope_id": "i9_v0533_10t_direct_stage_counters",
+          "note": "Measured Intel Comet Lake top-down CPU slots (SMT-corrected), not wall-clock fractions.",
+          "stages": [
+            {
+              "stage": "magic_scan",
+              "label": "Magic scan",
+              "wall_ms_med": 23.93,
+              "retiring_pct": 61.7,
+              "fe_bound_pct": 21.7,
+              "be_bound_pct": 10.9,
+              "bad_spec_pct": 5.7,
+              "ipc": 2.75,
+              "br_miss_rate_pct": 0.54,
+              "cycle_share_pct": 1.6
+            },
+            {
+              "stage": "huffman_scan",
+              "label": "Huffman",
+              "wall_ms_med": 142.58,
+              "retiring_pct": 46.3,
+              "fe_bound_pct": 4.9,
+              "be_bound_pct": 34.5,
+              "bad_spec_pct": 14.3,
+              "ipc": 1.93,
+              "br_miss_rate_pct": 3.02,
+              "cycle_share_pct": 9.6
+            },
+            {
+              "stage": "mtf_rle2",
+              "label": "MTF / RLE2",
+              "wall_ms_med": 130.7,
+              "retiring_pct": 74.9,
+              "fe_bound_pct": 3.0,
+              "be_bound_pct": 11.1,
+              "bad_spec_pct": 11.0,
+              "ipc": 2.68,
+              "br_miss_rate_pct": 2.1,
+              "cycle_share_pct": 8.8
+            },
+            {
+              "stage": "pass1",
+              "label": "Pass 1",
+              "wall_ms_med": 138.21,
+              "retiring_pct": 60.2,
+              "fe_bound_pct": 3.8,
+              "be_bound_pct": 19.9,
+              "bad_spec_pct": 16.2,
+              "ipc": 2.54,
+              "br_miss_rate_pct": 2.18,
+              "cycle_share_pct": 9.4
+            },
+            {
+              "stage": "induction",
+              "label": "Induction",
+              "wall_ms_med": 212.76,
+              "retiring_pct": 52.8,
+              "fe_bound_pct": 3.2,
+              "be_bound_pct": 18.9,
+              "bad_spec_pct": 25.1,
+              "ipc": 2.46,
+              "br_miss_rate_pct": 2.84,
+              "cycle_share_pct": 14.4
+            },
+            {
+              "stage": "wiring",
+              "label": "Wiring",
+              "wall_ms_med": 81.68,
+              "retiring_pct": 23.7,
+              "fe_bound_pct": 3.2,
+              "be_bound_pct": 48.2,
+              "bad_spec_pct": 24.9,
+              "ipc": 1.02,
+              "br_miss_rate_pct": 10.23,
+              "cycle_share_pct": 5.5
+            },
+            {
+              "stage": "chase_or_walk",
+              "label": "Walk / chase",
+              "wall_ms_med": 170.6,
+              "retiring_pct": 34.6,
+              "fe_bound_pct": 1.6,
+              "be_bound_pct": 60.2,
+              "bad_spec_pct": 3.5,
+              "ipc": 1.12,
+              "br_miss_rate_pct": 2.52,
+              "cycle_share_pct": 11.5
+            },
+            {
+              "stage": "spelling",
+              "label": "Spelling",
+              "wall_ms_med": 444.6,
+              "retiring_pct": 27.3,
+              "fe_bound_pct": 12.9,
+              "be_bound_pct": 40.5,
+              "bad_spec_pct": 19.2,
+              "ipc": 1.06,
+              "br_miss_rate_pct": 3.63,
+              "cycle_share_pct": 30.0
+            },
+            {
+              "stage": "rle1",
+              "label": "RLE1",
+              "wall_ms_med": 14.6,
+              "retiring_pct": 25.7,
+              "fe_bound_pct": 16.3,
+              "be_bound_pct": 23.3,
+              "bad_spec_pct": 34.8,
+              "ipc": 1.08,
+              "br_miss_rate_pct": 7.16,
+              "cycle_share_pct": 1.0
+            },
+            {
+              "stage": "crc",
+              "label": "CRC",
+              "wall_ms_med": 51.12,
+              "retiring_pct": 50.3,
+              "fe_bound_pct": 10.9,
+              "be_bound_pct": 37.6,
+              "bad_spec_pct": 1.2,
+              "ipc": 1.98,
+              "br_miss_rate_pct": 0.91,
+              "cycle_share_pct": 3.5
+            }
+          ]
+        },
+        "1t": {
+          "mode": "1t",
+          "overall": {
+            "wall_ms_min": 1122.27,
+            "wall_ms_med": 1134.8,
+            "gb_s_med": 0.74
+          },
+          "unit": "pmu_slot_pct",
+          "scope_id": "i9_v0533_1t_stage_counters",
+          "note": "Measured Intel Comet Lake top-down CPU slots (SMT-corrected), not wall-clock fractions.",
+          "stages": [
+            {
+              "stage": "huffman_scan",
+              "label": "Huffman",
+              "wall_ms_med": 126.99,
+              "retiring_pct": 48.0,
+              "fe_bound_pct": 4.9,
+              "be_bound_pct": 32.2,
+              "bad_spec_pct": 14.9,
+              "ipc": 2.0,
+              "br_miss_rate_pct": 2.98,
+              "cycle_share_pct": 11.2
+            },
+            {
+              "stage": "mtf_rle2",
+              "label": "MTF / RLE2",
+              "wall_ms_med": 109.93,
+              "retiring_pct": 80.3,
+              "fe_bound_pct": 2.4,
+              "be_bound_pct": 5.1,
+              "bad_spec_pct": 12.2,
+              "ipc": 2.92,
+              "br_miss_rate_pct": 2.12,
+              "cycle_share_pct": 9.7
+            },
+            {
+              "stage": "pass1",
+              "label": "Pass 1",
+              "wall_ms_med": 120.06,
+              "retiring_pct": 64.4,
+              "fe_bound_pct": 2.7,
+              "be_bound_pct": 15.3,
+              "bad_spec_pct": 17.6,
+              "ipc": 2.66,
+              "br_miss_rate_pct": 2.22,
+              "cycle_share_pct": 10.6
+            },
+            {
+              "stage": "induction",
+              "label": "Induction",
+              "wall_ms_med": 169.71,
+              "retiring_pct": 56.7,
+              "fe_bound_pct": 3.4,
+              "be_bound_pct": 12.0,
+              "bad_spec_pct": 27.9,
+              "ipc": 2.67,
+              "br_miss_rate_pct": 2.79,
+              "cycle_share_pct": 15.0
+            },
+            {
+              "stage": "wiring",
+              "label": "Wiring",
+              "wall_ms_med": 41.81,
+              "retiring_pct": 39.7,
+              "fe_bound_pct": 5.6,
+              "be_bound_pct": 12.7,
+              "bad_spec_pct": 42.0,
+              "ipc": 1.65,
+              "br_miss_rate_pct": 12.51,
+              "cycle_share_pct": 3.7
+            },
+            {
+              "stage": "chase_or_walk",
+              "label": "Walk / chase",
+              "wall_ms_med": 143.49,
+              "retiring_pct": 40.1,
+              "fe_bound_pct": 1.0,
+              "be_bound_pct": 55.1,
+              "bad_spec_pct": 3.8,
+              "ipc": 1.21,
+              "br_miss_rate_pct": 2.56,
+              "cycle_share_pct": 12.6
+            },
+            {
+              "stage": "spelling",
+              "label": "Spelling",
+              "wall_ms_med": 151.26,
+              "retiring_pct": 50.8,
+              "fe_bound_pct": 4.0,
+              "be_bound_pct": 10.2,
+              "bad_spec_pct": 35.0,
+              "ipc": 2.19,
+              "br_miss_rate_pct": 5.72,
+              "cycle_share_pct": 13.3
+            },
+            {
+              "stage": "rle1",
+              "label": "RLE1",
+              "wall_ms_med": 191.55,
+              "retiring_pct": 37.3,
+              "fe_bound_pct": 16.1,
+              "be_bound_pct": 40.9,
+              "bad_spec_pct": 5.8,
+              "ipc": 1.26,
+              "br_miss_rate_pct": 0.16,
+              "cycle_share_pct": 16.9
+            },
+            {
+              "stage": "crc",
+              "label": "CRC",
+              "wall_ms_med": 41.19,
+              "retiring_pct": 47.2,
+              "fe_bound_pct": 1.1,
+              "be_bound_pct": 51.7,
+              "bad_spec_pct": -0.1,
+              "ipc": 1.9,
+              "br_miss_rate_pct": 0.23,
+              "cycle_share_pct": 3.6
+            }
+          ]
+        }
+      }
+    },
+    "station_accounting": {
+      "scope_id": "i9_v0533_10t_stream_stage_counters",
+      "source": "research/cost-map/results/i9-prices.json (stage_counters_i9.default.10t_stream.roles)",
+      "wall_ms_med": 149.16,
+      "wall_ms_ci": [
+        148.81,
+        149.77
+      ],
+      "workers_count": 8,
+      "worker_timed_stages_ms": 107.89,
+      "worker_other_overhead_residual_ms": 39.85,
+      "worker_mean_span_ms": 147.75,
+      "worker_timed_share_pct": 73.0,
+      "scanner_timed_ms": 144.78,
+      "scanner_other_overhead_ms": 2.59,
+      "scanner_service_ms": 147.37,
+      "feeder_thread_ms": 111.77,
+      "reader_delivery_ms": 147.55,
+      "binding_station": "Scanner",
+      "residual_is_accounting_only": true,
+      "explanation": "Per-worker station accounting residual (other_overhead = total worker span minus timed stages). Historical analysis attributes this ~39.85 ms residual to waiting on the serial scanner; it is an accounting residual, not a directly measured memory stall or PMU slot category."
+    }
+  },
+  "provenance": {
+    "target_ref": "HEAD",
+    "target_version": "0.5.41",
+    "target_commit": "9c5d9ef8d70909fd37119c6af5c5bd8e95081cc3",
+    "target_fingerprint": "12ddf044e1553c44a13615cfd925d6aed1525b8c826a8ab87c71ce2400424dff",
+    "cost_map_profile_release": "0.5.35",
+    "cost_map_profile_commit": "de62367f42d7912b58bc93cbffe32e556aa2a11a",
+    "cost_map_rule": "A price applies to a ref when, between valid_at and that ref, none of its files differ and the build configuration (the default feature closure, [dependencies] and [profile] in Cargo.toml) is the same. valid_at is the last commit whose diff against the measurement was inspected. status current: applies to the release. stale: a shipped kernel postdates it. provisional: modeled, derived or measured on another machine or cell. Run `plan.py provenance [--ref REF]`; on INVALIDATED, re-inspect the diff and either move valid_at (instrumentation, comments, other architectures) or mark the price stale. The file lists are the paths known to matter, not a proof: a release still needs the list reviewed.",
+    "summary_counts": {
+      "registered": {
+        "current": 6,
+        "stale": 5,
+        "provisional": 6
+      },
+      "effective_on_target": {
+        "current": 0,
+        "stale": 0,
+        "provisional": 0,
+        "invalidated": 17,
+        "unknown": 0
+      },
+      "total_prices": 17,
+      "missing_coverage_count": 6
+    },
+    "price_entries": [
+      {
+        "price": "huffman_scan",
+        "stages": [
+          "huffman_scan"
+        ],
+        "registered_status": "current",
+        "live_state": "INVALIDATED",
+        "effective_status": "invalidated",
+        "measured_at": "3271d52f660922c0d5d08856b407fa67e069f665",
+        "valid_at": "de62367f42d7912b58bc93cbffe32e556aa2a11a",
+        "changed": [
+          "Cargo.toml default features"
+        ],
+        "source": "stage-counters-i9",
+        "note": null
+      },
+      {
+        "price": "mtf_rle2",
+        "stages": [
+          "mtf_rle2"
+        ],
+        "registered_status": "current",
+        "live_state": "INVALIDATED",
+        "effective_status": "invalidated",
+        "measured_at": "3271d52f660922c0d5d08856b407fa67e069f665",
+        "valid_at": "de62367f42d7912b58bc93cbffe32e556aa2a11a",
+        "changed": [
+          "src/runs.rs",
+          "Cargo.toml default features"
+        ],
+        "source": "stage-counters-i9",
+        "note": "3271d52f..de62367f changes these for aarch64 (NEON) and the split-flatq research feature"
+      },
+      {
+        "price": "rle1, fallback_bwt, crc on unfused routes",
+        "stages": [
+          "rle1",
+          "crc",
+          "fallback_bwt"
+        ],
+        "registered_status": "current",
+        "live_state": "INVALIDATED",
+        "effective_status": "invalidated",
+        "measured_at": "3271d52f660922c0d5d08856b407fa67e069f665",
+        "valid_at": "de62367f42d7912b58bc93cbffe32e556aa2a11a",
+        "changed": [
+          "src/bwt.rs",
+          "src/open/interval_rle.rs",
+          "src/rle.rs",
+          "Cargo.toml default features"
+        ],
+        "source": "stage-counters-i9",
+        "note": "the changes since the pin are aarch64, research features and the fused settle; fused routes fold rle1 and crc into spell_settle"
+      },
+      {
+        "price": "pass1, elim_construct, elimination, elim_seal",
+        "stages": [
+          "pass1",
+          "elim_construct",
+          "elimination",
+          "elim_seal"
+        ],
+        "registered_status": "stale",
+        "live_state": "INVALIDATED",
+        "effective_status": "invalidated",
+        "measured_at": "3271d52f660922c0d5d08856b407fa67e069f665",
+        "valid_at": "3271d52f660922c0d5d08856b407fa67e069f665",
+        "changed": [
+          "src/open.rs",
+          "src/open/endpoint.rs",
+          "src/open/endpoint/out_scratch_flat.rs",
+          "src/open/endpoint/out_scratch_flat/pairs.rs",
+          "src/open/endpoint/out_scratch_flat/retained.rs",
+          "Cargo.toml default features"
+        ],
+        "source": "stage-counters-i9 (induction split by VM shares)",
+        "note": "elim-v6b, atlas-elim-bm8 and, on fused routes, retained-ranks ship"
+      },
+      {
+        "price": "chase_or_walk, spelling, spell_settle",
+        "stages": [
+          "chase_or_walk",
+          "spelling",
+          "spell_settle"
+        ],
+        "registered_status": "stale",
+        "live_state": "INVALIDATED",
+        "effective_status": "invalidated",
+        "measured_at": "3271d52f660922c0d5d08856b407fa67e069f665",
+        "valid_at": "3271d52f660922c0d5d08856b407fa67e069f665",
+        "changed": [
+          "src/crc.rs",
+          "src/open/out_tail_tour.rs",
+          "src/open/out_tail_tour/program.rs",
+          "src/open/out_tail_tour/program/checks.rs",
+          "Cargo.toml default features"
+        ],
+        "source": "stage-counters-i9",
+        "note": "chase-wide-const-bits, spell-inline-long and atlas-settle-v6 ship"
+      },
+      {
+        "price": "magic_scan",
+        "stages": [
+          "magic_scan"
+        ],
+        "registered_status": "stale",
+        "live_state": "INVALIDATED",
+        "effective_status": "invalidated",
+        "measured_at": "3271d52f660922c0d5d08856b407fa67e069f665",
+        "valid_at": "3271d52f660922c0d5d08856b407fa67e069f665",
+        "changed": [
+          "src/magic_avx2.rs",
+          "src/placed/contiguous.rs",
+          "src/placed/contiguous/budget.rs",
+          "src/placed/contiguous/budget/pooled_budget_tests.rs",
+          "src/placed/contiguous/frames.rs",
+          "src/placed/contiguous/pool_tests.rs",
+          "src/stream.rs",
+          "Cargo.toml default features"
+        ],
+        "source": "stage-counters-i9",
+        "note": "atlas-magic-avx2 ships"
+      },
+      {
+        "price": "other_overhead",
+        "stages": [
+          "other_overhead"
+        ],
+        "registered_status": "stale",
+        "live_state": "INVALIDATED",
+        "effective_status": "invalidated",
+        "measured_at": "3271d52f660922c0d5d08856b407fa67e069f665",
+        "valid_at": "3271d52f660922c0d5d08856b407fa67e069f665",
+        "changed": [
+          "src/lib.rs",
+          "src/parallel.rs",
+          "src/placed/contiguous.rs",
+          "src/placed/contiguous/budget.rs",
+          "src/placed/contiguous/budget/pooled_budget_tests.rs",
+          "src/placed/contiguous/frames.rs",
+          "src/placed/contiguous/pool_tests.rs",
+          "src/pooled.rs",
+          "src/pooled/par_fused.rs",
+          "Cargo.toml default features"
+        ],
+        "source": "stage-counters-i9",
+        "note": "route plumbing, not a kernel"
+      },
+      {
+        "price": "par_fused stage table",
+        "stages": [],
+        "registered_status": "stale",
+        "live_state": "INVALIDATED",
+        "effective_status": "invalidated",
+        "measured_at": "a736fc3105f045d0b902542cc90d775846b7c2d4",
+        "valid_at": "a736fc3105f045d0b902542cc90d775846b7c2d4",
+        "changed": [
+          "src/open.rs",
+          "src/open/checks.rs",
+          "src/open/direct_spell_tests.rs",
+          "src/open/endpoint.rs",
+          "src/open/endpoint/out_scratch_flat.rs",
+          "src/open/endpoint/out_scratch_flat/pairs.rs",
+          "src/open/endpoint/out_scratch_flat/retained.rs",
+          "src/open/flatq.rs",
+          "src/open/interval_rle.rs",
+          "src/open/out_tail_tour.rs",
+          "src/open/out_tail_tour/program.rs",
+          "src/open/out_tail_tour/program/checks.rs",
+          "src/open/outq.rs",
+          "Cargo.toml default features"
+        ],
+        "source": "par-fused-i9",
+        "note": "a build before 0.5.34: par_fused.rs matches 0.5.34, but V6b elimination (#3781) and other open-kernel changes landed after the pin"
+      },
+      {
+        "price": "wiring",
+        "stages": [
+          "wiring"
+        ],
+        "registered_status": "provisional",
+        "live_state": "INVALIDATED",
+        "effective_status": "invalidated",
+        "measured_at": "3271d52f660922c0d5d08856b407fa67e069f665",
+        "valid_at": "de62367f42d7912b58bc93cbffe32e556aa2a11a",
+        "changed": [
+          "src/open.rs",
+          "src/open/outq.rs",
+          "Cargo.toml default features"
+        ],
+        "source": "0.65 x stage-counters-i9 (paper estimate for wire-branchless)",
+        "note": "no i9 per-stage price of the shipped wiring exists"
+      },
+      {
+        "price": "wiring band_ns",
+        "stages": [],
+        "registered_status": "provisional",
+        "live_state": "INVALIDATED",
+        "effective_status": "invalidated",
+        "measured_at": "de62367f42d7912b58bc93cbffe32e556aa2a11a",
+        "valid_at": "de62367f42d7912b58bc93cbffe32e556aa2a11a",
+        "changed": [
+          "src/open.rs",
+          "src/open/outq.rs",
+          "Cargo.toml default features"
+        ],
+        "source": "psi-closure-decay shipped-bands (VM)",
+        "note": null
+      },
+      {
+        "price": "long_visit ns (1 thread)",
+        "stages": [],
+        "registered_status": "current",
+        "live_state": "INVALIDATED",
+        "effective_status": "invalidated",
+        "measured_at": "cacf92d0f0f8b01cd61986ff51316390c0f94bb8",
+        "valid_at": "de62367f42d7912b58bc93cbffe32e556aa2a11a",
+        "changed": [
+          "src/open/out_tail_tour.rs",
+          "src/open/out_tail_tour/program.rs",
+          "src/open/out_tail_tour/program/checks.rs",
+          "Cargo.toml default features"
+        ],
+        "source": "long-visit-pmu-i9 (src identical to the release)",
+        "note": null
+      },
+      {
+        "price": "long_visit ns (10 threads)",
+        "stages": [],
+        "registered_status": "provisional",
+        "live_state": "INVALIDATED",
+        "effective_status": "invalidated",
+        "measured_at": "cacf92d0f0f8b01cd61986ff51316390c0f94bb8",
+        "valid_at": "de62367f42d7912b58bc93cbffe32e556aa2a11a",
+        "changed": [
+          "src/open/out_tail_tour.rs",
+          "src/open/out_tail_tour/program.rs",
+          "src/open/out_tail_tour/program/checks.rs",
+          "Cargo.toml default features"
+        ],
+        "source": "1-thread cycles at the 10-core clock; not measured contended",
+        "note": null
+      },
+      {
+        "price": "first_touch per page",
+        "stages": [],
+        "registered_status": "provisional",
+        "live_state": "INVALIDATED",
+        "effective_status": "invalidated",
+        "measured_at": "cacf92d0f0f8b01cd61986ff51316390c0f94bb8",
+        "valid_at": "de62367f42d7912b58bc93cbffe32e556aa2a11a",
+        "changed": [
+          "src/lib.rs",
+          "src/placed/contiguous.rs",
+          "src/placed/contiguous/budget.rs",
+          "src/placed/contiguous/budget/pooled_budget_tests.rs",
+          "src/placed/contiguous/frames.rs",
+          "src/placed/contiguous/pool_tests.rs",
+          "Cargo.toml default features"
+        ],
+        "source": "long-visit-pmu-i9 (1 thread); 10-thread contended price unknown (#3906)",
+        "note": null
+      },
+      {
+        "price": "first_touch matched (single worker, ten workers, co-running increment, residual)",
+        "stages": [],
+        "registered_status": "provisional",
+        "live_state": "INVALIDATED",
+        "effective_status": "invalidated",
+        "measured_at": "4ec4a8a9d54f55b70a46588425b4cca259a730f9",
+        "valid_at": "de62367f42d7912b58bc93cbffe32e556aa2a11a",
+        "changed": [
+          "src/lib.rs",
+          "src/placed/contiguous.rs",
+          "src/placed/contiguous/budget.rs",
+          "src/placed/contiguous/budget/pooled_budget_tests.rs",
+          "src/placed/contiguous/frames.rs",
+          "src/placed/contiguous/pool_tests.rs",
+          "Cargo.toml default features"
+        ],
+        "source": "bench-contended-first-touch-i9 (#3906): a micro on the v0.5.35 output path plus one in-situ call; 4 KiB pages, THP off, decode-paced, one corpus; descriptive, not fitted",
+        "note": "co-running increment 2.4 to 3.2 ms is baseline-dependent; the 49 ms-CPU residual is unnamed; the populated baseline pays read-for-ownership"
+      },
+      {
+        "price": "stream workers (6)",
+        "stages": [],
+        "registered_status": "current",
+        "live_state": "INVALIDATED",
+        "effective_status": "invalidated",
+        "measured_at": "de62367f42d7912b58bc93cbffe32e556aa2a11a",
+        "valid_at": "de62367f42d7912b58bc93cbffe32e556aa2a11a",
+        "changed": [
+          "src/parallel.rs",
+          "Cargo.toml default features"
+        ],
+        "source": "bench-recalibrate-0535 (#3873), 10 unpinned threads on 10 cores",
+        "note": null
+      },
+      {
+        "price": "output release inside the timer",
+        "stages": [],
+        "registered_status": "current",
+        "live_state": "INVALIDATED",
+        "effective_status": "invalidated",
+        "measured_at": "3271d52f660922c0d5d08856b407fa67e069f665",
+        "valid_at": "de62367f42d7912b58bc93cbffe32e556aa2a11a",
+        "changed": [
+          "Cargo.toml default features"
+        ],
+        "source": "stage-counters-i9 harness",
+        "note": "a fact about those runs' timer, not about a decoder"
+      },
+      {
+        "price": "tail factors (decode_parallel, par_fused)",
+        "stages": [],
+        "registered_status": "provisional",
+        "live_state": "INVALIDATED",
+        "effective_status": "invalidated",
+        "measured_at": "a736fc3105f045d0b902542cc90d775846b7c2d4",
+        "valid_at": "de62367f42d7912b58bc93cbffe32e556aa2a11a",
+        "changed": [
+          "src/lib.rs",
+          "src/placed/contiguous.rs",
+          "src/placed/contiguous/budget.rs",
+          "src/placed/contiguous/budget/pooled_budget_tests.rs",
+          "src/placed/contiguous/frames.rs",
+          "src/placed/contiguous/pool_tests.rs",
+          "Cargo.toml default features"
+        ],
+        "source": "stage-counters-i9 (direct, 3271d52f) and par-fused-i9 (a736fc31) walls over their own stage sums",
+        "note": null
+      }
+    ],
+    "oracle_receipt": {
+      "baseline_commit": "ebaec66307e554ae36789f83ec220ef1a539b6d6",
+      "baseline_version": "0.5.24",
+      "carried": [
+        {
+          "commit": "bdd9a45592972a8ab0465342adc2519ba5fc3b86",
+          "fingerprint": "5d1dc99ed46661953a31ebee31dae852635c2c82e5905792e7b69577fe3304eb",
+          "review": "frontier/model/2026-12-08-carry-2802-2824-review.md"
+        }
+      ],
+      "live_state": "stale",
+      "live_reason": "performance inputs changed since the matrix"
+    },
+    "missing_coverage": [
+      {
+        "id": "current_release_unpriced",
+        "scope": "v0.5.41 (9c5d9ef8)",
+        "missing_item": "Calibrated i9 stage prices for v0.5.41",
+        "status": "unpriced",
+        "reason": "Latest calibrated cost-map profile is v0.5.35 (de62367f); 17 of 17 registered prices are INVALIDATED against HEAD and 0 could not be checked.",
+        "source": "research/cost-map/price-provenance.json"
+      },
+      {
+        "id": "oracle_matrix_stale",
+        "scope": "v0.5.41 ideal-parts oracle matrix",
+        "missing_item": "Current-baseline ideal-parts oracle screen",
+        "status": "unmeasured",
+        "reason": "Latest validated receipt is v0.5.24 (ebaec663); status is 'stale' (performance inputs changed since the matrix).",
+        "source": "frontier/model/receipt.json"
+      },
+      {
+        "id": "wiring_i9_stage_price",
+        "scope": "i9-10900K \u00b7 wiring stage (0.5.35+)",
+        "missing_item": "Per-stage i9 price for shipped branchless wiring",
+        "status": "unmeasured",
+        "reason": "0.5.35 uses provisional 0.65x paper estimate (0.294 ns/row) and VM band_ns (3.76 ns); never measured per stage on i9.",
+        "source": "research/cost-map/results/release-prices.json"
+      },
+      {
+        "id": "first_touch_unnamed_residual",
+        "scope": "i9-10900K \u00b7 10-worker fresh output first-touch",
+        "missing_item": "Kernel attribution for 49 ms-CPU residual & unmeasured arms",
+        "status": "unnamed_residual",
+        "reason": "Kernel profile blocked by kptr_restrict=1; unmeasured items: kernel profile, huge pages / multi-size THP, kept-buffer arm, eight-worker in-situ cell.",
+        "source": "research/cost-map/results/release-prices.json"
+      },
+      {
+        "id": "lazy_kernel_l3_request_rate",
+        "scope": "i9-10900K \u00b7 8\u201310 lazy workers (0.5.1) & probe loaders",
+        "missing_item": "Hardware llc_ref/s and L3 stall exposure per kernel",
+        "status": "unmeasured",
+        "reason": "model-calibration proved no single L3 latency curve fits both Open walk (<=23% exposed) and lazy kernel (>=52\u201372% exposed) without measured per-kernel L3 request rate and stall exposure.",
+        "source": "research/explorations/model-calibration/README.md"
+      },
+      {
+        "id": "stream_6w_per_thread_prices",
+        "scope": "i9-10900K \u00b7 BzReader::parallel(10) at 6 workers (0.5.35)",
+        "missing_item": "Per-stage counter prices at 6 streaming workers",
+        "status": "unmeasured",
+        "reason": "0.5.35 recalibrated worker count (8 \u2192 6), but stage counters were measured at 8 workers on v0.5.33.",
+        "source": "research/cost-map/README.md"
+      }
+    ],
+    "historical_snapshots": [
+      {
+        "id": "head_current",
+        "label": "v0.5.41 (HEAD)",
+        "date": "2026-12-30",
+        "commit": "9c5d9ef8",
+        "status": "unpriced",
+        "scope": "Shipped decoder v0.5.41",
+        "summary": "17/17 registered prices invalidated, 0 unverifiable; oracle receipt stale. Rebuilding documentation does not recalibrate prices.",
+        "artifacts": [
+          "Cargo.toml",
+          "research/cost-map/price-provenance.json",
+          "frontier/model/receipt.json"
+        ]
+      },
+      {
+        "id": "count_cal_20261229",
+        "label": "29 Dec \u00b7 Count calibration",
+        "date": "2026-12-29",
+        "commit": "count-cal",
+        "status": "archived",
+        "scope": "233 Open blocks (disjoint w00\u201305 \u2192 w06\u201311 holdout)",
+        "summary": "Found 341 missed long visits; corrected counts, kept published prices (held-out RMSE shift +3.2 ns at 1W, \u22121.0 ns at 10W).",
+        "artifacts": [
+          "docs/journal/2026-12-29-count-calibration/README.md",
+          "docs/journal/2026-12-29-count-calibration/results.txt"
+        ]
+      },
+      {
+        "id": "cost_map_0535",
+        "label": "v0.5.35 \u00b7 Cost-map profile",
+        "date": "2026-12-23",
+        "commit": "de62367f",
+        "status": "invalidated_on_head",
+        "scope": "i9-10900K \u00b7 Wikidata \u00d74 \u00b7 default build",
+        "summary": "Registered profile: 6 current, 5 stale, 6 provisional (adds 0.5.35 call-only anchor, par_fused stages, 8.685 ns 1T long-visit, first-touch parts).",
+        "artifacts": [
+          "research/cost-map/results/release-prices.json",
+          "research/cost-map/price-provenance.json"
+        ]
+      },
+      {
+        "id": "stage_counters_0533",
+        "label": "v0.5.33 \u00b7 i9 stage counters",
+        "date": "2026-12-19",
+        "commit": "3271d52f",
+        "status": "archived",
+        "scope": "i9-10900K \u00b7 Wikidata \u00d74 \u00b7 1T, 10T direct, 10T stream",
+        "summary": "Physical PMU top-down slots & station accounting (8 workers 73.0% timed stages, 39.85 ms residual, scanner-bound at 147.4 ms).",
+        "artifacts": [
+          "research/cost-map/results/i9-stage-counters.json",
+          "research/cost-map/results/i9-prices.json",
+          "research/cost-map/results/i9-floors.json"
+        ]
+      },
+      {
+        "id": "core_projector_20261219",
+        "label": "19 Dec \u00b7 Core + combine projector",
+        "date": "2026-12-19",
+        "commit": "9b10511",
+        "status": "archived",
+        "scope": "Block 85 walk combine + 1T stage calibration + Emerald Rapids OOS",
+        "summary": "Block 85 Skylake combine: core 282.9 us, mem 254.0 us, miss penalty 99.1 us, serial 381.9 us; OOS host-matched emeraldrapids missed 2/2.",
+        "artifacts": [
+          "research/explorations/core-projector/combine/walk-block85.txt",
+          "research/explorations/core-projector/calibration/i9-1t-default.txt",
+          "research/explorations/core-projector/oos/SCORE.md"
+        ]
+      },
+      {
+        "id": "distillate_20261218",
+        "label": "18 Dec \u00b7 Distillate & step 5",
+        "date": "2026-12-18",
+        "commit": "ef1670ce",
+        "status": "archived",
+        "scope": "233 Open blocks (9a5bb2f5) + 5 matched i9 historical cells",
+        "summary": "Byte-exact 233/233 walk distillate; frozen step-5 CPU-ratio MAE 14.876 pp vs R4 30.854 pp (\u221252%); m1 confirmed LRU spill 0.98\u20131.25x.",
+        "artifacts": [
+          "research/distillate/results/step5-comparison.tsv",
+          "research/distillate/results/prediction-vm-walk.tsv",
+          "research/distillate/results/i9-score.txt"
+        ]
+      },
+      {
+        "id": "oracle_0524",
+        "label": "v0.5.24 \u00b7 Ideal-parts oracle",
+        "date": "2026-12-08",
+        "commit": "ebaec663",
+        "status": "stale",
+        "scope": "i9-10900K \u00b7 Wikidata \u00d74 \u00b7 10T unpinned (8 lazy workers, 12 rounds)",
+        "summary": "Paired oracle screen (S, C, M, R, D): direct room on S/C/M/D, complementary interaction C\u00d7S (I=\u22120.266) and M\u00d7S (I=\u22120.079). Opportunity only.",
+        "artifacts": [
+          "frontier/model/receipt.json",
+          "frontier/model/2026-12-08-wikidata-x4-10T-unpinned-i9-scmrd.jsonl"
+        ]
+      }
+    ],
+    "rebuild_notice": "Documentation rebuilds reflect archived receipts against v0.5.41 (9c5d9ef8); rebuilding the site never recalibrates prices or clears invalidated provenance."
+  },
+  "source_lineage": [
+    {
+      "section": "A \u00b7 Forecast accuracy (5-cell CPU & wall ratios)",
+      "field": "Old R4 vs Distillate projector MAE (30.854 \u2192 14.876 pp), 95% CIs, 0.5.1 sign errors",
+      "source_path": "research/distillate/results/step5-comparison.tsv",
+      "command": "python3 research/distillate/step5.py (predictions frozen at ef1670ce)"
+    },
+    {
+      "section": "A \u00b7 Chronological model revisions",
+      "field": "R4 v1, frozen projector, post-hoc L3/DRAM/prefetch variants, model-calibration variants",
+      "source_path": "research/distillate/results/step5-posthoc-i9-summary.tsv; research/explorations/model-calibration/results/score.tsv",
+      "command": "python3 research/distillate/i9/posthoc.py; python3 research/explorations/model-calibration/score.py"
+    },
+    {
+      "section": "A \u00b7 Disjoint held-out count calibration",
+      "field": "341 missed long visits, 3,094 EVAC store records, disjoint w00\u201305 \u2192 w06\u201311 RMSE (us)",
+      "source_path": "docs/journal/2026-12-29-count-calibration/results.txt",
+      "command": "python3 docs/journal/2026-12-29-count-calibration/calibration.py"
+    },
+    {
+      "section": "A \u00b7 Retrospective cost-map & OOS core projector",
+      "field": "18 cost-map validation cases; frozen Emerald Rapids OOS Huffman & MTF scores",
+      "source_path": "research/cost-map/results/retrospective-validation.json; research/explorations/core-projector/oos/SCORE.md",
+      "command": "python3 research/cost-map/plan.py validate; python3 research/explorations/core-projector/oos/score.py"
+    },
+    {
+      "section": "A \u00b7 Ideal-parts oracle contrasts",
+      "field": "v0.5.24 paired oracle log-wall savings (S, C, M, R, D) and C\u00d7S / M\u00d7S interactions",
+      "source_path": "frontier/model/receipt.json; frontier/model/2026-12-08-wikidata-x4-10T-unpinned-i9-scmrd.jsonl",
+      "command": "frontier/tools/model_pressure.py (contrasts, opportunities, snapshot)"
+    },
+    {
+      "section": "B \u00b7 Static projection (VM 233-block settled walk)",
+      "field": "Core issue floor 272.7 us, memory replay 266.5 us, span 26.5 us, measured min 354.6 us, MAE 78.9 us",
+      "source_path": "research/distillate/results/prediction-vm-walk.tsv; research/distillate/results/walktime-vm.tsv",
+      "command": "research/projectors (latency + compute) on 233 Open-block distillates (9a5bb2f5)"
+    },
+    {
+      "section": "B \u00b7 Combined core/memory projector (block 85)",
+      "field": "Skylake core 282.9 us, mem 254.0 us, miss penalty 99.1 us, overlap 282.9 us, serial 381.9 us (+ stages & Emerald Rapids)",
+      "source_path": "research/explorations/core-projector/combine/walk-block85.txt",
+      "command": "bash research/explorations/core-projector/combine/walk-block85.sh"
+    },
+    {
+      "section": "B \u00b7 Footprint, Cachegrind validation & i9 spill check",
+      "field": "233/233 byte-exact coverage, 1,382 KiB footprint, D1 +0.014% / LL \u22120.41%, i9 m1 spill 0.98\u20131.25x",
+      "source_path": "research/distillate/checks.tsv; footprint-233.tsv; footprint-block85.tsv; validation-block85.tsv; i9-score.txt",
+      "command": "research/projectors (footprint, cache) & research/distillate/i9/score.py"
+    },
+    {
+      "section": "B \u00b7 Stage core bottlenecks & static assembly hazards",
+      "field": "1T stage cyc/B calibration, loop bottleneck mechanisms, partial store-forwarding & loop spills",
+      "source_path": "research/explorations/core-projector/calibration/i9-1t-default.txt; audit-47b4dd2d91.md",
+      "command": "python3 research/explorations/core-projector/calibration/calibrate.py; python3 research/projectors/tools/hot_loop_audit.py"
+    },
+    {
+      "section": "C \u00b7 Hardware top-down CPU slots (v0.5.33 i9)",
+      "field": "Retiring / Front-end / Back-end / Bad-speculation % per stage (10T stream, 10T direct, 1T)",
+      "source_path": "research/cost-map/results/i9-stage-counters.json",
+      "command": "just bench-stage-counters-i9 (bundle stage-counters-i9/run-20261219T092751Z.tar.gz)"
+    },
+    {
+      "section": "C \u00b7 Station accounting (v0.5.33 i9 10T stream)",
+      "field": "8 workers: 107.89 ms timed stages (73.0%) + 39.85 ms other_overhead residual; scanner 147.37 ms binding",
+      "source_path": "research/cost-map/results/i9-prices.json",
+      "command": "python3 research/cost-map/calibrate_i9.py"
+    },
+    {
+      "section": "D \u00b7 Provenance, invalidation & missing coverage",
+      "field": "17 registered prices checked against REF; oracle receipt fingerprint check; unmeasured gaps",
+      "source_path": "research/cost-map/price-provenance.json; research/cost-map/results/release-prices.json; frontier/model/receipt.json",
+      "command": "python3 research/cost-map/plan.py provenance --ref HEAD"
+    }
+  ],
+  "extensions": {
+    "oracle_contrasts": {
+      "scope_id": "i9_v0524_ideal_parts_oracle",
+      "source": "frontier/model/receipt.json; frontier/model/2026-12-08-wikidata-x4-10T-unpinned-i9-scmrd.jsonl",
+      "baseline_commit": "ebaec66307e554ae36789f83ec220ef1a539b6d6",
+      "baseline_fingerprint": "98f3f37a4a4259f2d63b1f6b22782b3d7c7c12c0b83575e74d8410d247251424",
+      "carried": [
+        {
+          "commit": "bdd9a45592972a8ab0465342adc2519ba5fc3b86",
+          "fingerprint": "5d1dc99ed46661953a31ebee31dae852635c2c82e5905792e7b69577fe3304eb",
+          "review": "frontier/model/2026-12-08-carry-2802-2824-review.md"
+        }
+      ],
+      "live_state": "stale",
+      "live_reason": "performance inputs changed since the matrix",
+      "current_fingerprint": "12ddf044e1553c44a13615cfd925d6aed1525b8c826a8ab87c71ce2400424dff",
+      "rounds": 12,
+      "cell_label": "wikidata x4 (sha256 0b820d14), i9-10900K, shipped BzReader::parallel plan on the 0.5.24 default (guarded A6a V2 output stage): 10T requested unpinned -> 8 lazy workers / 32 slots; OpenCells route 932 of 1724 blocks (4-lane walk)",
+      "attestations": {
+        "oracle_checks": "pass",
+        "paired_controls": "pass",
+        "cache_controls": "pass"
+      },
+      "distinction_note": "Ideal-parts oracle contrasts measure counterfactual room when a stage is replaced by a warm oracle (opportunity only). They are never a predicted implementation cost or a measured production speedup.",
+      "singles": [
+        {
+          "part": "S",
+          "log_saving": 0.0725,
+          "ci95_log": [
+            0.0585,
+            0.0864
+          ],
+          "approx_pct_saving": 6.99,
+          "supported_direct": true
+        },
+        {
+          "part": "C",
+          "log_saving": 0.0374,
+          "ci95_log": [
+            0.0183,
+            0.0564
+          ],
+          "approx_pct_saving": 3.67,
+          "supported_direct": true
+        },
+        {
+          "part": "M",
+          "log_saving": 0.0359,
+          "ci95_log": [
+            0.0296,
+            0.0423
+          ],
+          "approx_pct_saving": 3.53,
+          "supported_direct": true
+        },
+        {
+          "part": "R",
+          "log_saving": -0.0273,
+          "ci95_log": [
+            -0.0421,
+            -0.0125
+          ],
+          "approx_pct_saving": -2.77,
+          "supported_direct": false
+        },
+        {
+          "part": "D",
+          "log_saving": 0.0144,
+          "ci95_log": [
+            0.0069,
+            0.0219
+          ],
+          "approx_pct_saving": 1.43,
+          "supported_direct": true
+        }
+      ],
+      "complementary_pairs": [
+        {
+          "pair": "C\u00d7S",
+          "interaction_log": -0.2664,
+          "interaction_ci95": [
+            -0.2866,
+            -0.2463
+          ],
+          "joint_log_saving": 0.3763,
+          "joint_ci95": [
+            0.3597,
+            0.3928
+          ],
+          "joint_approx_pct": 31.4
+        },
+        {
+          "pair": "M\u00d7S",
+          "interaction_log": -0.0788,
+          "interaction_ci95": [
+            -0.1058,
+            -0.0518
+          ],
+          "joint_log_saving": 0.1872,
+          "joint_ci95": [
+            0.1664,
+            0.2081
+          ],
+          "joint_approx_pct": 17.1
+        }
+      ]
+    },
+    "stage_floors_10gbs": {
+      "scope_id": "i9_v0533_10t_stream_stage_counters",
+      "source": "research/cost-map/results/i9-floors.json",
+      "baseline_x4": {
+        "out_bytes": 838800784.0,
+        "1t_wall_ms": 1120.161,
+        "1t_gb_s": 0.7488216283195005,
+        "10t_stream_wall_ms": 149.1575,
+        "10t_stream_gb_s": 5.623591063137958,
+        "10t_stream_scanner_ms": 147.3734475,
+        "10t_stream_workers_cpu_ms": 863.1399690000001,
+        "10t_stream_active_cpu_ms": 1036.5175596365498,
+        "10t_parallel_fused_base_cpu_ms": 1058.0806086365499,
+        "10t_parallel_fused_base_wall_ideal_ms": 105.80806086365499,
+        "10t_parallel_fused_base_gb_s_ideal": 7.927569763147673,
+        "10gbs_target_wall_ms": 83.8800784,
+        "10gbs_ideal_cpu_budget_ms": 838.800784,
+        "10gbs_realistic_cpu_budget_ms": 796.8607448,
+        "cpu_cut_needed_ideal_ms": 219.27982463654985,
+        "cpu_cut_needed_realistic_ms": 261.21986383654985
+      },
+      "totals": {
+        "1t_headroom_ms": 564.7765731269361,
+        "1t_headroom_share": 0.5041923197887948,
+        "1t_floor_ms": 554.0760798730639,
+        "1t_floor_gb_s": 1.5138729399619002,
+        "10t_headroom_cpu_ms": 407.1218465955441,
+        "10t_headroom_cpu_share": 0.39277853308949207,
+        "10t_floor_cpu_ms_with_magic": 653.3211930410058,
+        "10t_floor_wall_ideal_ms": 65.33211930410059,
+        "10t_floor_gb_s_ideal": 12.83902608601513
+      },
+      "headroom": [
+        {
+          "stage": "huffman_scan",
+          "unit": "huff_sym",
+          "count_x4": 99915472.0,
+          "price_1t_ns": 1.2701626230620218,
+          "price_10t_ns": 1.4490232003307755,
+          "floor_1t_ns": 0.8547412164714773,
+          "floor_10t_ns": 0.9270641262036469,
+          "hard_floor_cyc": 3.49,
+          "plausible_floor_cyc": 4.525,
+          "basis": "Core projector (0.539 cyc/B = 4.53 cyc/sym); hard chain 29 cyc/4-lookup = 3.49 cyc/sym; 1-stream cannot beat ~92.5 ms wall on 10T without parallel scan",
+          "cur_1t_ms": 126.90889799999998,
+          "floor_1t_ms": 85.40187208160182,
+          "headroom_1t_ms": 41.507025918398156,
+          "headroom_1t_share": 0.03705451798303829,
+          "cur_10t_cpu_ms": 144.779837,
+          "floor_10t_cpu_ms": 92.62804974390495,
+          "headroom_10t_cpu_ms": 52.151787256095034,
+          "headroom_10t_cpu_share": 0.050314427161640966
+        },
+        {
+          "stage": "mtf_rle2",
+          "unit": "mtf_run",
+          "count_x4": 65307816.0,
+          "price_1t_ns": 1.6832782465118723,
+          "price_10t_ns": 1.8799591537404956,
+          "floor_1t_ns": 1.269361541367586,
+          "floor_10t_ns": 1.3767670559311616,
+          "hard_floor_cyc": 4.45,
+          "plausible_floor_cyc": 6.72,
+          "basis": "80.3% Retiring on i9; llvm-mca Skylake V3 (3-shuffle) 7.24 cyc/lit = 6.72 cyc/run (hard p5 RThroughput 4.45 cyc/run)",
+          "cur_1t_ms": 109.931226,
+          "floor_1t_ms": 82.8992299811107,
+          "headroom_1t_ms": 27.031996018889302,
+          "headroom_1t_share": 0.02413224172140371,
+          "cur_10t_cpu_ms": 122.7760265,
+          "floor_10t_cpu_ms": 89.91364956361402,
+          "headroom_10t_cpu_ms": 32.862376936385985,
+          "headroom_10t_cpu_share": 0.03170460223356856
+        },
+        {
+          "stage": "pass1",
+          "unit": "mtf_run",
+          "count_x4": 65307816.0,
+          "price_1t_ns": 1.8170960731560828,
+          "price_10t_ns": 1.8724856072357405,
+          "floor_1t_ns": 0.9822440498677749,
+          "floor_10t_ns": 1.0653554599467323,
+          "hard_floor_cyc": 3.97,
+          "plausible_floor_cyc": 5.2,
+          "basis": "llvm-mca thin path 4.28 cyc/iter (3.97 cyc/run) + inlined 5% thick runs; 1T includes 0.815 B/B out.resize runt-refill while pooled 10t_par_fused already avoids it (0.037 B/B cold, 0.0016 B/B steady; #3840)",
+          "cur_1t_ms": 118.670576,
+          "floor_1t_ms": 64.14821367585947,
+          "headroom_1t_ms": 54.52236232414053,
+          "headroom_1t_share": 0.048673683804507144,
+          "cur_10t_cpu_ms": 122.28794550000002,
+          "floor_10t_cpu_ms": 69.57603835279657,
+          "headroom_10t_cpu_ms": 52.71190714720345,
+          "headroom_10t_cpu_share": 0.05085481346373586
+        },
+        {
+          "stage": "elim_construct",
+          "unit": "strip",
+          "count_x4": 3020084.0,
+          "price_1t_ns": 10.336441077717646,
+          "price_10t_ns": 11.542108026710215,
+          "floor_1t_ns": 7.177937287495278,
+          "floor_10t_ns": 7.785289899610735,
+          "hard_floor_cyc": 30.0,
+          "plausible_floor_cyc": 38.0,
+          "basis": "Core projector 60.4 cyc/strip (9.4 cyc mispredicts); fill-free direct-store construction floor ~38 cyc/strip",
+          "cur_1t_ms": 31.216920315757818,
+          "floor_1t_ms": 21.677973554967892,
+          "headroom_1t_ms": 9.538946760789926,
+          "headroom_1t_share": 0.008515692619891182,
+          "cur_10t_cpu_ms": 34.85813577773909,
+          "floor_10t_cpu_ms": 23.512229461175984,
+          "headroom_10t_cpu_ms": 11.34590631656311,
+          "headroom_10t_cpu_share": 0.01094617858721226
+        },
+        {
+          "stage": "elimination",
+          "unit": "step",
+          "count_x4": 10675880.0,
+          "price_1t_ns": 9.727726311867897,
+          "price_10t_ns": 10.862391330018827,
+          "floor_1t_ns": 4.911220249338874,
+          "floor_10t_ns": 5.326777299733661,
+          "hard_floor_cyc": 13.0,
+          "plausible_floor_cyc": 26.0,
+          "measured_kernel_1t_ns": 6.879807566214682,
+          "basis": "#3733 V3 measured 6.88 ns/step (~36.4 cyc); llvm-mca V6 RThroughput 13.0 cyc + ~13 cyc irreducible mispredicts = 26 cyc/step",
+          "cur_1t_ms": 103.85203877834424,
+          "floor_1t_ms": 52.4315980355119,
+          "headroom_1t_ms": 51.42044074283234,
+          "headroom_1t_share": 0.04590450903292682,
+          "cur_10t_cpu_ms": 115.9655863523214,
+          "floor_10t_cpu_ms": 56.86803523868059,
+          "headroom_10t_cpu_ms": 59.097551113640804,
+          "headroom_10t_cpu_share": 0.05701548474910844
+        },
+        {
+          "stage": "elim_seal",
+          "unit": "band",
+          "count_x4": 3311432.0,
+          "price_1t_ns": 10.335864636778869,
+          "price_10t_ns": 11.541464348336161,
+          "floor_1t_ns": 5.459010200226672,
+          "floor_10t_ns": 5.920917844703953,
+          "hard_floor_cyc": 20.0,
+          "plausible_floor_cyc": 28.9,
+          "basis": "Core projector Narrow>@49e3a 28.9 cyc/band (register-chain bound)",
+          "cur_1t_ms": 34.22651290589792,
+          "floor_1t_ms": 18.077141065357008,
+          "headroom_1t_ms": 16.149371840540912,
+          "headroom_1t_share": 0.014417009555359373,
+          "cur_10t_cpu_ms": 38.21877436993952,
+          "floor_10t_cpu_ms": 19.6067168203237,
+          "headroom_10t_cpu_ms": 18.612057549615816,
+          "headroom_10t_cpu_share": 0.0179563359796259
+        },
+        {
+          "stage": "wiring",
+          "unit": "row",
+          "count_x4": 106270324.0,
+          "price_1t_ns": 0.3897429446060595,
+          "price_10t_ns": 0.4525177226334607,
+          "floor_1t_ns": 0.19833774083868533,
+          "floor_10t_ns": 0.215119852489244,
+          "hard_floor_cyc": 0.7,
+          "plausible_floor_cyc": 1.05,
+          "basis": "42% BadSpec (12.5% BrMiss) on i9; removing branch-mispredict stall leaves ~1.05 cyc/row",
+          "cur_1t_ms": 41.418109,
+          "floor_1t_ms": 21.07741598035512,
+          "headroom_1t_ms": 20.34069301964488,
+          "headroom_1t_share": 0.018158722736860932,
+          "cur_10t_cpu_ms": 48.089205,
+          "floor_10t_cpu_ms": 22.86085642286417,
+          "headroom_10t_cpu_ms": 25.22834857713583,
+          "headroom_10t_cpu_share": 0.02433952839735975
+        },
+        {
+          "stage": "chase_or_walk",
+          "unit": "row",
+          "count_x4": 106270324.0,
+          "price_1t_ns": 1.2511550073000623,
+          "price_10t_ns": 1.3902730314438487,
+          "floor_1t_ns": 0.5119002644503211,
+          "floor_10t_ns": 0.9325514595615774,
+          "hard_floor_cyc": 2.71,
+          "plausible_floor_cyc_1t": 2.7099999999999995,
+          "plausible_floor_cyc_10t": 4.55178367412006,
+          "basis": "Core projector port-6 floor 2.71 cyc/row vs latency curve (miss@256K=15.0%, serial 2.99/5.60 ns/row over 6 eff. LFB lanes)",
+          "cur_1t_ms": 132.960648,
+          "floor_1t_ms": 54.3998069588213,
+          "headroom_1t_ms": 78.56084104117869,
+          "headroom_1t_share": 0.07013352637806412,
+          "cur_10t_cpu_ms": 147.7447655,
+          "floor_10t_cpu_ms": 99.10254575428173,
+          "headroom_10t_cpu_ms": 48.642219745718265,
+          "headroom_10t_cpu_share": 0.04692850525636482
+        },
+        {
+          "stage": "spell_settle_bundle",
+          "unit": "row",
+          "count_x4": 106270324.0,
+          "price_1t_ns": 3.592075733202809,
+          "price_10t_ns": 2.1860596143472755,
+          "floor_1t_ns": 1.0918020400453345,
+          "floor_10t_ns": 1.184183568940791,
+          "hard_floor_cyc": 3.78,
+          "plausible_floor_cyc": 5.78,
+          "basis": "L1-tiled spell_settle + P6/T5 spelling floor (~4.05 cyc/row incl. LONG branch; llvm-mca 2.05) + Skylake p5 settle-crc floor (14 cyc/64B = 1.73 cyc/row)",
+          "cur_1t_ms": 381.73105200000003,
+          "floor_1t_ms": 116.02615653947868,
+          "headroom_1t_ms": 265.70489546052136,
+          "headroom_1t_share": 0.23720241595674313,
+          "cur_10t_cpu_ms": 232.3132635,
+          "floor_10t_cpu_ms": 125.84357154681419,
+          "headroom_10t_cpu_ms": 106.46969195318582,
+          "headroom_10t_cpu_share": 0.10271865726087548
+        }
+      ]
+    },
+    "upigz_adoption": {
+      "schema": "perf-model-readout/v1",
+      "status": "adapter_contract_only",
+      "note": "No upigz measurements are bundled or fabricated inside the mibz2 repository. This view demonstrates the portable perf-model-readout/v1 contract so upigz can emit its own performance-model.json and reuse the same readout UI without rewriting its model.",
+      "field_mapping": [
+        {
+          "upigz_artifact": "Workload ledgers (per-input deflate block/stream resource rows)",
+          "schema_target": "scopes + resource_counts",
+          "fields": "machine, corpus, route, threads/workers, compressed/uncompressed bytes, block counts, literal/match/distance counts",
+          "scope_rule": "One scope_id per (machine, corpus, route, thread count, build); never merge single-thread and parallel ledgers."
+        },
+        {
+          "upigz_artifact": "Frozen forecasts (committed prior to hardware timing)",
+          "schema_target": "model_revisions + evaluations[].cells[].predictions",
+          "fields": "model_id, freeze_commit, validation_class='frozen_prediction', predicted ratio or time in declared unit",
+          "scope_rule": "Tag validation_class explicitly so frozen forecasts remain distinct from post-hoc replays or calibration fits."
+        },
+        {
+          "upigz_artifact": "score_forecasts.py output",
+          "schema_target": "evaluations[] (ratio_change in pp; absolute_time in us/ms)",
+          "fields": "measured, ci95, error_pp or mae_us, direction_ok, rank correlation",
+          "scope_rule": "Separate CPU-ratio, wall-ratio, trace-count, and VM-timing evaluations into distinct evaluation objects."
+        },
+        {
+          "upigz_artifact": "Cachegrind counters (Ir, D1mr/D1mw, LLmr/LLmw)",
+          "schema_target": "resource_counts.cachegrind_validation & extensions.cachegrind_counters",
+          "fields": "instruction counts, D1/LL miss counts, simulated-vs-reference deltas",
+          "scope_rule": "Never present Cachegrind simulated misses as hardware PMU slots or wall-time percentages."
+        },
+        {
+          "upigz_artifact": "Scheduling terms (queueing / synchronization / worker-wait decomposition)",
+          "schema_target": "machine_observations.station_accounting & projections.scheduling",
+          "fields": "active work time, coordination/wait residual, binding station, critical-path span",
+          "scope_rule": "Label unattributed scheduling gaps as accounting residuals, distinct from projected stalls or PMU counters."
+        },
+        {
+          "upigz_artifact": "Git revision & calibration pin metadata",
+          "schema_target": "provenance (price_entries, missing_coverage, historical_snapshots)",
+          "fields": "measured_at, valid_at, effective_status (current/stale/provisional/invalidated/unknown), missing_coverage[]",
+          "scope_rule": "Invalidation is computed from source-file and build-config diffs; docs rebuilds never clear stale/invalidated status."
+        }
+      ],
+      "minimal_example_skeleton": {
+        "schema": "perf-model-readout/v1",
+        "project": {
+          "name": "upigz",
+          "repo": "https://github.com/lmmx/upigz",
+          "subject": "parallel gzip/deflate decompressor",
+          "current_version": "<from Cargo.toml>",
+          "current_commit": "<git rev-parse HEAD>",
+          "inputs_digest": "<sha256 of pinned ledger + forecast + score_forecasts outputs>"
+        },
+        "scopes": {
+          "<machine>_<corpus>_<route>_<threads>t": {
+            "id": "<scope_id>",
+            "label": "<human label>",
+            "machine": "<CPU model>",
+            "corpus": "<corpus + sha256>",
+            "route": "<decoder route>",
+            "threads": "<int>"
+          }
+        },
+        "evaluations": [
+          {
+            "id": "<eval_id>",
+            "scope_id": "<scope_id>",
+            "metric_kind": "ratio_change | absolute_time | count_check",
+            "unit": "pp | us | ms | pct",
+            "validation_class": "frozen_prediction | held_out_evaluation | retrospective_replay | calibration_fit",
+            "source": "<score_forecasts.py output path>"
+          }
+        ],
+        "extensions": {
+          "workload_ledgers": "<optional upigz-specific ledger rows>",
+          "cachegrind_counters": "<optional Ir/D1/LL counter summaries>",
+          "scheduling_terms": "<optional worker/queue scheduling terms>"
+        }
+      }
+    }
+  }
+}
