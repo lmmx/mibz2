@@ -1,0 +1,126 @@
+diff --git a/src/open/out_tail_tour.rs b/src/open/out_tail_tour.rs
+index 7844fc1c2..34f6da081 100644
+--- a/src/open/out_tail_tour.rs
++++ b/src/open/out_tail_tour.rs
+@@ -559,7 +559,7 @@ unsafe fn spell_inline_long_body<const AVX2: bool>(
+ #[cfg(all(feature = "spell-inline-long", target_arch = "x86_64"))]
+ #[target_feature(enable = "avx2")]
+ #[inline(never)]
+-#[allow(clippy::too_many_arguments)]
++#[allow(dead_code, clippy::too_many_arguments)]
+ unsafe fn spell_inline_long_avx2(
+     page_bytes: &[u8],
+     start_wi: usize,
+@@ -802,6 +802,90 @@ unsafe fn spell_inline_long_xmm8_avx2(
+ /// Same preconditions as `spell_inline_long_body` (plus `widths.len() >= 256` literal table when
+ /// `spell-literal-prefix` or `spell-xmm8` is enabled; falls back to `spell_inline_long_avx2` if
+ /// `widths.len() < 256`).
++/// Pure 2x-unrolled `spell-inline-long` AVX2 leaf (C3b): processes 2 `u16` codes per iteration
++/// from one 32-bit read with a single `((l0 | l1) & 0x80) == 0` non-LONG check and zero
++/// literal-streak branch.
++///
++/// # Safety (B5)
++/// Same preconditions as `spell_inline_long_body`, plus caller has verified `avx2` support.
++/// Whenever `(p_end - p_cur) >= 4`, at least 2 codes remain (`rem >= 2`), so
++/// `d + rem * INLINE <= limit` guarantees both 16-byte non-LONG copies stay strictly within
++/// `[out_ptr .. out_ptr + limit)`.
++#[cfg(all(feature = "spell-inline-long", target_arch = "x86_64"))]
++#[target_feature(enable = "avx2")]
++#[inline(never)]
++#[allow(clippy::too_many_arguments)]
++unsafe fn spell_inline_long_pair_avx2(
++    page_bytes: &[u8],
++    start_wi: usize,
++    cnt: usize,
++    out_ptr: *mut u8,
++    d: usize,
++    slots: &[[u8; INLINE]],
++    widths: &[u8],
++    long: &[u8],
++    end_max: usize,
++    limit: usize,
++) -> ChunkHit {
++    debug_assert!(start_wi <= cnt);
++    debug_assert_eq!(page_bytes.len(), cnt * 2);
++    debug_assert_eq!(slots.len(), widths.len());
++    debug_assert!(d + (cnt - start_wi) * INLINE <= limit);
++
++    let p_base = page_bytes.as_ptr();
++    let mut p_cur = p_base.add(start_wi * 2);
++    let p_end = p_base.add(cnt * 2);
++    let w_ptr = widths.as_ptr();
++    let s_ptr = slots.as_ptr();
++    let mut dst = out_ptr.add(d);
++
++    #[cfg(not(miri))]
++    core::arch::asm!(".p2align 6", options(nomem, nostack, preserves_flags));
++
++    while (p_end.offset_from(p_cur) as usize) >= 4 {
++        let pair = u32::from_le((p_cur as *const u32).read_unaligned());
++        let w0 = (pair & 0xFFFF) as usize;
++        let w1 = (pair >> 16) as usize;
++        debug_assert!(w0 < widths.len() && w1 < widths.len());
++        let l0 = *w_ptr.add(w0);
++        let l1 = *w_ptr.add(w1);
++        if ((l0 | l1) & 0x80) == 0 {
++            debug_assert!(usize::from(l0) <= INLINE && usize::from(l1) <= INLINE);
++            std::ptr::copy_nonoverlapping(s_ptr.add(w0) as *const u8, dst, INLINE);
++            dst = dst.add(usize::from(l0));
++            std::ptr::copy_nonoverlapping(s_ptr.add(w1) as *const u8, dst, INLINE);
++            dst = dst.add(usize::from(l1));
++            p_cur = p_cur.add(4);
++            continue;
++        }
++        let w = if l0 != LONG {
++            debug_assert!(usize::from(l0) <= INLINE);
++            std::ptr::copy_nonoverlapping(s_ptr.add(w0) as *const u8, dst, INLINE);
++            dst = dst.add(usize::from(l0));
++            p_cur = p_cur.add(2);
++            w1
++        } else {
++            w0
++        };
++        let wi = (p_cur.offset_from(p_base) as usize) >> 1;
++        let ld = dst.offset_from(out_ptr) as usize;
++        let value = long_word(&*s_ptr.add(w), long);
++        let end = ld + value.len();
++        if end > end_max || end + (cnt - wi - 1) * INLINE > limit {
++            return ChunkHit::Long { wi, w, d: ld };
++        }
++        copy_long_avx2_bl64(dst, value.as_ptr(), value.len());
++        dst = out_ptr.add(end);
++        p_cur = p_cur.add(2);
++    }
++
++    let tail_wi = (p_cur.offset_from(p_base) as usize) >> 1;
++    let tail_d = dst.offset_from(out_ptr) as usize;
++    spell_inline_long_body::<true>(
++        page_bytes, tail_wi, cnt, out_ptr, tail_d, slots, widths, long, end_max, limit,
++    )
++}
++
+ #[cfg(feature = "spell-inline-long")]
+ #[inline(always)]
+ #[allow(clippy::too_many_arguments)]
+@@ -832,7 +916,7 @@ pub(super) unsafe fn spell_codes_fast(
+                 page_bytes, start_wi, cnt, out_ptr, d, slots, widths, long, end_max, limit,
+             );
+         }
+-        return spell_inline_long_avx2(
++        return spell_inline_long_pair_avx2(
+             page_bytes, start_wi, cnt, out_ptr, d, slots, widths, long, end_max, limit,
+         );
+     }
+diff --git a/src/open/out_tail_tour/program.rs b/src/open/out_tail_tour/program.rs
+index b55c4abca..f15349b37 100644
+--- a/src/open/out_tail_tour/program.rs
++++ b/src/open/out_tail_tour/program.rs
+@@ -13,7 +13,7 @@ use super::{
+ use crate::open::outq::{Chunks, PrefixQueues};
+ use crate::{crc, Kernels};
+ 
+-const TILE: usize = 32 << 10;
++const TILE: usize = 8 << 10;
+ 
+ /// A page of codes in a storage of its own
+ type Frame = [u8; 2 * FRAME_CODES];

@@ -1,0 +1,846 @@
+diff --git a/src/open.rs b/src/open.rs
+index f42e6d41c..32dda7978 100644
+--- a/src/open.rs
++++ b/src/open.rs
+@@ -3850,11 +3850,23 @@ impl OpenCellsOf<false> {
+         }
+         captured
+     }
++}
+ 
+-    /// `try_program` where the front queued the ranks in the frames `lent` holds (`front-ranks`)
++/// Outcome of the rank-front program step: either finished directly into a claimed `dst`
++/// slice (skipping `Frames` and `st.pending`), captured into a pending `Program` tape,
++/// failed after claiming `dst` (caller must cancel pool), or refused before claiming `dst`.
++#[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
++pub(crate) enum RanksPlan {
++    Direct(u32),
++    Pending(usize),
++    DirectFailed,
++    Refused,
++}
++
++impl<const FORCED: bool> OpenCellsOf<FORCED> {
+     #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+     #[allow(clippy::too_many_arguments)]
+-    pub(crate) fn try_program_ranks<'f>(
++    pub(crate) fn try_program_ranks<'a, 'f>(
+         &mut self,
+         ranks: &mut crate::runs::ranks::Ranks,
+         n: usize,
+@@ -3864,7 +3876,8 @@ impl OpenCellsOf<false> {
+         plan: &mut Program,
+         k: Kernels,
+         shelf: &crate::placed::contiguous::Shelf<'f>,
+-    ) -> Option<usize> {
++        mut claim_dst: impl FnMut(usize) -> Option<&'a mut [u8]>,
++    ) -> RanksPlan {
+         shelf.build(&mut self.open.edges);
+         self.open.rle_meta.enabled = true;
+         shelf.spell(&mut lent.words);
+@@ -3873,18 +3886,46 @@ impl OpenCellsOf<false> {
+                 .construct_ranks(ranks, ns, &lent.used[..], &mut lent.words, k.avx2)
+         });
+         self.open.rle_meta.enabled = false;
+-        let (stats, root, bits) = built?;
++        let Some((stats, root, bits)) = built else {
++            return RanksPlan::Refused;
++        };
+         // (the strips are read where the front left them)
+         shelf.seated(&mut ranks.strips);
+         let m = stats.retained;
++        let Some(heads) = ranks.queues.heads.as_ref() else {
++            return RanksPlan::Refused;
++        };
+         let queues = outq::PrefixQueues {
+             out: &lent.used[..],
+             spill: &ranks.queues.spill,
+-            heads: ranks.queues.heads.as_ref()?,
++            heads,
+             thin: &ranks.thin.0,
+         };
+         // (a refused capture starts again from the block's symbols, with no queues)
+-        let end = Program::edit::<true, _>(&mut self.open, n, m, root, bits, Some(queues))?;
++        let Some(end) = Program::edit::<true, _>(&mut self.open, n, m, root, bits, Some(queues))
++        else {
++            return RanksPlan::Refused;
++        };
++        if out_tail_tour::Arena::can_direct_into(m, end) {
++            if let Some(dst) = claim_dst(end) {
++                shelf.release_direct(lent);
++                let Some(crc) = self.open.tour.try_direct_crc(
++                    &mut self.open.edges[..m],
++                    root,
++                    bits,
++                    &self.open.inline16,
++                    &self.open.lens,
++                    &self.open.spelling,
++                    dst,
++                    k,
++                ) else {
++                    return RanksPlan::DirectFailed;
++                };
++                Program::record_accepted();
++                kernel_hit!(ProgramCaptured);
++                return RanksPlan::Direct(crc);
++            }
++        }
+         let captured = if shelf.wired(lent, tape, Program::pages(m)) {
+             let captured = plan.tape_in(&mut self.open, m, root, bits, end, &mut tape[..]);
+             shelf.taped(lent, tape, plan.framed());
+@@ -3892,18 +3933,21 @@ impl OpenCellsOf<false> {
+         } else {
+             plan.tape_back(&mut self.open, n, m, root, bits, end, scratch)
+         };
+-        if captured.is_some() {
+-            kernel_hit!(ProgramCaptured);
++        match captured {
++            Some(len) => {
++                kernel_hit!(ProgramCaptured);
++                RanksPlan::Pending(len)
++            }
++            None => RanksPlan::Refused,
+         }
+-        captured
+     }
+ 
+     /// `try_program` where `joined::Front` queued the ranks in the contiguous `queues_buf`
+     /// buffer (`front-ranks`). Returns `queues_buf` to `shelf` as soon as `Program::edit`
+-    /// finishes, before `tape_in` runs.
++    /// finishes, before direct-claim or `tape_in` runs.
+     #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+     #[allow(clippy::too_many_arguments)]
+-    pub(crate) fn try_program_ranks_slice<'f>(
++    pub(crate) fn try_program_ranks_slice<'a, 'f>(
+         &mut self,
+         ranks: &mut crate::runs::ranks::Ranks,
+         n: usize,
+@@ -3914,7 +3958,8 @@ impl OpenCellsOf<false> {
+         plan: &mut Program,
+         k: Kernels,
+         shelf: &crate::placed::contiguous::Shelf<'f>,
+-    ) -> Option<usize> {
++        mut claim_dst: impl FnMut(usize) -> Option<&'a mut [u8]>,
++    ) -> RanksPlan {
+         shelf.build(&mut self.open.edges);
+         self.open.rle_meta.enabled = true;
+         shelf.spell(&mut lent.words);
+@@ -3923,19 +3968,47 @@ impl OpenCellsOf<false> {
+                 .construct_ranks(ranks, ns, &queues_buf[..], &mut lent.words, k.avx2)
+         });
+         self.open.rle_meta.enabled = false;
+-        let (stats, root, bits) = built?;
++        let Some((stats, root, bits)) = built else {
++            return RanksPlan::Refused;
++        };
+         // (the strips are read where the front left them)
+         shelf.seated(&mut ranks.strips);
+         let m = stats.retained;
++        let Some(heads) = ranks.queues.heads.as_ref() else {
++            return RanksPlan::Refused;
++        };
+         let queues = outq::PrefixQueues {
+             out: &queues_buf[..],
+             spill: &ranks.queues.spill,
+-            heads: ranks.queues.heads.as_ref()?,
++            heads,
+             thin: &ranks.thin.0,
+         };
+         // (a refused capture starts again from the block's symbols, with no queues)
+-        let end = Program::edit::<true, _>(&mut self.open, n, m, root, bits, Some(queues))?;
++        let Some(end) = Program::edit::<true, _>(&mut self.open, n, m, root, bits, Some(queues))
++        else {
++            return RanksPlan::Refused;
++        };
+         shelf.queues_done(queues_buf);
++        if out_tail_tour::Arena::can_direct_into(m, end) {
++            if let Some(dst) = claim_dst(end) {
++                shelf.release_direct(lent);
++                let Some(crc) = self.open.tour.try_direct_crc(
++                    &mut self.open.edges[..m],
++                    root,
++                    bits,
++                    &self.open.inline16,
++                    &self.open.lens,
++                    &self.open.spelling,
++                    dst,
++                    k,
++                ) else {
++                    return RanksPlan::DirectFailed;
++                };
++                Program::record_accepted();
++                kernel_hit!(ProgramCaptured);
++                return RanksPlan::Direct(crc);
++            }
++        }
+         let captured = if shelf.wired(lent, tape, Program::pages(m)) {
+             let captured = plan.tape_in(&mut self.open, m, root, bits, end, &mut tape[..]);
+             shelf.taped(lent, tape, plan.framed());
+@@ -3943,10 +4016,13 @@ impl OpenCellsOf<false> {
+         } else {
+             plan.tape_back(&mut self.open, n, m, root, bits, end, scratch)
+         };
+-        if captured.is_some() {
+-            kernel_hit!(ProgramCaptured);
++        match captured {
++            Some(len) => {
++                kernel_hit!(ProgramCaptured);
++                RanksPlan::Pending(len)
++            }
++            None => RanksPlan::Refused,
+         }
+-        captured
+     }
+ }
+ 
+diff --git a/src/open/out_tail_tour.rs b/src/open/out_tail_tour.rs
+index 7844fc1c2..5fe484f1b 100644
+--- a/src/open/out_tail_tour.rs
++++ b/src/open/out_tail_tour.rs
+@@ -1353,6 +1353,213 @@ impl Arena {
+         finish(d, n, out)
+     }
+ 
++    /// Whether a block with `m` retained codes and exact post-RLE1 length `end` can run the
++    /// direct out-tail tour inside its claimed `dst` slice (zero `Frames` / `st.pending` tape).
++    #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
++    #[inline]
++    pub(in crate::open) fn can_direct_into(m: usize, end: usize) -> bool {
++        let pages = m / PAGE_CODES + N + 2;
++        pages < usize::from(NONE_PAGE) && pages.saturating_mul(U16_PAGE_BYTES) <= end
++    }
++
++    /// Direct-claim out-tail tour into an already-claimed `dst` slice (length `end` from
++    /// `Program::edit`), folding CRC over L1-resident 8 KiB tiles on the same core.
++    /// Returns `Some(crc)` on exact completion (`d == dst.len()`), or `None` on malformed/corrupt
++    /// link structure (caller cancels speculative decode).
++    #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
++    #[inline(never)]
++    #[allow(clippy::too_many_arguments)]
++    pub(in crate::open) fn try_direct_crc(
++        &mut self,
++        links: &mut [u32],
++        root: u32,
++        bits: u32,
++        slots: &[[u8; INLINE]],
++        widths: &[u8],
++        long: &[u8],
++        dst: &mut [u8],
++        k: crate::Kernels,
++    ) -> Option<u32> {
++        let end = dst.len();
++        let m = links.len();
++        let max_pages = m / PAGE_CODES + N + 2;
++        if max_pages >= usize::from(NONE_PAGE)
++            || max_pages.checked_mul(U16_PAGE_BYTES)? > end
++            || slots.len() != widths.len()
++        {
++            return None;
++        }
++        let stop = (u32::MAX >> bits).min(u16::MAX as u32);
++        let (path, num_pages, seg_head, seg_tail, seg_tail_len) =
++            self.chase_pages(links, root, bits, stop, max_pages, &mut Back { out: dst, n: end })?;
++        let safe_top = end.checked_sub(num_pages * U16_PAGE_BYTES)?;
++        self.spell_direct_crc(
++            &path,
++            &seg_head,
++            &seg_tail,
++            &seg_tail_len,
++            safe_top,
++            slots,
++            widths,
++            long,
++            dst,
++            links,
++            k,
++        )
++    }
++
++    #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
++    #[inline(never)]
++    #[allow(clippy::too_many_arguments)]
++    fn spell_direct_crc(
++        &self,
++        path: &[usize; N],
++        seg_head: &[u16; N],
++        seg_tail: &[u16; N],
++        seg_tail_len: &[u16; N],
++        safe_top: usize,
++        slots: &[[u8; INLINE]],
++        widths: &[u8],
++        long: &[u8],
++        dst: &mut [u8],
++        links: &mut [u32],
++        k: crate::Kernels,
++    ) -> Option<u32> {
++        const CRC_TILE: usize = 8 << 10;
++        let end = dst.len();
++        let mut d = 0usize;
++        let mut at = 0usize;
++        let mut sum = !0u32;
++
++        for (idx, &seg) in path.iter().enumerate() {
++            let mut p = seg_head[seg];
++            while p != NONE_PAGE {
++                let cnt = if p == seg_tail[seg] {
++                    usize::from(seg_tail_len[seg])
++                } else {
++                    PAGE_CODES
++                };
++                let next_p = self.next_page[usize::from(p)];
++                let base = page_start(end, p, U16_PAGE_BYTES);
++                if d + cnt * INLINE > safe_top {
++                    let evac_codes = self.evacuate_to_edges_u16(
++                        &dst[base..base + cnt * 2],
++                        path,
++                        idx,
++                        next_p,
++                        seg_head,
++                        seg_tail,
++                        seg_tail_len,
++                        end,
++                        dst,
++                        links,
++                    );
++                    return spell_evac_u16_crc(
++                        &edges_as_bytes_mut(links)[..evac_codes * 2],
++                        d,
++                        at,
++                        sum,
++                        slots,
++                        widths,
++                        long,
++                        dst,
++                        k,
++                    );
++                }
++                let mut wi = 0usize;
++                while wi < cnt {
++                    let hit = {
++                        let (head, tail) = dst.split_at_mut(safe_top);
++                        let page_bytes = &tail[base - safe_top..base - safe_top + cnt * 2];
++                        // SAFETY: `d + (cnt - wi) * INLINE <= safe_top == head.len()`, `head` and
++                        // `tail` are disjoint, `slots.len() == widths.len()`, and `Program::edit`
++                        // verified every code in `links` is `< widths.len()` with non-LONG widths
++                        // `<= INLINE` (and `0..256` unedited 1-byte literals).
++                        unsafe {
++                            #[cfg(feature = "spell-inline-long")]
++                            {
++                                spell_codes_fast(
++                                    k.avx2,
++                                    page_bytes,
++                                    wi,
++                                    cnt,
++                                    head.as_mut_ptr(),
++                                    d,
++                                    slots,
++                                    widths,
++                                    long,
++                                    end,
++                                    safe_top,
++                                )
++                            }
++                            #[cfg(not(feature = "spell-inline-long"))]
++                            {
++                                spell_codes_until_long(
++                                    page_bytes,
++                                    wi,
++                                    cnt,
++                                    head.as_mut_ptr(),
++                                    d,
++                                    slots,
++                                    widths,
++                                )
++                            }
++                        }
++                    };
++                    match hit {
++                        ChunkHit::Done(new_d) => {
++                            d = new_d;
++                            break;
++                        }
++                        ChunkHit::Long { wi: lwi, w, d: ld } => {
++                            let value = long_word(&slots[w], long);
++                            let next_d = ld.checked_add(value.len())?;
++                            if next_d > end {
++                                return None;
++                            }
++                            if next_d + (cnt - lwi - 1) * INLINE > safe_top {
++                                let evac_codes = self.evacuate_to_edges_u16(
++                                    &dst[base + (lwi + 1) * 2..base + cnt * 2],
++                                    path,
++                                    idx,
++                                    next_p,
++                                    seg_head,
++                                    seg_tail,
++                                    seg_tail_len,
++                                    end,
++                                    dst,
++                                    links,
++                                );
++                                copy_long_slice(&mut dst[ld..next_d], value);
++                                return spell_evac_u16_crc(
++                                    &edges_as_bytes_mut(links)[..evac_codes * 2],
++                                    next_d,
++                                    at,
++                                    sum,
++                                    slots,
++                                    widths,
++                                    long,
++                                    dst,
++                                    k,
++                                );
++                            }
++                            copy_long_slice(&mut dst[ld..next_d], value);
++                            d = next_d;
++                            wi = lwi + 1;
++                        }
++                    }
++                }
++                if d - at >= CRC_TILE {
++                    sum = crate::crc::update_with(sum, &dst[at..d], k);
++                    at = d;
++                }
++                p = next_p;
++            }
++        }
++        sum = crate::crc::update_with(sum, &dst[at..d], k);
++        (d == end).then_some(!sum)
++    }
++
+     #[inline(never)]
+     #[allow(clippy::too_many_arguments)]
+     fn spell_direct_settle<const FUSED: bool>(
+@@ -1745,6 +1952,49 @@ impl Arena {
+ /// for every 256-code chunk where `d + cnt * INLINE <= n`, falling back to per-code checking
+ /// only on the final chunk(s) near `n`.
+ #[inline(never)]
++#[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
++#[allow(clippy::too_many_arguments)]
++fn spell_evac_u16_crc(
++    evac_bytes: &[u8],
++    mut d: usize,
++    mut at: usize,
++    mut sum: u32,
++    slots: &[[u8; INLINE]],
++    widths: &[u8],
++    long: &[u8],
++    dst: &mut [u8],
++    k: crate::Kernels,
++) -> Option<u32> {
++    const CRC_TILE: usize = 8 << 10;
++    let end = dst.len();
++    for chunk in evac_bytes.chunks(U16_PAGE_BYTES) {
++        #[cfg(feature = "spell-inline-long")]
++        {
++            d += spell_program_page(chunk, dst.get_mut(d..)?, slots, widths, long, k.avx2)?;
++        }
++        #[cfg(not(feature = "spell-inline-long"))]
++        {
++            for pair in chunk.chunks_exact(2) {
++                let w = usize::from(u16::from_le_bytes([pair[0], pair[1]]));
++                let len = *widths.get(w)?;
++                let bytes = if len == LONG {
++                    long_word(&slots[w], long)
++                } else {
++                    &slots[w][..usize::from(len)]
++                };
++                dst.get_mut(d..d + bytes.len())?.copy_from_slice(bytes);
++                d += bytes.len();
++            }
++        }
++        if d - at >= CRC_TILE {
++            sum = crate::crc::update_with(sum, &dst[at..d], k);
++            at = d;
++        }
++    }
++    sum = crate::crc::update_with(sum, &dst[at..d], k);
++    (d == end).then_some(!sum)
++}
++
+ #[allow(clippy::too_many_arguments)]
+ fn spell_evac_u16_no_settle(
+     evac_bytes: &[u8],
+diff --git a/src/open/out_tail_tour/program.rs b/src/open/out_tail_tour/program.rs
+index b55c4abca..76c676599 100644
+--- a/src/open/out_tail_tour/program.rs
++++ b/src/open/out_tail_tour/program.rs
+@@ -13,7 +13,7 @@ use super::{
+ use crate::open::outq::{Chunks, PrefixQueues};
+ use crate::{crc, Kernels};
+ 
+-const TILE: usize = 32 << 10;
++const TILE: usize = 8 << 10;
+ 
+ /// A page of codes in a storage of its own
+ type Frame = [u8; 2 * FRAME_CODES];
+@@ -51,6 +51,15 @@ impl Program {
+         self.len = 0;
+     }
+ 
++    #[inline]
++    pub(in crate::open) fn record_accepted() {
++        #[cfg(test)]
++        {
++            witness::ACCEPTED.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
++            witness::ACCEPTED_HERE.with(|c| c.set(c.get() + 1));
++        }
++    }
++
+     /// The BWT calculation edits the dictionary. Keep the edited suffix
+     /// alive until the destination becomes available. The caller can
+     /// rebuild the block from its unchanged run records on any refusal.
+diff --git a/src/placed/contiguous.rs b/src/placed/contiguous.rs
+index 1ed0e81b6..0bb0013c9 100644
+--- a/src/placed/contiguous.rs
++++ b/src/placed/contiguous.rs
+@@ -294,6 +294,12 @@ impl<'f> Shelf<'f> {
+         all
+     }
+ 
++    /// Return `lent.words` and any queue frames when a block claims `dst` directly (skipping `tape_in`).
++    pub(crate) fn release_direct(&self, lent: &mut Lent<'f>) {
++        give(&self.words, &mut lent.words);
++        self.frames.dead(&mut lent.used);
++    }
++
+     /// Once the codes are in the first `n`
+     pub(crate) fn taped(&self, lent: &mut Lent<'f>, tape: &mut Vec<&'f mut Frame>, n: usize) {
+         lent.spare.extend(tape.drain(lent.warm.max(n)..));
+@@ -453,6 +459,7 @@ impl<'f> Decoder<'f> {
+     /// The compact pool's scan and inversion, followed by #2835's RLE1 plan (or directly
+     /// settled into `buf.pre` with its verified CRC when `invert_and_unrle_runs` succeeds).
+     /// The column path transfers its scratch allocation to the same buffer.
++    #[cfg(test)]
+     #[allow(clippy::too_many_arguments)]
+     fn plan(
+         &mut self,
+@@ -464,7 +471,26 @@ impl<'f> Decoder<'f> {
+         k: Kernels,
+         shelf: &Shelf<'f>,
+     ) -> Option<Plan> {
+-        let plan = self.plan_block(data, bit, until, level, buf, k, shelf);
++        match self.plan_with_claim(data, bit, until, level, buf, k, shelf, |_, _, _| None) {
++            Some(PlanOutcome::Pending(plan)) => Some(plan),
++            Some(PlanOutcome::DirectDone) | None => None,
++        }
++    }
++
++    #[allow(clippy::too_many_arguments)]
++    fn plan_with_claim<'a>(
++        &mut self,
++        data: &[u8],
++        bit: u64,
++        until: u64,
++        level: u32,
++        buf: &mut Buffer<'f>,
++        k: Kernels,
++        shelf: &Shelf<'f>,
++        claim_dst: impl FnMut(u64, u32, usize) -> Option<&'a mut [u8]>,
++    ) -> Option<PlanOutcome> {
++        let outcome =
++            self.plan_block_with_claim(data, bit, until, level, buf, k, shelf, claim_dst);
+         // whatever the block's route left it holding
+         give(&shelf.symbols, &mut self.syms.bytes);
+         #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+@@ -473,15 +499,15 @@ impl<'f> Decoder<'f> {
+         give(&shelf.words, &mut self.lent.words);
+         give(&shelf.queues, &mut self.scratch.rle);
+         give(&shelf.links, self.scratch.inverse.links());
+-        plan
++        outcome
+     }
+ 
+     #[cfg_attr(
+         not(all(feature = "front-ranks", target_arch = "x86_64")),
+-        allow(unused_mut)
++        allow(unused_mut, unused_variables)
+     )]
+     #[allow(clippy::too_many_arguments)]
+-    fn plan_block(
++    fn plan_block_with_claim<'a>(
+         &mut self,
+         data: &[u8],
+         bit: u64,
+@@ -490,7 +516,8 @@ impl<'f> Decoder<'f> {
+         buf: &mut Buffer<'f>,
+         k: Kernels,
+         shelf: &Shelf<'f>,
+-    ) -> Option<Plan> {
++        mut claim_dst: impl FnMut(u64, u32, usize) -> Option<&'a mut [u8]>,
++    ) -> Option<PlanOutcome> {
+         let (mut b, mut end, by_lane) = self.read(data, bit, until, level, k, shelf)?;
+         let _ = by_lane; // (unused where there is no rank front)
+         #[cfg(feature = "out-scratch-flat")]
+@@ -513,7 +540,8 @@ impl<'f> Decoder<'f> {
+                         if n >= 65_536 {
+                             let program = buf.program.get_or_insert_with(Box::default);
+                             let away = shelf.queued(&mut b.syms);
+-                            if let Some(len) = self.scratch.inverse.try_program_ranks_slice(
++                            let stored = b.crc;
++                            match self.scratch.inverse.try_program_ranks_slice(
+                                 &mut self.ranks,
+                                 n,
+                                 &mut self.scratch.rle,
+@@ -523,15 +551,31 @@ impl<'f> Decoder<'f> {
+                                 program,
+                                 k,
+                                 shelf,
++                                |len| claim_dst(end, stored, len),
+                             ) {
+-                                tally!(Built);
+-                                self.syms = b.syms;
+-                                return Some(Plan {
+-                                    end,
+-                                    level,
+-                                    len,
+-                                    crc: b.crc,
+-                                });
++                                crate::open::RanksPlan::Direct(crc) => {
++                                    self.syms = b.syms;
++                                    if crc != stored {
++                                        return None;
++                                    }
++                                    tally!(Built);
++                                    return Some(PlanOutcome::DirectDone);
++                                }
++                                crate::open::RanksPlan::Pending(len) => {
++                                    tally!(Built);
++                                    self.syms = b.syms;
++                                    return Some(PlanOutcome::Pending(Plan {
++                                        end,
++                                        level,
++                                        len,
++                                        crc: stored,
++                                    }));
++                                }
++                                crate::open::RanksPlan::DirectFailed => {
++                                    self.syms = b.syms;
++                                    return None;
++                                }
++                                crate::open::RanksPlan::Refused => {}
+                             }
+                             tally!(NoRanks);
+                             if away {
+@@ -556,7 +600,8 @@ impl<'f> Decoder<'f> {
+                         if n >= 65_536 {
+                             let program = buf.program.get_or_insert_with(Box::default);
+                             let away = shelf.queued(&mut b.syms);
+-                            if let Some(len) = self.scratch.inverse.try_program_ranks(
++                            let stored = b.crc;
++                            match self.scratch.inverse.try_program_ranks(
+                                 &mut self.ranks,
+                                 n,
+                                 &mut self.lent,
+@@ -565,15 +610,31 @@ impl<'f> Decoder<'f> {
+                                 program,
+                                 k,
+                                 shelf,
++                                |len| claim_dst(end, stored, len),
+                             ) {
+-                                tally!(Built);
+-                                self.syms = b.syms;
+-                                return Some(Plan {
+-                                    end,
+-                                    level,
+-                                    len,
+-                                    crc: b.crc,
+-                                });
++                                crate::open::RanksPlan::Direct(crc) => {
++                                    self.syms = b.syms;
++                                    if crc != stored {
++                                        return None;
++                                    }
++                                    tally!(Built);
++                                    return Some(PlanOutcome::DirectDone);
++                                }
++                                crate::open::RanksPlan::Pending(len) => {
++                                    tally!(Built);
++                                    self.syms = b.syms;
++                                    return Some(PlanOutcome::Pending(Plan {
++                                        end,
++                                        level,
++                                        len,
++                                        crc: stored,
++                                    }));
++                                }
++                                crate::open::RanksPlan::DirectFailed => {
++                                    self.syms = b.syms;
++                                    return None;
++                                }
++                                crate::open::RanksPlan::Refused => {}
+                             }
+                             tally!(NoRanks);
+                             if away {
+@@ -604,12 +665,12 @@ impl<'f> Decoder<'f> {
+                         .try_program(&s.runs, n, ptr, &mut s.rle, &mut buf.pre, program, k)
+                 {
+                     self.syms = b.syms;
+-                    return Some(Plan {
++                    return Some(PlanOutcome::Pending(Plan {
+                         end,
+                         level,
+                         len,
+                         crc: b.crc,
+-                    });
++                    }));
+                 }
+             }
+             buf.pre.reserve(n.saturating_sub(buf.pre.len()));
+@@ -657,12 +718,12 @@ impl<'f> Decoder<'f> {
+             rle::plan(&buf.pre, &mut buf.runs, k).ok()?
+         };
+         self.syms = b.syms;
+-        Some(Plan {
++        Some(PlanOutcome::Pending(Plan {
+             end,
+             level,
+             len,
+             crc: b.crc,
+-        })
++        }))
+     }
+ }
+ 
+@@ -741,6 +802,11 @@ impl Buffer<'_> {
+     }
+ }
+ 
++enum PlanOutcome {
++    Pending(Plan),
++    DirectDone,
++}
++
+ enum Work<'a, 'f> {
+     Plan(usize, Buffer<'f>),
+     Finish(Buffer<'f>, &'a mut [u8], u32),
+@@ -773,13 +839,37 @@ impl<'a, 'f> Pool<'a, 'f> {
+         self.moved.notify_all();
+     }
+ 
++    /// Try to claim `dst` immediately once `Program::edit` establishes block `i`'s exact length.
++    /// Advances `st.front` so the next worker can claim `i + 1` as soon as its own `Program::edit`
++    /// completes, without waiting for `i`'s chase + spell + CRC to finish.
++    fn try_claim_dst(&self, i: usize, plan: Plan) -> Option<&'a mut [u8]> {
++        let mut st = self.state.lock().unwrap();
++        if st.failed || st.need != 0 || i != st.front {
++            return None;
++        }
++        if plan.len > st.tail.len() {
++            st.need = plan.len;
++            self.moved.notify_all();
++            return None;
++        }
++        let (dst, tail) = mem::take(&mut st.tail).split_at_mut(plan.len);
++        st.tail = tail;
++        st.plans[i] = Some(plan);
++        st.front += 1;
++        self.moved.notify_all();
++        Some(dst)
++    }
++
+     /// A ready finish takes precedence. When a long inversion holds the
+     /// prefix, other workers can still plan up to a fixed window ahead.
+-    fn take(&self) -> Option<Work<'a, 'f>> {
++    fn take(&self, spare: &mut Option<Buffer<'f>>) -> Option<Work<'a, 'f>> {
+         let mut st = self.state.lock().unwrap();
+         loop {
+             let i = st.front;
+             if st.failed || st.need != 0 || i == st.pending.len() {
++                if let Some(buf) = spare.take() {
++                    st.free.push(buf);
++                }
+                 return None;
+             }
+             if st.pending[i].is_some() {
+@@ -787,8 +877,14 @@ impl<'a, 'f> Pool<'a, 'f> {
+                 if plan.len > st.tail.len() {
+                     st.need = plan.len;
+                     self.moved.notify_all();
++                    if let Some(buf) = spare.take() {
++                        st.free.push(buf);
++                    }
+                     return None;
+                 }
++                if let Some(buf) = spare.take() {
++                    st.free.push(buf);
++                }
+                 let buf = st.pending[i].take().unwrap();
+                 let (dst, tail) = mem::take(&mut st.tail).split_at_mut(plan.len);
+                 st.tail = tail;
+@@ -799,7 +895,14 @@ impl<'a, 'f> Pool<'a, 'f> {
+             if st.next < st.pending.len() && st.next - i < self.window {
+                 let n = st.next;
+                 st.next += 1;
+-                return Some(Work::Plan(n, st.free.pop().unwrap_or_default()));
++                let buf = spare
++                    .take()
++                    .or_else(|| st.free.pop())
++                    .unwrap_or_default();
++                return Some(Work::Plan(n, buf));
++            }
++            if let Some(buf) = spare.take() {
++                st.free.push(buf);
+             }
+             st = self.moved.wait(st).unwrap();
+         }
+@@ -814,16 +917,43 @@ impl<'a, 'f> Pool<'a, 'f> {
+         decoder: &mut Decoder<'f>,
+         shelf: &Shelf<'f>,
+     ) -> Option<()> {
+-        while let Some(job) = self.take() {
++        let mut spare: Option<Buffer<'f>> = None;
++        while let Some(job) = self.take(&mut spare) {
+             match job {
+                 Work::Plan(i, mut buf) => {
+                     let until = bits.get(i + 1).copied().unwrap_or(data.len() as u64 * 8);
+-                    let plan = decoder.plan(data, bits[i], until, levels[i], &mut buf, k, shelf)?;
+-                    let mut st = self.state.lock().unwrap();
+-                    st.plans[i] = Some(plan);
+-                    st.pending[i] = Some(buf);
+-                    if i == st.front {
+-                        self.moved.notify_all();
++                    let level = levels[i];
++                    match decoder.plan_with_claim(
++                        data,
++                        bits[i],
++                        until,
++                        level,
++                        &mut buf,
++                        k,
++                        shelf,
++                        |end, crc, len| {
++                            self.try_claim_dst(
++                                i,
++                                Plan {
++                                    end,
++                                    level,
++                                    len,
++                                    crc,
++                                },
++                            )
++                        },
++                    )? {
++                        PlanOutcome::DirectDone => {
++                            spare = Some(buf);
++                        }
++                        PlanOutcome::Pending(plan) => {
++                            let mut st = self.state.lock().unwrap();
++                            st.plans[i] = Some(plan);
++                            st.pending[i] = Some(buf);
++                            if i == st.front {
++                                self.moved.notify_all();
++                            }
++                        }
+                     }
+                 }
+                 #[cfg_attr(not(feature = "out-scratch-flat"), allow(unused_mut))]
+@@ -833,7 +963,7 @@ impl<'a, 'f> Pool<'a, 'f> {
+                     }
+                     #[cfg(feature = "out-scratch-flat")]
+                     shelf.frames.dead(&mut buf.tape);
+-                    self.state.lock().unwrap().free.push(buf);
++                    spare = Some(buf);
+                 }
+             }
+         }

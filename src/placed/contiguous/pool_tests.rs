@@ -269,7 +269,7 @@ fn each_block_has_its_reader_and_a_worker_one_readers_tables() {
                 .lock()
                 .unwrap()
                 .iter()
-                .map(Vec::capacity)
+                .map(|(v, _)| v.capacity())
                 .max()
                 .unwrap_or(0)
                 .max(decoder.syms.bytes.capacity());
