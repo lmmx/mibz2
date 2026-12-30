@@ -9,6 +9,7 @@ import sys
 import tarfile
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -75,12 +76,14 @@ def batches(pin=PIN, ratio=1.0, spread=0.02, body=None):
     return out
 
 
-def tarball(plan_, records, toolchain=RUSTC, drop=()):
+def tarball(plan_, records, toolchain=RUSTC, drop=(), alter=None):
     files = {"plan.json": json.dumps(plan_).encode(), "toolchain.txt": f"{toolchain}\nbinary: rustc\n".encode()}
     for i, rec in enumerate(records):
         raw = json.dumps(rec).encode()
         files[f"batch-{i:04}.json"] = raw
         files[f"batch-{i:04}.sha256"] = sha(raw).encode()
+    if alter:
+        files[alter] = b"0" * 64
     buf = io.BytesIO()
     with tarfile.open(fileobj=buf, mode="w:gz") as tf:
         for name, data in files.items():
@@ -112,7 +115,7 @@ class Case:
     def __init__(self):
         self.verdict, self.plan, self.archived = VERDICT, plan(), None
         self.records, self.body = batches(), script()
-        self.attempts = [f"20261230T115953Z-{PIN[:12]}"]
+        self.attempts, self.others = [f"20261230T115953Z-{PIN[:12]}"], {}
         self.sections = [("one recheck", line())]
         self.changed, self.on_master = ["Justfile", ".just/release-0518-wikidata-2t-i9.just", "frontier/x.md"], True
         self.tar, self.sidecar, self.receipts, self.fields = {}, None, {}, {}
@@ -134,7 +137,12 @@ class Case:
             if rec is not None:
                 shown[f"tip:receipts/{attempt}/{name}.json"] = json.dumps(rec)
 
+        shown.update({f"tip:{p}": json.dumps(rec) for p, rec in self.others.items()})
+
         def git(*args, binary=False):
+            if args[0] == "grep":
+                hits = [p for p, rec in self.others.items() if CAND in json.dumps(rec)]
+                return (0, "\n".join(f"tip:{p}" for p in hits)) if hits else (1, "")
             if args[0] == "ls-tree":
                 return 0, "\n".join(f"receipts/{RECIPE}/{a}" for a in self.attempts)
             return (0, shown[args[1]]) if args[1] in shown else (128, "missing")
@@ -217,6 +225,8 @@ class Judge(unittest.TestCase):
         for path in ("src/open/dense.rs", "Cargo.lock", "examples/ab.rs", ".just/other.just", "build.rs"):
             self.refused("changes release inputs", changed=["Justfile", path])
         self.refused("does not build the preflight's base", body=script("9" * 40))
+        self.refused("more than once", body=script() + b"BASE=" + b"9" * 40 + b"\n")
+        self.refused("more than once", body=script() + b"export BASE=$1\n")
 
     def test_one_complete_attempt(self):
         first = f"20261230T115953Z-{PIN[:12]}"
@@ -232,10 +242,24 @@ class Judge(unittest.TestCase):
         for field in rr.FIELDS:
             self.refused(f"missing {field}", fields={field: ""})
 
+    def test_a_second_recipe_on_the_cell_refuses_authorised_or_not(self):
+        second = line(recipe=RECIPE + "-b")
+        self.refused("decisions name", sections=[("one", line()), ("two", second)])
+        self.refused("decisions name", sections=[("both", f"{line()}\n{second}")])
+        path = f"receipts/{RECIPE}-b/20261231T000000Z-{PIN[:12]}/started.json"
+        pair = {"candidate": CAND, "baseline": BASE}
+        self.refused(f"{RECIPE}-b also ran", others={path: {"roles": pair}})
+        self.refused("not an object", others={path: [CAND]})
+        for allowed in ({"roles": {**pair, "baseline": "9" * 40}}, {"args": CAND}):
+            case = Case()
+            case.others = {path: allowed}
+            case.judge()
+
     def test_the_archive_must_match_its_digests_and_compiler(self):
         self.refused("SHA-256", sidecar="0" * 64)
         self.refused("another compiler", tar={"toolchain": "rustc 1.98.0"})
         self.refused("missing batch-0002", tar={"drop": ("batch-0002.json",)})
+        self.refused("batch-0002 does not match its digest", tar={"alter": "batch-0002.sha256"})
         self.refused("missing batch-0002", tar={"drop": ("batch-0002.sha256",)})
         for change, why in (
             (lambda b: b["machine"]["env"].update(cpus=4), "topology"),
@@ -351,7 +375,18 @@ class Gate(unittest.TestCase):
             self.assertFalse(rp.verify_release(repo.work, candidate=cand)["allowed"])
             repo.write_preflight_delta("2026-12-30-d-recheck.md", **common, extra_lines=lines)
             self.assertTrue(rp.verify_release(repo.work, candidate=cand)["allowed"])
+            self.assertFalse(rp.verify_release(repo.work, candidate=cand, fetch=False)["allowed"])
             run(1.0, "20261230T160000Z")
+            # (the second attempt is published, but the evidence branch cannot be fetched to see it)
+            real = rp._git
+
+            def offline(where, *args, **kw):
+                return (1, "offline") if args[0] == "fetch" and "evidence" in args[-1] else real(where, *args, **kw)
+
+            with unittest.mock.patch.object(rp, "_git", offline):
+                res = rp.verify_release(repo.work, candidate=cand)
+            self.assertFalse(res["allowed"])
+            self.assertIn("fresh evidence branch", res["reason"])
             res = rp.verify_release(repo.work, candidate=cand)
             self.assertFalse(res["allowed"])
             self.assertIn("one attempt", res["reason"])

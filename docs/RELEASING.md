@@ -206,14 +206,18 @@ Apply §2b: satisfy these gates before publication; start independent validation
      only failure, Louis may authorise that re-run for the exact candidate and base. Nobody else can.
      - Register it on master before it runs, with an independent review: the preflight's pair, file,
        thread count, placement and settle, at least 320 paired rounds in balanced order, and a frozen
-       rule. It is attempted once. A second attempt refuses the release, whatever it read.
+       rule. It is attempted once. A second attempt, or a second recipe on the same pair, refuses the
+       release, whatever either read.
      - Record the authorisation in `docs/journal/decisions.md` under his own words, with the line
        `release-preflight-recheck: <candidate> <base> <corpus>:<threads> <recipe>`. It waives nothing.
-     - If it clears, commit a new receipt that repeats the preflight's fields and adds
+     - Rerun the registered scorer offline. If it clears, commit a new receipt that repeats the preflight's fields and adds
        `preflight_recheck_recipe`, `_attempt`, `_pin`, `_evidence_commit`, `_bundle` and `_sha256`.
        `bench/release_recheck.py` then re-judges both archives from their raw samples. It allows the
        release only if the cell is not slower beyond noise, its half-width is at most 1%, and every
-       primary cell passes the policy with the recheck in place of the failed reading.
+       primary cell passes the policy with the recheck in place of the failed reading. The registered
+       scorer and this gate must both clear.
+     - Louis chose that the gate reads a recheck, and authorises each one. The 320 rounds and the 1%
+       are the integrating author's settings.
      - The FAIL stays recorded as a FAIL, and the release notes report both runs.
    - If a regression is found, block publication, record the scoped evidence, repair or revert the
      offending change through the normal frontier, then validate the resulting candidate. When

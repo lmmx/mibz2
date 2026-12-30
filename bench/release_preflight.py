@@ -1737,6 +1737,10 @@ def _verify_recheck(
         pin = receipt.get("preflight_recheck_pin", "")
         if SHA40_RE.fullmatch(pin) and not _ensure_commit_present(repo, remote, pin, fetch=fetch):
             raise release_recheck.Refused(f"the recheck's commit {pin[:12]} is unavailable")
+        # (a stale evidence branch would hide a second attempt, so this count is never taken offline)
+        ref = f"refs/remotes/{remote}/evidence"
+        if not fetch or _git(repo, "fetch", "-q", "--no-tags", remote, f"+refs/heads/evidence:{ref}")[0] != 0:
+            raise release_recheck.Refused("cannot count the attempts without a fresh evidence branch")
         recheck = release_recheck.judge(
             receipt,
             verdict,
@@ -2311,7 +2315,8 @@ def _cmd_verify(args: argparse.Namespace) -> int:
     if args.json:
         print(json.dumps(res, indent=2))
     elif res["allowed"]:
-        print(f"release-preflight PASS ({res['mode']}): {res['reason']}")
+        word = "ALLOWED AFTER A FAIL" if res["mode"] == "verified-i9-recheck" else "PASS"
+        print(f"release-preflight {word} ({res['mode']}): {res['reason']}")
     else:
         print(f"release-preflight REJECTED: {res['reason']}", file=sys.stderr)
         for p in res.get("problems", []):

@@ -9,7 +9,8 @@ raw samples, shows that:
 - the owner's words in docs/journal/decisions.md authorise this recipe, on this cell, for this pair;
 - the recipe was registered on master before it ran, and measures the preflight's pair, file, thread
   count, placement and settle, from the candidate's own source;
-- the recipe was attempted exactly once, and that attempt is complete;
+- the recipe was attempted exactly once, that attempt is complete, and no other recipe has run or been
+  authorised on the pair, counted on an evidence branch fetched for this check;
 - the cell, over at least MIN_ROUNDS paired rounds in balanced order, is not slower beyond noise,
   its half-width is at most MAX_HALF, and the policy accepts all the primary cells with it in place.
 
@@ -27,6 +28,8 @@ from pathlib import PurePosixPath
 
 import primary_tradeoff
 
+# (the author's choices, not the owner's: 320 rounds is half of the first recheck's, and 1% is the
+# half-width that recheck's own rule froze)
 MIN_ROUNDS = 320
 MAX_HALF = 0.01
 ARMS = ("candidate", "base")
@@ -68,12 +71,31 @@ def failing_cell(verdict):
 
 
 def authorised(sections, candidate, base, cell, recipe):
-    """The heading of the owner's decision that names exactly this recheck, or None."""
+    """The heading of the owner's decision that names exactly this recheck, or None.
+
+    A second recipe on the same cell is a second recheck, which nothing can authorise."""
+    named = {}
     for heading, text in sections:
         for m in LINE_RE.finditer(text):
-            if m.groups() == (candidate, base, cell[0], str(cell[1]), recipe):
-                return heading
-    return None
+            if m.groups()[:4] == (candidate, base, cell[0], str(cell[1])):
+                named.setdefault(m[5], heading)
+    need(len(named) < 2, f"one recheck of a cell is allowed; the decisions name {', '.join(sorted(named))}")
+    return named.get(recipe)
+
+
+def other_runs(git, tip, recipe, candidate, base):
+    """Every other recipe that has started on this candidate and base, authorised or not."""
+    rc, listing = git("grep", "-l", "-F", candidate, tip, "--", "receipts/*/started.json")
+    need(rc in (0, 1), "cannot search the evidence branch for other runs")
+    found = set()
+    for entry in listing.splitlines() if rc == 0 else ():
+        path = entry.removeprefix(f"{tip}:")
+        rc, text = git("show", f"{tip}:{path}")
+        need(rc == 0, f"cannot read {path}")
+        roles = obj(text, path).get("roles")
+        if roles == {"candidate": candidate, "baseline": base} and path.split("/")[1] != recipe:
+            found.add(path.split("/")[1])
+    return sorted(found)
 
 
 def check_plan(plan, candidate, base, cell, corpus_sha):
@@ -230,7 +252,10 @@ def judge(receipt, verdict, *, candidate, base, inputs, output_hashes, sections,
     need(corpus_sha, "the preflight does not record its corpus digest")
     rounds, script = check_plan(plan, candidate, base, cell, corpus_sha)
     rc, body = git("show", f"{pin}:{script}", binary=True)
-    need(rc == 0 and f"BASE={base}\n".encode() in body, "the arms' script does not build the preflight's base")
+    need(
+        rc == 0 and re.findall(rb"\bBASE=.*", body) == [f"BASE={base}".encode()],
+        "the arms' script does not build the preflight's base, or sets BASE more than once",
+    )
 
     # One attempt, complete.
     root = f"receipts/{recipe}/"
@@ -238,6 +263,8 @@ def judge(receipt, verdict, *, candidate, base, inputs, output_hashes, sections,
     need(rc == 0, "cannot list the recheck's attempts")
     tried = [PurePosixPath(p).name for p in listing.splitlines()]
     need(tried == [PurePosixPath(attempt).name] and attempt == f"{recipe}/{tried[0]}", f"one attempt is allowed; found {tried}")
+    others = other_runs(git, tip, recipe, candidate, base)
+    need(not others, f"one attempt is allowed; {', '.join(others)} also ran this candidate and base")
     records = {}
     for name in ("started", "ended", "evidence"):
         rc, text = git("show", f"{tip}:receipts/{attempt}/{name}.json")
