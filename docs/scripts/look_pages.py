@@ -131,15 +131,30 @@ def page_path(source):
     return "" if str(rel) == "." else f"{rel}/"
 
 
+BASE_PATH = "/mibz2/"
+
+
 def serve(site):
+    """Serve the build under its base path, as GitHub Pages does: at the root, a URL with one
+    ../ too many would still resolve."""
+
     class Quiet(http.server.SimpleHTTPRequestHandler):
+        def send_head(self):
+            if not self.path.startswith(BASE_PATH):
+                self.send_error(404)
+                return None
+            return super().send_head()
+
+        def translate_path(self, path):
+            return super().translate_path(path.removeprefix(BASE_PATH.rstrip("/")))
+
         def log_message(self, *args):
             pass
 
     handler = functools.partial(Quiet, directory=str(site))
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    return server, f"http://127.0.0.1:{server.server_address[1]}/"
+    return server, f"http://127.0.0.1:{server.server_address[1]}{BASE_PATH}"
 
 
 def look(browser, url, out, viewport, theme):

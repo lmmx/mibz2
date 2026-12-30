@@ -7,7 +7,8 @@
 - Every internal link, image and stylesheet in the built site (default: site/) resolves to
   a file of the build, with its #anchor present, as served under the base path of
   site_url (/mibz2/ on GitHub Pages). This includes the absolute URLs of the link-preview
-  tags (og:image, og:url, twitter:image), so a social card that names a missing image fails.
+  tags (og:image, og:url, twitter:image), so a social card that names a missing image fails,
+  and the relative data-* URLs (data-src="../...") that a page's script fetches.
 - Every nav page has a front-matter description, and is listed once in the llmstxt sections
   of zensical.toml with that same description; the built site has llms.txt, llms-full.txt
   and the page's Markdown copy, and no Markdown copy of any other page.
@@ -56,14 +57,14 @@ PREVIEW_URLS = {"og:image", "og:url", "twitter:image"}
 
 
 class Links(HTMLParser):
-    """Collect an HTML page's link targets (including link-preview URLs) and its element ids."""
+    """Collect an HTML page's link targets (with link-preview and data-* URLs) and its element ids."""
 
     def __init__(self):
         super().__init__()
         self.links, self.ids = [], set()
 
     def handle_starttag(self, tag, attrs):
-        """Record the tag's id or anchor name, and its href or src."""
+        """Record the tag's id or anchor name, its href or src, and its relative data-* URLs."""
         attrs = dict(attrs)
         if "id" in attrs:
             self.ids.add(attrs["id"])
@@ -76,6 +77,8 @@ class Links(HTMLParser):
             value = attrs.get(key)
             if value and not (tag == "link" and attrs.get("rel") in ("preconnect", "dns-prefetch")):
                 self.links.append(value)
+        # Zensical rewrites a data-src in a block that also has links, and not in one without.
+        self.links += [v for k, v in attrs.items() if k.startswith("data-") and v and v.startswith("../")]
 
 
 def check_nav(config, problems):

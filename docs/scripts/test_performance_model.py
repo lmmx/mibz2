@@ -16,6 +16,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 
+import check_site  # noqa: E402
 import performance_model as pm  # noqa: E402
 
 
@@ -127,6 +128,20 @@ class TestPerformanceModelReadout(unittest.TestCase):
         self.assertEqual(cells["zorich_mech"]["ratio_of"], "stage")
         for mode in self.data["machine_observations"]["topdown_slots"]["modes"].values():
             self.assertIn(mode["scope_id"], self.data["scopes"])
+
+    def test_rendered_readout_url_is_checked_under_the_base_path(self) -> None:
+        """check_site.py fails a rendered data-src that does not reach the readout under /mibz2/."""
+        config = {"project": {"site_url": "https://lmmx.github.io/mibz2/"}}
+        with tempfile.TemporaryDirectory() as tmp:
+            page = Path(tmp) / "benchmarks/performance-model/index.html"
+            page.parent.mkdir(parents=True)
+            (Path(tmp) / "assets").mkdir()
+            (Path(tmp) / "assets/performance-model.json").write_text("{}", encoding="utf-8")
+            for src, wanted in (("../../assets/", 0), ("../../../assets/", 1), ("../assets/", 1)):
+                page.write_text(f'<div data-src="{src}performance-model.json"></div>', encoding="utf-8")
+                problems: list[str] = []
+                check_site.check_links(config, Path(tmp), problems)
+                self.assertEqual(len(problems), wanted, (src, problems))
 
     def test_unknown_prices_are_never_shown_as_current(self) -> None:
         """A price git cannot check (a shallow clone) leaves the head snapshot unknown and the gap listed."""

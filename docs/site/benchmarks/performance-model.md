@@ -7,7 +7,7 @@ hide:
 
 # Performance model
 
-<div id="perf-model-root" class="pm-root" data-src="../../assets/performance-model.json" markdown="0">
+<div id="perf-model-root" class="pm-root" data-src="../assets/performance-model.json" markdown="0">
 <p class="pm-callout">Loading the build-generated performance model readout from
 <a href="../assets/performance-model.json">performance-model.json</a>.
 Without JavaScript, every generated figure and its source lineage appears in the summary below.</p>
