@@ -9,7 +9,7 @@ candidate_pin = "4e16f51447db5de00dfe1b5d7a854b1b9794f120"
 previous_release = "432979e7f2adf298bd5d4d08e7899fe8c97a7235"
 owned_paths = ["bench/release-chain.toml"]
 mechanisms = ["release-0541"]
-needs_louis = ""
+needs_louis = "The section 3.5 preflight is a VALID FAIL on Wikidata at 2 threads, 1.0214 [1.0027, 1.0404] (frontier/deltas/2026-12-30-release-0541-preflight-fail.md). Allow one recheck of that cell under a rule frozen first (recommended), hold to find the cause, or publish as an exception?"
 question = """
 Release mibz2 0.5.41 by docs/RELEASING.md (owner direction, 29 December 2026: if the frozen physical result passes, integrate only the front-only Z port and proceed through ordinary 0.5.41 release qualification).
 
