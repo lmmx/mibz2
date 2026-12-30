@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Performance
 
 - `decode_parallel` is faster on Wikidata, on x86-64 machines with AVX2 and at least 8 physical cores. On an i9-10900K with 10 threads and every CPU allowed, a fresh decode of four copies takes 0.929 of the time (0.926 to 0.932) and of one copy 0.931 (0.927 to 0.935), against 0.5.40. Peak memory rises by up to 3.9%.
+- **Trade-off, checked before release against 0.5.40:** `BzReader::parallel` at 2 threads takes 0.4% longer on Wikidata (0.1% to 0.6%, about 0.4 ms on 210 MB), measured on an i9-10900K over 640 rounds. The release check, over 12 rounds, had first measured 2.1% (0.3% to 4.0%) and failed. The cause is not known. The maintainer accepted the loss before publication, for the gain in `decode_parallel`. No other Wikidata or *text* time measured slower there beyond noise. In CI's benchmark of the change on a Xeon 6975P-C, the same reader took 3.3% longer on *text* at 2 threads (0.2% to 6.4%, about 1 ms), 2.7% on `onebyte` at 1 thread and 2.9% on `runs` at 2. The release's own comparison in CI, on an AMD EPYC 9V74, showed no loss beyond noise.
 ## [0.5.40](https://github.com/lmmx/mibz2/compare/v0.5.39...v0.5.40) - 2026-12-29
 
 ### Performance
