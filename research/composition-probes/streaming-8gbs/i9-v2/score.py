@@ -78,9 +78,17 @@ def table(plan, batches):
         if last_byte is not None and (
             type(last_byte) not in (int, float)
             or not math.isfinite(last_byte)
-            or not (0 < last_byte <= wall + 1e-6)
+            or not (0 < last_byte <= wall + 1e-4)
         ):
             raise ValueError(f"impossible last_byte_s: {s}")
+        if stem == "text" and s["threads"] == 10 and s["arm"].split("@")[0] in (
+            "stock-D",
+            "cand-D",
+            "stock-J",
+            "cand-J",
+        ):
+            if last_byte is None:
+                raise ValueError(f"missing required text@10T last_byte_s: {s}")
         if type(s["rss_kb"]) is not int or s["rss_kb"] <= 0:
             raise ValueError(f"missing RSS: {s}")
         cells.setdefault((stem, s["threads"], s["arm"].split("@")[0]), []).append(s)
@@ -93,10 +101,13 @@ def compare(cells, stem, threads, new="cand", old="stock", field="wall"):
         a, b = cells[stem, threads, f"{old}-{layout}"], cells[stem, threads, f"{new}-{layout}"]
         if [s["round"] for s in a] != [s["round"] for s in b]:
             raise ValueError("unpaired rounds")
-        logs[layout] = [
-            math.log((y.get(field) or y["wall"]) / (x.get(field) or x["wall"]))
-            for x, y in zip(a, b)
-        ]
+        vals = []
+        for x, y in zip(a, b):
+            xv, yv = x.get(field), y.get(field)
+            if xv is None or yv is None:
+                raise ValueError(f"missing required field {field!r} on {stem}@{threads}T {layout}")
+            vals.append(math.log(yv / xv))
+        logs[layout] = vals
 
     def rss(kind):
         return max(s["rss_kb"] for x in "DJ" for s in cells[stem, threads, f"{kind}-{x}"])

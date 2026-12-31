@@ -150,7 +150,7 @@ Attempt 1 (`bench-streaming-8gbs-i9`, pin `7cd5ba61c667`) completed on 2026-12-3
 
 ### Frozen v2 Registration (`bench/cooperative/bench-streaming-8gbs-v2-i9.json`)
 - **Baseline:** exact `v0.5.42` master `6cc80349556ddabd13cad65dda0d5d3e386c1ad1` (`0` diff in `src/` vs `v0.5.42`).
-- **Candidate:** `c03559e47777e8f78bf910a8ece2f29d3fc16b45` (`6cc803495` + `patches/streaming-8gbs-v2.patch`).
+- **Candidate:** `c03559e47f5eb879d6ca38bd5a15680bc3c3d26b` (`6cc803495` + `patches/streaming-8gbs-v2.patch`).
 - **Grid:** 2 batches × 30 rounds = **60 paired rounds** (`5` balanced 12-round cycles, `df=4`, `t=2.776445`), `batch_seconds=1200`, **`budget_seconds=1900`** (`954.03 + 1900 = 2854.03 <= 3000 s`).
 - **6 paired arms across `[10, 2]` threads:** `stock-D`, `cand-D`, `stock-J`, `cand-J` (ordinary streaming `Read`, `ab child mibz2`), plus `cand-lent-D` (`StreamPool v2` via `fill_buf`, `mibz2-mem-lent`) and `inmem-D` (shipped `v0.5.42` `parallel_in_memory Read`, `mibz2-inmem`).
 - **Explicit guards:** `text@10T` scored on BOTH `wall` AND `last_byte_s` (`> 1.030` beyond CI -> `LOSS`), `pattern` scored at BOTH `10T` AND `2T` (`> 1.030` at 2T -> `LOSS`), `wikidata-x4`/`wikidata-h06` at 10T, and `peak_rss <= 1.10x`.

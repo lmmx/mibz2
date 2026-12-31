@@ -46,8 +46,8 @@
   "sources": {
     "research/composition-probes/streaming-8gbs/patches/streaming-8gbs-v2.patch": "cca8f9d980548ef6bba60795530410981f1aac57a6fc2bfa126f28c167cfdc1f",
     "research/composition-probes/streaming-8gbs/i9-v2/arms.py": "dea9cead78c200be1e7979be16844c7289aa872cdee80542f875aaac2a1be039",
-    "research/composition-probes/streaming-8gbs/i9-v2/score.py": "633dcc8d0b7d1e67078f87eeeec61733974947ecd56d1b5f8eccd1e3fd4c08b2",
-    "research/composition-probes/streaming-8gbs/i9-v2/validate.py": "22d1f9826755225049e12f62229e68ef6aa5f7b2100949170c9bb495dda56f05"
+    "research/composition-probes/streaming-8gbs/i9-v2/score.py": "61e9c50b7217758e1776d22dcc6fca04c02de7deb735805fdf7a1973598d05a3",
+    "research/composition-probes/streaming-8gbs/i9-v2/validate.py": "82771cbf30e929e94df37b62e3e8b82f8092db3991c5dc54793301a6fbe64371"
   },
   "batches": 2,
   "rounds_per_batch": 30,

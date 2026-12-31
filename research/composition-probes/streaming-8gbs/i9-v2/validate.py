@@ -144,6 +144,25 @@ def cases(plan):
             continue
         raise AssertionError(f"scored a run whose {key} is {bad}")
 
+    # Dropping last_byte_s on text@10T must raise ValueError (no silent wall fallback).
+    missing_lb = copy.deepcopy(whole)
+    for b in missing_lb:
+        for s in b["samples"]:
+            if Path(s["file"]).stem == "text" and s["threads"] == 10 and s["arm"].startswith("cand-"):
+                s["last_byte_s"] = None
+    try:
+        score.score(plan, missing_lb)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("scored text@10T with missing last_byte_s")
+
+    # Valid ab rounding (wall rounded to 100us: 0.0040 vs last_byte_s to 1us: 0.004020) must pass.
+    rounded = copy.deepcopy(whole)
+    rounded[0]["samples"][0]["wall"] = 0.0040
+    rounded[0]["samples"][0]["last_byte_s"] = 0.004020
+    score.score(plan, rounded)
+
     blank = [{**b, "machine": {}} for b in whole]
     for batches in (whole[:1], [whole[0], whole[0]], blank):
         try:
