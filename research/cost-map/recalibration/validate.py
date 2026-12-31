@@ -2,13 +2,17 @@
 """The dry run of `bench-recalibrate-model-i9 TARGET REFERENCE MODES` (bench/ab_recipe_ci.py).
 
 The queue row must pin both releases to their tags' commits. Both are built as the run builds them,
-every mode decodes the calibration file's one copy to the pinned output, and the file's counts are
-plan.json's. The target's ledger must be there, for its commit and under these stage rules: it says
+every mode decodes a file made here to what Python's bzip2 says it holds, and the count of its input
+agrees. (The run's own files need lbzip2 to be made, which a runner lacks; the run and the ledger check
+those files' digests and counts.) The target's ledger must be there, for its commit and under these stage rules: it says
 that the rules know the code of this release. The recalibration's own tests run too. `perf` itself is not tried: a runner has no counters."""
 
 from __future__ import annotations
 
+import bz2
 import json
+import random
+import struct
 import sys
 import tempfile
 from pathlib import Path
@@ -20,6 +24,19 @@ import measure  # noqa: E402
 import release_plan_validate as rows  # noqa: E402
 
 RECIPE = "bench-recalibrate-model-i9"
+
+
+def trial(work: Path) -> tuple[Path, dict]:
+    """A file of a dozen blocks of made-up words, and what plan.json would say of it."""
+    rng = random.Random(41)
+    words = ["".join(rng.choices("etaoinshrdlu", k=rng.randint(2, 9))) for _ in range(5000)]
+    data = " ".join(rng.choices(words, k=1_700_000)).encode()
+    path = work / "trial.bz2"
+    path.write_bytes(bz2.compress(data))
+    h = 0xCBF29CE484222325  # driver.rs's hash: FNV-1a over 8-byte words, the last filled with zeros
+    for (word,) in struct.iter_unpack("<Q", data + bytes(-len(data) % 8)):
+        h = (h ^ word) * 0x100000001B3 & (1 << 64) - 1
+    return path, {"out": len(data), "hash": f"{h ^ len(data):016x}"}
 
 
 def main() -> None:
@@ -42,15 +59,17 @@ def main() -> None:
     with tempfile.TemporaryDirectory(dir=measure.ROOT / "target") as t:
         work = Path(t)
         try:
-            files = measure.corpora(work / "corpora", ["x1"])
-            if measure.count(work, files)["x1"] != measure.PLAN["files"]["x1"]["counts"]:
-                raise SystemExit(f"{RECIPE}: x1's counts are not plan.json's")
+            path, measure.PLAN["files"]["trial"] = trial(work)
+            files = {"trial": path}
+            counts, want = measure.count(work, files)["trial"], measure.PLAN["files"]["trial"]
+            if counts["out"] != want["out"] or counts["bytes"] != path.stat().st_size or counts["blocks"] < 10:
+                raise SystemExit(f"{RECIPE}: counts.rs miscounts the trial file: {counts}")
             for tag in (target, reference):
                 tree = measure.build(tag, work / "trees")
                 run = measure.Runner(work, files, None, 0)
                 for m in names if tag == target else measure.reference_modes(names):
-                    run.check(measure.sh(*run.command(tree, m, "x1")), "x1")
-                    print(f"{tag} {m}: the pinned output", flush=True)
+                    run.check(measure.sh(*run.command(tree, m, "trial")), "trial")
+                    print(f"{tag} {m}: the right output", flush=True)
         finally:
             for tag in (target, reference):
                 measure.subprocess.run(["git", "-C", str(ROOT), "worktree", "remove", "--force", str(work / "trees" / tag)], capture_output=True)

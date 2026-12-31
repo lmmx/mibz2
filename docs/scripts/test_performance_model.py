@@ -50,6 +50,46 @@ class TestPerformanceModelReadout(unittest.TestCase):
             self.assertLessEqual(cell["ci95"][0], cell["measured"])
             self.assertGreaterEqual(cell["ci95"][1], cell["measured"])
 
+    def test_a_release_is_the_default_only_when_measured_and_checked(self) -> None:
+        """A ledger alone and a provisional split never become the default, whatever their version."""
+        count = {k: [2, 4] for k in ("instructions", "l1_misses")}
+        ledger = {"commit": "c" * 40, "input": {"out": 2}, "modes": {m: {"exact": False, "stages": {"crc": count}} for m in pm.RELEASE_ROUTES}}
+        stage = {"cpu_ms": 5.0, "cpu_ms_interval": [4.0, 6.0], "kernel_ms": 1.0, "share": 1.0, "user_ns_per_unit": 0.1, "unit": "out"}
+        mode = {"file": "x1", "wall_ms": 5.0, "wall_ms_interval": [4.0, 6.0], "parallelism": 1.0, "stages": {"crc": stage}, "counters": {}}
+        run = {"started": "2027-01-01T00:00:00Z", "machine": {"cpu": "i9"}}
+        ref = {"release": "v0.5.33", "verdict": "AGREES", "points": 2.0, "modes": {}}
+        cal = {"modes": {"one": mode}, "run": run, "reference": ref, "evidence": "e", "provisional": False}
+        val = {"mean_abs_error_pct": 1.0, "by_bytes_mean_abs_error_pct": 9.0, "cells": [{"mode": "one"}, {"mode": "whole"}]}
+        with tempfile.TemporaryDirectory() as t:
+            store = Path(t) / "research/cost-map/calibrations"
+            (Path(t) / "research/cost-map/recalibration").mkdir(parents=True)
+            (Path(t) / "research/cost-map/recalibration/plan.json").write_text(json.dumps({"files": {"x1": {"out": 2}}}))
+
+            def put(tag: str, **docs: dict) -> None:
+                (store / tag).mkdir(parents=True)
+                for name, doc in docs.items():
+                    (store / tag / f"{name}.json").write_text(json.dumps(doc))
+
+            put("v0.5.9", ledger=ledger)
+            got = pm.build_releases(Path(t), "0.5.9")
+            self.assertIsNone(got["default"])
+            self.assertNotIn("wall_ms", got["items"][0]["routes"]["one"])
+            self.assertIn("not measured", "\n".join(pm.render_release_summary(got)))
+            put("v0.5.10", ledger=ledger, calibration=cal, validation=val)
+            put("v0.5.11", ledger=ledger, calibration=cal | {"provisional": True}, validation=val)
+            put("v0.5.12", ledger=ledger)
+            got = pm.build_releases(Path(t), "0.5.12")
+            self.assertEqual([i["version"] for i in got["items"]], ["0.5.12", "0.5.11", "0.5.10", "0.5.9"])
+            self.assertEqual([i["status"] for i in got["items"]], ["not_measured", "provisional", "measured", "not_measured"])
+            self.assertEqual((got["default"], got["current_measured"]), ("0.5.10", False))
+            one = got["items"][2]["routes"]["one"]
+            self.assertEqual((one["held_out"], one["stages"][0]["instructions_per_byte"]), ([{"mode": "one"}], [1.0, 2.0]))
+            self.assertNotIn("wall_ms", got["items"][2]["routes"]["whole"])
+            self.assertIn("0.5.12, the current release, is **not measured**", "\n".join(pm.render_release_summary(got)))
+            put("v0.5.13", ledger=ledger, calibration=cal)
+            with self.assertRaises(ValueError):
+                pm.build_releases(Path(t), "0.5.13")
+
     def test_units_and_scope_separation(self) -> None:
         """Verify CPU/wall ratios stay separate, time units stay distinct from pp, and scopes exist."""
         # CPU ratios and wall ratios are never averaged into one evaluation

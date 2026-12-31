@@ -217,6 +217,180 @@
     return el("div", { class: "pm-svg-box" }, [svg]);
   }
 
+  const fmtCount = (range, decimals) => {
+    if (!range) return "—";
+    const [a, b] = range.map((v) => v.toFixed(decimals));
+    return a === b ? a : `${a}–${b}`;
+  };
+
+  /* One release, measured or only counted (data.releases; research/cost-map/calibrations/) */
+  function renderReleases(root, data, state, rerender) {
+    const releases = data.releases;
+    const item = releases.items.find((i) => i.version === state.release) || releases.items[0];
+    const route = item.routes[state.route] || Object.values(item.routes)[0];
+    const timed = route.wall_ms !== undefined;
+    const statusText = {
+      measured: "Measured",
+      provisional: "Provisional stage split",
+      not_measured: "Not measured yet",
+    };
+    const says = {
+      measured:
+        `Measured ${item.measured_on} on an i9-10900K. The release's own build was sampled, and its stages agreed with the counters ` +
+        `read inside v${item.reference && item.reference.release}.`,
+      provisional:
+        `Measured ${item.measured_on} on an i9-10900K. The whole-call times stand, but the split into stages was not shown to agree with ` +
+        `the counters read inside v${item.reference && item.reference.release} (${item.reference && item.reference.verdict}).`,
+      not_measured: "Its work has been counted, but no time or price has been measured. Earlier releases' prices are not carried over to it.",
+    };
+    const newer = releases.current_version !== item.version && !releases.current_measured;
+    root.appendChild(el("div", { class: `pm-banner pm-banner--${item.status}`, role: "status" }, [
+      el("span", { class: "pm-banner__badge", text: `v${item.version} · ${statusText[item.status]}` }),
+      el("span", {
+        class: "pm-banner__text",
+        text: says[item.status] + (newer ? ` The current release, v${releases.current_version}, is not measured.` : ""),
+      }),
+    ]));
+
+    root.appendChild(el("div", { class: "pm-filters" }, [
+      releases.items.length > 1
+        ? segSwitch(
+            releases.items.map((i) => ({ id: i.version, label: `v${i.version}` })), item.version,
+            (id) => { state.release = id; rerender(); }, true)
+        : null,
+      segSwitch(
+        Object.entries(item.routes).map(([id, r]) => ({ id, label: r.label })), state.route,
+        (id) => { state.route = id; rerender(); }, true),
+    ]));
+
+    const kpi = (label, value, sub) => el("div", { class: "pm-kpi" }, [
+      el("p", { class: "pm-kpi__eyebrow", text: label }),
+      el("p", { class: "pm-kpi__value", text: value }),
+      el("p", { class: "pm-kpi__sub", text: sub }),
+    ]);
+    if (timed) {
+      const h = item.held_out;
+      root.appendChild(el("div", { class: "pm-kpis" }, [
+        kpi("Speed", `${route.gb_per_s.toFixed(2)} GB/s`,
+          `${route.wall_ms.toFixed(1)} ms for ${(route.output_bytes / 1e6).toFixed(0)} MB (95% interval ${route.wall_ms_interval.map((v) => v.toFixed(1)).join("–")} ms)`),
+        kpi("Processors busy", route.processors.toFixed(2), "average over the call"),
+        kpi("Held-out error", `${h.mean_abs_error_pct.toFixed(1)}%`,
+          `mean absolute, all routes; by file size alone ${h.by_bytes_mean_abs_error_pct.toFixed(1)}%`),
+      ]));
+    }
+
+    const measure = timed ? (s) => s.cpu_ms || 0 : (s) => (s.instructions_per_byte ? s.instructions_per_byte[1] : 0);
+    const shown = route.stages.filter((s) => measure(s) >= 0.0005);
+    const top = Math.max(...shown.map(measure));
+    const bars = shown.map((s) => {
+      const code = timed ? measure(s) - s.kernel_ms : measure(s);
+      const kernel = timed ? s.kernel_ms : 0;
+      const tip = timed
+        ? `${s.label}: ${s.cpu_ms.toFixed(1)} ms of processor time (95% interval ${s.cpu_ms_interval.map((v) => v.toFixed(1)).join("–")}), ` +
+          `${s.share_pct.toFixed(1)}% of the route, ${kernel.toFixed(1)} ms of it in the kernel`
+        : `${s.label}: ${fmtCount(s.instructions_per_byte, 3)} instructions an output byte`;
+      const fill = (v, color) => (v / top < 0.002 ? null : el("div", { class: "pm-stack__fill", style: `width:${((v / top) * 100).toFixed(2)}%;background:var(${color})` }));
+      return el("div", { class: "pm-bar-row pm-bar-row--stage", title: tip }, [
+        el("span", { class: "pm-bar-row__label", text: s.label }),
+        el("div", { class: "pm-stack" }, [fill(code, "--pm-code"), fill(kernel, "--pm-kernel")]),
+        el("span", { class: "pm-bar-row__val", text: timed ? `${s.cpu_ms.toFixed(1)} ms` : fmtCount(s.instructions_per_byte, 2) }),
+      ]);
+    });
+    root.appendChild(el("section", { class: "pm-card pm-card--full", "aria-labelledby": "pm-r1-title" }, [
+      el("div", null, [
+        el("p", { class: "pm-card__eyebrow", text: `v${item.version} · ${route.label}` }),
+        el("h2", { id: "pm-r1-title", class: "pm-card__title", text: timed ? "Where the processor time goes" : "Where the instructions go" }),
+      ]),
+      el("p", {
+        class: "pm-card__sub",
+        text: timed
+          ? state.route === "one" ? "One thread, so the stages add up to the elapsed time." : "Summed over all threads, so the stages add up to more than the elapsed time."
+          : "Instructions an output byte, counted under Callgrind. This is work, not time.",
+      }),
+      timed ? el("ul", { class: "pm-legend" }, [
+        el("li", null, [el("span", { class: "pm-dot", style: "background:var(--pm-code)" }), "The decoder's own code"]),
+        el("li", null, [el("span", { class: "pm-dot", style: "background:var(--pm-kernel)" }), "The kernel on its behalf, mostly giving out fresh memory"]),
+      ]) : null,
+      el("div", { class: "pm-bars" }, bars),
+    ]));
+
+    const headers = [{ label: "Stage" }];
+    if (timed) headers.push({ label: "Share", num: true }, { label: "Price of its own code" }, { label: "Instructions a cycle", num: true }, { label: "Branch misses", num: true });
+    headers.push({ label: "Instructions a byte", num: true }, { label: "L1 misses a kB (simulated)", num: true });
+    root.appendChild(el("section", { class: "pm-card pm-card--full", "aria-labelledby": "pm-r2-title" }, [
+      el("div", null, [
+        el("p", { class: "pm-card__eyebrow", text: `v${item.version} · ${route.label}` }),
+        el("h2", { id: "pm-r2-title", class: "pm-card__title", text: timed ? "Prices and counted work" : "Counted work" }),
+      ]),
+      makeTable(headers, route.stages.filter((s) => s.cpu_ms || (s.instructions_per_byte && s.instructions_per_byte[1] >= 0.0005)).map((s) => {
+        const row = [s.label];
+        if (timed) {
+          const c = s.counters;
+          row.push(
+            s.cpu_ms === undefined ? "—" : `${s.share_pct.toFixed(1)}%`,
+            s.ns_per_unit === undefined ? "—" : `${s.ns_per_unit.toPrecision(3)} ns per ${s.unit}`,
+            c && c.ipc !== undefined ? c.ipc.toFixed(2) : "—",
+            c && c.branch_miss_pct !== undefined ? `${c.branch_miss_pct.toFixed(1)}%` : "—");
+        }
+        row.push(fmtCount(s.instructions_per_byte, 3), fmtCount(s.l1_misses_per_kb, 2));
+        return row;
+      })),
+      el("p", {
+        class: "pm-footnote",
+        text:
+          (timed ? "Prices are averages over the calibration file and reproduce its time by construction, which says nothing of their accuracy. " : "") +
+          (route.counts_exact
+            ? "The counts repeat exactly."
+            : "At ten threads the blocks are shared out as threads come free, so counts are the range of two runs."),
+      }),
+    ]));
+
+    if (timed) {
+      root.appendChild(el("section", { class: "pm-card pm-card--full", "aria-labelledby": "pm-r3-title" }, [
+        el("div", null, [
+          el("p", { class: "pm-card__eyebrow", text: "Held-out validation" }),
+          el("h2", { id: "pm-r3-title", class: "pm-card__title", text: "Files the prices had not seen" }),
+        ]),
+        el("p", {
+          class: "pm-card__sub",
+          text: "Two pieces of another Wikidata dump. Each time was predicted, and the prediction written down, before the file was timed. Same machine, day and release.",
+        }),
+        makeTable(
+          [{ label: "File" }, { label: "Predicted", num: true }, { label: "Measured", num: true }, { label: "Error", num: true }, { label: "Error by file size alone", num: true }],
+          route.held_out.map((c) => [c.file, `${c.wall_ms.toFixed(1)} ms`, `${c.measured_ms.toFixed(1)} ms`, fmtSigned(c.error_pct, 1, "%"), fmtSigned(c.by_bytes_error_pct, 1, "%")])),
+      ]));
+      const ref = item.reference.modes[state.route];
+      if (!ref) {
+        root.appendChild(el("p", {
+          class: "pm-footnote",
+          text: `v${item.reference.release} has no counters for this route, so its split into stages rests on the other routes' agreement.`,
+        }));
+      } else {
+        root.appendChild(el("section", { class: "pm-card pm-card--full", "aria-labelledby": "pm-r4-title" }, [
+          el("div", null, [
+            el("p", { class: "pm-card__eyebrow", text: `Check of the method · v${item.reference.release}` }),
+            el("h2", { id: "pm-r4-title", class: "pm-card__title", text: "Sampling against counters inside the decoder" }),
+          ]),
+          el("p", {
+            class: "pm-card__sub",
+            text: `Share of v${item.reference.release}'s cycles in each group of stages. The counters included the C library calls a stage made; a sample there cannot say who called.`,
+          }),
+          makeTable(
+            [{ label: "Group" }, { label: "Sampled", num: true }, { label: "Counters, December 2026", num: true }, { label: "Difference", num: true }],
+            Object.entries(ref.groups).map(([k, g]) => [k, `${g.sampled_pct.toFixed(1)}%`, `${g.bracketed_pct.toFixed(1)}%`, fmtSigned(g.sampled_pct - g.bracketed_pct, 1, " points")])),
+          ref.short_by_libc.length ? el("p", {
+            class: "pm-footnote",
+            text: `Lower by more than ${item.reference.points} points: ${ref.short_by_libc.join(", ")}. The C library's ${ref.libc_pct.toFixed(1)}% accounts for that.`,
+          }) : null,
+        ]));
+      }
+    }
+    root.appendChild(el("p", {
+      class: "pm-footer",
+      text: `Source: ${item.source} at commit ${item.commit.slice(0, 8)}.${item.evidence ? ` Raw run: ${item.evidence}.` : ""}`,
+    }));
+  }
+
   function renderReadout(root, data, state, rerender) {
     const evals = Object.fromEntries(data.evaluations.map((e) => [e.id, e]));
     const prov = data.provenance;
@@ -956,7 +1130,11 @@
   }
 
   function mount(root, data) {
+    const releases = data.releases;
     const state = {
+      view: releases.default ? "release" : "records", // a release that was only counted never takes the default
+      release: releases.default || (releases.items[0] || {}).version,
+      route: "whole",
       step5Metric: "cpu",
       step5Selected: 3, // Highlight 0.5.1 · 10T by default to show sign miss immediately on inspection
       b1Mode: "vm",
@@ -976,7 +1154,17 @@
       root.appendChild(el("div", { class: "pm-header" }, [
         el("p", { class: "pm-subtitle", text: "How well can we price the decoder?" }),
       ]));
-      renderReadout(root, data, state, rerender);
+      if (releases.items.length) {
+        root.appendChild(el("div", { class: "pm-filters" }, [segSwitch(
+          [
+            { id: "release", label: releases.default ? `Latest measured release · v${releases.default}` : `v${releases.items[0].version} · work counted` },
+            { id: "records", label: "Earlier model records" },
+          ],
+          state.view,
+          (id) => { state.view = id; rerender(); })]));
+      }
+      if (state.view === "release") renderReleases(root, data, state, rerender);
+      else renderReadout(root, data, state, rerender);
     }
 
     rerender();

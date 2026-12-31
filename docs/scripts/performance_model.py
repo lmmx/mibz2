@@ -1437,6 +1437,12 @@ def build_source_lineage() -> list[dict[str, str]]:
     """Explicitly document which versioned file and command feeds each rendered field."""
     return [
         {
+            "section": "Latest measured release",
+            "field": "Counted work, stage times and prices, held-out predictions, method check, by release and route",
+            "source_path": "research/cost-map/calibrations/v*/{ledger,calibration,validation}.json",
+            "command": "just recalibrate-ledger TAG; just bench-recalibrate-model-i9 …; just recalibrate-publish BUNDLE EVIDENCE",
+        },
+        {
             "section": "A · Forecast accuracy (5-cell CPU & wall ratios)",
             "field": "Old R4 vs Distillate projector MAE (30.854 → 14.876 pp), 95% CIs, 0.5.1 sign errors",
             "source_path": "research/distillate/results/step5-comparison.tsv",
@@ -1517,7 +1523,8 @@ def build_readout(root: Path = ROOT, ref: str = "HEAD") -> dict[str, Any]:
     if rc != 0 or not ref_commit:
         ref_commit = "unknown"
     current_version = parse_current_version(root)
-    inputs_digest = compute_inputs_digest(root, SOURCE_INPUT_PATHS, ref_commit)
+    calibrations = sorted(p.relative_to(root).as_posix() for p in (root / "research/cost-map/calibrations").glob("v*/*.json"))
+    inputs_digest = compute_inputs_digest(root, [*SOURCE_INPUT_PATHS, *calibrations], ref_commit)
 
     cpu_eval, wall_eval = parse_step5(root)
     chronology = parse_chronological_five_cell_models(root, cpu_eval)
@@ -1934,6 +1941,7 @@ def build_readout(root: Path = ROOT, ref: str = "HEAD") -> dict[str, Any]:
                 "scope_id": "i9_v0533_10t_stream_stage_counters",
             },
         },
+        "releases": build_releases(root, current_version),
         "scopes": scopes,
         "model_revisions": model_revisions,
         "evaluations": [
@@ -2005,6 +2013,156 @@ def build_readout(root: Path = ROOT, ref: str = "HEAD") -> dict[str, Any]:
     }
 
 
+RELEASE_STAGES = {
+    "magic_scan": "Finding blocks",
+    "huffman_scan": "Huffman codes",
+    "joined_front": "Huffman codes and ranks in one loop",
+    "mtf_rle2": "Move-to-front and zero runs",
+    "rank_front": "Move-to-front, zero runs and ranks",
+    "pass1": "First pass over the runs",
+    "induction": "Induction",
+    "wiring": "Wiring the output edges",
+    "chase_or_walk": "Following the text",
+    "fallback_bwt": "Fallback inversion",
+    "spelling": "Spelling the output",
+    "rle1": "Expanding byte runs",
+    "crc": "Checksum",
+    "other_overhead": "Everything else in the decoder",
+    "libc": "C library copies and allocation",
+}
+RELEASE_ROUTES = {
+    "one": "decode, 1 thread",
+    "whole": "decode_parallel, 10 threads",
+    "stream": "BzReader::parallel, 10 threads",
+    "memory": "BzReader::parallel_in_memory, 10 threads",
+}
+RELEASE_UNITS = {"bytes": "compressed byte", "syms": "symbol", "records": "run record", "strips": "strip", "m": "row", "out": "output byte"}
+
+
+def _release_routes(plan: dict[str, Any], docs: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    """One release by route: its counted work and, where it was measured, its times, prices and held-out check."""
+    ledger, cal, val = docs["ledger"], docs.get("calibration"), docs.get("validation")
+    routes = {}
+    for mode, label in RELEASE_ROUTES.items():
+        counted = ledger["modes"][mode]
+        out = ledger["input"]["out"]
+        got = cal["modes"].get(mode) if cal else None
+        names = [s for s in RELEASE_STAGES if s in counted["stages"] or (got and s in got["stages"])]
+        rows = []
+        for s in names:
+            work = counted["stages"].get(s)
+            row: dict[str, Any] = {
+                "id": s,
+                "label": RELEASE_STAGES[s],
+                "instructions_per_byte": [v / out for v in work["instructions"]] if work else None,
+                "l1_misses_per_kb": [1000 * v / out for v in work["l1_misses"]] if work else None,
+            }
+            if got and s in got["stages"]:
+                q = got["stages"][s]
+                row |= {
+                    "cpu_ms": q["cpu_ms"],
+                    "cpu_ms_interval": q["cpu_ms_interval"],
+                    "kernel_ms": q["kernel_ms"],
+                    "share_pct": 100 * q["share"],
+                    "ns_per_unit": q["user_ns_per_unit"],
+                    "unit": RELEASE_UNITS[q["unit"]],
+                    "counters": got["counters"].get(s),
+                }
+            rows.append(row)
+        rows.sort(key=lambda r: -r.get("cpu_ms", (r["instructions_per_byte"] or [0])[-1]))
+        routes[mode] = {"label": label, "counts_exact": counted["exact"], "stages": rows}
+        if got:
+            size = plan["files"][got["file"]]["out"]
+            routes[mode] |= {
+                "wall_ms": got["wall_ms"],
+                "wall_ms_interval": got["wall_ms_interval"],
+                "gb_per_s": size / got["wall_ms"] / 1e6,
+                "processors": got["parallelism"],
+                "output_bytes": size,
+                "held_out": [c for c in val["cells"] if c["mode"] == mode],
+            }
+    return routes
+
+
+def build_releases(root: Path, current_version: str) -> dict[str, Any]:
+    """Every release with a ledger, newest first. `default` is the newest that was measured on the i9 and
+    whose sampled stages agreed with the counters: a ledger alone or a provisional split never is."""
+    base = root / "research/cost-map"
+    store = base / "calibrations"
+    plan_file = base / "recalibration/plan.json"
+    items: list[dict[str, Any]] = []
+    folders = [p for p in store.glob("v*.*.*") if (p / "ledger.json").is_file()] if plan_file.is_file() else []
+    for folder in sorted(folders, key=lambda p: tuple(map(int, p.name[1:].split("."))), reverse=True):
+        docs = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in folder.glob("*.json")}
+        cal, val = docs.get("calibration"), docs.get("validation")
+        if (cal is None) != (val is None):
+            raise ValueError(f"{folder}: a calibration is published with its validation or not at all")
+        plan = json.loads(plan_file.read_text(encoding="utf-8"))
+        item: dict[str, Any] = {
+            "version": folder.name[1:],
+            "commit": docs["ledger"]["commit"],
+            "status": "not_measured" if cal is None else "provisional" if cal["provisional"] else "measured",
+            "source": f"research/cost-map/calibrations/{folder.name}/",
+            "routes": _release_routes(plan, docs),
+        }
+        if cal and val:
+            item |= {
+                "measured_on": cal["run"]["started"][:10],
+                "machine": cal["run"]["machine"]["cpu"],
+                "evidence": cal["evidence"],
+                "reference": {
+                    "release": cal["reference"]["release"].lstrip("v"),
+                    "verdict": cal["reference"]["verdict"],
+                    "points": cal["reference"]["points"],
+                    "modes": cal["reference"]["modes"],
+                },
+                "held_out": {
+                    "validation_class": "held_out_evaluation",
+                    "mean_abs_error_pct": val["mean_abs_error_pct"],
+                    "by_bytes_mean_abs_error_pct": val["by_bytes_mean_abs_error_pct"],
+                },
+            }
+        items.append(item)
+    measured = [i["version"] for i in items if i["status"] == "measured"]
+    return {
+        "current_version": current_version,
+        "current_measured": current_version in measured,
+        "default": measured[0] if measured else None,
+        "items": items,
+    }
+
+
+def render_release_summary(releases: dict[str, Any]) -> list[str]:
+    """The newest measured release, for readers without JavaScript."""
+    item = next((i for i in releases["items"] if i["version"] == releases["default"]), None)
+    if item is None:
+        return [
+            f"No release has been measured by the per-release calibration yet. v{releases['current_version']} is **not measured**.",
+            "",
+        ]
+    lines = [f"### Latest measured release: v{item['version']}", ""]
+    if not releases["current_measured"]:
+        lines += [f"v{releases['current_version']}, the current release, is **not measured**.", ""]
+    lines += [
+        f"Measured {item['measured_on']} on an i9-10900K, Wikidata. Its sampled stages agreed with the counters read inside v{item['reference']['release']}.",
+        "",
+        "| Route | Time (ms) | GB/s | Processors busy | Largest stage |",
+        "|---|---:|---:|---:|---|",
+    ]
+    for r in item["routes"].values():
+        if "wall_ms" in r:
+            top = r["stages"][0]
+            lines.append(f"| {r['label']} | {r['wall_ms']:.1f} | {r['gb_per_s']:.2f} | {r['processors']:.2f} | {top['label']} ({top['share_pct']:.0f}%) |")
+    h = item["held_out"]
+    lines += [
+        "",
+        f"Two files from another Wikidata dump were predicted before they were timed. The mean absolute error was **{h['mean_abs_error_pct']:.1f}%**; "
+        f"assuming the same speed for every file gives {h['by_bytes_mean_abs_error_pct']:.1f}%. Same machine, day and release.",
+        "",
+    ]
+    return lines
+
+
 def render_markdown_summary(data: dict[str, Any]) -> str:
     """Render a clean, check_render-safe no-JS fallback Markdown summary from the generated JSON."""
     proj = data["project"]
@@ -2029,6 +2187,7 @@ def render_markdown_summary(data: dict[str, Any]) -> str:
         f"are invalidated on `{prov['target_ref']}` and "
         f"{prov['summary_counts']['effective_on_target']['unknown']} could not be checked; the v0.5.24 ideal-parts oracle receipt is `{prov['oracle_receipt']['live_state']}`.",
         "",
+        *render_release_summary(data["releases"]),
         "### A. Forecast accuracy (five matched historical i9 CPU-ratio cells)",
         "",
         f"Archived worked example from `step5-comparison.tsv` (not a claim about v{proj['current_version']}): "
