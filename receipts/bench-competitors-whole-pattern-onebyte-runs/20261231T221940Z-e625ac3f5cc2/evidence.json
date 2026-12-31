@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-competitors-whole-pattern-onebyte-runs/20261231T221940Z-e625ac3f5cc2",
+ "bundle": "competitors/whole-pattern-onebyte-runs-20261231T221947Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "c92e9ac0d95562aad7eec5dc1a89fe5b9e52017b",
+ "head": "",
+ "outcome": "(no outcome.txt in the bundle)",
+ "repo": "lmmx/mibz2",
+ "run": "competitors/whole-pattern-onebyte-runs-20261231T221947Z",
+ "schema": 1,
+ "sha256": "540bd8dfe1213e5625aaf73708dcad05ab5dde9db3109bcfa8fd7531a4a3cddb",
+ "size": 166572
+}
