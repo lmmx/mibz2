@@ -76,7 +76,8 @@ def receipts(recipe, run, batches, rounds, cycle, t):
         peak = [max(d[i, pair[j]]['rss_kb'] for i in range(rounds) for pair in pairs)
                 for j in (1,0)]
         print(name, threads, 'D+J wall', ratio('wall', pairs), 'EOF', ratio('last_byte_s', pairs),
-              'peak KiB', *peak, round(peak[1]/peak[0], 4))
+              'CPU', ratio('cpu',pairs), 'peak KiB', *peak, round(peak[1]/peak[0], 4),
+              'delta MiB', round((peak[1]-peak[0])/1024,3))
         if 'cand-lent-D' in arms:
             print('lent/read wall', ratio('wall', [('cand-lent-D', 'cand-D')]))
 
@@ -123,5 +124,9 @@ with archive('recalibrate-model/run-20261231T132505Z.tar.gz') as a:
     for k,v in m['stages'].items():
         print(k,round(v['cpu_ms'],3),round(m['counters'][k]['be_bound_pct'],2),
               counts.get(k, {}).get('l1_misses'), counts.get(k, {}).get('l2_misses'))
+    print('stage x1 M instructions, M branch misses, IPC, retiring%, front%, bad speculation%, backend%')
+    for k,v in m['counters'].items():
+        print(k,round(v['instructions']/4e6,2),round(v['branch_misses']/4e6,3),
+              *(round(v[q],2) for q in ['ipc','retiring_pct','fe_bound_pct','bad_spec_pct','be_bound_pct']))
     for key in ['reads','writes','l1_misses','l2_misses']:
         print(key,[sum(v[key][i] for v in counts.values()) for i in [0,1]])

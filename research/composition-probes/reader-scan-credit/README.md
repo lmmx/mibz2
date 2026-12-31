@@ -152,3 +152,27 @@ rates, the 117.50 ms worker floor alone allows at best 33.89 ms x1 with
 4.51 ms fitted fixed and no post-EOF cost, or about 34.83 ms including
 post (29.375 + 4.511 + .943). These are lower bounds on time conditional
 on holding the fitted intercept, not expected savings.
+
+### Proportionality check on the historic comparisons
+
+The paired CPU intervals in ledger.txt use the same balanced cycles as
+wall time. Section 2d compares the conservative wall saving and upper CPU
+cost. In attempt 1 the x1 endpoints are 9.20% versus 9.17% (no clear
+margin). In attempt 2 they are 2.12% versus 3.42%. Text spends up to
+33.23% / 32.04% more CPU for 4.85% / 14.67% conservative wall savings
+with actual delivery slower. H06 has a different trade, 20.35% / 18.43%
+savings versus 15.65% / 10.37% CPU cost. This isolates an opportunity to
+retain where work composes, without extending h06's verdict to the mix.
+
+The same release's measured core counters also constrain decoder choices.
+On x1-equivalent work rank front retires 598M instructions at IPC 2.93
+(70.47% retiring), while chase is at 1.50. Induction and spelling have
+2.33M and 2.37M branch misses per x1 with 32.91% and 32.20% bad
+speculation respectively. The stage mix argues against pricing a blanket
+storage shrink as a uniform worker gain. To save 8% x1 at constant fixed
+costs requires S ≤ 30.46 ms. That leaves about 1.08 ms above the measured
+worker floor for **all** new imbalance, bandwidth effects and dispatch
+once the scanner is hidden. At 8 GB/s with those same fixed costs the
+six-worker allowance falls to 124.55 CPU-ms x1 and the scanner allowance
+to 20.76 ms. A steady x4 projection is much more generous than that
+single-file objective.
