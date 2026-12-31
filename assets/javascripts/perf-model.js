@@ -373,14 +373,14 @@
           ]),
           el("p", {
             class: "pm-card__sub",
-            text: `Share of v${item.reference.release}'s cycles in each group of stages. The counters included the C library calls a stage made; a sample there cannot say who called.`,
+            text: `Share of v${item.reference.release}'s cycles in each group of stages. Time in the C library counts for the stage that called it, on both sides. The limit is ${item.reference.points} points, which tests the large groups and says little of the small ones.`,
           }),
           makeTable(
             [{ label: "Group" }, { label: "Sampled", num: true }, { label: "Counters, December 2026", num: true }, { label: "Difference", num: true }],
             Object.entries(ref.groups).map(([k, g]) => [k, `${g.sampled_pct.toFixed(1)}%`, `${g.bracketed_pct.toFixed(1)}%`, fmtSigned(g.sampled_pct - g.bracketed_pct, 1, " points")])),
-          ref.short_by_libc.length ? el("p", {
+          ref.apart.length ? el("p", {
             class: "pm-footnote",
-            text: `Lower by more than ${item.reference.points} points: ${ref.short_by_libc.join(", ")}. The C library's ${ref.libc_pct.toFixed(1)}% accounts for that.`,
+            text: `Apart by more than ${item.reference.points} points: ${ref.apart.join(", ")}.`,
           }) : null,
         ]));
       }

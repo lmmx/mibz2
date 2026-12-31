@@ -6,8 +6,8 @@
     "subject": "parallel bzip2 decoder",
     "current_version": "0.5.41",
     "current_ref": "HEAD",
-    "current_commit": "970c8c7c5d572916c24299b230d36b170ace6c0e",
-    "inputs_digest": "7a4bc7a0c9e7cf5fe0bc62d319db769a43bf6031c5c22cfb95b4b6c223561d19"
+    "current_commit": "0ccbcc2cf4440eaebc0e893f750a4cd7a4395b75",
+    "inputs_digest": "e799d9a8202564e24d21eea50a97ab07c254609afd9783cb2fc899cab3e6a206"
   },
   "kpis": {
     "forecast_error_i9_cpu_ratio": {
@@ -111,7 +111,7 @@
               },
               {
                 "id": "libc",
-                "label": "C library copies and allocation",
+                "label": "C library, caller unknown",
                 "instructions_per_byte": [
                   0.9189310533596259,
                   0.9189310533596259
@@ -309,7 +309,7 @@
               },
               {
                 "id": "libc",
-                "label": "C library copies and allocation",
+                "label": "C library, caller unknown",
                 "instructions_per_byte": [
                   0.10840394255043996,
                   0.10990345950844986
@@ -495,7 +495,7 @@
               },
               {
                 "id": "libc",
-                "label": "C library copies and allocation",
+                "label": "C library, caller unknown",
                 "instructions_per_byte": [
                   0.23363581882393664,
                   0.23669943064812396
@@ -681,7 +681,7 @@
               },
               {
                 "id": "libc",
-                "label": "C library copies and allocation",
+                "label": "C library, caller unknown",
                 "instructions_per_byte": [
                   0.28539457349863423,
                   0.28773260183314275
@@ -3790,7 +3790,7 @@
   "provenance": {
     "target_ref": "HEAD",
     "target_version": "0.5.41",
-    "target_commit": "970c8c7c5d572916c24299b230d36b170ace6c0e",
+    "target_commit": "0ccbcc2cf4440eaebc0e893f750a4cd7a4395b75",
     "target_fingerprint": "45af25adf04da1d22013a7bbc68f2c321445a600c92e2ebc0cf73bfff1655730",
     "cost_map_profile_release": "0.5.35",
     "cost_map_profile_commit": "de62367f42d7912b58bc93cbffe32e556aa2a11a",
@@ -4161,7 +4161,7 @@
     "missing_coverage": [
       {
         "id": "current_release_unpriced",
-        "scope": "v0.5.41 (970c8c7c)",
+        "scope": "v0.5.41 (0ccbcc2c)",
         "missing_item": "Calibrated i9 stage prices for v0.5.41",
         "status": "unpriced",
         "reason": "Latest calibrated cost-map profile is v0.5.35 (de62367f); 17 of 17 registered prices are INVALIDATED against HEAD and 0 could not be checked.",
@@ -4213,7 +4213,7 @@
         "id": "head_current",
         "label": "v0.5.41 (HEAD)",
         "date": "2026-12-31",
-        "commit": "970c8c7c",
+        "commit": "0ccbcc2c",
         "status": "unpriced",
         "scope": "Shipped decoder v0.5.41",
         "summary": "17/17 registered prices invalidated, 0 unverifiable; oracle receipt stale. Rebuilding documentation does not recalibrate prices.",
@@ -4305,7 +4305,7 @@
         ]
       }
     ],
-    "rebuild_notice": "Documentation rebuilds reflect archived receipts against v0.5.41 (970c8c7c); rebuilding the site never recalibrates prices or clears invalidated provenance."
+    "rebuild_notice": "Documentation rebuilds reflect archived receipts against v0.5.41 (0ccbcc2c); rebuilding the site never recalibrates prices or clears invalidated provenance."
   },
   "source_lineage": [
     {
