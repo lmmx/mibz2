@@ -92,6 +92,8 @@ for name in ('run-20261231T130209Z', 'in-memory-20261231T122630Z'):
                 groups[r['corpus'], r['arm']].append(r)
         for k,v in groups.items():
             print(*k, len(v), v[0]['cpus'], *stats(v))
+            main = [dict(z.split('=') for z in x['thread_cpu'].split()).get('main') for x in v]
+            print('sampled main seconds', *main, 'max runq ms', round(max(x['runq_s'] for x in v)*1e3,3))
 
 with archive('recalibrate-model/run-20261231T132505Z.tar.gz') as a:
     m = json.loads(read(a, 'calibration.json'))['modes']['stream']

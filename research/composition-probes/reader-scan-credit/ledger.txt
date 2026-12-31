@@ -197,15 +197,24 @@ wikidata-x4 10 D+J wall [1.00095, 0.99264, 1.00933] EOF [1.00818, 1.00008, 1.016
 lent/read wall [1.01494, 0.99754, 1.03263]
 release-scaling/run-20261231T130209Z.tar.gz 7f71b6b715807507b37419efa85d86f952c7789750c927271cc34a57b7e9765f
 wikidata mibz2 10 0,1,2,3,4,5,6,7,8,9 39.1 38.205 0.996 234.15 0.0 38.205
+sampled main seconds 0.01 0.01 0.01 0.01 0.01 0.01 0.01 0.01 0.01 0.01 max runq ms 0.1
 release-scaling/in-memory-20261231T122630Z.tar.gz d1de4108244788ec1139a6208f0f15d3a33223fbea40acffdf767dbdfbc12bcf
 wikidata mibz2-inmem 10 0,1,2,3,4,5,6,7,8,9 43.45 42.538 0.898 283.3 8.49 34.075
+sampled main seconds 0.04 0.04 0.04 0.04 0.04 0.04 0.03 0.03 0.04 0.03 max runq ms 0.6
 wikidata mibz2-inmem-lent 10 0,1,2,3,4,5,6,7,8,9 38.9 38.013 0.851 271.6 8.542 29.786
+sampled main seconds 0.03 0.03 0.03 0.03 0.03 0.03 0.03 0.03 0.03 0.05 max runq ms 0.2
 wikidata mibz2-mem 10 0,1,2,3,4,5,6,7,8,9 47.7 46.728 0.863 246.6 8.607 38.052
+sampled main seconds 0.02 0.02 0.02 0.02 0.02 0.02 0.02 0.02 0.02 0.02 max runq ms 0.1
 wikidata mibz2-mem-lent 10 0,1,2,3,4,5,6,7,8,9 47.25 46.457 0.717 239.4 8.624 38.081
+sampled main seconds 0.01 None 0.01 0.02 0.01 0.01 0.01 0.02 0.02 0.01 max runq ms 0.2
 wikidata-x4 mibz2-inmem 10 0,1,2,3,4,5,6,7,8,9 145.5 143.165 2.328 1058.05 20.381 123.809
+sampled main seconds 0.15 0.14 0.14 0.15 0.14 0.13 0.13 0.15 0.13 0.14 max runq ms 1.0
 wikidata-x4 mibz2-inmem-lent 10 0,1,2,3,4,5,6,7,8,9 128.55 126.184 2.357 1005.85 20.556 105.691
+sampled main seconds 0.12 0.12 0.13 0.12 0.12 0.12 0.12 0.12 0.12 0.13 max runq ms 0.8
 wikidata-x4 mibz2-mem 10 0,1,2,3,4,5,6,7,8,9 160.4 159.565 0.825 926.35 20.443 139.049
+sampled main seconds 0.08 0.07 0.08 0.08 0.07 0.08 0.08 0.07 0.08 0.08 max runq ms 0.1
 wikidata-x4 mibz2-mem-lent 10 0,1,2,3,4,5,6,7,8,9 160.1 159.123 0.883 901.65 20.527 138.702
+sampled main seconds 0.05 0.06 0.05 0.06 0.05 0.09 0.05 0.05 0.05 0.05 max runq ms 0.1
 recalibrate-model/run-20261231T132505Z.tar.gz d7f3b30861674324aad33cb296d0c9eaf9eb32ca60f84f00d017f104c820b032
 x4 137.892512 856.267939241687 10 0
 clock calls 36 {'caller': 16.6458, 'decode': 705.0, 'scanner': 135.5556, 'residual': 8.8125, 'wall': 139.462}

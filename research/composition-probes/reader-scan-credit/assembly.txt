@@ -1,0 +1,20 @@
+/tmp/scan4 aefa2a3247d52b93f679bf88706eef9fdb0305a4c2a253f6112ab063a1d931d5
+paired_scan::block::decode_runs_bmi2::<paired_scan::block::SymBuf> 000000000001f310 0000000000003e8c
+instructions 3446 opcode digest 75d81532dbf60069127883543a2da56623ada475434d3fe6ff54b52d607fea5b
+shlx 48 1f5a0:	shlx   %rdx,%r15,%r15 1f5cb:	shlx   %rdx,%r15,%r15
+shrx 12 1f45f:	shrx   %rax,%rdx,%r15 1f637:	shrx   %rbx,%rax,%rax
+branches 397
+paired_scan::magic_avx2::find_blocks_avx2_stride2 0000000000033cc0 00000000000003b5
+instructions 202 opcode digest 545ac69253d1b8ea5aa48cbcad9c46275966b40954954ba51d38a77b6b767103
+ymm 45 33dcd:	vbroadcasti128 0x20(%rsp),%ymm4 33dd4:	vbroadcasti128 0x30(%rsp),%ymm5
+branches 18
+/tmp/base/target/release/examples/ab d28d3fbe7370119014042dc08e0bd311a122a4349e0f58757431384da1274781
+mibz2::block::decode_runs_bmi2::<mibz2::block::SymBuf> 0000000000160000 00000000000039c1
+instructions 3204 opcode digest 036496e5a9feb86e16b01d1f0849aa9372b359011c15bba63951d89e0e700707
+shlx 48 160290:	shlx   %rdx,%r15,%r15 1602bb:	shlx   %rdx,%r15,%r15
+shrx 12 160158:	shrx   %rax,%rdx,%r15 160327:	shrx   %rbx,%rax,%rax
+branches 390
+mibz2::magic_avx2::find_blocks_avx2_stride2 00000000001bc730 00000000000003e5
+instructions 217 opcode digest 393971db7a2fb7c3edd05c536749a82c13699b44b25ae61203d50449922b1027
+ymm 45 1bc855:	vbroadcasti128 0x30(%rsp),%ymm4 1bc85c:	vbroadcasti128 0x40(%rsp),%ymm5
+branches 20

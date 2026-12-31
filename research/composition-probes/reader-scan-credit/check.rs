@@ -21,6 +21,42 @@ fn check(mut r: impl Read) {
     println!("{} {hash:016x} {result:?}", bytes.len());
 }
 
+fn seam(data: &[u8], size: usize) {
+    let d = mibz2::StreamDecoder::workers(6, 6, mibz2::Kernels::detect(), true);
+    std::thread::scope(|s| {
+        s.spawn(|| {
+            for c in data.chunks(size) {
+                if d.write(c.to_vec()).is_err() {
+                    return;
+                }
+            }
+            d.close();
+        });
+        let mut buf = vec![0; 32767];
+        let mut n = 0;
+        let mut h = 0_u64;
+        loop {
+            match d.read(&mut buf) {
+                Ok(0) => {
+                    println!("seam {size} {n} {h} eof");
+                    break;
+                }
+                Ok(k) => {
+                    n += k;
+                    for &b in &buf[..k] {
+                        h = h.rotate_left(7).wrapping_mul(31) ^ b as u64;
+                    }
+                }
+                Err(e) => {
+                    println!("seam {size} {n} {h} {e:?}");
+                    d.cancel();
+                    break;
+                }
+            }
+        }
+    });
+}
+
 fn main() {
     let args = std::env::args().collect::<Vec<_>>();
     if args[1] == "edge" {
@@ -51,6 +87,10 @@ fn main() {
                 Parts(Cursor::new(head.to_vec()), chunk),
                 10,
             ));
+        }
+        for size in [511, 16384, 65535, 131073, 524288] {
+            seam(head, size);
+            seam(&short, size);
         }
         for n in [0, 1, 17, 65539] {
             let mut r = BzReader::parallel(Cursor::new(bytes.clone()), 10);

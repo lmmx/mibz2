@@ -4,6 +4,47 @@ fn main() {
     use stream::{Ahead, CompactEvent, Scanner, SliceSource};
     for path in std::env::args().skip(1) {
         let input = std::fs::read(&path).unwrap();
+        // Full untimed compact differential, including every patched symbol.
+        let mut a = Scanner::new(SliceSource(&input));
+        let mut b = Scanner::new(SliceSource(&input));
+        let mut lane = Ahead::default();
+        let (mut x, mut y) = (block::SymBuf::default(), block::SymBuf::default());
+        loop {
+            match (
+                a.next_compact(x).unwrap(),
+                b.next_ahead(y, Some(&mut lane)).unwrap(),
+            ) {
+                (CompactEvent::Done, CompactEvent::Done) => break,
+                (
+                    CompactEvent::Block {
+                        index: i,
+                        bit: p,
+                        end: e,
+                        level: l,
+                        stream: r,
+                        symbols: u,
+                    },
+                    CompactEvent::Block {
+                        index: j,
+                        bit: q,
+                        end: f,
+                        level: m,
+                        stream: t,
+                        symbols: v,
+                    },
+                ) => {
+                    assert_eq!(
+                        (i, p, e, l, r, u.crc, u.orig_ptr, u.eob, u.max_len),
+                        (j, q, f, m, t, v.crc, v.orig_ptr, v.eob, v.max_len)
+                    );
+                    assert_eq!(u.seq_to_unseq, v.seq_to_unseq);
+                    assert_eq!(u.syms, v.syms);
+                    (x, y) = (u.syms, v.syms);
+                }
+                _ => panic!("different EOF"),
+            }
+        }
+        drop((a, b, lane));
         let mut reference = None;
         for pair in 0..8 {
             for enabled in [pair % 2 != 0, pair % 2 == 0] {

@@ -9,7 +9,7 @@ decisions stand (954.03 + 1330.32 s). This is a separate scanner experiment.
 
 Run `python3 ledger.py > ledger.txt` with the evidence branch fetched.
 The script checks the six published archives and the release runs, reads each
-batch once (archives are cumulative), checks agreement and reconstructs
+batch once (the final archives are cumulative), checks agreement and reconstructs
 paired D/J log ratios and cycle-t intervals. See ledger.txt for both layouts,
 all guards, per-run post-EOF differences, peaks and digests. The ab harness
 opens a file, builds BzReader::parallel, drains via Read into a reusable 4 MiB
@@ -110,3 +110,45 @@ first byte, individual waits, memory stalls or copy on File. For scale,
 transplanting only the clock scanner floor (33.89 ms/x1) leaves at most
 4.21 ms of x1 EOF and 3.31 ms of x4 EOF above it, conditional on equal
 service. This envelope overlaps F. No extra serial fs::read debit.
+
+### Cross-checks and limits of inference
+
+`bash research/composition-probes/reader-scan-credit/replay.sh` from
+the repository root replays both original scorers at their pins. The
+two report digests are in replay.txt. Both apply a second RSS condition
+in addition to the 1.10 rule. A primary saving below 15% elevates the
+1.05–1.10 tier too. Hence the full memory lists are h06, runs, records,
+random, x1, x4 and text in attempt 1, then x1, x4, h06, text, runs and
+random in attempt 2. The first also fails pattern. In neither scorer is
+the descriptive reached_8gbs flag itself the acceptance test.
+
+The release File runs on CPUs 0–9 record six workers, a scanner, main
+at one 10 ms tick in 10/10 samples and at most 0.1 ms of **summed sampled**
+run-queue delay. The sampler reads /proc, misses exits and quantizes CPU.
+It cannot identify how long the caller blocks on an empty frontier.
+The matched preloaded x4 reader shows coarse main medians of 80 vs 50
+ms including about 20 ms of preload. The implied 60 vs 30 ms CPU demand
+is well inside ~139 ms of elapsed service in both cases. Treat 30 ms as
+a scale for the combined delivery change, never a recoverable wall debit.
+The pipeline at 8 GB/s would allow 104.85 ms x4 for the caller alone.
+Even erasing all its work cannot break the unchanged scanner limit above.
+
+At nominal ten-core capacity x1, stock #4229 leaves
+391.0 − 236.15 = 154.85 core-ms unused. Attempt 1 candidate leaves 94.8,
+attempt 2 candidate 134.95. This includes nonparallel regions, unavailable
+work and parked or unstarted threads. If all CPU could run on ten equal
+cores, zero residual would give 23.615, 25.87 and 24.505 ms respectively.
+These optimistic work bounds leave only .34 and 1.71 ms of slack for the
+two candidates at 8 GB/s. Even perfect packing would require work cuts
+for 10 GB/s (209.70 CPU-ms). SMT, frequency and contention change the
+prices. The simple CPU/10 model is a sensitivity, not a physical proof.
+
+The ordinary default has 24 slots at this i9 cell, a 12 MiB ready trigger
+with floor eight and a bounded free-output list. Measured 6W x4 decoder
+work (694 ms) plus Huffman (133 ms) is already 827 ms, leaving 12 ms
+at a 10 GB/s ten-core budget before any consumer or overhead. This makes
+a joint work reduction necessary at those prices. At the profiled service
+rates, the 117.50 ms worker floor alone allows at best 33.89 ms x1 with
+4.51 ms fitted fixed and no post-EOF cost, or about 34.83 ms including
+post (29.375 + 4.511 + .943). These are lower bounds on time conditional
+on holding the fitted intercept, not expected savings.
