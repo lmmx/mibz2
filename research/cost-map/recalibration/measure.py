@@ -99,7 +99,7 @@ def exe(tree: Path) -> Path:
 
 
 def bench_data(path: str, into: Path = ROOT) -> None:
-    """A folder or file of the `bench-data` branch, put at the same place in the checkout (git ignores it)."""
+    """A folder or file of the `bench-data` branch, put at the same place in the checkout (git ignores it) or `into`."""
     subprocess.run(["git", "-C", str(ROOT), "fetch", "-q", "origin", "bench-data:refs/remotes/origin/bench-data"], check=True)
     tar = subprocess.run(["git", "-C", str(ROOT), "archive", "origin/bench-data", str(path)], check=True, stdout=subprocess.PIPE).stdout
     subprocess.run(["tar", "-x", "-C", str(into)], input=tar, check=True)

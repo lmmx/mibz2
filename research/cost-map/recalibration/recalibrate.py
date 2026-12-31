@@ -32,6 +32,7 @@ import model  # noqa: E402
 # By its path: `import plan` would list the directory, every file of which the recipe's check then counts
 _spec = importlib.util.spec_from_file_location("cost_map_plan", HERE.parent / "plan.py")
 _plan = importlib.util.module_from_spec(_spec)
+sys.modules[_spec.name] = _plan
 _spec.loader.exec_module(_plan)
 build_config = _plan.build_config
 
