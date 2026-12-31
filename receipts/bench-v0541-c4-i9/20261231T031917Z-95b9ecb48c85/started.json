@@ -1,0 +1,30 @@
+{
+ "args": "",
+ "attempt": "bench-v0541-c4-i9/20261231T031917Z-95b9ecb48c85",
+ "batch_seconds": 900,
+ "batches": 4,
+ "branch": "claude/project-thread-xg2iqk",
+ "budget_seconds": 3000,
+ "cooperative": true,
+ "eta": "2026-12-31T04:09:17Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 3000,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "investigation": "explore--v0541-10gbs-fresh-whole",
+ "investigation_budget_seconds": 3000,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-v0541-c4-i9-20261231T031905Z.log",
+ "overdue_at": "2026-12-31T04:59:17Z",
+ "overrun_factor": 2,
+ "pin": "95b9ecb48c85b25d7aa068afc35d34bcc302c012",
+ "purpose": "comparative-development",
+ "recipe": "bench-v0541-c4-i9",
+ "registration": "ddc7eb7e922b7d587198699bbccb4baf61604c9b893ef34308b50e9fe43437cf",
+ "repo": "lmmx/mibz2",
+ "roles": {
+  "baseline": "d2afe93ac314b7350304925b22dec60a4200f924",
+  "candidate": "fbe15cbed79fc6ea1ff45cbd8e916319cd558f82"
+ },
+ "schema": 1,
+ "started_at": "2026-12-31T03:19:17Z"
+}
