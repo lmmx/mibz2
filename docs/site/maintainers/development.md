@@ -70,7 +70,7 @@ fails rather than passing having checked less.
 ## Benchmarking
 
 Performance is measured on CI (`.github/workflows/bench.yml`, the
-[benchmark](../benchmarks/index.md)): a pull request that touches the decoder gets a
+[benchmark](../benchmarks/ci.md)): a pull request that touches the decoder gets a
 comment with its head against its base. Locally, the same harness:
 
 ```sh

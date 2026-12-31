@@ -12,7 +12,7 @@ Loading the chart…
 </div>
 
 mibz2 beside other bzip2 decoders on master's latest recorded commit, decoded in the
-same rounds on one runner ([methodology](index.md)). A ratio above 1× is the alternative
+same rounds on one runner ([methodology](ci.md)). A ratio above 1× is the alternative
 taking longer (or more memory) than mibz2: there, mibz2 is faster. These are
 decoder-level results; end-to-end pipeline results are in
 [wikidata-pq's tracker](https://lmmx.github.io/wikidata-pq/guide/bench-history/).

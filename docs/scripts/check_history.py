@@ -503,7 +503,7 @@ def exercise(browser, url, output, layout, theme):
     # --- 6. The benchmark pages' own navigation, in sight without the drawer ---
     bar = page.get_by_role("navigation", name="Benchmarks", exact=True)
     page.goto(url, wait_until="domcontentloaded")
-    for name in ("Benchmarks", "Latest i9 results", "Release history", "Competitor comparison", "Performance model"):
+    for name in ("Latest release", "Release history", "Competitor comparison", "Performance model", "CI evidence"):
         expect(bar.get_by_role("link", name=name, exact=True)).to_be_in_viewport()
     expect(bar.locator("[aria-current=page]")).to_have_text("Release history")
 

@@ -62,6 +62,7 @@ nav = [
     { "Release history" = "benchmarks/history.md" },
     { "Competitor comparison" = "benchmarks/alternatives.md" },
     { "Performance model" = "benchmarks/performance-model.md" },
+    { "CI evidence" = "benchmarks/ci.md" },
     { "Throughput–memory frontier" = "benchmarks/frontier.md" },
   ] },
   { "Swarm health" = [
@@ -344,7 +345,8 @@ is the Markdown version of a page of https://lmmx.github.io/mibz2/.
 
 [project.plugins.llmstxt.sections]
 "Benchmarks" = [
-  { "benchmarks/index.md" = "How fast mibz2 decodes: the latest release's figures on one i9, with links to the release history, the competitor comparison and the performance model, and how each figure is measured." },
+  { "benchmarks/index.md" = "The latest release's figures for each mibz2 API on one i9, with links to the release history, the competitor comparison, the performance model and the CI evidence." },
+  { "benchmarks/ci.md" = "How mibz2's CI benchmark measures the decoder on GitHub's runners: what runs when, the corpora, the rounds, the paired ratios and the modelled full-dump figure." },
   { "benchmarks/history.md" = "mibz2's decoding speed, CPU time and peak memory, merge by merge: each merged pull request's own paired benchmark, chained, and master's absolute figures on one runner at a time." },
   { "benchmarks/performance-model.md" = "How accurately mibz2's performance models price the decoder: frozen prediction errors, work/wait/overlap projections, hardware stage counters, station accounting and live price provenance." },
   { "benchmarks/alternatives.md" = "mibz2 beside other bzip2 decoders on master's latest benchmark run: paired ratios with 95% intervals, per corpus and thread count." },
