@@ -1,0 +1,10 @@
+id = "performance-model-recalibration"
+holder = "claude-code"
+instance = "268687df65c20bea"
+session = "522b725c7541"
+claimed_at = "2026-12-31T02:30:09+00:00"
+expires = "2026-12-31T14:30:09+00:00"
+owned_paths = ["research/cost-map/recalibration", "research/cost-map/calibrations", ".just/recalibrate-model-i9.just"]
+mechanisms = ["performance-model-recalibration"]
+base = "4562836a5616e17bf68e874f18b1a62c35e90b9f"
+released = false
