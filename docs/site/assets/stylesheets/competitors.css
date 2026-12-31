@@ -84,7 +84,7 @@
 .cp-cell.cp-close { --fill: var(--close-fill); --a: 100% !important; }
 .md-typeset .cp-cell.cp-none { color: var(--md-default-fg-color--light); border: 1px dashed var(--line); }
 .md-typeset .cp-cell.cp-span { grid-column: 2 / -1; padding: .1rem; }
-.cp-cell strong { font-size: .9rem; line-height: 1.15; }
+.cp-cell strong { font-size: .9rem; line-height: 1.15; white-space: nowrap; }
 .cp-cell b { color: var(--ink); font-size: .65rem; }
 .cp-cell small { color: color-mix(in srgb, var(--c) 25%, var(--ink)); }
 .cp-cell small i { font-style: normal; }
@@ -196,6 +196,7 @@
   .md-typeset .cp-cell.cp-wide { display: none; }
   .cp-mlabel { grid-column: 1 / -1; margin-top: .15rem; }
   .md-typeset .cp-cell.cp-span { grid-column: 1 / -1; }
+  .cp-cell strong { font-size: .8rem; }
   .cp-mhead strong { font-size: .62rem; }
   .cp-mhead b { font-size: .7rem; }
   .cp-mhead small, .cp-cell small { font-size: .54rem; }
