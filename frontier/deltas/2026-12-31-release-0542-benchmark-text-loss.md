@@ -19,12 +19,16 @@ evidence: Benchmark runs 52914275690, 52905389612, 52897837030, 52881841808, 528
 
 **Correction.** `2026-12-31-release-0542-opened.md` and #4187's squash message call the first reading settled by the re-run. The re-run was on an EPYC 9V74, so it could not show whether the loss was particular to the Xeon 8573C. The loss has now shown again there, so under PERFORMANCE-POLICY section 2 it stands. The Benchmark is not run again.
 
-**Policy.** The loss is above 1.5%, and the largest Wikidata gain (2.5%, on the i9) is below the 5% that the envelope for a larger `text` loss requires. Accepting it is reserved for Louis. His exceptions for 0.5.41 do not apply. The release is held while the cause is traced, which needs no decision from him; accepting the loss or reverting #4187 would.
+**Policy.** The loss is above 1.5%, and the largest Wikidata gain (2.5%, on the i9) is below the 5% that the envelope for a larger `text` loss requires. Accepting it is reserved for Louis. His exceptions for 0.5.41 do not apply. The release is held.
 
-**Not known.** The cause: instruction counts agree to within 0.1%, which leaves the placement of the compiled code as a guess, not a finding. Nor is it known whether the i9 shows the loss, because #4187's i9 run timed `decode_parallel` and not the streaming reader.
+**Cause, as far as it is traced.** The alignment of the compiled code, on a cloud VM with the same generation of CPU (research/v0541-10gbs/alignment/README.md). #4187 leaves the functions that this decode uses unchanged but moves them by 16 bytes within a 64-byte line. 0.5.41's own code, moved the same way, slows by 0.89% [0.51, 1.26]. 0.5.42 moved back matches 0.5.41: -0.04% [-0.41, 0.32]. The effect there is smaller than CI's 2.4%, so the full size of the loss is not reproduced.
+
+**No repair is proposed.** The position is set when a program is linked, so padding this crate to suit one benchmark binary would not carry over to users' programs, and would be tuning to the benchmark. PERFORMANCE-POLICY counts such a difference as real cost, so the finding explains the loss and does not waive it.
+
+**Not known.** Whether the i9 shows it: #4187's i9 run timed `decode_parallel` and not the streaming reader. The preflight would time it.
 
 **State.** The sweep and the preflight are not signalled. No attempt of either is used.
 
-**Next:** look for the cause without the i9, then report it with a recommendation.
+**Next:** Louis's decision. The recommendation is to accept the loss for this candidate only and go on to the two i9 gates.
 
 incidents: none

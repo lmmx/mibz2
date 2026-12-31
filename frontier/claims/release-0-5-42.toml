@@ -9,7 +9,7 @@ candidate_pin = "970c8c7c5d572916c24299b230d36b170ace6c0e"
 previous_release = "e29814536da3d462767b2eb2032c88b2379842aa"
 owned_paths = ["bench/release-chain.toml"]
 mechanisms = ["release-0542"]
-needs_louis = ""
+needs_louis = "0.5.42 paired Benchmark 52914275690: text at 1 thread 2.4% [1.3, 3.5] slower, outside PERFORMANCE-POLICY section 2's envelope, traced to code alignment. Accept it for candidate 970c8c7c only (recommended), keep holding, or revert #4187? See frontier/deltas/2026-12-31-release-0542-benchmark-text-loss.md"
 question = """
 Release mibz2 0.5.42 by docs/RELEASING.md (owner direction, 30 December 2026: qualify C4 on the i9, apply the performance policy to the actual result, and integrate and release if warranted).
 
