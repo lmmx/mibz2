@@ -236,11 +236,11 @@
     };
     const says = {
       measured:
-        `Measured ${item.measured_on} on an i9-10900K. The release's own build was sampled, and its stages agreed with the counters ` +
-        `read inside v${item.reference && item.reference.release}.`,
+        `Measured ${item.measured_on} on an i9-10900K. The release's own build was sampled. The same sampling of ` +
+        `v${item.reference && item.reference.release} agreed with the counters read inside that release.`,
       provisional:
-        `Measured ${item.measured_on} on an i9-10900K. The whole-call times stand, but the split into stages was not shown to agree with ` +
-        `the counters read inside v${item.reference && item.reference.release} (${item.reference && item.reference.verdict}).`,
+        `Measured ${item.measured_on} on an i9-10900K. The whole-call times stand, but the split into stages is not confirmed: the same sampling of ` +
+        `v${item.reference && item.reference.release} was not shown to agree with the counters read inside that release (${item.reference && item.reference.verdict}).`,
       not_measured: "Its work has been counted, but no time or price has been measured. Earlier releases' prices are not carried over to it.",
     };
     const newer = releases.current_version !== item.version && !releases.current_measured;
@@ -275,7 +275,7 @@
           `${route.wall_ms.toFixed(1)} ms for ${(route.output_bytes / 1e6).toFixed(0)} MB (95% interval ${route.wall_ms_interval.map((v) => v.toFixed(1)).join("–")} ms)`),
         kpi("Processors busy", route.processors.toFixed(2), "average over the call"),
         kpi("Held-out error", `${h.mean_abs_error_pct.toFixed(1)}%`,
-          `mean absolute, all routes; by file size alone ${h.by_bytes_mean_abs_error_pct.toFixed(1)}%`),
+          `mean absolute, all routes; ${h.worst_abs_error_pct.toFixed(1)}% at worst. By file size alone, a mean of ${h.by_bytes_mean_abs_error_pct.toFixed(1)}%`),
       ]));
     }
 
