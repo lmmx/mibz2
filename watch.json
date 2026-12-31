@@ -1,5 +1,5 @@
 {
- "at": "2026-12-31T01:39:40+00:00",
+ "at": "2026-12-31T03:12:09+00:00",
  "blocked": [
   {
    "fix": "a read failed; the next pass retries (check the Run signal workflow if it persists)",
@@ -10,7 +10,7 @@
    "since": null
   }
  ],
- "default_head": "4562836a5616e17bf68e874f18b1a62c35e90b9f",
+ "default_head": "d9071a86484868cb35aa4bde418f0922860861e6",
  "rows": [
   {
    "gate": "",
@@ -123,7 +123,7 @@
   {
    "gate": "",
    "outcome": "done",
-   "pin": "809faca8ab6de975f5b7fb8abb15d463c36f9c44",
+   "pin": "95b9ecb48c85b25d7aa068afc35d34bcc302c012",
    "recipe": "bench-v0541-c4-i9"
   }
  ],
