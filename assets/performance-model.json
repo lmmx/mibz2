@@ -6,8 +6,8 @@
     "subject": "parallel bzip2 decoder",
     "current_version": "0.5.41",
     "current_ref": "HEAD",
-    "current_commit": "1d0a904d9a32698ae1407976174f469305b76d19",
-    "inputs_digest": "3713cf1501052f1e53d5e96ca75701f51b04d6cbeca397312f0d6d518047e9a6"
+    "current_commit": "970c8c7c5d572916c24299b230d36b170ace6c0e",
+    "inputs_digest": "7a4bc7a0c9e7cf5fe0bc62d319db769a43bf6031c5c22cfb95b4b6c223561d19"
   },
   "kpis": {
     "forecast_error_i9_cpu_ratio": {
@@ -3790,8 +3790,8 @@
   "provenance": {
     "target_ref": "HEAD",
     "target_version": "0.5.41",
-    "target_commit": "1d0a904d9a32698ae1407976174f469305b76d19",
-    "target_fingerprint": "12ddf044e1553c44a13615cfd925d6aed1525b8c826a8ab87c71ce2400424dff",
+    "target_commit": "970c8c7c5d572916c24299b230d36b170ace6c0e",
+    "target_fingerprint": "45af25adf04da1d22013a7bbc68f2c321445a600c92e2ebc0cf73bfff1655730",
     "cost_map_profile_release": "0.5.35",
     "cost_map_profile_commit": "de62367f42d7912b58bc93cbffe32e556aa2a11a",
     "cost_map_rule": "A price applies to a ref when, between valid_at and that ref, none of its files differ and the build configuration (the default feature closure, [dependencies] and [profile] in Cargo.toml) is the same. valid_at is the last commit whose diff against the measurement was inspected. status current: applies to the release. stale: a shipped kernel postdates it. provisional: modeled, derived or measured on another machine or cell. Run `plan.py provenance [--ref REF]`; on INVALIDATED, re-inspect the diff and either move valid_at (instrumentation, comments, other architectures) or mark the price stale. The file lists are the paths known to matter, not a proof: a release still needs the list reviewed.",
@@ -4161,7 +4161,7 @@
     "missing_coverage": [
       {
         "id": "current_release_unpriced",
-        "scope": "v0.5.41 (1d0a904d)",
+        "scope": "v0.5.41 (970c8c7c)",
         "missing_item": "Calibrated i9 stage prices for v0.5.41",
         "status": "unpriced",
         "reason": "Latest calibrated cost-map profile is v0.5.35 (de62367f); 17 of 17 registered prices are INVALIDATED against HEAD and 0 could not be checked.",
@@ -4213,7 +4213,7 @@
         "id": "head_current",
         "label": "v0.5.41 (HEAD)",
         "date": "2026-12-31",
-        "commit": "1d0a904d",
+        "commit": "970c8c7c",
         "status": "unpriced",
         "scope": "Shipped decoder v0.5.41",
         "summary": "17/17 registered prices invalidated, 0 unverifiable; oracle receipt stale. Rebuilding documentation does not recalibrate prices.",
@@ -4305,7 +4305,7 @@
         ]
       }
     ],
-    "rebuild_notice": "Documentation rebuilds reflect archived receipts against v0.5.41 (1d0a904d); rebuilding the site never recalibrates prices or clears invalidated provenance."
+    "rebuild_notice": "Documentation rebuilds reflect archived receipts against v0.5.41 (970c8c7c); rebuilding the site never recalibrates prices or clears invalidated provenance."
   },
   "source_lineage": [
     {
@@ -4402,7 +4402,7 @@
       ],
       "live_state": "stale",
       "live_reason": "performance inputs changed since the matrix",
-      "current_fingerprint": "12ddf044e1553c44a13615cfd925d6aed1525b8c826a8ab87c71ce2400424dff",
+      "current_fingerprint": "45af25adf04da1d22013a7bbc68f2c321445a600c92e2ebc0cf73bfff1655730",
       "rounds": 12,
       "cell_label": "wikidata x4 (sha256 0b820d14), i9-10900K, shipped BzReader::parallel plan on the 0.5.24 default (guarded A6a V2 output stage): 10T requested unpinned -> 8 lazy workers / 32 slots; OpenCells route 932 of 1724 blocks (4-lane walk)",
       "attestations": {
