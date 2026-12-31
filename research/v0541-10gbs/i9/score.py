@@ -1,5 +1,9 @@
 """Frozen decision rule for bench-v0541-c4-i9: `score.py EVIDENCE_DIR PIN` reads one final attempt.
 
+`verdict` is the registered rule's. `forecast_rule` is what the earlier and stricter rule in
+FORECASTS.md section 5.3, frozen before C4 was written, says of the same samples. It is reported
+beside the verdict and does not change it.
+
 A partial grid, a wrong output hash, a missing span, a missing machine record, or a mismatched pin
 is refused, not scored.
 """
@@ -16,7 +20,7 @@ sys.path.insert(0, str(ROOT / "bench"))
 import coop_measure as measure
 import cooperative as coop
 
-PLAN = HERE / "bench-v0541-c4-i9.json"
+PLAN = ROOT / "bench/cooperative/bench-v0541-c4-i9.json"
 X4 = "wikidata-x4"
 # ab's FNV-1a hash of each file's decoded bytes
 OUTPUT = {
@@ -33,7 +37,9 @@ OUTPUT = {
 WIKIDATA_GUARDS = ("wikidata", "wikidata-h06")
 OTHER_GUARDS = ("text", "runs", "pattern", "records", "random", "onebyte")
 KINDS = ("stock", "c4")
-CYCLE = 8  # rounds in which each of the four arms takes every position once forward and once reversed
+CYCLE = (
+    8  # rounds in which each of the four arms takes every position once forward and once reversed
+)
 CYCLES = 16
 T95 = 2.131450  # Student's t, 97.5%, 15 degrees of freedom: sixteen balanced cycles
 RSS_MOST = 1.05
@@ -103,6 +109,16 @@ def losses(rows, stem_list_wikidata=WIKIDATA_GUARDS, stem_list_other=OTHER_GUARD
     return out
 
 
+def forecast_rule(rows):
+    """FORECASTS.md section 5.3: SHIP, STOP, or NEITHER where it names no outcome."""
+    x4 = rows[X4]
+    if x4["D"][2] >= 1 or x4["J"][2] >= 1:
+        return "STOP"
+    breadth = all(rows[s]["pooled"][0] <= 1.02 for s in OTHER_GUARDS)
+    clear = x4["D"][2] < 0.990 and x4["J"][2] < 0.990
+    return "SHIP" if clear and rows["wikidata-h06"]["pooled"][0] < 1 and breadth else "NEITHER"
+
+
 def score(plan, batches):
     cells = table(plan, batches)
     stems = [Path(f).stem for f in plan["measure"]["files"]]
@@ -119,6 +135,7 @@ def score(plan, batches):
         verdict = "PASS"
     return {
         "verdict": verdict,
+        "forecast_rule": forecast_rule(rows),
         "lost": lost,
         "heavy": heavy,
         "rows": rows,
@@ -129,10 +146,22 @@ def score(plan, batches):
     }
 
 
-if __name__ == "__main__":
-    ev_dir, pin = Path(sys.argv[1]), sys.argv[2]
+def readback(path, pin):
     plan = json.loads(PLAN.read_bytes())
-    batches = [json.loads(p.read_bytes()) for p in sorted(ev_dir.glob("*-batch-*.json"))]
-    if pin and not all(b.get("pin") == pin for b in batches):
-        raise ValueError("pin mismatch")
-    print(json.dumps(score(plan, batches), indent=2))
+    digest = coop.registration_digest(plan)
+    identity, report, kept = (
+        json.loads((path / f"{n}.json").read_bytes()) for n in ("identity", "completeness", "plan")
+    )
+    if (
+        kept != plan
+        or report["completeness"] != "final"
+        or report["registration"] != digest
+        or identity["registration"] != digest
+        or identity["pin"] != pin
+    ):
+        raise ValueError("not the final evidence of this registration at this pin")
+    return score(plan, coop.verify(path, plan, identity))
+
+
+if __name__ == "__main__":
+    print(json.dumps(readback(Path(sys.argv[1]), sys.argv[2]), indent=1))

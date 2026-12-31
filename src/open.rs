@@ -3749,6 +3749,45 @@ mod seq_routed_tests {
 mod allocation_tests {
     use super::*;
 
+    /// The words' buffer is a used symbol buffer. Its bytes count as set only while it is the very
+    /// allocation that was set, and a tag that names another allocation sets them again.
+    #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+    #[test]
+    fn miri_words_lie_over_a_symbol_buffer_that_was_set() {
+        type K = OpenCellsOf<false>;
+        let words = 4096 + 32;
+        let (mut syms, mut tag) = (Vec::<u8>::with_capacity(9_000), (0, 0));
+        syms.extend_from_slice(&[7; 100]);
+        let got = K::prepare_words_overlay(&mut syms, &mut tag, words);
+        assert_eq!(got.len(), words);
+        assert!(got[..100].iter().all(|&b| b == 7) && got[100..].iter().all(|&b| b == 0));
+        assert_eq!(tag, (syms.as_ptr() as usize, syms.capacity()));
+        // the next block's symbols, fewer and then more than the words: every byte can be read
+        for n in [0, 1, words - 1, words + 1, 9_000] {
+            syms.clear();
+            syms.extend((0..n).map(|i| i as u8));
+            let before = tag;
+            let got = K::prepare_words_overlay(&mut syms, &mut tag, words);
+            assert!(got[..n.min(words)]
+                .iter()
+                .enumerate()
+                .all(|(i, &b)| b == i as u8));
+            std::hint::black_box(got.iter().fold(0, |a, &b| a ^ b));
+            assert_eq!((got.len(), tag), (words, before));
+        }
+        // a buffer that has grown, a new one under an old tag, and one too small
+        for mut other in [
+            Vec::with_capacity(20_000),
+            Vec::with_capacity(9_000),
+            Vec::new(),
+        ] {
+            let mut stale = tag;
+            let got = K::prepare_words_overlay(&mut other, &mut stale, words);
+            assert!(got.iter().all(|&b| b == 0));
+            assert_eq!(stale, (other.as_ptr() as usize, other.capacity()));
+        }
+    }
+
     #[test]
     fn open_and_fallback_routes_preserve_the_table_history() {
         let mut kernel = OpenCells::default();

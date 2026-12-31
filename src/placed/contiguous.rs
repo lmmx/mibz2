@@ -105,12 +105,13 @@ struct Plan {
     crc: u32,
 }
 
+/// A symbol buffer, and where it was with what capacity when its first `WORDS` bytes were last set
+type SymbolEntry = (Vec<u8>, (usize, usize));
+
 /// Buffers a stage fills and a later stage of the same block empties, shared by the call's workers.
 /// A block holds one of each kind from the first write to the last read. The one returned last is
 /// lent next: its lines are the likeliest to be in the shared cache still, and nothing in it is read.
 /// The rank queues and the codes, whose sizes vary most, are in `frames` instead.
-type SymbolEntry = (Vec<u8>, (usize, usize));
-
 #[cfg_attr(
     not(all(feature = "front-ranks", target_arch = "x86_64")),
     allow(dead_code)
@@ -846,6 +847,11 @@ impl Buffer<'_> {
 
 enum PlanOutcome {
     Pending(Plan),
+    /// The block is in its destination and its checksum agrees
+    #[cfg_attr(
+        not(all(feature = "front-ranks", target_arch = "x86_64")),
+        allow(dead_code)
+    )]
     DirectDone,
 }
 

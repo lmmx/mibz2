@@ -2008,9 +2008,8 @@ impl Arena {
     }
 }
 
-/// Evacuated packed-`u16` speller (Mode 1, no local RLE1): uses the hoisted zero-check loop
-/// for every 256-code chunk where `d + cnt * INLINE <= n`, falling back to per-code checking
-/// only on the final chunk(s) near `n`.
+/// `spell_evac_u16_no_settle` for a claimed destination: 512 codes at a time, with the checksum
+/// taken as it goes. `None` unless the codes spell exactly `dst`.
 #[inline(never)]
 #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
 #[allow(clippy::too_many_arguments)]
@@ -2055,6 +2054,9 @@ fn spell_evac_u16_crc(
     (d == end).then_some(!sum)
 }
 
+/// Evacuated packed-`u16` speller (Mode 1, no local RLE1): uses the hoisted zero-check loop
+/// for every 256-code chunk where `d + cnt * INLINE <= n`, falling back to per-code checking
+/// only on the final chunk(s) near `n`.
 #[allow(clippy::too_many_arguments)]
 fn spell_evac_u16_no_settle(
     evac_bytes: &[u8],

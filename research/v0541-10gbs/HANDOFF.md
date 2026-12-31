@@ -27,7 +27,7 @@ Everything in `research/v0541-10gbs/i9/` is self-contained, SHA-256 pinned to ex
    python3 research/v0541-10gbs/i9/validate.py --dry
    ```
 2. **Admit to workstation queue (when owner approves queue slot)**:
-   - Copy `research/v0541-10gbs/i9/bench-v0541-c4-i9.json` to `bench/cooperative/bench-v0541-c4-i9.json` (or run directly with `bench/coop_measure.py`) and add one line to `bench/workstation-queue.txt`.
+   - The plan is `bench/cooperative/bench-v0541-c4-i9.json` (or run directly with `bench/coop_measure.py`) and add one line to `bench/workstation-queue.txt`.
    - Total budget: `4` batches × `32` rounds (`128` paired rounds = `16` balanced 8-round cycles across `stock-D`, `c4-D`, `stock-J`, `c4-J`) at `10` unrestricted threads on all 9 corpora (`3,000 s` total budget).
    - Recommended companion telemetry (optional follow-up): `12`-round `uncore_imc` DRAM read/write counter check on `wikidata-x4` to directly reconcile our `-0.45 GB` DRAM model prediction against hardware counters.
 3. **Score the completed evidence directory**:

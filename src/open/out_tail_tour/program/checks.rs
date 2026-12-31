@@ -205,3 +205,104 @@ fn size_the_tape_independently_of_the_construction_area() {
         assert_eq!(out, expected);
     }
 }
+
+/// A claimed destination holds the codes' tape in its own tail, so the speller must move what is
+/// left of the tape before it writes over it. Same bytes and checksum as the two-buffer route, for
+/// short words, long words and every root, and nothing outside the destination is touched.
+#[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+#[test]
+fn miri_a_claimed_destination_is_spelled_over_its_own_tape() {
+    let sizes: &[usize] = if cfg!(miri) {
+        &[1500, 7_200]
+    } else {
+        &[1500, 7_200, 9_000, 40_000]
+    };
+    let mut p = fixture();
+    let mut spelled = 0;
+    for &m in sizes {
+        let bits = usize::BITS - (m - 1usize).leading_zeros();
+        for shape in 0..6 {
+            let word = |i: usize| match shape {
+                // literals and short words; two bytes each; the widest inline words
+                0 => i * 7 % 256,
+                1 => 256 + 2,
+                2 => 256 + INLINE,
+                // long words now and then, one near each end, and many of them
+                3 if i % 97 == 5 => 273,
+                4 if i < 2 || i + 2 >= m => 275,
+                5 if i % 3 == 0 => 275,
+                _ => i * 31 % 273,
+            };
+            let links: Vec<u32> = (0..m)
+                .map(|i| ((word(i) << bits) | ((i + 1) % m)) as u32)
+                .collect();
+            let roots = [13, 0, m as u32 - 1];
+            for &root in &roots[..if cfg!(miri) { 1 } else { 3 }] {
+                let codes: Vec<u16> = (0..m)
+                    .map(|i| word((root as usize + i) % m) as u16)
+                    .collect();
+                let want = reference(&p, &codes);
+                // (the interpreter's memory grows with what is written)
+                if !super::super::Arena::can_direct_into(m, want.len())
+                    || (cfg!(miri) && want.len() > 300_000)
+                {
+                    continue;
+                }
+                spelled += 1;
+                let modes: &[Kernels] = if cfg!(miri) {
+                    &[Kernels::scalar()]
+                } else {
+                    &[Kernels::scalar(), Kernels::detect()]
+                };
+                for &k in modes {
+                    let mut edges = links.clone();
+                    let mut out = vec![0x81; want.len() + 64];
+                    let Program {
+                        arena,
+                        slots,
+                        widths,
+                        long,
+                        ..
+                    } = &mut p;
+                    let got = arena.try_direct_crc(
+                        &mut edges,
+                        root,
+                        bits,
+                        slots,
+                        widths,
+                        long,
+                        &mut out[32..32 + want.len()],
+                        k,
+                    );
+                    assert_eq!(got, Some(crc::crc32(&want, k)), "{m} {shape} {root}");
+                    assert!(out[32..32 + want.len()] == want, "{m} {shape} {root}");
+                    assert!(out[..32]
+                        .iter()
+                        .chain(&out[32 + want.len()..])
+                        .all(|&b| b == 0x81));
+                    // a length that is not the codes' own is refused, never overrun
+                    for wrong in [want.len() - 1, want.len() + 1] {
+                        let mut edges = links.clone();
+                        let mut out = vec![0x81; wrong + 64];
+                        let got = arena.try_direct_crc(
+                            &mut edges,
+                            root,
+                            bits,
+                            slots,
+                            widths,
+                            long,
+                            &mut out[32..32 + wrong],
+                            k,
+                        );
+                        assert_eq!(got, None, "{m} {shape} {root}");
+                        assert!(out[..32]
+                            .iter()
+                            .chain(&out[32 + wrong..])
+                            .all(|&b| b == 0x81));
+                    }
+                }
+            }
+        }
+    }
+    assert!(spelled >= if cfg!(miri) { 2 } else { 18 }, "{spelled}");
+}

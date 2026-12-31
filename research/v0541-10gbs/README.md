@@ -9,8 +9,9 @@ Reproducible research package starting from exact released `v0.5.41` (`d2afe93ac
 - [`FORECASTS.md`](FORECASTS.md): Frozen pre-implementation quantitative forecasts with 95% uncertainty intervals, preserved STOP/parked exclusions, and keep/kill gates (committed before any `src/` edits at `60e29a438`).
 - [`RESULTS.md`](RESULTS.md): Measured Cachegrind (`2 MiB` vs `16 MiB` L3) and paired `D`/`J` VM screening results across `C1`, `C2`, `C3a` *(rejected)*, `C3b` *(rejected)*, and `C4`, forecast error reconciliation, and B5 safety audit.
 - [`HANDOFF.md`](HANDOFF.md): Proportionality-based adoption recommendation, physical i9 qualification runbook, and post-`C4` roadmap for the remaining `16.94 ms` gap to 10 GB/s.
+- [`results/code-review.md`](results/code-review.md): the review of C4's code before the i9 attempt, with its corrections.
 - [`patches/`](patches/): Exact reproducible patches for every tested candidate (`c1`, `c2`, rejected `c3a`, rejected `c3b`, and winning `c4`).
-- [`i9/`](i9/): Dry-validated cooperative physical i9 qualification package (`arms.py`, `child.sh`, `score.py`, `validate.py`, `bench-v0541-c4-i9.json`).
+- [`i9/`](i9/): Dry-validated cooperative physical i9 qualification package (`arms.py`, `child.sh`, `score.py`, `validate.py`, `machine_code.py`); its plan is `bench/cooperative/bench-v0541-c4-i9.json`.
 - [`probe/`](probe/), [`bench_screen.py`](bench_screen.py), [`run_cachegrind.py`](run_cachegrind.py), [`data/`](data/): Standalone fresh-process measurement harness and raw JSON datasets.
 
 ## Quick Verification

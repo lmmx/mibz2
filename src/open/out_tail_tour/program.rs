@@ -24,6 +24,8 @@ type Frame = [u8; 2 * FRAME_CODES];
 pub(crate) mod witness {
     use std::sync::atomic::{AtomicBool, AtomicUsize};
     pub(crate) static ACCEPTED: AtomicUsize = AtomicUsize::new(0);
+    /// Of `ACCEPTED`, those written straight into a claimed destination
+    pub(crate) static DIRECT: AtomicUsize = AtomicUsize::new(0);
     thread_local! {
         /// `ACCEPTED` on this thread alone: exact for a decode that runs on its caller
         pub(crate) static ACCEPTED_HERE: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
@@ -51,10 +53,16 @@ impl Program {
         self.len = 0;
     }
 
+    /// Count a program whose codes went straight into the block's destination
+    #[cfg_attr(
+        not(all(feature = "front-ranks", target_arch = "x86_64")),
+        allow(dead_code)
+    )]
     #[inline]
     pub(in crate::open) fn record_accepted() {
         #[cfg(test)]
         {
+            witness::DIRECT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
             witness::ACCEPTED.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
             witness::ACCEPTED_HERE.with(|c| c.set(c.get() + 1));
         }

@@ -293,3 +293,51 @@ fn the_calling_thread_begins_with_tables() {
     let has = decode.decoders[0].joined.is_some();
     assert_eq!(has, Front::able(Kernels::detect()));
 }
+
+/// Blocks that the rank front takes are finished by the worker that planned them when their turn
+/// has come, and by any worker when it has not. Either way, and with room for one block at a time,
+/// the output is the same; damage in a block that has its destination already is still refused.
+#[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+#[test]
+fn blocks_go_straight_to_their_destination_when_their_turn_has_come() {
+    use crate::open::witness;
+    use std::sync::atomic::Ordering::Relaxed;
+    let _alone = witness::LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    let mut rng = Rng(541);
+    let (mut raw, mut enc) = (Vec::new(), Vec::new());
+    for _ in 0..7 {
+        let part = records(&mut rng, 850_000);
+        enc.extend(bzip2(&part, "-9"));
+        raw.extend(part);
+    }
+    let bits = block_magics(&enc, 1);
+    assert_eq!(bits.len(), 7);
+    let before = witness::DIRECT.load(Relaxed);
+    let mut dst = vec![0; raw.len()];
+    assert_eq!(place(&enc, &bits, &mut dst, 1), Some(raw.len()));
+    assert!(dst == raw);
+    let direct = witness::DIRECT.load(Relaxed) - before;
+    if Front::able(Kernels::detect()) {
+        // one worker plans every block in its turn
+        assert!(direct >= bits.len(), "{direct} direct");
+    }
+    decodes(&raw, &enc, &bits, "direct");
+    for workers in [1, 2, 4, MAX_WORKERS] {
+        for step in [1, 850_000, 1_700_001] {
+            let out = attempt(&enc, workers, step, grow);
+            assert!(out.as_deref() == Some(&raw[..]), "{workers}, {step}");
+        }
+    }
+    // each block's stored checksum, then its primary row: that block alone decodes to other bytes,
+    // and only its own checksum can tell
+    for (&bit, at) in bits.iter().flat_map(|b| [(b, 50), (b, 100)]) {
+        let mut bad = enc.clone();
+        let i = bit as usize + at;
+        bad[i / 8] ^= 128 >> (i % 8);
+        for workers in [1, 3] {
+            assert_eq!(place(&bad, &bits, &mut dst, workers), None);
+        }
+        let (got, want) = (decode_whole(&bad, 2, 2), crate::decode_parallel(&bad, 2));
+        assert_eq!(got.map(|x| x.0), want);
+    }
+}

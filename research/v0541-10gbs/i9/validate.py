@@ -12,6 +12,7 @@ import subprocess
 import sys
 
 import arms
+import machine_code
 import score
 
 CORPUS = "corpora/wikidata.bz2"
@@ -56,7 +57,7 @@ def grid(plan, api):
 
 
 def cases(plan):
-    def run(want, ratios, noise=0.0):
+    def run(want, ratios, noise=0.0, forecast=None):
         """`ratios`: {(stem or None, layout or None): c4 time over stock time}."""
 
         def api(arm, stem, r):
@@ -71,12 +72,15 @@ def cases(plan):
 
         got = score.score(plan, grid(plan, api))
         assert got["verdict"] == want, (ratios, got)
+        assert forecast is None or got["forecast_rule"] == forecast, (ratios, got)
 
     good = {(None, None): 0.93}
     run("STOP", {})
-    run("PASS", good)
+    run("PASS", good, forecast="SHIP")
+    run("PASS", {(None, None): 0.995}, forecast="NEITHER")
+    run("PASS", {**good, ("wikidata-h06", None): 1 / 0.93}, forecast="NEITHER")
     run("STOP", good, noise=0.35)
-    run("STOP", {**good, (score.X4, "J"): 1.10})
+    run("STOP", {**good, (score.X4, "J"): 1.10}, forecast="STOP")
     run("STOP", {**good, (score.X4, "D"): 1.10})
     run("LOSS", {**good, ("wikidata", None): 1.10})
     run("LOSS", {**good, ("wikidata-h06", None): 1.10})
@@ -158,6 +162,9 @@ def main(dry):
             check=True,
             cwd=score.ROOT,
         )
+        cache = score.ROOT / "target/v0541-c4-i9"
+        for layout in "DJ":
+            machine_code.check_pair(*(str(cache / f"{k}-{layout}/ab") for k in score.KINDS))
         child = m["arms"][0].split("@")[1]
         for arm_name in ("stock-D", "c4-D", "stock-J", "c4-J"):
             for f in m["files"]:
@@ -173,9 +180,9 @@ def main(dry):
                 rec = json.loads(out.splitlines()[-1])
                 stem = Path(f).stem
                 assert rec["hash"] == score.OUTPUT[stem], (arm_name, f, rec)
-        print("DRY VALIDATION OK: schema, pins, synthetic scorer, 4 arms built, ab validate, 9x4 corpus hashes")
+        print("dry run:", score.coop.registration_digest(plan))
     else:
-        print("FAST VALIDATION OK: schema, pins, synthetic scorer")
+        print("smoke:", score.coop.registration_digest(plan))
 
 
 if __name__ == "__main__":

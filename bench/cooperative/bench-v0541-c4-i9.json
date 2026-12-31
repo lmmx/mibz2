@@ -1,14 +1,14 @@
 {
   "schema": 2,
   "purpose": "comparative-development",
-  "investigation": "v0541-10gbs-fresh-whole",
+  "investigation": "explore--v0541-10gbs-fresh-whole",
   "investigation_budget_seconds": 3000,
   "roles": {
     "baseline": "d2afe93ac314b7350304925b22dec60a4200f924",
     "candidate": "fbe15cbed79fc6ea1ff45cbd8e916319cd558f82"
   },
   "question": "On the physical i9-10900K at 10 unrestricted threads, does C4 (syms->FlatSlice words overlay + early-length direct-claim 512-code out-tail tour with ready_finish frontier draining + 16 KiB L1d CRC tiles) shorten fresh public decode_parallel of Wikidata x4 without regressing Wikidata or breadth guards or peak RSS?",
-  "decision_rule": "One attempt, no repeats. Scored by research/v0541-10gbs/i9/score.py on api_s: per round log(c4/stock), geometric mean, 95% t interval over 16 balanced 8-round cycles (df=15, t=2.131450) in D and J layouts and pooled. C4 is faster if wikidata-x4 mean < 1 in both D and J and pooled 95% CI < 1. A faster C4 PASSES if no guard loses (wikidata/wikidata-h06 pooled CI low > 1; secondary guard pooled CI low > 1 and mean > 1.015; peak RSS > 1.05 on any input). Otherwise LOSS (owner decision) or STOP.",
+  "decision_rule": "One attempt, no repeats. Scored by research/v0541-10gbs/i9/score.py on api_s: per round log(c4/stock), geometric mean, 95% t interval over 16 balanced 8-round cycles (df=15, t=2.131450) in D and J layouts and pooled. C4 is faster if wikidata-x4 mean < 1 in both D and J and pooled 95% CI < 1. A faster C4 PASSES if no guard loses (wikidata/wikidata-h06 pooled CI low > 1; secondary guard pooled CI low > 1 and mean > 1.015; peak RSS > 1.05 on any input). Otherwise LOSS (owner decision) or STOP. score.py also reports, beside that verdict and without changing it, what the stricter rule frozen in FORECASTS.md section 5.3 says of the same samples (SHIP, STOP or NEITHER); its uncore_imc counters are not measured here.",
   "note": "Exact v0.5.41 (d2afe93ac) baseline vs v0.5.41 + patches/c4-overlay-direct512-crc16k.patch in default (D) and JCC32 (J) layouts. Zero public API or fresh-output contract changes. See research/v0541-10gbs/HANDOFF.md.",
   "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
   "jcc32": "-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp",
@@ -34,8 +34,9 @@
   "sources": {
     "research/v0541-10gbs/patches/c4-overlay-direct512-crc16k.patch": "1029a3963d311a987a5bb07cc0a9137de970f35a5f3f748b5eeea9cc4b5cef8a",
     "research/v0541-10gbs/i9/arms.py": "56fb2bba69487e0df6d731a232811a1b42bc466e2e009ec41114eaab7dce6878",
-    "research/v0541-10gbs/i9/score.py": "4bc2e1f8740255a7754b51d6d50fa9f62f7171060a505e96ef6fb4b7e20bb81d",
-    "research/v0541-10gbs/i9/validate.py": "69be50a569be1d60ece55d96a628a4251f07dfff5e0131bb02811a662f990b43"
+    "research/v0541-10gbs/i9/score.py": "1298ba557c836a43343d9f355c67d458b884e9b3010020d3820033f8109fac87",
+    "research/v0541-10gbs/i9/validate.py": "23845a39f65a9906213e726876f4f98e86d23da21e6b34ec6e0cec1b44b8d94a",
+    "research/v0541-10gbs/i9/machine_code.py": "ba95a0a0b6c01c4811c40cd3acfdbebb43cd820937cc22c38f30e260e2e81003"
   },
   "batches": 4,
   "rounds_per_batch": 32,
