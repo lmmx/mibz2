@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-competitors-stream-wikidata/20261231T194334Z-732068d5ca6a",
+ "ended_at": "2026-12-31T20:36:11Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-competitors-stream-wikidata-20261231T194323Z.log",
+ "outcome": "passed",
+ "pin": "732068d5ca6ab4fb0500b30e8212fdc5ca8b4944",
+ "recipe": "bench-competitors-stream-wikidata",
+ "schema": 1,
+ "started_at": "2026-12-31T19:43:34Z"
+}
