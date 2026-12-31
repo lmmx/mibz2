@@ -1,0 +1,157 @@
+[
+  {
+    "name": "0.5.41 StreamDecoder (serial scan + 6W settled-ranks + Read)",
+    "all_safe": true,
+    "value_effects": {
+      "seg_bytes": {
+        "composed": "R",
+        "safe": true
+      },
+      "syms": {
+        "composed": "R",
+        "safe": true
+      },
+      "queues": {
+        "composed": "R",
+        "safe": true
+      },
+      "open_tables": {
+        "composed": "R",
+        "safe": true
+      },
+      "out_block": {
+        "composed": "R",
+        "safe": true
+      },
+      "caller_buf": {
+        "composed": "R",
+        "safe": true
+      }
+    },
+    "total_block_traffic_kb": 4101.6,
+    "ws_10w_mib": 44.49,
+    "fits_20mib_l3": false,
+    "first_touch_pages_10w": 7200,
+    "retry_safe_mechanism": "separate q.queues survives RetryFromRuns (R |> (I|R) = R <= A)"
+  },
+  {
+    "name": "0.5.41 par_fused (10C in-memory, W=40, separate q.queues, Read)",
+    "all_safe": true,
+    "value_effects": {
+      "seg_bytes": {
+        "composed": "R",
+        "safe": true
+      },
+      "syms": {
+        "composed": "R",
+        "safe": true
+      },
+      "queues": {
+        "composed": "R",
+        "safe": true
+      },
+      "open_tables": {
+        "composed": "R",
+        "safe": true
+      },
+      "out_block": {
+        "composed": "R",
+        "safe": true
+      },
+      "caller_buf": {
+        "composed": "R",
+        "safe": true
+      }
+    },
+    "total_block_traffic_kb": 4101.6,
+    "ws_10w_mib": 59.49,
+    "fits_20mib_l3": false,
+    "first_touch_pages_10w": 12500,
+    "retry_safe_mechanism": "separate q.queues survives RetryFromRuns (R <= A)"
+  },
+  {
+    "name": "INVALID_naive_overlay_with_RetryFromRuns_reading_queues",
+    "all_safe": false,
+    "value_effects": {
+      "queues": {
+        "composed": "F",
+        "safe": false
+      }
+    },
+    "total_block_traffic_kb": 3632.8,
+    "ws_10w_mib": 22.5,
+    "fits_20mib_l3": false,
+    "first_touch_pages_10w": 6500,
+    "retry_safe_mechanism": "UNSAFE: R |> K |> (I|R) = F (stale read of overwritten queues on RetryFromRuns)"
+  },
+  {
+    "name": "Candidate_S1: Unified StreamPool + joined::Front + queues-in-out overlay + tight W=14",
+    "all_safe": true,
+    "value_effects": {
+      "seg_bytes": {
+        "composed": "R",
+        "safe": true
+      },
+      "syms": {
+        "composed": "I",
+        "safe": true
+      },
+      "queues": {
+        "composed": "A",
+        "safe": true
+      },
+      "open_tables": {
+        "composed": "R",
+        "safe": true
+      },
+      "out_block": {
+        "composed": "R",
+        "safe": true
+      },
+      "caller_buf": {
+        "composed": "R",
+        "safe": true
+      }
+    },
+    "total_block_traffic_kb": 3632.8,
+    "ws_10w_mib": 17.33,
+    "fits_20mib_l3": true,
+    "first_touch_pages_10w": 5400,
+    "retry_safe_mechanism": "LEGAL (R|>K|>I = A <= A): on RetryFromRuns (0/431 Wikidata), re-decode from immutable Arc<Segment> via plain decode_owned"
+  },
+  {
+    "name": "Candidate_S2: S1 + direct-into-buf decode when frontier claimed by caller",
+    "all_safe": true,
+    "value_effects": {
+      "seg_bytes": {
+        "composed": "R",
+        "safe": true
+      },
+      "syms": {
+        "composed": "I",
+        "safe": true
+      },
+      "queues": {
+        "composed": "A",
+        "safe": true
+      },
+      "open_tables": {
+        "composed": "R",
+        "safe": true
+      },
+      "out_block": {
+        "composed": "I",
+        "safe": true
+      },
+      "caller_buf": {
+        "composed": "R",
+        "safe": true
+      }
+    },
+    "total_block_traffic_kb": 1875.0,
+    "ws_10w_mib": 17.33,
+    "fits_20mib_l3": true,
+    "first_touch_pages_10w": 5200,
+    "retry_safe_mechanism": "LEGAL (R|>K|>I = A <= A): caller_buf returned only on verified CRC; fallback re-decodes cleanly"
+  }
+]
