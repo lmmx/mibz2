@@ -23,7 +23,8 @@ streaming times on Wikidata. That is at most about 2% of lbzip2's time, and alwa
 Up to 10 workers, each decoder is held to one CPU a worker, each on a core of its own. Above 10 it may
 use the whole machine. That matters most to mibz2's whole output: its fastest route needs both
 hardware threads of every core, so it starts only above 10 workers here. Run without that limit,
-mibz2 can take it at 10 workers too.
+mibz2 can take it at 10 workers too. Above 10 workers, its whole output is much faster
+on Wikidata, slightly faster on binary records and random bytes, and slower on source text.
 
 In the matrix, each square is mibz2's throughput against the **fastest other decoder** in that
 test, given the same number of workers. Grey means that the 95% interval can't separate them. A
