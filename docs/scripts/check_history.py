@@ -125,7 +125,8 @@ def exercise(browser, url, output, layout, theme):
                 page.screenshot(path=output / f"{layout}-{theme}-{name}.png")
 
     def check_focus_reset(rel_to_pin):
-        btn = hero.locator(f'.bh-scaling-legend button[data-key="{rel_to_pin}"]')
+        # The newest five sit in the legend, older ones in its "Earlier releases" disclosure.
+        btn = hero.locator(f'button.bh-ws-item[data-key="{rel_to_pin}"]')
         if not btn.is_visible():
             hero.locator("details.bh-series-archive summary").first.click()
         btn.click()
@@ -146,7 +147,7 @@ def exercise(browser, url, output, layout, theme):
         assert hero.locator(".bh-dp-series.is-dim").count() == 0
 
     # --- 1. Release scaling -> Streaming reader (default: All releases) ---
-    select("Release scaling", "View")
+    choice("Release scaling", "View")
     api_group = hero.get_by_role("radiogroup", name="API", exact=True)
     expect(api_group.get_by_role("radio")).to_have_count(3)
     choice("Streaming reader", "API")
@@ -482,6 +483,30 @@ def exercise(browser, url, output, layout, theme):
         if exp_corpus:
             choice(exp_corpus, "Corpus")
         check_layout(f"legacy-{legacy}")
+
+    # --- 5. The landing page's links (?view=): each opens its API's every release over any
+    # remembered choice, and the first choice made on the page drops the query ---
+    for view, api, corpus in (
+        ("streaming", "Streaming reader", "Wikidata ×1"),
+        ("decode_parallel", "Whole-output decode_parallel", "Wikidata ×4"),
+        ("in_memory", "In-memory reader", "Wikidata ×4"),
+    ):
+        page.evaluate("localStorage.setItem('mibz2-bench', JSON.stringify({tView: 'ci', imRun: 'x', dpCorpus: 'text'}))")
+        page.goto(f"{url}?view={view}", wait_until="domcontentloaded")
+        choice("Release scaling", "View")
+        choice(api, "API")
+        choice(corpus, "Corpus")
+        choice("Absolute", "Scale")
+        expect(all_button).to_have_attribute("aria-pressed", "true")
+        select("Relative", "Scale")
+        assert "view=" not in page.url, page.url
+
+    # --- 6. The benchmark pages' own navigation, in sight without the drawer ---
+    bar = page.get_by_role("navigation", name="Benchmarks", exact=True)
+    page.goto(url, wait_until="domcontentloaded")
+    for name in ("Latest release", "Release history", "Competitor comparison", "Performance model", "CI evidence"):
+        expect(bar.get_by_role("link", name=name, exact=True)).to_be_in_viewport()
+    expect(bar.locator("[aria-current=page]")).to_have_text("Release history")
 
     assert not errors, errors
     context.close()

@@ -1,0 +1,498 @@
+[
+ {
+  "corpus": "wikidata",
+  "threads": 1,
+  "bytes": 209700196,
+  "mbps": {
+   "inmem": 1054.2,
+   "inmem_lent": 1074.4,
+   "mem": 609.4,
+   "mem_lent": 610.5
+  },
+  "change": {
+   "read": [
+    -43.01,
+    -44.47,
+    -41.52
+   ],
+   "lent": [
+    -43.55,
+    -44.53,
+    -42.56
+   ]
+  },
+  "cpu_ratio": {
+   "read": 0.5923,
+   "lent": 0.5832
+  },
+  "rss_ratio": {
+   "read": 0.5061,
+   "lent": 0.4959
+  }
+ },
+ {
+  "corpus": "wikidata",
+  "threads": 2,
+  "bytes": 209700196,
+  "mbps": {
+   "inmem": 2001.4,
+   "inmem_lent": 2056.7,
+   "mem": 1832.1,
+   "mem_lent": 1929.2
+  },
+  "change": {
+   "read": [
+    -8.19,
+    -9.73,
+    -6.62
+   ],
+   "lent": [
+    -4.48,
+    -10.31,
+    1.74
+   ]
+  },
+  "cpu_ratio": {
+   "read": 0.9727,
+   "lent": 0.9742
+  },
+  "rss_ratio": {
+   "read": 0.7857,
+   "lent": 0.7247
+  }
+ },
+ {
+  "corpus": "wikidata",
+  "threads": 4,
+  "bytes": 209700196,
+  "mbps": {
+   "inmem": 3637.7,
+   "inmem_lent": 3756.9,
+   "mem": 3417.9,
+   "mem_lent": 3388.3
+  },
+  "change": {
+   "read": [
+    -6.88,
+    -8.23,
+    -5.51
+   ],
+   "lent": [
+    -9.46,
+    -10.68,
+    -8.22
+   ]
+  },
+  "cpu_ratio": {
+   "read": 0.9833,
+   "lent": 0.9747
+  },
+  "rss_ratio": {
+   "read": 0.9374,
+   "lent": 0.9575
+  }
+ },
+ {
+  "corpus": "wikidata",
+  "threads": 8,
+  "bytes": 209700196,
+  "mbps": {
+   "inmem": 6178.4,
+   "inmem_lent": 6424.4,
+   "mem": 5363.8,
+   "mem_lent": 5477.1
+  },
+  "change": {
+   "read": [
+    -13.43,
+    -14.6,
+    -12.24
+   ],
+   "lent": [
+    -12.31,
+    -17.27,
+    -7.05
+   ]
+  },
+  "cpu_ratio": {
+   "read": 1.0377,
+   "lent": 1.0437
+  },
+  "rss_ratio": {
+   "read": 1.1714,
+   "lent": 1.1824
+  }
+ },
+ {
+  "corpus": "wikidata",
+  "threads": 10,
+  "bytes": 209700196,
+  "mbps": {
+   "inmem": 6154.1,
+   "inmem_lent": 7040.2,
+   "mem": 5511.0,
+   "mem_lent": 5506.8
+  },
+  "change": {
+   "read": [
+    -10.81,
+    -11.9,
+    -9.71
+   ],
+   "lent": [
+    -19.82,
+    -25.44,
+    -13.78
+   ]
+  },
+  "cpu_ratio": {
+   "read": 1.1488,
+   "lent": 1.1345
+  },
+  "rss_ratio": {
+   "read": 1.4,
+   "lent": 1.4274
+  }
+ },
+ {
+  "corpus": "wikidata",
+  "threads": 12,
+  "bytes": 209700196,
+  "mbps": {
+   "inmem": 6161.0,
+   "inmem_lent": 6941.5,
+   "mem": 5454.5,
+   "mem_lent": 5411.8
+  },
+  "change": {
+   "read": [
+    -10.66,
+    -12.51,
+    -8.77
+   ],
+   "lent": [
+    -22.65,
+    -25.66,
+    -19.51
+   ]
+  },
+  "cpu_ratio": {
+   "read": 1.1516,
+   "lent": 1.1072
+  },
+  "rss_ratio": {
+   "read": 1.3284,
+   "lent": 1.3696
+  }
+ },
+ {
+  "corpus": "wikidata",
+  "threads": 16,
+  "bytes": 209700196,
+  "mbps": {
+   "inmem": 6281.1,
+   "inmem_lent": 6802.5,
+   "mem": 5380.5,
+   "mem_lent": 5403.5
+  },
+  "change": {
+   "read": [
+    -15.98,
+    -20.25,
+    -11.48
+   ],
+   "lent": [
+    -18.69,
+    -21.48,
+    -15.81
+   ]
+  },
+  "cpu_ratio": {
+   "read": 1.0943,
+   "lent": 1.1075
+  },
+  "rss_ratio": {
+   "read": 1.2653,
+   "lent": 1.3215
+  }
+ },
+ {
+  "corpus": "wikidata",
+  "threads": 20,
+  "bytes": 209700196,
+  "mbps": {
+   "inmem": 6016.4,
+   "inmem_lent": 6868.2,
+   "mem": 5375.0,
+   "mem_lent": 5404.8
+  },
+  "change": {
+   "read": [
+    -10.47,
+    -13.65,
+    -7.18
+   ],
+   "lent": [
+    -22.66,
+    -26.68,
+    -18.43
+   ]
+  },
+  "cpu_ratio": {
+   "read": 1.0652,
+   "lent": 1.0872
+  },
+  "rss_ratio": {
+   "read": 1.2901,
+   "lent": 1.2959
+  }
+ },
+ {
+  "corpus": "wikidata-x4",
+  "threads": 1,
+  "bytes": 838800784,
+  "mbps": {
+   "inmem": 1064.7,
+   "inmem_lent": 1092.4,
+   "mem": 630.6,
+   "mem_lent": 643.3
+  },
+  "change": {
+   "read": [
+    -40.82,
+    -41.39,
+    -40.25
+   ],
+   "lent": [
+    -41.4,
+    -41.95,
+    -40.84
+   ]
+  },
+  "cpu_ratio": {
+   "read": 0.6003,
+   "lent": 0.5972
+  },
+  "rss_ratio": {
+   "read": 0.64,
+   "lent": 0.6146
+  }
+ },
+ {
+  "corpus": "wikidata-x4",
+  "threads": 2,
+  "bytes": 838800784,
+  "mbps": {
+   "inmem": 2076.6,
+   "inmem_lent": 2137.5,
+   "mem": 1917.4,
+   "mem_lent": 1970.5
+  },
+  "change": {
+   "read": [
+    -7.61,
+    -8.46,
+    -6.75
+   ],
+   "lent": [
+    -7.64,
+    -8.53,
+    -6.74
+   ]
+  },
+  "cpu_ratio": {
+   "read": 0.9649,
+   "lent": 0.9655
+  },
+  "rss_ratio": {
+   "read": 0.7189,
+   "lent": 0.7167
+  }
+ },
+ {
+  "corpus": "wikidata-x4",
+  "threads": 4,
+  "bytes": 838800784,
+  "mbps": {
+   "inmem": 3871.0,
+   "inmem_lent": 3967.0,
+   "mem": 3617.8,
+   "mem_lent": 3635.4
+  },
+  "change": {
+   "read": [
+    -6.49,
+    -7.54,
+    -5.44
+   ],
+   "lent": [
+    -8.08,
+    -9.2,
+    -6.96
+   ]
+  },
+  "cpu_ratio": {
+   "read": 0.9774,
+   "lent": 0.9794
+  },
+  "rss_ratio": {
+   "read": 0.7947,
+   "lent": 0.802
+  }
+ },
+ {
+  "corpus": "wikidata-x4",
+  "threads": 8,
+  "bytes": 838800784,
+  "mbps": {
+   "inmem": 6959.6,
+   "inmem_lent": 7220.5,
+   "mem": 5939.6,
+   "mem_lent": 5980.0
+  },
+  "change": {
+   "read": [
+    -14.84,
+    -15.44,
+    -14.24
+   ],
+   "lent": [
+    -17.29,
+    -17.81,
+    -16.76
+   ]
+  },
+  "cpu_ratio": {
+   "read": 1.029,
+   "lent": 1.0262
+  },
+  "rss_ratio": {
+   "read": 0.8901,
+   "lent": 0.8905
+  }
+ },
+ {
+  "corpus": "wikidata-x4",
+  "threads": 10,
+  "bytes": 838800784,
+  "mbps": {
+   "inmem": 6774.9,
+   "inmem_lent": 7936.4,
+   "mem": 6032.4,
+   "mem_lent": 6047.5
+  },
+  "change": {
+   "read": [
+    -11.68,
+    -12.82,
+    -10.53
+   ],
+   "lent": [
+    -23.96,
+    -24.28,
+    -23.64
+   ]
+  },
+  "cpu_ratio": {
+   "read": 1.1422,
+   "lent": 1.1156
+  },
+  "rss_ratio": {
+   "read": 1.0547,
+   "lent": 1.0747
+  }
+ },
+ {
+  "corpus": "wikidata-x4",
+  "threads": 12,
+  "bytes": 838800784,
+  "mbps": {
+   "inmem": 6978.7,
+   "inmem_lent": 7595.5,
+   "mem": 5997.9,
+   "mem_lent": 6013.7
+  },
+  "change": {
+   "read": [
+    -12.3,
+    -15.1,
+    -9.41
+   ],
+   "lent": [
+    -21.72,
+    -23.42,
+    -19.97
+   ]
+  },
+  "cpu_ratio": {
+   "read": 1.1698,
+   "lent": 1.1491
+  },
+  "rss_ratio": {
+   "read": 1.0068,
+   "lent": 1.0432
+  }
+ },
+ {
+  "corpus": "wikidata-x4",
+  "threads": 16,
+  "bytes": 838800784,
+  "mbps": {
+   "inmem": 7009.3,
+   "inmem_lent": 7955.6,
+   "mem": 5973.9,
+   "mem_lent": 5988.3
+  },
+  "change": {
+   "read": [
+    -16.11,
+    -20.35,
+    -11.63
+   ],
+   "lent": [
+    -24.06,
+    -26.5,
+    -21.54
+   ]
+  },
+  "cpu_ratio": {
+   "read": 1.1086,
+   "lent": 1.0609
+  },
+  "rss_ratio": {
+   "read": 0.9626,
+   "lent": 0.9966
+  }
+ },
+ {
+  "corpus": "wikidata-x4",
+  "threads": 20,
+  "bytes": 838800784,
+  "mbps": {
+   "inmem": 6907.0,
+   "inmem_lent": 7617.0,
+   "mem": 5984.5,
+   "mem_lent": 5989.2
+  },
+  "change": {
+   "read": [
+    -16.48,
+    -20.61,
+    -12.12
+   ],
+   "lent": [
+    -23.72,
+    -27.35,
+    -19.91
+   ]
+  },
+  "cpu_ratio": {
+   "read": 1.0909,
+   "lent": 1.0942
+  },
+  "rss_ratio": {
+   "read": 0.9545,
+   "lent": 0.9736
+  }
+ }
+]
