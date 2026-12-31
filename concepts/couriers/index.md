@@ -118,7 +118,7 @@ Loading the measured sweeps…
 
 ### The whole decoder, on CI
 
-The walk is about 53–60% of a decode, so a walk change moves the whole decoder by less. Whole-decoder figures come only from the CI benchmark: paired rounds of a pull request's head against its base on one runner ([methodology](<https://lmmx.github.io/mibz2/benchmarks/index.md>)). The walk's changes, on the Wikidata blocks (wall time, head over base, with its 95% interval; − is faster):
+The walk is about 53–60% of a decode, so a walk change moves the whole decoder by less. Whole-decoder figures come only from the CI benchmark: paired rounds of a pull request's head against its base on one runner ([methodology](<https://lmmx.github.io/mibz2/benchmarks/ci/index.md>)). The walk's changes, on the Wikidata blocks (wall time, head over base, with its 95% interval; − is faster):
 
 | change | 1 thread | 4 threads | bench |
 | --- | ---: | ---: | --- |
