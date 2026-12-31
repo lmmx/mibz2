@@ -185,7 +185,15 @@
 //!   bytes in memory, likewise): its matched reference. Their `last_byte_s - read_s` is the
 //!   reader's own span, the input already in memory (bench-release-in-memory);
 //! - `bz2ng` (bz2-ng's C `bzip2 -dc`, the program AB_BZ2NG names: bench/compete.sh builds
-//!   it), single-threaded.
+//!   it), single-threaded;
+//! - `DECODER-whole`, for each other decoder above (bench 3.11.0): the same decoder giving its
+//!   whole output in one `Vec`, beside `mibz2-whole`, with the same spans (`api_s` is the figure
+//!   to compare). In process, the file is read first (`read_s`), then the crate's own
+//!   whole-output call where it has one (`pbz2::decompress` at 1 thread, `fbz::decompress`,
+//!   `lbzip2`'s `decompress_parallel_uncapped`, `bz2ngrs`'s `decompress_all_to_vec`), else its
+//!   reader's `read_to_end` (libbzip2, libbz2-rs, pbz2 in parallel). A program's `api_s` runs
+//!   from its spawn (indexed_bzip2's from its ready line) to its pipe's last byte in the
+//!   `Vec`, so it includes the program reading the file.
 //!
 //! A single-threaded arm runs once a round on each file, at the fewest threads, and the
 //! summaries pair that run with the reference's at every thread count.
@@ -1401,6 +1409,66 @@ fn whole(
     Ok(())
 }
 
+/// Another decoder's whole output in one `Vec` (`DECODER-whole`), marked as `whole` marks
+/// mibz2's: the file read whole, the decode, then the serial hash. Its own whole-output call
+/// where the crate has one, else its reader's `read_to_end`
+fn other_whole(
+    arm: OtherWhole,
+    threads: usize,
+    path: &str,
+    h: &mut Hash,
+    last: &dyn Fn(),
+) -> Result<(), String> {
+    fn to_end(mut r: impl Read) -> Result<Vec<u8>, String> {
+        let mut out = Vec::new();
+        r.read_to_end(&mut out).map_err(|e| e.to_string())?;
+        Ok(out)
+    }
+    match arm {
+        // (`ParallelDecoder` keeps its input, so it is given the file's bytes, not lent them)
+        OtherWhole::Pbz2 if threads > 1 => {
+            let data = std::fs::read(path).map_err(|e| e.to_string())?;
+            marks().read = Some(Instant::now());
+            let input = std::io::Cursor::new(data);
+            let out = to_end(pbz2::ParallelDecoder::with_threads(input, threads))?;
+            marks().api = Some(Instant::now());
+            h.update(&out);
+            marks().verified = Some(Instant::now());
+            last();
+            Ok(())
+        }
+        OtherWhole::Pbz2 => whole(path, h, last, |d| {
+            pbz2::decompress(d).map_err(|e| e.to_string())
+        }),
+        OtherWhole::Libbzip2 => whole(path, h, last, |d| {
+            to_end(bzip2::read::MultiBzDecoder::new(d))
+        }),
+        #[cfg(mibz2_alternatives)]
+        OtherWhole::Libbz2Rs => whole(path, h, last, |d| {
+            to_end(bzip2_rs::read::MultiBzDecoder::new(d))
+        }),
+        #[cfg(mibz2_alternatives)]
+        OtherWhole::Lbzip2Rs => whole(path, h, last, |d| {
+            lbzip2::parallel::decompress_parallel_uncapped(d).map_err(|e| format!("{e:?}"))
+        }),
+        #[cfg(mibz2_alternatives)]
+        OtherWhole::Bz2ngrs => whole(path, h, last, |d| {
+            bz2ngrs::Decoder::new()
+                .decompress_all_to_vec(d, usize::MAX)
+                .map_err(|e| e.to_string())
+        }),
+        #[cfg(mibz2_alternatives)]
+        OtherWhole::Fbz => whole(path, h, last, |d| {
+            let opts = fbz::DecodeOptions {
+                format: fbz::DecodeFormat::Bzip2,
+                threads,
+                ..Default::default()
+            };
+            fbz::decompress(d, opts).map_err(|e| e.to_string())
+        }),
+    }
+}
+
 /// An in-memory reader arm's run (`mibz2-inmem`, `mibz2-inmem-lent`, `mibz2-mem`,
 /// `mibz2-mem-lent`), marked: the file read whole into memory (`read_s`), then the reader built
 /// over it and drained to its last byte (`last_byte_s`), every byte hashed as it is delivered.
@@ -1672,6 +1740,7 @@ enum Decoder {
     Bz2ngrsOneshot,
     #[cfg(mibz2_alternatives)]
     Fbz,
+    OtherWhole(OtherWhole),
     Planned(Schedule),
     Pipe(usize, PipeMode),
     InMemory(InMemory),
@@ -1689,6 +1758,21 @@ enum Decoder {
     CycleWorkers(CycleWorkers),
     #[cfg(feature = "moonshot")]
     CycleDefault(CycleDefault),
+}
+
+/// Another decoder's whole output in one `Vec` (`DECODER-whole`), in process
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum OtherWhole {
+    Pbz2,
+    Libbzip2,
+    #[cfg(mibz2_alternatives)]
+    Libbz2Rs,
+    #[cfg(mibz2_alternatives)]
+    Lbzip2Rs,
+    #[cfg(mibz2_alternatives)]
+    Bz2ngrs,
+    #[cfg(mibz2_alternatives)]
+    Fbz,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -1714,6 +1798,9 @@ enum Program {
     Lbzip2,
     Bz2ng,
     IndexedBzip2,
+    Lbzip2Whole,
+    Bz2ngWhole,
+    IndexedBzip2Whole,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -1825,6 +1912,16 @@ impl Arm {
             "bz2ngrs-oneshot" => Decoder::Bz2ngrsOneshot,
             #[cfg(mibz2_alternatives)]
             "fbz" => Decoder::Fbz,
+            "pbz2-whole" => Decoder::OtherWhole(OtherWhole::Pbz2),
+            "libbzip2-whole" => Decoder::OtherWhole(OtherWhole::Libbzip2),
+            #[cfg(mibz2_alternatives)]
+            "libbz2-rs-whole" => Decoder::OtherWhole(OtherWhole::Libbz2Rs),
+            #[cfg(mibz2_alternatives)]
+            "lbzip2-rs-whole" => Decoder::OtherWhole(OtherWhole::Lbzip2Rs),
+            #[cfg(mibz2_alternatives)]
+            "bz2ngrs-whole" => Decoder::OtherWhole(OtherWhole::Bz2ngrs),
+            #[cfg(mibz2_alternatives)]
+            "fbz-whole" => Decoder::OtherWhole(OtherWhole::Fbz),
             "mibz2-auto" => Decoder::Planned(Schedule::Auto),
             "mibz2-workers" => Decoder::Planned(Schedule::Workers),
             "mibz2-workers-w" => Decoder::Planned(Schedule::WorkersWindow),
@@ -1852,6 +1949,9 @@ impl Arm {
             "lbzip2" => return Ok(Self::Program(Program::Lbzip2)),
             "bz2ng" => return Ok(Self::Program(Program::Bz2ng)),
             "indexed_bzip2" => return Ok(Self::Program(Program::IndexedBzip2)),
+            "lbzip2-whole" => return Ok(Self::Program(Program::Lbzip2Whole)),
+            "bz2ng-whole" => return Ok(Self::Program(Program::Bz2ngWhole)),
+            "indexed_bzip2-whole" => return Ok(Self::Program(Program::IndexedBzip2Whole)),
             "mibz2-inmem" => Decoder::InMemory(InMemory::Inmem),
             "mibz2-inmem-lent" => Decoder::InMemory(InMemory::InmemLent),
             "mibz2-mem" => Decoder::InMemory(InMemory::Mem),
@@ -1893,11 +1993,17 @@ impl Arm {
     /// Single-threaded arms run once per round, at the smallest requested count.
     fn parallel(self) -> bool {
         match self {
-            Self::Program(Program::Bz2ng) | Self::Decode(Decoder::Libbzip2 | Decoder::Oneshot) => {
-                false
-            }
+            Self::Program(Program::Bz2ng | Program::Bz2ngWhole)
+            | Self::Decode(
+                Decoder::Libbzip2 | Decoder::Oneshot | Decoder::OtherWhole(OtherWhole::Libbzip2),
+            ) => false,
             #[cfg(mibz2_alternatives)]
-            Self::Decode(Decoder::Libbz2Rs | Decoder::Bz2ngrs | Decoder::Bz2ngrsOneshot) => false,
+            Self::Decode(
+                Decoder::Libbz2Rs
+                | Decoder::Bz2ngrs
+                | Decoder::Bz2ngrsOneshot
+                | Decoder::OtherWhole(OtherWhole::Libbz2Rs | OtherWhole::Bz2ngrs),
+            ) => false,
             _ => true,
         }
     }
@@ -1911,17 +2017,17 @@ impl Arm {
 fn program(arm: Program, threads: usize, path: &str) -> (Command, bool) {
     let t = threads.to_string();
     match arm {
-        Program::Lbzip2 => {
+        Program::Lbzip2 | Program::Lbzip2Whole => {
             let mut c = Command::new("lbzip2");
             c.args(["-dc", "-n", &t, path]);
             (c, false)
         }
-        Program::Bz2ng => {
+        Program::Bz2ng | Program::Bz2ngWhole => {
             let mut c = Command::new(std::env::var("AB_BZ2NG").unwrap_or_else(|_| "bz2ng".into()));
             c.args(["-dc", path]);
             (c, false)
         }
-        Program::IndexedBzip2 => {
+        Program::IndexedBzip2 | Program::IndexedBzip2Whole => {
             let mut c =
                 Command::new(std::env::var("AB_PYTHON").unwrap_or_else(|_| "python3".into()));
             c.args(["bench/ib.py", &t, path]);
@@ -2441,6 +2547,7 @@ fn decode_routed(
         Decoder::Oneshot => whole(path, h, last, |d| {
             mibz2::decode(d).map_err(|e| e.to_string())
         }),
+        Decoder::OtherWhole(other) => other_whole(other, threads, path, h, last),
         // the public in-memory reader (BzReader::parallel_in_memory, 0.5.27 on) and its matched
         // reference, BzReader::parallel over the same bytes in memory: each read through
         // `Read` (as `mibz2` reads) or lent through `fill_buf` (`-lent`); `in_memory`
@@ -2498,8 +2605,14 @@ fn decode_routed(
 }
 
 /// A program's run: the result, the wall time, its busy threads, and the CPU it spent
-/// before it was ready to decode
-fn piped(mut cmd: Command, ready: bool, h: &mut Hash) -> (Result<(), String>, f64, Busy, f64) {
+/// before it was ready to decode. `keep`: its output gathered whole in one `Vec` before it is
+/// hashed, and marked (`DECODER-whole`)
+fn piped(
+    mut cmd: Command,
+    ready: bool,
+    keep: bool,
+    h: &mut Hash,
+) -> (Result<(), String>, f64, Busy, f64) {
     let mut t0 = Instant::now();
     let mut p = match cmd.stdout(Stdio::piped()).spawn() {
         Ok(p) => p,
@@ -2528,7 +2641,20 @@ fn piped(mut cmd: Command, ready: bool, h: &mut Hash) -> (Result<(), String>, f6
             .ok_or_else(|| format!("no ready line ({line:?})"));
         t0 = Instant::now();
     }
-    let r = drain(out, h, &|| ());
+    let r = if keep {
+        // (the program reads the file itself, so nothing is read before the call)
+        (marks().start, marks().read) = (Some(t0), Some(t0));
+        let mut whole = Vec::new();
+        out.read_to_end(&mut whole)
+            .map(|_| {
+                marks().api = Some(Instant::now());
+                h.update(&whole);
+                marks().verified = Some(Instant::now());
+            })
+            .map_err(|e| e.to_string())
+    } else {
+        drain(out, h, &|| ())
+    };
     let threads = w.finish(false);
     let st = p.wait().unwrap();
     let wall = t0.elapsed().as_secs_f64();
@@ -2582,7 +2708,11 @@ fn child(arm: Arm, threads: usize, path: &str, hold: Option<Hold>) {
             if counted {
                 perf = Some(machine::Perf::skipped("not counted for a program's arm"));
             }
-            piped(cmd, ready, &mut h)
+            let keep = matches!(
+                kind,
+                Program::Lbzip2Whole | Program::Bz2ngWhole | Program::IndexedBzip2Whole
+            );
+            piped(cmd, ready, keep, &mut h)
         }
         // (a 1-thread in-process run has one thread to account for, so no sampler at all:
         // reading another thread's /proc entries cost a 12 ms run up to 17% (#69). Its split

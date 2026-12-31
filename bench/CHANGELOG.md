@@ -35,6 +35,19 @@ benchmark follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). En
 to 2.1.0 were written after the fact, from the descriptions in `bench/report.py` and their
 pull requests. Until then, these versions were kept by hand, with no check in CI.
 
+## [3.11.0] - 2026-12-31
+
+### Added
+
+- **Whole-output arms for the other decoders** (`examples/ab.rs`): `DECODER-whole` for pbz2,
+  lbzip2, indexed_bzip2, fbz, lbzip2-rs, libbzip2, libbz2-rs, bz2ngrs and bz2ng fills one
+  buffer with the output, timed as `api_s`, as `mibz2-whole` does.
+- **`bench/competitors.py`, the i9 comparison** (`just bench-competitors-…`): a released mibz2
+  beside those decoders at every worker count from 1 to 20, streaming and whole output, under
+  bench-release-scaling's timing contract. Its records go to `bench/competitors/` and the
+  Competitor comparison page.
+- **No existing figure changes:** no recipe or CI run uses the new arms. This is a minor version.
+
 ## [3.10.0] - 2026-12-17
 
 ### Added

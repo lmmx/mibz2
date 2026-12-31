@@ -9,6 +9,8 @@ The page now opens with physical i9 results: a scaling chart in absolute GB/s, a
 
 **What the i9 had already measured is narrow.** Only the lbzip2 program has been timed beside mibz2 there: Wikidata, streaming, at 1, 2, 4, 8, 10, 12, 16 and 20 threads. The 1, 2 and 4-thread comparison of all ten decoders was always CI's. Everything else shows as not run.
 
-**Next:** the recipe for the missing cells (`bench/competitors.py`), at every count from 1 to 20, then its queue rows for 0.5.42 once that is tagged, behind the release and StreamPool rows.
+**The recipe for the missing cells is ready:** `bench/competitors.py`, six `bench-competitors-…` recipes of about an hour each, at every count from 1 to 20. Trials on a cloud VM at up to 3 workers completed, with every decoder's bytes equal; their times are not evidence. Counts above 3 and the reuse of 0.5.42's lbzip2 cells have run only as tests.
+
+**Next:** a queue row per recipe for 0.5.42 once it is tagged, behind the release and StreamPool rows.
 
 incidents: none
