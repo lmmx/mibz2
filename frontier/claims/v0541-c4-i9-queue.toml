@@ -1,0 +1,23 @@
+id = "v0541-c4-i9-queue"
+title = "Queue the one i9 attempt of C4, the direct-to-output spelling, on 0.5.41"
+kind = "run"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 2
+status = "open"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["workstation-queue"]
+needs_louis = ""
+question = """
+Can the i9 deliver one valid bench-v0541-c4-i9 record for explore--v0541-10gbs-fresh-whole (PR #4187; arms, rounds and rule frozen in bench/cooperative/bench-v0541-c4-i9.json, forecast in research/v0541-10gbs/FORECASTS.md)? It compares decode_parallel into a fresh output at ten unrestricted threads between 0.5.41 master d2afe93a and the same source with C4, on Wikidata x4 with guards in two code layouts.
+"""
+why = """
+C4 lays the rank words over the symbol buffer and spells each block straight into its claimed output slice. Only the i9 can say what that saves when ten workers share memory. On 30 December 2026 Louis directed the independent review, this one attempt, and integration if its result warrants it.
+"""
+stop_test = """
+One attempt at the exact reviewed head, 809faca8ab6de975f5b7fb8abb15d463c36f9c44, expect=50m, one i9 run at a time under the shared machine lock. No retry on STOP or after a failed start, and the rejected C3a and C3b arms are not run again. If master's src/ stops matching d2afe93a before the run starts, the row is withdrawn. The registration is applied without alteration. Never treat a signal as evidence.
+"""
+done_when = """
+Read the exact-pin receipts and bundles, check each SHA-256, rerun research/v0541-10gbs/i9/score.py offline, publish the registered verdict and the forecast rule's reading, whatever they are, and retire the row. PASS hands #4187 to its ordinary gates and the performance policy, LOSS goes to Louis, and STOP closes it unmerged.
+"""
+links = ["https://github.com/lmmx/mibz2/pull/4187"]
