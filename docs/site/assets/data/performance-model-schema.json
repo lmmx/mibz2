@@ -20,6 +20,30 @@
     "schema": {
       "const": "perf-model-readout/v1"
     },
+    "releases": {
+      "type": "object",
+      "description": "Per-release calibrations, newest first. default is the newest release that was measured and whose stage split was checked; null when there is none. A release that was only counted has status not_measured and carries no time or price.",
+      "required": ["current_version", "current_measured", "default", "items"],
+      "properties": {
+        "current_version": { "type": "string" },
+        "current_measured": { "type": "boolean" },
+        "default": { "type": ["string", "null"] },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["version", "commit", "status", "source", "routes"],
+            "properties": {
+              "version": { "type": "string" },
+              "commit": { "type": "string" },
+              "status": { "enum": ["measured", "provisional", "not_measured"] },
+              "source": { "type": "string" },
+              "routes": { "type": "object" }
+            }
+          }
+        }
+      }
+    },
     "project": {
       "type": "object",
       "required": ["name", "repo", "subject", "current_version", "current_commit", "inputs_digest"],
