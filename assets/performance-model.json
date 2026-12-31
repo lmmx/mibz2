@@ -6,8 +6,8 @@
     "subject": "parallel bzip2 decoder",
     "current_version": "0.5.41",
     "current_ref": "HEAD",
-    "current_commit": "4562836a5616e17bf68e874f18b1a62c35e90b9f",
-    "inputs_digest": "e2d8fcdc26036795e4d1eb02d4883201f9bc3e2cf1bc0135b229e34a0faf73b9"
+    "current_commit": "dbff185eb77573e433d6b2e41e8eb40dc4c6dafd",
+    "inputs_digest": "8c5dafd775a628872721c9156df3e4d11cd3ec82c9ceebb7c0b420b97abc17ff"
   },
   "kpis": {
     "forecast_error_i9_cpu_ratio": {
@@ -3043,7 +3043,7 @@
   "provenance": {
     "target_ref": "HEAD",
     "target_version": "0.5.41",
-    "target_commit": "4562836a5616e17bf68e874f18b1a62c35e90b9f",
+    "target_commit": "dbff185eb77573e433d6b2e41e8eb40dc4c6dafd",
     "target_fingerprint": "12ddf044e1553c44a13615cfd925d6aed1525b8c826a8ab87c71ce2400424dff",
     "cost_map_profile_release": "0.5.35",
     "cost_map_profile_commit": "de62367f42d7912b58bc93cbffe32e556aa2a11a",
@@ -3414,7 +3414,7 @@
     "missing_coverage": [
       {
         "id": "current_release_unpriced",
-        "scope": "v0.5.41 (4562836a)",
+        "scope": "v0.5.41 (dbff185e)",
         "missing_item": "Calibrated i9 stage prices for v0.5.41",
         "status": "unpriced",
         "reason": "Latest calibrated cost-map profile is v0.5.35 (de62367f); 17 of 17 registered prices are INVALIDATED against HEAD and 0 could not be checked.",
@@ -3466,7 +3466,7 @@
         "id": "head_current",
         "label": "v0.5.41 (HEAD)",
         "date": "2026-12-31",
-        "commit": "4562836a",
+        "commit": "dbff185e",
         "status": "unpriced",
         "scope": "Shipped decoder v0.5.41",
         "summary": "17/17 registered prices invalidated, 0 unverifiable; oracle receipt stale. Rebuilding documentation does not recalibrate prices.",
@@ -3558,7 +3558,7 @@
         ]
       }
     ],
-    "rebuild_notice": "Documentation rebuilds reflect archived receipts against v0.5.41 (4562836a); rebuilding the site never recalibrates prices or clears invalidated provenance."
+    "rebuild_notice": "Documentation rebuilds reflect archived receipts against v0.5.41 (dbff185e); rebuilding the site never recalibrates prices or clears invalidated provenance."
   },
   "source_lineage": [
     {
@@ -3957,85 +3957,6 @@
           "headroom_10t_cpu_share": 0.10271865726087548
         }
       ]
-    },
-    "upigz_adoption": {
-      "schema": "perf-model-readout/v1",
-      "status": "adapter_contract_only",
-      "note": "No upigz measurements are bundled or fabricated inside the mibz2 repository. This view demonstrates the portable perf-model-readout/v1 contract so upigz can emit its own performance-model.json and reuse the same readout UI without rewriting its model.",
-      "field_mapping": [
-        {
-          "upigz_artifact": "Workload ledgers (per-input deflate block/stream resource rows)",
-          "schema_target": "scopes + resource_counts",
-          "fields": "machine, corpus, route, threads/workers, compressed/uncompressed bytes, block counts, literal/match/distance counts",
-          "scope_rule": "One scope_id per (machine, corpus, route, thread count, build); never merge single-thread and parallel ledgers."
-        },
-        {
-          "upigz_artifact": "Frozen forecasts (committed prior to hardware timing)",
-          "schema_target": "model_revisions + evaluations[].cells[].predictions",
-          "fields": "model_id, freeze_commit, validation_class='frozen_prediction', predicted ratio or time in declared unit",
-          "scope_rule": "Tag validation_class explicitly so frozen forecasts remain distinct from post-hoc replays or calibration fits."
-        },
-        {
-          "upigz_artifact": "score_forecasts.py output",
-          "schema_target": "evaluations[] (ratio_change in pp; absolute_time in us/ms)",
-          "fields": "measured, ci95, error_pp or mae_us, direction_ok, rank correlation",
-          "scope_rule": "Separate CPU-ratio, wall-ratio, trace-count, and VM-timing evaluations into distinct evaluation objects."
-        },
-        {
-          "upigz_artifact": "Cachegrind counters (Ir, D1mr/D1mw, LLmr/LLmw)",
-          "schema_target": "resource_counts.cachegrind_validation & extensions.cachegrind_counters",
-          "fields": "instruction counts, D1/LL miss counts, simulated-vs-reference deltas",
-          "scope_rule": "Never present Cachegrind simulated misses as hardware PMU slots or wall-time percentages."
-        },
-        {
-          "upigz_artifact": "Scheduling terms (queueing / synchronization / worker-wait decomposition)",
-          "schema_target": "machine_observations.station_accounting & projections.scheduling",
-          "fields": "active work time, coordination/wait residual, binding station, critical-path span",
-          "scope_rule": "Label unattributed scheduling gaps as accounting residuals, distinct from projected stalls or PMU counters."
-        },
-        {
-          "upigz_artifact": "Git revision & calibration pin metadata",
-          "schema_target": "provenance (price_entries, missing_coverage, historical_snapshots)",
-          "fields": "measured_at, valid_at, effective_status (current/stale/provisional/invalidated/unknown), missing_coverage[]",
-          "scope_rule": "Invalidation is computed from source-file and build-config diffs; docs rebuilds never clear stale/invalidated status."
-        }
-      ],
-      "minimal_example_skeleton": {
-        "schema": "perf-model-readout/v1",
-        "project": {
-          "name": "upigz",
-          "repo": "https://github.com/lmmx/upigz",
-          "subject": "parallel gzip/deflate decompressor",
-          "current_version": "<from Cargo.toml>",
-          "current_commit": "<git rev-parse HEAD>",
-          "inputs_digest": "<sha256 of pinned ledger + forecast + score_forecasts outputs>"
-        },
-        "scopes": {
-          "<machine>_<corpus>_<route>_<threads>t": {
-            "id": "<scope_id>",
-            "label": "<human label>",
-            "machine": "<CPU model>",
-            "corpus": "<corpus + sha256>",
-            "route": "<decoder route>",
-            "threads": "<int>"
-          }
-        },
-        "evaluations": [
-          {
-            "id": "<eval_id>",
-            "scope_id": "<scope_id>",
-            "metric_kind": "ratio_change | absolute_time | count_check",
-            "unit": "pp | us | ms | pct",
-            "validation_class": "frozen_prediction | held_out_evaluation | retrospective_replay | calibration_fit",
-            "source": "<score_forecasts.py output path>"
-          }
-        ],
-        "extensions": {
-          "workload_ledgers": "<optional upigz-specific ledger rows>",
-          "cachegrind_counters": "<optional Ir/D1/LL counter summaries>",
-          "scheduling_terms": "<optional worker/queue scheduling terms>"
-        }
-      }
     }
   }
 }
