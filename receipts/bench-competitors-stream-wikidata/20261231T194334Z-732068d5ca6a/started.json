@@ -1,0 +1,18 @@
+{
+ "args": "v0.5.42",
+ "attempt": "bench-competitors-stream-wikidata/20261231T194334Z-732068d5ca6a",
+ "branch": "master",
+ "eta": "2026-12-31T21:13:34Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 5400,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-competitors-stream-wikidata-20261231T194323Z.log",
+ "overdue_at": "2026-12-31T22:43:34Z",
+ "overrun_factor": 2,
+ "pin": "732068d5ca6ab4fb0500b30e8212fdc5ca8b4944",
+ "recipe": "bench-competitors-stream-wikidata",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-31T19:43:34Z"
+}
