@@ -51,8 +51,8 @@ needs 9.53 busy core equivalents versus 7.32 (ratio of medians).
 The [second forecast](https://github.com/lmmx/mibz2/blob/3f8d18710709/research/composition-probes/streaming-8gbs/RESULTS.md)
 used the prior result and in-memory controls. It predicted 29.5–32.5 ms
 (.75–.83 of stock, rounded), missing by 5.5–8.5 ms. Reducing
-258.7 to 245.05 CPU-ms at the old occupancy predicts 33.49 ms. Falling to
-6.45 cost about 4.51 ms relative to that. Even keeping v1 occupancy would
+258.7 to 245.05 CPU-ms at the old occupancy predicts 33.48 ms. Falling to
+6.45 cost about 4.52 ms relative to that. Even keeping v1 occupancy would
 have missed the upper edge. The forecast required 7.54–8.31 at the
 observed CPU price. X4 needed 7.76–8.63 for 108–120 ms and obtained
 6.52. On h06 the 31.80 ms observation came closer to 27.5–30.5.
@@ -304,7 +304,9 @@ On x1-equivalent work rank front retires 598M instructions at IPC 2.93
 2.33M and 2.37M branch misses per x1 with 32.91% and 32.20% bad
 speculation respectively. The stage mix argues against pricing a blanket
 storage shrink as a uniform worker gain. To save 8% x1 at constant fixed
-costs requires S ≤ 30.46 ms. That leaves about 1.08 ms above the measured
+costs requires S ≤ 39.10 × .92 − 4.511 − .943 = 30.52 ms (or 30.46
+subtracting the same 3.128 ms saving directly from the fitted slope).
+That leaves about 1.1 ms above the measured
 worker floor for **all** new imbalance, bandwidth effects and dispatch
 once the scanner is hidden. At 8 GB/s with those same fixed costs the
 six-worker allowance falls to 124.55 CPU-ms x1 and the scanner allowance

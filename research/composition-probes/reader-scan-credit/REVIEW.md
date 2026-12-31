@@ -52,3 +52,12 @@ search bytes and copied bytes, time receipt wait and total time inside the
 hint path with monotonic clocks. Remaining elapsed time includes ordinary
 parse, accounting and drop. Compare these with the observed loss as a
 scale check only. These timings cannot price the physical i9.
+
+### Untimed applicability check after the local stop
+
+An isolated resident scan cannot establish that the reader ever used
+its result on text or distinct blocks. In a private diagnostic copy,
+count probes, copied bytes, requests, hits and accepted symbol bytes
+through the actual file-backed reader. Run once for each of the ten
+10T inputs and a 2T x1 negative control. Compare all bytes again.
+No times, parameter changes, new arm, score adjustment or i9 request.
