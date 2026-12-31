@@ -1,0 +1,106 @@
+{
+  "schema": 2,
+  "purpose": "comparative-development",
+  "investigation": "explore--v0541-10gbs-fresh-whole",
+  "investigation_budget_seconds": 3000,
+  "roles": {
+    "baseline": "d2afe93ac314b7350304925b22dec60a4200f924",
+    "candidate": "fbe15cbed79fc6ea1ff45cbd8e916319cd558f82"
+  },
+  "question": "On the physical i9-10900K at 10 unrestricted threads, does C4 (syms->FlatSlice words overlay + early-length direct-claim 512-code out-tail tour with ready_finish frontier draining + 16 KiB L1d CRC tiles) shorten fresh public decode_parallel of Wikidata x4 without regressing Wikidata or breadth guards or peak RSS?",
+  "decision_rule": "One attempt, no repeats. Scored by research/v0541-10gbs/i9/score.py on api_s: per round log(c4/stock), geometric mean, 95% t interval over 16 balanced 8-round cycles (df=15, t=2.131450) in D and J layouts and pooled. C4 is faster if wikidata-x4 mean < 1 in both D and J and pooled 95% CI < 1. A faster C4 PASSES if no guard loses (wikidata/wikidata-h06 pooled CI low > 1; secondary guard pooled CI low > 1 and mean > 1.015; peak RSS > 1.05 on any input). Otherwise LOSS (owner decision) or STOP. score.py also reports, beside that verdict and without changing it, what the stricter rule frozen in FORECASTS.md section 5.3 says of the same samples (SHIP, STOP or NEITHER); its uncore_imc counters are not measured here.",
+  "note": "Exact v0.5.41 (d2afe93ac) baseline vs v0.5.41 + patches/c4-overlay-direct512-crc16k.patch in default (D) and JCC32 (J) layouts. Zero public API or fresh-output contract changes. See research/v0541-10gbs/HANDOFF.md.",
+  "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "jcc32": "-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp",
+  "prediction": {
+    "basis": "Exact v0.5.41 vs C4 Cachegrind (-60.8% / -545.5 MB/x4 2 MiB L3 write cliff on wikidata, -39.9% on held-out wikidata-h06, -2.38% D1mr, +0.07% Ir, +0.01% Bcm), 86.0% 4W uncontended direct-claim hit rate with ready_finish, and 12-round 4W VM screen (wikidata-x4 D=0.9719, J=0.9655, -510..-563 minflt, -1.3 MB RSS). Model v2 central i9 10T projection: 100.8 ms [97.6, 104.3] (-6.7%, closing ~30% of the 24.17 ms gap to 10 GB/s).",
+    "wikidata-x4 c4/stock": [
+      0.903,
+      0.965
+    ],
+    "wikidata c4/stock": [
+      0.92,
+      0.975
+    ],
+    "wikidata-h06 c4/stock": [
+      0.925,
+      0.98
+    ],
+    "secondary guards c4/stock": [
+      0.98,
+      1.01
+    ]
+  },
+  "sources": {
+    "research/v0541-10gbs/patches/c4-overlay-direct512-crc16k.patch": "1029a3963d311a987a5bb07cc0a9137de970f35a5f3f748b5eeea9cc4b5cef8a",
+    "research/v0541-10gbs/i9/arms.py": "56fb2bba69487e0df6d731a232811a1b42bc466e2e009ec41114eaab7dce6878",
+    "research/v0541-10gbs/i9/score.py": "1298ba557c836a43343d9f355c67d458b884e9b3010020d3820033f8109fac87",
+    "research/v0541-10gbs/i9/validate.py": "23845a39f65a9906213e726876f4f98e86d23da21e6b34ec6e0cec1b44b8d94a",
+    "research/v0541-10gbs/i9/machine_code.py": "ba95a0a0b6c01c4811c40cd3acfdbebb43cd820937cc22c38f30e260e2e81003"
+  },
+  "batches": 4,
+  "rounds_per_batch": 32,
+  "warmups": 1,
+  "batch_seconds": 900,
+  "budget_seconds": 3000,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": [
+      "cargo",
+      "build",
+      "--release",
+      "--example",
+      "ab",
+      "--locked"
+    ],
+    "arms": [
+      "stock-D@research/v0541-10gbs/i9/child.sh",
+      "c4-D@research/v0541-10gbs/i9/child.sh",
+      "stock-J@research/v0541-10gbs/i9/child.sh",
+      "c4-J@research/v0541-10gbs/i9/child.sh"
+    ],
+    "threads": [
+      10
+    ],
+    "files": {
+      "research/v0541-10gbs/i9/wikidata-x4.made": "1fce9bf5b094435174a024f6462a5675839411c4aceb783efbc023b0f1c8bcec",
+      "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
+      "research/v0541-10gbs/i9/wikidata-h06.made": "b80ecbf511d09ac120ef977f2797f8b7f918a45a27e66a186d4287b32c16df1b",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2": "ef63d4698aefd577c00dd38396ddfcf7673e4f96835c69aafb953d785ae6d3ed",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/runs.bz2": "24141e111ba46d81122e4186124595690944c27ee40f31cc7c4aca52efd451ec",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/pattern.bz2": "bc2b45e48ffe998c4bd21a1a1aa653e27a96f7db55fafe26a8296d14da4acfd3",
+      "research/pooled-division/corpora/records.bz2": "616e54bd727b056d7ff6fedb2a13c9eb411f2c512cca52ac4a419c131b135c2b",
+      "research/pooled-division/corpora/random.bz2": "69a37c69ea1a77c38127de16424fd6e779b42e264dd964a011141d1505695198",
+      "research/composition-probes/middle-workers-open/onebyte.bz2": "fe83f12dd7b68f263d44f27080c7c21168eaca3ef9c5f54a73a061b262068bb8"
+    },
+    "args": [
+      "--settle",
+      "0",
+      "--unpinned",
+      "--prespin-ms",
+      "100",
+      "--sysfs-state"
+    ],
+    "settle": {
+      "seconds": 60,
+      "interval": 1
+    },
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    },
+    "builds": {
+      "research/v0541-10gbs/i9/child.sh": "0597f3e30c51e433a751cf9ecb637575a7dee448fb1796f869f882b0f5883df7"
+    }
+  }
+}

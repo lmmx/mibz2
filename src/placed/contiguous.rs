@@ -20,6 +20,7 @@ use crate::joined::{self, tally, Front, Job};
 use crate::pooled::{find_blocks, last_probe};
 use crate::rle::{self, Run};
 use crate::{crc, mtf, runs, Error, Kernels, Scratch};
+use std::collections::VecDeque;
 use std::mem;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
@@ -104,6 +105,9 @@ struct Plan {
     crc: u32,
 }
 
+/// A symbol buffer, and where it was with what capacity when its first `WORDS` bytes were last set
+type SymbolEntry = (Vec<u8>, (usize, usize));
+
 /// Buffers a stage fills and a later stage of the same block empties, shared by the call's workers.
 /// A block holds one of each kind from the first write to the last read. The one returned last is
 /// lent next: its lines are the likeliest to be in the shared cache still, and nothing in it is read.
@@ -113,7 +117,7 @@ struct Plan {
     allow(dead_code)
 )]
 pub(crate) struct Shelf<'f> {
-    symbols: Mutex<Vec<Vec<u8>>>,
+    symbols: Mutex<Vec<SymbolEntry>>,
     /// the queues of a block whose front leaves run records
     queues: Mutex<Vec<Vec<u8>>>,
     strips: Mutex<Vec<Vec<u32>>>,
@@ -148,7 +152,7 @@ pub(crate) struct Lent<'f> {
 
 /// Bytes of `Lent::words`: all that a word's 19-bit place reaches, and the room past it that the
 /// speller keeps
-const WORDS: usize = (1 << 19) + 32;
+pub(crate) const WORDS: usize = (1 << 19) + 32;
 
 /// The frames a call can use: the queues of a full block for every worker, and the codes of as many
 /// blocks as can be planned at once where each keeps at most 27% of its rows. Where they keep more, or
@@ -199,18 +203,47 @@ impl<'f> Shelf<'f> {
     }
 
     /// Before a block is read
-    fn read(&self, syms: &mut SymBuf) {
-        borrow(&self.symbols, &mut syms.bytes);
+    fn read(&self, syms: &mut SymBuf, tag: &mut (usize, usize)) {
+        if syms.bytes.capacity() == 0 {
+            if let Some((v, t)) = self.symbols.lock().unwrap_or_else(|e| e.into_inner()).pop() {
+                syms.bytes = v;
+                *tag = t;
+            } else {
+                *tag = (0, 0);
+            }
+        }
     }
 
-    /// Once the front has queued the block's ranks. `false` where the symbols stay with it.
-    fn queued(&self, syms: &mut SymBuf) -> bool {
-        // (no other data depends on the flag: read late, it costs one more block a second reading)
-        if self.refused.load(Relaxed) {
-            return false;
+    /// Return a worker's symbol buffer (and its words-init tag) to the shelf.
+    pub(crate) fn give_symbols(&self, bytes: &mut Vec<u8>, tag: &mut (usize, usize)) {
+        let t = mem::take(tag);
+        if bytes.capacity() != 0 {
+            let v = mem::take(bytes);
+            self.symbols
+                .lock()
+                .unwrap_or_else(|e| e.into_inner())
+                .push((v, t));
         }
-        give(&self.symbols, &mut syms.bytes);
-        true
+    }
+
+    /// Whether a fresh block can overlay `FlatSlice` words onto its dead `syms.bytes` buffer.
+    fn can_overlay_words(&self) -> bool {
+        !self.refused.load(Relaxed)
+    }
+
+    /// Release the `FlatSlice` buffer immediately after `construct_ranks` finishes (before `edit`/`chase`).
+    pub(crate) fn release_words(
+        &self,
+        overlay: bool,
+        syms: &mut Vec<u8>,
+        tag: &mut (usize, usize),
+        fallback: &mut Vec<u8>,
+    ) {
+        if overlay {
+            self.give_symbols(syms, tag);
+        } else {
+            give(&self.words, fallback);
+        }
     }
 
     /// Before the front queues a block's ranks: `most` frames, or `None` where the call is short.
@@ -294,6 +327,12 @@ impl<'f> Shelf<'f> {
         all
     }
 
+    /// Return `lent.words` and any queue frames when a block claims `dst` directly (skipping `tape_in`).
+    pub(crate) fn release_direct(&self, lent: &mut Lent<'f>) {
+        give(&self.words, &mut lent.words);
+        self.frames.dead(&mut lent.used);
+    }
+
     /// Once the codes are in the first `n`
     pub(crate) fn taped(&self, lent: &mut Lent<'f>, tape: &mut Vec<&'f mut Frame>, n: usize) {
         lent.spare.extend(tape.drain(lent.warm.max(n)..));
@@ -309,6 +348,7 @@ struct Decoder<'f> {
     joined: Option<Box<Front>>,
     scan: Option<ScanScratch>,
     syms: SymBuf,
+    syms_tag: (usize, usize),
     /// what `front-ranks` writes. Here and not in `Scratch`, whose layout every other route shares.
     #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
     ranks: runs::ranks::Ranks,
@@ -337,7 +377,7 @@ impl<'f> Decoder<'f> {
         shelf: &Shelf<'f>,
     ) -> Option<(CompactSymbols, u64, bool)> {
         let data = item_window(data, bit);
-        shelf.read(&mut self.syms);
+        shelf.read(&mut self.syms, &mut self.syms_tag);
         if joined::all_bytes(data, bit) {
             tally!(Wide);
         } else if self.scan.is_some() && until.saturating_sub(bit) < joined::FULL {
@@ -378,6 +418,7 @@ impl<'f> Decoder<'f> {
         if self.syms.bytes.capacity() < MAX_SYMS {
             // (that reader makes room for as many, and a smaller buffer would grow to twice its size)
             self.syms = SymBuf::default();
+            self.syms_tag = (0, 0);
         }
         let mut br = Bits::at(data, bit);
         let (CompactItem::Block(b), _) = block::read_item_compact_with_scratch(
@@ -410,7 +451,7 @@ impl<'f> Decoder<'f> {
         shelf: &Shelf<'f>,
     ) -> Option<(CompactSymbols, u64)> {
         let data = item_window(data, bit);
-        shelf.read(&mut self.syms);
+        shelf.read(&mut self.syms, &mut self.syms_tag);
         if by_lane {
             if let Some(front) = &mut self.joined {
                 let mut no_queues = Vec::new();
@@ -435,6 +476,7 @@ impl<'f> Decoder<'f> {
         }
         if self.syms.bytes.capacity() < MAX_SYMS {
             self.syms = SymBuf::default();
+            self.syms_tag = (0, 0);
         }
         let mut br = Bits::at(data, bit);
         let (CompactItem::Block(b), _) = block::read_item_compact_with_scratch(
@@ -453,6 +495,7 @@ impl<'f> Decoder<'f> {
     /// The compact pool's scan and inversion, followed by #2835's RLE1 plan (or directly
     /// settled into `buf.pre` with its verified CRC when `invert_and_unrle_runs` succeeds).
     /// The column path transfers its scratch allocation to the same buffer.
+    #[cfg(test)]
     #[allow(clippy::too_many_arguments)]
     fn plan(
         &mut self,
@@ -464,24 +507,14 @@ impl<'f> Decoder<'f> {
         k: Kernels,
         shelf: &Shelf<'f>,
     ) -> Option<Plan> {
-        let plan = self.plan_block(data, bit, until, level, buf, k, shelf);
-        // whatever the block's route left it holding
-        give(&shelf.symbols, &mut self.syms.bytes);
-        #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
-        give(&shelf.strips, &mut self.ranks.strips);
-        shelf.frames.dead(&mut self.lent.used);
-        give(&shelf.words, &mut self.lent.words);
-        give(&shelf.queues, &mut self.scratch.rle);
-        give(&shelf.links, self.scratch.inverse.links());
-        plan
+        match self.plan_with_claim(data, bit, until, level, buf, k, shelf, |_, _, _| None) {
+            Some(PlanOutcome::Pending(plan)) => Some(plan),
+            Some(PlanOutcome::DirectDone) | None => None,
+        }
     }
 
-    #[cfg_attr(
-        not(all(feature = "front-ranks", target_arch = "x86_64")),
-        allow(unused_mut)
-    )]
     #[allow(clippy::too_many_arguments)]
-    fn plan_block(
+    fn plan_with_claim<'a>(
         &mut self,
         data: &[u8],
         bit: u64,
@@ -490,7 +523,36 @@ impl<'f> Decoder<'f> {
         buf: &mut Buffer<'f>,
         k: Kernels,
         shelf: &Shelf<'f>,
-    ) -> Option<Plan> {
+        claim_dst: impl FnMut(u64, u32, usize) -> Option<&'a mut [u8]>,
+    ) -> Option<PlanOutcome> {
+        let outcome = self.plan_block_with_claim(data, bit, until, level, buf, k, shelf, claim_dst);
+        // whatever the block's route left it holding
+        shelf.give_symbols(&mut self.syms.bytes, &mut self.syms_tag);
+        #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+        give(&shelf.strips, &mut self.ranks.strips);
+        shelf.frames.dead(&mut self.lent.used);
+        give(&shelf.words, &mut self.lent.words);
+        give(&shelf.queues, &mut self.scratch.rle);
+        give(&shelf.links, self.scratch.inverse.links());
+        outcome
+    }
+
+    #[cfg_attr(
+        not(all(feature = "front-ranks", target_arch = "x86_64")),
+        allow(unused_mut, unused_variables)
+    )]
+    #[allow(clippy::too_many_arguments)]
+    fn plan_block_with_claim<'a>(
+        &mut self,
+        data: &[u8],
+        bit: u64,
+        until: u64,
+        level: u32,
+        buf: &mut Buffer<'f>,
+        k: Kernels,
+        shelf: &Shelf<'f>,
+        mut claim_dst: impl FnMut(u64, u32, usize) -> Option<&'a mut [u8]>,
+    ) -> Option<PlanOutcome> {
         let (mut b, mut end, by_lane) = self.read(data, bit, until, level, k, shelf)?;
         let _ = by_lane; // (unused where there is no rank front)
         #[cfg(feature = "out-scratch-flat")]
@@ -512,30 +574,51 @@ impl<'f> Decoder<'f> {
                     if let Some(n) = rows {
                         if n >= 65_536 {
                             let program = buf.program.get_or_insert_with(Box::default);
-                            let away = shelf.queued(&mut b.syms);
-                            if let Some(len) = self.scratch.inverse.try_program_ranks_slice(
+                            let overlay = shelf.can_overlay_words();
+                            let stored = b.crc;
+                            match self.scratch.inverse.try_program_ranks_slice(
                                 &mut self.ranks,
                                 n,
                                 &mut self.scratch.rle,
+                                overlay,
+                                &mut b.syms.bytes,
+                                &mut self.syms_tag,
                                 &mut self.lent,
                                 &mut buf.tape,
                                 &mut buf.pre,
                                 program,
                                 k,
                                 shelf,
+                                |len| claim_dst(end, stored, len),
                             ) {
-                                tally!(Built);
-                                self.syms = b.syms;
-                                return Some(Plan {
-                                    end,
-                                    level,
-                                    len,
-                                    crc: b.crc,
-                                });
+                                crate::open::RanksPlan::Direct(crc) => {
+                                    self.syms = b.syms;
+                                    if crc != stored {
+                                        return None;
+                                    }
+                                    tally!(Built);
+                                    return Some(PlanOutcome::DirectDone);
+                                }
+                                crate::open::RanksPlan::Pending(len) => {
+                                    tally!(Built);
+                                    self.syms = b.syms;
+                                    return Some(PlanOutcome::Pending(Plan {
+                                        end,
+                                        level,
+                                        len,
+                                        crc: stored,
+                                    }));
+                                }
+                                crate::open::RanksPlan::DirectFailed => {
+                                    self.syms = b.syms;
+                                    return None;
+                                }
+                                crate::open::RanksPlan::Refused => {}
                             }
                             tally!(NoRanks);
-                            if away {
-                                // Another block's by now. The same bits give the same symbols.
+                            if overlay {
+                                // Overlay clobbered `b.syms.bytes` and returned it to `shelf.symbols`.
+                                // The same bits give the same symbols.
                                 shelf.refused.store(true, Relaxed);
                                 self.syms = b.syms;
                                 (b, end) = self.reread(data, bit, until, level, true, shelf)?;
@@ -555,29 +638,50 @@ impl<'f> Decoder<'f> {
                         shelf.fronted(&mut self.lent, self.ranks.queues.chunks());
                         if n >= 65_536 {
                             let program = buf.program.get_or_insert_with(Box::default);
-                            let away = shelf.queued(&mut b.syms);
-                            if let Some(len) = self.scratch.inverse.try_program_ranks(
+                            let overlay = shelf.can_overlay_words();
+                            let stored = b.crc;
+                            match self.scratch.inverse.try_program_ranks(
                                 &mut self.ranks,
                                 n,
+                                overlay,
+                                &mut b.syms.bytes,
+                                &mut self.syms_tag,
                                 &mut self.lent,
                                 &mut buf.tape,
                                 &mut buf.pre,
                                 program,
                                 k,
                                 shelf,
+                                |len| claim_dst(end, stored, len),
                             ) {
-                                tally!(Built);
-                                self.syms = b.syms;
-                                return Some(Plan {
-                                    end,
-                                    level,
-                                    len,
-                                    crc: b.crc,
-                                });
+                                crate::open::RanksPlan::Direct(crc) => {
+                                    self.syms = b.syms;
+                                    if crc != stored {
+                                        return None;
+                                    }
+                                    tally!(Built);
+                                    return Some(PlanOutcome::DirectDone);
+                                }
+                                crate::open::RanksPlan::Pending(len) => {
+                                    tally!(Built);
+                                    self.syms = b.syms;
+                                    return Some(PlanOutcome::Pending(Plan {
+                                        end,
+                                        level,
+                                        len,
+                                        crc: stored,
+                                    }));
+                                }
+                                crate::open::RanksPlan::DirectFailed => {
+                                    self.syms = b.syms;
+                                    return None;
+                                }
+                                crate::open::RanksPlan::Refused => {}
                             }
                             tally!(NoRanks);
-                            if away {
-                                // Another block's by now. The same bits give the same symbols.
+                            if overlay {
+                                // Overlay clobbered `b.syms.bytes` and returned it to `shelf.symbols`.
+                                // The same bits give the same symbols.
                                 shelf.refused.store(true, Relaxed);
                                 self.syms = b.syms;
                                 (b, end) = self.reread(data, bit, until, level, false, shelf)?;
@@ -604,12 +708,12 @@ impl<'f> Decoder<'f> {
                         .try_program(&s.runs, n, ptr, &mut s.rle, &mut buf.pre, program, k)
                 {
                     self.syms = b.syms;
-                    return Some(Plan {
+                    return Some(PlanOutcome::Pending(Plan {
                         end,
                         level,
                         len,
                         crc: b.crc,
-                    });
+                    }));
                 }
             }
             buf.pre.reserve(n.saturating_sub(buf.pre.len()));
@@ -657,12 +761,12 @@ impl<'f> Decoder<'f> {
             rle::plan(&buf.pre, &mut buf.runs, k).ok()?
         };
         self.syms = b.syms;
-        Some(Plan {
+        Some(PlanOutcome::Pending(Plan {
             end,
             level,
             len,
             crc: b.crc,
-        })
+        }))
     }
 }
 
@@ -741,6 +845,16 @@ impl Buffer<'_> {
     }
 }
 
+enum PlanOutcome {
+    Pending(Plan),
+    /// The block is in its destination and its checksum agrees
+    #[cfg_attr(
+        not(all(feature = "front-ranks", target_arch = "x86_64")),
+        allow(dead_code)
+    )]
+    DirectDone,
+}
+
 enum Work<'a, 'f> {
     Plan(usize, Buffer<'f>),
     Finish(Buffer<'f>, &'a mut [u8], u32),
@@ -755,6 +869,9 @@ struct State<'a, 'f> {
     tail: &'a mut [u8],
     plans: Vec<Option<Plan>>,
     pending: Vec<Option<Buffer<'f>>>,
+    /// Already-carved finish jobs drained from `pending[front..]` so a waiting pending block
+    /// never blocks later workers from direct-claiming `dst` right after `Program::edit`.
+    ready_finish: VecDeque<(Buffer<'f>, &'a mut [u8], u32)>,
     free: Vec<Buffer<'f>>,
     failed: bool,
     /// Whole length required by the next unassigned block. Zero while running.
@@ -773,33 +890,91 @@ impl<'a, 'f> Pool<'a, 'f> {
         self.moved.notify_all();
     }
 
-    /// A ready finish takes precedence. When a long inversion holds the
-    /// prefix, other workers can still plan up to a fixed window ahead.
-    fn take(&self) -> Option<Work<'a, 'f>> {
+    /// Advance `st.front` over any contiguous prefix of ready `st.pending[front..]` entries,
+    /// carving their `dst` slices into `st.ready_finish` so `st.front` stays at the true frontier.
+    fn drain_pending(&self, st: &mut State<'a, 'f>) -> bool {
+        let mut moved = false;
+        while !st.failed && st.need == 0 && st.front < st.pending.len() {
+            let i = st.front;
+            if st.pending[i].is_none() {
+                break;
+            }
+            let plan = st.plans[i].expect("buffer accompanies its plan");
+            if plan.len > st.tail.len() {
+                st.need = plan.len;
+                self.moved.notify_all();
+                return true;
+            }
+            let buf = st.pending[i].take().unwrap();
+            let (dst, tail) = mem::take(&mut st.tail).split_at_mut(plan.len);
+            st.tail = tail;
+            st.front += 1;
+            st.ready_finish.push_back((buf, dst, plan.crc));
+            moved = true;
+        }
+        if moved {
+            self.moved.notify_all();
+        }
+        moved
+    }
+
+    /// Try to claim `dst` immediately once `Program::edit` establishes block `i`'s exact length.
+    /// Drains any ready `st.pending[front..]` prefix first, then advances `st.front` past `i`
+    /// so the next worker can direct-claim `i + 1` as soon as its own `Program::edit` completes.
+    fn try_claim_dst(&self, i: usize, plan: Plan) -> Option<&'a mut [u8]> {
+        let mut st = self.state.lock().unwrap();
+        self.drain_pending(&mut st);
+        if st.failed || st.need != 0 || i != st.front {
+            return None;
+        }
+        if plan.len > st.tail.len() {
+            st.need = plan.len;
+            self.moved.notify_all();
+            return None;
+        }
+        let (dst, tail) = mem::take(&mut st.tail).split_at_mut(plan.len);
+        st.tail = tail;
+        st.plans[i] = Some(plan);
+        st.front += 1;
+        self.drain_pending(&mut st);
+        self.moved.notify_all();
+        Some(dst)
+    }
+
+    /// A ready finish takes precedence. Always drains `ready_finish` before returning on
+    /// `st.need != 0` so every carved `dst` slice in `dst[..end - tail.len()]` is written before
+    /// the epoch ends.
+    fn take(&self, spare: &mut Option<Buffer<'f>>) -> Option<Work<'a, 'f>> {
         let mut st = self.state.lock().unwrap();
         loop {
-            let i = st.front;
-            if st.failed || st.need != 0 || i == st.pending.len() {
+            if st.failed {
+                if let Some(buf) = spare.take() {
+                    st.free.push(buf);
+                }
                 return None;
             }
-            if st.pending[i].is_some() {
-                let plan = st.plans[i].expect("buffer accompanies its plan");
-                if plan.len > st.tail.len() {
-                    st.need = plan.len;
-                    self.moved.notify_all();
-                    return None;
+            self.drain_pending(&mut st);
+            if let Some((buf, dst, crc)) = st.ready_finish.pop_front() {
+                if let Some(s) = spare.take() {
+                    st.free.push(s);
                 }
-                let buf = st.pending[i].take().unwrap();
-                let (dst, tail) = mem::take(&mut st.tail).split_at_mut(plan.len);
-                st.tail = tail;
-                st.front += 1;
-                self.moved.notify_all();
-                return Some(Work::Finish(buf, dst, plan.crc));
+                return Some(Work::Finish(buf, dst, crc));
+            }
+            let i = st.front;
+            if st.need != 0 || i == st.pending.len() {
+                if let Some(buf) = spare.take() {
+                    st.free.push(buf);
+                }
+                return None;
             }
             if st.next < st.pending.len() && st.next - i < self.window {
                 let n = st.next;
                 st.next += 1;
-                return Some(Work::Plan(n, st.free.pop().unwrap_or_default()));
+                let buf = spare.take().or_else(|| st.free.pop()).unwrap_or_default();
+                return Some(Work::Plan(n, buf));
+            }
+            if let Some(buf) = spare.take() {
+                st.free.push(buf);
             }
             st = self.moved.wait(st).unwrap();
         }
@@ -814,16 +989,43 @@ impl<'a, 'f> Pool<'a, 'f> {
         decoder: &mut Decoder<'f>,
         shelf: &Shelf<'f>,
     ) -> Option<()> {
-        while let Some(job) = self.take() {
+        let mut spare: Option<Buffer<'f>> = None;
+        while let Some(job) = self.take(&mut spare) {
             match job {
                 Work::Plan(i, mut buf) => {
                     let until = bits.get(i + 1).copied().unwrap_or(data.len() as u64 * 8);
-                    let plan = decoder.plan(data, bits[i], until, levels[i], &mut buf, k, shelf)?;
-                    let mut st = self.state.lock().unwrap();
-                    st.plans[i] = Some(plan);
-                    st.pending[i] = Some(buf);
-                    if i == st.front {
-                        self.moved.notify_all();
+                    let level = levels[i];
+                    match decoder.plan_with_claim(
+                        data,
+                        bits[i],
+                        until,
+                        level,
+                        &mut buf,
+                        k,
+                        shelf,
+                        |end, crc, len| {
+                            self.try_claim_dst(
+                                i,
+                                Plan {
+                                    end,
+                                    level,
+                                    len,
+                                    crc,
+                                },
+                            )
+                        },
+                    )? {
+                        PlanOutcome::DirectDone => {
+                            spare = Some(buf);
+                        }
+                        PlanOutcome::Pending(plan) => {
+                            let mut st = self.state.lock().unwrap();
+                            st.plans[i] = Some(plan);
+                            st.pending[i] = Some(buf);
+                            if i == st.front {
+                                self.drain_pending(&mut st);
+                            }
+                        }
                     }
                 }
                 #[cfg_attr(not(feature = "out-scratch-flat"), allow(unused_mut))]
@@ -833,7 +1035,7 @@ impl<'a, 'f> Pool<'a, 'f> {
                     }
                     #[cfg(feature = "out-scratch-flat")]
                     shelf.frames.dead(&mut buf.tape);
-                    self.state.lock().unwrap().free.push(buf);
+                    spare = Some(buf);
                 }
             }
         }
@@ -897,6 +1099,7 @@ impl State<'static, '_> {
             tail: &mut [],
             plans: vec![None; count],
             pending: (0..count).map(|_| None).collect(),
+            ready_finish: VecDeque::new(),
             free: Vec::new(),
             failed: false,
             need: 0,
@@ -908,12 +1111,14 @@ impl<'f> State<'_, 'f> {
     /// Rebind only after an epoch has joined. Completed prefixes cannot
     /// be referenced, and a pending block has no assigned destination.
     fn rebind(self, tail: &mut [u8]) -> State<'_, 'f> {
+        debug_assert!(self.failed || self.ready_finish.is_empty());
         State {
             next: self.next,
             front: self.front,
             tail,
             plans: self.plans,
             pending: self.pending,
+            ready_finish: VecDeque::new(),
             free: self.free,
             failed: self.failed,
             need: 0,
