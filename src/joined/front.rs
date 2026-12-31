@@ -87,6 +87,12 @@ impl Front {
         })
     }
 
+    /// Minimum `ranks.strips` capacity (`u32` words) required for `read` to fuse the dense front
+    /// alongside the Huffman lane for a block of `max_len` rows.
+    pub(crate) fn strip_words(max_len: usize) -> usize {
+        Dense::strip_words(max_len)
+    }
+
     /// The block of `job`, its symbols in `syms`; or `syms` back for a block that the lane does not take, whatever the reason: no
     /// sound one is known
     ///
@@ -96,9 +102,47 @@ impl Front {
     pub(crate) fn read(
         &mut self,
         job: Job<'_>,
-        mut syms: SymBuf,
+        syms: SymBuf,
         to: Place<'_>,
     ) -> Result<Read, SymBuf> {
+        let Place { ranks, queues } = to;
+        self.read_with(job, syms, ranks, queues, |_, _, q| Some(q))
+    }
+
+    /// Like [`read`](Self::read), but obtains the queues buffer (and ensures `ranks.strips`
+    /// capacity) lazily via `alloc_queues` only after the block header passes `perhaps(&h, l.most)`.
+    /// Non-Open blocks pay zero `ROOM` or `strips` allocation.
+    #[cfg(feature = "par-fused")]
+    pub(crate) fn read_lazy<F>(
+        &mut self,
+        job: Job<'_>,
+        syms: SymBuf,
+        r: &mut Ranks,
+        mut alloc_queues: F,
+    ) -> Result<(Read, Option<Vec<u8>>), SymBuf>
+    where
+        F: FnMut(usize, &mut Ranks) -> Option<Vec<u8>>,
+    {
+        let mut owned: Option<Vec<u8>> = None;
+        let res = self.read_with(job, syms, r, &mut owned, |max_len, ranks, slot| {
+            *slot = alloc_queues(max_len, ranks);
+            slot.as_mut()
+        });
+        res.map(|read| (read, owned))
+    }
+
+    #[inline(always)]
+    fn read_with<'a, S, F>(
+        &mut self,
+        job: Job<'_>,
+        mut syms: SymBuf,
+        r: &mut Ranks,
+        slot: &'a mut S,
+        get_queues: F,
+    ) -> Result<Read, SymBuf>
+    where
+        F: FnOnce(usize, &mut Ranks, &'a mut S) -> Option<&'a mut Vec<u8>>,
+    {
         self.made = None;
         let trees = self.trees.as_mut_slice();
         let trees = trees.try_into().expect("the tables");
@@ -121,20 +165,26 @@ impl Front {
         let trees = std::mem::take(&mut self.trees);
         // SAFETY: the features were found when `self` was made; `h`, the tables and the buffer are as `head::read` has just made them of this input
         let mut l = unsafe { Lane::new(job.data, &h, trees, syms.bytes, syms.pos256) };
-        let Place { ranks: r, queues } = to;
-        let rows = if job.until.saturating_sub(job.bit) >= FULL
-            && perhaps(&h, l.most)
-            && self.dense.has_room(h.max_len, queues, r.strips.capacity())
+        let (rows, queues_opt) = if job.until.saturating_sub(job.bit) >= FULL && perhaps(&h, l.most)
         {
-            tally!(Begun);
-            #[cfg(test)]
-            {
-                self.begun += 1;
+            if let Some(queues) = get_queues(h.max_len, r, slot) {
+                if self.dense.has_room(h.max_len, queues, r.strips.capacity()) {
+                    tally!(Begun);
+                    #[cfg(test)]
+                    {
+                        self.begun += 1;
+                    }
+                    // SAFETY: the features were found when `self` was made; the lane is from `new` above, for the block of `h`
+                    let rows = unsafe { self.dense.beside(&h, &mut l, r, queues) };
+                    (rows, Some(&*queues))
+                } else {
+                    (None, None)
+                }
+            } else {
+                (None, None)
             }
-            // SAFETY: the features were found when `self` was made; the lane is from `new` above, for the block of `h`
-            unsafe { self.dense.beside(&h, &mut l, r, queues) }
         } else {
-            None
+            (None, None)
         };
         // SAFETY: from `new` above, and only `beside` has touched it since, which leaves it so that it goes on, or ended
         let end = unsafe { run(&mut l) };
@@ -156,7 +206,7 @@ impl Front {
                     max_len: h.max_len,
                 };
                 // (anything else drops what the front has done: the block goes on as if it had never begun)
-                self.made = rows.map(|rows| Made {
+                self.made = rows.zip(queues_opt).map(|(rows, queues)| Made {
                     of: Of::new(&b, r, queues),
                     rows,
                 });

@@ -39,18 +39,21 @@ use crate::pooled::{find_blocks, header_level, last_probe, read48};
 use crate::{decode_owned, Error, ErrorKind, Kernels, Scratch};
 
 /// Blocks workers may run ahead of the delivering chain frontier, per participating core.
+/// Sized to 4/core so bursts of tiny runt blocks never stall workers, while `READY_BYTE_CAP`
+/// independently caps L3-resident ready bytes.
 const WINDOW_PER_CORE: usize = 4;
 /// Bound speculative candidate metadata even on adversarial dense false magics (~512 KiB).
 const MAX_BLOCKS: usize = 65_536;
 /// Minimum row/byte size eligible for shared LIFO output buffer recycling (matches
 /// `parallel::POOLED_FROM` so tiny runt blocks never truncate hot ~900 KiB buffers).
-const POOLED_FROM: usize = 64 << 10;
+pub(crate) const POOLED_FROM: usize = 64 << 10;
 /// Maximum capacity retained in the recycled buffer pool (prevents run-heavy 46 MB blocks from
 /// staying resident in `free`).
-const MAX_POOLED_CAP: usize = 4 << 20;
+pub(crate) const MAX_POOLED_CAP: usize = 4 << 20;
 /// Soft cap on unread decoded bytes waiting in `results` before throttling new claims above the
-/// concurrency floor (keeps L3 footprint bounded and prevents OOM on high-expansion run bombs).
-const READY_BYTE_CAP: usize = 32 << 20;
+/// concurrency floor. Sized to 8 MiB so ready blocks stay L3-resident on a 20 MiB L3 alongside
+/// 10 active workers' working sets (~12 MiB).
+const READY_BYTE_CAP: usize = 8 << 20;
 
 /// Diagnostic counters from one `par_fused` decode.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -65,19 +68,35 @@ pub struct Stats {
 }
 
 /// A decoded candidate ready for ordered chain verification and delivery.
-struct Done {
-    end: u64,
-    level: u32,
-    bytes: Vec<u8>,
-    crc: u32,
+/// `bytes` may keep its full `ROOM` initialized length so recycled buffers never re-zero or
+/// fault untouched tail pages; valid decoded bytes live in `bytes[..len]`.
+pub(crate) struct Done {
+    pub(crate) end: u64,
+    pub(crate) level: u32,
+    pub(crate) bytes: Vec<u8>,
+    pub(crate) len: usize,
+    pub(crate) crc: u32,
+}
+
+impl Done {
+    #[inline]
+    pub(crate) fn slice(&self) -> &[u8] {
+        &self.bytes[..self.len]
+    }
 }
 
 /// Per-thread reusable decode scratch (zero cross-thread sharing).
 #[derive(Default)]
-struct Decoder {
-    scratch: Scratch<OpenCells>,
-    scan: ScanScratch,
-    syms: SymBuf,
+pub(crate) struct Decoder {
+    pub(crate) scratch: Scratch<OpenCells>,
+    pub(crate) scan: ScanScratch,
+    pub(crate) syms: SymBuf,
+    joined: Option<Box<crate::joined::Front>>,
+    joined_init: bool,
+    #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
+    non_open_streak: u8,
+    #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+    ranks: crate::runs::ranks::Ranks,
 }
 
 /// Parallel stride-4 magic scan across `cores` threads (including the calling thread as stripe 0),
@@ -136,18 +155,190 @@ fn item_window(data: &[u8], bit: u64) -> &[u8] {
     &data[..until.min(data.len())]
 }
 
-/// Decode one candidate block with `OpenCells` L1-tiled fused `spell_settle` into a recycled
-/// output buffer (`take_buf`). Returns `None` on any decode error, overrun, or caught panic.
-fn decode_candidate(
+/// Decode one candidate block, composing `joined::Front` (AVX2/BMI2 fused Huffman + dense rank
+/// front-end) with `OpenCells::invert_ranks_in_out` (storage-effects `queues`-in-`out` overlay:
+/// `R |> K |> I = A <= A`), falling back cleanly to shipped `decode_owned` on non-Open, runt, or
+/// rare `RetryFromRuns` blocks. Returns `None` on any decode error, overrun, or caught panic.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn decode_candidate_until(
     data: &[u8],
     bit: u64,
+    until: u64,
     level: u32,
     k: Kernels,
     dec: &mut Decoder,
-    take_buf: impl FnOnce(usize) -> Vec<u8>,
+    take_buf: impl FnMut(usize) -> Vec<u8>,
+    recycle_buf: impl FnMut(Vec<u8>),
+) -> Option<Done> {
+    decode_candidate_until_shared(data, bit, until, level, k, dec, take_buf, recycle_buf, None)
+}
+
+/// Like [`decode_candidate_until`], optionally sharing a cross-worker `non_open_streak` counter
+/// so sustained non-Open streams skip dense-front overlay attempts across all workers while
+/// probing periodically to recover on mixed streams.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn decode_candidate_until_shared(
+    data: &[u8],
+    bit: u64,
+    until: u64,
+    level: u32,
+    k: Kernels,
+    dec: &mut Decoder,
+    mut take_buf: impl FnMut(usize) -> Vec<u8>,
+    #[allow(unused_variables, unused_mut)] mut recycle_buf: impl FnMut(Vec<u8>),
+    #[allow(unused_variables)] shared_non_open: Option<&std::sync::atomic::AtomicUsize>,
 ) -> Option<Done> {
     let res = catch_unwind(AssertUnwindSafe(|| {
-        let mut br = Bits::at(item_window(data, bit), bit);
+        let window = item_window(data, bit);
+        #[allow(unused_variables)]
+        let until_clamped = until.min((window.len() as u64).saturating_mul(8));
+
+        // 1. Fast fused path: joined::Front + lazy storage-effects queues-in-out overlay.
+        // Skip Front::new entirely on tiny (< 4096-bit) blocks such as pattern.bz2.
+        #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
+        if until_clamped.saturating_sub(bit) >= 4096 && !crate::joined::all_bytes(window, bit) {
+            if !dec.joined_init {
+                dec.joined_init = true;
+                dec.joined = crate::joined::Front::new(k).map(Box::new);
+            }
+            if let Some(front) = dec.joined.as_mut() {
+                let full = until_clamped.saturating_sub(bit) >= crate::joined::FULL;
+                let g_non_open = shared_non_open.map_or(0, |a| a.load(Ordering::Relaxed));
+                let try_overlay = full
+                    && if g_non_open < 2 {
+                        dec.non_open_streak < 2 || (dec.non_open_streak & 15) == 0
+                    } else {
+                        (g_non_open & 31) == 0
+                    };
+                let job = crate::joined::Job {
+                    data: window,
+                    bit,
+                    until: until_clamped,
+                    level,
+                };
+                let mut alloc_q =
+                    |max_len: usize, ranks: &mut crate::runs::ranks::Ranks| -> Option<Vec<u8>> {
+                        if !try_overlay {
+                            return None;
+                        }
+                        let need_strips = crate::joined::Front::strip_words(max_len);
+                        if ranks.strips.capacity() < need_strips {
+                            ranks.strips.reserve(need_strips - ranks.strips.len());
+                        }
+                        let mut v = take_buf(crate::runs::ranks::ROOM);
+                        if v.len() < crate::runs::ranks::ROOM {
+                            v.resize(crate::runs::ranks::ROOM, 0);
+                        }
+                        Some(v)
+                    };
+                match front.read_lazy(job, mem::take(&mut dec.syms), &mut dec.ranks, &mut alloc_q) {
+                    Ok(((mut b, end), mut overlay_buf)) => {
+                        if let Some(mut out) = overlay_buf.take() {
+                            if b.max_len >= 65_536
+                                && crate::runs::takes_runs_compact(&b)
+                                && front
+                                    .front(&b, &mut dec.ranks, &mut out, k)
+                                    .is_some_and(|n| n >= 65_536)
+                            {
+                                if let Some((computed, len)) =
+                                    dec.scratch.inverse.invert_ranks_in_out(
+                                        &dec.ranks,
+                                        &mut out,
+                                        &mut dec.scratch.rle_runs,
+                                        k,
+                                    )
+                                {
+                                    dec.non_open_streak = 0;
+                                    if let Some(a) = shared_non_open {
+                                        a.store(0, Ordering::Relaxed);
+                                    }
+                                    dec.syms = b.syms;
+                                    if computed == b.crc {
+                                        return Some(Done {
+                                            end,
+                                            level,
+                                            bytes: out,
+                                            len,
+                                            crc: b.crc,
+                                        });
+                                    }
+                                    recycle_buf(out);
+                                    return None;
+                                }
+                            }
+                            // Non-Open or rare RetryFromRuns: reuse `b` from the fast Huffman lane
+                            // and hand `out` directly to `decode_owned` when block is large.
+                            dec.non_open_streak = dec.non_open_streak.wrapping_add(1).max(1);
+                            if let Some(a) = shared_non_open {
+                                a.fetch_add(1, Ordering::Relaxed);
+                            }
+                            let crc = b.crc;
+                            let mut reuse = Some(out);
+                            let bytes = decode_owned(&mut b, k, &mut dec.scratch, |n, s| {
+                                dec.syms = s;
+                                if n >= POOLED_FROM {
+                                    reuse.take().unwrap_or_else(|| take_buf(n))
+                                } else {
+                                    if let Some(v) = reuse.take() {
+                                        recycle_buf(v);
+                                    }
+                                    take_buf(n)
+                                }
+                            });
+                            if let Some(v) = reuse {
+                                recycle_buf(v);
+                            }
+                            if dec.syms.bytes.capacity() == 0 {
+                                dec.syms = mem::take(&mut b.syms);
+                            }
+                            return bytes.ok().map(|bytes| {
+                                let len = bytes.len();
+                                Done {
+                                    end,
+                                    level,
+                                    bytes,
+                                    len,
+                                    crc,
+                                }
+                            });
+                        } else {
+                            // Tiny block or sustained non-Open block read by fast Huffman lane
+                            // without allocating ROOM or ranks.strips.
+                            if full {
+                                dec.non_open_streak = dec.non_open_streak.wrapping_add(1).max(2);
+                                if let Some(a) = shared_non_open {
+                                    a.fetch_add(1, Ordering::Relaxed);
+                                }
+                            }
+                            let crc = b.crc;
+                            let bytes = decode_owned(&mut b, k, &mut dec.scratch, |n, s| {
+                                dec.syms = s;
+                                take_buf(n)
+                            });
+                            if dec.syms.bytes.capacity() == 0 {
+                                dec.syms = mem::take(&mut b.syms);
+                            }
+                            return bytes.ok().map(|bytes| {
+                                let len = bytes.len();
+                                Done {
+                                    end,
+                                    level,
+                                    bytes,
+                                    len,
+                                    crc,
+                                }
+                            });
+                        }
+                    }
+                    Err(syms) => {
+                        dec.syms = syms;
+                    }
+                }
+            }
+        }
+
+        // 2. Fallback: shipped Huffman reader + decode_owned
+        let mut br = Bits::at(window, bit);
         let item = block::read_item_compact_with_scratch(
             &mut br,
             level,
@@ -184,17 +375,23 @@ fn decode_candidate(
         if dec.syms.bytes.capacity() == 0 {
             dec.syms = mem::take(&mut b.syms);
         }
-        bytes.ok().map(|bytes| Done {
-            end,
-            level,
-            bytes,
-            crc,
+        bytes.ok().map(|bytes| {
+            let len = bytes.len();
+            Done {
+                end,
+                level,
+                bytes,
+                len,
+                crc,
+            }
         })
     }));
     res.unwrap_or_else(|_| {
         dec.scratch = Scratch::default();
         dec.scan = ScanScratch::default();
         dec.syms = SymBuf::default();
+        dec.joined = None;
+        dec.joined_init = false;
         None
     })
 }
@@ -256,9 +453,9 @@ impl<D: AsRef<[u8]>> Pool<D> {
             })
             .collect();
         let n = cands.len();
-        let window = (WINDOW_PER_CORE * cores).max(4);
-        let floor = (cores + 4).min(window);
-        let free_cap = window;
+        let window = (WINDOW_PER_CORE * cores).max(16);
+        let floor = (cores + 2).min(window);
+        let free_cap = (cores + 2).min(window);
         Some(Pool {
             data,
             cands,
@@ -363,6 +560,11 @@ impl<D: AsRef<[u8]>> Pool<D> {
             None => {
                 st.stats.pool_misses += 1;
                 drop(st);
+                #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
+                if n == crate::runs::ranks::ROOM {
+                    // Demand-zeroed (`calloc`): untouched tail pages never fault.
+                    return vec![0u8; n];
+                }
                 Vec::with_capacity(n + n / 16 + 64)
             }
         }
@@ -397,7 +599,7 @@ impl<D: AsRef<[u8]>> Pool<D> {
         }
         let wake_front = if i >= st.base {
             if let Some(ref d) = res {
-                st.ready_bytes = st.ready_bytes.saturating_add(d.bytes.len());
+                st.ready_bytes = st.ready_bytes.saturating_add(d.len);
             }
             st.results[i] = Some(res);
             st.wait_for == Some(i)
@@ -422,7 +624,7 @@ impl<D: AsRef<[u8]>> Pool<D> {
             let old = st.base;
             for j in old..i {
                 if let Some(Some(d)) = st.results[j].take() {
-                    st.ready_bytes = st.ready_bytes.saturating_sub(d.bytes.len());
+                    st.ready_bytes = st.ready_bytes.saturating_sub(d.len);
                     self.recycle_locked(&mut st, d.bytes);
                 }
             }
@@ -435,7 +637,7 @@ impl<D: AsRef<[u8]>> Pool<D> {
         let taken = st.results[i].take();
         if let Some(ref inner) = taken {
             if let Some(ref d) = inner {
-                st.ready_bytes = st.ready_bytes.saturating_sub(d.bytes.len());
+                st.ready_bytes = st.ready_bytes.saturating_sub(d.len);
             }
             // Advance base past this delivered block so the window opens immediately.
             st.base = i + 1;
@@ -466,13 +668,29 @@ impl<D: AsRef<[u8]>> Pool<D> {
         st.wait_for = None;
     }
 
+    #[inline]
+    fn until_for(&self, i: usize, data_len: usize) -> u64 {
+        self.cands
+            .get(i + 1)
+            .copied()
+            .unwrap_or((data_len as u64).saturating_mul(8))
+    }
+
     fn worker_loop(&self, k: Kernels) {
         let mut dec = Decoder::default();
         let data = self.data.as_ref();
         while let Some(i) = self.claim_work_blocking() {
-            let res = decode_candidate(data, self.cands[i], self.levels[i], k, &mut dec, |n| {
-                self.take_buf(n)
-            });
+            let until = self.until_for(i, data.len());
+            let res = decode_candidate_until(
+                data,
+                self.cands[i],
+                until,
+                self.levels[i],
+                k,
+                &mut dec,
+                |n| self.take_buf(n),
+                |v| self.recycle(v),
+            );
             self.publish(i, res, false);
         }
     }
@@ -684,22 +902,25 @@ fn decode_into_inner(
         loop {
             match walk.try_next(pool_ref) {
                 NextStep::Done(done) => {
-                    delivered += done.bytes.len() as u64;
+                    delivered += done.len as u64;
                     blocks_delivered += 1;
-                    sink(&done.bytes);
+                    sink(done.slice());
                     pool_ref.recycle(done.bytes);
                 }
                 NextStep::Eof => return true,
                 NextStep::Fallback => return false,
                 NextStep::Waiting(need_i) => {
                     if let Some(j) = pool_ref.try_claim_work() {
-                        let res = decode_candidate(
+                        let until = pool_ref.until_for(j, data.len());
+                        let res = decode_candidate_until(
                             data,
                             pool_ref.cands[j],
+                            until,
                             pool_ref.levels[j],
                             k,
                             &mut dec,
                             |n| pool_ref.take_buf(n),
+                            |v| pool_ref.recycle(v),
                         );
                         pool_ref.publish(j, res, true);
                     } else {
@@ -788,15 +1009,21 @@ impl<D: AsRef<[u8]> + Clone + Send + Sync + 'static> Lent<D> {
     }
 
     pub(crate) fn cur(&self) -> &[u8] {
-        self.cur.as_ref().map_or(&[], |d| &d.bytes)
+        self.cur.as_ref().map_or(&[], Done::slice)
     }
 
-    pub(crate) fn next(&mut self) -> Result<Option<&[u8]>, u64> {
+    /// Immediately recycle `cur` back to the LIFO pool once its bytes have been copied out
+    /// (`Read::read`), keeping the hot buffer available while the caller consumes its own buffer.
+    pub(crate) fn release_cur(&mut self) {
         if let Some(d) = self.cur.take() {
             if let Some(ref pool) = self.pool {
                 pool.recycle(d.bytes);
             }
         }
+    }
+
+    pub(crate) fn next(&mut self) -> Result<Option<&[u8]>, u64> {
+        self.release_cur();
         if self.fell_back {
             return Err(self.delivered);
         }
@@ -808,8 +1035,8 @@ impl<D: AsRef<[u8]> + Clone + Send + Sync + 'static> Lent<D> {
         loop {
             match self.walk.try_next(pool) {
                 NextStep::Done(d) => {
-                    self.delivered += d.bytes.len() as u64;
-                    return Ok(Some(&self.cur.insert(d).bytes));
+                    self.delivered += d.len as u64;
+                    return Ok(Some(self.cur.insert(d).slice()));
                 }
                 NextStep::Eof => {
                     self.stop();
@@ -822,13 +1049,17 @@ impl<D: AsRef<[u8]> + Clone + Send + Sync + 'static> Lent<D> {
                 }
                 NextStep::Waiting(need_i) => {
                     if let Some(j) = pool.try_claim_work() {
-                        let res = decode_candidate(
-                            pool.data.as_ref(),
+                        let data = pool.data.as_ref();
+                        let until = pool.until_for(j, data.len());
+                        let res = decode_candidate_until(
+                            data,
                             pool.cands[j],
+                            until,
                             pool.levels[j],
                             k,
                             &mut self.decoder,
                             |n| pool.take_buf(n),
+                            |v| pool.recycle(v),
                         );
                         pool.publish(j, res, true);
                     } else {

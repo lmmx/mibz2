@@ -1,0 +1,251 @@
+{
+  "schema": "streaming-resource-ledger/v1",
+  "base_release": "v0.5.41",
+  "target": "8.00 GB/s on ordinary public streaming reader (BzReader::parallel + Read), Wikidata x1, unrestricted 10 threads, physical i9-10900K",
+  "i9_receipts": {
+    "stream_0541": {
+      "t1_wall_ms": 210.7,
+      "t10_wall_ms": 39.35,
+      "t10_last_byte_ms": 38.351,
+      "t10_drop_ms": 0.999,
+      "t10_gb_s": 5.329,
+      "t10_cpu_ms": 235.25,
+      "t10_rss_mib": 36.09,
+      "t12_unpinned_wall_ms": 45.3,
+      "t12_unpinned_gb_s": 4.629
+    },
+    "inmem_0541": {
+      "x1_10t_inmem_mbps": 6141.5,
+      "x1_10t_inmem_ms": 34.145,
+      "x1_10t_inmem_lent_mbps": 6914.5,
+      "x1_10t_inmem_lent_ms": 30.328,
+      "x1_10t_mem_mbps": 5496.8,
+      "x1_10t_mem_ms": 38.15,
+      "x1_10t_mem_lent_mbps": 5521.1,
+      "x1_10t_mem_lent_ms": 37.982,
+      "x1_10t_rss_ratio": {
+        "read": 1.4035,
+        "lent": 1.4321
+      },
+      "x1_10t_cpu_ratio": {
+        "read": 1.1437,
+        "lent": 1.1375
+      },
+      "x4_10t_inmem_mbps": 6916.7,
+      "x4_10t_inmem_ms_per_x1": 30.318,
+      "x4_10t_inmem_lent_mbps": 7939.8,
+      "x4_10t_inmem_lent_ms_per_x1": 26.411,
+      "x1_8t_inmem_mbps": 6226.4,
+      "x4_8t_inmem_mbps": 6914.4
+    },
+    "inmem_0538_pre_settled_ranks": {
+      "x1_10t_inmem_mbps": 6321.9,
+      "x1_10t_inmem_ms": 33.17,
+      "x1_10t_inmem_lent_mbps": 6906.7,
+      "x1_10t_inmem_lent_ms": 30.362,
+      "x4_10t_inmem_mbps": 7207.9,
+      "x4_10t_inmem_ms_per_x1": 29.093,
+      "x4_10t_inmem_lent_mbps": 7761.5,
+      "x4_10t_inmem_lent_ms_per_x1": 27.018
+    },
+    "decode_parallel_0541": {
+      "x1_10t_read_ms": 4.176,
+      "x1_10t_api_ms": 30.595,
+      "x1_10t_verify_ms": 14.724,
+      "x1_10t_wall_ms": 60.35,
+      "x1_10t_cpu_ms": 299.25,
+      "x4_10t_api_ms_per_x1": 27.013,
+      "x4_10t_gb_s": 7.763
+    },
+    "i9_physics": {
+      "ghz_1t": 5.294,
+      "ghz_10t": 4.881,
+      "huff_syms_x1": 24978868,
+      "huff_cyc_per_sym_1t": 6.728,
+      "first_touch_kcyc_per_page_10w": 4270,
+      "l3_ns_1m_8c": 12.79,
+      "l3_ns_1m_10c": 21.27
+    }
+  },
+  "reconciliation": {
+    "target_wall_ms": 26.213,
+    "baseline_wall_ms": 39.35,
+    "gap_to_8gbs_ms": 13.137,
+    "gap_to_8gbs_pct": 33.39,
+    "serial_huffman_i9_floor_ms": 34.43,
+    "serial_huffman_ceiling_gb_s": 6.09,
+    "measured_contract_gaps_ms": {
+      "stream_x1_minus_inmem_lent_x4": 12.939,
+      "stream_x1_minus_inmem_lent_x1": 9.022,
+      "inmem_lent_x1_minus_x4_fixed_startup_ms": 3.917,
+      "inmem_read_minus_lent_x1_ms": 3.817,
+      "inmem_read_minus_lent_x4_ms": 3.907,
+      "settled_ranks_0539_l3_cliff_on_read_x4_ms": 1.832,
+      "settled_ranks_0539_l3_cliff_on_read_x1_ms": 1.009
+    },
+    "reconciled_components_of_39_35ms": {
+      "1_steady_10core_decode_no_joined": 26.41,
+      "2_fixed_x1_startup_first_touch_ramp_drain": 3.92,
+      "   2a_machine_here_sysfs": 0.85,
+      "   2b_thread_spawn": 0.35,
+      "   2c_worker_and_pool_first_touch": 1.6,
+      "   2d_ramp_and_tail_drain": 1.12,
+      "3_read_copy_and_0539_l3_cliff": 3.81,
+      "   3a_read_copy_and_caller_core_loss": 2.81,
+      "   3b_0539_q_queues_l3_eviction_cliff": 1.0,
+      "4_serial_scanner_and_6w_cap_vs_inmem": 4.01,
+      "5_file_read_exposed_and_drop_teardown": 1.2,
+      "   5a_drop_teardown_measured": 0.999,
+      "   5b_file_open_and_first_chunk_exposed": 0.201,
+      "sum_check_ms": 39.35
+    }
+  },
+  "frozen_forecasts": {
+    "levers": [
+      {
+        "id": "L1_unified_streaming_pool",
+        "name": "Unified progressive streaming block pool (512 KiB chunks, parallel decode, capped-C=6 fallback walks, zero sacrificial StreamDecoder)",
+        "removes": "Serial Huffman 34.3 ms floor + 6W cap; replaces 4 MiB first-chunk stall with 256-512 KiB (~9-18 blocks in <0.15 ms); eliminates PR #3923's sacrificial StreamDecoder spawn & text handover penalty",
+        "wall_delta_ms": {
+          "point": -4.3,
+          "low": -5.2,
+          "high": -3.4
+        },
+        "vs_unpinned_10t_extra_ms": "If baseline unpinned 10T is ~40-44 ms, L1 saves an extra ~1-4 ms on top",
+        "counters": {
+          "active_decode_cores": "6 -> 10",
+          "huffman_serial_floor_ms": "34.3 -> 3.4 (10-way parallel)",
+          "text_fallback_concurrent_walks": "capped at <= 6 (L3-safe, no text/pattern cliff)"
+        }
+      },
+      {
+        "id": "L2_joined_front_settled",
+        "name": "Compose src/joined::Front (AVX2/BMI2 fused Huffman lane + dense rank front-end) directly into streaming OpenCells settled-ranks path",
+        "removes": "-460.8M decode Ir (-20.64% on Wikidata x1, #4171 Callgrind), eliminates separate SymBuf materialization + separate runs::ranks pass on 231/233 Open blocks",
+        "wall_delta_ms": {
+          "point": -3.1,
+          "low": -3.8,
+          "high": -2.4
+        },
+        "derivation": "7.1% fresh x4 gain (#4171) where 15-20% of wall is demand-zero page faults -> ~8.8% on recycled-buffer compute (~26.4 ms * 0.117 * (1-0.1641) ~ 2.6-3.4 ms)",
+        "counters": {
+          "decode_Ir_delta_pct": "-18% to -21%",
+          "syms_rw_traffic_delta": "-480 KB/Open-block eliminated on dense path",
+          "cpu_delta_pct": "-10% to -14% vs non-joined pool"
+        }
+      },
+      {
+        "id": "L3_storage_effects_queue_out_overlay_and_tight_l3_window",
+        "name": "Storage-effects queues-in-out overlay + tight L3-resident ready window (WINDOW=16, READY_CAP=6 MiB) + immediate buffer recycle after Read::read copy",
+        "removes": "1.16 MiB/worker separate q.queues buffer (11.6 MiB across 10W), cuts 10W working set from ~59.5 MiB -> ~17.3 MiB (fits 20 MiB L3!), CFAR projects -48% to -65% DRAM fills and -76% to -95% writebacks; eliminates ~3,000-5,000 minor page faults on x1",
+        "wall_delta_ms": {
+          "point": -2.9,
+          "low": -3.8,
+          "high": -2.0
+        },
+        "derivation": "Recovers 0.5.39 L3 cliff (~1.0-1.8 ms on Read) + cuts ~4,000 minflt (~0.7 ms wall) + keeps ready blocks L3-hot for Read::read copy (~0.8-1.2 ms)",
+        "counters": {
+          "cfar_i9_dram_writebacks": "-76% to -95%",
+          "minflt_delta_10w": "-30% to -45%",
+          "rss_10w_mib": "<= 36 MiB (at or below 0.5.41 streaming baseline 36.1 MiB!)"
+        }
+      },
+      {
+        "id": "L4_fast_machine_discovery_and_teardown",
+        "name": "Deduplicate Machine::here() sysfs topology reads (120+ opens -> single-pass / cached) + fast EOF worker exit before drop()",
+        "removes": "3x redundant /sys/devices/system/cpu/cpuN/topology/* walks (~0.6-0.8 ms on fresh process) + hides worker join/drop latency behind consumer hashing last block (~0.4-0.6 ms)",
+        "wall_delta_ms": {
+          "point": -1.1,
+          "low": -1.5,
+          "high": -0.7
+        },
+        "counters": {
+          "machine_here_ms_vm": "0.80 ms -> <= 0.25 ms",
+          "drop_teardown_ms": "1.00 ms -> <= 0.50 ms"
+        }
+      },
+      {
+        "id": "L5_delivery_copy_reduction_and_direct_buf",
+        "name": "Caller-assisted direct-into-buf decode + immediate non-blocking delivery prioritization (never commit caller to a 0.8 ms future block while frontier block is nearly ready / minimize Read copy stalls)",
+        "removes": "Reduces Read::read copy overhead & caller-starvation stall (2.81 ms pre-0.5.39 Read-vs-Lent gap -> target <= 1.2 ms)",
+        "wall_delta_ms": {
+          "point": -1.5,
+          "low": -2.2,
+          "high": -0.8
+        },
+        "counters": {
+          "copied_bytes_delta": "-10% to -25% direct-into-buf blocks",
+          "read_vs_lent_gap_ms": "3.81 ms -> <= 1.2-1.5 ms (together with L3)"
+        }
+      }
+    ],
+    "composed_i9_wikidata_x1_10t": {
+      "baseline_ms": 39.35,
+      "baseline_gb_s": 5.329,
+      "target_ms": 26.213,
+      "target_gb_s": 8.0,
+      "raw_sum_delta_ms": {
+        "point": -12.9,
+        "low": -16.5,
+        "high": -9.3
+      },
+      "damped_delta_ms": {
+        "point": -12.21,
+        "low": -15.93,
+        "high": -8.59
+      },
+      "predicted_wall_ms": {
+        "point": 27.14,
+        "low": 23.42,
+        "high": 30.76
+      },
+      "predicted_gb_s": {
+        "point": 7.73,
+        "optimistic": 8.96,
+        "conservative": 6.82
+      },
+      "predicted_ratio_vs_0541": {
+        "point": 0.6897,
+        "low": 0.595,
+        "high": 0.7817
+      }
+    },
+    "vm_4cpu_verification_forecast": {
+      "baseline_mibz2_t4_wall_ms": 146.5,
+      "predicted_candidate_t4_wall_ms": {
+        "point": 108.0,
+        "range": [
+          100.0,
+          116.0
+        ]
+      },
+      "predicted_ratio_t4": {
+        "point": 0.737,
+        "range": [
+          0.68,
+          0.79
+        ]
+      },
+      "predicted_decode_Ir_reduction_pct": {
+        "point": -19.5,
+        "range": [
+          -22.0,
+          -16.0
+        ]
+      },
+      "predicted_minflt_reduction_pct": {
+        "point": -20.0,
+        "range": [
+          -35.0,
+          -10.0
+        ]
+      },
+      "predicted_rss_mib_t4": {
+        "range": [
+          24.0,
+          32.0
+        ]
+      }
+    }
+  }
+}

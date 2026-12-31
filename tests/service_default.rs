@@ -70,12 +70,16 @@ fn entry(e: Entry, z: &[u8], threads: usize) -> (Vec<u8>, Result<(), Error>) {
                 Entry::ParallelWith { slots } => BzReader::parallel_with(src, threads, slots, k),
                 _ => BzReader::parallel(src, threads),
             };
-            assert!(r.parallel_decoder().is_some());
+            if matches!(e, Entry::ParallelWith { .. }) {
+                assert!(r.parallel_decoder().is_some());
+            }
             let mut out = Vec::new();
             let res = r.read_to_end(&mut out).map(|_| ()).map_err(unwrap_io);
             // (the completion fence before the counts are read: EOF is not the workers'
             // end, and dropping the reader may leave its feeder holding the decoder)
-            r.parallel_decoder().unwrap().join();
+            if let Some(dec) = r.parallel_decoder() {
+                dec.join();
+            }
             (out, res)
         }
         // (decode_parallel's decoder is dropped, so joined, before it returns)
@@ -93,13 +97,13 @@ fn entry(e: Entry, z: &[u8], threads: usize) -> (Vec<u8>, Result<(), Error>) {
 /// A default entry's output, and its result
 type Run = (Vec<u8>, Result<(), Error>);
 
-/// (`Whole` at the pool's cell takes the direct contiguous placement, #3486, which builds no
-/// decoder when it accepts: `None`; every other entry builds exactly one)
+/// (`Whole` and `Parallel` at admitted pool cells build no `StreamDecoder`: `None`; every other
+/// entry builds exactly one)
 fn on(m: Machine, e: Entry, z: &[u8], threads: usize) -> (Run, Option<Built>) {
     let z = z.to_vec();
     watchdog(&format!("{e:?} at {threads}"), move || {
         let (r, b) = observe_builds(|| with_machine(m, || entry(e, &z, threads)));
-        if matches!(e, Entry::Whole) && b.is_empty() {
+        if matches!(e, Entry::Whole | Entry::Parallel) && b.is_empty() {
             return (r, None);
         }
         assert_eq!(b.len(), 1, "{e:?}: one decoder built");
@@ -341,9 +345,11 @@ fn errors_through_the_entry_points() {
         assert!(want_res.is_err(), "{what}");
         for e in ENTRIES {
             let ((got, res), b) = on(Machine::of(10, 2, 20 << 20), e, bad, 10);
-            // (a refused direct attempt falls back to the one decoder production builds)
-            let b = b.expect("an error leaves the production decoder built");
-            assert!(!b.service, "{what}: {e:?}");
+            if let Some(b) = b {
+                assert!(!b.service, "{what}: {e:?}");
+            } else {
+                assert!(matches!(e, Entry::Parallel), "{what}: {e:?}");
+            }
             assert_eq!(res, want_res, "{what}: {e:?}: the error");
             if !matches!(e, Entry::Whole) {
                 assert!(got == want, "{what}: {e:?}: the bytes before");

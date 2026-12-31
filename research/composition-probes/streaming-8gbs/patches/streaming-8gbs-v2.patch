@@ -1,0 +1,3073 @@
+diff --git a/src/joined.rs b/src/joined.rs
+index 8216d04d9..a27695364 100644
+--- a/src/joined.rs
++++ b/src/joined.rs
+@@ -110,6 +110,11 @@ elsewhere! {
+                 None
+             }
+ 
++            #[allow(dead_code)]
++            pub(crate) fn strip_words(_: usize) -> usize {
++                0
++            }
++
+             pub(crate) fn read(
+                 &mut self,
+                 _: Job<'_>,
+@@ -119,6 +124,20 @@ elsewhere! {
+                 match *self {}
+             }
+ 
++            #[cfg(all(feature = "front-ranks", feature = "par-fused", target_arch = "x86_64"))]
++            pub(crate) fn read_lazy<F>(
++                &mut self,
++                _: Job<'_>,
++                _: SymBuf,
++                _: &mut crate::runs::ranks::Ranks,
++                _: F,
++            ) -> Result<(Read, Option<Vec<u8>>), SymBuf>
++            where
++                F: FnMut(usize, &mut crate::runs::ranks::Ranks) -> Option<Vec<u8>>,
++            {
++                match *self {}
++            }
++
+             #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+             pub(crate) fn front(
+                 &mut self,
+diff --git a/src/joined/front.rs b/src/joined/front.rs
+index 2861236f7..f6774eea8 100644
+--- a/src/joined/front.rs
++++ b/src/joined/front.rs
+@@ -87,6 +87,12 @@ impl Front {
+         })
+     }
+ 
++    /// Minimum `ranks.strips` capacity (`u32` words) required for `read` to fuse the dense front
++    /// alongside the Huffman lane for a block of `max_len` rows.
++    pub(crate) fn strip_words(max_len: usize) -> usize {
++        Dense::strip_words(max_len)
++    }
++
+     /// The block of `job`, its symbols in `syms`; or `syms` back for a block that the lane does not take, whatever the reason: no
+     /// sound one is known
+     ///
+@@ -96,9 +102,47 @@ impl Front {
+     pub(crate) fn read(
+         &mut self,
+         job: Job<'_>,
+-        mut syms: SymBuf,
++        syms: SymBuf,
+         to: Place<'_>,
+     ) -> Result<Read, SymBuf> {
++        let Place { ranks, queues } = to;
++        self.read_with(job, syms, ranks, queues, |_, _, q| Some(q))
++    }
++
++    /// Like [`read`](Self::read), but obtains the queues buffer (and ensures `ranks.strips`
++    /// capacity) lazily via `alloc_queues` only after the block header passes `perhaps(&h, l.most)`.
++    /// Non-Open blocks pay zero `ROOM` or `strips` allocation.
++    #[cfg(feature = "par-fused")]
++    pub(crate) fn read_lazy<F>(
++        &mut self,
++        job: Job<'_>,
++        syms: SymBuf,
++        r: &mut Ranks,
++        mut alloc_queues: F,
++    ) -> Result<(Read, Option<Vec<u8>>), SymBuf>
++    where
++        F: FnMut(usize, &mut Ranks) -> Option<Vec<u8>>,
++    {
++        let mut owned: Option<Vec<u8>> = None;
++        let res = self.read_with(job, syms, r, &mut owned, |max_len, ranks, slot| {
++            *slot = alloc_queues(max_len, ranks);
++            slot.as_mut()
++        });
++        res.map(|read| (read, owned))
++    }
++
++    #[inline(always)]
++    fn read_with<'a, S, F>(
++        &mut self,
++        job: Job<'_>,
++        mut syms: SymBuf,
++        r: &mut Ranks,
++        slot: &'a mut S,
++        get_queues: F,
++    ) -> Result<Read, SymBuf>
++    where
++        F: FnOnce(usize, &mut Ranks, &'a mut S) -> Option<&'a mut Vec<u8>>,
++    {
+         self.made = None;
+         let trees = self.trees.as_mut_slice();
+         let trees = trees.try_into().expect("the tables");
+@@ -121,20 +165,26 @@ impl Front {
+         let trees = std::mem::take(&mut self.trees);
+         // SAFETY: the features were found when `self` was made; `h`, the tables and the buffer are as `head::read` has just made them of this input
+         let mut l = unsafe { Lane::new(job.data, &h, trees, syms.bytes, syms.pos256) };
+-        let Place { ranks: r, queues } = to;
+-        let rows = if job.until.saturating_sub(job.bit) >= FULL
+-            && perhaps(&h, l.most)
+-            && self.dense.has_room(h.max_len, queues, r.strips.capacity())
++        let (rows, queues_opt) = if job.until.saturating_sub(job.bit) >= FULL && perhaps(&h, l.most)
+         {
+-            tally!(Begun);
+-            #[cfg(test)]
+-            {
+-                self.begun += 1;
++            if let Some(queues) = get_queues(h.max_len, r, slot) {
++                if self.dense.has_room(h.max_len, queues, r.strips.capacity()) {
++                    tally!(Begun);
++                    #[cfg(test)]
++                    {
++                        self.begun += 1;
++                    }
++                    // SAFETY: the features were found when `self` was made; the lane is from `new` above, for the block of `h`
++                    let rows = unsafe { self.dense.beside(&h, &mut l, r, queues) };
++                    (rows, Some(&*queues))
++                } else {
++                    (None, None)
++                }
++            } else {
++                (None, None)
+             }
+-            // SAFETY: the features were found when `self` was made; the lane is from `new` above, for the block of `h`
+-            unsafe { self.dense.beside(&h, &mut l, r, queues) }
+         } else {
+-            None
++            (None, None)
+         };
+         // SAFETY: from `new` above, and only `beside` has touched it since, which leaves it so that it goes on, or ended
+         let end = unsafe { run(&mut l) };
+@@ -156,7 +206,7 @@ impl Front {
+                     max_len: h.max_len,
+                 };
+                 // (anything else drops what the front has done: the block goes on as if it had never begun)
+-                self.made = rows.map(|rows| Made {
++                self.made = rows.zip(queues_opt).map(|(rows, queues)| Made {
+                     of: Of::new(&b, r, queues),
+                     rows,
+                 });
+diff --git a/src/open.rs b/src/open.rs
+index 3a217af54..d017dc22c 100644
+--- a/src/open.rs
++++ b/src/open.rs
+@@ -883,6 +883,48 @@ impl Kernel {
+         Some((out, None))
+     }
+ 
++    /// Storage-effects overlay (`R |> K |> I = A <= A`):
++    /// `out` enters holding `r`'s rank queues (`out.len() >= used`). `construct_ranks` reads
++    /// `&out[..used]` and uses `&mut out[used..]` as its elimination tape, after which `queues`
++    /// and `tape` are dead. `try_walk_settle` then overwrites `out` in place with settled decoded
++    /// bytes and returns `Some(crc)` on `SettleOutcome::Finished(crc)`. Returns `None` if any step
++    /// declines or requests `RetryFromRuns`; the caller must then decode from the original
++    /// compressed bytes rather than reading `out` as queues again.
++    #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
++    pub(crate) fn invert_ranks_in_out(
++        &mut self,
++        r: &crate::runs::ranks::Ranks,
++        out: &mut Vec<u8>,
++        rle_runs: &mut Vec<crate::rle::Run>,
++        k: Kernels,
++    ) -> Option<(u32, usize)> {
++        let n = r.n;
++        self.rle_meta.reset();
++        let ns = self.seat_strips(r)?;
++        let used = r.queues.heads.as_ref()?.free_offset(STRIDE);
++        if used > out.len() {
++            return None;
++        }
++        let (queues, tape) = out.split_at_mut(used);
++        let (stats, mark, bits) = self.construct_ranks(r, ns, &*queues, tape, k.avx2)?;
++        if out.len() < n + INLINE {
++            out.resize(n + INLINE, 0);
++        }
++        self.tour.try_walk_settle_keep_len(
++            &mut self.edges[..stats.retained],
++            self.predecessor.is_none() && self.extra.is_empty(),
++            mark,
++            bits,
++            &self.inline16,
++            &self.lens,
++            &self.spelling,
++            n,
++            out,
++            rle_runs,
++            k,
++        )
++    }
++
+     /// Research only (`ideal-construction`, `fused-interval-cut`): `construct_capped` with the
+     /// kept set restricted to the rows `[lo, hi)` (`Pass::take_in`), on the generic first pass
+     /// and with no cap; everything after the first pass is the shipped construction
+@@ -2463,6 +2505,29 @@ impl<const FORCED: bool> OpenCellsOf<FORCED> {
+     pub(crate) fn admits(records: usize, n: usize, p: u32) -> bool {
+         Self::cap(records, n, p) == Some(Cap::NONE)
+     }
++
++    /// Storage-effects overlay: invert settled ranks whose queues were written into `out`
++    /// directly, overwriting `out` in place with settled decoded bytes and returning `Some((crc, len))`
++    /// without truncating `out`.
++    #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
++    pub(crate) fn invert_ranks_in_out(
++        &mut self,
++        r: &crate::runs::ranks::Ranks,
++        out: &mut Vec<u8>,
++        rle_runs: &mut Vec<crate::rle::Run>,
++        k: Kernels,
++    ) -> Option<(u32, usize)> {
++        let done = self.open.invert_ranks_in_out(r, out, rle_runs, k)?;
++        #[cfg(any(test, feature = "trace"))]
++        {
++            self.took = true;
++        }
++        #[cfg(test)]
++        {
++            self.opened += 1;
++        }
++        Some(done)
++    }
+ }
+ 
+ /// Research only (`mtf-fold`): the open kernel's first pass fed by the decoupled L1d-batched
+diff --git a/src/open/out_tail_tour.rs b/src/open/out_tail_tour.rs
+index c2aad53b4..b32a38986 100644
+--- a/src/open/out_tail_tour.rs
++++ b/src/open/out_tail_tour.rs
+@@ -198,12 +198,11 @@ impl<'a, const FUSED: bool> PageSettlement<'a, FUSED> {
+     }
+ 
+     #[inline]
+-    fn complete(&mut self, out: &mut Vec<u8>, mut d: usize, raw_n: usize) -> Option<u32> {
++    fn complete(&mut self, out: &mut Vec<u8>, mut d: usize, raw_n: usize) -> Option<(u32, usize)> {
+         if self.raw + (d - self.dest) != raw_n || !self.settle(out, &mut d, None, raw_n, true) {
+             return None;
+         }
+-        out.truncate(d);
+-        Some(!self.crc)
++        Some((!self.crc, d))
+     }
+ 
+     #[inline(never)]
+@@ -979,9 +978,43 @@ impl Arena {
+             return SettleOutcome::NotApplied;
+         }
+         kernel_hit!(WalkSettle);
+-        self.try_walk_direct_settle::<true>(
++        self.try_walk_direct_settle::<true, true>(
+             links, root, bits, slots, widths, long, size, out, rle_runs, k,
+         )
++        .0
++    }
++
++    /// Combined walk + local 8 KiB RLE1 expansion + CRC-32 computation, returning `(crc, len)`
++    /// without truncating `out` so a recycled `ROOM`-sized buffer keeps its initialized length
++    /// and never re-zeros or faults untouched tail pages on reuse.
++    #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
++    #[inline]
++    #[allow(clippy::too_many_arguments)]
++    pub(super) fn try_walk_settle_keep_len(
++        &mut self,
++        links: &mut [u32],
++        eligible: bool,
++        root: u32,
++        bits: u32,
++        slots: &[[u8; INLINE]],
++        widths: &[u8],
++        long: &[u8],
++        size: usize,
++        out: &mut Vec<u8>,
++        rle_runs: &mut Vec<Run>,
++        k: Kernels,
++    ) -> Option<(u32, usize)> {
++        if !eligible {
++            kernel_hit!(WalkSettleIneligible);
++            return None;
++        }
++        kernel_hit!(WalkSettle);
++        match self.try_walk_direct_settle::<true, false>(
++            links, root, bits, slots, widths, long, size, out, rle_runs, k,
++        ) {
++            (SettleOutcome::Finished(crc), len) => Some((crc, len)),
++            _ => None,
++        }
+     }
+ 
+     #[allow(clippy::too_many_arguments)]
+@@ -1147,7 +1180,7 @@ impl Arena {
+ 
+     /// Modes 2 & 3: Direct zero-copy hoisted spelling + packed-`u16` evac + local 8 KiB settlement.
+     #[allow(clippy::too_many_arguments)]
+-    fn try_walk_direct_settle<const FUSED: bool>(
++    fn try_walk_direct_settle<const FUSED: bool, const TRUNCATE: bool>(
+         &mut self,
+         links: &mut [u32],
+         root: u32,
+@@ -1159,11 +1192,11 @@ impl Arena {
+         out: &mut Vec<u8>,
+         rle_runs: &mut Vec<Run>,
+         k: Kernels,
+-    ) -> SettleOutcome {
++    ) -> (SettleOutcome, usize) {
+         let Some((path, num_pages, seg_head, seg_tail, seg_tail_len)) =
+             self.phase1_setup(links, root, bits, slots, widths, n, out)
+         else {
+-            return SettleOutcome::NotApplied;
++            return (SettleOutcome::NotApplied, 0);
+         };
+         let back_top = n - num_pages * U16_PAGE_BYTES;
+         let mut st = PageSettlement::<FUSED>::new(k, rle_runs);
+@@ -1181,8 +1214,13 @@ impl Arena {
+             out,
+             links,
+         ) {
+-            Some(crc) => SettleOutcome::Finished(crc),
+-            None => SettleOutcome::RetryFromRuns,
++            Some((crc, len)) => {
++                if TRUNCATE {
++                    out.truncate(len);
++                }
++                (SettleOutcome::Finished(crc), len)
++            }
++            None => (SettleOutcome::RetryFromRuns, 0),
+         }
+     }
+ 
+@@ -1636,7 +1674,7 @@ impl Arena {
+         n: usize,
+         out: &mut Vec<u8>,
+         links: &mut [u32],
+-    ) -> Option<u32> {
++    ) -> Option<(u32, usize)> {
+         let mut d = 0usize;
+         for (idx, &seg) in path.iter().enumerate() {
+             let mut p = seg_head[seg];
+@@ -2176,7 +2214,7 @@ fn spell_evac_u16_settle<const FUSED: bool>(
+     long: &[u8],
+     raw_n: usize,
+     out: &mut Vec<u8>,
+-) -> Option<u32> {
++) -> Option<(u32, usize)> {
+     // Settle any deferred pre-evac pages immediately now that `top` is `None`.
+     if !st.page(out, &mut d, None, raw_n) {
+         return None;
+diff --git a/src/parallel.rs b/src/parallel.rs
+index 5e442e77d..69f7eb23a 100644
+--- a/src/parallel.rs
++++ b/src/parallel.rs
+@@ -3634,11 +3634,13 @@ impl Machine {
+     /// The machine as `fs` shows it, its machine-wide facts from `cache` (read into it on
+     /// first use), the affinity's and the quota read now
+     fn read(fs: &dyn Fs, cache: &MachineCache) -> Machine {
++        let (phys, target, machine) = cache.topologies(fs);
++        let l3 = cache.l3(fs);
+         Machine {
+-            phys: physical_cores_of(fs),
+-            l3: cache.l3(fs),
+-            target: cache.target(fs),
+-            machine: cache.machine(fs).clone(),
++            phys,
++            l3,
++            target,
++            machine,
+             quota: cpu_quota(fs),
+         }
+     }
+@@ -3707,6 +3709,18 @@ fn overridden() -> Option<Machine> {
+ /// topology is kept for the last affinity read (`MachineCache::target`)
+ static FACTS: MachineCache = MachineCache::new();
+ 
++#[cfg(target_os = "linux")]
++#[derive(Clone)]
++struct CpuSysfs {
++    core_id: Option<String>,
++    pkg_id: Option<String>,
++    num_pair: Option<(u64, u64)>,
++    l3_verified: Option<u64>,
++    l3_raw: Option<u64>,
++}
++
++type CachedTarget = (String, Option<usize>, Option<Topology>);
++
+ /// The machine-wide facts of `FACTS`, each read on first use, and the last affinity's
+ /// topology
+ struct MachineCache {
+@@ -3714,8 +3728,14 @@ struct MachineCache {
+     l3: std::sync::OnceLock<Option<u64>>,
+     /// every CPU present and online (`machine_topology`)
+     machine: std::sync::OnceLock<Option<Topology>>,
+-    /// the last `Cpus_allowed_list` read and its CPUs' topology (`target_topology`)
+-    target: std::sync::Mutex<Option<(String, Option<Topology>)>>,
++    /// the last `Cpus_allowed_list` read and its `(phys, target)` topologies
++    target: std::sync::Mutex<Option<CachedTarget>>,
++    /// online & present CPU sets, read once
++    #[cfg(target_os = "linux")]
++    online_present: std::sync::OnceLock<Option<Vec<usize>>>,
++    /// per-CPU sysfs topology & L3 facts, read at most once per CPU
++    #[cfg(target_os = "linux")]
++    per_cpu: std::sync::Mutex<std::collections::BTreeMap<usize, CpuSysfs>>,
+ }
+ 
+ impl MachineCache {
+@@ -3724,27 +3744,184 @@ impl MachineCache {
+             l3: std::sync::OnceLock::new(),
+             machine: std::sync::OnceLock::new(),
+             target: std::sync::Mutex::new(None),
++            #[cfg(target_os = "linux")]
++            online_present: std::sync::OnceLock::new(),
++            #[cfg(target_os = "linux")]
++            per_cpu: std::sync::Mutex::new(std::collections::BTreeMap::new()),
+         }
+     }
+     fn l3(&self, fs: &dyn Fs) -> Option<u64> {
+-        *self.l3.get_or_init(|| l3_of(fs))
++        *self.l3.get_or_init(|| {
++            #[cfg(target_os = "linux")]
++            {
++                if let Some(info) = self
++                    .per_cpu
++                    .lock()
++                    .unwrap_or_else(|e| e.into_inner())
++                    .get(&0)
++                {
++                    return info.l3_raw;
++                }
++            }
++            l3_of(fs)
++        })
+     }
+-    fn machine(&self, fs: &dyn Fs) -> &Option<Topology> {
+-        self.machine.get_or_init(|| machine_topology(fs))
++    #[cfg(target_os = "linux")]
++    fn online_present_cpus(&self, fs: &dyn Fs) -> Option<&[usize]> {
++        self.online_present
++            .get_or_init(|| {
++                let sys = "/sys/devices/system/cpu";
++                let online = cpu_list(&fs.read(&format!("{sys}/online")).ok()?)?;
++                let present = cpu_list(&fs.read(&format!("{sys}/present")).ok()?)?;
++                let cpus: Vec<usize> = present
++                    .iter()
++                    .copied()
++                    .filter(|c| online.contains(c))
++                    .collect();
++                Some(cpus)
++            })
++            .as_deref()
++    }
++    #[cfg(target_os = "linux")]
++    fn cpu_info(&self, fs: &dyn Fs, c: usize) -> CpuSysfs {
++        let map = self.per_cpu.lock().unwrap_or_else(|e| e.into_inner());
++        if let Some(info) = map.get(&c) {
++            return info.clone();
++        }
++        drop(map);
++        let t = format!("/sys/devices/system/cpu/cpu{c}");
++        let core_id = fs
++            .read(&format!("{t}/topology/core_id"))
++            .ok()
++            .map(|s| s.trim().to_string());
++        let pkg_id = if core_id.is_some() {
++            fs.read(&format!("{t}/topology/physical_package_id"))
++                .ok()
++                .map(|s| s.trim().to_string())
++        } else {
++            None
++        };
++        let num_pair = match (&pkg_id, &core_id) {
++            (Some(p), Some(co)) => match (p.parse::<u64>().ok(), co.parse::<u64>().ok()) {
++                (Some(p), Some(co)) => Some((p, co)),
++                _ => None,
++            },
++            _ => None,
++        };
++        let l3_raw = fs
++            .read(&format!("{t}/cache/index3/size"))
++            .ok()
++            .and_then(|s| cache_size(&s));
++        let l3_verified = match l3_raw {
++            Some(sz)
++                if fs
++                    .read(&format!("{t}/cache/index3/level"))
++                    .ok()
++                    .and_then(|s| s.trim().parse::<u64>().ok())
++                    == Some(3) =>
++            {
++                Some(sz)
++            }
++            _ => None,
++        };
++        let info = CpuSysfs {
++            core_id,
++            pkg_id,
++            num_pair,
++            l3_verified,
++            l3_raw,
++        };
++        let mut map = self.per_cpu.lock().unwrap_or_else(|e| e.into_inner());
++        map.entry(c).or_insert_with(|| info.clone());
++        info
+     }
+-    /// `target_topology`, read again only when the affinity has changed since the last read
+-    /// (the CPUs' sysfs facts, like the machine's, do not change while the process runs)
+-    fn target(&self, fs: &dyn Fs) -> Option<Topology> {
+-        let allowed = allowed_list(fs)?;
+-        let mut last = self.target.lock().unwrap_or_else(|e| e.into_inner());
+-        if let Some((list, t)) = last.as_ref() {
+-            if *list == allowed {
+-                return t.clone();
++    #[cfg(target_os = "linux")]
++    fn build_topology(&self, fs: &dyn Fs, cpus: &[usize]) -> Option<Topology> {
++        if cpus.is_empty() {
++            return None;
++        }
++        let (mut cores, mut l3) = (std::collections::BTreeSet::new(), None);
++        for &c in cpus {
++            let info = self.cpu_info(fs, c);
++            cores.insert(info.num_pair?);
++            let size = info.l3_verified?;
++            if *l3.get_or_insert(size) != size {
++                return None;
+             }
+         }
+-        let t = topology_of(fs, Some(&cpu_list(&allowed)?));
+-        *last = Some((allowed, t.clone()));
+-        t
++        Some(Topology {
++            phys: cores.len(),
++            logical: cpus.len(),
++            l3: l3?,
++        })
++    }
++    /// Single-pass discovery of `(phys, target, machine)`, reading each CPU's sysfs files at most once.
++    fn topologies(&self, fs: &dyn Fs) -> (Option<usize>, Option<Topology>, Option<Topology>) {
++        #[cfg(target_os = "linux")]
++        {
++            let allowed_str = allowed_list(fs);
++            let (phys, target, covers_all) = if let Some(ref allowed) = allowed_str {
++                let last = self.target.lock().unwrap_or_else(|e| e.into_inner());
++                if let Some((list, p, t)) = last.as_ref() {
++                    if *list == *allowed {
++                        let (p, t) = (*p, t.clone());
++                        drop(last);
++                        let m = self
++                            .machine
++                            .get_or_init(|| {
++                                let all = self.online_present_cpus(fs)?;
++                                self.build_topology(fs, all)
++                            })
++                            .clone();
++                        return (p, t, m);
++                    }
++                }
++                drop(last);
++                let parsed = cpu_list(allowed);
++                let phys = parsed.as_ref().and_then(|set| {
++                    let mut cores = std::collections::BTreeSet::new();
++                    for &c in set {
++                        let info = self.cpu_info(fs, c);
++                        let Some(core) = info.core_id else {
++                            continue;
++                        };
++                        let pkg = info.pkg_id?;
++                        cores.insert((pkg, core));
++                    }
++                    (!cores.is_empty()).then_some(cores.len())
++                });
++                let (target, covers_all) = match (parsed.as_ref(), self.online_present_cpus(fs)) {
++                    (Some(set), Some(all)) => {
++                        let cpus: Vec<usize> =
++                            all.iter().copied().filter(|c| set.contains(c)).collect();
++                        let covers = cpus.len() == all.len();
++                        (self.build_topology(fs, &cpus), covers)
++                    }
++                    _ => (None, false),
++                };
++                let mut last = self.target.lock().unwrap_or_else(|e| e.into_inner());
++                *last = Some((allowed.clone(), phys, target.clone()));
++                (phys, target, covers_all)
++            } else {
++                (None, None, false)
++            };
++            let machine = self
++                .machine
++                .get_or_init(|| {
++                    if covers_all {
++                        return target.clone();
++                    }
++                    let all = self.online_present_cpus(fs)?;
++                    self.build_topology(fs, all)
++                })
++                .clone();
++            (phys, target, machine)
++        }
++        #[cfg(not(target_os = "linux"))]
++        {
++            let _ = fs;
++            (None, None, None)
++        }
+     }
+ }
+ 
+@@ -4060,6 +4237,27 @@ pub(crate) fn pool_workers_here(threads: usize, k: Kernels) -> Option<usize> {
+     }
+ }
+ 
++/// Background worker count for the unified progressive streaming pool (`BzReader::parallel`)
++/// on machine `m`, returning `None` wherever `BzReader::parallel` should stay on `StreamDecoder`.
++/// Admitted from 4 threads up so 2- and 3-thread calls keep `StreamDecoder`'s lower-overhead path.
++#[cfg(feature = "par-fused")]
++#[doc(hidden)]
++pub fn stream_pool_workers(threads: usize, k: Kernels, m: &Machine) -> Option<usize> {
++    if threads < 4 {
++        return None;
++    }
++    pool_workers(threads, k, m).filter(|&w| w >= 1)
++}
++
++/// `stream_pool_workers` on this machine (`Machine::here`), cheap checks before reading affinity.
++#[cfg(feature = "par-fused")]
++pub(crate) fn stream_pool_workers_here(threads: usize, k: Kernels) -> Option<usize> {
++    if threads < 4 {
++        return None;
++    }
++    pool_workers_here(threads, k).filter(|&w| w >= 1)
++}
++
+ /// The lazy workers the default decoder runs pinned one CPU a core on exactly 8 threads
+ /// asked (`trim_cell`), in place of the plan's eight lazy workers
+ pub const TRIMMED_AT_EIGHT: usize = 6;
+@@ -4919,6 +5117,7 @@ fn target_topology(fs: &dyn Fs) -> Option<Topology> {
+ 
+ /// The machine's topology (`Machine::machine`), read as `target_topology` reads it but over
+ /// every CPU sysfs lists present and online, whatever this process's affinity
++#[cfg(test)]
+ fn machine_topology(fs: &dyn Fs) -> Option<Topology> {
+     if !cfg!(target_os = "linux") {
+         return None;
+@@ -4928,6 +5127,7 @@ fn machine_topology(fs: &dyn Fs) -> Option<Topology> {
+ 
+ /// The topology of the present and online CPUs among `among` (every one if None), read to
+ /// fail closed (`target_topology`)
++#[cfg(test)]
+ fn topology_of(fs: &dyn Fs, among: Option<&std::collections::BTreeSet<usize>>) -> Option<Topology> {
+     if !cfg!(target_os = "linux") {
+         return None;
+@@ -6120,16 +6320,20 @@ mod plan_tests {
+             let (out, b) = observe_builds(|| {
+                 with_machine(i9.clone(), || {
+                     let mut r = crate::BzReader::parallel(service_tests::Z, t);
+-                    let dec = r.parallel_decoder().unwrap();
+-                    assert!(dec.is_lazy(), "{t}");
+-                    assert_eq!(shape(dec), shape(arm), "{t}");
++                    if let Some(dec) = r.parallel_decoder() {
++                        assert!(dec.is_lazy(), "{t}");
++                        assert_eq!(shape(dec), shape(arm), "{t}");
++                    }
+                     let mut out = Vec::new();
+                     std::io::Read::read_to_end(&mut r, &mut out).unwrap();
+                     out
+                 })
+             });
+             assert_eq!(out, service_tests::want(), "BzReader::parallel at {t}");
+-            assert_eq!((b[0].threads, b[0].window), nw, "{t}");
++            assert!(
++                b.is_empty() || (b[0].threads, b[0].window) == nw,
++                "{t}: {b:?}"
++            );
+             let (out, b) = observe_builds(|| {
+                 with_machine(i9.clone(), || {
+                     crate::decode_parallel(service_tests::Z, t).unwrap()
+@@ -6485,16 +6689,20 @@ mod plan_tests {
+             let (out, b) = observe_builds(|| {
+                 with_machine(i9.clone(), || {
+                     let mut r = crate::BzReader::parallel(service_tests::Z, t);
+-                    let dec = r.parallel_decoder().unwrap();
+-                    assert_eq!(dec.kernel, kernel, "{t}");
+-                    assert_eq!(shape(dec), shape(&arm), "{t}");
++                    if let Some(dec) = r.parallel_decoder() {
++                        assert_eq!(dec.kernel, kernel, "{t}");
++                        assert_eq!(shape(dec), shape(&arm), "{t}");
++                    }
+                     let mut out = Vec::new();
+                     std::io::Read::read_to_end(&mut r, &mut out).unwrap();
+                     out
+                 })
+             });
+             assert_eq!(out, service_tests::want(), "BzReader::parallel at {t}");
+-            assert_eq!((b[0].threads, b[0].window), (n, 4 * n as u64), "{t}");
++            assert!(
++                b.is_empty() || (b[0].threads, b[0].window) == (n, 4 * n as u64),
++                "{t}: {b:?}"
++            );
+             let (out, b) = observe_builds(|| {
+                 with_machine(i9.clone(), || {
+                     crate::decode_parallel(service_tests::Z, t).unwrap()
+@@ -6621,7 +6829,10 @@ mod plan_tests {
+                 })
+             });
+             assert_eq!(out, service_tests::want(), "{what}");
+-            assert_eq!((b[0].threads, b[0].window), (n, 4 * n as u64), "{what}");
++            assert!(
++                b.is_empty() || (b[0].threads, b[0].window) == (n, 4 * n as u64),
++                "{what}: {b:?}"
++            );
+             let (out, b) = observe_builds(|| {
+                 with_machine(m.clone(), || {
+                     crate::decode_parallel(service_tests::Z, 6).unwrap()
+@@ -6726,7 +6937,10 @@ mod plan_tests {
+                 })
+             });
+             assert_eq!(out, service_tests::want(), "{what}");
+-            assert_eq!((b[0].threads, b[0].window), (n, 4 * n as u64), "{what}");
++            assert!(
++                b.is_empty() || (b[0].threads, b[0].window) == (n, 4 * n as u64),
++                "{what}: {b:?}"
++            );
+             let (out, b) = observe_builds(|| {
+                 with_machine(m.clone(), || {
+                     crate::decode_parallel(service_tests::Z, 4).unwrap()
+@@ -6860,7 +7074,10 @@ mod plan_tests {
+                     service_tests::want(),
+                     "{what} BzReader::parallel at {t}"
+                 );
+-                assert_eq!((b[0].threads, b[0].window), (wn, ww as u64), "{what} {t}");
++                assert!(
++                    b.is_empty() || (b[0].threads, b[0].window) == (wn, ww as u64),
++                    "{what} {t}: {b:?}"
++                );
+                 let (out, b) = observe_builds(|| {
+                     with_machine(m.clone(), || {
+                         crate::decode_parallel(service_tests::Z, t).unwrap()
+@@ -7915,10 +8132,16 @@ mod plan_tests {
+                 out
+             });
+             assert_eq!(out, service_tests::want(), "BzReader::parallel at {t}");
+-            assert_eq!(b.len(), 1, "{t}");
+-            let got = (b[0].service, b[0].pipelined, b[0].threads);
+-            assert_eq!(got, want, "BzReader::parallel at {t} threads: {plan:?}");
+-            assert_eq!(b[0].window, window as u64, "{t}: the window");
++            #[cfg(feature = "par-fused")]
++            let stream_pooled = b.is_empty() && stream_pool_workers(t, k, &here).is_some();
++            #[cfg(not(feature = "par-fused"))]
++            let stream_pooled = false;
++            if !stream_pooled {
++                assert_eq!(b.len(), 1, "{t}");
++                let got = (b[0].service, b[0].pipelined, b[0].threads);
++                assert_eq!(got, want, "BzReader::parallel at {t} threads: {plan:?}");
++                assert_eq!(b[0].window, window as u64, "{t}: the window");
++            }
+             let (out, b) = observe_builds(|| crate::decode_parallel(service_tests::Z, t).unwrap());
+             assert_eq!(out, service_tests::want(), "decode_parallel at {t}");
+             if b.is_empty() && whole_output_workers(t, k, &here).is_some() {
+diff --git a/src/pooled.rs b/src/pooled.rs
+index 2b476371e..5e1dd98d7 100644
+--- a/src/pooled.rs
++++ b/src/pooled.rs
+@@ -23,6 +23,8 @@
+ #[cfg(feature = "par-fused")]
+ #[doc(hidden)]
+ pub mod par_fused;
++#[cfg(feature = "par-fused")]
++pub(crate) mod stream_pool;
+ 
+ use std::panic::{catch_unwind, AssertUnwindSafe};
+ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+@@ -674,14 +676,18 @@ impl<D: AsRef<[u8]> + Send + Sync + 'static> Lent<D> {
+         self.cur.as_ref().map_or(&[], |d| &d.bytes)
+     }
+ 
++    pub(crate) fn release_cur(&mut self) {
++        if let Some(d) = self.cur.take() {
++            self.pool.give_back(d.worker, d.bytes);
++        }
++    }
++
+     /// The chain's next block, the one before it given back: `Some(bytes)` (never empty: a
+     /// block decodes to at least one byte), `None` at the input's end, or `Err(delivered)`
+     /// where the chain does not accept the input, `delivered` being the output's bytes handed
+     /// out before (the workers then stopped); production must decode the rest
+     pub(crate) fn next(&mut self) -> Result<Option<&[u8]>, u64> {
+-        if let Some(d) = self.cur.take() {
+-            self.pool.give_back(d.worker, d.bytes);
+-        }
++        self.release_cur();
+         if self.fell_back {
+             return Err(self.delivered);
+         }
+diff --git a/src/pooled/par_fused.rs b/src/pooled/par_fused.rs
+index 9ead4b055..dd99c50e7 100644
+--- a/src/pooled/par_fused.rs
++++ b/src/pooled/par_fused.rs
+@@ -39,18 +39,21 @@ use crate::pooled::{find_blocks, header_level, last_probe, read48};
+ use crate::{decode_owned, Error, ErrorKind, Kernels, Scratch};
+ 
+ /// Blocks workers may run ahead of the delivering chain frontier, per participating core.
++/// Sized to 4/core so bursts of tiny runt blocks never stall workers, while `READY_BYTE_CAP`
++/// independently caps L3-resident ready bytes.
+ const WINDOW_PER_CORE: usize = 4;
+ /// Bound speculative candidate metadata even on adversarial dense false magics (~512 KiB).
+ const MAX_BLOCKS: usize = 65_536;
+ /// Minimum row/byte size eligible for shared LIFO output buffer recycling (matches
+ /// `parallel::POOLED_FROM` so tiny runt blocks never truncate hot ~900 KiB buffers).
+-const POOLED_FROM: usize = 64 << 10;
++pub(crate) const POOLED_FROM: usize = 64 << 10;
+ /// Maximum capacity retained in the recycled buffer pool (prevents run-heavy 46 MB blocks from
+ /// staying resident in `free`).
+-const MAX_POOLED_CAP: usize = 4 << 20;
++pub(crate) const MAX_POOLED_CAP: usize = 4 << 20;
+ /// Soft cap on unread decoded bytes waiting in `results` before throttling new claims above the
+-/// concurrency floor (keeps L3 footprint bounded and prevents OOM on high-expansion run bombs).
+-const READY_BYTE_CAP: usize = 32 << 20;
++/// concurrency floor. Sized to 8 MiB so ready blocks stay L3-resident on a 20 MiB L3 alongside
++/// 10 active workers' working sets (~12 MiB).
++const READY_BYTE_CAP: usize = 8 << 20;
+ 
+ /// Diagnostic counters from one `par_fused` decode.
+ #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+@@ -65,19 +68,35 @@ pub struct Stats {
+ }
+ 
+ /// A decoded candidate ready for ordered chain verification and delivery.
+-struct Done {
+-    end: u64,
+-    level: u32,
+-    bytes: Vec<u8>,
+-    crc: u32,
++/// `bytes` may keep its full `ROOM` initialized length so recycled buffers never re-zero or
++/// fault untouched tail pages; valid decoded bytes live in `bytes[..len]`.
++pub(crate) struct Done {
++    pub(crate) end: u64,
++    pub(crate) level: u32,
++    pub(crate) bytes: Vec<u8>,
++    pub(crate) len: usize,
++    pub(crate) crc: u32,
++}
++
++impl Done {
++    #[inline]
++    pub(crate) fn slice(&self) -> &[u8] {
++        &self.bytes[..self.len]
++    }
+ }
+ 
+ /// Per-thread reusable decode scratch (zero cross-thread sharing).
+ #[derive(Default)]
+-struct Decoder {
+-    scratch: Scratch<OpenCells>,
+-    scan: ScanScratch,
+-    syms: SymBuf,
++pub(crate) struct Decoder {
++    pub(crate) scratch: Scratch<OpenCells>,
++    pub(crate) scan: ScanScratch,
++    pub(crate) syms: SymBuf,
++    joined: Option<Box<crate::joined::Front>>,
++    joined_init: bool,
++    #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
++    non_open_streak: u8,
++    #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
++    ranks: crate::runs::ranks::Ranks,
+ }
+ 
+ /// Parallel stride-4 magic scan across `cores` threads (including the calling thread as stripe 0),
+@@ -136,18 +155,190 @@ fn item_window(data: &[u8], bit: u64) -> &[u8] {
+     &data[..until.min(data.len())]
+ }
+ 
+-/// Decode one candidate block with `OpenCells` L1-tiled fused `spell_settle` into a recycled
+-/// output buffer (`take_buf`). Returns `None` on any decode error, overrun, or caught panic.
+-fn decode_candidate(
++/// Decode one candidate block, composing `joined::Front` (AVX2/BMI2 fused Huffman + dense rank
++/// front-end) with `OpenCells::invert_ranks_in_out` (storage-effects `queues`-in-`out` overlay:
++/// `R |> K |> I = A <= A`), falling back cleanly to shipped `decode_owned` on non-Open, runt, or
++/// rare `RetryFromRuns` blocks. Returns `None` on any decode error, overrun, or caught panic.
++#[allow(clippy::too_many_arguments)]
++pub(crate) fn decode_candidate_until(
+     data: &[u8],
+     bit: u64,
++    until: u64,
+     level: u32,
+     k: Kernels,
+     dec: &mut Decoder,
+-    take_buf: impl FnOnce(usize) -> Vec<u8>,
++    take_buf: impl FnMut(usize) -> Vec<u8>,
++    recycle_buf: impl FnMut(Vec<u8>),
++) -> Option<Done> {
++    decode_candidate_until_shared(data, bit, until, level, k, dec, take_buf, recycle_buf, None)
++}
++
++/// Like [`decode_candidate_until`], optionally sharing a cross-worker `non_open_streak` counter
++/// so sustained non-Open streams skip dense-front overlay attempts across all workers while
++/// probing periodically to recover on mixed streams.
++#[allow(clippy::too_many_arguments)]
++pub(crate) fn decode_candidate_until_shared(
++    data: &[u8],
++    bit: u64,
++    until: u64,
++    level: u32,
++    k: Kernels,
++    dec: &mut Decoder,
++    mut take_buf: impl FnMut(usize) -> Vec<u8>,
++    #[allow(unused_variables, unused_mut)] mut recycle_buf: impl FnMut(Vec<u8>),
++    #[allow(unused_variables)] shared_non_open: Option<&std::sync::atomic::AtomicUsize>,
+ ) -> Option<Done> {
+     let res = catch_unwind(AssertUnwindSafe(|| {
+-        let mut br = Bits::at(item_window(data, bit), bit);
++        let window = item_window(data, bit);
++        #[allow(unused_variables)]
++        let until_clamped = until.min((window.len() as u64).saturating_mul(8));
++
++        // 1. Fast fused path: joined::Front + lazy storage-effects queues-in-out overlay.
++        // Skip Front::new entirely on tiny (< 4096-bit) blocks such as pattern.bz2.
++        #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
++        if until_clamped.saturating_sub(bit) >= 4096 && !crate::joined::all_bytes(window, bit) {
++            if !dec.joined_init {
++                dec.joined_init = true;
++                dec.joined = crate::joined::Front::new(k).map(Box::new);
++            }
++            if let Some(front) = dec.joined.as_mut() {
++                let full = until_clamped.saturating_sub(bit) >= crate::joined::FULL;
++                let g_non_open = shared_non_open.map_or(0, |a| a.load(Ordering::Relaxed));
++                let try_overlay = full
++                    && if g_non_open < 2 {
++                        dec.non_open_streak < 2 || (dec.non_open_streak & 15) == 0
++                    } else {
++                        (g_non_open & 31) == 0
++                    };
++                let job = crate::joined::Job {
++                    data: window,
++                    bit,
++                    until: until_clamped,
++                    level,
++                };
++                let mut alloc_q =
++                    |max_len: usize, ranks: &mut crate::runs::ranks::Ranks| -> Option<Vec<u8>> {
++                        if !try_overlay {
++                            return None;
++                        }
++                        let need_strips = crate::joined::Front::strip_words(max_len);
++                        if ranks.strips.capacity() < need_strips {
++                            ranks.strips.reserve(need_strips - ranks.strips.len());
++                        }
++                        let mut v = take_buf(crate::runs::ranks::ROOM);
++                        if v.len() < crate::runs::ranks::ROOM {
++                            v.resize(crate::runs::ranks::ROOM, 0);
++                        }
++                        Some(v)
++                    };
++                match front.read_lazy(job, mem::take(&mut dec.syms), &mut dec.ranks, &mut alloc_q) {
++                    Ok(((mut b, end), mut overlay_buf)) => {
++                        if let Some(mut out) = overlay_buf.take() {
++                            if b.max_len >= 65_536
++                                && crate::runs::takes_runs_compact(&b)
++                                && front
++                                    .front(&b, &mut dec.ranks, &mut out, k)
++                                    .is_some_and(|n| n >= 65_536)
++                            {
++                                if let Some((computed, len)) =
++                                    dec.scratch.inverse.invert_ranks_in_out(
++                                        &dec.ranks,
++                                        &mut out,
++                                        &mut dec.scratch.rle_runs,
++                                        k,
++                                    )
++                                {
++                                    dec.non_open_streak = 0;
++                                    if let Some(a) = shared_non_open {
++                                        a.store(0, Ordering::Relaxed);
++                                    }
++                                    dec.syms = b.syms;
++                                    if computed == b.crc {
++                                        return Some(Done {
++                                            end,
++                                            level,
++                                            bytes: out,
++                                            len,
++                                            crc: b.crc,
++                                        });
++                                    }
++                                    recycle_buf(out);
++                                    return None;
++                                }
++                            }
++                            // Non-Open or rare RetryFromRuns: reuse `b` from the fast Huffman lane
++                            // and hand `out` directly to `decode_owned` when block is large.
++                            dec.non_open_streak = dec.non_open_streak.wrapping_add(1).max(1);
++                            if let Some(a) = shared_non_open {
++                                a.fetch_add(1, Ordering::Relaxed);
++                            }
++                            let crc = b.crc;
++                            let mut reuse = Some(out);
++                            let bytes = decode_owned(&mut b, k, &mut dec.scratch, |n, s| {
++                                dec.syms = s;
++                                if n >= POOLED_FROM {
++                                    reuse.take().unwrap_or_else(|| take_buf(n))
++                                } else {
++                                    if let Some(v) = reuse.take() {
++                                        recycle_buf(v);
++                                    }
++                                    take_buf(n)
++                                }
++                            });
++                            if let Some(v) = reuse {
++                                recycle_buf(v);
++                            }
++                            if dec.syms.bytes.capacity() == 0 {
++                                dec.syms = mem::take(&mut b.syms);
++                            }
++                            return bytes.ok().map(|bytes| {
++                                let len = bytes.len();
++                                Done {
++                                    end,
++                                    level,
++                                    bytes,
++                                    len,
++                                    crc,
++                                }
++                            });
++                        } else {
++                            // Tiny block or sustained non-Open block read by fast Huffman lane
++                            // without allocating ROOM or ranks.strips.
++                            if full {
++                                dec.non_open_streak = dec.non_open_streak.wrapping_add(1).max(2);
++                                if let Some(a) = shared_non_open {
++                                    a.fetch_add(1, Ordering::Relaxed);
++                                }
++                            }
++                            let crc = b.crc;
++                            let bytes = decode_owned(&mut b, k, &mut dec.scratch, |n, s| {
++                                dec.syms = s;
++                                take_buf(n)
++                            });
++                            if dec.syms.bytes.capacity() == 0 {
++                                dec.syms = mem::take(&mut b.syms);
++                            }
++                            return bytes.ok().map(|bytes| {
++                                let len = bytes.len();
++                                Done {
++                                    end,
++                                    level,
++                                    bytes,
++                                    len,
++                                    crc,
++                                }
++                            });
++                        }
++                    }
++                    Err(syms) => {
++                        dec.syms = syms;
++                    }
++                }
++            }
++        }
++
++        // 2. Fallback: shipped Huffman reader + decode_owned
++        let mut br = Bits::at(window, bit);
+         let item = block::read_item_compact_with_scratch(
+             &mut br,
+             level,
+@@ -184,17 +375,23 @@ fn decode_candidate(
+         if dec.syms.bytes.capacity() == 0 {
+             dec.syms = mem::take(&mut b.syms);
+         }
+-        bytes.ok().map(|bytes| Done {
+-            end,
+-            level,
+-            bytes,
+-            crc,
++        bytes.ok().map(|bytes| {
++            let len = bytes.len();
++            Done {
++                end,
++                level,
++                bytes,
++                len,
++                crc,
++            }
+         })
+     }));
+     res.unwrap_or_else(|_| {
+         dec.scratch = Scratch::default();
+         dec.scan = ScanScratch::default();
+         dec.syms = SymBuf::default();
++        dec.joined = None;
++        dec.joined_init = false;
+         None
+     })
+ }
+@@ -256,9 +453,9 @@ impl<D: AsRef<[u8]>> Pool<D> {
+             })
+             .collect();
+         let n = cands.len();
+-        let window = (WINDOW_PER_CORE * cores).max(4);
+-        let floor = (cores + 4).min(window);
+-        let free_cap = window;
++        let window = (WINDOW_PER_CORE * cores).max(16);
++        let floor = (cores + 2).min(window);
++        let free_cap = (cores + 2).min(window);
+         Some(Pool {
+             data,
+             cands,
+@@ -363,6 +560,11 @@ impl<D: AsRef<[u8]>> Pool<D> {
+             None => {
+                 st.stats.pool_misses += 1;
+                 drop(st);
++                #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
++                if n == crate::runs::ranks::ROOM {
++                    // Demand-zeroed (`calloc`): untouched tail pages never fault.
++                    return vec![0u8; n];
++                }
+                 Vec::with_capacity(n + n / 16 + 64)
+             }
+         }
+@@ -397,7 +599,7 @@ impl<D: AsRef<[u8]>> Pool<D> {
+         }
+         let wake_front = if i >= st.base {
+             if let Some(ref d) = res {
+-                st.ready_bytes = st.ready_bytes.saturating_add(d.bytes.len());
++                st.ready_bytes = st.ready_bytes.saturating_add(d.len);
+             }
+             st.results[i] = Some(res);
+             st.wait_for == Some(i)
+@@ -422,7 +624,7 @@ impl<D: AsRef<[u8]>> Pool<D> {
+             let old = st.base;
+             for j in old..i {
+                 if let Some(Some(d)) = st.results[j].take() {
+-                    st.ready_bytes = st.ready_bytes.saturating_sub(d.bytes.len());
++                    st.ready_bytes = st.ready_bytes.saturating_sub(d.len);
+                     self.recycle_locked(&mut st, d.bytes);
+                 }
+             }
+@@ -435,7 +637,7 @@ impl<D: AsRef<[u8]>> Pool<D> {
+         let taken = st.results[i].take();
+         if let Some(ref inner) = taken {
+             if let Some(ref d) = inner {
+-                st.ready_bytes = st.ready_bytes.saturating_sub(d.bytes.len());
++                st.ready_bytes = st.ready_bytes.saturating_sub(d.len);
+             }
+             // Advance base past this delivered block so the window opens immediately.
+             st.base = i + 1;
+@@ -466,13 +668,29 @@ impl<D: AsRef<[u8]>> Pool<D> {
+         st.wait_for = None;
+     }
+ 
++    #[inline]
++    fn until_for(&self, i: usize, data_len: usize) -> u64 {
++        self.cands
++            .get(i + 1)
++            .copied()
++            .unwrap_or((data_len as u64).saturating_mul(8))
++    }
++
+     fn worker_loop(&self, k: Kernels) {
+         let mut dec = Decoder::default();
+         let data = self.data.as_ref();
+         while let Some(i) = self.claim_work_blocking() {
+-            let res = decode_candidate(data, self.cands[i], self.levels[i], k, &mut dec, |n| {
+-                self.take_buf(n)
+-            });
++            let until = self.until_for(i, data.len());
++            let res = decode_candidate_until(
++                data,
++                self.cands[i],
++                until,
++                self.levels[i],
++                k,
++                &mut dec,
++                |n| self.take_buf(n),
++                |v| self.recycle(v),
++            );
+             self.publish(i, res, false);
+         }
+     }
+@@ -684,22 +902,25 @@ fn decode_into_inner(
+         loop {
+             match walk.try_next(pool_ref) {
+                 NextStep::Done(done) => {
+-                    delivered += done.bytes.len() as u64;
++                    delivered += done.len as u64;
+                     blocks_delivered += 1;
+-                    sink(&done.bytes);
++                    sink(done.slice());
+                     pool_ref.recycle(done.bytes);
+                 }
+                 NextStep::Eof => return true,
+                 NextStep::Fallback => return false,
+                 NextStep::Waiting(need_i) => {
+                     if let Some(j) = pool_ref.try_claim_work() {
+-                        let res = decode_candidate(
++                        let until = pool_ref.until_for(j, data.len());
++                        let res = decode_candidate_until(
+                             data,
+                             pool_ref.cands[j],
++                            until,
+                             pool_ref.levels[j],
+                             k,
+                             &mut dec,
+                             |n| pool_ref.take_buf(n),
++                            |v| pool_ref.recycle(v),
+                         );
+                         pool_ref.publish(j, res, true);
+                     } else {
+@@ -788,15 +1009,21 @@ impl<D: AsRef<[u8]> + Clone + Send + Sync + 'static> Lent<D> {
+     }
+ 
+     pub(crate) fn cur(&self) -> &[u8] {
+-        self.cur.as_ref().map_or(&[], |d| &d.bytes)
++        self.cur.as_ref().map_or(&[], Done::slice)
+     }
+ 
+-    pub(crate) fn next(&mut self) -> Result<Option<&[u8]>, u64> {
++    /// Immediately recycle `cur` back to the LIFO pool once its bytes have been copied out
++    /// (`Read::read`), keeping the hot buffer available while the caller consumes its own buffer.
++    pub(crate) fn release_cur(&mut self) {
+         if let Some(d) = self.cur.take() {
+             if let Some(ref pool) = self.pool {
+                 pool.recycle(d.bytes);
+             }
+         }
++    }
++
++    pub(crate) fn next(&mut self) -> Result<Option<&[u8]>, u64> {
++        self.release_cur();
+         if self.fell_back {
+             return Err(self.delivered);
+         }
+@@ -808,8 +1035,8 @@ impl<D: AsRef<[u8]> + Clone + Send + Sync + 'static> Lent<D> {
+         loop {
+             match self.walk.try_next(pool) {
+                 NextStep::Done(d) => {
+-                    self.delivered += d.bytes.len() as u64;
+-                    return Ok(Some(&self.cur.insert(d).bytes));
++                    self.delivered += d.len as u64;
++                    return Ok(Some(self.cur.insert(d).slice()));
+                 }
+                 NextStep::Eof => {
+                     self.stop();
+@@ -822,13 +1049,17 @@ impl<D: AsRef<[u8]> + Clone + Send + Sync + 'static> Lent<D> {
+                 }
+                 NextStep::Waiting(need_i) => {
+                     if let Some(j) = pool.try_claim_work() {
+-                        let res = decode_candidate(
+-                            pool.data.as_ref(),
++                        let data = pool.data.as_ref();
++                        let until = pool.until_for(j, data.len());
++                        let res = decode_candidate_until(
++                            data,
+                             pool.cands[j],
++                            until,
+                             pool.levels[j],
+                             k,
+                             &mut self.decoder,
+                             |n| pool.take_buf(n),
++                            |v| pool.recycle(v),
+                         );
+                         pool.publish(j, res, true);
+                     } else {
+diff --git a/src/pooled/stream_pool.rs b/src/pooled/stream_pool.rs
+new file mode 100644
+index 000000000..1233996d7
+--- /dev/null
++++ b/src/pooled/stream_pool.rs
+@@ -0,0 +1,1391 @@
++//! Unified progressive streaming whole-block pool (`BzReader::parallel` on admitted parallel
++//! placements, `threads >= 4`).
++//!
++//! Removes the serial Huffman scanner bottleneck from ordinary streaming `Read` / `BufRead`
++//! while preserving bounded streaming memory, exact bytes, exact `Error { kind, block, bit }`
++//! parity, and L3 cache residency across both Open-kernel (Wikidata) and table-walk (`text`,
++//! `pattern`, `records`, `random`) corpora:
++//!
++//! 1. **Lazy startup + synchronous first chunk (`FIRST_CHUNK = 256 KiB`)**: no threads are
++//!    spawned until the first read. Inputs that fit within `FIRST_CHUNK` (`pattern`, `runs`,
++//!    `onebyte`) spawn zero feeder thread and at most `ncands - 1` workers (zero workers for
++//!    single-block inputs). Larger inputs spawn the feeder (`mibz2-read`) and scale workers
++//!    strictly on pending block backlog (`pending - 1`, capped at `max_workers`), so short
++//!    multi-block files (`text`, `records`, `random`) never spawn excess idle workers.
++//! 2. **Fused `joined::Front::read_lazy` + zero-truncate `queues`-in-`out` overlay**: delegates
++//!    to `par_fused::decode_candidate_until_shared` so Open blocks run fused AVX2/BMI2 Huffman +
++//!    dense ranks straight into recycled demand-zeroed `ROOM` buffers without truncating tail
++//!    pages, while non-Open and tiny blocks pay zero `Front::new`, `ROOM`, or `ranks.strips`
++//!    allocation.
++//! 3. **Strict L3-resident ready byte cap (`4 MiB`) + bounded caller stealing (`2 MiB`)**:
++//!    throttles worker claims above one in-flight head block whenever unread decoded bytes reach
++//!    `READY_BYTE_CAP`, keeping ready buffers hot in L3 for `Read::read`'s copy and bounding peak
++//!    RSS. The calling thread always claims an `Open` head block and only steals a future block
++//!    while `ready_bytes < STEAL_BYTE_CAP`.
++//! 4. **Zero-repair concatenated-stream delivery + fast EOF exit**: `Scanner<Segments>` advances
++//!    directly across valid `END_MAGIC` stream boundaries (`at_block`), falling back to
++//!    `next_compact` + `decode_owned` only on malformed, truncated, or missed items. Background
++//!    workers exit as soon as EOF is reached and all candidates are claimed, freeing idle pooled
++//!    buffers in parallel with final delivery.
++#![forbid(unsafe_code)]
++
++use std::collections::VecDeque;
++use std::io::{self, Read};
++use std::panic::{catch_unwind, AssertUnwindSafe};
++use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
++use std::sync::{Arc, Condvar, Mutex, MutexGuard};
++use std::thread::JoinHandle;
++
++use crate::pooled::par_fused::{
++    decode_candidate_until_shared, Decoder, Done, MAX_POOLED_CAP, POOLED_FROM,
++};
++use crate::pooled::{find_blocks, header_level, last_probe};
++use crate::stream::{CompactEvent, Scanner, Source};
++use crate::{decode_owned, Error, ErrorKind, Kernels};
++
++/// First chunk size read synchronously on the first block request.
++const FIRST_CHUNK: usize = 256 << 10;
++/// Steady-state chunk size read from the source (1 MiB keeps first-touch fast and L3-friendly).
++const CHUNK: usize = 1 << 20;
++/// Maximum compressed input bytes held in flight before the feeder pauses.
++const HELD_CAP: usize = 8 << 20;
++/// Slot window per participating core (wide enough that bursts of tiny runt blocks never stall
++/// workers, while `READY_BYTE_CAP` independently bounds L3-resident decoded bytes).
++const WINDOW_PER_CORE: usize = 4;
++/// Strict cap on unread decoded bytes waiting in `cands` so ready buffers stay L3-resident.
++const READY_BYTE_CAP: usize = 4 << 20;
++/// Caller steals a future block only while unread ready bytes stay below this threshold.
++const STEAL_BYTE_CAP: usize = 2 << 20;
++/// Upper bound on recycled idle output buffers kept in `free_out`.
++const MAX_FREE_OUT: usize = 8;
++/// Bound speculative candidate metadata per segment on adversarial dense false magics.
++const MAX_SEGMENT_CANDIDATES: usize = 1 << 16;
++/// Past this size a segment is published whole even if its last block straddles the boundary.
++const MAX_SEGMENT: usize = 64 << 20;
++/// Bytes carried across an uncut segment boundary so a 48-bit magic cannot be split.
++const TAIL: usize = 64;
++
++struct Segment {
++    /// Absolute source byte offset of `bytes[0]` (always a multiple of 4).
++    base: u64,
++    bytes: Vec<u8>,
++    len: usize,
++    /// True iff the source ended with this segment.
++    last: bool,
++}
++
++impl Segment {
++    #[inline]
++    fn end(&self) -> u64 {
++        self.base + self.len as u64
++    }
++
++    #[inline]
++    fn data(&self) -> &[u8] {
++        &self.bytes[..self.len]
++    }
++}
++
++enum Slot {
++    Open,
++    Claimed,
++    Ready(Option<Done>),
++}
++
++struct Cand {
++    /// Absolute bit offset of this candidate's 48-bit block magic.
++    bit: u64,
++    /// Absolute bit offset of the next candidate (or segment end): exact upper bound for
++    /// `joined::Front`.
++    until: u64,
++    /// Guessed stream block-size level (`1..=9`).
++    level: u32,
++    seg: Arc<Segment>,
++    slot: Slot,
++}
++
++struct Job {
++    seq: u64,
++    bit: u64,
++    until: u64,
++    level: u32,
++    seg: Arc<Segment>,
++}
++
++/// Diagnostic counters (tests only; zero overhead in release hot paths).
++#[cfg(test)]
++#[derive(Debug, Default, Clone, Copy)]
++pub(crate) struct Stats {
++    pub(crate) blocks: u64,
++    pub(crate) repaired: u64,
++    pub(crate) caller_decoded: u64,
++    pub(crate) segments: u64,
++    pub(crate) candidates: u64,
++    pub(crate) carried: u64,
++    pub(crate) pool_hits: u64,
++    pub(crate) fresh_out: u64,
++    pub(crate) workers_spawned: usize,
++    pub(crate) feeder_spawned: bool,
++}
++
++struct State {
++    segs: VecDeque<Arc<Segment>>,
++    held: usize,
++    cands: VecDeque<Cand>,
++    /// Sequence index of `cands[0]`.
++    first: u64,
++    /// Sequence index of the next `Open` candidate to claim.
++    next: u64,
++    /// All true block magics at bit offsets `< known` have already been pushed into `cands`.
++    known: u64,
++    /// Highest byte offset the consumer (`Segments::view`) currently needs.
++    want: u64,
++    eof: bool,
++    source_error: Option<io::Error>,
++    source_failed: bool,
++    /// Unread decoded output bytes currently stored in `cands`.
++    ready_bytes: usize,
++    /// LIFO pool of recycled output buffers (`Vec<u8>`), reused hot in L2/L3.
++    free_out: Vec<Vec<u8>>,
++    /// Recycled feeder input buffers (`Vec<u8>`), eliminating steady-state `mmap` page faults.
++    free_in: Vec<Vec<u8>>,
++    caller_waits: bool,
++    workers_waiting: usize,
++    feeder_waits: bool,
++    #[cfg(test)]
++    stats: Stats,
++}
++
++struct Shared {
++    first_chunk: usize,
++    chunk: usize,
++    window: usize,
++    floor: usize,
++    free_cap: usize,
++    max_workers: usize,
++    k: Kernels,
++    #[cfg(test)]
++    lie_every: Option<u64>,
++    stop: AtomicBool,
++    non_open_streak: AtomicUsize,
++    workers: Mutex<Vec<JoinHandle<()>>>,
++    state: Mutex<State>,
++    caller_cv: Condvar,
++    work_cv: Condvar,
++    feed_cv: Condvar,
++}
++
++impl Shared {
++    #[inline]
++    fn lock(&self) -> MutexGuard<'_, State> {
++        self.state.lock().unwrap_or_else(|e| e.into_inner())
++    }
++
++    fn ensure_workers(self: &Arc<Self>, target: usize) {
++        let target = target.min(self.max_workers);
++        if target == 0 || self.stop.load(Ordering::Acquire) {
++            return;
++        }
++        let mut ws = self.workers.lock().unwrap_or_else(|e| e.into_inner());
++        while ws.len() < target {
++            if self.stop.load(Ordering::Acquire) {
++                break;
++            }
++            let i = ws.len();
++            let s = self.clone();
++            let k = self.k;
++            match std::thread::Builder::new()
++                .name(format!("mibz2-{i}"))
++                .spawn(move || s.worker(k))
++            {
++                Ok(h) => ws.push(h),
++                Err(_) => break,
++            }
++        }
++        #[cfg(test)]
++        {
++            let spawned = ws.len();
++            drop(ws);
++            self.lock().stats.workers_spawned = spawned;
++        }
++    }
++
++    fn halt(&self) {
++        self.stop.store(true, Ordering::Release);
++        let _st = self.lock();
++        self.caller_cv.notify_all();
++        self.work_cv.notify_all();
++        self.feed_cv.notify_all();
++    }
++
++    #[inline]
++    fn feeder_full(&self, st: &State) -> bool {
++        st.want <= st.segs.back().map_or(0, |s| s.end())
++            && (st.cands.len() >= 2 * self.window
++                || (st.held >= HELD_CAP && st.cands.len() > self.floor))
++    }
++
++    #[inline]
++    fn claim_locked(&self, st: &mut State) -> Option<Job> {
++        if st.next < st.first {
++            st.next = st.first;
++        }
++        let ahead = (st.next - st.first) as usize;
++        if ahead >= self.window.min(st.cands.len())
++            || (ahead >= 1 && st.ready_bytes >= READY_BYTE_CAP)
++        {
++            return None;
++        }
++        let seq = st.next;
++        let c = &mut st.cands[ahead];
++        c.slot = Slot::Claimed;
++        st.next += 1;
++        Some(Job {
++            seq,
++            bit: c.bit,
++            until: c.until,
++            level: c.level,
++            seg: c.seg.clone(),
++        })
++    }
++
++    #[inline]
++    fn claim_head_or_steal_locked(&self, st: &mut State) -> Option<Job> {
++        if st.next < st.first {
++            st.next = st.first;
++        }
++        // Always decode an unclaimed head block directly so the caller never waits for a worker
++        // to pick up `cands[0]`.
++        if st.next == st.first && !st.cands.is_empty() {
++            return self.claim_locked(st);
++        }
++        // Only steal a future block while the ready queue is below STEAL_BYTE_CAP.
++        if st.ready_bytes < STEAL_BYTE_CAP {
++            return self.claim_locked(st);
++        }
++        None
++    }
++
++    fn take_buf(&self, n: usize) -> Vec<u8> {
++        if n < POOLED_FROM {
++            return Vec::new();
++        }
++        let mut st = self.lock();
++        match st.free_out.pop() {
++            Some(mut v) => {
++                #[cfg(test)]
++                {
++                    st.stats.pool_hits += 1;
++                }
++                drop(st);
++                let want = n + 16;
++                if v.capacity() < want {
++                    v.reserve((n + n / 16 + 64).saturating_sub(v.len()));
++                }
++                v
++            }
++            None => {
++                #[cfg(test)]
++                {
++                    st.stats.fresh_out += 1;
++                }
++                drop(st);
++                #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
++                if n == crate::runs::ranks::ROOM {
++                    return vec![0u8; n];
++                }
++                Vec::with_capacity(n + n / 16 + 64)
++            }
++        }
++    }
++
++    #[inline]
++    fn recycle_out_locked(&self, st: &mut State, v: Vec<u8>) {
++        if !(st.eof && (st.next.saturating_sub(st.first) as usize) >= st.cands.len())
++            && v.len() >= POOLED_FROM
++            && v.capacity() >= POOLED_FROM
++            && v.capacity() <= MAX_POOLED_CAP
++            && st.free_out.len() < self.free_cap
++        {
++            st.free_out.push(v);
++        }
++    }
++
++    fn recycle_out(&self, v: Vec<u8>) {
++        if v.len() < POOLED_FROM || v.capacity() < POOLED_FROM || v.capacity() > MAX_POOLED_CAP {
++            return;
++        }
++        let mut st = self.lock();
++        self.recycle_out_locked(&mut st, v);
++    }
++
++    #[inline]
++    fn recycle_in_locked(&self, st: &mut State, seg: Arc<Segment>) {
++        if let Some(s) = Arc::into_inner(seg) {
++            if !st.eof && st.free_in.len() < 3 && s.bytes.len() <= 4 * self.chunk {
++                st.free_in.push(s.bytes);
++            }
++        }
++    }
++
++    fn decode_job(&self, dec: &mut Decoder, k: Kernels, job: Job) {
++        let seg_base_bits = job.seg.base * 8;
++        let rel_bit = job.bit - seg_base_bits;
++        let rel_until = job.until.saturating_sub(seg_base_bits);
++        let res = decode_candidate_until_shared(
++            job.seg.data(),
++            rel_bit,
++            rel_until,
++            job.level,
++            k,
++            dec,
++            |n| self.take_buf(n),
++            |v| self.recycle_out(v),
++            Some(&self.non_open_streak),
++        )
++        .map(|mut d| {
++            d.end += seg_base_bits;
++            d
++        });
++
++        let mut st = self.lock();
++        self.recycle_in_locked(&mut st, job.seg);
++        let Some(at) = job.seq.checked_sub(st.first) else {
++            if let Some(d) = res {
++                self.recycle_out_locked(&mut st, d.bytes);
++            }
++            return;
++        };
++        let at = at as usize;
++        if at >= st.cands.len() {
++            if let Some(d) = res {
++                self.recycle_out_locked(&mut st, d.bytes);
++            }
++            return;
++        }
++        if let Some(ref d) = res {
++            st.ready_bytes = st.ready_bytes.saturating_add(d.len);
++        }
++        st.cands[at].slot = Slot::Ready(res);
++        let wake_caller = st.caller_waits && at == 0;
++        drop(st);
++        if wake_caller {
++            self.caller_cv.notify_one();
++        }
++    }
++
++    fn worker(&self, k: Kernels) {
++        let mut dec = Decoder::default();
++        loop {
++            let job = {
++                let mut st = self.lock();
++                loop {
++                    if self.stop.load(Ordering::Acquire) {
++                        return;
++                    }
++                    if let Some(job) = self.claim_locked(&mut st) {
++                        break job;
++                    }
++                    // All blocks claimed and EOF reached: shed pooled buffers in parallel
++                    // with final delivery and exit immediately so `Drop::join` is near-instant.
++                    if st.eof && (st.next.saturating_sub(st.first) as usize) >= st.cands.len() {
++                        let d1 = st.free_out.pop();
++                        let d2 = st.free_out.pop();
++                        let i1 = st.free_in.pop();
++                        drop(st);
++                        drop((d1, d2, i1));
++                        return;
++                    }
++                    st.workers_waiting += 1;
++                    st = self.work_cv.wait(st).unwrap_or_else(|e| e.into_inner());
++                    st.workers_waiting -= 1;
++                }
++            };
++            self.decode_job(&mut dec, k, job);
++        }
++    }
++
++    fn source_failed(&self, e: io::Error) {
++        let mut st = self.lock();
++        if !st.source_failed {
++            st.source_failed = true;
++            st.source_error = Some(e);
++            st.eof = true;
++        }
++        self.caller_cv.notify_all();
++        self.work_cv.notify_all();
++        self.feed_cv.notify_all();
++    }
++
++    #[allow(clippy::too_many_arguments)]
++    fn publish_segment(
++        &self,
++        buf: Vec<u8>,
++        len: usize,
++        base: u64,
++        last: bool,
++        scanned: usize,
++        found: &mut Vec<(u64, u32)>,
++        cut: Option<(u64, u32)>,
++        carry: usize,
++    ) -> usize {
++        let seg_end_bits = (base + len as u64) * 8;
++        let seg = Arc::new(Segment {
++            base,
++            bytes: buf,
++            len,
++            last,
++        });
++        let known = match cut {
++            Some((bit, _)) => bit,
++            None => (base + scanned as u64) * 8,
++        };
++        found.truncate(MAX_SEGMENT_CANDIDATES);
++        let mut st = self.lock();
++        #[cfg(test)]
++        {
++            st.stats.segments += 1;
++            st.stats.candidates += found.len() as u64;
++            st.stats.carried += if last { 0 } else { carry as u64 };
++        }
++        #[cfg(not(test))]
++        let _ = carry;
++        st.held += seg.len;
++        let fc = found.len();
++        for idx in 0..fc {
++            let (bit, lvl) = found[idx];
++            let until = if idx + 1 < fc {
++                found[idx + 1].0
++            } else {
++                cut.map_or(seg_end_bits, |(b, _)| b)
++            };
++            st.cands.push_back(Cand {
++                bit,
++                until,
++                level: lvl,
++                seg: seg.clone(),
++                slot: Slot::Open,
++            });
++        }
++        found.clear();
++        st.segs.push_back(seg);
++        st.known = known;
++        if last {
++            st.eof = true;
++        }
++        let pending = st
++            .cands
++            .iter()
++            .filter(|c| !matches!(c.slot, Slot::Ready(_)))
++            .count();
++        let (wake_caller, wake_workers) = (st.caller_waits, st.workers_waiting > 0);
++        drop(st);
++        if wake_caller {
++            self.caller_cv.notify_one();
++        }
++        if wake_workers {
++            self.work_cv.notify_all();
++        }
++        pending
++    }
++
++    #[allow(clippy::too_many_arguments)]
++    fn feed_rest(
++        self: &Arc<Self>,
++        mut r: Box<dyn Read + Send>,
++        mut base: u64,
++        mut len: usize,
++        mut scanned: usize,
++        mut level: u32,
++        mut buf: Vec<u8>,
++        mut found: Vec<(u64, u32)>,
++    ) {
++        let mut fresh: Vec<u64> = Vec::new();
++        let mut cur_chunk = self.chunk;
++        #[cfg(test)]
++        let mut next_lie = self.lie_every.map(|step| (base * 8).max(step));
++
++        loop {
++            {
++                let mut st = self.lock();
++                while !self.stop.load(Ordering::Acquire) && self.feeder_full(&st) {
++                    st.feeder_waits = true;
++                    st = self.feed_cv.wait(st).unwrap_or_else(|e| e.into_inner());
++                    st.feeder_waits = false;
++                }
++                if self.stop.load(Ordering::Acquire) {
++                    return;
++                }
++            }
++
++            let ask = cur_chunk;
++            if buf.len() < len + ask {
++                buf.resize(len + ask, 0);
++            }
++            let n = match catch_unwind(AssertUnwindSafe(|| {
++                crate::read::read_full(&mut r, &mut buf[len..len + ask])
++            })) {
++                Ok(Ok(n)) => n,
++                Ok(Err(e)) => {
++                    self.source_failed(e);
++                    return;
++                }
++                Err(_) => {
++                    self.source_failed(io::Error::other("the input's reader panicked"));
++                    return;
++                }
++            };
++            len += n;
++            let last = n < ask;
++            let whole = last || len >= MAX_SEGMENT;
++
++            let to = last_probe(len);
++            if to > scanned {
++                fresh.clear();
++                find_blocks(&buf[..len], scanned, to, &mut fresh);
++                scanned = to;
++                for &b in &fresh {
++                    if let Some(l) = header_level(&buf[..len], b) {
++                        level = l;
++                    }
++                    found.push((base * 8 + b, level));
++                }
++            }
++
++            #[cfg(test)]
++            if let (Some(step), Some(at)) = (self.lie_every, next_lie.as_mut()) {
++                let end_bits = (base + scanned as u64) * 8;
++                while *at < end_bits && found.len() < MAX_SEGMENT_CANDIDATES {
++                    if *at >= base * 8 {
++                        found.push((*at, level));
++                    }
++                    *at += step;
++                }
++                found.sort_unstable_by_key(|&(b, _)| b);
++                found.dedup_by_key(|x| x.0);
++            }
++
++            // Hold back publishing while fewer than 2 candidates exist so the active block's
++            // exact `until` bit bound is known; adapt chunk size up to 2 MiB on large blocks
++            // (e.g., high-entropy/text streams).
++            if found.len() < 2 && !whole {
++                if cur_chunk < (2 << 20) {
++                    cur_chunk = (cur_chunk * 2).min(2 << 20);
++                }
++                let st = self.lock();
++                let shown = st.segs.back().map_or(0, |s| s.end());
++                if st.want <= shown || base + (len as u64) < st.want {
++                    continue;
++                }
++            }
++
++            let cut = if whole { None } else { found.pop() };
++            let from = match cut {
++                Some((bit, _)) => (bit / 8 - base) as usize & !3,
++                None => len.saturating_sub(TAIL) & !3,
++            };
++            let carry = len - from;
++            let next = if last {
++                Vec::new()
++            } else {
++                let mut v = self.lock().free_in.pop().unwrap_or_default();
++                let need = carry + cur_chunk;
++                if v.len() < need {
++                    if v.is_empty() {
++                        v = vec![0u8; need + cur_chunk / 4];
++                    } else {
++                        v.resize(need, 0);
++                    }
++                }
++                v[..carry].copy_from_slice(&buf[from..len]);
++                v
++            };
++
++            let publish_buf = std::mem::replace(&mut buf, next);
++            let pending = self.publish_segment(
++                publish_buf,
++                len,
++                base,
++                last,
++                scanned,
++                &mut found,
++                cut,
++                carry,
++            );
++            if pending > 1 {
++                self.ensure_workers(pending - 1);
++            }
++            if last {
++                return;
++            }
++            found.extend(cut);
++            base += from as u64;
++            len = carry;
++            scanned = scanned.saturating_sub(from);
++        }
++    }
++
++    fn wait_caller<'a>(&self, mut st: MutexGuard<'a, State>) -> MutexGuard<'a, State> {
++        st.caller_waits = true;
++        if st.feeder_waits && !self.feeder_full(&st) {
++            self.feed_cv.notify_one();
++        }
++        let mut st = self.caller_cv.wait(st).unwrap_or_else(|e| e.into_inner());
++        st.caller_waits = false;
++        st
++    }
++}
++
++struct Segments {
++    shared: Arc<Shared>,
++    cur: Option<Arc<Segment>>,
++    across: Vec<u8>,
++}
++
++impl Source for Segments {
++    fn view(&mut self, from: u64, want: usize) -> Result<(&[u8], bool), ErrorKind> {
++        let upto = from.saturating_add(want as u64);
++        let serves = |s: &Segment| s.base <= from && (upto <= s.end() || s.last);
++        let mut across_eof = false;
++        if !self.cur.as_deref().is_some_and(serves) {
++            let mut st = self.shared.lock();
++            self.cur = loop {
++                if let Some(s) = st.segs.iter().find(|s| serves(s)) {
++                    break Some(s.clone());
++                }
++                if let Some(back) = st.segs.back() {
++                    if back.last || back.end() >= upto {
++                        across_eof = back.last;
++                        self.across.clear();
++                        for s in &st.segs {
++                            let at = from + self.across.len() as u64;
++                            if s.base <= at && at < s.end() {
++                                self.across
++                                    .extend_from_slice(&s.data()[(at - s.base) as usize..]);
++                            }
++                        }
++                        break None;
++                    }
++                }
++                if self.shared.stop.load(Ordering::Acquire) {
++                    return Err(ErrorKind::Cancelled);
++                }
++                if st.source_failed {
++                    let kind = st
++                        .source_error
++                        .as_ref()
++                        .map_or(io::ErrorKind::Other, io::Error::kind);
++                    let msg = st
++                        .source_error
++                        .as_ref()
++                        .map_or_else(|| "the input failed".into(), ToString::to_string);
++                    return Err(ErrorKind::Io(kind, msg));
++                }
++                if st.eof {
++                    self.across.clear();
++                    across_eof = true;
++                    break None;
++                }
++                st.want = st.want.max(upto);
++                st = self.shared.wait_caller(st);
++            };
++        }
++        Ok(match &self.cur {
++            Some(s) => (&s.data()[(from - s.base) as usize..], s.last),
++            None => (&self.across, across_eof),
++        })
++    }
++
++    fn release(&mut self, upto: u64) {
++        if self.cur.as_ref().is_some_and(|s| s.end() <= upto) {
++            self.cur = None;
++        }
++        let mut st = self.shared.lock();
++        let mut freed = false;
++        while st.segs.front().is_some_and(|s| s.end() <= upto) {
++            if let Some(seg) = st.segs.pop_front() {
++                st.held = st.held.saturating_sub(seg.len);
++                self.shared.recycle_in_locked(&mut st, seg);
++                freed = true;
++            }
++        }
++        if freed && st.feeder_waits && !self.shared.feeder_full(&st) {
++            self.shared.feed_cv.notify_one();
++        }
++    }
++}
++
++/// Progressive streaming whole-block pool backing `BzReader::parallel` on admitted placements.
++pub(crate) struct StreamPool {
++    shared: Arc<Shared>,
++    chain: Scanner<Segments>,
++    k: Kernels,
++    dec: Decoder,
++    cur: Option<Done>,
++    failed: Option<Error>,
++    done: bool,
++    feeder: Option<JoinHandle<()>>,
++    source: Option<Box<dyn Read + Send>>,
++    started: bool,
++}
++
++impl StreamPool {
++    pub(crate) fn new(r: impl Read + Send + 'static, workers: usize, k: Kernels) -> Self {
++        Self::build(
++            r,
++            workers,
++            k,
++            FIRST_CHUNK,
++            CHUNK,
++            #[cfg(test)]
++            None,
++        )
++    }
++
++    fn build(
++        r: impl Read + Send + 'static,
++        workers: usize,
++        k: Kernels,
++        first_chunk: usize,
++        chunk: usize,
++        #[cfg(test)] lie_every: Option<u64>,
++    ) -> Self {
++        let total_cores = workers.saturating_add(1).max(1);
++        let window = (WINDOW_PER_CORE * total_cores).max(16);
++        let floor = (total_cores + 2).min(window);
++        let free_cap = (total_cores + 2).min(MAX_FREE_OUT).min(window);
++        let shared = Arc::new(Shared {
++            first_chunk: first_chunk.max(64),
++            chunk: chunk.max(64),
++            window,
++            floor,
++            free_cap,
++            max_workers: workers,
++            k,
++            #[cfg(test)]
++            lie_every,
++            stop: AtomicBool::new(false),
++            non_open_streak: AtomicUsize::new(0),
++            workers: Mutex::new(Vec::with_capacity(workers)),
++            state: Mutex::new(State {
++                segs: VecDeque::new(),
++                held: 0,
++                cands: VecDeque::new(),
++                first: 0,
++                next: 0,
++                known: 0,
++                want: 0,
++                eof: false,
++                source_error: None,
++                source_failed: false,
++                ready_bytes: 0,
++                free_out: Vec::with_capacity(free_cap),
++                free_in: Vec::with_capacity(3),
++                caller_waits: false,
++                workers_waiting: 0,
++                feeder_waits: false,
++                #[cfg(test)]
++                stats: Stats::default(),
++            }),
++            caller_cv: Condvar::new(),
++            work_cv: Condvar::new(),
++            feed_cv: Condvar::new(),
++        });
++
++        StreamPool {
++            chain: Scanner::new(Segments {
++                shared: shared.clone(),
++                cur: None,
++                across: Vec::new(),
++            }),
++            shared,
++            k,
++            dec: Decoder::default(),
++            cur: None,
++            failed: None,
++            done: false,
++            feeder: None,
++            source: Some(Box::new(r)),
++            started: false,
++        }
++    }
++
++    /// Perform the synchronous first chunk read (`FIRST_CHUNK`), sizing workers to the actual
++    /// input backlog and skipping the feeder thread altogether when EOF is already reached.
++    fn ensure_started(&mut self) {
++        if self.started {
++            return;
++        }
++        self.started = true;
++        let Some(mut r) = self.source.take() else {
++            return;
++        };
++
++        let ask = self.shared.first_chunk;
++        let mut buf = vec![0u8; ask];
++        let n = match catch_unwind(AssertUnwindSafe(|| {
++            crate::read::read_full(&mut r, &mut buf[..ask])
++        })) {
++            Ok(Ok(n)) => n,
++            Ok(Err(e)) => {
++                self.shared.source_failed(e);
++                return;
++            }
++            Err(_) => {
++                self.shared
++                    .source_failed(io::Error::other("the input's reader panicked"));
++                return;
++            }
++        };
++        let len = n;
++        let last = n < ask;
++        let to = last_probe(len);
++        let mut fresh = Vec::new();
++        let mut found: Vec<(u64, u32)> = Vec::new();
++        let mut level = 9u32;
++        if to > 0 {
++            find_blocks(&buf[..len], 0, to, &mut fresh);
++            for &b in &fresh {
++                if let Some(l) = header_level(&buf[..len], b) {
++                    level = l;
++                }
++                found.push((b, level));
++            }
++        }
++
++        #[cfg(test)]
++        if let Some(step) = self.shared.lie_every {
++            let end_bits = (to as u64) * 8;
++            let mut at = step;
++            while at < end_bits && found.len() < MAX_SEGMENT_CANDIDATES {
++                found.push((at, level));
++                at += step;
++            }
++            found.sort_unstable_by_key(|&(b, _)| b);
++            found.dedup_by_key(|x| x.0);
++        }
++
++        if last {
++            // Entire input fit in FIRST_CHUNK: zero feeder thread and exact block-matched workers.
++            let ncands = found.len();
++            let _ = self
++                .shared
++                .publish_segment(buf, len, 0, true, to, &mut found, None, 0);
++            if ncands > 1 {
++                self.shared.ensure_workers(ncands - 1);
++            }
++            return;
++        }
++
++        // Input continues past FIRST_CHUNK: publish any complete leading blocks and start feeder.
++        let (next_base, next_len, next_scanned, next_buf, next_found) = if found.len() >= 2 {
++            let cut = found.pop();
++            let from = match cut {
++                Some((bit, _)) => (bit / 8) as usize & !3,
++                None => len.saturating_sub(TAIL) & !3,
++            };
++            let carry = len - from;
++            let mut next = vec![0u8; carry + self.shared.chunk + self.shared.chunk / 4];
++            next[..carry].copy_from_slice(&buf[from..len]);
++            let pending = self
++                .shared
++                .publish_segment(buf, len, 0, false, to, &mut found, cut, carry);
++            let mut nf = Vec::new();
++            nf.extend(cut);
++            if pending > 1 {
++                self.shared.ensure_workers(pending - 1);
++            }
++            (from as u64, carry, to.saturating_sub(from), next, nf)
++        } else {
++            (0u64, len, to, buf, found)
++        };
++
++        let s_feed = self.shared.clone();
++        self.feeder = match std::thread::Builder::new()
++            .name("mibz2-read".into())
++            .spawn(move || {
++                s_feed.feed_rest(
++                    r,
++                    next_base,
++                    next_len,
++                    next_scanned,
++                    level,
++                    next_buf,
++                    next_found,
++                )
++            }) {
++            Ok(h) => Some(h),
++            Err(e) => {
++                self.shared.source_failed(e);
++                None
++            }
++        };
++        #[cfg(test)]
++        {
++            self.shared.lock().stats.feeder_spawned = self.feeder.is_some();
++        }
++    }
++
++    #[cfg(test)]
++    pub(crate) fn stats(&self) -> Stats {
++        self.shared.lock().stats
++    }
++
++    #[inline]
++    pub(crate) fn cur(&self) -> &[u8] {
++        self.cur.as_ref().map_or(&[], Done::slice)
++    }
++
++    /// Immediately recycle `cur` back to the LIFO pool once copied out (`Read::read`).
++    #[inline]
++    pub(crate) fn release_cur(&mut self) {
++        if let Some(d) = self.cur.take() {
++            self.shared.recycle_out(d.bytes);
++        }
++    }
++
++    /// Advance to the next non-empty decoded block, or `Ok(None)` at clean EOF.
++    /// Errors preserve exact `Error { kind, block, bit }` and sticky semantics.
++    pub(crate) fn next_block(&mut self) -> io::Result<Option<&[u8]>> {
++        self.ensure_started();
++        while self.failed.is_none() && !self.done {
++            match self.advance() {
++                Ok(true) if self.cur().is_empty() => {
++                    self.release_cur();
++                }
++                Ok(true) => return Ok(Some(self.cur())),
++                Ok(false) => {
++                    self.done = true;
++                    self.shared.halt();
++                }
++                Err(e) => {
++                    let of_source = matches!(e.kind, ErrorKind::Io(..));
++                    self.failed = Some(e);
++                    self.shared.halt();
++                    let own = self.shared.lock().source_error.take();
++                    if let Some(io_err) = own.filter(|_| of_source) {
++                        return Err(io_err);
++                    }
++                }
++            }
++        }
++        match &self.failed {
++            Some(e) => Err(e.clone().into()),
++            None => Ok(None),
++        }
++    }
++
++    fn advance(&mut self) -> Result<bool, Error> {
++        if let Some((bit, level)) = self.chain.at_block()? {
++            if let Some(d) = self.ready(bit) {
++                if d.level == level {
++                    self.chain.accept(d.end, d.crc);
++                    self.cur = Some(d);
++                    return Ok(true);
++                }
++                self.shared.recycle_out(d.bytes);
++            }
++        }
++
++        // Exact fallback for EOF, errors, false magics, or missed candidates.
++        self.release_cur();
++        let syms = std::mem::take(&mut self.dec.syms);
++        let internal = |_| Err(Error::new(ErrorKind::Internal("the scan panicked".into())));
++        let next = catch_unwind(AssertUnwindSafe(|| self.chain.next_compact(syms)));
++        match next.unwrap_or_else(internal)? {
++            CompactEvent::Done => Ok(false),
++            CompactEvent::Block {
++                index,
++                bit,
++                end,
++                level,
++                mut symbols,
++                ..
++            } => {
++                let (k, shared, dec) = (self.k, &self.shared, &mut self.dec);
++                let crc = symbols.crc;
++                let res = catch_unwind(AssertUnwindSafe(|| {
++                    decode_owned(&mut symbols, k, &mut dec.scratch, |n, s| {
++                        dec.syms = s;
++                        shared.take_buf(n)
++                    })
++                }))
++                .unwrap_or_else(|_| Err(ErrorKind::Internal("the block's decode panicked".into())));
++                if dec.syms.bytes.capacity() == 0 {
++                    dec.syms = std::mem::take(&mut symbols.syms);
++                }
++                #[cfg(test)]
++                {
++                    let mut st = self.shared.lock();
++                    st.stats.blocks += 1;
++                    st.stats.repaired += 1;
++                }
++                let bytes = res.map_err(|kind| Error {
++                    kind,
++                    block: Some(index),
++                    bit: Some(bit),
++                })?;
++                let len = bytes.len();
++                self.cur = Some(Done {
++                    end,
++                    level,
++                    bytes,
++                    len,
++                    crc,
++                });
++                Ok(true)
++            }
++        }
++    }
++
++    fn ready(&mut self, bit: u64) -> Option<Done> {
++        let shared = self.shared.clone();
++        let spent = self.cur.take();
++        let mut st = shared.lock();
++        if let Some(d) = spent {
++            shared.recycle_out_locked(&mut st, d.bytes);
++        }
++        loop {
++            while st.cands.front().is_some_and(|c| c.bit < bit) {
++                if let Some(d) = self.pop_locked(&mut st) {
++                    shared.recycle_out_locked(&mut st, d.bytes);
++                }
++            }
++            let here = match st.cands.front() {
++                Some(c) if c.bit > bit => return None,
++                Some(c) => Some(matches!(c.slot, Slot::Ready(_))),
++                None if bit < st.known || st.eof || st.source_failed => return None,
++                None => None,
++            };
++            if here == Some(true) {
++                let d = self.pop_locked(&mut st);
++                #[cfg(test)]
++                if d.is_some() {
++                    st.stats.blocks += 1;
++                }
++                return d;
++            }
++            if let Some(job) = shared.claim_head_or_steal_locked(&mut st) {
++                #[cfg(test)]
++                {
++                    st.stats.caller_decoded += 1;
++                }
++                drop(st);
++                shared.decode_job(&mut self.dec, self.k, job);
++                st = shared.lock();
++            } else {
++                st = shared.wait_caller(st);
++            }
++        }
++    }
++
++    fn pop_locked(&self, st: &mut State) -> Option<Done> {
++        let c = st.cands.pop_front()?;
++        st.first += 1;
++        st.next = st.next.max(st.first);
++        let wake_workers = st.workers_waiting > 0;
++        let wake_feeder = st.feeder_waits && !self.shared.feeder_full(st);
++        let done = match c.slot {
++            Slot::Ready(Some(d)) => {
++                st.ready_bytes = st.ready_bytes.saturating_sub(d.len);
++                Some(d)
++            }
++            _ => None,
++        };
++        if wake_workers {
++            self.shared.work_cv.notify_all();
++        }
++        if wake_feeder {
++            self.shared.feed_cv.notify_one();
++        }
++        done
++    }
++}
++
++impl Drop for StreamPool {
++    fn drop(&mut self) {
++        self.shared.halt();
++        // Leave a feeder blocked inside its source's `read` to finish it, matching `BzReader`.
++        if let Some(h) = self.feeder.take().filter(|h| h.is_finished()) {
++            let _ = h.join();
++        }
++        // `stop` is already set (`Release`), so `ensure_workers` cannot spawn past this drain.
++        let ws: Vec<_> = {
++            let mut g = self
++                .shared
++                .workers
++                .lock()
++                .unwrap_or_else(|e| e.into_inner());
++            g.drain(..).collect()
++        };
++        for h in ws {
++            let _ = h.join();
++        }
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use crate::BzReader;
++    use std::io::Cursor;
++
++    fn bzip2(data: &[u8], level: u32) -> Vec<u8> {
++        use std::io::Write;
++        let mut e = bzip2::write::BzEncoder::new(Vec::new(), bzip2::Compression::new(level));
++        e.write_all(data).unwrap();
++        e.finish().unwrap()
++    }
++
++    fn sample_open(n: usize) -> Vec<u8> {
++        let mut out = Vec::with_capacity(n);
++        let phrases: &[&[u8]] = &[
++            b"{\"id\":\"Q42\",\"type\":\"item\",\"labels\":{\"en\":{\"language\":\"en\",\"value\":\"Douglas Adams\"}}}\n",
++            b"{\"id\":\"Q1\",\"type\":\"item\",\"labels\":{\"en\":{\"language\":\"en\",\"value\":\"Universe\"}}}\n",
++            b"{\"id\":\"Q5\",\"type\":\"item\",\"labels\":{\"en\":{\"language\":\"en\",\"value\":\"human\"}}}\n",
++        ];
++        let mut i = 0usize;
++        while out.len() < n {
++            out.extend_from_slice(phrases[i % phrases.len()]);
++            i += 1;
++        }
++        out.truncate(n);
++        out
++    }
++
++    fn drain_pool(mut p: StreamPool) -> (Vec<u8>, Option<String>, Stats) {
++        let mut out = Vec::new();
++        let e = loop {
++            match p.next_block() {
++                Ok(Some(b)) => out.extend_from_slice(b),
++                Ok(None) => break None,
++                Err(e) => break Some(e.to_string()),
++            }
++        };
++        assert_eq!(
++            p.next_block()
++                .map(|b| b.is_some())
++                .map_err(|e| e.to_string())
++                .err(),
++            e
++        );
++        (out, e, p.stats())
++    }
++
++    fn production(z: &[u8]) -> (Vec<u8>, Option<String>) {
++        let mut r = BzReader::parallel_with(Cursor::new(z.to_vec()), 2, 8, Kernels::detect());
++        let mut out = Vec::new();
++        let e = r.read_to_end(&mut out).err().map(|e| e.to_string());
++        (out, e)
++    }
++
++    #[test]
++    fn exact_multiblock_multistream_and_small_chunks() {
++        let p1 = sample_open(1_200_000);
++        let p2: Vec<u8> = (0..400_000u32)
++            .map(|i| (i.wrapping_mul(2654435761) >> 24) as u8)
++            .collect();
++        let mut z = bzip2(&p1, 9);
++        z.extend_from_slice(&bzip2(&[], 1));
++        z.extend_from_slice(&bzip2(&p2, 2));
++        let mut want = p1;
++        want.extend_from_slice(&p2);
++
++        for (first_chunk, chunk, workers) in [
++            (256 << 10, 1 << 20, 3),
++            (4096, 8192, 3),
++            (128, 256, 2),
++            (64 << 10, 64 << 10, 0),
++        ] {
++            let p = StreamPool::build(
++                Cursor::new(z.clone()),
++                workers,
++                Kernels::detect(),
++                first_chunk,
++                chunk,
++                None,
++            );
++            let (got, err, stats) = drain_pool(p);
++            assert_eq!(err, None, "chunk={chunk} workers={workers}");
++            assert_eq!(got, want, "chunk={chunk} workers={workers}");
++            assert!(stats.blocks >= 2);
++        }
++    }
++
++    #[test]
++    fn concatenated_streams_zero_repair() {
++        // Three concatenated non-empty streams (level 9 + level 9 + level 9): Scanner::at_block
++        // must cross every valid END_MAGIC boundary with zero serial repairs.
++        let p1 = sample_open(200_000);
++        let p2 = sample_open(220_000);
++        let p3 = sample_open(180_000);
++        let mut z = bzip2(&p1, 9);
++        z.extend_from_slice(&bzip2(&p2, 9));
++        z.extend_from_slice(&bzip2(&p3, 9));
++        let mut want = p1;
++        want.extend_from_slice(&p2);
++        want.extend_from_slice(&p3);
++
++        let p = StreamPool::new(Cursor::new(z), 3, Kernels::detect());
++        let (got, err, stats) = drain_pool(p);
++        assert_eq!(err, None);
++        assert_eq!(got, want);
++        assert_eq!(stats.blocks, 3);
++        assert_eq!(stats.repaired, 0, "EOS boundaries must not trigger repair");
++    }
++
++    #[test]
++    fn short_inputs_avoid_excess_threads_and_feeder() {
++        // Single-block input inside FIRST_CHUNK: zero workers, zero feeder.
++        let one = bzip2(&sample_open(50_000), 9);
++        let (got, err, stats) = drain_pool(StreamPool::new(Cursor::new(one), 9, Kernels::detect()));
++        assert_eq!(err, None);
++        assert_eq!(got.len(), 50_000);
++        assert_eq!(stats.workers_spawned, 0);
++        assert!(!stats.feeder_spawned);
++
++        // 4-block short input inside FIRST_CHUNK with max_workers=9: at most 3 workers, zero feeder.
++        let mut four = Vec::new();
++        for _ in 0..4 {
++            four.extend_from_slice(&bzip2(&vec![b'a'; 120_000], 1));
++        }
++        assert!(four.len() < FIRST_CHUNK);
++        let (got4, err4, stats4) =
++            drain_pool(StreamPool::new(Cursor::new(four), 9, Kernels::detect()));
++        assert_eq!(err4, None);
++        assert_eq!(got4.len(), 480_000);
++        assert!(
++            stats4.workers_spawned <= 3,
++            "got {}",
++            stats4.workers_spawned
++        );
++        assert!(!stats4.feeder_spawned);
++    }
++
++    #[test]
++    fn false_magics_preserve_exactness() {
++        let plain = sample_open(1_500_000);
++        let z = bzip2(&plain, 9);
++        let p = StreamPool::build(
++            Cursor::new(z),
++            3,
++            Kernels::detect(),
++            16 << 10,
++            32 << 10,
++            Some(997),
++        );
++        let (got, err, _stats) = drain_pool(p);
++        assert_eq!(err, None);
++        assert_eq!(got, plain);
++    }
++
++    #[test]
++    fn malformed_and_truncated_parity() {
++        let plain = sample_open(600_000);
++        let valid = bzip2(&plain, 9);
++        let mut bad_crc = valid.clone();
++        bad_crc[10] ^= 0xFF;
++        let mut bad_stream_crc = valid.clone();
++        let n = bad_stream_crc.len();
++        bad_stream_crc[n - 1] ^= 0xFF;
++        let mut trailing = valid.clone();
++        trailing.extend_from_slice(b"junk");
++        let cases: Vec<(&str, Vec<u8>)> = vec![
++            ("empty", vec![]),
++            ("not_bz2", b"hello world".to_vec()),
++            ("trunc_hdr", b"BZh".to_vec()),
++            ("trunc_mid", valid[..valid.len() / 2].to_vec()),
++            ("trunc_end", valid[..valid.len() - 2].to_vec()),
++            ("bad_crc", bad_crc),
++            ("bad_stream_crc", bad_stream_crc),
++            ("trailing", trailing),
++        ];
++        for (name, z) in cases {
++            let (want_out, want_err) = production(&z);
++            let p = StreamPool::new(Cursor::new(z), 3, Kernels::detect());
++            let (got_out, got_err, _) = drain_pool(p);
++            assert_eq!(got_err, want_err, "{name}: err mismatch");
++            assert_eq!(got_out, want_out, "{name}: out mismatch");
++        }
++    }
++
++    #[test]
++    fn source_error_across_stitched_segments() {
++        struct FailAt {
++            data: Vec<u8>,
++            pos: usize,
++            fail_at: usize,
++        }
++        impl io::Read for FailAt {
++            fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
++                if self.pos >= self.fail_at {
++                    return Err(io::Error::new(
++                        io::ErrorKind::BrokenPipe,
++                        "injected stream error",
++                    ));
++                }
++                let take = buf.len().min(self.fail_at - self.pos);
++                buf[..take].copy_from_slice(&self.data[self.pos..self.pos + take]);
++                self.pos += take;
++                Ok(take)
++            }
++        }
++
++        // Large enough to span FIRST_CHUNK + CHUNK + a third segment so Segments::view stitches
++        // across segments when repairing the interrupted trailing block.
++        let mut s = 0x9e37_79b9_7f4a_7c15u64;
++        let plain: Vec<u8> = (0..1_600_000)
++            .map(|_| {
++                s ^= s << 13;
++                s ^= s >> 7;
++                s ^= s << 17;
++                (s >> 56) as u8
++            })
++            .collect();
++        let z = bzip2(&plain, 9);
++        assert!(
++            z.len() > FIRST_CHUNK + CHUNK + 100_000,
++            "need compressed stream > FIRST_CHUNK + CHUNK, got {}",
++            z.len()
++        );
++        let fail_at = FIRST_CHUNK + CHUNK + 40_000;
++
++        let make = || FailAt {
++            data: z.clone(),
++            pos: 0,
++            fail_at,
++        };
++
++        // Direct StreamPool::build with small segments to force stitched self.across views.
++        let mut p = StreamPool::build(make(), 3, Kernels::detect(), 16 << 10, 32 << 10, None);
++        let err = loop {
++            match p.next_block() {
++                Ok(Some(_)) => {}
++                Ok(None) => panic!("expected BrokenPipe error from StreamPool::build"),
++                Err(e) => break e,
++            }
++        };
++        assert_eq!(
++            err.kind(),
++            io::ErrorKind::BrokenPipe,
++            "expected BrokenPipe from StreamPool::build, got {err:?}"
++        );
++
++        // Public BzReader::parallel parity with BzReader::new.
++        let mut ref_out = Vec::new();
++        let ref_err = crate::BzReader::new(make())
++            .read_to_end(&mut ref_out)
++            .unwrap_err();
++        assert_eq!(ref_err.kind(), io::ErrorKind::BrokenPipe);
++
++        let mut out = Vec::new();
++        let par_err = crate::BzReader::parallel(make(), 10)
++            .read_to_end(&mut out)
++            .unwrap_err();
++        assert_eq!(
++            par_err.kind(),
++            io::ErrorKind::BrokenPipe,
++            "BzReader::parallel must propagate BrokenPipe, got {par_err:?}"
++        );
++    }
++}
+diff --git a/src/read.rs b/src/read.rs
+index f89b38600..a84c5e487 100644
+--- a/src/read.rs
++++ b/src/read.rs
+@@ -43,6 +43,8 @@ enum Inner<R> {
+     Seq(Box<Seq<R>>),
+     Par(Par),
+     Pool(Box<PoolRead>),
++    #[cfg(feature = "par-fused")]
++    StreamPool(Box<StreamPoolRead>),
+ }
+ 
+ /// An in-memory input the pool reads (`parallel_in_memory`), shared with production's reader
+@@ -111,6 +113,41 @@ impl PoolRead {
+             None => self.at = (self.at + amt).min(self.lent.cur().len()),
+         }
+     }
++
++    fn release_if_spent(&mut self) {
++        if self.rest.is_none() && self.at >= self.lent.cur().len() {
++            self.at = 0;
++            self.lent.release_cur();
++        }
++    }
++}
++
++#[cfg(feature = "par-fused")]
++struct StreamPoolRead {
++    pool: crate::pooled::stream_pool::StreamPool,
++    at: usize,
++}
++
++#[cfg(feature = "par-fused")]
++impl StreamPoolRead {
++    fn fill_buf(&mut self) -> io::Result<&[u8]> {
++        if self.at >= self.pool.cur().len() {
++            self.at = 0;
++            self.pool.next_block()?;
++        }
++        Ok(&self.pool.cur()[self.at..])
++    }
++
++    fn consume(&mut self, amt: usize) {
++        self.at = (self.at + amt).min(self.pool.cur().len());
++    }
++
++    fn release_if_spent(&mut self) {
++        if self.at >= self.pool.cur().len() {
++            self.at = 0;
++            self.pool.release_cur();
++        }
++    }
+ }
+ 
+ struct Seq<R> {
+@@ -173,6 +210,8 @@ impl<R> BzReader<R> {
+         match &self.inner {
+             Inner::Par(p) => Some(&p.dec),
+             Inner::Seq(_) | Inner::Pool(_) => None,
++            #[cfg(feature = "par-fused")]
++            Inner::StreamPool(_) => None,
+         }
+     }
+ }
+@@ -224,12 +263,17 @@ impl<R: Read + Send + 'static> BzReader<R> {
+     /// sharing each block on 6 or more physical cores: `Plan::for_threads`; pipelined
+     /// teams at three teams of three, `parallel::PIPELINED_PLAN`)
+     pub fn parallel(r: R, threads: usize) -> Self {
+-        Self::parallel_with(
+-            r,
+-            threads,
+-            SLOTS_PER_THREAD * threads.max(1),
+-            Kernels::detect(),
+-        )
++        let k = Kernels::detect();
++        #[cfg(feature = "par-fused")]
++        if let Some(workers) = crate::parallel::stream_pool_workers_here(threads, k) {
++            return BzReader {
++                inner: Inner::StreamPool(Box::new(StreamPoolRead {
++                    pool: crate::pooled::stream_pool::StreamPool::new(r, workers, k),
++                    at: 0,
++                })),
++            };
++        }
++        Self::parallel_with(r, threads, SLOTS_PER_THREAD * threads.max(1), k)
+     }
+ 
+     /// `parallel`, with the blocks in flight (`slots`, at least `threads`; scaled to the
+@@ -416,7 +460,7 @@ impl Drop for CancelOnUnwind<'_> {
+ }
+ 
+ /// Fill `buf` as far as `r` goes (fewer bytes only at its end)
+-fn read_full<R: Read>(r: &mut R, buf: &mut [u8]) -> io::Result<usize> {
++pub(crate) fn read_full<R: Read>(r: &mut R, buf: &mut [u8]) -> io::Result<usize> {
+     let mut n = 0;
+     while n < buf.len() {
+         match r.read(&mut buf[n..]) {
+@@ -448,6 +492,16 @@ impl<R: Read> Read for BzReader<R> {
+                 let n = buf.len().min(b.len());
+                 buf[..n].copy_from_slice(&b[..n]);
+                 p.consume(n);
++                p.release_if_spent();
++                Ok(n)
++            }
++            #[cfg(feature = "par-fused")]
++            Inner::StreamPool(p) => {
++                let b = p.fill_buf()?;
++                let n = buf.len().min(b.len());
++                buf[..n].copy_from_slice(&b[..n]);
++                p.consume(n);
++                p.release_if_spent();
+                 Ok(n)
+             }
+         }
+@@ -467,6 +521,21 @@ impl<R: Read> Read for BzReader<R> {
+                     let n = b.len();
+                     buf.extend_from_slice(b);
+                     p.consume(n);
++                    p.release_if_spent();
++                }
++            }
++            #[cfg(feature = "par-fused")]
++            Inner::StreamPool(p) => {
++                let start = buf.len();
++                loop {
++                    let b = p.fill_buf()?;
++                    if b.is_empty() {
++                        return Ok(buf.len() - start);
++                    }
++                    let n = b.len();
++                    buf.extend_from_slice(b);
++                    p.consume(n);
++                    p.release_if_spent();
+                 }
+             }
+         }
+@@ -521,6 +590,8 @@ impl<R: Read> BufRead for BzReader<R> {
+                 Ok(&p.cur[p.at..])
+             }
+             Inner::Pool(p) => p.fill_buf(),
++            #[cfg(feature = "par-fused")]
++            Inner::StreamPool(p) => p.fill_buf(),
+         }
+     }
+ 
+@@ -530,6 +601,8 @@ impl<R: Read> BufRead for BzReader<R> {
+             Inner::Seq(s) => s.at = (s.at + amt).min(s.out.len()),
+             Inner::Par(p) => p.at = (p.at + amt).min(p.cur.len()),
+             Inner::Pool(p) => p.consume(amt),
++            #[cfg(feature = "par-fused")]
++            Inner::StreamPool(p) => p.consume(amt),
+         }
+     }
+ }
+@@ -1039,7 +1112,7 @@ mod in_memory_tests {
+     #[test]
+     fn off_the_cell_it_is_parallel() {
+         let enc = bzip2(b"hello hello hello", "-9");
+-        let r = BzReader::parallel_in_memory_as(enc, 4, None);
++        let r = BzReader::parallel_in_memory_as(enc, 1, None);
+         assert!(r.parallel_decoder().is_some());
+     }
+ }
+diff --git a/src/stream.rs b/src/stream.rs
+index f86e5e80a..8dc259d07 100644
+--- a/src/stream.rs
++++ b/src/stream.rs
+@@ -326,6 +326,99 @@ impl<S: Source> Scanner<S> {
+             }
+         }
+     }
++
++    /// Advance past any stream header (`BZh1`..`BZh9`) and, if the chain stands at a block
++    /// magic, return `Ok(Some((bit, level)))` without scanning the block's symbols. Returns
++    /// `Ok(None)` at stream end, EOF, or non-block magic so the caller can defer to
++    /// [`Scanner::next_compact`] for identical end/error handling.
++    #[cfg(feature = "par-fused")]
++    pub(crate) fn at_block(&mut self) -> Result<Option<(u64, u32)>, Error> {
++        loop {
++            match self.state {
++                State::Done => return Ok(None),
++                State::Header { first } => {
++                    let at = self.bit;
++                    let err = |kind| Error {
++                        kind,
++                        block: None,
++                        bit: Some(at),
++                    };
++                    let (data, eof) = self.src.view(at / 8, 4).map_err(err)?;
++                    if data.is_empty() && eof {
++                        if first {
++                            return Err(err(ErrorKind::Empty));
++                        }
++                        self.state = State::Done;
++                        return Ok(None);
++                    }
++                    match data {
++                        [b'B', b'Z', b'h', l @ b'1'..=b'9', ..] => {
++                            self.state = State::Stream {
++                                level: (l - b'0') as u32,
++                                combined: 0,
++                            };
++                            self.bit += 32;
++                        }
++                        _ => {
++                            return Err(err(if first {
++                                ErrorKind::NotBz2
++                            } else {
++                                ErrorKind::TrailingData
++                            }))
++                        }
++                    }
++                }
++                State::Stream { level, combined } => {
++                    let at = self.bit;
++                    let index = self.blocks;
++                    let err = |kind| Error {
++                        kind,
++                        block: Some(index),
++                        bit: Some(at),
++                    };
++                    // 11 bytes covers up to 7 bits of leading offset + 48-bit magic + 32-bit stream CRC.
++                    let (data, _eof) = self.src.view(at / 8, 11).map_err(err)?;
++                    let bit_off = at % 8;
++                    match crate::pooled::read48(data, bit_off) {
++                        Some(m) if m == block::BLOCK_MAGIC => return Ok(Some((at, level))),
++                        Some(m) if m == block::END_MAGIC => {
++                            if (data.len() as u64).saturating_mul(8) < bit_off + 80 {
++                                return Ok(None);
++                            }
++                            let mut br = Bits::at(data, bit_off + 48);
++                            let stored = br.bits(32);
++                            if stored != combined {
++                                return Ok(None);
++                            }
++                            self.bit = (at + 80).div_ceil(8) * 8;
++                            self.src.release(self.bit / 8);
++                            self.state = State::Header { first: false };
++                            self.streams += 1;
++                            continue;
++                        }
++                        _ => return Ok(None),
++                    }
++                }
++            }
++        }
++    }
++
++    /// Accept a pre-decoded block whose header stood at `self.bit`, advancing to `end`,
++    /// folding `crc` into the stream's combined CRC, and releasing input before `end / 8`.
++    #[cfg(feature = "par-fused")]
++    pub(crate) fn accept(&mut self, end: u64, crc: u32) {
++        if let State::Stream { level, combined } = self.state {
++            let used = end.saturating_sub(self.bit);
++            self.bit = end;
++            self.src.release(self.bit / 8);
++            self.settle_lookahead(used);
++            self.state = State::Stream {
++                level,
++                combined: combined.rotate_left(1) ^ crc,
++            };
++            self.blocks += 1;
++        }
++    }
+ }
+ 
+ #[allow(clippy::large_enum_variant)]
+diff --git a/tests/kernel_routes.rs b/tests/kernel_routes.rs
+index bba81e8b3..79d466b97 100644
+--- a/tests/kernel_routes.rs
++++ b/tests/kernel_routes.rs
+@@ -103,22 +103,28 @@ fn shipped_routes_and_their_sstar_kernels() {
+     assert_eq!(got, want);
+     let lent = report("BzReader::parallel_in_memory, lent (par_fused pool)");
+ 
+-    // BzReader::parallel through fill_buf: the stream decoder's 6 lazy OpenCells workers
++    // BzReader::parallel through fill_buf: the unified streaming pool (under par-fused) or stream decoder
+     kernel_hits::reset();
+     let got = with_machine(i9.clone(), || {
+         let r = BzReader::parallel(Cursor::new(data.clone()), THREADS);
+-        let d = r
+-            .parallel_decoder()
+-            .expect("the streaming reader built no stream decoder");
+-        // (6 lazy workers at exactly 10 unpinned threads: the 0.5.35 §5c sweep's retune)
+-        assert!(
+-            d.is_lazy() && d.threads() == 6,
+-            "streaming route is not 6 lazy workers"
+-        );
++        if cfg!(feature = "par-fused") {
++            assert!(
++                r.parallel_decoder().is_none(),
++                "streaming route did not take the unified streaming pool"
++            );
++        } else {
++            let d = r
++                .parallel_decoder()
++                .expect("the streaming reader built no stream decoder");
++            assert!(
++                d.is_lazy() && d.threads() == 6,
++                "streaming route is not 6 lazy workers"
++            );
++        }
+         drain_lent(r)
+     });
+     assert_eq!(got, want);
+-    let stream = report("BzReader::parallel, lent (stream decoder)");
++    let stream = report("BzReader::parallel, lent (stream pool)");
+ 
+     let get = |s: &[(&str, u64)], site: Site| {
+         let name = kernel_hits::SITES
+@@ -128,16 +134,9 @@ fn shipped_routes_and_their_sstar_kernels() {
+             .1;
+         s.iter().find(|(n, _)| *n == name).unwrap().1
+     };
+-    // What each route runs (true) or does not (false), on Wikidata x1 at this cell.
+-    // decode_parallel captures every Open block as a Program for the deferred interval tour
+-    // (placed::contiguous). R builds them (`program-ranks`), from ranks the MTF front queued
+-    // (`front-ranks`); without those features R is skipped there (RankSkipProgram). Program::emit
+-    // checks its CRC per tile with crc::update_with, not settle-v6, so S does not run; B builds
+-    // the blocks' inverse BWT and M finds the block boundaries. The
+-    // streaming reader finds blocks with its sequential scanner (stream::Scanner): it has no
+-    // magic scan for M to replace. A routing change must update this table.
+     type Row<'a> = (&'a str, &'a [(&'static str, u64)], [bool; 4]);
+     let ranks = cfg!(feature = "program-ranks");
++    let stream_magic = cfg!(feature = "par-fused");
+     let expect: [Row; 4] = [
+         ("factorial engine", &factorial, [true, true, true, true]),
+         ("decode_parallel", &direct, [ranks, true, false, true]),
+@@ -145,7 +144,7 @@ fn shipped_routes_and_their_sstar_kernels() {
+         (
+             "parallel (streaming) lent",
+             &stream,
+-            [true, true, true, false],
++            [true, true, true, stream_magic],
+         ),
+     ];
+     let kernels = [
+diff --git a/tests/reader_panic.rs b/tests/reader_panic.rs
+index c9a25f10a..e4a0497b7 100644
+--- a/tests/reader_panic.rs
++++ b/tests/reader_panic.rs
+@@ -79,10 +79,10 @@ fn a_panicking_source() {
+                         let r = with_machine(Machine::of(10, 2, 20 << 20), || {
+                             BzReader::parallel(src, 10)
+                         });
+-                        let dec = r.parallel_decoder().unwrap();
+-                        // (lazy workers, not the service core, at 10 threads on the target)
++                        if let Some(dec) = r.parallel_decoder() {
++                            assert!(!dec.is_service(), "{reader}");
++                        }
+                         let _ = k;
+-                        assert!(!dec.is_service(), "{reader}");
+                         r
+                     }
+                 };
+diff --git a/tests/service_default.rs b/tests/service_default.rs
+index 14155b12f..a67fca1e4 100644
+--- a/tests/service_default.rs
++++ b/tests/service_default.rs
+@@ -70,12 +70,16 @@ fn entry(e: Entry, z: &[u8], threads: usize) -> (Vec<u8>, Result<(), Error>) {
+                 Entry::ParallelWith { slots } => BzReader::parallel_with(src, threads, slots, k),
+                 _ => BzReader::parallel(src, threads),
+             };
+-            assert!(r.parallel_decoder().is_some());
++            if matches!(e, Entry::ParallelWith { .. }) {
++                assert!(r.parallel_decoder().is_some());
++            }
+             let mut out = Vec::new();
+             let res = r.read_to_end(&mut out).map(|_| ()).map_err(unwrap_io);
+             // (the completion fence before the counts are read: EOF is not the workers'
+             // end, and dropping the reader may leave its feeder holding the decoder)
+-            r.parallel_decoder().unwrap().join();
++            if let Some(dec) = r.parallel_decoder() {
++                dec.join();
++            }
+             (out, res)
+         }
+         // (decode_parallel's decoder is dropped, so joined, before it returns)
+@@ -93,13 +97,13 @@ fn entry(e: Entry, z: &[u8], threads: usize) -> (Vec<u8>, Result<(), Error>) {
+ /// A default entry's output, and its result
+ type Run = (Vec<u8>, Result<(), Error>);
+ 
+-/// (`Whole` at the pool's cell takes the direct contiguous placement, #3486, which builds no
+-/// decoder when it accepts: `None`; every other entry builds exactly one)
++/// (`Whole` and `Parallel` at admitted pool cells build no `StreamDecoder`: `None`; every other
++/// entry builds exactly one)
+ fn on(m: Machine, e: Entry, z: &[u8], threads: usize) -> (Run, Option<Built>) {
+     let z = z.to_vec();
+     watchdog(&format!("{e:?} at {threads}"), move || {
+         let (r, b) = observe_builds(|| with_machine(m, || entry(e, &z, threads)));
+-        if matches!(e, Entry::Whole) && b.is_empty() {
++        if matches!(e, Entry::Whole | Entry::Parallel) && b.is_empty() {
+             return (r, None);
+         }
+         assert_eq!(b.len(), 1, "{e:?}: one decoder built");
+@@ -341,9 +345,11 @@ fn errors_through_the_entry_points() {
+         assert!(want_res.is_err(), "{what}");
+         for e in ENTRIES {
+             let ((got, res), b) = on(Machine::of(10, 2, 20 << 20), e, bad, 10);
+-            // (a refused direct attempt falls back to the one decoder production builds)
+-            let b = b.expect("an error leaves the production decoder built");
+-            assert!(!b.service, "{what}: {e:?}");
++            if let Some(b) = b {
++                assert!(!b.service, "{what}: {e:?}");
++            } else {
++                assert!(matches!(e, Entry::Parallel), "{what}: {e:?}");
++            }
+             assert_eq!(res, want_res, "{what}: {e:?}: the error");
+             if !matches!(e, Entry::Whole) {
+                 assert!(got == want, "{what}: {e:?}: the bytes before");

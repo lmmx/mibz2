@@ -1,0 +1,238 @@
+{
+  "streaming_ab_t4": {
+    "wikidata.bz2": {
+      "out_bytes": 209700196,
+      "hash": "a8830caee5c511a6",
+      "old": {
+        "wall_ms": 155.0,
+        "drop_ms": 2.11,
+        "cpu_ms": 465.8,
+        "minflt": 8697,
+        "rss_mib": 34.7,
+        "mb_s": 1352.9
+      },
+      "new": {
+        "wall_ms": 101.1,
+        "drop_ms": 0.41,
+        "cpu_ms": 376.0,
+        "minflt": 7010,
+        "rss_mib": 24.9,
+        "mb_s": 2074.2
+      },
+      "wall_ratio": 0.6523,
+      "cpu_ratio": 0.8072,
+      "minflt_ratio": 0.806,
+      "rss_ratio": 0.7187
+    },
+    "wikidata-x4.bz2": {
+      "out_bytes": 838800784,
+      "hash": "0bb184f44d120804",
+      "old": {
+        "wall_ms": 570.3,
+        "drop_ms": 3.29,
+        "cpu_ms": 1859.1,
+        "minflt": 11302,
+        "rss_mib": 44.0,
+        "mb_s": 1470.8
+      },
+      "new": {
+        "wall_ms": 387.7,
+        "drop_ms": 0.38,
+        "cpu_ms": 1454.3,
+        "minflt": 10503,
+        "rss_mib": 33.6,
+        "mb_s": 2163.5
+      },
+      "wall_ratio": 0.6798,
+      "cpu_ratio": 0.7823,
+      "minflt_ratio": 0.9293,
+      "rss_ratio": 0.7638
+    },
+    "text.bz2": {
+      "out_bytes": 31750742,
+      "hash": "c8d9d8f488b2bffb",
+      "old": {
+        "wall_ms": 86.0,
+        "drop_ms": 1.73,
+        "cpu_ms": 297.3,
+        "minflt": 16838,
+        "rss_mib": 64.4,
+        "mb_s": 369.2
+      },
+      "new": {
+        "wall_ms": 78.5,
+        "drop_ms": 0.78,
+        "cpu_ms": 264.7,
+        "minflt": 13614,
+        "rss_mib": 48.6,
+        "mb_s": 404.5
+      },
+      "wall_ratio": 0.9128,
+      "cpu_ratio": 0.8903,
+      "minflt_ratio": 0.8085,
+      "rss_ratio": 0.7547
+    },
+    "random.bz2": {
+      "out_bytes": 16000000,
+      "hash": "2c6bb0107456bc7c",
+      "old": {
+        "wall_ms": 117.7,
+        "drop_ms": 2.45,
+        "cpu_ms": 397.0,
+        "minflt": 15222,
+        "rss_mib": 58.0,
+        "mb_s": 135.9
+      },
+      "new": {
+        "wall_ms": 116.5,
+        "drop_ms": 0.81,
+        "cpu_ms": 402.4,
+        "minflt": 13933,
+        "rss_mib": 51.4,
+        "mb_s": 137.3
+      },
+      "wall_ratio": 0.9898,
+      "cpu_ratio": 1.0136,
+      "minflt_ratio": 0.9153,
+      "rss_ratio": 0.8864
+    },
+    "records.bz2": {
+      "out_bytes": 19200000,
+      "hash": "56ff3a0b8c177055",
+      "old": {
+        "wall_ms": 135.7,
+        "drop_ms": 2.29,
+        "cpu_ms": 448.9,
+        "minflt": 16282,
+        "rss_mib": 59.5,
+        "mb_s": 141.5
+      },
+      "new": {
+        "wall_ms": 132.5,
+        "drop_ms": 0.89,
+        "cpu_ms": 458.5,
+        "minflt": 14858,
+        "rss_mib": 55.2,
+        "mb_s": 144.9
+      },
+      "wall_ratio": 0.9764,
+      "cpu_ratio": 1.0214,
+      "minflt_ratio": 0.9125,
+      "rss_ratio": 0.927
+    },
+    "pattern.bz2": {
+      "out_bytes": 39200000,
+      "hash": "7a63ce698ad422c9",
+      "old": {
+        "wall_ms": 45.8,
+        "drop_ms": 1.94,
+        "cpu_ms": 161.7,
+        "minflt": 9863,
+        "rss_mib": 39.3,
+        "mb_s": 855.9
+      },
+      "new": {
+        "wall_ms": 47.4,
+        "drop_ms": 0.69,
+        "cpu_ms": 167.1,
+        "minflt": 9874,
+        "rss_mib": 37.5,
+        "mb_s": 827.0
+      },
+      "wall_ratio": 1.0349,
+      "cpu_ratio": 1.0334,
+      "minflt_ratio": 1.0011,
+      "rss_ratio": 0.956
+    },
+    "runs.bz2": {
+      "out_bytes": 20000375,
+      "hash": "3e251ff22aa916f1",
+      "old": {
+        "wall_ms": 42.7,
+        "drop_ms": 2.4,
+        "cpu_ms": 49.1,
+        "minflt": 8818,
+        "rss_mib": 31.1,
+        "mb_s": 468.4
+      },
+      "new": {
+        "wall_ms": 42.2,
+        "drop_ms": 0.72,
+        "cpu_ms": 49.2,
+        "minflt": 8085,
+        "rss_mib": 28.6,
+        "mb_s": 473.9
+      },
+      "wall_ratio": 0.9883,
+      "cpu_ratio": 1.002,
+      "minflt_ratio": 0.9169,
+      "rss_ratio": 0.9193
+    },
+    "onebyte.bz2": {
+      "out_bytes": 40000000,
+      "hash": "f8657acfc69846c1",
+      "old": {
+        "wall_ms": 62.7,
+        "drop_ms": 3.74,
+        "cpu_ms": 68.1,
+        "minflt": 13991,
+        "rss_mib": 51.4,
+        "mb_s": 638.0
+      },
+      "new": {
+        "wall_ms": 58.1,
+        "drop_ms": 0.57,
+        "cpu_ms": 64.3,
+        "minflt": 13429,
+        "rss_mib": 49.0,
+        "mb_s": 688.5
+      },
+      "wall_ratio": 0.9266,
+      "cpu_ratio": 0.9442,
+      "minflt_ratio": 0.9598,
+      "rss_ratio": 0.9537
+    }
+  },
+  "wikidata_arms_t4": {
+    "mibz2": {
+      "wall_ms": 98.1,
+      "drop_ms": 0.34,
+      "cpu_ms": 367.6,
+      "minflt": 6366,
+      "rss_mib": 23.8,
+      "mb_s": 2137.6
+    },
+    "mibz2+older": {
+      "wall_ms": 156.5,
+      "drop_ms": 2.51,
+      "cpu_ms": 476.1,
+      "minflt": 8665,
+      "rss_mib": 34.4,
+      "mb_s": 1339.9
+    },
+    "mibz2-inmem": {
+      "wall_ms": 103.1,
+      "drop_ms": 1.16,
+      "cpu_ms": 372.3,
+      "minflt": 8108,
+      "rss_mib": 31.2,
+      "mb_s": 2033.9
+    },
+    "mibz2-inmem-lent": {
+      "wall_ms": 100.7,
+      "drop_ms": 1.11,
+      "cpu_ms": 362.6,
+      "minflt": 8104,
+      "rss_mib": 29.9,
+      "mb_s": 2082.4
+    },
+    "mibz2-whole": {
+      "wall_ms": 258.7,
+      "drop_ms": 0.0,
+      "cpu_ms": 720.7,
+      "minflt": 62718,
+      "rss_mib": 240.6,
+      "mb_s": 810.6
+    }
+  }
+}

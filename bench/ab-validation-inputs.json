@@ -149,6 +149,26 @@
     "research/width-queue-transfer"
    ],
    "builds": true
+  },
+  "bench-streaming-8gbs-i9": {
+   "paths": [
+    "README.md",
+    "research/composition-probes/a6b-aos6fp-ship-i9/corpora",
+    "research/composition-probes/middle-workers-open/onebyte.bz2",
+    "research/composition-probes/streaming-8gbs",
+    "research/pooled-division/corpora"
+   ],
+   "builds": true
+  },
+  "bench-streaming-8gbs-v2-i9": {
+   "paths": [
+    "README.md",
+    "research/composition-probes/a6b-aos6fp-ship-i9/corpora",
+    "research/composition-probes/middle-workers-open/onebyte.bz2",
+    "research/composition-probes/streaming-8gbs",
+    "research/pooled-division/corpora"
+   ],
+   "builds": true
   }
  }
 }
