@@ -53,3 +53,22 @@ arm by pair, 8 pairs per layout (4 for the long distinct guard), report
 geometric ratios and t intervals on adjacent order-balanced pairs, peak
 RSS, process CPU and post-EOF separately. Include both layouts when
 feasible. One paid construction, no selection on test results. No unsafe.
+
+## Pre-timing independent review, 31 December
+
+The original adjacency assumption fails a structural check before any timing.
+Run pairs.py on existing block ledgers. 198 of 431 blocks carry 8,295 of
+24,979,299 symbols (including EOB). Weight the overlap of a disjoint pair
+by the smaller symbol count. Per-stream maximum-weight matching permits
+only 15.305% overlap for consecutive entries even with oracle selection,
+versus 46.626% when intervening <=845-symbol blocks are free. These are
+proxies, not wall bounds. The former cannot pay search and meet the
+isolated gate at constant cost per symbol. Reject immediate adjacency on
+paper. Keep a single future result until its exact bit, skipping prospective
+compressed gaps <512 bytes while looking for a successor. Parse everything
+intervening serially. This pre-data repair still forecasts 25–40% work
+transfer but block count now likely 20–26%, risking the unchanged >=25%
+criterion. Also count accepted symbols. All original gates stand. Never
+select a second implementation on these timings. Bound searching at one
+128 KiB probe per 16 KiB of progress and update the kernel route diagnostic
+for the new magic search. No timing of the unrepaired patch.
