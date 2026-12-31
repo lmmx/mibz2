@@ -1,0 +1,10 @@
+id = "v0541-c4-repin-i9-queue"
+holder = "claude-code"
+instance = "98def978d99c4c73"
+session = "94f328a39d09"
+claimed_at = "2026-12-31T03:12:20+00:00"
+expires = "2026-12-31T15:12:20+00:00"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["workstation-queue"]
+base = "d9071a86484868cb35aa4bde418f0922860861e6"
+released = false
