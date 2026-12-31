@@ -66,25 +66,25 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=5dbadde3e9ae">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=7e816787060a">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=5dbadde3e9ae">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=7e816787060a">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=5dbadde3e9ae">
+      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=7e816787060a">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=5dbadde3e9ae">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=7e816787060a">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=5dbadde3e9ae">
+      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=7e816787060a">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=5dbadde3e9ae">
+      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=7e816787060a">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=5dbadde3e9ae">
+      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=7e816787060a">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/perf-model.css?v=5dbadde3e9ae">
+      <link rel="stylesheet" href="../../assets/stylesheets/perf-model.css?v=7e816787060a">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/competitors.css?v=5dbadde3e9ae">
+      <link rel="stylesheet" href="../../assets/stylesheets/competitors.css?v=7e816787060a">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=5dbadde3e9ae">
+      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=7e816787060a">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -5525,9 +5525,9 @@ byte (lbzip2's packing). The table says which phase a whole-decoder difference c
 from (<a href="https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-29-bz2ngrs.md">the study</a>).</p>
 <p>Not included: <code>bzip2 -dc</code> and Python's <code>bz2</code> module, which are libbzip2 itself (its arm
 stands for them); and bz2k, mibz2's own prototype, which it replaced.</p>
-<p>The latest record: <a href="https://github.com/lmmx/mibz2/commit/e625ac3f5cc262a33ba201a929f379c941128399"><code>e625ac3</code></a> (2026-12-31).</p>
-<p><strong>mibz2 against pbz2, lbzip2, indexed_bzip2, fbz, lbzip2-rs, libbzip2, libbz2-rs, bz2ngrs and bz2ng</strong>: 10 rounds on one runner · <a href="https://github.com/lmmx/mibz2/actions/runs/52984681719">run</a></p>
-<p>INTEL(R) XEON(R) PLATINUM 8573C, 4 cores · rustc 1.99.1 (58cf8f9c3 2026-10-13) · bench 3.11.0</p>
+<p>The latest record: <a href="https://github.com/lmmx/mibz2/commit/85a8617ff54927abf13ea33cc98161854c4cc517"><code>85a8617</code></a> (2026-12-31).</p>
+<p><strong>mibz2 against pbz2, lbzip2, indexed_bzip2, fbz, lbzip2-rs, libbzip2, libbz2-rs, bz2ngrs and bz2ng</strong>: 10 rounds on one runner · <a href="https://github.com/lmmx/mibz2/actions/runs/53001978941">run</a></p>
+<p>Intel(R) Xeon(R) 6973P-C, 4 cores · rustc 1.99.1 (58cf8f9c3 2026-10-13) · bench 3.11.0</p>
 <p>Each round decodes every corpus once with each decoder at each thread count (<code>ab run</code>), their order rotated round to round. <strong>Against mibz2</strong> is the decoder's wall (or CPU, or peak RSS) over mibz2's: the geometric mean of the rounds' paired ratios and its 95% interval; above 1, mibz2 is faster (or leaner). 1-thread runs are pinned to one CPU.</p>
 <p>Block-parallel: pbz2, lbzip2, indexed_bzip2, fbz, lbzip2-rs. Single-threaded (¹): libbzip2, libbz2-rs, bz2ngrs, bz2ng, run at 1 thread only; at 4 threads their figures are their 1-thread runs, against mibz2's at 4 threads.</p>
 <h2 id="wall-time-against-mibz2">Wall time against mibz2<a class="headerlink" href="#wall-time-against-mibz2" title="Permanent link">&para;</a></h2>
@@ -5555,358 +5555,358 @@ stands for them); and bz2k, mibz2's own prototype, which it replaced.</p>
 <tr>
 <td><code>wikidata</code> (11.9 MB → 210 MB, 17.7×)</td>
 <td style="text-align: right;">1</td>
-<td style="text-align: right;">0.260 s</td>
-<td style="text-align: right;">805</td>
+<td style="text-align: right;">0.223 s</td>
+<td style="text-align: right;">939</td>
 <td style="text-align: right;">4.5</td>
-<td style="text-align: right;">5.41× (5.36–5.47)</td>
-<td style="text-align: right;">11.94× (11.84–12.04)</td>
-<td style="text-align: right;">12.77× (12.63–12.90)</td>
-<td style="text-align: right;">14.30× (14.18–14.42)</td>
-<td style="text-align: right;">12.89× (12.74–13.04)</td>
-<td style="text-align: right;">13.75× (13.53–13.97)</td>
-<td style="text-align: right;">13.14× (13.02–13.27)</td>
-<td style="text-align: right;">4.19× (4.14–4.23)</td>
-<td style="text-align: right;">3.82× (3.79–3.86)</td>
+<td style="text-align: right;">5.78× (5.65–5.92)</td>
+<td style="text-align: right;">13.68× (13.41–13.96)</td>
+<td style="text-align: right;">14.28× (13.76–14.82)</td>
+<td style="text-align: right;">15.55× (15.24–15.86)</td>
+<td style="text-align: right;">15.05× (14.75–15.35)</td>
+<td style="text-align: right;">15.19× (14.77–15.62)</td>
+<td style="text-align: right;">14.66× (14.26–15.07)</td>
+<td style="text-align: right;">4.43× (4.30–4.57)</td>
+<td style="text-align: right;">4.04× (3.96–4.13)</td>
 <td>yes</td>
 </tr>
 <tr>
 <td><code>wikidata</code> (11.9 MB → 210 MB, 17.7×)</td>
 <td style="text-align: right;">2</td>
-<td style="text-align: right;">0.143 s</td>
-<td style="text-align: right;">1,463</td>
-<td style="text-align: right;">4.6</td>
-<td style="text-align: right;">5.71× (5.39–6.04)</td>
-<td style="text-align: right;">11.69× (11.18–12.23)</td>
-<td style="text-align: right;">13.90× (13.33–14.50)</td>
-<td style="text-align: right;">14.06× (13.45–14.70)</td>
-<td style="text-align: right;">12.57× (11.98–13.19)</td>
-<td style="text-align: right;">24.53× (23.33–25.79)</td>
-<td style="text-align: right;">23.46× (22.47–24.49)</td>
-<td style="text-align: right;">7.47× (7.14–7.82)</td>
-<td style="text-align: right;">6.83× (6.53–7.13)</td>
-<td>yes</td>
-</tr>
-<tr>
-<td><code>wikidata</code> (11.9 MB → 210 MB, 17.7×)</td>
-<td style="text-align: right;">4</td>
-<td style="text-align: right;">0.111 s</td>
-<td style="text-align: right;">1,894</td>
-<td style="text-align: right;">6.3</td>
-<td style="text-align: right;">6.31× (6.19–6.44)</td>
-<td style="text-align: right;">11.01× (10.85–11.17)</td>
-<td style="text-align: right;">12.61× (12.34–12.89)</td>
-<td style="text-align: right;">12.50× (12.28–12.72)</td>
-<td style="text-align: right;">12.33× (12.15–12.52)</td>
-<td style="text-align: right;">32.63× (31.80–33.49)</td>
-<td style="text-align: right;">31.21× (30.70–31.72)</td>
-<td style="text-align: right;">9.94× (9.79–10.10)</td>
-<td style="text-align: right;">9.08× (8.94–9.23)</td>
-<td>yes</td>
-</tr>
-<tr>
-<td><code>onebyte</code> (51 B → 20 MB, 392156.9×)</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">0.017 s</td>
-<td style="text-align: right;">1,176</td>
-<td style="text-align: right;">3.4</td>
-<td style="text-align: right;">0.62× (0.61–0.63)</td>
-<td style="text-align: right;">3.59× (3.54–3.64)</td>
-<td style="text-align: right;">4.79× (4.72–4.86)</td>
-<td style="text-align: right;">4.01× (3.96–4.07)</td>
-<td style="text-align: right;">6.78× (6.69–6.88)</td>
-<td style="text-align: right;">2.96× (2.92–3.00)</td>
-<td style="text-align: right;">2.95× (2.90–2.99)</td>
-<td style="text-align: right;">1.25× (1.24–1.27)</td>
-<td style="text-align: right;">1.21× (1.19–1.23)</td>
-<td>yes</td>
-</tr>
-<tr>
-<td><code>onebyte</code> (51 B → 20 MB, 392156.9×)</td>
-<td style="text-align: right;">2</td>
-<td style="text-align: right;">0.019 s</td>
-<td style="text-align: right;">1,023</td>
-<td style="text-align: right;">3.9</td>
-<td style="text-align: right;">0.51× (0.51–0.52)</td>
-<td style="text-align: right;">2.62× (2.59–2.66)</td>
-<td style="text-align: right;">5.70× (5.56–5.85)</td>
-<td style="text-align: right;">3.54× (3.49–3.59)</td>
-<td style="text-align: right;">5.89× (5.81–5.97)</td>
-<td style="text-align: right;">2.59× (2.55–2.62)</td>
-<td style="text-align: right;">2.57× (2.54–2.61)</td>
-<td style="text-align: right;">1.10× (1.07–1.12)</td>
-<td style="text-align: right;">1.06× (1.04–1.07)</td>
-<td>yes</td>
-</tr>
-<tr>
-<td><code>onebyte</code> (51 B → 20 MB, 392156.9×)</td>
-<td style="text-align: right;">4</td>
-<td style="text-align: right;">0.020 s</td>
-<td style="text-align: right;">1,015</td>
-<td style="text-align: right;">3.9</td>
-<td style="text-align: right;">0.51× (0.50–0.52)</td>
-<td style="text-align: right;">2.83× (2.64–3.04)</td>
-<td style="text-align: right;">5.70× (5.43–5.98)</td>
-<td style="text-align: right;">3.50× (3.45–3.54)</td>
-<td style="text-align: right;">5.87× (5.80–5.94)</td>
-<td style="text-align: right;">2.54× (2.50–2.58)</td>
-<td style="text-align: right;">2.53× (2.49–2.58)</td>
-<td style="text-align: right;">1.08× (1.05–1.11)</td>
-<td style="text-align: right;">1.04× (1.02–1.06)</td>
-<td>yes</td>
-</tr>
-<tr>
-<td><code>pattern</code> (1.12 kB → 19.6 MB, 17562.7×)</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">0.030 s</td>
-<td style="text-align: right;">646</td>
-<td style="text-align: right;">5.9</td>
-<td style="text-align: right;">3.08× (3.06–3.10)</td>
-<td style="text-align: right;">3.67× (3.65–3.69)</td>
-<td style="text-align: right;">4.34× (4.32–4.37)</td>
-<td style="text-align: right;">4.79× (4.72–4.87)</td>
-<td style="text-align: right;">5.26× (5.22–5.30)</td>
-<td style="text-align: right;">3.92× (3.89–3.96)</td>
-<td style="text-align: right;">3.21× (3.17–3.24)</td>
-<td style="text-align: right;">2.32× (2.29–2.34)</td>
-<td style="text-align: right;">2.34× (2.32–2.35)</td>
-<td>yes</td>
-</tr>
-<tr>
-<td><code>pattern</code> (1.12 kB → 19.6 MB, 17562.7×)</td>
-<td style="text-align: right;">2</td>
-<td style="text-align: right;">0.021 s</td>
-<td style="text-align: right;">938</td>
-<td style="text-align: right;">7.4</td>
-<td style="text-align: right;">2.42× (2.30–2.55)</td>
-<td style="text-align: right;">3.06× (2.76–3.39)</td>
-<td style="text-align: right;">4.29× (4.08–4.52)</td>
-<td style="text-align: right;">3.85× (3.66–4.06)</td>
-<td style="text-align: right;">5.38× (5.09–5.68)</td>
-<td style="text-align: right;">5.60× (5.30–5.91)</td>
-<td style="text-align: right;">4.58× (4.31–4.86)</td>
-<td style="text-align: right;">3.31× (3.14–3.49)</td>
-<td style="text-align: right;">3.34× (3.15–3.53)</td>
-<td>yes</td>
-</tr>
-<tr>
-<td><code>pattern</code> (1.12 kB → 19.6 MB, 17562.7×)</td>
-<td style="text-align: right;">4</td>
-<td style="text-align: right;">0.020 s</td>
-<td style="text-align: right;">982</td>
-<td style="text-align: right;">13.4</td>
-<td style="text-align: right;">2.27× (2.19–2.35)</td>
-<td style="text-align: right;">2.18× (2.07–2.31)</td>
-<td style="text-align: right;">3.24× (3.09–3.40)</td>
-<td style="text-align: right;">2.65× (2.54–2.77)</td>
-<td style="text-align: right;">4.85× (4.54–5.18)</td>
-<td style="text-align: right;">5.99× (5.75–6.24)</td>
-<td style="text-align: right;">4.90× (4.73–5.08)</td>
-<td style="text-align: right;">3.54× (3.41–3.68)</td>
-<td style="text-align: right;">3.57× (3.44–3.71)</td>
-<td>yes</td>
-</tr>
-<tr>
-<td><code>random</code> (7.1 MB → 8 MB, 1.1×)</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">0.108 s</td>
-<td style="text-align: right;">74</td>
-<td style="text-align: right;">49.7</td>
-<td style="text-align: right;">1.55× (1.48–1.62)</td>
-<td style="text-align: right;">3.19× (3.05–3.33)</td>
-<td style="text-align: right;">2.85× (2.75–2.95)</td>
-<td style="text-align: right;">2.95× (2.83–3.07)</td>
-<td style="text-align: right;">3.28× (3.14–3.42)</td>
-<td style="text-align: right;">3.66× (3.49–3.83)</td>
-<td style="text-align: right;">3.76× (3.60–3.93)</td>
-<td style="text-align: right;">1.48× (1.42–1.55)</td>
-<td style="text-align: right;">1.46× (1.40–1.53)</td>
-<td>yes</td>
-</tr>
-<tr>
-<td><code>random</code> (7.1 MB → 8 MB, 1.1×)</td>
-<td style="text-align: right;">2</td>
-<td style="text-align: right;">0.064 s</td>
-<td style="text-align: right;">125</td>
-<td style="text-align: right;">53.6</td>
-<td style="text-align: right;">1.58× (1.55–1.62)</td>
-<td style="text-align: right;">3.22× (3.18–3.27)</td>
-<td style="text-align: right;">3.06× (3.01–3.12)</td>
-<td style="text-align: right;">3.93× (3.87–4.00)</td>
-<td style="text-align: right;">3.64× (3.58–3.70)</td>
-<td style="text-align: right;">6.36× (6.27–6.46)</td>
-<td style="text-align: right;">6.54× (6.42–6.67)</td>
-<td style="text-align: right;">2.57× (2.54–2.61)</td>
-<td style="text-align: right;">2.55× (2.51–2.59)</td>
-<td>yes</td>
-</tr>
-<tr>
-<td><code>random</code> (7.1 MB → 8 MB, 1.1×)</td>
-<td style="text-align: right;">4</td>
-<td style="text-align: right;">0.052 s</td>
-<td style="text-align: right;">154</td>
-<td style="text-align: right;">72.8</td>
-<td style="text-align: right;">1.72× (1.67–1.76)</td>
-<td style="text-align: right;">3.10× (2.98–3.21)</td>
-<td style="text-align: right;">2.98× (2.91–3.06)</td>
-<td style="text-align: right;">3.66× (3.57–3.75)</td>
-<td style="text-align: right;">3.70× (3.60–3.80)</td>
-<td style="text-align: right;">7.80× (7.58–8.04)</td>
-<td style="text-align: right;">8.03× (7.79–8.27)</td>
-<td style="text-align: right;">3.16× (3.07–3.24)</td>
-<td style="text-align: right;">3.12× (3.05–3.20)</td>
-<td>yes</td>
-</tr>
-<tr>
-<td><code>records</code> (9.59 MB → 9.6 MB, 1.0×)</td>
-<td style="text-align: right;">1</td>
 <td style="text-align: right;">0.124 s</td>
-<td style="text-align: right;">77</td>
-<td style="text-align: right;">47.4</td>
-<td style="text-align: right;">1.60× (1.58–1.61)</td>
-<td style="text-align: right;">3.62× (3.59–3.65)</td>
-<td style="text-align: right;">2.99× (2.97–3.01)</td>
-<td style="text-align: right;">3.15× (3.13–3.17)</td>
-<td style="text-align: right;">3.53× (3.51–3.55)</td>
-<td style="text-align: right;">4.39× (4.37–4.41)</td>
-<td style="text-align: right;">4.59× (4.57–4.61)</td>
-<td style="text-align: right;">1.72× (1.72–1.73)</td>
-<td style="text-align: right;">1.75× (1.72–1.78)</td>
+<td style="text-align: right;">1,689</td>
+<td style="text-align: right;">4.6</td>
+<td style="text-align: right;">6.02× (5.83–6.22)</td>
+<td style="text-align: right;">13.52× (12.88–14.19)</td>
+<td style="text-align: right;">15.71× (15.07–16.39)</td>
+<td style="text-align: right;">15.71× (14.97–16.50)</td>
+<td style="text-align: right;">14.56× (14.06–15.06)</td>
+<td style="text-align: right;">27.28× (26.07–28.55)</td>
+<td style="text-align: right;">26.33× (25.08–27.64)</td>
+<td style="text-align: right;">7.96× (7.69–8.25)</td>
+<td style="text-align: right;">7.26× (7.01–7.53)</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>wikidata</code> (11.9 MB → 210 MB, 17.7×)</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0.095 s</td>
+<td style="text-align: right;">2,203</td>
+<td style="text-align: right;">6.2</td>
+<td style="text-align: right;">6.46× (6.32–6.60)</td>
+<td style="text-align: right;">12.47× (12.02–12.93)</td>
+<td style="text-align: right;">14.22× (13.73–14.74)</td>
+<td style="text-align: right;">14.05× (13.58–14.53)</td>
+<td style="text-align: right;">14.19× (13.83–14.56)</td>
+<td style="text-align: right;">35.26× (33.99–36.58)</td>
+<td style="text-align: right;">34.03× (33.11–34.98)</td>
+<td style="text-align: right;">10.29× (9.87–10.73)</td>
+<td style="text-align: right;">9.39× (9.01–9.79)</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>onebyte</code> (51 B → 20 MB, 392156.9×)</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.016 s</td>
+<td style="text-align: right;">1,270</td>
+<td style="text-align: right;">3.6</td>
+<td style="text-align: right;">0.64× (0.63–0.66)</td>
+<td style="text-align: right;">3.35× (3.16–3.55)</td>
+<td style="text-align: right;">4.64× (4.51–4.77)</td>
+<td style="text-align: right;">3.83× (3.68–3.98)</td>
+<td style="text-align: right;">6.86× (6.64–7.09)</td>
+<td style="text-align: right;">2.77× (2.63–2.91)</td>
+<td style="text-align: right;">2.86× (2.71–3.03)</td>
+<td style="text-align: right;">1.30× (1.26–1.34)</td>
+<td style="text-align: right;">1.31× (1.28–1.34)</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>onebyte</code> (51 B → 20 MB, 392156.9×)</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.018 s</td>
+<td style="text-align: right;">1,081</td>
+<td style="text-align: right;">4.3</td>
+<td style="text-align: right;">0.48× (0.46–0.51)</td>
+<td style="text-align: right;">2.79× (2.66–2.92)</td>
+<td style="text-align: right;">5.61× (5.34–5.88)</td>
+<td style="text-align: right;">3.22× (3.09–3.35)</td>
+<td style="text-align: right;">5.82× (5.61–6.04)</td>
+<td style="text-align: right;">2.34× (2.25–2.43)</td>
+<td style="text-align: right;">2.42× (2.29–2.55)</td>
+<td style="text-align: right;">1.10× (1.04–1.15)</td>
+<td style="text-align: right;">1.10× (1.06–1.15)</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>onebyte</code> (51 B → 20 MB, 392156.9×)</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0.018 s</td>
+<td style="text-align: right;">1,096</td>
+<td style="text-align: right;">4.2</td>
+<td style="text-align: right;">0.48× (0.47–0.49)</td>
+<td style="text-align: right;">2.76× (2.71–2.82)</td>
+<td style="text-align: right;">5.60× (5.49–5.72)</td>
+<td style="text-align: right;">3.29× (3.20–3.38)</td>
+<td style="text-align: right;">5.84× (5.72–5.97)</td>
+<td style="text-align: right;">2.35× (2.28–2.43)</td>
+<td style="text-align: right;">2.44× (2.35–2.53)</td>
+<td style="text-align: right;">1.10× (1.09–1.12)</td>
+<td style="text-align: right;">1.11× (1.09–1.14)</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>pattern</code> (1.12 kB → 19.6 MB, 17562.7×)</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.029 s</td>
+<td style="text-align: right;">666</td>
+<td style="text-align: right;">6.6</td>
+<td style="text-align: right;">2.67× (2.58–2.77)</td>
+<td style="text-align: right;">3.38× (3.26–3.51)</td>
+<td style="text-align: right;">3.91× (3.79–4.03)</td>
+<td style="text-align: right;">4.23× (4.14–4.33)</td>
+<td style="text-align: right;">5.00× (4.81–5.20)</td>
+<td style="text-align: right;">3.11× (3.03–3.18)</td>
+<td style="text-align: right;">2.87× (2.80–2.95)</td>
+<td style="text-align: right;">2.13× (2.05–2.21)</td>
+<td style="text-align: right;">2.21× (2.10–2.32)</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>pattern</code> (1.12 kB → 19.6 MB, 17562.7×)</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.020 s</td>
+<td style="text-align: right;">963</td>
+<td style="text-align: right;">8.7</td>
+<td style="text-align: right;">2.08× (1.88–2.31)</td>
+<td style="text-align: right;">2.82× (2.53–3.15)</td>
+<td style="text-align: right;">4.01× (3.59–4.49)</td>
+<td style="text-align: right;">3.44× (3.05–3.87)</td>
+<td style="text-align: right;">5.05× (4.57–5.59)</td>
+<td style="text-align: right;">4.27× (3.90–4.68)</td>
+<td style="text-align: right;">3.95× (3.61–4.33)</td>
+<td style="text-align: right;">2.93× (2.67–3.21)</td>
+<td style="text-align: right;">3.03× (2.72–3.38)</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>pattern</code> (1.12 kB → 19.6 MB, 17562.7×)</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0.020 s</td>
+<td style="text-align: right;">968</td>
+<td style="text-align: right;">15.9</td>
+<td style="text-align: right;">1.82× (1.74–1.91)</td>
+<td style="text-align: right;">2.05× (1.97–2.13)</td>
+<td style="text-align: right;">3.19× (2.94–3.47)</td>
+<td style="text-align: right;">2.45× (2.29–2.62)</td>
+<td style="text-align: right;">4.42× (4.23–4.62)</td>
+<td style="text-align: right;">4.46× (4.31–4.61)</td>
+<td style="text-align: right;">4.13× (4.00–4.26)</td>
+<td style="text-align: right;">3.06× (2.96–3.16)</td>
+<td style="text-align: right;">3.17× (2.95–3.41)</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>random</code> (7.1 MB → 8 MB, 1.1×)</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.095 s</td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;">50.6</td>
+<td style="text-align: right;">1.55× (1.48–1.63)</td>
+<td style="text-align: right;">3.46× (3.33–3.59)</td>
+<td style="text-align: right;">3.18× (3.05–3.33)</td>
+<td style="text-align: right;">3.25× (3.10–3.42)</td>
+<td style="text-align: right;">3.60× (3.43–3.77)</td>
+<td style="text-align: right;">3.87× (3.70–4.06)</td>
+<td style="text-align: right;">3.97× (3.81–4.14)</td>
+<td style="text-align: right;">1.40× (1.31–1.48)</td>
+<td style="text-align: right;">1.47× (1.42–1.53)</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>random</code> (7.1 MB → 8 MB, 1.1×)</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.055 s</td>
+<td style="text-align: right;">144</td>
+<td style="text-align: right;">55.0</td>
+<td style="text-align: right;">1.52× (1.40–1.64)</td>
+<td style="text-align: right;">3.42× (3.24–3.60)</td>
+<td style="text-align: right;">3.44× (3.16–3.74)</td>
+<td style="text-align: right;">4.06× (3.78–4.36)</td>
+<td style="text-align: right;">3.88× (3.60–4.18)</td>
+<td style="text-align: right;">6.59× (6.10–7.11)</td>
+<td style="text-align: right;">6.75× (6.23–7.32)</td>
+<td style="text-align: right;">2.37× (2.18–2.58)</td>
+<td style="text-align: right;">2.51× (2.28–2.76)</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>random</code> (7.1 MB → 8 MB, 1.1×)</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0.046 s</td>
+<td style="text-align: right;">175</td>
+<td style="text-align: right;">75.5</td>
+<td style="text-align: right;">1.65× (1.59–1.71)</td>
+<td style="text-align: right;">3.28× (3.15–3.42)</td>
+<td style="text-align: right;">3.25× (3.09–3.41)</td>
+<td style="text-align: right;">3.93× (3.71–4.16)</td>
+<td style="text-align: right;">4.04× (3.89–4.20)</td>
+<td style="text-align: right;">8.21× (7.95–8.47)</td>
+<td style="text-align: right;">8.41× (8.18–8.65)</td>
+<td style="text-align: right;">2.96× (2.82–3.10)</td>
+<td style="text-align: right;">3.12× (2.99–3.26)</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>records</code> (9.59 MB → 9.6 MB, 1.0×)</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.110 s</td>
+<td style="text-align: right;">87</td>
+<td style="text-align: right;">48.8</td>
+<td style="text-align: right;">1.50× (1.43–1.57)</td>
+<td style="text-align: right;">3.64× (3.48–3.81)</td>
+<td style="text-align: right;">3.19× (3.05–3.34)</td>
+<td style="text-align: right;">3.23× (3.08–3.39)</td>
+<td style="text-align: right;">3.68× (3.49–3.87)</td>
+<td style="text-align: right;">4.42× (4.18–4.67)</td>
+<td style="text-align: right;">4.59× (4.37–4.82)</td>
+<td style="text-align: right;">1.53× (1.45–1.61)</td>
+<td style="text-align: right;">1.62× (1.55–1.68)</td>
 <td>yes</td>
 </tr>
 <tr>
 <td><code>records</code> (9.59 MB → 9.6 MB, 1.0×)</td>
 <td style="text-align: right;">2</td>
-<td style="text-align: right;">0.070 s</td>
-<td style="text-align: right;">138</td>
-<td style="text-align: right;">51.0</td>
-<td style="text-align: right;">1.55× (1.50–1.60)</td>
-<td style="text-align: right;">3.62× (3.36–3.91)</td>
-<td style="text-align: right;">3.19× (3.06–3.33)</td>
-<td style="text-align: right;">4.40× (4.22–4.58)</td>
-<td style="text-align: right;">3.78× (3.63–3.93)</td>
-<td style="text-align: right;">7.72× (7.41–8.05)</td>
-<td style="text-align: right;">8.08× (7.76–8.42)</td>
-<td style="text-align: right;">3.03× (2.92–3.16)</td>
-<td style="text-align: right;">3.08× (2.94–3.23)</td>
+<td style="text-align: right;">0.061 s</td>
+<td style="text-align: right;">156</td>
+<td style="text-align: right;">52.0</td>
+<td style="text-align: right;">1.50× (1.42–1.57)</td>
+<td style="text-align: right;">3.67× (3.33–4.05)</td>
+<td style="text-align: right;">3.48× (3.07–3.94)</td>
+<td style="text-align: right;">4.47× (4.18–4.78)</td>
+<td style="text-align: right;">3.95× (3.74–4.17)</td>
+<td style="text-align: right;">7.94× (7.39–8.53)</td>
+<td style="text-align: right;">8.24× (7.69–8.84)</td>
+<td style="text-align: right;">2.74× (2.57–2.93)</td>
+<td style="text-align: right;">2.90× (2.74–3.08)</td>
 <td>yes</td>
 </tr>
 <tr>
 <td><code>records</code> (9.59 MB → 9.6 MB, 1.0×)</td>
 <td style="text-align: right;">4</td>
-<td style="text-align: right;">0.059 s</td>
-<td style="text-align: right;">162</td>
-<td style="text-align: right;">71.2</td>
-<td style="text-align: right;">1.71× (1.68–1.74)</td>
-<td style="text-align: right;">3.26× (3.14–3.39)</td>
-<td style="text-align: right;">3.02× (2.91–3.14)</td>
-<td style="text-align: right;">4.05× (3.87–4.24)</td>
-<td style="text-align: right;">3.68× (3.60–3.76)</td>
-<td style="text-align: right;">9.18× (9.00–9.35)</td>
-<td style="text-align: right;">9.60× (9.42–9.79)</td>
-<td style="text-align: right;">3.60× (3.54–3.67)</td>
-<td style="text-align: right;">3.66× (3.57–3.75)</td>
+<td style="text-align: right;">0.051 s</td>
+<td style="text-align: right;">187</td>
+<td style="text-align: right;">75.5</td>
+<td style="text-align: right;">1.72× (1.68–1.76)</td>
+<td style="text-align: right;">3.60× (3.49–3.71)</td>
+<td style="text-align: right;">3.46× (3.36–3.56)</td>
+<td style="text-align: right;">4.42× (4.35–4.49)</td>
+<td style="text-align: right;">4.07× (4.02–4.13)</td>
+<td style="text-align: right;">9.97× (9.59–10.37)</td>
+<td style="text-align: right;">10.35× (10.02–10.68)</td>
+<td style="text-align: right;">3.45× (3.36–3.53)</td>
+<td style="text-align: right;">3.64× (3.50–3.80)</td>
 <td>yes</td>
 </tr>
 <tr>
 <td><code>runs</code> (38 kB → 10 MB, 263.2×)</td>
 <td style="text-align: right;">1</td>
-<td style="text-align: right;">0.011 s</td>
-<td style="text-align: right;">943</td>
-<td style="text-align: right;">4.4</td>
-<td style="text-align: right;">0.72× (0.71–0.73)</td>
-<td style="text-align: right;">3.85× (3.79–3.91)</td>
-<td style="text-align: right;">4.85× (4.77–4.94)</td>
-<td style="text-align: right;">3.70× (3.62–3.78)</td>
-<td style="text-align: right;">7.89× (7.73–8.05)</td>
-<td style="text-align: right;">2.72× (2.67–2.76)</td>
-<td style="text-align: right;">2.74× (2.69–2.79)</td>
-<td style="text-align: right;">1.22× (1.19–1.25)</td>
-<td style="text-align: right;">1.00× (0.98–1.01)</td>
+<td style="text-align: right;">0.010 s</td>
+<td style="text-align: right;">1,020</td>
+<td style="text-align: right;">4.8</td>
+<td style="text-align: right;">0.77× (0.74–0.81)</td>
+<td style="text-align: right;">3.21× (3.06–3.38)</td>
+<td style="text-align: right;">4.46× (4.28–4.66)</td>
+<td style="text-align: right;">3.57× (3.43–3.72)</td>
+<td style="text-align: right;">8.04× (7.93–8.16)</td>
+<td style="text-align: right;">2.62× (2.54–2.70)</td>
+<td style="text-align: right;">2.73× (2.58–2.89)</td>
+<td style="text-align: right;">1.26× (1.22–1.31)</td>
+<td style="text-align: right;">1.07× (1.05–1.10)</td>
 <td>yes</td>
 </tr>
 <tr>
 <td><code>runs</code> (38 kB → 10 MB, 263.2×)</td>
 <td style="text-align: right;">2</td>
+<td style="text-align: right;">0.012 s</td>
+<td style="text-align: right;">816</td>
+<td style="text-align: right;">6.1</td>
+<td style="text-align: right;">0.49× (0.46–0.52)</td>
+<td style="text-align: right;">2.51× (2.44–2.59)</td>
+<td style="text-align: right;">5.24× (4.85–5.66)</td>
+<td style="text-align: right;">2.86× (2.75–2.97)</td>
+<td style="text-align: right;">6.41× (6.22–6.61)</td>
+<td style="text-align: right;">2.10× (2.02–2.18)</td>
+<td style="text-align: right;">2.19× (2.07–2.31)</td>
+<td style="text-align: right;">1.01× (0.99–1.04)</td>
+<td style="text-align: right;">0.86× (0.84–0.88)</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>runs</code> (38 kB → 10 MB, 263.2×)</td>
+<td style="text-align: right;">4</td>
 <td style="text-align: right;">0.013 s</td>
-<td style="text-align: right;">769</td>
-<td style="text-align: right;">5.5</td>
-<td style="text-align: right;">0.51× (0.50–0.52)</td>
-<td style="text-align: right;">2.43× (2.29–2.59)</td>
-<td style="text-align: right;">4.72× (4.66–4.79)</td>
-<td style="text-align: right;">3.02× (2.98–3.07)</td>
-<td style="text-align: right;">6.38× (6.27–6.49)</td>
-<td style="text-align: right;">2.21× (2.16–2.25)</td>
-<td style="text-align: right;">2.23× (2.19–2.26)</td>
-<td style="text-align: right;">0.99× (0.97–1.01)</td>
-<td style="text-align: right;">0.81× (0.80–0.82)</td>
-<td>yes</td>
-</tr>
-<tr>
-<td><code>runs</code> (38 kB → 10 MB, 263.2×)</td>
-<td style="text-align: right;">4</td>
-<td style="text-align: right;">0.014 s</td>
-<td style="text-align: right;">733</td>
-<td style="text-align: right;">5.6</td>
-<td style="text-align: right;">0.50× (0.49–0.50)</td>
-<td style="text-align: right;">2.62× (2.35–2.91)</td>
-<td style="text-align: right;">4.53× (4.47–4.59)</td>
-<td style="text-align: right;">2.96× (2.85–3.08)</td>
-<td style="text-align: right;">6.19× (6.11–6.28)</td>
-<td style="text-align: right;">2.11× (2.08–2.14)</td>
-<td style="text-align: right;">2.13× (2.11–2.16)</td>
-<td style="text-align: right;">0.95× (0.93–0.97)</td>
-<td style="text-align: right;">0.78× (0.77–0.79)</td>
+<td style="text-align: right;">787</td>
+<td style="text-align: right;">6.2</td>
+<td style="text-align: right;">0.48× (0.46–0.51)</td>
+<td style="text-align: right;">2.51× (2.38–2.65)</td>
+<td style="text-align: right;">5.01× (4.76–5.28)</td>
+<td style="text-align: right;">2.84× (2.66–3.03)</td>
+<td style="text-align: right;">6.37× (6.11–6.65)</td>
+<td style="text-align: right;">2.04× (1.92–2.16)</td>
+<td style="text-align: right;">2.12× (1.98–2.28)</td>
+<td style="text-align: right;">0.98× (0.93–1.04)</td>
+<td style="text-align: right;">0.83× (0.80–0.87)</td>
 <td>yes</td>
 </tr>
 <tr>
 <td><code>text</code> (2.38 MB → 15.9 MB, 6.7×)</td>
 <td style="text-align: right;">1</td>
-<td style="text-align: right;">0.056 s</td>
-<td style="text-align: right;">284</td>
-<td style="text-align: right;">13.1</td>
-<td style="text-align: right;">2.29× (2.28–2.30)</td>
-<td style="text-align: right;">4.74× (4.64–4.84)</td>
-<td style="text-align: right;">5.32× (5.26–5.37)</td>
-<td style="text-align: right;">5.53× (5.47–5.59)</td>
-<td style="text-align: right;">5.61× (5.55–5.67)</td>
-<td style="text-align: right;">5.74× (5.68–5.79)</td>
-<td style="text-align: right;">5.63× (5.59–5.67)</td>
-<td style="text-align: right;">1.91× (1.88–1.93)</td>
-<td style="text-align: right;">1.83× (1.78–1.87)</td>
+<td style="text-align: right;">0.051 s</td>
+<td style="text-align: right;">311</td>
+<td style="text-align: right;">13.9</td>
+<td style="text-align: right;">2.24× (2.22–2.25)</td>
+<td style="text-align: right;">4.73× (4.60–4.87)</td>
+<td style="text-align: right;">5.38× (5.35–5.40)</td>
+<td style="text-align: right;">5.55× (5.39–5.71)</td>
+<td style="text-align: right;">5.90× (5.77–6.04)</td>
+<td style="text-align: right;">5.72× (5.56–5.89)</td>
+<td style="text-align: right;">5.54× (5.34–5.73)</td>
+<td style="text-align: right;">1.83× (1.78–1.89)</td>
+<td style="text-align: right;">1.80× (1.75–1.85)</td>
 <td>yes</td>
 </tr>
 <tr>
 <td><code>text</code> (2.38 MB → 15.9 MB, 6.7×)</td>
 <td style="text-align: right;">2</td>
-<td style="text-align: right;">0.040 s</td>
-<td style="text-align: right;">393</td>
-<td style="text-align: right;">17.5</td>
-<td style="text-align: right;">1.82× (1.57–2.10)</td>
-<td style="text-align: right;">3.65× (3.39–3.93)</td>
-<td style="text-align: right;">4.61× (4.40–4.83)</td>
-<td style="text-align: right;">4.96× (4.56–5.39)</td>
-<td style="text-align: right;">4.78× (4.55–5.02)</td>
-<td style="text-align: right;">7.73× (7.32–8.17)</td>
-<td style="text-align: right;">7.59× (7.19–8.00)</td>
-<td style="text-align: right;">2.57× (2.41–2.73)</td>
-<td style="text-align: right;">2.46× (2.34–2.59)</td>
+<td style="text-align: right;">0.037 s</td>
+<td style="text-align: right;">433</td>
+<td style="text-align: right;">18.5</td>
+<td style="text-align: right;">1.68× (1.54–1.84)</td>
+<td style="text-align: right;">3.67× (3.43–3.92)</td>
+<td style="text-align: right;">4.64× (4.23–5.09)</td>
+<td style="text-align: right;">4.72× (4.29–5.20)</td>
+<td style="text-align: right;">4.96× (4.61–5.33)</td>
+<td style="text-align: right;">7.63× (6.95–8.38)</td>
+<td style="text-align: right;">7.38× (6.79–8.03)</td>
+<td style="text-align: right;">2.45× (2.23–2.68)</td>
+<td style="text-align: right;">2.40× (2.20–2.63)</td>
 <td>yes</td>
 </tr>
 <tr>
 <td><code>text</code> (2.38 MB → 15.9 MB, 6.7×)</td>
 <td style="text-align: right;">4</td>
-<td style="text-align: right;">0.034 s</td>
-<td style="text-align: right;">468</td>
-<td style="text-align: right;">27.0</td>
-<td style="text-align: right;">1.89× (1.83–1.96)</td>
-<td style="text-align: right;">3.12× (2.97–3.28)</td>
-<td style="text-align: right;">4.06× (3.91–4.22)</td>
-<td style="text-align: right;">4.38× (4.24–4.51)</td>
-<td style="text-align: right;">4.65× (4.51–4.79)</td>
-<td style="text-align: right;">9.33× (9.08–9.60)</td>
-<td style="text-align: right;">9.15× (8.89–9.43)</td>
-<td style="text-align: right;">3.10× (3.01–3.20)</td>
-<td style="text-align: right;">2.97× (2.86–3.08)</td>
+<td style="text-align: right;">0.032 s</td>
+<td style="text-align: right;">494</td>
+<td style="text-align: right;">29.6</td>
+<td style="text-align: right;">1.85× (1.80–1.91)</td>
+<td style="text-align: right;">3.22× (3.12–3.34)</td>
+<td style="text-align: right;">4.24× (4.11–4.38)</td>
+<td style="text-align: right;">4.39× (4.32–4.47)</td>
+<td style="text-align: right;">4.79× (4.66–4.93)</td>
+<td style="text-align: right;">9.10× (8.56–9.66)</td>
+<td style="text-align: right;">8.80× (8.37–9.25)</td>
+<td style="text-align: right;">2.91× (2.75–3.08)</td>
+<td style="text-align: right;">2.86× (2.71–3.03)</td>
 <td>yes</td>
 </tr>
 </tbody>
@@ -5932,275 +5932,275 @@ stands for them); and bz2k, mibz2's own prototype, which it replaced.</p>
 <tr>
 <td><code>wikidata</code> (11.9 MB → 210 MB, 17.7×)</td>
 <td style="text-align: right;">1</td>
-<td style="text-align: right;">5.39× (5.33–5.45)</td>
-<td style="text-align: right;">11.85× (11.75–11.95)</td>
-<td style="text-align: right;">12.68× (12.54–12.81)</td>
-<td style="text-align: right;">14.22× (14.10–14.34)</td>
-<td style="text-align: right;">12.82× (12.67–12.97)</td>
-<td style="text-align: right;">13.67× (13.45–13.89)</td>
-<td style="text-align: right;">13.07× (12.95–13.20)</td>
-<td style="text-align: right;">4.17× (4.13–4.21)</td>
-<td style="text-align: right;">3.79× (3.76–3.83)</td>
+<td style="text-align: right;">5.75× (5.61–5.88)</td>
+<td style="text-align: right;">13.58× (13.31–13.85)</td>
+<td style="text-align: right;">14.16× (13.64–14.69)</td>
+<td style="text-align: right;">15.44× (15.13–15.75)</td>
+<td style="text-align: right;">14.94× (14.65–15.24)</td>
+<td style="text-align: right;">15.08× (14.67–15.50)</td>
+<td style="text-align: right;">14.55× (14.16–14.96)</td>
+<td style="text-align: right;">4.41× (4.27–4.55)</td>
+<td style="text-align: right;">4.00× (3.91–4.08)</td>
 </tr>
 <tr>
 <td><code>wikidata</code> (11.9 MB → 210 MB, 17.7×)</td>
 <td style="text-align: right;">2</td>
-<td style="text-align: right;">5.49× (5.44–5.54)</td>
-<td style="text-align: right;">12.33× (12.18–12.48)</td>
-<td style="text-align: right;">13.52× (13.35–13.69)</td>
-<td style="text-align: right;">15.03× (14.80–15.27)</td>
-<td style="text-align: right;">12.96× (12.76–13.17)</td>
-<td style="text-align: right;">13.34× (13.07–13.61)</td>
-<td style="text-align: right;">12.75× (12.59–12.92)</td>
-<td style="text-align: right;">4.07× (4.01–4.12)</td>
-<td style="text-align: right;">3.70× (3.65–3.74)</td>
+<td style="text-align: right;">5.91× (5.80–6.01)</td>
+<td style="text-align: right;">14.10× (13.53–14.70)</td>
+<td style="text-align: right;">15.02× (14.38–15.68)</td>
+<td style="text-align: right;">16.57× (15.79–17.38)</td>
+<td style="text-align: right;">14.80× (14.43–15.18)</td>
+<td style="text-align: right;">14.61× (14.08–15.17)</td>
+<td style="text-align: right;">14.10× (13.58–14.64)</td>
+<td style="text-align: right;">4.27× (4.15–4.39)</td>
+<td style="text-align: right;">3.87× (3.77–3.98)</td>
 </tr>
 <tr>
 <td><code>wikidata</code> (11.9 MB → 210 MB, 17.7×)</td>
 <td style="text-align: right;">4</td>
-<td style="text-align: right;">6.75× (6.65–6.85)</td>
-<td style="text-align: right;">13.02× (12.79–13.26)</td>
-<td style="text-align: right;">13.37× (13.17–13.57)</td>
-<td style="text-align: right;">14.77× (14.56–14.99)</td>
-<td style="text-align: right;">13.19× (12.99–13.39)</td>
-<td style="text-align: right;">9.83× (9.67–10.00)</td>
-<td style="text-align: right;">9.40× (9.26–9.55)</td>
-<td style="text-align: right;">3.00× (2.96–3.04)</td>
-<td style="text-align: right;">2.73× (2.69–2.77)</td>
+<td style="text-align: right;">6.98× (6.87–7.08)</td>
+<td style="text-align: right;">14.88× (14.23–15.55)</td>
+<td style="text-align: right;">15.34× (14.68–16.03)</td>
+<td style="text-align: right;">16.75× (16.16–17.36)</td>
+<td style="text-align: right;">15.37× (14.90–15.84)</td>
+<td style="text-align: right;">10.75× (10.35–11.17)</td>
+<td style="text-align: right;">10.37× (9.99–10.77)</td>
+<td style="text-align: right;">3.14× (3.02–3.27)</td>
+<td style="text-align: right;">2.85× (2.72–2.98)</td>
 </tr>
 <tr>
 <td><code>onebyte</code> (51 B → 20 MB, 392156.9×)</td>
 <td style="text-align: right;">1</td>
-<td style="text-align: right;">0.65× (0.64–0.66)</td>
-<td style="text-align: right;">3.02× (2.98–3.05)</td>
-<td style="text-align: right;">4.15× (4.08–4.23)</td>
-<td style="text-align: right;">3.77× (3.72–3.82)</td>
-<td style="text-align: right;">6.31× (6.23–6.40)</td>
-<td style="text-align: right;">2.80× (2.76–2.84)</td>
-<td style="text-align: right;">2.79× (2.75–2.83)</td>
-<td style="text-align: right;">1.23× (1.21–1.25)</td>
-<td style="text-align: right;">0.98× (0.93–1.03)</td>
+<td style="text-align: right;">0.68× (0.66–0.69)</td>
+<td style="text-align: right;">2.90× (2.75–3.07)</td>
+<td style="text-align: right;">3.94× (3.83–4.05)</td>
+<td style="text-align: right;">3.57× (3.43–3.72)</td>
+<td style="text-align: right;">6.34× (6.14–6.55)</td>
+<td style="text-align: right;">2.61× (2.47–2.76)</td>
+<td style="text-align: right;">2.70× (2.56–2.85)</td>
+<td style="text-align: right;">1.28× (1.24–1.32)</td>
+<td style="text-align: right;">0.89× (0.86–0.92)</td>
 </tr>
 <tr>
 <td><code>onebyte</code> (51 B → 20 MB, 392156.9×)</td>
 <td style="text-align: right;">2</td>
-<td style="text-align: right;">0.55× (0.54–0.56)</td>
-<td style="text-align: right;">2.61× (2.58–2.65)</td>
-<td style="text-align: right;">4.81× (4.76–4.87)</td>
-<td style="text-align: right;">3.29× (3.25–3.33)</td>
-<td style="text-align: right;">5.41× (5.33–5.48)</td>
-<td style="text-align: right;">2.41× (2.38–2.44)</td>
-<td style="text-align: right;">2.40× (2.37–2.43)</td>
-<td style="text-align: right;">1.06× (1.03–1.09)</td>
-<td style="text-align: right;">0.84× (0.79–0.89)</td>
+<td style="text-align: right;">0.52× (0.49–0.56)</td>
+<td style="text-align: right;">2.44× (2.28–2.62)</td>
+<td style="text-align: right;">4.68× (4.43–4.95)</td>
+<td style="text-align: right;">2.97× (2.85–3.09)</td>
+<td style="text-align: right;">5.28× (5.10–5.47)</td>
+<td style="text-align: right;">2.16× (2.08–2.25)</td>
+<td style="text-align: right;">2.23× (2.12–2.36)</td>
+<td style="text-align: right;">1.06× (1.01–1.11)</td>
+<td style="text-align: right;">0.74× (0.70–0.78)</td>
 </tr>
 <tr>
 <td><code>onebyte</code> (51 B → 20 MB, 392156.9×)</td>
 <td style="text-align: right;">4</td>
-<td style="text-align: right;">0.54× (0.53–0.54)</td>
-<td style="text-align: right;">3.03× (2.98–3.08)</td>
-<td style="text-align: right;">4.89× (4.63–5.17)</td>
-<td style="text-align: right;">3.29× (3.24–3.33)</td>
-<td style="text-align: right;">5.42× (5.35–5.49)</td>
-<td style="text-align: right;">2.39× (2.35–2.43)</td>
-<td style="text-align: right;">2.38× (2.34–2.42)</td>
-<td style="text-align: right;">1.05× (1.02–1.08)</td>
-<td style="text-align: right;">0.83× (0.79–0.88)</td>
+<td style="text-align: right;">0.51× (0.50–0.53)</td>
+<td style="text-align: right;">2.85× (2.78–2.92)</td>
+<td style="text-align: right;">4.71× (4.57–4.85)</td>
+<td style="text-align: right;">3.07× (2.99–3.16)</td>
+<td style="text-align: right;">5.35× (5.24–5.47)</td>
+<td style="text-align: right;">2.21× (2.14–2.28)</td>
+<td style="text-align: right;">2.28× (2.20–2.37)</td>
+<td style="text-align: right;">1.08× (1.06–1.10)</td>
+<td style="text-align: right;">0.75× (0.73–0.77)</td>
 </tr>
 <tr>
 <td><code>pattern</code> (1.12 kB → 19.6 MB, 17562.7×)</td>
 <td style="text-align: right;">1</td>
-<td style="text-align: right;">2.98× (2.95–3.00)</td>
-<td style="text-align: right;">3.37× (3.35–3.39)</td>
-<td style="text-align: right;">3.90× (3.88–3.93)</td>
-<td style="text-align: right;">4.61× (4.53–4.68)</td>
-<td style="text-align: right;">5.05× (5.02–5.09)</td>
-<td style="text-align: right;">3.78× (3.74–3.81)</td>
-<td style="text-align: right;">3.10× (3.06–3.13)</td>
-<td style="text-align: right;">2.25× (2.23–2.28)</td>
-<td style="text-align: right;">2.13× (2.11–2.16)</td>
+<td style="text-align: right;">2.59× (2.51–2.68)</td>
+<td style="text-align: right;">3.07× (2.98–3.15)</td>
+<td style="text-align: right;">3.63× (3.54–3.73)</td>
+<td style="text-align: right;">4.07× (3.98–4.17)</td>
+<td style="text-align: right;">4.80× (4.61–5.00)</td>
+<td style="text-align: right;">3.00× (2.93–3.08)</td>
+<td style="text-align: right;">2.78× (2.70–2.86)</td>
+<td style="text-align: right;">2.08× (2.00–2.15)</td>
+<td style="text-align: right;">2.08× (2.00–2.16)</td>
 </tr>
 <tr>
 <td><code>pattern</code> (1.12 kB → 19.6 MB, 17562.7×)</td>
 <td style="text-align: right;">2</td>
-<td style="text-align: right;">2.57× (2.53–2.61)</td>
-<td style="text-align: right;">2.94× (2.80–3.09)</td>
-<td style="text-align: right;">3.46× (3.40–3.52)</td>
-<td style="text-align: right;">3.77× (3.70–3.84)</td>
-<td style="text-align: right;">4.20× (4.13–4.27)</td>
-<td style="text-align: right;">3.02× (2.97–3.07)</td>
-<td style="text-align: right;">2.47× (2.42–2.53)</td>
-<td style="text-align: right;">1.80× (1.78–1.83)</td>
-<td style="text-align: right;">1.70× (1.67–1.74)</td>
+<td style="text-align: right;">2.18× (2.10–2.26)</td>
+<td style="text-align: right;">2.67× (2.52–2.82)</td>
+<td style="text-align: right;">3.13× (3.01–3.26)</td>
+<td style="text-align: right;">3.35× (3.22–3.49)</td>
+<td style="text-align: right;">3.86× (3.73–4.01)</td>
+<td style="text-align: right;">2.30× (2.25–2.35)</td>
+<td style="text-align: right;">2.13× (2.09–2.17)</td>
+<td style="text-align: right;">1.59× (1.54–1.65)</td>
+<td style="text-align: right;">1.59× (1.51–1.67)</td>
 </tr>
 <tr>
 <td><code>pattern</code> (1.12 kB → 19.6 MB, 17562.7×)</td>
 <td style="text-align: right;">4</td>
-<td style="text-align: right;">2.25× (2.15–2.36)</td>
-<td style="text-align: right;">1.92× (1.88–1.96)</td>
-<td style="text-align: right;">2.39× (2.33–2.44)</td>
-<td style="text-align: right;">2.33× (2.26–2.40)</td>
-<td style="text-align: right;">2.52× (2.41–2.64)</td>
-<td style="text-align: right;">1.66× (1.61–1.70)</td>
-<td style="text-align: right;">1.36× (1.32–1.40)</td>
-<td style="text-align: right;">0.99× (0.96–1.01)</td>
-<td style="text-align: right;">0.93× (0.91–0.96)</td>
+<td style="text-align: right;">1.91× (1.82–2.01)</td>
+<td style="text-align: right;">1.73× (1.64–1.81)</td>
+<td style="text-align: right;">2.22× (2.14–2.31)</td>
+<td style="text-align: right;">2.18× (2.05–2.32)</td>
+<td style="text-align: right;">2.31× (2.20–2.43)</td>
+<td style="text-align: right;">1.26× (1.21–1.30)</td>
+<td style="text-align: right;">1.16× (1.13–1.20)</td>
+<td style="text-align: right;">0.87× (0.84–0.90)</td>
+<td style="text-align: right;">0.87× (0.81–0.93)</td>
 </tr>
 <tr>
 <td><code>random</code> (7.1 MB → 8 MB, 1.1×)</td>
 <td style="text-align: right;">1</td>
-<td style="text-align: right;">1.54× (1.47–1.61)</td>
-<td style="text-align: right;">3.12× (2.99–3.25)</td>
-<td style="text-align: right;">2.77× (2.68–2.87)</td>
-<td style="text-align: right;">2.92× (2.80–3.04)</td>
-<td style="text-align: right;">3.24× (3.11–3.38)</td>
-<td style="text-align: right;">3.62× (3.46–3.78)</td>
-<td style="text-align: right;">3.72× (3.56–3.89)</td>
-<td style="text-align: right;">1.47× (1.41–1.54)</td>
-<td style="text-align: right;">1.43× (1.37–1.49)</td>
+<td style="text-align: right;">1.54× (1.47–1.62)</td>
+<td style="text-align: right;">3.38× (3.26–3.51)</td>
+<td style="text-align: right;">3.09× (2.95–3.24)</td>
+<td style="text-align: right;">3.21× (3.06–3.38)</td>
+<td style="text-align: right;">3.55× (3.38–3.73)</td>
+<td style="text-align: right;">3.83× (3.65–4.01)</td>
+<td style="text-align: right;">3.92× (3.76–4.09)</td>
+<td style="text-align: right;">1.39× (1.31–1.48)</td>
+<td style="text-align: right;">1.37× (1.32–1.42)</td>
 </tr>
 <tr>
 <td><code>random</code> (7.1 MB → 8 MB, 1.1×)</td>
 <td style="text-align: right;">2</td>
-<td style="text-align: right;">1.54× (1.53–1.55)</td>
-<td style="text-align: right;">3.18× (3.15–3.21)</td>
-<td style="text-align: right;">2.81× (2.79–2.84)</td>
-<td style="text-align: right;">3.73× (3.68–3.77)</td>
-<td style="text-align: right;">3.23× (3.20–3.26)</td>
-<td style="text-align: right;">3.43× (3.40–3.47)</td>
-<td style="text-align: right;">3.53× (3.48–3.58)</td>
-<td style="text-align: right;">1.40× (1.39–1.41)</td>
-<td style="text-align: right;">1.36× (1.35–1.37)</td>
+<td style="text-align: right;">1.53× (1.48–1.58)</td>
+<td style="text-align: right;">3.43× (3.42–3.45)</td>
+<td style="text-align: right;">3.19× (3.09–3.30)</td>
+<td style="text-align: right;">3.92× (3.90–3.95)</td>
+<td style="text-align: right;">3.55× (3.51–3.59)</td>
+<td style="text-align: right;">3.66× (3.60–3.73)</td>
+<td style="text-align: right;">3.75× (3.68–3.83)</td>
+<td style="text-align: right;">1.33× (1.29–1.37)</td>
+<td style="text-align: right;">1.32× (1.26–1.37)</td>
 </tr>
 <tr>
 <td><code>random</code> (7.1 MB → 8 MB, 1.1×)</td>
 <td style="text-align: right;">4</td>
-<td style="text-align: right;">1.82× (1.74–1.91)</td>
-<td style="text-align: right;">3.28× (3.18–3.39)</td>
-<td style="text-align: right;">2.71× (2.62–2.80)</td>
-<td style="text-align: right;">3.60× (3.51–3.69)</td>
-<td style="text-align: right;">3.20× (3.12–3.29)</td>
-<td style="text-align: right;">2.53× (2.46–2.60)</td>
-<td style="text-align: right;">2.60× (2.54–2.66)</td>
-<td style="text-align: right;">1.03× (1.00–1.06)</td>
-<td style="text-align: right;">1.00× (0.98–1.03)</td>
+<td style="text-align: right;">1.76× (1.70–1.83)</td>
+<td style="text-align: right;">3.32× (3.20–3.45)</td>
+<td style="text-align: right;">2.95× (2.85–3.05)</td>
+<td style="text-align: right;">3.66× (3.52–3.81)</td>
+<td style="text-align: right;">3.40× (3.26–3.54)</td>
+<td style="text-align: right;">2.61× (2.54–2.69)</td>
+<td style="text-align: right;">2.68× (2.61–2.74)</td>
+<td style="text-align: right;">0.95× (0.90–1.00)</td>
+<td style="text-align: right;">0.94× (0.90–0.98)</td>
 </tr>
 <tr>
 <td><code>records</code> (9.59 MB → 9.6 MB, 1.0×)</td>
 <td style="text-align: right;">1</td>
-<td style="text-align: right;">1.59× (1.57–1.61)</td>
-<td style="text-align: right;">3.53× (3.50–3.56)</td>
-<td style="text-align: right;">2.93× (2.92–2.94)</td>
-<td style="text-align: right;">3.12× (3.10–3.14)</td>
-<td style="text-align: right;">3.50× (3.48–3.52)</td>
-<td style="text-align: right;">4.35× (4.33–4.37)</td>
-<td style="text-align: right;">4.55× (4.53–4.57)</td>
-<td style="text-align: right;">1.72× (1.71–1.72)</td>
-<td style="text-align: right;">1.70× (1.69–1.71)</td>
+<td style="text-align: right;">1.49× (1.42–1.56)</td>
+<td style="text-align: right;">3.57× (3.42–3.74)</td>
+<td style="text-align: right;">3.12× (2.98–3.26)</td>
+<td style="text-align: right;">3.20× (3.05–3.36)</td>
+<td style="text-align: right;">3.64× (3.46–3.83)</td>
+<td style="text-align: right;">4.37× (4.14–4.62)</td>
+<td style="text-align: right;">4.54× (4.32–4.77)</td>
+<td style="text-align: right;">1.52× (1.44–1.60)</td>
+<td style="text-align: right;">1.55× (1.49–1.61)</td>
 </tr>
 <tr>
 <td><code>records</code> (9.59 MB → 9.6 MB, 1.0×)</td>
 <td style="text-align: right;">2</td>
-<td style="text-align: right;">1.53× (1.49–1.58)</td>
-<td style="text-align: right;">3.47× (3.35–3.60)</td>
-<td style="text-align: right;">2.90× (2.81–3.00)</td>
-<td style="text-align: right;">4.02× (3.89–4.15)</td>
-<td style="text-align: right;">3.37× (3.26–3.49)</td>
-<td style="text-align: right;">4.00× (3.86–4.15)</td>
-<td style="text-align: right;">4.18× (4.04–4.34)</td>
-<td style="text-align: right;">1.58× (1.52–1.63)</td>
-<td style="text-align: right;">1.56× (1.50–1.62)</td>
+<td style="text-align: right;">1.53× (1.51–1.56)</td>
+<td style="text-align: right;">3.69× (3.57–3.81)</td>
+<td style="text-align: right;">3.31× (3.03–3.61)</td>
+<td style="text-align: right;">4.23× (4.09–4.37)</td>
+<td style="text-align: right;">3.65× (3.60–3.69)</td>
+<td style="text-align: right;">4.27× (4.09–4.46)</td>
+<td style="text-align: right;">4.43× (4.28–4.59)</td>
+<td style="text-align: right;">1.48× (1.44–1.53)</td>
+<td style="text-align: right;">1.51× (1.45–1.58)</td>
 </tr>
 <tr>
 <td><code>records</code> (9.59 MB → 9.6 MB, 1.0×)</td>
 <td style="text-align: right;">4</td>
-<td style="text-align: right;">1.90× (1.85–1.94)</td>
-<td style="text-align: right;">3.58× (3.50–3.65)</td>
-<td style="text-align: right;">2.69× (2.61–2.77)</td>
-<td style="text-align: right;">3.79× (3.65–3.93)</td>
-<td style="text-align: right;">3.29× (3.21–3.37)</td>
-<td style="text-align: right;">2.90× (2.83–2.97)</td>
-<td style="text-align: right;">3.03× (2.97–3.10)</td>
-<td style="text-align: right;">1.14× (1.12–1.17)</td>
-<td style="text-align: right;">1.13× (1.10–1.16)</td>
+<td style="text-align: right;">1.81× (1.74–1.88)</td>
+<td style="text-align: right;">3.73× (3.63–3.83)</td>
+<td style="text-align: right;">2.92× (2.79–3.05)</td>
+<td style="text-align: right;">3.94× (3.83–4.05)</td>
+<td style="text-align: right;">3.47× (3.40–3.54)</td>
+<td style="text-align: right;">3.00× (2.91–3.09)</td>
+<td style="text-align: right;">3.11× (3.04–3.19)</td>
+<td style="text-align: right;">1.04× (1.02–1.06)</td>
+<td style="text-align: right;">1.06× (1.02–1.10)</td>
 </tr>
 <tr>
 <td><code>runs</code> (38 kB → 10 MB, 263.2×)</td>
 <td style="text-align: right;">1</td>
-<td style="text-align: right;">0.75× (0.74–0.76)</td>
-<td style="text-align: right;">2.73× (2.67–2.80)</td>
-<td style="text-align: right;">3.85× (3.76–3.93)</td>
-<td style="text-align: right;">3.37× (3.30–3.43)</td>
-<td style="text-align: right;">7.05× (6.90–7.20)</td>
-<td style="text-align: right;">2.50× (2.46–2.54)</td>
-<td style="text-align: right;">2.53× (2.48–2.58)</td>
-<td style="text-align: right;">1.20× (1.17–1.23)</td>
-<td style="text-align: right;">0.93× (0.91–0.95)</td>
+<td style="text-align: right;">0.80× (0.77–0.84)</td>
+<td style="text-align: right;">2.58× (2.53–2.64)</td>
+<td style="text-align: right;">3.76× (3.64–3.89)</td>
+<td style="text-align: right;">3.21× (3.09–3.33)</td>
+<td style="text-align: right;">7.05× (6.95–7.14)</td>
+<td style="text-align: right;">2.39× (2.33–2.46)</td>
+<td style="text-align: right;">2.48× (2.33–2.63)</td>
+<td style="text-align: right;">1.23× (1.19–1.27)</td>
+<td style="text-align: right;">0.85× (0.82–0.88)</td>
 </tr>
 <tr>
 <td><code>runs</code> (38 kB → 10 MB, 263.2×)</td>
 <td style="text-align: right;">2</td>
-<td style="text-align: right;">0.56× (0.55–0.57)</td>
-<td style="text-align: right;">2.18× (2.09–2.28)</td>
-<td style="text-align: right;">3.97× (3.90–4.04)</td>
-<td style="text-align: right;">2.76× (2.72–2.80)</td>
-<td style="text-align: right;">5.61× (5.50–5.71)</td>
-<td style="text-align: right;">1.99× (1.96–2.02)</td>
-<td style="text-align: right;">2.02× (1.98–2.05)</td>
-<td style="text-align: right;">0.95× (0.93–0.98)</td>
-<td style="text-align: right;">0.74× (0.73–0.75)</td>
+<td style="text-align: right;">0.54× (0.51–0.58)</td>
+<td style="text-align: right;">2.03× (1.93–2.13)</td>
+<td style="text-align: right;">4.06× (3.77–4.38)</td>
+<td style="text-align: right;">2.58× (2.49–2.68)</td>
+<td style="text-align: right;">5.57× (5.40–5.73)</td>
+<td style="text-align: right;">1.89× (1.83–1.96)</td>
+<td style="text-align: right;">1.96× (1.85–2.07)</td>
+<td style="text-align: right;">0.97× (0.95–0.99)</td>
+<td style="text-align: right;">0.67× (0.66–0.68)</td>
 </tr>
 <tr>
 <td><code>runs</code> (38 kB → 10 MB, 263.2×)</td>
 <td style="text-align: right;">4</td>
-<td style="text-align: right;">0.53× (0.52–0.54)</td>
-<td style="text-align: right;">2.47× (2.42–2.51)</td>
-<td style="text-align: right;">3.88× (3.82–3.94)</td>
-<td style="text-align: right;">2.77× (2.67–2.87)</td>
-<td style="text-align: right;">5.57× (5.49–5.64)</td>
-<td style="text-align: right;">1.95× (1.93–1.98)</td>
-<td style="text-align: right;">1.98× (1.96–2.00)</td>
-<td style="text-align: right;">0.94× (0.92–0.96)</td>
-<td style="text-align: right;">0.73× (0.72–0.74)</td>
+<td style="text-align: right;">0.52× (0.50–0.54)</td>
+<td style="text-align: right;">2.37× (2.28–2.47)</td>
+<td style="text-align: right;">3.93× (3.75–4.13)</td>
+<td style="text-align: right;">2.63× (2.46–2.80)</td>
+<td style="text-align: right;">5.66× (5.41–5.91)</td>
+<td style="text-align: right;">1.88× (1.77–1.99)</td>
+<td style="text-align: right;">1.94× (1.81–2.09)</td>
+<td style="text-align: right;">0.96× (0.91–1.02)</td>
+<td style="text-align: right;">0.67× (0.64–0.70)</td>
 </tr>
 <tr>
 <td><code>text</code> (2.38 MB → 15.9 MB, 6.7×)</td>
 <td style="text-align: right;">1</td>
-<td style="text-align: right;">2.25× (2.24–2.27)</td>
-<td style="text-align: right;">4.55× (4.46–4.65)</td>
-<td style="text-align: right;">5.10× (5.06–5.15)</td>
-<td style="text-align: right;">5.41× (5.35–5.46)</td>
-<td style="text-align: right;">5.49× (5.43–5.55)</td>
-<td style="text-align: right;">5.61× (5.55–5.66)</td>
-<td style="text-align: right;">5.50× (5.46–5.54)</td>
-<td style="text-align: right;">1.88× (1.86–1.90)</td>
-<td style="text-align: right;">1.76× (1.74–1.78)</td>
+<td style="text-align: right;">2.20× (2.19–2.22)</td>
+<td style="text-align: right;">4.56× (4.44–4.68)</td>
+<td style="text-align: right;">5.18× (5.16–5.21)</td>
+<td style="text-align: right;">5.42× (5.26–5.58)</td>
+<td style="text-align: right;">5.77× (5.64–5.90)</td>
+<td style="text-align: right;">5.59× (5.42–5.75)</td>
+<td style="text-align: right;">5.40× (5.21–5.60)</td>
+<td style="text-align: right;">1.81× (1.76–1.86)</td>
+<td style="text-align: right;">1.69× (1.64–1.74)</td>
 </tr>
 <tr>
 <td><code>text</code> (2.38 MB → 15.9 MB, 6.7×)</td>
 <td style="text-align: right;">2</td>
-<td style="text-align: right;">1.82× (1.80–1.84)</td>
-<td style="text-align: right;">3.62× (3.57–3.66)</td>
-<td style="text-align: right;">4.27× (4.24–4.30)</td>
-<td style="text-align: right;">4.71× (4.64–4.78)</td>
-<td style="text-align: right;">4.30× (4.27–4.34)</td>
-<td style="text-align: right;">4.22× (4.18–4.25)</td>
-<td style="text-align: right;">4.14× (4.11–4.17)</td>
-<td style="text-align: right;">1.41× (1.39–1.44)</td>
-<td style="text-align: right;">1.33× (1.32–1.33)</td>
+<td style="text-align: right;">1.75× (1.66–1.84)</td>
+<td style="text-align: right;">3.66× (3.48–3.86)</td>
+<td style="text-align: right;">4.31× (4.06–4.59)</td>
+<td style="text-align: right;">4.58× (4.29–4.89)</td>
+<td style="text-align: right;">4.39× (4.18–4.63)</td>
+<td style="text-align: right;">4.12× (3.88–4.38)</td>
+<td style="text-align: right;">3.99× (3.79–4.19)</td>
+<td style="text-align: right;">1.34× (1.26–1.42)</td>
+<td style="text-align: right;">1.24× (1.17–1.32)</td>
 </tr>
 <tr>
 <td><code>text</code> (2.38 MB → 15.9 MB, 6.7×)</td>
 <td style="text-align: right;">4</td>
-<td style="text-align: right;">1.99× (1.93–2.05)</td>
-<td style="text-align: right;">3.18× (3.12–3.24)</td>
-<td style="text-align: right;">3.52× (3.45–3.60)</td>
-<td style="text-align: right;">3.82× (3.72–3.91)</td>
-<td style="text-align: right;">3.59× (3.51–3.67)</td>
-<td style="text-align: right;">2.71× (2.65–2.77)</td>
-<td style="text-align: right;">2.66× (2.60–2.72)</td>
-<td style="text-align: right;">0.91× (0.89–0.92)</td>
-<td style="text-align: right;">0.85× (0.83–0.87)</td>
+<td style="text-align: right;">1.84× (1.75–1.94)</td>
+<td style="text-align: right;">3.22× (3.11–3.34)</td>
+<td style="text-align: right;">3.62× (3.53–3.71)</td>
+<td style="text-align: right;">3.81× (3.76–3.86)</td>
+<td style="text-align: right;">3.67× (3.60–3.74)</td>
+<td style="text-align: right;">2.62× (2.46–2.79)</td>
+<td style="text-align: right;">2.53× (2.41–2.66)</td>
+<td style="text-align: right;">0.85× (0.80–0.90)</td>
+<td style="text-align: right;">0.79× (0.74–0.84)</td>
 </tr>
 </tbody>
 </table>
@@ -6227,27 +6227,27 @@ stands for them); and bz2k, mibz2's own prototype, which it replaced.</p>
 <td><code>wikidata</code> (11.9 MB → 210 MB, 17.7×)</td>
 <td style="text-align: right;">1</td>
 <td style="text-align: right;">17 MB</td>
-<td style="text-align: right;">0.51× (0.51–0.51)</td>
-<td style="text-align: right;">0.42× (0.42–0.42)</td>
-<td style="text-align: right;">1.58× (1.58–1.59)</td>
-<td style="text-align: right;">1.30× (1.29–1.30)</td>
-<td style="text-align: right;">17.92× (17.89–17.96)</td>
+<td style="text-align: right;">0.51× (0.51–0.52)</td>
+<td style="text-align: right;">0.45× (0.43–0.47)</td>
+<td style="text-align: right;">1.59× (1.58–1.59)</td>
+<td style="text-align: right;">1.30× (1.30–1.31)</td>
+<td style="text-align: right;">17.94× (17.90–17.99)</td>
 <td style="text-align: right;">0.45× (0.44–0.45)</td>
-<td style="text-align: right;">0.46× (0.45–0.47)</td>
-<td style="text-align: right;">0.70× (0.70–0.70)</td>
+<td style="text-align: right;">0.47× (0.46–0.48)</td>
+<td style="text-align: right;">0.70× (0.70–0.71)</td>
 <td style="text-align: right;">0.35× (0.35–0.35)</td>
 </tr>
 <tr>
 <td><code>wikidata</code> (11.9 MB → 210 MB, 17.7×)</td>
 <td style="text-align: right;">2</td>
-<td style="text-align: right;">27 MB</td>
-<td style="text-align: right;">0.71× (0.70–0.72)</td>
-<td style="text-align: right;">0.99× (0.89–1.10)</td>
-<td style="text-align: right;">1.42× (1.40–1.44)</td>
-<td style="text-align: right;">1.22× (1.20–1.24)</td>
-<td style="text-align: right;">11.39× (11.27–11.51)</td>
-<td style="text-align: right;">0.28× (0.28–0.29)</td>
-<td style="text-align: right;">0.29× (0.29–0.30)</td>
+<td style="text-align: right;">28 MB</td>
+<td style="text-align: right;">0.70× (0.69–0.70)</td>
+<td style="text-align: right;">0.94× (0.79–1.12)</td>
+<td style="text-align: right;">1.41× (1.39–1.42)</td>
+<td style="text-align: right;">1.22× (1.21–1.24)</td>
+<td style="text-align: right;">11.30× (11.17–11.42)</td>
+<td style="text-align: right;">0.28× (0.28–0.28)</td>
+<td style="text-align: right;">0.30× (0.29–0.30)</td>
 <td style="text-align: right;">0.44× (0.44–0.45)</td>
 <td style="text-align: right;">0.22× (0.22–0.22)</td>
 </tr>
@@ -6255,11 +6255,11 @@ stands for them); and bz2k, mibz2's own prototype, which it replaced.</p>
 <td><code>wikidata</code> (11.9 MB → 210 MB, 17.7×)</td>
 <td style="text-align: right;">4</td>
 <td style="text-align: right;">36 MB</td>
-<td style="text-align: right;">0.86× (0.84–0.87)</td>
-<td style="text-align: right;">1.31× (1.10–1.57)</td>
-<td style="text-align: right;">1.51× (1.49–1.53)</td>
-<td style="text-align: right;">1.36× (1.34–1.38)</td>
-<td style="text-align: right;">8.87× (8.77–8.97)</td>
+<td style="text-align: right;">0.87× (0.85–0.88)</td>
+<td style="text-align: right;">1.35× (1.15–1.57)</td>
+<td style="text-align: right;">1.53× (1.50–1.55)</td>
+<td style="text-align: right;">1.33× (1.30–1.37)</td>
+<td style="text-align: right;">8.91× (8.79–9.03)</td>
 <td style="text-align: right;">0.22× (0.21–0.22)</td>
 <td style="text-align: right;">0.23× (0.22–0.23)</td>
 <td style="text-align: right;">0.34× (0.34–0.35)</td>
@@ -6269,12 +6269,12 @@ stands for them); and bz2k, mibz2's own prototype, which it replaced.</p>
 <td><code>onebyte</code> (51 B → 20 MB, 392156.9×)</td>
 <td style="text-align: right;">1</td>
 <td style="text-align: right;">30 MB</td>
-<td style="text-align: right;">0.32× (0.31–0.32)</td>
+<td style="text-align: right;">0.32× (0.32–0.32)</td>
 <td style="text-align: right;">0.19× (0.18–0.20)</td>
 <td style="text-align: right;">0.91× (0.91–0.91)</td>
 <td style="text-align: right;">0.92× (0.92–0.92)</td>
-<td style="text-align: right;">4.81× (4.80–4.81)</td>
-<td style="text-align: right;">0.30× (0.30–0.30)</td>
+<td style="text-align: right;">4.80× (4.79–4.82)</td>
+<td style="text-align: right;">0.30× (0.29–0.30)</td>
 <td style="text-align: right;">0.31× (0.30–0.31)</td>
 <td style="text-align: right;">1.02× (1.02–1.03)</td>
 <td style="text-align: right;">0.12× (0.12–0.12)</td>
@@ -6283,21 +6283,7 @@ stands for them); and bz2k, mibz2's own prototype, which it replaced.</p>
 <td><code>onebyte</code> (51 B → 20 MB, 392156.9×)</td>
 <td style="text-align: right;">2</td>
 <td style="text-align: right;">30 MB</td>
-<td style="text-align: right;">0.23× (0.23–0.23)</td>
-<td style="text-align: right;">0.17× (0.17–0.17)</td>
-<td style="text-align: right;">1.91× (1.91–1.92)</td>
-<td style="text-align: right;">0.93× (0.93–0.93)</td>
-<td style="text-align: right;">4.75× (4.74–4.76)</td>
-<td style="text-align: right;">0.29× (0.29–0.29)</td>
-<td style="text-align: right;">0.30× (0.30–0.31)</td>
-<td style="text-align: right;">1.01× (1.00–1.01)</td>
-<td style="text-align: right;">0.12× (0.12–0.12)</td>
-</tr>
-<tr>
-<td><code>onebyte</code> (51 B → 20 MB, 392156.9×)</td>
-<td style="text-align: right;">4</td>
-<td style="text-align: right;">30 MB</td>
-<td style="text-align: right;">0.23× (0.23–0.23)</td>
+<td style="text-align: right;">0.23× (0.22–0.24)</td>
 <td style="text-align: right;">0.17× (0.17–0.17)</td>
 <td style="text-align: right;">1.91× (1.91–1.92)</td>
 <td style="text-align: right;">0.93× (0.92–0.93)</td>
@@ -6308,58 +6294,72 @@ stands for them); and bz2k, mibz2's own prototype, which it replaced.</p>
 <td style="text-align: right;">0.12× (0.12–0.12)</td>
 </tr>
 <tr>
+<td><code>onebyte</code> (51 B → 20 MB, 392156.9×)</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">30 MB</td>
+<td style="text-align: right;">0.23× (0.23–0.23)</td>
+<td style="text-align: right;">0.17× (0.17–0.17)</td>
+<td style="text-align: right;">1.92× (1.91–1.92)</td>
+<td style="text-align: right;">0.93× (0.93–0.94)</td>
+<td style="text-align: right;">4.76× (4.74–4.77)</td>
+<td style="text-align: right;">0.29× (0.29–0.30)</td>
+<td style="text-align: right;">0.30× (0.30–0.31)</td>
+<td style="text-align: right;">1.01× (1.00–1.01)</td>
+<td style="text-align: right;">0.12× (0.12–0.12)</td>
+</tr>
+<tr>
 <td><code>pattern</code> (1.12 kB → 19.6 MB, 17562.7×)</td>
 <td style="text-align: right;">1</td>
 <td style="text-align: right;">13 MB</td>
 <td style="text-align: right;">0.68× (0.68–0.69)</td>
-<td style="text-align: right;">0.56× (0.55–0.56)</td>
+<td style="text-align: right;">0.54× (0.53–0.57)</td>
 <td style="text-align: right;">2.15× (2.15–2.16)</td>
-<td style="text-align: right;">0.88× (0.87–0.88)</td>
-<td style="text-align: right;">10.17× (10.14–10.20)</td>
+<td style="text-align: right;">0.87× (0.86–0.88)</td>
+<td style="text-align: right;">10.18× (10.15–10.21)</td>
 <td style="text-align: right;">0.85× (0.85–0.86)</td>
-<td style="text-align: right;">0.88× (0.87–0.89)</td>
-<td style="text-align: right;">0.95× (0.94–0.96)</td>
+<td style="text-align: right;">0.88× (0.88–0.89)</td>
+<td style="text-align: right;">0.96× (0.95–0.96)</td>
 <td style="text-align: right;">0.47× (0.46–0.47)</td>
 </tr>
 <tr>
 <td><code>pattern</code> (1.12 kB → 19.6 MB, 17562.7×)</td>
 <td style="text-align: right;">2</td>
-<td style="text-align: right;">21 MB</td>
-<td style="text-align: right;">0.72× (0.70–0.73)</td>
-<td style="text-align: right;">0.67× (0.61–0.72)</td>
-<td style="text-align: right;">1.67× (1.65–1.68)</td>
-<td style="text-align: right;">0.86× (0.85–0.87)</td>
-<td style="text-align: right;">6.08× (6.03–6.14)</td>
-<td style="text-align: right;">0.51× (0.50–0.51)</td>
+<td style="text-align: right;">22 MB</td>
+<td style="text-align: right;">0.71× (0.69–0.73)</td>
+<td style="text-align: right;">0.65× (0.59–0.72)</td>
+<td style="text-align: right;">1.65× (1.61–1.69)</td>
+<td style="text-align: right;">0.86× (0.83–0.88)</td>
+<td style="text-align: right;">6.01× (5.86–6.17)</td>
+<td style="text-align: right;">0.50× (0.49–0.51)</td>
 <td style="text-align: right;">0.52× (0.51–0.53)</td>
-<td style="text-align: right;">0.57× (0.56–0.58)</td>
-<td style="text-align: right;">0.28× (0.27–0.28)</td>
+<td style="text-align: right;">0.56× (0.55–0.58)</td>
+<td style="text-align: right;">0.27× (0.27–0.28)</td>
 </tr>
 <tr>
 <td><code>pattern</code> (1.12 kB → 19.6 MB, 17562.7×)</td>
 <td style="text-align: right;">4</td>
-<td style="text-align: right;">36 MB</td>
-<td style="text-align: right;">0.71× (0.70–0.73)</td>
-<td style="text-align: right;">0.69× (0.63–0.74)</td>
-<td style="text-align: right;">1.24× (1.22–1.26)</td>
-<td style="text-align: right;">0.79× (0.79–0.80)</td>
-<td style="text-align: right;">3.73× (3.70–3.76)</td>
-<td style="text-align: right;">0.30× (0.30–0.30)</td>
-<td style="text-align: right;">0.31× (0.30–0.31)</td>
-<td style="text-align: right;">0.33× (0.33–0.34)</td>
-<td style="text-align: right;">0.16× (0.16–0.17)</td>
+<td style="text-align: right;">37 MB</td>
+<td style="text-align: right;">0.69× (0.68–0.71)</td>
+<td style="text-align: right;">0.73× (0.69–0.78)</td>
+<td style="text-align: right;">1.21× (1.18–1.24)</td>
+<td style="text-align: right;">0.77× (0.75–0.79)</td>
+<td style="text-align: right;">3.65× (3.55–3.74)</td>
+<td style="text-align: right;">0.29× (0.29–0.30)</td>
+<td style="text-align: right;">0.30× (0.30–0.31)</td>
+<td style="text-align: right;">0.33× (0.32–0.34)</td>
+<td style="text-align: right;">0.16× (0.16–0.16)</td>
 </tr>
 <tr>
 <td><code>random</code> (7.1 MB → 8 MB, 1.1×)</td>
 <td style="text-align: right;">1</td>
 <td style="text-align: right;">23 MB</td>
-<td style="text-align: right;">0.43× (0.42–0.43)</td>
+<td style="text-align: right;">0.42× (0.42–0.43)</td>
 <td style="text-align: right;">0.32× (0.32–0.32)</td>
-<td style="text-align: right;">1.19× (1.19–1.19)</td>
+<td style="text-align: right;">1.19× (1.18–1.19)</td>
 <td style="text-align: right;">0.76× (0.76–0.77)</td>
-<td style="text-align: right;">5.28× (5.26–5.29)</td>
-<td style="text-align: right;">0.35× (0.34–0.35)</td>
-<td style="text-align: right;">0.36× (0.36–0.36)</td>
+<td style="text-align: right;">5.27× (5.26–5.28)</td>
+<td style="text-align: right;">0.34× (0.34–0.35)</td>
+<td style="text-align: right;">0.36× (0.35–0.36)</td>
 <td style="text-align: right;">0.54× (0.54–0.54)</td>
 <td style="text-align: right;">0.27× (0.27–0.27)</td>
 </tr>
@@ -6368,26 +6368,26 @@ stands for them); and bz2k, mibz2's own prototype, which it replaced.</p>
 <td style="text-align: right;">2</td>
 <td style="text-align: right;">34 MB</td>
 <td style="text-align: right;">0.58× (0.57–0.59)</td>
-<td style="text-align: right;">0.45× (0.41–0.49)</td>
+<td style="text-align: right;">0.46× (0.42–0.49)</td>
 <td style="text-align: right;">1.03× (1.02–1.05)</td>
-<td style="text-align: right;">0.80× (0.77–0.84)</td>
-<td style="text-align: right;">3.58× (3.53–3.62)</td>
+<td style="text-align: right;">0.82× (0.79–0.86)</td>
+<td style="text-align: right;">3.57× (3.52–3.62)</td>
 <td style="text-align: right;">0.23× (0.23–0.23)</td>
-<td style="text-align: right;">0.24× (0.24–0.25)</td>
+<td style="text-align: right;">0.24× (0.24–0.24)</td>
 <td style="text-align: right;">0.36× (0.36–0.37)</td>
 <td style="text-align: right;">0.18× (0.18–0.18)</td>
 </tr>
 <tr>
 <td><code>random</code> (7.1 MB → 8 MB, 1.1×)</td>
 <td style="text-align: right;">4</td>
-<td style="text-align: right;">46 MB</td>
-<td style="text-align: right;">0.69× (0.67–0.70)</td>
-<td style="text-align: right;">0.49× (0.48–0.50)</td>
-<td style="text-align: right;">0.93× (0.91–0.94)</td>
-<td style="text-align: right;">0.89× (0.88–0.90)</td>
-<td style="text-align: right;">2.71× (2.67–2.74)</td>
+<td style="text-align: right;">47 MB</td>
+<td style="text-align: right;">0.68× (0.66–0.69)</td>
+<td style="text-align: right;">0.48× (0.48–0.49)</td>
+<td style="text-align: right;">0.92× (0.91–0.93)</td>
+<td style="text-align: right;">0.88× (0.86–0.89)</td>
+<td style="text-align: right;">2.69× (2.67–2.72)</td>
 <td style="text-align: right;">0.17× (0.17–0.17)</td>
-<td style="text-align: right;">0.18× (0.17–0.18)</td>
+<td style="text-align: right;">0.17× (0.17–0.18)</td>
 <td style="text-align: right;">0.26× (0.26–0.27)</td>
 <td style="text-align: right;">0.13× (0.13–0.13)</td>
 </tr>
@@ -6397,40 +6397,40 @@ stands for them); and bz2k, mibz2's own prototype, which it replaced.</p>
 <td style="text-align: right;">23 MB</td>
 <td style="text-align: right;">0.42× (0.42–0.43)</td>
 <td style="text-align: right;">0.32× (0.32–0.32)</td>
-<td style="text-align: right;">1.20× (1.19–1.20)</td>
-<td style="text-align: right;">0.86× (0.86–0.87)</td>
-<td style="text-align: right;">5.31× (5.30–5.32)</td>
-<td style="text-align: right;">0.34× (0.34–0.35)</td>
-<td style="text-align: right;">0.36× (0.36–0.36)</td>
-<td style="text-align: right;">0.54× (0.53–0.54)</td>
+<td style="text-align: right;">1.20× (1.20–1.20)</td>
+<td style="text-align: right;">0.87× (0.86–0.87)</td>
+<td style="text-align: right;">5.32× (5.31–5.33)</td>
+<td style="text-align: right;">0.34× (0.34–0.34)</td>
+<td style="text-align: right;">0.36× (0.35–0.36)</td>
+<td style="text-align: right;">0.54× (0.54–0.54)</td>
 <td style="text-align: right;">0.27× (0.27–0.27)</td>
 </tr>
 <tr>
 <td><code>records</code> (9.59 MB → 9.6 MB, 1.0×)</td>
 <td style="text-align: right;">2</td>
-<td style="text-align: right;">38 MB</td>
-<td style="text-align: right;">0.54× (0.53–0.54)</td>
-<td style="text-align: right;">0.41× (0.37–0.44)</td>
-<td style="text-align: right;">0.94× (0.93–0.96)</td>
-<td style="text-align: right;">0.77× (0.75–0.80)</td>
-<td style="text-align: right;">3.25× (3.19–3.30)</td>
-<td style="text-align: right;">0.21× (0.20–0.21)</td>
-<td style="text-align: right;">0.22× (0.22–0.22)</td>
-<td style="text-align: right;">0.33× (0.32–0.33)</td>
+<td style="text-align: right;">37 MB</td>
+<td style="text-align: right;">0.55× (0.53–0.56)</td>
+<td style="text-align: right;">0.39× (0.36–0.43)</td>
+<td style="text-align: right;">0.96× (0.94–0.97)</td>
+<td style="text-align: right;">0.79× (0.76–0.81)</td>
+<td style="text-align: right;">3.28× (3.22–3.34)</td>
+<td style="text-align: right;">0.21× (0.21–0.22)</td>
+<td style="text-align: right;">0.22× (0.21–0.23)</td>
+<td style="text-align: right;">0.33× (0.32–0.34)</td>
 <td style="text-align: right;">0.16× (0.16–0.17)</td>
 </tr>
 <tr>
 <td><code>records</code> (9.59 MB → 9.6 MB, 1.0×)</td>
 <td style="text-align: right;">4</td>
 <td style="text-align: right;">52 MB</td>
-<td style="text-align: right;">0.64× (0.63–0.66)</td>
-<td style="text-align: right;">0.52× (0.48–0.56)</td>
-<td style="text-align: right;">0.86× (0.84–0.87)</td>
-<td style="text-align: right;">0.87× (0.84–0.89)</td>
-<td style="text-align: right;">2.47× (2.42–2.51)</td>
-<td style="text-align: right;">0.15× (0.15–0.16)</td>
-<td style="text-align: right;">0.16× (0.16–0.16)</td>
-<td style="text-align: right;">0.24× (0.23–0.24)</td>
+<td style="text-align: right;">0.63× (0.62–0.65)</td>
+<td style="text-align: right;">0.50× (0.46–0.53)</td>
+<td style="text-align: right;">0.83× (0.82–0.85)</td>
+<td style="text-align: right;">0.88× (0.85–0.91)</td>
+<td style="text-align: right;">2.41× (2.37–2.44)</td>
+<td style="text-align: right;">0.15× (0.15–0.15)</td>
+<td style="text-align: right;">0.16× (0.15–0.16)</td>
+<td style="text-align: right;">0.23× (0.23–0.24)</td>
 <td style="text-align: right;">0.12× (0.12–0.12)</td>
 </tr>
 <tr>
@@ -6438,12 +6438,12 @@ stands for them); and bz2k, mibz2's own prototype, which it replaced.</p>
 <td style="text-align: right;">1</td>
 <td style="text-align: right;">20 MB</td>
 <td style="text-align: right;">0.45× (0.45–0.45)</td>
-<td style="text-align: right;">0.25× (0.24–0.27)</td>
-<td style="text-align: right;">1.25× (1.25–1.26)</td>
-<td style="text-align: right;">0.92× (0.91–0.92)</td>
-<td style="text-align: right;">6.29× (6.28–6.30)</td>
+<td style="text-align: right;">0.24× (0.23–0.26)</td>
+<td style="text-align: right;">1.26× (1.25–1.26)</td>
+<td style="text-align: right;">0.92× (0.91–0.93)</td>
+<td style="text-align: right;">6.31× (6.28–6.34)</td>
 <td style="text-align: right;">0.42× (0.42–0.43)</td>
-<td style="text-align: right;">0.44× (0.44–0.45)</td>
+<td style="text-align: right;">0.45× (0.44–0.45)</td>
 <td style="text-align: right;">1.08× (1.08–1.09)</td>
 <td style="text-align: right;">0.15× (0.15–0.16)</td>
 </tr>
@@ -6451,70 +6451,70 @@ stands for them); and bz2k, mibz2's own prototype, which it replaced.</p>
 <td><code>runs</code> (38 kB → 10 MB, 263.2×)</td>
 <td style="text-align: right;">2</td>
 <td style="text-align: right;">21 MB</td>
-<td style="text-align: right;">0.29× (0.29–0.30)</td>
+<td style="text-align: right;">0.29× (0.28–0.29)</td>
 <td style="text-align: right;">0.23× (0.23–0.23)</td>
 <td style="text-align: right;">1.81× (1.80–1.82)</td>
 <td style="text-align: right;">0.91× (0.90–0.91)</td>
-<td style="text-align: right;">6.03× (6.01–6.06)</td>
-<td style="text-align: right;">0.41× (0.40–0.41)</td>
-<td style="text-align: right;">0.42× (0.41–0.43)</td>
-<td style="text-align: right;">1.03× (1.03–1.04)</td>
+<td style="text-align: right;">6.01× (5.98–6.04)</td>
+<td style="text-align: right;">0.40× (0.40–0.41)</td>
+<td style="text-align: right;">0.42× (0.42–0.43)</td>
+<td style="text-align: right;">1.03× (1.02–1.03)</td>
 <td style="text-align: right;">0.15× (0.14–0.15)</td>
 </tr>
 <tr>
 <td><code>runs</code> (38 kB → 10 MB, 263.2×)</td>
 <td style="text-align: right;">4</td>
 <td style="text-align: right;">21 MB</td>
-<td style="text-align: right;">0.29× (0.29–0.29)</td>
+<td style="text-align: right;">0.28× (0.28–0.29)</td>
 <td style="text-align: right;">0.23× (0.22–0.23)</td>
-<td style="text-align: right;">1.81× (1.80–1.82)</td>
-<td style="text-align: right;">0.90× (0.90–0.91)</td>
-<td style="text-align: right;">6.02× (5.99–6.06)</td>
+<td style="text-align: right;">1.80× (1.80–1.81)</td>
+<td style="text-align: right;">0.90× (0.89–0.90)</td>
+<td style="text-align: right;">5.99× (5.97–6.01)</td>
 <td style="text-align: right;">0.40× (0.40–0.41)</td>
 <td style="text-align: right;">0.42× (0.42–0.43)</td>
-<td style="text-align: right;">1.03× (1.03–1.04)</td>
+<td style="text-align: right;">1.03× (1.02–1.03)</td>
 <td style="text-align: right;">0.15× (0.14–0.15)</td>
 </tr>
 <tr>
 <td><code>text</code> (2.38 MB → 15.9 MB, 6.7×)</td>
 <td style="text-align: right;">1</td>
 <td style="text-align: right;">18 MB</td>
-<td style="text-align: right;">0.50× (0.50–0.50)</td>
+<td style="text-align: right;">0.50× (0.50–0.51)</td>
 <td style="text-align: right;">0.41× (0.41–0.42)</td>
 <td style="text-align: right;">1.50× (1.50–1.51)</td>
 <td style="text-align: right;">0.75× (0.74–0.75)</td>
-<td style="text-align: right;">6.97× (6.94–7.00)</td>
-<td style="text-align: right;">0.44× (0.43–0.44)</td>
+<td style="text-align: right;">6.99× (6.96–7.01)</td>
+<td style="text-align: right;">0.44× (0.44–0.45)</td>
 <td style="text-align: right;">0.46× (0.45–0.47)</td>
-<td style="text-align: right;">0.69× (0.68–0.69)</td>
+<td style="text-align: right;">0.69× (0.69–0.69)</td>
 <td style="text-align: right;">0.33× (0.33–0.33)</td>
 </tr>
 <tr>
 <td><code>text</code> (2.38 MB → 15.9 MB, 6.7×)</td>
 <td style="text-align: right;">2</td>
-<td style="text-align: right;">34 MB</td>
-<td style="text-align: right;">0.51× (0.50–0.52)</td>
-<td style="text-align: right;">0.40× (0.37–0.44)</td>
-<td style="text-align: right;">1.11× (1.09–1.14)</td>
-<td style="text-align: right;">0.78× (0.75–0.81)</td>
-<td style="text-align: right;">3.71× (3.65–3.78)</td>
-<td style="text-align: right;">0.23× (0.23–0.24)</td>
-<td style="text-align: right;">0.24× (0.24–0.25)</td>
-<td style="text-align: right;">0.37× (0.36–0.37)</td>
-<td style="text-align: right;">0.18× (0.17–0.18)</td>
+<td style="text-align: right;">32 MB</td>
+<td style="text-align: right;">0.53× (0.52–0.55)</td>
+<td style="text-align: right;">0.49× (0.46–0.52)</td>
+<td style="text-align: right;">1.17× (1.13–1.21)</td>
+<td style="text-align: right;">0.80× (0.78–0.82)</td>
+<td style="text-align: right;">3.89× (3.77–4.02)</td>
+<td style="text-align: right;">0.25× (0.24–0.25)</td>
+<td style="text-align: right;">0.26× (0.25–0.26)</td>
+<td style="text-align: right;">0.38× (0.37–0.40)</td>
+<td style="text-align: right;">0.18× (0.18–0.19)</td>
 </tr>
 <tr>
 <td><code>text</code> (2.38 MB → 15.9 MB, 6.7×)</td>
 <td style="text-align: right;">4</td>
-<td style="text-align: right;">53 MB</td>
-<td style="text-align: right;">0.52× (0.50–0.54)</td>
-<td style="text-align: right;">0.50× (0.46–0.53)</td>
-<td style="text-align: right;">0.93× (0.90–0.96)</td>
-<td style="text-align: right;">0.78× (0.76–0.81)</td>
-<td style="text-align: right;">2.41× (2.33–2.49)</td>
+<td style="text-align: right;">55 MB</td>
+<td style="text-align: right;">0.52× (0.51–0.53)</td>
+<td style="text-align: right;">0.46× (0.42–0.49)</td>
+<td style="text-align: right;">0.93× (0.91–0.95)</td>
+<td style="text-align: right;">0.77× (0.74–0.80)</td>
+<td style="text-align: right;">2.40× (2.35–2.44)</td>
 <td style="text-align: right;">0.15× (0.14–0.15)</td>
 <td style="text-align: right;">0.15× (0.15–0.16)</td>
-<td style="text-align: right;">0.23× (0.22–0.24)</td>
+<td style="text-align: right;">0.23× (0.22–0.23)</td>
 <td style="text-align: right;">0.11× (0.11–0.11)</td>
 </tr>
 </tbody>
@@ -6537,8 +6537,8 @@ stands for them); and bz2k, mibz2's own prototype, which it replaced.</p>
 <tbody>
 <tr>
 <td>1: pinned to CPU 1</td>
-<td style="text-align: right;">805</td>
-<td style="text-align: right;">1.25</td>
+<td style="text-align: right;">939</td>
+<td style="text-align: right;">1.07</td>
 <td style="text-align: right;">1</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">1</td>
@@ -6546,33 +6546,33 @@ stands for them); and bz2k, mibz2's own prototype, which it replaced.</p>
 </tr>
 <tr>
 <td>2: CPUs 0,2, one a core</td>
-<td style="text-align: right;">1,463</td>
-<td style="text-align: right;">1.28</td>
-<td style="text-align: right;">1.02× (1.01–1.04)</td>
-<td style="text-align: right;">89%</td>
-<td style="text-align: right;">1.07× (1.06–1.07)</td>
-<td style="text-align: right;">1.04× (1.04–1.05)</td>
+<td style="text-align: right;">1,689</td>
+<td style="text-align: right;">1.10</td>
+<td style="text-align: right;">1.03× (1.00–1.07)</td>
+<td style="text-align: right;">90%</td>
+<td style="text-align: right;">1.07× (1.04–1.10)</td>
+<td style="text-align: right;">1.06× (1.03–1.10)</td>
 </tr>
 <tr>
 <td>4: all 4 CPUs, sharing SMT siblings</td>
-<td style="text-align: right;">1,894</td>
-<td style="text-align: right;">1.74</td>
-<td style="text-align: right;">1.39× (1.36–1.42)</td>
-<td style="text-align: right;">59%</td>
-<td style="text-align: right;">1.53× (1.51–1.54)</td>
-<td style="text-align: right;">1.74× (1.72–1.76)</td>
+<td style="text-align: right;">2,203</td>
+<td style="text-align: right;">1.48</td>
+<td style="text-align: right;">1.40× (1.33–1.48)</td>
+<td style="text-align: right;">58%</td>
+<td style="text-align: right;">1.54× (1.52–1.55)</td>
+<td style="text-align: right;">1.70× (1.64–1.77)</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Best:</strong> mibz2 at 4 threads (1,894 MB/s); lbzip2 at 4 threads (173 MB/s); pbz2 at 4 threads (303 MB/s).</p>
+<p><strong>Best:</strong> mibz2 at 4 threads (2,203 MB/s); lbzip2 at 4 threads (173 MB/s); pbz2 at 4 threads (338 MB/s).</p>
 <p>Conditions: 4 CPUs on 2 physical cores (0,1 | 2,3); no CPU quota; the run-queue counter checked and counting; 2-thread runs on CPUs 0,2 (one CPU a core); 4-thread runs share cores' SMT siblings.</p>
 <details><summary>How to read it, and what it cannot show</summary>
 
 - **The four comparisons the assessment reads,** declared in bench/report.py (`assessment`): best against best (wall), CPU per byte at the most threads, amplification at each thread count, and peak RSS at the most threads. Each moves only where its 95% interval excludes no change. With no real change, about one run in five flags one by chance: a flag that matters reproduces on a re-run.
 - **A trade-off is not a failure.** Faster for more CPU or memory, or the reverse, is for the reviewer to weigh against the deployment; the report names it, and nothing here fails CI but the outputs and the accounting.
 - **What it can't show:** which shared resource a rise in amplification comes from (cache, memory bandwidth, SMT, the scanner's handoffs): no hardware counters are read. CI's runners have 2 physical cores, so it cannot show a knee past 2 (the workstation's is at 4-5 workers, #39). The cores' L3 is shared with other tenants and its size unknown.
-- **Run-queue wait** (threads' mean count runnable, not running; schedstat): mibz2 1t 0.00, mibz2 2t 1.03, mibz2 4t 1.21, lbzip2 1t 0.04, lbzip2 2t 0.26, lbzip2 4t 0.32, pbz2 1t 0.00, pbz2 2t 0.41, pbz2 4t 0.41. A pinned 2-thread run has four threads (two workers, the scanner, the reader) on two CPUs, so some wait is its shape, not interference.
-- **The per-thread split's unattributed CPU** (the process's total that no sampled thread holds, sampled every 10 ms): mibz2 2t 14%, mibz2 4t 18%, lbzip2 2t 3%, lbzip2 4t 2%, pbz2 2t 3%, pbz2 4t 3%.
+- **Run-queue wait** (threads' mean count runnable, not running; schedstat): mibz2 1t 0.00, mibz2 2t 1.04, mibz2 4t 1.22, lbzip2 1t 0.04, lbzip2 2t 0.22, lbzip2 4t 0.36, pbz2 1t 0.00, pbz2 2t 0.38, pbz2 4t 0.41. A pinned 2-thread run has four threads (two workers, the scanner, the reader) on two CPUs, so some wait is its shape, not interference.
+- **The per-thread split's unattributed CPU** (the process's total that no sampled thread holds, sampled every 10 ms): mibz2 2t 21%, mibz2 4t 19%, lbzip2 2t 3%, lbzip2 4t 2%, pbz2 2t 4%, pbz2 4t 4%.
 
 </details>
 
@@ -6591,17 +6591,17 @@ stands for them); and bz2k, mibz2's own prototype, which it replaced.</p>
 <tbody>
 <tr>
 <td>mibz2</td>
-<td style="text-align: right;">0.05</td>
-<td style="text-align: right;">0.24</td>
+<td style="text-align: right;">0.04</td>
+<td style="text-align: right;">0.20</td>
 <td style="text-align: right;">0.02</td>
-<td style="text-align: right;">0.07</td>
-<td style="text-align: right;">0.111</td>
+<td style="text-align: right;">0.06</td>
+<td style="text-align: right;">0.095</td>
 </tr>
 </tbody>
 </table>
 <p>Unattributed: the process's CPU that no sampled thread holds (threads ending between samples). Before bench 3.0.0 the sampler ran every 50 ms and left 0.1-0.35 s a run here; a base built before 3.0.0 still does, so its split and the model below undercount its workers against head's.</p>
 <h2 id="where-a-decodes-time-goes-stage-by-stage-the-wikidata-blocks-on-one-thread-median-cb">Where a decode's time goes, stage by stage: the Wikidata blocks on one thread (median c/B)<a class="headerlink" href="#where-a-decodes-time-goes-stage-by-stage-the-wikidata-blocks-on-one-thread-median-cb" title="Permanent link">&para;</a></h2>
-<p>Each of 5 rounds runs the build's <code>examples/phases.rs</code> once (bench/stages.py), pinned to one CPU: the file decoded in decode order, block by block, each stage timed as it runs with the library's own functions (each stage's fastest of 2 passes), summed over the blocks, in cycles a byte of output at the reported clock (3629 MHz). Diagnostic only: the decoder's own figures are the tables above. 5 runs, 56.8s of the run.</p>
+<p>Each of 5 rounds runs the build's <code>examples/phases.rs</code> once (bench/stages.py), pinned to one CPU: the file decoded in decode order, block by block, each stage timed as it runs with the library's own functions (each stage's fastest of 2 passes), summed over the blocks, in cycles a byte of output at the reported clock (4200 MHz). Diagnostic only: the decoder's own figures are the tables above. 5 runs, 53.8s of the run.</p>
 <table>
 <thead>
 <tr>
@@ -6614,41 +6614,41 @@ stands for them); and bz2k, mibz2's own prototype, which it replaced.</p>
 <tr>
 <td>scanner (headers, Huffman)</td>
 <td style="text-align: right;">0.75</td>
-<td style="text-align: right;">7.5%</td>
+<td style="text-align: right;">7.0%</td>
 </tr>
 <tr>
 <td>MTF + RLE2</td>
-<td style="text-align: right;">1.74</td>
-<td style="text-align: right;">17.3%</td>
+<td style="text-align: right;">1.68</td>
+<td style="text-align: right;">15.7%</td>
 </tr>
 <tr>
 <td>T-vector build</td>
-<td style="text-align: right;">1.62</td>
-<td style="text-align: right;">16.2%</td>
+<td style="text-align: right;">1.55</td>
+<td style="text-align: right;">14.5%</td>
 </tr>
 <tr>
 <td>walk (the one each build uses)</td>
-<td style="text-align: right;">5.60</td>
-<td style="text-align: right;">55.9%</td>
+<td style="text-align: right;">6.41</td>
+<td style="text-align: right;">59.7%</td>
 </tr>
 <tr>
 <td>of which: segment assembly</td>
-<td style="text-align: right;">0.29</td>
-<td style="text-align: right;">2.9%</td>
+<td style="text-align: right;">0.34</td>
+<td style="text-align: right;">3.1%</td>
 </tr>
 <tr>
 <td>RLE1</td>
-<td style="text-align: right;">0.18</td>
-<td style="text-align: right;">1.8%</td>
+<td style="text-align: right;">0.21</td>
+<td style="text-align: right;">1.9%</td>
 </tr>
 <tr>
 <td>CRC</td>
 <td style="text-align: right;">0.14</td>
-<td style="text-align: right;">1.4%</td>
+<td style="text-align: right;">1.3%</td>
 </tr>
 <tr>
 <td><strong>total</strong></td>
-<td style="text-align: right;">10.01</td>
+<td style="text-align: right;">10.73</td>
 <td style="text-align: right;"></td>
 </tr>
 </tbody>
@@ -6670,35 +6670,35 @@ stands for them); and bz2k, mibz2's own prototype, which it replaced.</p>
 <tbody>
 <tr>
 <td>T-vector build</td>
-<td style="text-align: right;">0.436</td>
-<td style="text-align: right;">1.139</td>
+<td style="text-align: right;">0.349</td>
+<td style="text-align: right;">0.872</td>
 <td style="text-align: right;">(in its total)</td>
-<td style="text-align: right;">2.61× (2.61–2.62)</td>
+<td style="text-align: right;">2.50× (2.49–2.50)</td>
 <td style="text-align: right;"></td>
 </tr>
 <tr>
 <td>walk</td>
-<td style="text-align: right;">1.459</td>
-<td style="text-align: right;">2.845</td>
+<td style="text-align: right;">1.431</td>
+<td style="text-align: right;">2.738</td>
 <td style="text-align: right;">(in its total)</td>
-<td style="text-align: right;">1.96× (1.94–1.98)</td>
+<td style="text-align: right;">1.92× (1.91–1.92)</td>
 <td style="text-align: right;"></td>
 </tr>
 <tr>
 <td>segment assembly (mibz2) / gather (bz2ngrs)</td>
 <td style="text-align: right;">0.079</td>
-<td style="text-align: right;">0.073</td>
+<td style="text-align: right;">0.072</td>
 <td style="text-align: right;">(in its total)</td>
-<td style="text-align: right;">0.92× (0.92–0.92)</td>
+<td style="text-align: right;">0.92× (0.91–0.92)</td>
 <td style="text-align: right;"></td>
 </tr>
 <tr>
 <td>inverse BWT, total</td>
-<td style="text-align: right;">1.975</td>
-<td style="text-align: right;">4.054</td>
-<td style="text-align: right;">2.205</td>
-<td style="text-align: right;">2.06× (2.05–2.08)</td>
-<td style="text-align: right;">1.12× (1.11–1.13)</td>
+<td style="text-align: right;">1.859</td>
+<td style="text-align: right;">3.682</td>
+<td style="text-align: right;">1.912</td>
+<td style="text-align: right;">1.98× (1.98–1.99)</td>
+<td style="text-align: right;">1.03× (1.02–1.04)</td>
 </tr>
 </tbody>
 </table>
@@ -6714,27 +6714,27 @@ stands for them); and bz2k, mibz2's own prototype, which it replaced.</p>
 <tbody>
 <tr>
 <td>1 thread</td>
-<td style="text-align: right;">38m01s ± 4m24s</td>
+<td style="text-align: right;">32m49s ± 3m52s</td>
 </tr>
 <tr>
 <td>4 threads</td>
-<td style="text-align: right;">16m01s ± 2m16s</td>
+<td style="text-align: right;">14m09s ± 2m03s</td>
 </tr>
 <tr>
 <td>4 threads, the sample's overlap gap as a fixed cost</td>
-<td style="text-align: right;">8m39s ± 1m15s</td>
+<td style="text-align: right;">7m14s ± 1m10s</td>
 </tr>
 <tr>
 <td>the scanner alone (its serial part)</td>
-<td style="text-align: right;">6m42s ± 32.2s</td>
+<td style="text-align: right;">5m40s ± 19.7s</td>
 </tr>
 <tr>
 <td>the workers alone, over 4</td>
-<td style="text-align: right;">8m39s ± 1m15s</td>
+<td style="text-align: right;">7m14s ± 1m10s</td>
 </tr>
 </tbody>
 </table>
-<p>At 4 threads the workers bound it. Per byte: the scanner 3.9 ns a byte of bz2, the workers 1.14 ns a byte of output at 4 threads (CPU, summed over them), 1.03 ns at 1 thread (wall, less the scanner's part); the scanner would bind from about 5 worker threads (mibz2).</p>
+<p>At 4 threads the workers bound it. Per byte: the scanner 3.3 ns a byte of bz2, the workers 0.95 ns a byte of output at 4 threads (CPU, summed over them), 0.89 ns at 1 thread (wall, less the scanner's part); the scanner would bind from about 5 worker threads (mibz2).</p>
 <details><summary>What the model assumes</summary>
 
 - **Linear in bytes:** the scanner's time in the dump's bz2 bytes, the workers' in its output bytes.
@@ -6757,7 +6757,7 @@ stands for them); and bz2k, mibz2's own prototype, which it replaced.</p>
 | `runs` | 37,995 | 10,000,235 | `af3be4d130faf312…` | ab gen (tests/common/mod.rs corpora), libbzip2 -9 |
 | `text` | 2,378,190 | 15,875,364 | `dfdb0c7c4c1fc17e…` | ab gen (tests/common/mod.rs corpora), libbzip2 -9 |
 
-- CPU: INTEL(R) XEON(R) PLATINUM 8573C, 4 cores, reported clock 3629.4 MHz (cycles a byte use it), flags avx2, avx512f, bmi1, bmi2, pclmulqdq, sse4_1, ssse3; kernel 7.0.0-1024-azure; image ubuntu26 20261214.36.1
+- CPU: Intel(R) Xeon(R) 6973P-C, 4 cores, reported clock 4199.8 MHz (cycles a byte use it), flags avx2, avx512f, bmi1, bmi2, pclmulqdq, sse4_1, ssse3; kernel 7.0.0-1024-azure; image ubuntu26 20261214.36.1
 - rustc 1.99.1 (58cf8f9c3 2026-10-13); pbz2 0.2.0; lbzip2 version 2.5; indexed_bzip2 1.7.0; fbz 0.1.13; lbzip2-rs 0.5.13 (the lbzip2 crate); libbzip2 1.0.8 (the bzip2 crate's bundled source); libbz2-rs 0.2.5 (libbz2-rs-sys, through the bzip2 crate); bz2ngrs 0.1.0 at 6a92590 (git); bz2ng bz2-ng 0.1.0 (C, its `bzip2 -dc`); libbzip2 (the corpora's encoder) 1.0.8 (the bzip2 crate's bundled source); libsais (the kernels' only) 2.12.1 at c284ba8 (C: -O3 -march=native, single-threaded; bench/libsais.sh)
 - bench 3.11.0 (bench/report.py), 10 rounds, threads 1, 2, 4
 
@@ -7025,29 +7025,29 @@ runner's CPU; its interval carries the rounds' spread and the sample ratio's.</p
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=5dbadde3e9ae"></script>
+        <script src="../../assets/javascripts/bench.js?v=7e816787060a"></script>
       
-        <script src="../../assets/javascripts/couriers.js?v=5dbadde3e9ae"></script>
+        <script src="../../assets/javascripts/couriers.js?v=7e816787060a"></script>
       
-        <script src="../../assets/javascripts/film.js?v=5dbadde3e9ae"></script>
+        <script src="../../assets/javascripts/film.js?v=7e816787060a"></script>
       
-        <script src="../../assets/javascripts/blog.js?v=5dbadde3e9ae"></script>
+        <script src="../../assets/javascripts/blog.js?v=7e816787060a"></script>
       
-        <script src="../../assets/javascripts/announce.js?v=5dbadde3e9ae"></script>
+        <script src="../../assets/javascripts/announce.js?v=7e816787060a"></script>
       
-        <script src="../../assets/javascripts/frontier.js?v=5dbadde3e9ae"></script>
+        <script src="../../assets/javascripts/frontier.js?v=7e816787060a"></script>
       
-        <script src="../../assets/javascripts/observatory.js?v=5dbadde3e9ae"></script>
+        <script src="../../assets/javascripts/observatory.js?v=7e816787060a"></script>
       
-        <script src="../../assets/javascripts/health.js?v=5dbadde3e9ae"></script>
+        <script src="../../assets/javascripts/health.js?v=7e816787060a"></script>
       
-        <script src="../../assets/javascripts/perf-model.js?v=5dbadde3e9ae"></script>
+        <script src="../../assets/javascripts/perf-model.js?v=7e816787060a"></script>
       
-        <script src="../../assets/javascripts/competitors.js?v=5dbadde3e9ae"></script>
+        <script src="../../assets/javascripts/competitors.js?v=7e816787060a"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../../assets/javascripts/katex.js?v=5dbadde3e9ae"></script>
+        <script src="../../assets/javascripts/katex.js?v=7e816787060a"></script>
       
     
   </body>
