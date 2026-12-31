@@ -1,0 +1,14 @@
+id = "decoder-composition--c4-residual"
+holder = "codex"
+instance = "f42f2cdbb4b01561"
+session = "22667bcf6b2b"
+claimed_at = "2026-12-31T11:54:49+00:00"
+expires = "2027-01-01T10:54:49+00:00"
+owned_paths = ["research/composition-probes/c4-residual/"]
+mechanisms = ["c4-retained-queue-residency", "c4-gap-chase-layout", "c4-fresh-output-frontier"]
+programmes = ["decoder-composition"]
+question = "Against accepted C4 (970c8c7c, physical receipt 96ccba91), which paid changes to retained-rank storage, induction/chase and fresh placement preserve live storage, bytes and errors and lower ten-thread Wikidata x4 wall? Reconcile the model, test distinct variants under a bounded pre-data rule and qualify one winner through the reviewed queue. Excludes ordinary streaming and StreamPool."
+draws_on = ["970c8c7c5d572916c24299b230d36b170ace6c0e:research/v0541-10gbs", "docs/journal/2026-12-29-storage-effects@12208ae80f597fd5820eb663855c122fbe14fded"]
+checkpoint = "research/c4-residual-20261231"
+base = "12208ae80f597fd5820eb663855c122fbe14fded"
+released = false
