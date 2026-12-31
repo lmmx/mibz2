@@ -19,12 +19,12 @@ evidence: Benchmark runs 52914275690, 52905389612, 52897837030, 52881841808, 528
 
 **Correction.** `2026-12-31-release-0542-opened.md` and #4187's squash message call the first reading settled by the re-run. The re-run was on an EPYC 9V74, so it could not show whether the loss was particular to the Xeon 8573C. The loss has now shown again there, so under PERFORMANCE-POLICY section 2 it stands. The Benchmark is not run again.
 
-**Policy.** The loss is above 1.5%, and the largest Wikidata gain (2.5%, on the i9) is below the 5% that the envelope for a larger `text` loss requires. It is reserved for Louis. His exceptions for 0.5.41 do not apply. The question is in the claim's `needs_louis`.
+**Policy.** The loss is above 1.5%, and the largest Wikidata gain (2.5%, on the i9) is below the 5% that the envelope for a larger `text` loss requires. Accepting it is reserved for Louis. His exceptions for 0.5.41 do not apply. The release is held while the cause is traced, which needs no decision from him; accepting the loss or reverting #4187 would.
 
 **Not known.** The cause: instruction counts agree to within 0.1%, which leaves the placement of the compiled code as a guess, not a finding. Nor is it known whether the i9 shows the loss, because #4187's i9 run timed `decode_parallel` and not the streaming reader.
 
 **State.** The sweep and the preflight are not signalled. No attempt of either is used.
 
-**Next:** look for the cause without the i9, while Louis decides.
+**Next:** look for the cause without the i9, then report it with a recommendation.
 
 incidents: none
