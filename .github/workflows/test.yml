@@ -171,6 +171,8 @@ jobs:
       # the arms' outputs differ or a row lacks its span
       - name: The in-memory reader's record (synthetic runs)
         run: python3 bench/test_in_memory.py
+      - name: The i9 decoder comparison's plan and record (synthetic runs)
+        run: python3 bench/test_competitors.py
       # the release recipes' settle (`bench/settle_policy.py`): passed only to an ab with the
       # windowed busy gate; every recipe reads it; the frozen settle-zero rule on synthetic
       # bundles (`bench/settle_zero.py`); and the release chain's gates, receipt and verifier
