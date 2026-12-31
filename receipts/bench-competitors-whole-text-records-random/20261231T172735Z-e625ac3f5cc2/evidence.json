@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-competitors-whole-text-records-random/20261231T172735Z-e625ac3f5cc2",
+ "bundle": "competitors/whole-text-records-random-20261231T172743Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "fc3014f0ca25b7a20ef4911efe8165571d076307",
+ "head": "",
+ "outcome": "(no outcome.txt in the bundle)",
+ "repo": "lmmx/mibz2",
+ "run": "competitors/whole-text-records-random-20261231T172743Z",
+ "schema": 1,
+ "sha256": "f12a2cfeb285ebd0d092c3ccf3578208e2eee700071edd4396e8fb6924a2d01a",
+ "size": 206214
+}
