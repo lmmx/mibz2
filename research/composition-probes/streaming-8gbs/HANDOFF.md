@@ -134,3 +134,24 @@ Five resource-directed structural levers derived from the frozen ledger (`457c18
   - Check `last_byte_s`, `wall - last_byte_s`, and `thread_cpu` from the i9 evidence bundle:
     - If `main` CPU exceeds worker CPU on 10T (`copy + hash` bottleneck), test caller-work-steal gating (`ready_bytes < READY_BYTE_CAP / 2`) or direct-into-caller-`buf` frontier decode for the single head block.
     - If `cand-J` beats `cand-D` significantly (> 3%), inspect JCC32 hot-loop alignment in `out_tail_tour` / `joined`.
+
+---
+
+## 4. Attempt 2 — `StreamPool v2` Repair & Decisive i9 Qualification (`bench-streaming-8gbs-v2-i9`)
+
+Attempt 1 (`bench-streaming-8gbs-i9`, pin `7cd5ba61c667`) completed on 2026-12-31 at 12:11 UTC with registered verdict **`LOSS`** (`954.03 s` spent of `3,000 s` ceiling; `2,045.97 s` remaining). Full frozen readback is recorded in `RESULTS.md` and `frontier/deltas/2026-12-31-streaming-8gbs-readback.md` (PR #4218).
+
+### Isolated Root Causes Repaired in `StreamPool v2` (Commit `b6ff5fd5f`, zero new `unsafe`, C4 untouched)
+1. **Concatenated-stream `EOS` repair bug (`src/stream.rs` `Scanner::at_block`):** `at_block()` now validates `END_MAGIC` + combined CRC and crosses directly into the next `BZh` header, reducing `rep` from `11` (`wikidata`) / `47` (`wikidata-x4`) to **`0`**.
+2. **Lazy dense-front buffer allocation (`src/joined/front.rs` `Front::read_lazy`, `src/pooled/par_fused.rs`):** allocates `ROOM` (`1.42 MiB`) and `ranks.strips` (`450 KiB`) ONLY after `perhaps(&h, l.most)` returns `true`, skips `Front::new` entirely on `< 4096`-bit blocks (`pattern`), and shares `non_open_streak` across workers. Refactored through a single shared private helper (`Front::read_with`) with **zero new `unsafe` blocks** and **zero diff on `src/placed/contiguous.rs`**.
+3. **Removed `FallbackGate(6)` (`src/pooled/stream_pool.rs`):** eliminates the 2-wave throttling on 8-block `text` at 10 cores (which caused attempt 1's `+1.51 ms` `last_byte` regression).
+4. **Lazy sync `FIRST_CHUNK` startup + backlog-driven worker scaling (`Shared::ensure_workers`):** zero threads until first read; zero feeder thread when EOF fits in `FIRST_CHUNK` (`256 KiB`), zero workers on single-block inputs (`runs`, `onebyte`), exact `ncands - 1` workers on short multi-block inputs (`pattern`: 5 workers on 10T), and exact `pending - 1` scaling on multi-segment inputs (`text`: 7 workers on 10T; `records`/`random`: 2 workers).
+5. **Strict L3-resident ready cap (`4 MiB`), bounded caller stealing (`2 MiB`), tighter `free_out` (`<= 8`), and `threads >= 4` admission (`src/parallel.rs`):** eliminates `floor=12` L3 eviction, cuts VM `copy` time `-31%` and RSS `-24–39%`, and keeps `T=2` on `StreamDecoder` (fixing CI's `+24%` `pattern@2T` loss).
+
+### Frozen v2 Registration (`bench/cooperative/bench-streaming-8gbs-v2-i9.json`)
+- **Baseline:** exact `v0.5.42` master `6cc80349556ddabd13cad65dda0d5d3e386c1ad1` (`0` diff in `src/` vs `v0.5.42`).
+- **Candidate:** `b6ff5fd5f777e8f78bf910a8ece2f29d3fc16b45` (`6cc803495` + `patches/streaming-8gbs-v2.patch`).
+- **Grid:** 2 batches × 30 rounds = **60 paired rounds** (`5` balanced 12-round cycles, `df=4`, `t=2.776445`), `batch_seconds=1200`, **`budget_seconds=1900`** (`954.03 + 1900 = 2854.03 <= 3000 s`).
+- **6 paired arms across `[10, 2]` threads:** `stock-D`, `cand-D`, `stock-J`, `cand-J` (ordinary streaming `Read`, `ab child mibz2`), plus `cand-lent-D` (`StreamPool v2` via `fill_buf`, `mibz2-mem-lent`) and `inmem-D` (shipped `v0.5.42` `parallel_in_memory Read`, `mibz2-inmem`).
+- **Explicit guards:** `text@10T` scored on BOTH `wall` AND `last_byte_s` (`> 1.030` beyond CI -> `LOSS`), `pattern` scored at BOTH `10T` AND `2T` (`> 1.030` at 2T -> `LOSS`), `wikidata-x4`/`wikidata-h06` at 10T, and `peak_rss <= 1.10x`.
+- **Evidence-repriced i9-10900K forecast:** `wikidata@10T` `cand-D` (`Read`) `29.5–32.5 ms` (`6.45–7.11 GB/s`, ratio `0.75–0.83`), `cand-lent-D` (`fill_buf`) `26.0–28.5 ms` (`7.36–8.07 GB/s`), `text@10T last_byte <= 1.00`, `pattern@10T 0.92–1.02`, `pattern@2T 0.98–1.02`, `peak_rss <= 1.05x`.
