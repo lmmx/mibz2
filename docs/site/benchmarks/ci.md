@@ -33,6 +33,10 @@ taking longer (or more memory) than mibz2: there, mibz2 is faster. These are
 decoder-level results; end-to-end pipeline results are in
 [wikidata-pq's tracker](https://lmmx.github.io/wikidata-pq/guide/bench-history/).
 
+**The three separate programs' times are up to 10 ms too long.** For lbzip2, indexed_bzip2 and bz2ng,
+the harness stops its own thread sampler before it reads the clock. That always favours mibz2. It is
+small on Wikidata, but a large share of the time on the files that decode in tens of milliseconds.
+
 The decoders are those [listed on the i9 comparison](alternatives.md#what-each-decoder-is).
 
 **Single-threaded decoders run at 1 thread only.** libbzip2, libbz2-rs, bz2ngrs and

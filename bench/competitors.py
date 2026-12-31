@@ -29,6 +29,13 @@ CPUs (each core's first, then second siblings), where the others are left unpinn
 Wikidata. Where its record for this release has the same CPU, corpus, lbzip2 and timing
 contract (`reusable`), those lbzip2 cells are not timed again. mibz2 is, as the other decoders'
 same-round reference, and the page uses the earlier cells only if mibz2 agrees between the two.
+
+**The thread sampler.** `ab` stops its 10 ms thread sampler before it reads a program's streaming
+`wall` (lbzip2, indexed_bzip2, bz2ng), so that time is up to 10 ms too long; an in-process
+decoder's is not. On files that decode in tens of milliseconds that is a large share, always in
+mibz2's favour, so the short files stream with no sampler (`AB_SAMPLE_MS=0`). Wikidata keeps it,
+as the lbzip2 cells it reuses had it: there it is at most about 2% of lbzip2's time. `api_s` is
+marked at the last byte, before the sampler stops.
 """
 
 from __future__ import annotations
@@ -65,6 +72,10 @@ RUNS = {
     "stream-pattern-onebyte-runs": ("stream", ("pattern", "onebyte", "runs"), 5),
     "whole-pattern-onebyte-runs": ("whole", ("pattern", "onebyte", "runs"), 5),
 }
+# The runs with no thread sampler (above), and the sampler's interval in the others
+NO_SAMPLER = {"stream-text-records-random", "stream-pattern-onebyte-runs"}
+SAMPLE_MS = 10
+MACHINE = "i9-10900K"
 KEEP = ("round", "corpus", "threads", "parallel", "cpus", "others_busy", "termination", "wall",
         "cpu", "rss_kb", "read_s", "api_s", "out", "hash")
 
@@ -161,13 +172,18 @@ def problems(runs: list[dict], plan: list[tuple[list[int], list[str]]], corpora:
     return out
 
 
-def confined_script(alternatives: Path, core_cpus: list[str]) -> str:
-    """An `ab` whose children above CORES threads may run on exactly T CPUs, for the lbzip2
-    crate: each core's first sibling, then each core's second."""
+def confinement(core_cpus: list[str]) -> dict[int, str]:
+    """The T CPUs that the lbzip2 crate may run on at each T above CORES: each core's first
+    sibling, then each core's second."""
     siblings = [c.split(",") for c in core_cpus]
     order = [s[i] for i in range(max(map(len, siblings))) for s in siblings if i < len(s)]
-    cases = "".join(f'    {t}) exec taskset -c {",".join(order[:t])} "$ab" "$@" ;;\n'
-                    for t in range(CORES + 1, len(order) + 1))
+    return {t: ",".join(order[:t]) for t in range(CORES + 1, len(order) + 1)}
+
+
+def confined_script(alternatives: Path, core_cpus: list[str]) -> str:
+    """An `ab` whose children above CORES threads may run on exactly T CPUs (`confinement`)."""
+    cases = "".join(f'    {t}) exec taskset -c {cpus} "$ab" "$@" ;;\n'
+                    for t, cpus in confinement(core_cpus).items())
     return (f'#!/bin/sh\nab="{alternatives}"\nif [ "$1" = child ]; then\n  case "$3" in\n{cases}'
             '  esac\nfi\nexec "$ab" "$@"\n')
 
@@ -245,15 +261,15 @@ def corpora_files(names: tuple[str, ...], work: Path, build: Path, ab: Path) -> 
     return files
 
 
-def run(a: argparse.Namespace) -> None:
+def registered_settle() -> float:
     sys.path.insert(0, str(ROOT / "bench"))
-    import release_scaling
     import settle_policy
 
-    contract, corpora, rounds = RUNS[a.name]
-    rounds = a.rounds or rounds
-    threads = [int(t) for t in a.threads.split(",")] if a.threads else list(THREADS)
-    release = release_scaling.release_label(a.release)
+    return settle_policy.load()["families"]["pinned"]["settle"]
+
+
+def run(a: argparse.Namespace) -> None:
+    """`timed`, its output directory bundled however it ends."""
     work = ROOT / "target" / "competitors"
     work.mkdir(parents=True, exist_ok=True)
     out = work / f"{a.name}-{datetime.datetime.now(datetime.timezone.utc):%Y%m%dT%H%M%SZ}"
@@ -262,6 +278,24 @@ def run(a: argparse.Namespace) -> None:
     tee = subprocess.Popen(["tee", str(out / "console.log")], stdin=subprocess.PIPE)
     os.dup2(tee.stdin.fileno(), 1)
     os.dup2(1, 2)
+    try:
+        timed(a, work, out)
+    except BaseException as e:
+        (out / "failure.txt").write_text(f"{type(e).__name__}: {e}\n")
+        print(f"FAILED: {type(e).__name__}: {e}", flush=True)
+        raise
+    finally:
+        subprocess.run(["bash", "bench/bundle.sh", str(out)], cwd=ROOT, check=True)
+
+
+def timed(a: argparse.Namespace, work: Path, out: Path) -> None:
+    sys.path.insert(0, str(ROOT / "bench"))
+    import release_scaling
+
+    contract, corpora, rounds = RUNS[a.name]
+    rounds = a.rounds or rounds
+    threads = [int(t) for t in a.threads.split(",")] if a.threads else list(THREADS)
+    release = release_scaling.release_label(a.release)
     commit = sh("git", "rev-parse", "--verify", f"{a.release}^{{commit}}").strip()
     print(f"bench-competitors {a.name}: {a.release} ({commit}), {contract}, {', '.join(corpora)}", flush=True)
     build = work / f"build-{a.release}"
@@ -273,18 +307,19 @@ def run(a: argparse.Namespace) -> None:
     sh("cargo", "build", "-q", "--release", "--locked", "--manifest-path", "bench/alternatives/Cargo.toml",
        "--bin", "ab", env={**os.environ, "CARGO_TARGET_DIR": str(work / "alternatives")})
     driver, alternatives = build / "target/release/examples/ab", work / "alternatives/release/ab"
-    env = tools(work)
+    sample_ms = 0 if a.name in NO_SAMPLER else SAMPLE_MS
+    env = {**tools(work), "AB_SAMPLE_MS": str(sample_ms)}
     found = versions(env)
     (out / "env.json").write_text(sh(driver, "env"))
     (out / "lscpu.txt").write_text(sh("lscpu"))
     confined = work / "ab-confined"
-    confined.write_text(confined_script(alternatives, json.loads((out / "env.json").read_text())["core_cpus"]))
+    core_cpus = json.loads((out / "env.json").read_text())["core_cpus"]
+    confined.write_text(confined_script(alternatives, core_cpus))
     confined.chmod(0o755)
     label = lambda d: arm(d, contract, str(alternatives), str(confined))  # noqa: E731
     files = corpora_files(corpora, work, build, driver)
     machine = release_scaling.machine(out / "lscpu.txt")
-    policy = settle_policy.load()
-    settle = policy["families"]["pinned"]["settle"] if a.settle is None else a.settle
+    settle = registered_settle() if a.settle is None else a.settle
     source, reused = (reusable(release, machine["cpu"], digest(files[0]), found["lbzip2"], settle)
                       if a.name == "stream-wikidata" else (None, []))
     plan = groups(threads, reused)
@@ -315,7 +350,10 @@ def run(a: argparse.Namespace) -> None:
         "release": release, "release_commit": commit,
         "harness_commit": sh("git", "rev-parse", "HEAD").strip(), "bench": bench_version(),
         "versions": {"mibz2": release, **found}, "rounds": rounds, "threads": threads,
-        "settle_s": settle, "reused": {"record": source, "decoder": "lbzip2", "threads": reused} if reused else None,
+        "settle_s": settle, "sample_ms": sample_ms,
+        # (the rows' own `cpus` say "all" there: `ab` doesn't know that its child is confined)
+        "confined": {"lbzip2-rs": {t: c for t, c in confinement(core_cpus).items() if t in threads}},
+        "reused": {"record": source, "decoder": "lbzip2", "threads": reused} if reused else None,
         "files": {f.stem: {"bytes": f.stat().st_size, "sha256": digest(f)} for f in files},
         "complete": not bad,
     }
@@ -330,7 +368,6 @@ def run(a: argparse.Namespace) -> None:
             rates = {d: rate(runs, c, t, d, contract) for d in PARALLEL}
             print(f"{c:<9} {t:>2}  " + "  ".join(f"{d} {v:.2f}" for d, v in rates.items() if v), flush=True)
     print("complete" if not bad else "NOT PUBLISHABLE: " + "; ".join(bad[:20]), flush=True)
-    subprocess.run(["bash", "bench/bundle.sh", str(out)], cwd=ROOT, check=True)
     if bad:
         raise Failure(f"{len(bad)} problems in the record")
 
@@ -347,11 +384,22 @@ def rate(runs: list[dict], corpus: str, threads: int, name: str, contract: str) 
     return statistics.median(xs) if xs else None
 
 
+def unregistered(meta: dict) -> list[str]:
+    """Why a record is not the registered run: a trial, or another machine's."""
+    _, _, rounds = RUNS[meta["name"]]
+    want = {"complete": True, "threads": list(THREADS), "rounds": rounds, "settle_s": registered_settle(),
+            "sample_ms": 0 if meta["name"] in NO_SAMPLER else SAMPLE_MS}
+    out = [f"{k} is {meta.get(k)!r}, not {v!r}" for k, v in want.items() if meta.get(k) != v]
+    if MACHINE not in meta.get("cpu", ""):
+        out.append(f"the CPU is {meta.get('cpu')!r}, not the {MACHINE}")
+    return out
+
+
 def readback(a: argparse.Namespace) -> None:
     src = a.bundle / "recorded"
     meta = json.loads((src / "meta.json").read_text())
-    if not meta["complete"]:
-        raise Failure("the record is not complete: it is not published")
+    if bad := unregistered(meta):
+        raise Failure("not published: " + "; ".join(bad))
     dst = RECORDS / f"{meta['date']}-{meta['name']}-{meta['release']}"
     if dst.exists():
         raise Failure(f"{dst} is already recorded")
