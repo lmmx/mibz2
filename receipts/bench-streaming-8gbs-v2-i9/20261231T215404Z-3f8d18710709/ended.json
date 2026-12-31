@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-streaming-8gbs-v2-i9/20261231T215404Z-3f8d18710709",
+ "ended_at": "2026-12-31T22:18:03Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-streaming-8gbs-v2-i9-20261231T220805Z.log",
+ "outcome": "passed",
+ "pin": "3f8d187107096ac7107122d338832d67f16c6308",
+ "recipe": "bench-streaming-8gbs-v2-i9",
+ "schema": 1,
+ "started_at": "2026-12-31T21:54:04Z"
+}
