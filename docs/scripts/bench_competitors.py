@@ -56,7 +56,8 @@ DECODERS = (US, "pbz2", "lbzip2", "indexed_bzip2", "fbz", "lbzip2-rs", *SINGLE)
 NOTE = (
     '<p class="cp-note"><strong>Only lbzip2 has been timed beside mibz2 on this machine so far</strong>, streaming one '
     "file at eight worker counts. The other decoders, the other files and whole output are next, at every count from "
-    "1 to 20. Until then they show as not run.</p>"
+    "1 to 20. Until then they show as not run, "
+    'and <a href="#competitors-on-ci">CI\'s runs</a> compare all ten decoders.</p>'
 )
 # The matrix's columns, where measured: all twenty would not fit. The bars offer every count.
 COLUMNS = (1, 2, 4, 8, 10, 12, 16, 20)
@@ -271,6 +272,7 @@ def matrix(data: dict) -> str:
         f'<p class="cp-source">mibz2 {esc(data["release"])} beside {esc(", ".join(rivals))} · {esc(cpu_name(data["cpu"]))}, {data["cores"]} cores, '
         f"{data['cpus']} threads · {' and '.join(map(day, data['dates']))} · {records}</p>",
         *([NOTE] if not data["campaign"] else []),
+        '<h3 class="cp-title"><i class="cp-logo"></i>Scaling against alternatives</h3>',
         '<div id="i9-scaling" data-src="../assets/competitors.json">The scaling chart needs JavaScript. '
         "Its figures are in the records above.</div>",
         f'<div class="cp-matrix" style="--cols:{len(cols)};--narrow:{len([t for t in cols if t in NARROW])}" role="table" '
