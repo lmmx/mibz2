@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-competitors-whole-wikidata/20261231T145108Z-e625ac3f5cc2",
+ "bundle": "competitors/whole-wikidata-20261231T145116Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "d1287d08a3f743d91137f9fc7e747785aeb95aef",
+ "head": "",
+ "outcome": "(no outcome.txt in the bundle)",
+ "repo": "lmmx/mibz2",
+ "run": "competitors/whole-wikidata-20261231T145116Z",
+ "schema": 1,
+ "sha256": "6f86fbc3f2aaa8e43d4f765f2a8fc0e86c503b38343074d1006792b7f2653641",
+ "size": 157624
+}
