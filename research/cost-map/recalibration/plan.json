@@ -1,0 +1,133 @@
+{
+ "about": "What a recalibration measures (README.md). x1: bench/wikidata.json's corpus, windows of one dump, so many copies. c02, c05: the whole blocks of two 32 MiB pieces of another dump (bench/wikidata-distinct.json), which no price was fitted to.",
+ "rounds": 6,
+ "settle_s": 0,
+ "reference_rounds": 2,
+ "reference_modes": [
+  "one",
+  "whole",
+  "stream"
+ ],
+ "calls": {
+  "one": 4,
+  "whole": 6,
+  "stream": 6,
+  "memory": 6
+ },
+ "modes": {
+  "one": {
+   "entry": "one",
+   "threads": 1,
+   "what": "decode",
+   "calibrate": "x1",
+   "held_out": [
+    "c02",
+    "c05"
+   ]
+  },
+  "whole": {
+   "entry": "whole",
+   "threads": 10,
+   "what": "decode_parallel at 10 threads",
+   "calibrate": "x4",
+   "held_out": [
+    "c02",
+    "c05"
+   ]
+  },
+  "stream": {
+   "entry": "stream",
+   "threads": 10,
+   "what": "BzReader::parallel at 10 threads, lent",
+   "calibrate": "x4",
+   "held_out": [
+    "c02",
+    "c05"
+   ]
+  },
+  "memory": {
+   "entry": "memory",
+   "threads": 10,
+   "what": "BzReader::parallel_in_memory at 10 threads, lent",
+   "calibrate": "x4",
+   "held_out": [
+    "c02",
+    "c05"
+   ]
+  }
+ },
+ "files": {
+  "x1": {
+   "copies": 1,
+   "sha256": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
+   "out": 209700196,
+   "hash": "7c8f9ec6cf35f47a",
+   "counts": {
+    "bytes": 11854933,
+    "blocks": 431,
+    "bits": 94838120,
+    "syms": 24978868,
+    "records": 16327418,
+    "n": 209706557,
+    "m": 26576374,
+    "strips": 755019,
+    "quads": 12029,
+    "out": 209700196
+   }
+  },
+  "x4": {
+   "copies": 4,
+   "sha256": "0b820d14299af637bf7f644d172f5efe91ad59e169cf2a50bd0962f5c89ce08e",
+   "out": 838800784,
+   "hash": "a863161270fb45a5",
+   "counts": {
+    "bytes": 47419732,
+    "blocks": 1724,
+    "bits": 379352480,
+    "syms": 99915472,
+    "records": 65309672,
+    "n": 838826228,
+    "m": 106305496,
+    "strips": 3020076,
+    "quads": 48116,
+    "out": 838800784
+   }
+  },
+  "c02": {
+   "chunk": "prefix/wikidata-20261214/c02.bin",
+   "sha256": "5510abf79f9897103b13854d845226202b609eb2d3d49804e5b9385dd49be380",
+   "out": 324900000,
+   "hash": "72639530ddd47f1c",
+   "counts": {
+    "bytes": 33489789,
+    "blocks": 503,
+    "bits": 267918200,
+    "syms": 67122090,
+    "records": 45464718,
+    "n": 324898237,
+    "m": 75828742,
+    "strips": 1158645,
+    "quads": 30365,
+    "out": 324900000
+   }
+  },
+  "c05": {
+   "chunk": "prefix/wikidata-20261214/c05.bin",
+   "sha256": "16f02fd30dab36a24f4fb21ea0c11b025c6dee96d9547b8f06de181d62453c4b",
+   "out": 348300000,
+   "hash": "5d94cfedbba2e956",
+   "counts": {
+    "bytes": 33443273,
+    "blocks": 462,
+    "bits": 267546072,
+    "syms": 67656786,
+    "records": 44876479,
+    "n": 348287179,
+    "m": 74713417,
+    "strips": 1470915,
+    "quads": 27687,
+    "out": 348300000
+   }
+  }
+ }
+}

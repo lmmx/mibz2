@@ -6,6 +6,10 @@ with deterministic per-block routing and the composition-overlap term (alpha 0.1
 Guardrail policy is unchanged: paper pricing may kill a candidate only on Wikidata
 ([PERFORMANCE-POLICY.md](../../docs/team/PERFORMANCE-POLICY.md)).
 
+**After a release**, [`recalibration/`](recalibration/README.md) finds which prices, counts and stage
+timings lapsed, and measures only those again. Its results are in [`calibrations/`](calibrations/), one
+folder a release. The profiles below are the earlier, hand-assembled ones that `plan.py` still prices with.
+
 ## Release profiles: which prices apply to which decoder
 
 | profile | decoder | stage prices | use it for |
