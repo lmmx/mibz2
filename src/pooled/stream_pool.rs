@@ -646,22 +646,26 @@ impl Source for Segments {
     fn view(&mut self, from: u64, want: usize) -> Result<(&[u8], bool), ErrorKind> {
         let upto = from.saturating_add(want as u64);
         let serves = |s: &Segment| s.base <= from && (upto <= s.end() || s.last);
+        let mut across_eof = false;
         if !self.cur.as_deref().is_some_and(serves) {
             let mut st = self.shared.lock();
             self.cur = loop {
                 if let Some(s) = st.segs.iter().find(|s| serves(s)) {
                     break Some(s.clone());
                 }
-                if st.segs.back().is_some_and(|s| s.last || s.end() >= upto) {
-                    self.across.clear();
-                    for s in &st.segs {
-                        let at = from + self.across.len() as u64;
-                        if s.base <= at && at < s.end() {
-                            self.across
-                                .extend_from_slice(&s.data()[(at - s.base) as usize..]);
+                if let Some(back) = st.segs.back() {
+                    if back.last || back.end() >= upto {
+                        across_eof = back.last;
+                        self.across.clear();
+                        for s in &st.segs {
+                            let at = from + self.across.len() as u64;
+                            if s.base <= at && at < s.end() {
+                                self.across
+                                    .extend_from_slice(&s.data()[(at - s.base) as usize..]);
+                            }
                         }
+                        break None;
                     }
-                    break None;
                 }
                 if self.shared.stop.load(Ordering::Acquire) {
                     return Err(ErrorKind::Cancelled);
@@ -679,6 +683,7 @@ impl Source for Segments {
                 }
                 if st.eof {
                     self.across.clear();
+                    across_eof = true;
                     break None;
                 }
                 st.want = st.want.max(upto);
@@ -687,7 +692,7 @@ impl Source for Segments {
         }
         Ok(match &self.cur {
             Some(s) => (&s.data()[(from - s.base) as usize..], s.last),
-            None => (&self.across, self.shared.lock().eof),
+            None => (&self.across, across_eof),
         })
     }
 
@@ -1302,5 +1307,85 @@ mod tests {
             assert_eq!(got_err, want_err, "{name}: err mismatch");
             assert_eq!(got_out, want_out, "{name}: out mismatch");
         }
+    }
+
+    #[test]
+    fn source_error_across_stitched_segments() {
+        struct FailAt {
+            data: Vec<u8>,
+            pos: usize,
+            fail_at: usize,
+        }
+        impl io::Read for FailAt {
+            fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+                if self.pos >= self.fail_at {
+                    return Err(io::Error::new(
+                        io::ErrorKind::BrokenPipe,
+                        "injected stream error",
+                    ));
+                }
+                let take = buf.len().min(self.fail_at - self.pos);
+                buf[..take].copy_from_slice(&self.data[self.pos..self.pos + take]);
+                self.pos += take;
+                Ok(take)
+            }
+        }
+
+        // Large enough to span FIRST_CHUNK + CHUNK + a third segment so Segments::view stitches
+        // across segments when repairing the interrupted trailing block.
+        let mut s = 0x9e37_79b9_7f4a_7c15u64;
+        let plain: Vec<u8> = (0..1_600_000)
+            .map(|_| {
+                s ^= s << 13;
+                s ^= s >> 7;
+                s ^= s << 17;
+                (s >> 56) as u8
+            })
+            .collect();
+        let z = bzip2(&plain, 9);
+        assert!(
+            z.len() > FIRST_CHUNK + CHUNK + 100_000,
+            "need compressed stream > FIRST_CHUNK + CHUNK, got {}",
+            z.len()
+        );
+        let fail_at = FIRST_CHUNK + CHUNK + 40_000;
+
+        let make = || FailAt {
+            data: z.clone(),
+            pos: 0,
+            fail_at,
+        };
+
+        // Direct StreamPool::build with small segments to force stitched self.across views.
+        let mut p = StreamPool::build(make(), 3, Kernels::detect(), 16 << 10, 32 << 10, None);
+        let err = loop {
+            match p.next_block() {
+                Ok(Some(_)) => {}
+                Ok(None) => panic!("expected BrokenPipe error from StreamPool::build"),
+                Err(e) => break e,
+            }
+        };
+        assert_eq!(
+            err.kind(),
+            io::ErrorKind::BrokenPipe,
+            "expected BrokenPipe from StreamPool::build, got {err:?}"
+        );
+
+        // Public BzReader::parallel parity with BzReader::new.
+        let mut ref_out = Vec::new();
+        let ref_err = crate::BzReader::new(make())
+            .read_to_end(&mut ref_out)
+            .unwrap_err();
+        assert_eq!(ref_err.kind(), io::ErrorKind::BrokenPipe);
+
+        let mut out = Vec::new();
+        let par_err = crate::BzReader::parallel(make(), 10)
+            .read_to_end(&mut out)
+            .unwrap_err();
+        assert_eq!(
+            par_err.kind(),
+            io::ErrorKind::BrokenPipe,
+            "BzReader::parallel must propagate BrokenPipe, got {par_err:?}"
+        );
     }
 }
