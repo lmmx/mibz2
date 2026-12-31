@@ -161,6 +161,8 @@ jobs:
           python3 docs/scripts/bench_history.py
           python3 docs/scripts/bench_release_scaling.py
           python3 docs/scripts/test_bench_release_scaling.py
+          python3 docs/scripts/bench_competitors.py
+          python3 docs/scripts/test_bench_competitors.py
           python3 docs/scripts/test_record_release_x4.py
           python3 docs/scripts/release_notes.py
           python3 docs/scripts/test_release_notes.py
@@ -240,6 +242,15 @@ jobs:
           uv run --no-project -p 3.13 --with playwright==1.56.0 python docs/scripts/check_history.py --out site-shots/history
           uv run --no-project -p 3.13 --with playwright==1.56.0 playwright install --with-deps webkit
           uv run --no-project -p 3.13 --with playwright==1.56.0 python docs/scripts/check_history.py --engine webkit --layout ipad-portrait --layout ipad-landscape --out site-shots/history-webkit
+      - name: Exercise the competitor comparison
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ format('origin/{0}', github.base_ref) }}
+        run: |
+          if git diff --quiet "$BASE"...HEAD -- docs/site/benchmarks/alternatives.md docs/site/assets/javascripts/competitors.js docs/site/assets/stylesheets/competitors.css docs/scripts/bench_competitors.py docs/scripts/check_competitors.py bench/competitors/; then
+            exit 0
+          fi
+          uv run --no-project -p 3.13 --with playwright==1.56.0 python docs/scripts/check_competitors.py --out site-shots/competitors
       - name: Check the changed posts' deks and sentence complexity
         if: github.event_name == 'pull_request'
         env:

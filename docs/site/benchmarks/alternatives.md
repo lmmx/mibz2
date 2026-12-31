@@ -1,5 +1,5 @@
 ---
-description: "mibz2 beside other bzip2 decoders on master's latest benchmark run: paired ratios with 95% intervals, per corpus and thread count."
+description: "A mibz2 release beside the other bzip2 decoders on one physical machine: decoded GB/s by worker count, corpus and output contract, with 95% intervals."
 hide:
   - navigation
   - toc
@@ -7,11 +7,35 @@ hide:
 
 # Alternatives
 
+How fast does each bzip2 decoder unpack the same file, given the same number of workers?
+
+## On the i9 { #i9-competitors }
+
+--8<-- "docs/generated/competitors.md"
+
+**Streaming** reads every byte of the output through the decoder's reader, or a program's
+pipe, and hashes it. **Whole output** fills one buffer. The two are never compared with each
+other. There is no command-line comparison: mibz2 is a library and ships no program.
+
+In the matrix, each square is mibz2's throughput against the **fastest other decoder** in that
+test, given the same number of workers. Grey means that the 95% interval can't separate them. A
+clear lead is an interval wholly above the rival's throughput and at least 5% on average. A matched
+win is the same against any one decoder. Every figure is the geometric mean of the rounds, and the
+decoders took turns within each round.
+
+Four decoders have one thread only: libbzip2, libbz2-rs, bz2ngrs and bz2ng. They are ranked at 1
+worker and nowhere else, and the chart draws them as dashed levels.
+
+## On CI runners { #competitors-on-ci }
+
+These are separate measurements of master's latest commit, on a shared 4-CPU virtual machine, at
+1, 2 and 4 threads. They can't be read against the i9's figures above.
+
 <div id="alternatives-hero" data-src="../../assets/alternatives.json" markdown>
 Loading the chart…
 </div>
 
-mibz2 beside other bzip2 decoders on master's latest recorded commit, decoded in the
+On a shared CI runner: mibz2 beside other bzip2 decoders on master's latest recorded commit, decoded in the
 same rounds on one runner ([methodology](index.md)). A ratio above 1× is the alternative
 taking longer (or more memory) than mibz2: there, mibz2 is faster. These are
 decoder-level results; end-to-end pipeline results are in

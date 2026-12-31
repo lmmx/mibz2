@@ -1,7 +1,7 @@
 /* The benchmark history (assets/javascripts/bench.js). Colours are roles, light by
    default and stepped for the dark scheme (slate); the series slots as wikidata-pq's
    dashboard has them. */
-.bh-root {
+.bh-root, .cp {
   --bh-ink-2: #52514e;
   --bh-grid: #e1e0d9;
   --bh-s1: #2a78d6;
@@ -12,6 +12,8 @@
   --bh-s6: #008300;
   --bh-s7: #6250d6;
   --bh-s8: #e34948;
+  --bh-s9: #008ca8;
+  --bh-s10: #9a5410;
   --bh-old: #a3a29b;
   /* the release-scaling machine's releases on the merge axis (bench.js, drawReleases): one
      entity, one colour, the slot beside CI's chain (--bh-s1) */
@@ -31,7 +33,7 @@
   --bh-rel-mute-c: 0.04;
   font-variant-numeric: tabular-nums;
 }
-[data-md-color-scheme="slate"] .bh-root {
+[data-md-color-scheme="slate"] :is(.bh-root, .cp) {
   --bh-ink-2: #c3c2b7;
   --bh-grid: #2c2c2a;
   --bh-s1: #3987e5;
@@ -42,6 +44,8 @@
   --bh-s6: #008300;
   --bh-s7: #9085e9;
   --bh-s8: #e66767;
+  --bh-s9: #21a7bd;
+  --bh-s10: #b87a35;
   --bh-old: #6d6c67;
   /* the dark scheme's own stops: lightness rises (L 0.50 to 0.86, nothing near white) while
      the hue turns magenta, blue, teal, green, yellow; the muted band greyish and mid
