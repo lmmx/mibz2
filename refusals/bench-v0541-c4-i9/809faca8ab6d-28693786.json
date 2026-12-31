@@ -1,0 +1,12 @@
+{
+ "args": "",
+ "branch": "claude/project-thread-xg2iqk",
+ "branch_head": "4562836a5616e17bf68e874f18b1a62c35e90b9f",
+ "event": "refused",
+ "pin": "809faca8ab6de975f5b7fb8abb15d463c36f9c44",
+ "reason": "benchmark validation check failed; nothing was run: bench-v0541-c4-i9 has no live row in bench/workstation-queue.txt at 809faca8ab6d: ab-recipe-validation validates only recipes with a live row, so nothing validated it",
+ "recipe": "bench-v0541-c4-i9",
+ "refused_at": "2026-12-31T01:48:06Z",
+ "schema": 1,
+ "stage": "admission"
+}
