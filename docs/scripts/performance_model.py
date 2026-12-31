@@ -1433,93 +1433,6 @@ def build_historical_snapshots(
     ]
 
 
-def build_upigz_adoption() -> dict[str, Any]:
-    """Document concrete adapter mapping from upigz artifacts to perf-model-readout/v1 without inventing upigz data."""
-    return {
-        "schema": SCHEMA_ID,
-        "status": "adapter_contract_only",
-        "note": (
-            "No upigz measurements are bundled or fabricated inside the mibz2 repository. "
-            "This view demonstrates the portable perf-model-readout/v1 contract so upigz can "
-            "emit its own performance-model.json and reuse the same readout UI without rewriting its model."
-        ),
-        "field_mapping": [
-            {
-                "upigz_artifact": "Workload ledgers (per-input deflate block/stream resource rows)",
-                "schema_target": "scopes + resource_counts",
-                "fields": "machine, corpus, route, threads/workers, compressed/uncompressed bytes, block counts, literal/match/distance counts",
-                "scope_rule": "One scope_id per (machine, corpus, route, thread count, build); never merge single-thread and parallel ledgers.",
-            },
-            {
-                "upigz_artifact": "Frozen forecasts (committed prior to hardware timing)",
-                "schema_target": "model_revisions + evaluations[].cells[].predictions",
-                "fields": "model_id, freeze_commit, validation_class='frozen_prediction', predicted ratio or time in declared unit",
-                "scope_rule": "Tag validation_class explicitly so frozen forecasts remain distinct from post-hoc replays or calibration fits.",
-            },
-            {
-                "upigz_artifact": "score_forecasts.py output",
-                "schema_target": "evaluations[] (ratio_change in pp; absolute_time in us/ms)",
-                "fields": "measured, ci95, error_pp or mae_us, direction_ok, rank correlation",
-                "scope_rule": "Separate CPU-ratio, wall-ratio, trace-count, and VM-timing evaluations into distinct evaluation objects.",
-            },
-            {
-                "upigz_artifact": "Cachegrind counters (Ir, D1mr/D1mw, LLmr/LLmw)",
-                "schema_target": "resource_counts.cachegrind_validation & extensions.cachegrind_counters",
-                "fields": "instruction counts, D1/LL miss counts, simulated-vs-reference deltas",
-                "scope_rule": "Never present Cachegrind simulated misses as hardware PMU slots or wall-time percentages.",
-            },
-            {
-                "upigz_artifact": "Scheduling terms (queueing / synchronization / worker-wait decomposition)",
-                "schema_target": "machine_observations.station_accounting & projections.scheduling",
-                "fields": "active work time, coordination/wait residual, binding station, critical-path span",
-                "scope_rule": "Label unattributed scheduling gaps as accounting residuals, distinct from projected stalls or PMU counters.",
-            },
-            {
-                "upigz_artifact": "Git revision & calibration pin metadata",
-                "schema_target": "provenance (price_entries, missing_coverage, historical_snapshots)",
-                "fields": "measured_at, valid_at, effective_status (current/stale/provisional/invalidated/unknown), missing_coverage[]",
-                "scope_rule": "Invalidation is computed from source-file and build-config diffs; docs rebuilds never clear stale/invalidated status.",
-            },
-        ],
-        "minimal_example_skeleton": {
-            "schema": SCHEMA_ID,
-            "project": {
-                "name": "upigz",
-                "repo": "https://github.com/lmmx/upigz",
-                "subject": "parallel gzip/deflate decompressor",
-                "current_version": "<from Cargo.toml>",
-                "current_commit": "<git rev-parse HEAD>",
-                "inputs_digest": "<sha256 of pinned ledger + forecast + score_forecasts outputs>",
-            },
-            "scopes": {
-                "<machine>_<corpus>_<route>_<threads>t": {
-                    "id": "<scope_id>",
-                    "label": "<human label>",
-                    "machine": "<CPU model>",
-                    "corpus": "<corpus + sha256>",
-                    "route": "<decoder route>",
-                    "threads": "<int>",
-                }
-            },
-            "evaluations": [
-                {
-                    "id": "<eval_id>",
-                    "scope_id": "<scope_id>",
-                    "metric_kind": "ratio_change | absolute_time | count_check",
-                    "unit": "pp | us | ms | pct",
-                    "validation_class": "frozen_prediction | held_out_evaluation | retrospective_replay | calibration_fit",
-                    "source": "<score_forecasts.py output path>",
-                }
-            ],
-            "extensions": {
-                "workload_ledgers": "<optional upigz-specific ledger rows>",
-                "cachegrind_counters": "<optional Ir/D1/LL counter summaries>",
-                "scheduling_terms": "<optional worker/queue scheduling terms>",
-            },
-        },
-    }
-
-
 def build_source_lineage() -> list[dict[str, str]]:
     """Explicitly document which versioned file and command feeds each rendered field."""
     return [
@@ -2088,7 +2001,6 @@ def build_readout(root: Path = ROOT, ref: str = "HEAD") -> dict[str, Any]:
                 "totals": floors_doc["totals"],
                 "headroom": floors_doc["headroom"],
             },
-            "upigz_adoption": build_upigz_adoption(),
         },
     }
 

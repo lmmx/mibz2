@@ -493,6 +493,20 @@ admission (#559), 8 workers beat 7 within the new kernel (0.979), where the ship
 5. **If the release has already gone out** (0.5.5, the first case, came before this section), run
    the sweep at once and ship any retune in a follow-up patch release.
 
+## 5d. The performance model: recalibrate what the release invalidated
+
+Every release, once the tag exists. It holds up nothing in the release, and its i9 run queues behind
+release and product work ([recalibration/README.md](../research/cost-map/recalibration/README.md)).
+
+1. `just recalibrate-ledger vX.Y.Z` counts the release's work. Commit the ledger.
+2. `just recalibrate-plan vX.Y.Z` names the prices, stage timings and counts that lapsed. If it prints a
+   queue row, add it in a queue-only PR after the ledger is on master, then signal that PR's merge commit
+   (§5.1). If it prints none, the held calibration still applies and there is nothing to run.
+3. `just recalibrate-publish BUNDLE EVIDENCE` checks the returned run from its samples and publishes the
+   calibration and its held-out validation. The site's Performance model page takes its default view from
+   the newest release that has both and whose calibration is not `provisional` (its sampling agreed with the
+   reference's counters). A provisional one is shown as such, and a release without them as not measured.
+
 ## 6. After
 
 1. **The release notes are the CHANGELOG section**, which release-plz writes from the

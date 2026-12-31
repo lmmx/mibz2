@@ -1,6 +1,6 @@
 /* Performance model readout (docs/site/benchmarks/performance-model.md).
    Renders the build-generated perf-model-readout/v1 JSON (assets/performance-model.json)
-   with strict scope separation, labelled visual marks, and portable upigz contract view.
+   with strict scope separation, labelled and visual marks.
    Every string from JSON is placed with textContent; zero network dependencies. */
 (() => {
   "use strict";
@@ -217,7 +217,7 @@
     return el("div", { class: "pm-svg-box" }, [svg]);
   }
 
-  function renderMibz2(root, data, state, rerender) {
+  function renderReadout(root, data, state, rerender) {
     const evals = Object.fromEntries(data.evaluations.map((e) => [e.id, e]));
     const prov = data.provenance;
     const eff = prov.summary_counts.effective_on_target;
@@ -929,7 +929,7 @@
         ]),
         el("div", { style: "display:flex;gap:0.5rem;flex-wrap:wrap;font-size:0.75rem" }, [
           el("a", { class: "pm-banner__link", href: "../../assets/performance-model.json", text: "Readout JSON ↗" }),
-          el("a", { class: "pm-banner__link", href: "../../assets/data/performance-model-schema.json", text: "Portable schema ↗" }),
+          el("a", { class: "pm-banner__link", href: "../../assets/data/performance-model-schema.json", text: "Readout schema ↗" }),
         ]),
       ]),
       makeTable(
@@ -955,58 +955,8 @@
     );
   }
 
-  function renderUpigz(root, data) {
-    const upigz = data.extensions.upigz_adoption;
-    root.appendChild(
-      el("div", { class: "pm-banner", role: "status" }, [
-        el("span", { class: "pm-banner__badge", text: "Portable schema contract" }),
-        el("span", { class: "pm-banner__text", text: upigz.note }),
-        el("a", { class: "pm-banner__link", href: "../../assets/data/performance-model-schema.json", text: "JSON Schema ↗" }),
-      ])
-    );
-
-    root.appendChild(
-      el("section", { class: "pm-card pm-card--full" }, [
-        el("div", { class: "pm-card__top" }, [
-          el("div", null, [
-            el("p", { class: "pm-card__eyebrow", text: `Cross-repo portability · ${upigz.schema}` }),
-            el("h2", { class: "pm-card__title", text: "How upigz adopts the readout without rewriting its model" }),
-          ]),
-        ]),
-        el("p", {
-          class: "pm-card__sub",
-          text:
-            "A thin build-time adapter in upigz maps its existing workload ledgers, frozen forecasts, score_forecasts.py output, " +
-            "Cachegrind counters, and scheduling terms into perf-model-readout/v1. Incomparable CPU, wall, trace, and VM results stay in distinct scopes.",
-        }),
-        makeTable(
-          [
-            { label: "Existing upigz artifact" },
-            { label: "Schema target" },
-            { label: "Mapped fields" },
-            { label: "Scope & honesty invariant" },
-          ],
-          upigz.field_mapping.map((m) => [m.upigz_artifact, m.schema_target, m.fields, m.scope_rule])
-        ),
-      ])
-    );
-
-    root.appendChild(
-      el("section", { class: "pm-card pm-card--full" }, [
-        el("div", { class: "pm-card__top" }, [
-          el("div", null, [
-            el("p", { class: "pm-card__eyebrow", text: "Minimal adapter output" }),
-            el("h2", { class: "pm-card__title", text: "Portable JSON skeleton (perf-model-readout/v1)" }),
-          ]),
-        ]),
-        el("pre", { class: "pm-pre", text: JSON.stringify(upigz.minimal_example_skeleton, null, 2) }),
-      ])
-    );
-  }
-
   function mount(root, data) {
     const state = {
-      project: "mibz2",
       step5Metric: "cpu",
       step5Selected: 3, // Highlight 0.5.1 · 10T by default to show sign miss immediately on inspection
       b1Mode: "vm",
@@ -1023,28 +973,10 @@
       root.textContent = "";
       root.classList.add("pm-root");
 
-      // Top header bar (subtitle + mibz2 / upigz portable toggle)
-      const header = el("div", { class: "pm-header" }, [
-        el("div", null, [
-          el("p", {
-            class: "pm-subtitle",
-            text:
-              state.project === "mibz2"
-                ? "How well can we price the decoder?"
-                : "Portable perf-model-readout/v1 contract for upigz",
-          }),
-        ]),
-        segSwitch(
-          [{ id: "mibz2", label: "mibz2" }, { id: "upigz", label: "upigz" }],
-          state.project,
-          (id) => { state.project = id; rerender(); },
-          false
-        ),
-      ]);
-      root.appendChild(header);
-
-      if (state.project === "mibz2") renderMibz2(root, data, state, rerender);
-      else renderUpigz(root, data);
+      root.appendChild(el("div", { class: "pm-header" }, [
+        el("p", { class: "pm-subtitle", text: "How well can we price the decoder?" }),
+      ]));
+      renderReadout(root, data, state, rerender);
     }
 
     rerender();

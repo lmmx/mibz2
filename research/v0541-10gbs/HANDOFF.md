@@ -1,5 +1,7 @@
 # Physical i9-10900K Qualification Handoff (`v0.5.41` → `C4`, 10 GB/s Investigation)
 
+**Outcome, 31 December 2026: PASS.** The i9 run described below has been done, and C4 takes 0.9746 [0.9718, 0.9774] of the time on Wikidata x4 ([results/i9.md](results/i9.md)). The gain is smaller than the projection in section 1. What follows is the handoff as written before the run.
+
 ## 1. Adoption Recommendation (Proportionality & Evidence Boundary)
 
 **Recommendation: QUALIFY `C4` ON PHYSICAL i9-10900K BEFORE ADOPTION (do not merge to `master` on VM evidence alone).**
