@@ -19,6 +19,7 @@ import stages
 KERNEL = 1 << 63
 HEAD = re.compile(r"^\s*(?P<comm>.+?)\s+(?P<tid>-?\d+)\s+(?P<time>\d+\.\d+):\s+(?:(?P<period>\d+)\s+)?(?P<event>\S.*?):\s*$")
 MMAP = re.compile(r"PERF_RECORD_MMAP2? -?\d+/-?\d+: \[(0x[0-9a-f]+)\((0x[0-9a-f]+)\) @ (0x[0-9a-f]+|0) .*?\]: (\S+) (.*)$")
+SYSTEM = re.compile(r"(libc|libm|libgcc_s|libpthread|ld-linux|ld-)[-.\w]*\.so|\[vdso\]")
 FRAME = re.compile(r"^\s+([0-9a-f]+)(?:\s|$)")
 
 
@@ -26,7 +27,7 @@ class Binary:
     """An executable's addresses: where the kernel put it, and which source each belongs to."""
 
     def __init__(self, exe: Path, root: Path):
-        self.exe, self.root, self.maps = Path(exe), str(root), []
+        self.exe, self.root, self.maps, self.libc = Path(exe), str(root), [], []
         self.loads = []
         for line in subprocess.check_output(["readelf", "-lW", str(exe)], text=True).splitlines():
             f = line.split()
@@ -114,6 +115,8 @@ def samples(lines, binary: Binary, calls) -> dict:
             m = MMAP.search(line)
             if m and Path(m.group(5)).name == binary.exe.name:
                 binary.mapped(int(m.group(1), 16), int(m.group(2), 16), int(m.group(3), 16))
+            elif m and SYSTEM.match(Path(m.group(5)).name):
+                binary.libc.append((int(m.group(1), 16), int(m.group(1), 16) + int(m.group(2), 16)))
             elif "PERF_RECORD_LOST" in line:
                 lost += 1
             continue
@@ -149,11 +152,14 @@ def samples(lines, binary: Binary, calls) -> dict:
         if ip is None:
             st = "other_overhead"  # (the kernel's own: a thread's start or exit)
         else:
-            st = "libc" if a is None else binary.stage_of[a][0]
+            # (an address in no mapping that is known is not taken for libc's: the run would hide what it lost)
+            st = binary.stage_of[a][0] if a is not None else "libc" if any(lo <= ip < hi for lo, hi in binary.libc) else "unmapped"
         cells[(event, call, tid, st, kern)] += period
         places[(event, a if a is not None else -1, kern)] += period
         count[event] += 1
-    return {"cells": cells, "places": places, "samples": dict(count), "lost": lost}
+    # (without the right to see the kernel, perf says nothing and records `cpu-clock:u`)
+    user_only = sorted(e for e in count if "u" in (e.rsplit("/", 1)[-1] if "/" in e else e.partition(":")[2]))
+    return {"cells": cells, "places": places, "samples": dict(count), "lost": lost, "user_only": user_only}
 
 
 def files_by_stage(addresses, binary: Binary) -> dict[str, list[str]]:
@@ -162,6 +168,26 @@ def files_by_stage(addresses, binary: Binary) -> dict[str, list[str]]:
     for a in addresses:
         out[binary.stage_of[a][0]].update("src/" + f for f in binary.files_of[a])
     return {s: sorted(f) for s, f in sorted(out.items())}
+
+
+INCLUDE = re.compile(r'include(?:_str|_bytes)?!\(\s*"([^"]+)"')
+
+
+def with_includes(files: list[str], tree: Path) -> list[str]:
+    """`files` and what they pull in by `include!` or `include_str!`: assembly is code no line table names."""
+    todo, seen = list(files), set()
+    while todo:
+        f = todo.pop()
+        if f not in seen and (tree / f).is_file():
+            seen.add(f)
+            if f.endswith(".rs"):
+                here = Path(f).parent
+                todo += [str(here / x) for x in INCLUDE.findall((tree / f).read_text()) if not test_file(x)]
+    return sorted(seen)
+
+
+def test_file(path: str) -> bool:
+    return bool(re.search(r"(^|[/_])(tests?|checks)(\.rs$|/)", path))
 
 
 def callgrind(path: Path, binary: Binary) -> tuple[list[str], dict[int, list[int]], dict[str, list[int]]]:

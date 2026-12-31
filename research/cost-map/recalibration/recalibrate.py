@@ -24,6 +24,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
+import attribute  # noqa: E402
 import ledger as ledgers  # noqa: E402
 import measure  # noqa: E402
 import model  # noqa: E402
@@ -74,8 +75,11 @@ def changed_since(commit: str, target: str) -> tuple[set[str], list[str]]:
 def assess(target: str, docs: dict, changed=changed_since) -> dict:
     """By mode: the calibration it would start from, what of it `target` invalidates, and whether to measure.
 
-    Prices and stage timings lapse together, by provenance: a source of the stage's code, or the build,
-    is not what it was. Counts lapse only where two ledgers say so."""
+    A stage's price and timing lapse if a source of its code changed, or the build, or a file of the
+    decoder that no stage lists (it is compiled in, and what it steers is not known), or if the two
+    ledgers count different work for it. An unlisted file lapses every stage."""
+    if "ledger" not in docs.get(target, {}):
+        raise SystemExit(f"{target} has no ledger, and a price is not said to apply without it: just recalibrate-ledger {target}")
     out: dict = {"target": target, "modes": {}, "measure": []}
     for mode in measure.PLAN["modes"]:
         have = [t for t, d in docs.items() if version(t) <= version(target) and mode in d.get("calibration", {}).get("modes", {})]
@@ -86,19 +90,28 @@ def assess(target: str, docs: dict, changed=changed_since) -> dict:
         base = have[-1]
         cal, led = docs[base]["calibration"], docs[base]["ledger"]
         files, build = changed(cal["commit"], target)
+        files = {f for f in files if not attribute.test_file(f)}
+        unlisted = files - {f for m in led["modes"].values() for fs in m["files"].values() for f in fs}
+        now = docs[target]["ledger"]["modes"][mode]["stages"]
+        total = sum(c["instructions"][1] for c in now.values())
+        work = ledgers.changed(led, docs[target]["ledger"]).get(mode, {})
+        shares = {s: p["share"] for s, p in cal["modes"][mode]["stages"].items()}
         lapsed = {}
-        for s, p in cal["modes"][mode]["stages"].items():
+        for s in {**shares, **work}:
             sources = led["modes"][mode]["files"].get(s, [])
             # (a stage that the ledger's route did not run has no sources there: any change counts)
-            hit = sorted(files & set(sources)) if sources else sorted(files) if s not in ("libc", "driver") else []
-            if hit or build:
-                lapsed[s] = {"share": p["share"], "files": hit}
-        entry = {"from": base, "build": build, "invalidated": lapsed, "applies": sorted(set(cal["modes"][mode]["stages"]) - set(lapsed))}
+            hit = unlisted | (files & set(sources) if sources else files if s not in ("libc", "driver") else set())
+            if hit or build or s in work:
+                share = shares.get(s, 0.0)
+                if s in work:  # its old share says little of it now
+                    share = max(share * (work[s][0] or 1), now.get(s, {"instructions": [0, 0]})["instructions"][1] / total)
+                lapsed[s] = {"share": share, "files": sorted(hit), "work": work.get(s, [1])[0] if s in work else 1.0}
+        entry = {"from": base, "provisional": cal["provisional"], "build": build, "invalidated": lapsed, "applies": sorted(set(cal["modes"][mode]["stages"]) - set(lapsed))}
         out["modes"][mode] = entry
         if any(v["share"] >= SHARE for v in lapsed.values()):
             out["measure"].append(mode)
     older = [t for t, d in docs.items() if "ledger" in d and version(t) < version(target)]
-    if "ledger" in docs.get(target, {}) and older:
+    if older:
         out["counts_against"] = older[-1]
         out["counts_changed"] = ledgers.changed(docs[older[-1]]["ledger"], docs[target]["ledger"])
     return out
@@ -125,18 +138,19 @@ def cmd_ledger(tag: str, work: Path) -> None:
 def cmd_plan(tag: str) -> None:
     docs = held()
     got = assess(tag, docs)
-    if "ledger" not in docs.get(tag, {}):
-        print(f"{tag} has no ledger yet: just recalibrate-ledger {tag}\n")
     for mode, e in got["modes"].items():
         if e["from"] is None:
             print(f"{mode}: no calibration by this method; all of it is to be measured")
             continue
+        if e["provisional"]:
+            print(f"{mode}: {e['from']}'s stage split is provisional: its sampling was not shown to agree with the reference's counters")
         if not e["invalidated"]:
             print(f"{mode}: {e['from']}'s calibration applies")
             continue
         print(f"{mode}: from {e['from']}; still apply: {', '.join(e['applies']) or 'none'}" + (f"; build changed: {', '.join(e['build'])}" if e["build"] else ""))
         for s, v in sorted(e["invalidated"].items(), key=lambda kv: -kv[1]["share"]):
-            print(f"  INVALIDATED {s:15} {100 * v['share']:5.1f}% of its time  {', '.join(v['files'])}")
+            print(f"  INVALIDATED {s:15} {100 * v['share']:5.1f}% of its time  {', '.join(v['files'])}"
+                  + ("" if v["work"] == 1.0 else "  (work: new)" if v["work"] is None else f"  (work x{v['work']:.3f})"))
     if "counts_changed" in got:
         print(f"\nwork counted, against {got['counts_against']}:")
         for m, stages in got["counts_changed"].items():
@@ -169,8 +183,10 @@ def publish(bundle: Path, evidence: str, store: Path = STORE) -> dict:
         file = HERE / ("plan.json" if name == "plan" else "stages.py")
         if measure.sha256(file) != meta[f"{name}_sha256"]:
             raise SystemExit(f"{file.name} is not what the run used: publish from {meta['recipe_commit']}")
+    if measure.MACHINE not in (meta["machine"]["cpu"] or "") or meta["absent"]:
+        raise SystemExit(f"not a calibration of the {measure.MACHINE}: run on {meta['machine']['cpu']}, not counted there: {', '.join(meta['absent']) or 'nothing'}")
     verdict = (bundle / "outcome.txt").read_text().strip()
-    if not verdict.startswith("RECORDED"):
+    if not re.match(r"RECORDED( PROVISIONAL)?: ", verdict):
         raise SystemExit(f"the run recorded nothing: {verdict}")
     counts = json.loads((bundle / "counts.json").read_text())
     calibration = model.calibrate(bundle)
@@ -182,6 +198,8 @@ def publish(bundle: Path, evidence: str, store: Path = STORE) -> dict:
     for name, doc in (("calibration", calibration), ("validation", validation)):
         if not same(doc, json.loads((bundle / f"{name}.json").read_text())):
             raise SystemExit(f"{name}.json is not what the samples give")
+        if name == "calibration" and model.outcome(calibration, validation) != verdict:
+            raise SystemExit("outcome.txt is not what the samples give")
         doc["evidence"] = evidence
     if "ledger" not in held(store).get(tag, {}):
         raise SystemExit(f"{tag} has no ledger: just recalibrate-ledger {tag}")
@@ -194,7 +212,7 @@ def publish(bundle: Path, evidence: str, store: Path = STORE) -> dict:
 def cmd_status() -> None:
     for tag, d in held().items():
         cal = d.get("calibration")
-        text = f"calibrated ({'+'.join(cal['modes'])}; {cal['run']['started'][:10]}; reference {cal['reference']['verdict']})" if cal else "not measured"
+        text = f"calibrated ({'+'.join(cal['modes'])}; {cal['run']['started'][:10]}; reference {cal['reference']['verdict']}{', provisional' if cal['provisional'] else ''})" if cal else "not measured"
         if v := d.get("validation"):
             text += f"; held-out walls missed by {v['mean_abs_error_pct']:.1f}% on average"
         print(f"{tag}: {'ledger, ' if 'ledger' in d else ''}{text}")

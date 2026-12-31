@@ -20,11 +20,14 @@ file there is rewritten. Older folders are history: they are compared with, neve
 ## What lapses, and on what evidence
 
 - **Prices and stage timings** lapse by provenance. A ledger names the source files that each stage's
-  executed code came from, functions inlined into it included. If one of them differs between the
-  calibrated commit and the release, or the default features, dependencies, profiles, build script or
-  toolchain do, the stage's price has lapsed. This errs towards measuring: a comment in `open.rs`
-  counts as a change.
-- **Counts** lapse only where two ledgers differ: `plan` prints the ratio by stage.
+  executed code came from, with functions inlined into it and files it includes, such as assembly. If one
+  of them differs between the calibrated commit and the release, or the default features, dependencies,
+  profiles, build script or toolchain do, the stage's price has lapsed. A changed file that no stage lists
+  lapses every stage, tests apart: it is compiled in, and what it steers is not known. This errs towards
+  measuring: a comment in `open.rs` counts as a change.
+- **Counts** lapse where two ledgers differ by more than chance: 1% at one thread, 10% where threads share
+  the blocks out. A stage whose work changed has lost its price too, whatever its files say. `plan` refuses
+  a release that has no ledger.
 - **A run is asked for** by route. A route is measured again when a lapsed stage took at least 1% of its
   processor time. The other routes keep the calibration of the release that measured them, under that
   release's name.
@@ -52,8 +55,14 @@ into a stage. If over 1% of a route falls in code that `stages.py` has no rule f
    their counts.
 4. Only then are those files timed. The two clocks are compared, and a wall before its prediction voids the run.
 5. The reference, 0.5.33, is sampled too. Its stages were measured in December by counters read inside the
-   decoder, so this tests the sampling itself. A group more than 2 points from the counters' share makes the
-   verdict `DIFFERS`, and the stage split is then provisional.
+   decoder, so this tests the sampling itself. Every group must be within 2 points of the counters' share.
+   One allowance was fixed before any i9 run: the counters included the libc calls a stage made, and a
+   sample in libc does not say who called. So groups may fall short by as much as libc took in all, if that
+   is at most 10%. No group may exceed its share by more than the 2 points.
+
+Unless that verdict is `AGREES`, the calibration is marked `provisional`, and it is never the page's default.
+The run is void if `perf` could not see the kernel or lost over 1% of its samples. `publish` refuses a
+machine other than the i9-10900K, or one without the hardware counters.
 
 ## What the figures say
 
@@ -61,6 +70,9 @@ into a stage. If over 1% of a route falls in code that `stages.py` has no rule f
 - `validation.json` holds the held-out errors, beside those of assuming the same speed for every file. It
   covers other data of the same kind, on the same release, machine and day. It says nothing of text, or of how a
   change to the decoder would do.
+- It is held-out validation, not an independent replication.
+- `plan.py` still prices with the 17 older entries of [`price-provenance.json`](../price-provenance.json). This
+  workflow does not refresh those: they stay stale until `plan.py` is moved to the calibrations here.
 - Prices are averages over a file. They do not say what a stage would cost if another were removed.
 
 ## Changing it

@@ -39,7 +39,8 @@ sys.path.insert(0, str(HERE))
 import attribute  # noqa: E402
 import model  # noqa: E402
 
-TOOLCHAIN = "1.99.1"
+TOOLCHAIN = "1.99.1"  # the counter's, and that of a release that names none
+MACHINE = "i9-10900K"
 PLAN = json.loads((HERE / "plan.json").read_text())
 HZ = 4000
 # None shares a counter: with SMT on a core has four general ones, and cycles and instructions
@@ -64,7 +65,16 @@ def sha256(path: Path) -> str:
 
 
 def commit_of(tag: str) -> str:
-    return sh("git", "-C", ROOT, "rev-parse", "--verify", f"{tag}^{{commit}}").strip()
+    r = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--verify", "-q", f"{tag}^{{commit}}"], capture_output=True, text=True)
+    if r.returncode:
+        raise SystemExit(f"{tag} is not here: git fetch origin tag {tag}")
+    return r.stdout.strip()
+
+
+def toolchain_of(tag: str) -> str:
+    r = subprocess.run(["git", "-C", str(ROOT), "show", f"{tag}:rust-toolchain.toml"], capture_output=True, text=True)
+    m = re.search(r'channel\s*=\s*"([^"]+)"', r.stdout)
+    return m.group(1) if m else TOOLCHAIN
 
 
 def build(tag: str, work: Path, flags: str = "") -> Path:
@@ -74,7 +84,7 @@ def build(tag: str, work: Path, flags: str = "") -> Path:
         sh("git", "-C", ROOT, "worktree", "add", "-q", "--detach", tree, tag)
     shutil.copy2(HERE / "driver.rs", tree / "examples/recal_driver.rs")
     env = {k: v for k, v in os.environ.items() if k not in ("RUSTFLAGS", "CARGO_ENCODED_RUSTFLAGS", "CARGO_TARGET_DIR")}
-    env["RUSTUP_TOOLCHAIN"] = TOOLCHAIN
+    env["RUSTUP_TOOLCHAIN"] = toolchain_of(tag)
     if flags:
         env["RUSTFLAGS"] = flags
     subprocess.run(["cargo", "build", "-q", "--release", "--example", "recal_driver"], cwd=tree, env=env, check=True)
@@ -187,6 +197,8 @@ class Runner:
         if p.returncode:
             raise SystemExit(f"perf script failed on {tag} {mode} {name}")
         data.unlink()
+        if got["user_only"]:
+            raise SystemExit(f"VOID: perf sampled user code only ({', '.join(got['user_only'])}): /proc/sys/kernel/perf_event_paranoid must be 1 or less")
         self.rows.write(json.dumps({
             "release": tag, "mode": mode, "file": file, "round": round_, "pass": name,
             "ms": [c[2] for c in calls], "samples": got["samples"], "lost": got["lost"],
@@ -255,7 +267,7 @@ def main() -> None:
         "started": datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "modes": modes, "rounds": args.rounds, "hz": HZ, "passes": passes, "absent": absent,
         "machine": machine(), "perf": sh(args.perf, "--version").strip(),
-        "rustc": sh("rustc", f"+{TOOLCHAIN}", "-V").strip(),
+        "rustc": {t: sh("rustc", f"+{toolchain_of(t)}", "-V").strip() for t in trees},
         "binaries": {t: sha256(exe(tree)) for t, tree in trees.items()},
         "plan_sha256": sha256(HERE / "plan.json"), "stages_sha256": sha256(HERE / "stages.py"),
     }

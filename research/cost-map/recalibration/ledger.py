@@ -23,6 +23,9 @@ import measure
 import stages
 
 EVENTS = {"instructions": ("Ir",), "reads": ("Dr",), "writes": ("Dw",), "l1_misses": ("D1mr", "D1mw"), "l2_misses": ("DLmr", "DLmw")}
+# Two ledgers of one build differ by less: a tenth where threads share the blocks out as they come (the
+# scan's loop had 21.9 M and 21.3 M instructions in two runs), nothing where the counts are exact
+APART = {True: 0.01, False: 0.10}
 AROUND = ("libc", "other_overhead")  # the driver's own clock reads and printing fall here
 EXACT = ("instructions", "reads", "writes")
 FILE = "x1"
@@ -84,7 +87,7 @@ def make(tag: str, work: Path) -> dict:
             raise SystemExit(f"{tag} {m}: {100 * unmapped / decoder:.1f}% of the instructions are in code that stages.py has no rule for")
         exact = all(v[k][0] == v[k][1] for s, v in table.items() if s not in AROUND for k in EXACT)
         modes[m] = {"exact": exact, "unmapped_instructions": unmapped, "stages": table,
-                    "files": {s: sorted({*files.get(s, []), *more.get(s, [])}) for s in table}}
+                    "files": {s: attribute.with_includes(sorted({*files.get(s, []), *more.get(s, [])}), tree) for s in table}}
     if not modes["one"]["exact"]:
         raise SystemExit(f"{tag}: two runs at one thread counted different work")
     stage, limit = ONCE
@@ -101,13 +104,14 @@ def make(tag: str, work: Path) -> dict:
 
 def changed(old: dict, new: dict) -> dict[str, dict[str, list[float]]]:
     """By mode and stage, new over old instructions and first-level misses, where the ranges of the
-    instructions do not meet."""
+    instructions are further apart than chance puts them: `APART` of the count."""
     out: dict = {}
     for m, now in new["modes"].items():
         then = old["modes"].get(m, {"stages": {}})["stages"]
         for s in sorted(set(now["stages"]) | set(then)):
             a = then.get(s, {k: [0, 0] for k in EVENTS})
             b = now["stages"].get(s, {k: [0, 0] for k in EVENTS})
-            if a["instructions"][1] < b["instructions"][0] or b["instructions"][1] < a["instructions"][0]:
+            (a0, a1), (b0, b1) = a["instructions"], b["instructions"]
+            if max(b0 - a1, a0 - b1) > APART[now["exact"]] * max(a1, b1):
                 out.setdefault(m, {})[s] = [sum(b[k]) / sum(a[k]) if sum(a[k]) else None for k in ("instructions", "l1_misses")]
     return out

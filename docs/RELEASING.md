@@ -504,7 +504,8 @@ release and product work ([recalibration/README.md](../research/cost-map/recalib
    (§5.1). If it prints none, the held calibration still applies and there is nothing to run.
 3. `just recalibrate-publish BUNDLE EVIDENCE` checks the returned run from its samples and publishes the
    calibration and its held-out validation. The site's Performance model page takes its default view from
-   the newest release that has both. A release without them is shown as not measured.
+   the newest release that has both and whose calibration is not `provisional` (its sampling agreed with the
+   reference's counters). A provisional one is shown as such, and a release without them as not measured.
 
 ## 6. After
 
