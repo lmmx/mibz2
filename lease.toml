@@ -1,0 +1,13 @@
+id = "explore--streaming-8gbs"
+holder = "antigravity"
+instance = "3e9be759b963d0f5"
+session = "2b0355953d7a"
+claimed_at = "2026-12-31T09:59:32+00:00"
+expires = "2026-12-31T21:59:32+00:00"
+owned_paths = ["research/explorations/streaming-8gbs/"]
+mechanisms = ["unified-progressive-stream-pool"]
+programmes = ["explore"]
+question = "Can a unified progressive StreamPool with joined::Front zero-truncate queues-in-out overlay, FallbackGate(6), single-pass MachineCache, and parallel EOF buffer teardown accelerate the ordinary public streaming reader (BzReader::parallel via std::io::Read) on Wikidata x1 at 10 unrestricted i9-10900K threads toward 8.00 GB/s without material breadth or RSS regressions?"
+checkpoint = "research/streaming-8gbs"
+base = "15d3d5821b89e5ee11a82313d74577af9e9741e8"
+released = false
