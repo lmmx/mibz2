@@ -224,19 +224,19 @@ class TestPerformanceModelReadout(unittest.TestCase):
             self.assertEqual(j1.read_bytes(), j2.read_bytes())
             self.assertEqual(m1.read_bytes(), m2.read_bytes())
 
-    def test_portable_schema_and_upigz_contract(self) -> None:
-        """Verify perf-model-readout/v1 required keys and upigz adapter contract mapping."""
+    def test_portable_schema_and_mibz2_only_page(self) -> None:
+        """The readout has the schema's required keys, and the page publishes no other project's section."""
         self.assertEqual(self.data["schema"], "perf-model-readout/v1")
         for req_key in self.schema["required"]:
             self.assertIn(req_key, self.data)
         for req_proj in self.schema["properties"]["project"]["required"]:
             self.assertIn(req_proj, self.data["project"])
-        upigz = self.data["extensions"]["upigz_adoption"]
-        self.assertEqual(upigz["schema"], "perf-model-readout/v1")
-        self.assertEqual(upigz["status"], "adapter_contract_only")
-        artifacts = " ".join(m["upigz_artifact"] for m in upigz["field_mapping"]).lower()
-        for expected in ("workload ledgers", "frozen forecasts", "score_forecasts.py", "cachegrind", "scheduling"):
-            self.assertIn(expected, artifacts)
+        self.assertEqual(self.data["project"]["name"], "mibz2")
+        published = [json.dumps(self.data), json.dumps(self.schema), pm.render_markdown_summary(self.data)]
+        for rel in ("benchmarks/performance-model.md", "assets/javascripts/perf-model.js"):
+            published.append((ROOT / "docs/site" / rel).read_text(encoding="utf-8"))
+        for text in published:
+            self.assertNotIn("upigz", text.lower())
 
     def test_oracle_contrasts_and_count_calibration_holdout(self) -> None:
         """Verify ideal-parts oracle contrasts and 29 Dec disjoint count-calibration holdout numbers."""

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://lmmx.github.io/mibz2/assets/data/performance-model-schema.json",
   "title": "Portable Performance Model Readout (perf-model-readout/v1)",
-  "description": "Minimal common readout schema shared by mibz2 and upigz for scope-separated model accuracy, resource counts, priced predictions, measured outcomes, validation class, and automated provenance/invalidation status.",
+  "description": "Minimal project-neutral readout schema for scope-separated model accuracy, resource counts, priced predictions, measured outcomes, validation class, and automated provenance/invalidation status.",
   "type": "object",
   "required": [
     "schema",
@@ -182,7 +182,7 @@
     },
     "extensions": {
       "type": "object",
-      "description": "Optional project-specific fields (e.g. mibz2 oracle contrasts and 10 GB/s stage floors; upigz workload ledgers, Cachegrind counters, and scheduling terms)."
+      "description": "Optional project-specific fields (e.g. oracle contrasts, stage floors, workload ledgers, simulated cache counters or scheduling terms)."
     }
   }
 }

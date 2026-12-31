@@ -41,7 +41,7 @@ just docs-check   # strict build, site checks, and the pages' examples as tests
   if the script does not run.
 - `docs/scripts/performance_model.py` exports the versioned model, projector, calibration,
   stage-counter and provenance artifacts into `docs/site/assets/performance-model.json`
-  (conforming to `docs/site/assets/data/performance-model-schema.json`, portable to `upigz`)
+  (conforming to `docs/site/assets/data/performance-model-schema.json`, which names no project)
   and `docs/generated/performance-model-summary.md` for the
   [Performance model](../benchmarks/performance-model.md) page, verified by
   `docs/scripts/test_performance_model.py`.
