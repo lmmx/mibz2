@@ -4239,15 +4239,22 @@ pub(crate) fn pool_workers_here(threads: usize, k: Kernels) -> Option<usize> {
 
 /// Background worker count for the unified progressive streaming pool (`BzReader::parallel`)
 /// on machine `m`, returning `None` wherever `BzReader::parallel` should stay on `StreamDecoder`.
+/// Admitted from 4 threads up so 2- and 3-thread calls keep `StreamDecoder`'s lower-overhead path.
 #[cfg(feature = "par-fused")]
 #[doc(hidden)]
 pub fn stream_pool_workers(threads: usize, k: Kernels, m: &Machine) -> Option<usize> {
+    if threads < 4 {
+        return None;
+    }
     pool_workers(threads, k, m).filter(|&w| w >= 1)
 }
 
 /// `stream_pool_workers` on this machine (`Machine::here`), cheap checks before reading affinity.
 #[cfg(feature = "par-fused")]
 pub(crate) fn stream_pool_workers_here(threads: usize, k: Kernels) -> Option<usize> {
+    if threads < 4 {
+        return None;
+    }
     pool_workers_here(threads, k).filter(|&w| w >= 1)
 }
 

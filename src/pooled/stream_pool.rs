@@ -1,44 +1,49 @@
 //! Unified progressive streaming whole-block pool (`BzReader::parallel` on admitted parallel
-//! placements).
+//! placements, `threads >= 4`).
 //!
 //! Removes the serial Huffman scanner bottleneck from ordinary streaming `Read` / `BufRead`
 //! while preserving bounded streaming memory, exact bytes, exact `Error { kind, block, bit }`
-//! parity, and L3 residency across both Open-kernel (Wikidata) and table-walk (`text`, `pattern`)
-//! corpora:
+//! parity, and L3 cache residency across both Open-kernel (Wikidata) and table-walk (`text`,
+//! `pattern`, `records`, `random`) corpora:
 //!
-//! 1. **Progressive chunked feeder (`mibz2-read`)**: reads a 256 KiB first chunk so workers begin
-//!    decoding within ~0.1 ms, then 1 MiB steady-state chunks with recycled input buffers and an
-//!    8 MiB held-input cap, scanning block magics with AVX2 stride-2 `find_blocks` and cutting
-//!    segments at block boundaries so every candidate carries an exact `until` bit bound.
-//! 2. **Fused `joined::Front` + zero-truncate `queues`-in-`out` overlay**: reuses
-//!    `par_fused::decode_candidate_until_gated` so Open blocks execute fused AVX2/BMI2 Huffman +
-//!    dense ranks straight into recycled demand-zeroed `ROOM`-sized output buffers without
-//!    truncating or re-zeroing tail pages.
-//! 3. **Unified `FallbackGate` (zero sacrificial `StreamDecoder`)**: caps concurrent background
-//!    non-Open (`Segmented` table-walk) decodes at `MAX_FALLBACK_WALKS = 6` so L3 never thrashes
-//!    on walk-heavy inputs (`text`, `pattern`) while keeping full parallel Huffman decoding and
-//!    zero handover delay.
-//! 4. **Exact ordered chain delivery + fast EOF exit**: `Scanner<Segments>` verifies every stream
-//!    header, block chain link, and combined CRC, falling back seamlessly to `next_compact` +
-//!    `decode_owned` on any refused, missing, or malformed item. Background workers exit as soon
-//!    as EOF is reached and all candidates are claimed, overlapping teardown with final delivery.
+//! 1. **Lazy startup + synchronous first chunk (`FIRST_CHUNK = 256 KiB`)**: no threads are
+//!    spawned until the first read. Inputs that fit within `FIRST_CHUNK` (`pattern`, `runs`,
+//!    `onebyte`) spawn zero feeder thread and at most `ncands - 1` workers (zero workers for
+//!    single-block inputs). Larger inputs spawn the feeder (`mibz2-read`) and scale workers
+//!    strictly on pending block backlog (`pending - 1`, capped at `max_workers`), so short
+//!    multi-block files (`text`, `records`, `random`) never spawn excess idle workers.
+//! 2. **Fused `joined::Front::read_lazy` + zero-truncate `queues`-in-`out` overlay**: delegates
+//!    to `par_fused::decode_candidate_until_shared` so Open blocks run fused AVX2/BMI2 Huffman +
+//!    dense ranks straight into recycled demand-zeroed `ROOM` buffers without truncating tail
+//!    pages, while non-Open and tiny blocks pay zero `Front::new`, `ROOM`, or `ranks.strips`
+//!    allocation.
+//! 3. **Strict L3-resident ready byte cap (`4 MiB`) + bounded caller stealing (`2 MiB`)**:
+//!    throttles worker claims above one in-flight head block whenever unread decoded bytes reach
+//!    `READY_BYTE_CAP`, keeping ready buffers hot in L3 for `Read::read`'s copy and bounding peak
+//!    RSS. The calling thread always claims an `Open` head block and only steals a future block
+//!    while `ready_bytes < STEAL_BYTE_CAP`.
+//! 4. **Zero-repair concatenated-stream delivery + fast EOF exit**: `Scanner<Segments>` advances
+//!    directly across valid `END_MAGIC` stream boundaries (`at_block`), falling back to
+//!    `next_compact` + `decode_owned` only on malformed, truncated, or missed items. Background
+//!    workers exit as soon as EOF is reached and all candidates are claimed, freeing idle pooled
+//!    buffers in parallel with final delivery.
 #![forbid(unsafe_code)]
 
 use std::collections::VecDeque;
 use std::io::{self, Read};
 use std::panic::{catch_unwind, AssertUnwindSafe};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard};
 use std::thread::JoinHandle;
 
 use crate::pooled::par_fused::{
-    decode_candidate_until_gated, Decoder, Done, MAX_POOLED_CAP, POOLED_FROM,
+    decode_candidate_until_shared, Decoder, Done, MAX_POOLED_CAP, POOLED_FROM,
 };
 use crate::pooled::{find_blocks, header_level, last_probe};
 use crate::stream::{CompactEvent, Scanner, Source};
 use crate::{decode_owned, Error, ErrorKind, Kernels};
 
-/// First chunk size read from the source so workers begin decoding immediately.
+/// First chunk size read synchronously on the first block request.
 const FIRST_CHUNK: usize = 256 << 10;
 /// Steady-state chunk size read from the source (1 MiB keeps first-touch fast and L3-friendly).
 const CHUNK: usize = 1 << 20;
@@ -47,62 +52,18 @@ const HELD_CAP: usize = 8 << 20;
 /// Slot window per participating core (wide enough that bursts of tiny runt blocks never stall
 /// workers, while `READY_BYTE_CAP` independently bounds L3-resident decoded bytes).
 const WINDOW_PER_CORE: usize = 4;
-/// Soft cap on unread decoded bytes waiting in `cands` before throttling new claims above floor.
-const READY_BYTE_CAP: usize = 8 << 20;
-/// Maximum concurrent background non-Open (`Segmented` table-walk) decodes so 20 MiB L3 does not
-/// thrash on `text`/`pattern` while Open blocks bypass this gate completely.
-const MAX_FALLBACK_WALKS: usize = 6;
+/// Strict cap on unread decoded bytes waiting in `cands` so ready buffers stay L3-resident.
+const READY_BYTE_CAP: usize = 4 << 20;
+/// Caller steals a future block only while unread ready bytes stay below this threshold.
+const STEAL_BYTE_CAP: usize = 2 << 20;
+/// Upper bound on recycled idle output buffers kept in `free_out`.
+const MAX_FREE_OUT: usize = 8;
 /// Bound speculative candidate metadata per segment on adversarial dense false magics.
 const MAX_SEGMENT_CANDIDATES: usize = 1 << 16;
 /// Past this size a segment is published whole even if its last block straddles the boundary.
 const MAX_SEGMENT: usize = 64 << 20;
 /// Bytes carried across an uncut segment boundary so a 48-bit magic cannot be split.
 const TAIL: usize = 64;
-
-/// Concurrency cap for background non-Open (`Segmented`) decodes.
-struct FallbackGate {
-    limit: usize,
-    active: Mutex<usize>,
-    cv: Condvar,
-}
-
-struct FallbackPermit<'a>(&'a FallbackGate);
-
-impl Drop for FallbackPermit<'_> {
-    fn drop(&mut self) {
-        let mut a = self.0.active.lock().unwrap_or_else(|e| e.into_inner());
-        *a = a.saturating_sub(1);
-        drop(a);
-        self.0.cv.notify_one();
-    }
-}
-
-impl FallbackGate {
-    fn new(limit: usize) -> Self {
-        FallbackGate {
-            limit: limit.max(1),
-            active: Mutex::new(0),
-            cv: Condvar::new(),
-        }
-    }
-
-    fn acquire(&self, stop: &AtomicBool) -> Option<FallbackPermit<'_>> {
-        let mut a = self.active.lock().unwrap_or_else(|e| e.into_inner());
-        while *a >= self.limit && !stop.load(Ordering::Acquire) {
-            a = self.cv.wait(a).unwrap_or_else(|e| e.into_inner());
-        }
-        if stop.load(Ordering::Acquire) {
-            return None;
-        }
-        *a += 1;
-        Some(FallbackPermit(self))
-    }
-
-    fn notify_all(&self) {
-        let _a = self.active.lock().unwrap_or_else(|e| e.into_inner());
-        self.cv.notify_all();
-    }
-}
 
 struct Segment {
     /// Absolute source byte offset of `bytes[0]` (always a multiple of 4).
@@ -132,8 +93,12 @@ enum Slot {
 }
 
 struct Cand {
+    /// Absolute bit offset of this candidate's 48-bit block magic.
     bit: u64,
+    /// Absolute bit offset of the next candidate (or segment end): exact upper bound for
+    /// `joined::Front`.
     until: u64,
+    /// Guessed stream block-size level (`1..=9`).
     level: u32,
     seg: Arc<Segment>,
     slot: Slot,
@@ -147,39 +112,47 @@ struct Job {
     seg: Arc<Segment>,
 }
 
-/// Diagnostic counters from one `StreamPool` run.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub struct Stats {
-    pub blocks: u64,
-    pub repaired: u64,
-    pub caller_decoded: u64,
-    pub segments: u64,
-    pub carried: u64,
-    pub candidates: u64,
-    pub fresh_out: u64,
-    pub pool_hits: u64,
+/// Diagnostic counters (tests only; zero overhead in release hot paths).
+#[cfg(test)]
+#[derive(Debug, Default, Clone, Copy)]
+pub(crate) struct Stats {
+    pub(crate) blocks: u64,
+    pub(crate) repaired: u64,
+    pub(crate) caller_decoded: u64,
+    pub(crate) segments: u64,
+    pub(crate) candidates: u64,
+    pub(crate) carried: u64,
+    pub(crate) pool_hits: u64,
+    pub(crate) fresh_out: u64,
+    pub(crate) workers_spawned: usize,
+    pub(crate) feeder_spawned: bool,
 }
 
 struct State {
     segs: VecDeque<Arc<Segment>>,
     held: usize,
     cands: VecDeque<Cand>,
-    /// Sequence number of `cands[0]`, and sequence number of next unclaimed candidate.
+    /// Sequence index of `cands[0]`.
     first: u64,
+    /// Sequence index of the next `Open` candidate to claim.
     next: u64,
-    /// Every candidate strictly before this absolute bit is, or was, in `cands`.
+    /// All true block magics at bit offsets `< known` have already been pushed into `cands`.
     known: u64,
-    /// Source byte offset the chain currently needs bytes up to.
+    /// Highest byte offset the consumer (`Segments::view`) currently needs.
     want: u64,
     eof: bool,
     source_error: Option<io::Error>,
     source_failed: bool,
+    /// Unread decoded output bytes currently stored in `cands`.
     ready_bytes: usize,
+    /// LIFO pool of recycled output buffers (`Vec<u8>`), reused hot in L2/L3.
     free_out: Vec<Vec<u8>>,
+    /// Recycled feeder input buffers (`Vec<u8>`), eliminating steady-state `mmap` page faults.
     free_in: Vec<Vec<u8>>,
     caller_waits: bool,
     workers_waiting: usize,
     feeder_waits: bool,
+    #[cfg(test)]
     stats: Stats,
 }
 
@@ -189,10 +162,13 @@ struct Shared {
     window: usize,
     floor: usize,
     free_cap: usize,
+    max_workers: usize,
+    k: Kernels,
     #[cfg(test)]
     lie_every: Option<u64>,
     stop: AtomicBool,
-    fallback_gate: FallbackGate,
+    non_open_streak: AtomicUsize,
+    workers: Mutex<Vec<JoinHandle<()>>>,
     state: Mutex<State>,
     caller_cv: Condvar,
     work_cv: Condvar,
@@ -205,14 +181,41 @@ impl Shared {
         self.state.lock().unwrap_or_else(|e| e.into_inner())
     }
 
+    fn ensure_workers(self: &Arc<Self>, target: usize) {
+        let target = target.min(self.max_workers);
+        if target == 0 || self.stop.load(Ordering::Acquire) {
+            return;
+        }
+        let mut ws = self.workers.lock().unwrap_or_else(|e| e.into_inner());
+        while ws.len() < target {
+            if self.stop.load(Ordering::Acquire) {
+                break;
+            }
+            let i = ws.len();
+            let s = self.clone();
+            let k = self.k;
+            match std::thread::Builder::new()
+                .name(format!("mibz2-{i}"))
+                .spawn(move || s.worker(k))
+            {
+                Ok(h) => ws.push(h),
+                Err(_) => break,
+            }
+        }
+        #[cfg(test)]
+        {
+            let spawned = ws.len();
+            drop(ws);
+            self.lock().stats.workers_spawned = spawned;
+        }
+    }
+
     fn halt(&self) {
         self.stop.store(true, Ordering::Release);
         let _st = self.lock();
         self.caller_cv.notify_all();
         self.work_cv.notify_all();
         self.feed_cv.notify_all();
-        drop(_st);
-        self.fallback_gate.notify_all();
     }
 
     #[inline]
@@ -229,7 +232,7 @@ impl Shared {
         }
         let ahead = (st.next - st.first) as usize;
         if ahead >= self.window.min(st.cands.len())
-            || (ahead >= self.floor && st.ready_bytes >= READY_BYTE_CAP)
+            || (ahead >= 1 && st.ready_bytes >= READY_BYTE_CAP)
         {
             return None;
         }
@@ -246,6 +249,23 @@ impl Shared {
         })
     }
 
+    #[inline]
+    fn claim_head_or_steal_locked(&self, st: &mut State) -> Option<Job> {
+        if st.next < st.first {
+            st.next = st.first;
+        }
+        // Always decode an unclaimed head block directly so the caller never waits for a worker
+        // to pick up `cands[0]`.
+        if st.next == st.first && !st.cands.is_empty() {
+            return self.claim_locked(st);
+        }
+        // Only steal a future block while the ready queue is below STEAL_BYTE_CAP.
+        if st.ready_bytes < STEAL_BYTE_CAP {
+            return self.claim_locked(st);
+        }
+        None
+    }
+
     fn take_buf(&self, n: usize) -> Vec<u8> {
         if n < POOLED_FROM {
             return Vec::new();
@@ -253,7 +273,10 @@ impl Shared {
         let mut st = self.lock();
         match st.free_out.pop() {
             Some(mut v) => {
-                st.stats.pool_hits += 1;
+                #[cfg(test)]
+                {
+                    st.stats.pool_hits += 1;
+                }
                 drop(st);
                 let want = n + 16;
                 if v.capacity() < want {
@@ -262,11 +285,13 @@ impl Shared {
                 v
             }
             None => {
-                st.stats.fresh_out += 1;
+                #[cfg(test)]
+                {
+                    st.stats.fresh_out += 1;
+                }
                 drop(st);
                 #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
                 if n == crate::runs::ranks::ROOM {
-                    // Demand-zeroed (`calloc`): untouched tail pages never fault.
                     return vec![0u8; n];
                 }
                 Vec::with_capacity(n + n / 16 + 64)
@@ -303,11 +328,11 @@ impl Shared {
         }
     }
 
-    fn decode_job(&self, dec: &mut Decoder, k: Kernels, job: Job, gate_fallback: bool) {
+    fn decode_job(&self, dec: &mut Decoder, k: Kernels, job: Job) {
         let seg_base_bits = job.seg.base * 8;
         let rel_bit = job.bit - seg_base_bits;
         let rel_until = job.until.saturating_sub(seg_base_bits);
-        let res = decode_candidate_until_gated(
+        let res = decode_candidate_until_shared(
             job.seg.data(),
             rel_bit,
             rel_until,
@@ -316,13 +341,7 @@ impl Shared {
             dec,
             |n| self.take_buf(n),
             |v| self.recycle_out(v),
-            || {
-                if gate_fallback {
-                    self.fallback_gate.acquire(&self.stop)
-                } else {
-                    None
-                }
-            },
+            Some(&self.non_open_streak),
         )
         .map(|mut d| {
             d.end += seg_base_bits;
@@ -367,9 +386,8 @@ impl Shared {
                     if let Some(job) = self.claim_locked(&mut st) {
                         break job;
                     }
-                    // Fast EOF exit: once the source has ended and every candidate has been
-                    // claimed, drain a couple of idle pooled buffers on this worker core and
-                    // exit immediately so teardown overlaps with final block delivery.
+                    // All blocks claimed and EOF reached: shed pooled buffers in parallel
+                    // with final delivery and exit immediately so `Drop::join` is near-instant.
                     if st.eof && (st.next.saturating_sub(st.first) as usize) >= st.cands.len() {
                         let d1 = st.free_out.pop();
                         let d2 = st.free_out.pop();
@@ -383,51 +401,114 @@ impl Shared {
                     st.workers_waiting -= 1;
                 }
             };
-            self.decode_job(&mut dec, k, job, true);
+            self.decode_job(&mut dec, k, job);
         }
     }
 
     fn source_failed(&self, e: io::Error) {
         let mut st = self.lock();
-        if st.source_error.is_none() {
+        if !st.source_failed {
+            st.source_failed = true;
             st.source_error = Some(e);
+            st.eof = true;
         }
-        st.source_failed = true;
-        st.eof = true;
-        drop(st);
         self.caller_cv.notify_all();
         self.work_cv.notify_all();
+        self.feed_cv.notify_all();
     }
 
-    fn feed<R: Read>(&self, mut r: R) {
-        struct UnwindGuard<'a>(&'a Shared);
-        impl Drop for UnwindGuard<'_> {
-            fn drop(&mut self) {
-                if std::thread::panicking() {
-                    self.0
-                        .source_failed(io::Error::other("the input's reader panicked"));
-                }
-            }
+    #[allow(clippy::too_many_arguments)]
+    fn publish_segment(
+        &self,
+        buf: Vec<u8>,
+        len: usize,
+        base: u64,
+        last: bool,
+        scanned: usize,
+        found: &mut Vec<(u64, u32)>,
+        cut: Option<(u64, u32)>,
+        carry: usize,
+    ) -> usize {
+        let seg_end_bits = (base + len as u64) * 8;
+        let seg = Arc::new(Segment {
+            base,
+            bytes: buf,
+            len,
+            last,
+        });
+        let known = match cut {
+            Some((bit, _)) => bit,
+            None => (base + scanned as u64) * 8,
+        };
+        found.truncate(MAX_SEGMENT_CANDIDATES);
+        let mut st = self.lock();
+        #[cfg(test)]
+        {
+            st.stats.segments += 1;
+            st.stats.candidates += found.len() as u64;
+            st.stats.carried += if last { 0 } else { carry as u64 };
         }
-        let _guard = UnwindGuard(self);
+        #[cfg(not(test))]
+        let _ = carry;
+        st.held += seg.len;
+        let fc = found.len();
+        for idx in 0..fc {
+            let (bit, lvl) = found[idx];
+            let until = if idx + 1 < fc {
+                found[idx + 1].0
+            } else {
+                cut.map_or(seg_end_bits, |(b, _)| b)
+            };
+            st.cands.push_back(Cand {
+                bit,
+                until,
+                level: lvl,
+                seg: seg.clone(),
+                slot: Slot::Open,
+            });
+        }
+        found.clear();
+        st.segs.push_back(seg);
+        st.known = known;
+        if last {
+            st.eof = true;
+        }
+        let pending = st
+            .cands
+            .iter()
+            .filter(|c| !matches!(c.slot, Slot::Ready(_)))
+            .count();
+        let (wake_caller, wake_workers) = (st.caller_waits, st.workers_waiting > 0);
+        drop(st);
+        if wake_caller {
+            self.caller_cv.notify_one();
+        }
+        if wake_workers {
+            self.work_cv.notify_all();
+        }
+        pending
+    }
 
-        let mut first = true;
-        let mut cur_chunk = self.chunk;
-        let mut base: u64 = 0;
-        let mut len: usize = 0;
-        let mut scanned: usize = 0;
-        let mut level: u32 = 9;
-        let mut buf: Vec<u8> = Vec::new();
-        let mut found: Vec<(u64, u32)> = Vec::new();
+    #[allow(clippy::too_many_arguments)]
+    fn feed_rest(
+        self: &Arc<Self>,
+        mut r: Box<dyn Read + Send>,
+        mut base: u64,
+        mut len: usize,
+        mut scanned: usize,
+        mut level: u32,
+        mut buf: Vec<u8>,
+        mut found: Vec<(u64, u32)>,
+    ) {
         let mut fresh: Vec<u64> = Vec::new();
+        let mut cur_chunk = self.chunk;
+        #[cfg(test)]
+        let mut next_lie = self.lie_every.map(|step| (base * 8).max(step));
 
         loop {
-            if self.stop.load(Ordering::Acquire) {
-                return;
-            }
             {
                 let mut st = self.lock();
-                while self.feeder_full(&st) && !self.stop.load(Ordering::Acquire) {
+                while !self.stop.load(Ordering::Acquire) && self.feeder_full(&st) {
                     st.feeder_waits = true;
                     st = self.feed_cv.wait(st).unwrap_or_else(|e| e.into_inner());
                     st.feeder_waits = false;
@@ -437,14 +518,9 @@ impl Shared {
                 }
             }
 
-            let ask = if first { self.first_chunk } else { cur_chunk };
+            let ask = cur_chunk;
             if buf.len() < len + ask {
-                if buf.is_empty() {
-                    // Demand-zeroed fresh input buffer: only read bytes fault.
-                    buf = vec![0u8; len + ask];
-                } else {
-                    buf.resize(len + ask, 0);
-                }
+                buf.resize(len + ask, 0);
             }
             let n = match catch_unwind(AssertUnwindSafe(|| {
                 crate::read::read_full(&mut r, &mut buf[len..len + ask])
@@ -467,16 +543,6 @@ impl Shared {
             if to > scanned {
                 fresh.clear();
                 find_blocks(&buf[..len], scanned, to, &mut fresh);
-                #[cfg(test)]
-                if let Some(every) = self.lie_every {
-                    let a = scanned as u64 * 8;
-                    let b = (to as u64 * 8).saturating_sub(32);
-                    if a < b {
-                        fresh.extend((a..b).filter(|x| (base * 8 + x) % every == 0));
-                        fresh.sort_unstable();
-                        fresh.dedup();
-                    }
-                }
                 scanned = to;
                 for &b in &fresh {
                     if let Some(l) = header_level(&buf[..len], b) {
@@ -486,14 +552,29 @@ impl Shared {
                 }
             }
 
+            #[cfg(test)]
+            if let (Some(step), Some(at)) = (self.lie_every, next_lie.as_mut()) {
+                let end_bits = (base + scanned as u64) * 8;
+                while *at < end_bits && found.len() < MAX_SEGMENT_CANDIDATES {
+                    if *at >= base * 8 {
+                        found.push((*at, level));
+                    }
+                    *at += step;
+                }
+                found.sort_unstable_by_key(|&(b, _)| b);
+                found.dedup_by_key(|x| x.0);
+            }
+
+            // Hold back publishing while fewer than 2 candidates exist so the active block's
+            // exact `until` bit bound is known; adapt chunk size up to 2 MiB on large blocks
+            // (e.g., high-entropy/text streams).
             if found.len() < 2 && !whole {
-                if !first && cur_chunk < (2 << 20) {
+                if cur_chunk < (2 << 20) {
                     cur_chunk = (cur_chunk * 2).min(2 << 20);
                 }
                 let st = self.lock();
                 let shown = st.segs.back().map_or(0, |s| s.end());
                 if st.want <= shown || base + (len as u64) < st.want {
-                    first = false;
                     continue;
                 }
             }
@@ -504,7 +585,7 @@ impl Shared {
                 None => len.saturating_sub(TAIL) & !3,
             };
             let carry = len - from;
-            let mut next = if last {
+            let next = if last {
                 Vec::new()
             } else {
                 let mut v = self.lock().free_in.pop().unwrap_or_default();
@@ -520,58 +601,23 @@ impl Shared {
                 v
             };
 
-            let seg_end_bits = (base + len as u64) * 8;
-            let seg = Arc::new(Segment {
-                base,
-                bytes: std::mem::replace(&mut buf, std::mem::take(&mut next)),
+            let publish_buf = std::mem::replace(&mut buf, next);
+            let pending = self.publish_segment(
+                publish_buf,
                 len,
+                base,
                 last,
-            });
-            let known = match cut {
-                Some((bit, _)) => bit,
-                None => (base + scanned as u64) * 8,
-            };
-            found.truncate(MAX_SEGMENT_CANDIDATES);
-
-            let mut st = self.lock();
-            st.stats.segments += 1;
-            st.stats.candidates += found.len() as u64;
-            st.stats.carried += if last { 0 } else { carry as u64 };
-            st.held += seg.len;
-            let fc = found.len();
-            for idx in 0..fc {
-                let (bit, lvl) = found[idx];
-                let until = if idx + 1 < fc {
-                    found[idx + 1].0
-                } else {
-                    cut.map_or(seg_end_bits, |(b, _)| b)
-                };
-                st.cands.push_back(Cand {
-                    bit,
-                    until,
-                    level: lvl,
-                    seg: seg.clone(),
-                    slot: Slot::Open,
-                });
-            }
-            found.clear();
-            st.segs.push_back(seg);
-            st.known = known;
-            if last {
-                st.eof = true;
-            }
-            let (wake_caller, wake_workers) = (st.caller_waits, st.workers_waiting > 0);
-            drop(st);
-            if wake_caller {
-                self.caller_cv.notify_one();
-            }
-            if wake_workers {
-                self.work_cv.notify_all();
+                scanned,
+                &mut found,
+                cut,
+                carry,
+            );
+            if pending > 1 {
+                self.ensure_workers(pending - 1);
             }
             if last {
                 return;
             }
-            first = false;
             found.extend(cut);
             base += from as u64;
             len = carry;
@@ -590,7 +636,6 @@ impl Shared {
     }
 }
 
-/// Ordered `Source` view over the progressive segments for `Scanner<Segments>`.
 struct Segments {
     shared: Arc<Shared>,
     cur: Option<Arc<Segment>>,
@@ -622,38 +667,44 @@ impl Source for Segments {
                     return Err(ErrorKind::Cancelled);
                 }
                 if st.source_failed {
-                    return Err(match &st.source_error {
-                        Some(e) => ErrorKind::Io(e.kind(), e.to_string()),
-                        None => ErrorKind::Cancelled,
-                    });
+                    let kind = st
+                        .source_error
+                        .as_ref()
+                        .map_or(io::ErrorKind::Other, io::Error::kind);
+                    let msg = st
+                        .source_error
+                        .as_ref()
+                        .map_or_else(|| "the input failed".into(), ToString::to_string);
+                    return Err(ErrorKind::Io(kind, msg));
+                }
+                if st.eof {
+                    self.across.clear();
+                    break None;
                 }
                 st.want = st.want.max(upto);
                 st = self.shared.wait_caller(st);
             };
-            if self.cur.is_none() {
-                let last = st.segs.back().is_some_and(|s| s.last);
-                return Ok((&self.across, last));
-            }
         }
-        let s = self.cur.as_deref().expect("set above");
-        Ok((
-            s.data().get((from - s.base) as usize..).unwrap_or(&[]),
-            s.last,
-        ))
+        Ok(match &self.cur {
+            Some(s) => (&s.data()[(from - s.base) as usize..], s.last),
+            None => (&self.across, self.shared.lock().eof),
+        })
     }
 
     fn release(&mut self, upto: u64) {
-        let mut st = self.shared.lock();
-        // Keep the last segment so `end` remains readable until EOF.
-        while st.segs.len() > 1 && st.segs[0].end() <= upto {
-            let s = st.segs.pop_front().expect("at least two");
-            st.held -= s.len;
-            if self.cur.as_ref().is_some_and(|c| Arc::ptr_eq(c, &s)) {
-                self.cur = None;
-            }
-            self.shared.recycle_in_locked(&mut st, s);
+        if self.cur.as_ref().is_some_and(|s| s.end() <= upto) {
+            self.cur = None;
         }
-        if st.feeder_waits && !self.shared.feeder_full(&st) {
+        let mut st = self.shared.lock();
+        let mut freed = false;
+        while st.segs.front().is_some_and(|s| s.end() <= upto) {
+            if let Some(seg) = st.segs.pop_front() {
+                st.held = st.held.saturating_sub(seg.len);
+                self.shared.recycle_in_locked(&mut st, seg);
+                freed = true;
+            }
+        }
+        if freed && st.feeder_waits && !self.shared.feeder_full(&st) {
             self.shared.feed_cv.notify_one();
         }
     }
@@ -668,8 +719,9 @@ pub(crate) struct StreamPool {
     cur: Option<Done>,
     failed: Option<Error>,
     done: bool,
-    workers: Vec<JoinHandle<()>>,
     feeder: Option<JoinHandle<()>>,
+    source: Option<Box<dyn Read + Send>>,
+    started: bool,
 }
 
 impl StreamPool {
@@ -696,17 +748,20 @@ impl StreamPool {
         let total_cores = workers.saturating_add(1).max(1);
         let window = (WINDOW_PER_CORE * total_cores).max(16);
         let floor = (total_cores + 2).min(window);
-        let free_cap = (total_cores + 2).min(window);
+        let free_cap = (total_cores + 2).min(MAX_FREE_OUT).min(window);
         let shared = Arc::new(Shared {
             first_chunk: first_chunk.max(64),
             chunk: chunk.max(64),
             window,
             floor,
             free_cap,
+            max_workers: workers,
+            k,
             #[cfg(test)]
             lie_every,
             stop: AtomicBool::new(false),
-            fallback_gate: FallbackGate::new(MAX_FALLBACK_WALKS),
+            non_open_streak: AtomicUsize::new(0),
+            workers: Mutex::new(Vec::with_capacity(workers)),
             state: Mutex::new(State {
                 segs: VecDeque::new(),
                 held: 0,
@@ -724,31 +779,13 @@ impl StreamPool {
                 caller_waits: false,
                 workers_waiting: 0,
                 feeder_waits: false,
+                #[cfg(test)]
                 stats: Stats::default(),
             }),
             caller_cv: Condvar::new(),
             work_cv: Condvar::new(),
             feed_cv: Condvar::new(),
         });
-
-        // Spawn the feeder first so chunk-0 I/O overlaps with worker thread creation.
-        let s_feed = shared.clone();
-        let feeder = std::thread::Builder::new()
-            .name("mibz2-read".into())
-            .spawn(move || s_feed.feed(r))
-            .expect("spawn the bz2 reader thread");
-
-        let mut handles = Vec::with_capacity(workers);
-        for i in 0..workers {
-            let s = shared.clone();
-            match std::thread::Builder::new()
-                .name(format!("mibz2-{i}"))
-                .spawn(move || s.worker(k))
-            {
-                Ok(h) => handles.push(h),
-                Err(_) => break,
-            }
-        }
 
         StreamPool {
             chain: Scanner::new(Segments {
@@ -762,8 +799,120 @@ impl StreamPool {
             cur: None,
             failed: None,
             done: false,
-            workers: handles,
-            feeder: Some(feeder),
+            feeder: None,
+            source: Some(Box::new(r)),
+            started: false,
+        }
+    }
+
+    /// Perform the synchronous first chunk read (`FIRST_CHUNK`), sizing workers to the actual
+    /// input backlog and skipping the feeder thread altogether when EOF is already reached.
+    fn ensure_started(&mut self) {
+        if self.started {
+            return;
+        }
+        self.started = true;
+        let Some(mut r) = self.source.take() else {
+            return;
+        };
+
+        let ask = self.shared.first_chunk;
+        let mut buf = vec![0u8; ask];
+        let n = match catch_unwind(AssertUnwindSafe(|| {
+            crate::read::read_full(&mut r, &mut buf[..ask])
+        })) {
+            Ok(Ok(n)) => n,
+            Ok(Err(e)) => {
+                self.shared.source_failed(e);
+                return;
+            }
+            Err(_) => {
+                self.shared
+                    .source_failed(io::Error::other("the input's reader panicked"));
+                return;
+            }
+        };
+        let len = n;
+        let last = n < ask;
+        let to = last_probe(len);
+        let mut fresh = Vec::new();
+        let mut found: Vec<(u64, u32)> = Vec::new();
+        let mut level = 9u32;
+        if to > 0 {
+            find_blocks(&buf[..len], 0, to, &mut fresh);
+            for &b in &fresh {
+                if let Some(l) = header_level(&buf[..len], b) {
+                    level = l;
+                }
+                found.push((b, level));
+            }
+        }
+
+        #[cfg(test)]
+        if let Some(step) = self.shared.lie_every {
+            let end_bits = (to as u64) * 8;
+            let mut at = step;
+            while at < end_bits && found.len() < MAX_SEGMENT_CANDIDATES {
+                found.push((at, level));
+                at += step;
+            }
+            found.sort_unstable_by_key(|&(b, _)| b);
+            found.dedup_by_key(|x| x.0);
+        }
+
+        if last {
+            // Entire input fit in FIRST_CHUNK: zero feeder thread and exact block-matched workers.
+            let ncands = found.len();
+            let _ = self
+                .shared
+                .publish_segment(buf, len, 0, true, to, &mut found, None, 0);
+            if ncands > 1 {
+                self.shared.ensure_workers(ncands - 1);
+            }
+            return;
+        }
+
+        // Input continues past FIRST_CHUNK: publish any complete leading blocks and start feeder.
+        let (next_base, next_len, next_scanned, next_buf, next_found) = if found.len() >= 2 {
+            let cut = found.pop();
+            let from = match cut {
+                Some((bit, _)) => (bit / 8) as usize & !3,
+                None => len.saturating_sub(TAIL) & !3,
+            };
+            let carry = len - from;
+            let mut next = vec![0u8; carry + self.shared.chunk + self.shared.chunk / 4];
+            next[..carry].copy_from_slice(&buf[from..len]);
+            let pending = self
+                .shared
+                .publish_segment(buf, len, 0, false, to, &mut found, cut, carry);
+            let mut nf = Vec::new();
+            nf.extend(cut);
+            if pending > 1 {
+                self.shared.ensure_workers(pending - 1);
+            }
+            (from as u64, carry, to.saturating_sub(from), next, nf)
+        } else {
+            (0u64, len, to, buf, found)
+        };
+
+        let s_feed = self.shared.clone();
+        self.feeder = std::thread::Builder::new()
+            .name("mibz2-read".into())
+            .spawn(move || {
+                s_feed.feed_rest(
+                    r,
+                    next_base,
+                    next_len,
+                    next_scanned,
+                    level,
+                    next_buf,
+                    next_found,
+                )
+            })
+            .ok();
+        #[cfg(test)]
+        {
+            self.shared.lock().stats.feeder_spawned = self.feeder.is_some();
         }
     }
 
@@ -788,7 +937,7 @@ impl StreamPool {
     /// Advance to the next non-empty decoded block, or `Ok(None)` at clean EOF.
     /// Errors preserve exact `Error { kind, block, bit }` and sticky semantics.
     pub(crate) fn next_block(&mut self) -> io::Result<Option<&[u8]>> {
-        self.release_cur();
+        self.ensure_started();
         while self.failed.is_none() && !self.done {
             match self.advance() {
                 Ok(true) if self.cur().is_empty() => {
@@ -820,7 +969,6 @@ impl StreamPool {
         if let Some((bit, level)) = self.chain.at_block()? {
             if let Some(d) = self.ready(bit) {
                 if d.level == level {
-                    self.shared.lock().stats.blocks += 1;
                     self.chain.accept(d.end, d.crc);
                     self.cur = Some(d);
                     return Ok(true);
@@ -829,7 +977,8 @@ impl StreamPool {
             }
         }
 
-        // Exact fallback for stream end, EOF, errors, false magics, or missed candidates.
+        // Exact fallback for EOF, errors, false magics, or missed candidates.
+        self.release_cur();
         let syms = std::mem::take(&mut self.dec.syms);
         let internal = |_| Err(Error::new(ErrorKind::Internal("the scan panicked".into())));
         let next = catch_unwind(AssertUnwindSafe(|| self.chain.next_compact(syms)));
@@ -855,6 +1004,7 @@ impl StreamPool {
                 if dec.syms.bytes.capacity() == 0 {
                     dec.syms = std::mem::take(&mut symbols.syms);
                 }
+                #[cfg(test)]
                 {
                     let mut st = self.shared.lock();
                     st.stats.blocks += 1;
@@ -880,7 +1030,11 @@ impl StreamPool {
 
     fn ready(&mut self, bit: u64) -> Option<Done> {
         let shared = self.shared.clone();
+        let spent = self.cur.take();
         let mut st = shared.lock();
+        if let Some(d) = spent {
+            shared.recycle_out_locked(&mut st, d.bytes);
+        }
         loop {
             while st.cands.front().is_some_and(|c| c.bit < bit) {
                 if let Some(d) = self.pop_locked(&mut st) {
@@ -894,12 +1048,20 @@ impl StreamPool {
                 None => None,
             };
             if here == Some(true) {
-                return self.pop_locked(&mut st);
+                let d = self.pop_locked(&mut st);
+                #[cfg(test)]
+                if d.is_some() {
+                    st.stats.blocks += 1;
+                }
+                return d;
             }
-            if let Some(job) = shared.claim_locked(&mut st) {
-                st.stats.caller_decoded += 1;
+            if let Some(job) = shared.claim_head_or_steal_locked(&mut st) {
+                #[cfg(test)]
+                {
+                    st.stats.caller_decoded += 1;
+                }
                 drop(st);
-                shared.decode_job(&mut self.dec, self.k, job, false);
+                shared.decode_job(&mut self.dec, self.k, job);
                 st = shared.lock();
             } else {
                 st = shared.wait_caller(st);
@@ -921,7 +1083,7 @@ impl StreamPool {
             _ => None,
         };
         if wake_workers {
-            self.shared.work_cv.notify_one();
+            self.shared.work_cv.notify_all();
         }
         if wake_feeder {
             self.shared.feed_cv.notify_one();
@@ -933,11 +1095,20 @@ impl StreamPool {
 impl Drop for StreamPool {
     fn drop(&mut self) {
         self.shared.halt();
-        for h in self.workers.drain(..) {
-            let _ = h.join();
-        }
         // Leave a feeder blocked inside its source's `read` to finish it, matching `BzReader`.
         if let Some(h) = self.feeder.take().filter(|h| h.is_finished()) {
+            let _ = h.join();
+        }
+        // `stop` is already set (`Release`), so `ensure_workers` cannot spawn past this drain.
+        let ws: Vec<_> = {
+            let mut g = self
+                .shared
+                .workers
+                .lock()
+                .unwrap_or_else(|e| e.into_inner());
+            g.drain(..).collect()
+        };
+        for h in ws {
             let _ = h.join();
         }
     }
@@ -1032,6 +1203,56 @@ mod tests {
     }
 
     #[test]
+    fn concatenated_streams_zero_repair() {
+        // Three concatenated non-empty streams (level 9 + level 9 + level 9): Scanner::at_block
+        // must cross every valid END_MAGIC boundary with zero serial repairs.
+        let p1 = sample_open(200_000);
+        let p2 = sample_open(220_000);
+        let p3 = sample_open(180_000);
+        let mut z = bzip2(&p1, 9);
+        z.extend_from_slice(&bzip2(&p2, 9));
+        z.extend_from_slice(&bzip2(&p3, 9));
+        let mut want = p1;
+        want.extend_from_slice(&p2);
+        want.extend_from_slice(&p3);
+
+        let p = StreamPool::new(Cursor::new(z), 3, Kernels::detect());
+        let (got, err, stats) = drain_pool(p);
+        assert_eq!(err, None);
+        assert_eq!(got, want);
+        assert_eq!(stats.blocks, 3);
+        assert_eq!(stats.repaired, 0, "EOS boundaries must not trigger repair");
+    }
+
+    #[test]
+    fn short_inputs_avoid_excess_threads_and_feeder() {
+        // Single-block input inside FIRST_CHUNK: zero workers, zero feeder.
+        let one = bzip2(&sample_open(50_000), 9);
+        let (got, err, stats) = drain_pool(StreamPool::new(Cursor::new(one), 9, Kernels::detect()));
+        assert_eq!(err, None);
+        assert_eq!(got.len(), 50_000);
+        assert_eq!(stats.workers_spawned, 0);
+        assert!(!stats.feeder_spawned);
+
+        // 4-block short input inside FIRST_CHUNK with max_workers=9: at most 3 workers, zero feeder.
+        let mut four = Vec::new();
+        for _ in 0..4 {
+            four.extend_from_slice(&bzip2(&vec![b'a'; 120_000], 1));
+        }
+        assert!(four.len() < FIRST_CHUNK);
+        let (got4, err4, stats4) =
+            drain_pool(StreamPool::new(Cursor::new(four), 9, Kernels::detect()));
+        assert_eq!(err4, None);
+        assert_eq!(got4.len(), 480_000);
+        assert!(
+            stats4.workers_spawned <= 3,
+            "got {}",
+            stats4.workers_spawned
+        );
+        assert!(!stats4.feeder_spawned);
+    }
+
+    #[test]
     fn false_magics_preserve_exactness() {
         let plain = sample_open(1_500_000);
         let z = bzip2(&plain, 9);
@@ -1054,6 +1275,9 @@ mod tests {
         let valid = bzip2(&plain, 9);
         let mut bad_crc = valid.clone();
         bad_crc[10] ^= 0xFF;
+        let mut bad_stream_crc = valid.clone();
+        let n = bad_stream_crc.len();
+        bad_stream_crc[n - 1] ^= 0xFF;
         let mut trailing = valid.clone();
         trailing.extend_from_slice(b"junk");
         let cases: Vec<(&str, Vec<u8>)> = vec![
@@ -1063,6 +1287,7 @@ mod tests {
             ("trunc_mid", valid[..valid.len() / 2].to_vec()),
             ("trunc_end", valid[..valid.len() - 2].to_vec()),
             ("bad_crc", bad_crc),
+            ("bad_stream_crc", bad_stream_crc),
             ("trailing", trailing),
         ];
         for (name, z) in cases {
