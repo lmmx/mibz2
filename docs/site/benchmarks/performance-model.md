@@ -13,7 +13,7 @@ hide:
 Without JavaScript, every generated figure and its source lineage appears in the summary below.</p>
 </div>
 
-## Portable schema and upigz adoption
+## How this page is generated
 
 This page is rendered from a single build-generated JSON file conforming to
 [`perf-model-readout/v1`](../assets/data/performance-model-schema.json), produced by
@@ -21,7 +21,7 @@ This page is rendered from a single build-generated JSON file conforming to
 The tables and charts are parsed from those artifacts. Scope descriptions, notes and snapshot
 summaries are written in the script, from the records they cite.
 
-The schema keeps four invariants explicit so the same format works for both **mibz2** and **upigz**:
+The format keeps four invariants explicit:
 
 - **Scope isolation:** every evaluation, projection, hardware counter table and station breakdown
   references a declared `scope_id` naming machine, corpus, route, workers/threads, build, placement
@@ -38,12 +38,5 @@ The schema keeps four invariants explicit so the same format works for both **mi
   and `Cargo.toml` build configuration against `HEAD`. Rebuilding the documentation site never
   marks invalidated prices current, and unmeasured terms stay listed in `missing_coverage` rather
   than appearing as zero.
-
-To adopt the readout in **upigz** without rewriting its model, emit a `perf-model-readout/v1` JSON
-from a small build-time adapter that maps existing upigz workload ledgers into `scopes` and
-`resource_counts`, frozen forecasts and `score_forecasts.py` outputs into `evaluations`,
-Cachegrind counters into `resource_counts` / `extensions.cachegrind_counters`, and scheduling terms
-into `machine_observations.station_accounting` / `extensions.scheduling_terms`. Switch to the
-**upigz** tab at the top of this page to inspect the field mapping and minimal JSON skeleton.
 
 --8<-- "docs/generated/performance-model-summary.md"
