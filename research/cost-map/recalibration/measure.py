@@ -43,6 +43,7 @@ TOOLCHAIN = "1.99.1"  # the counter's, and that of a release that names none
 MACHINE = "i9-10900K"
 PLAN = json.loads((HERE / "plan.json").read_text())
 HZ = 4000
+STACK = "dwarf,512"  # bytes of the stack kept a sample: enough to leave libc, which keeps no frame pointers
 # None shares a counter: with SMT on a core has four general ones, and cycles and instructions
 # have their own. The first pass needs no hardware counter.
 PASSES = {
@@ -171,10 +172,10 @@ class Runner:
         self.rows = gzip.open(out / "samples.jsonl.gz", "wt")
         self.walls = open(out / "walls.jsonl", "w")
 
-    def command(self, tree: Path, mode: str, file: str) -> list[str]:
+    def command(self, tree: Path, mode: str, file: str, free: bool = False) -> list[str]:
         m = PLAN["modes"][mode]
         f = PLAN["files"][file]
-        return [str(exe(tree)), str(self.files[file]), m["entry"], str(m["threads"]), str(PLAN["calls"][mode]), str(f["out"])]
+        return [str(exe(tree)), str(self.files[file]), m["entry"] + ("-free" if free and mode in model.FREED else ""), str(m["threads"]), str(PLAN["calls"][mode]), str(f["out"])]
 
     def check(self, text: str, file: str) -> list[tuple[int, int, float]]:
         rows = [json.loads(x) for x in text.splitlines() if x.startswith("{")]
@@ -190,15 +191,15 @@ class Runner:
                                      "t0": calls[0][0], "ms": [c[2] for c in calls]}) + "\n")
         self.walls.flush()
 
-    def sample(self, tag: str, binary: attribute.Binary, tree: Path, mode: str, file: str, round_: int, name: str, events: list[str]) -> None:
+    def sample(self, tag: str, binary: attribute.Binary, tree: Path, mode: str, file: str, round_: int, name: str, events: list[str], free: bool = False) -> None:
         time.sleep(self.settle)
         data = self.out / "perf.data"
         select = [x for e in events for x in ("-e", e)]
-        text = sh(self.perf, "record", "-q", *select, "-F", HZ, "-k", "CLOCK_MONOTONIC", "-g", "-o", data, "--", *self.command(tree, mode, file))
+        text = sh(self.perf, "record", "-q", *select, "-F", HZ, "-k", "CLOCK_MONOTONIC", "--call-graph", STACK, "-o", data, "--", *self.command(tree, mode, file, free))
         calls = self.check(text, file)
         binary.maps.clear()
         binary.libc.clear()
-        with subprocess.Popen([self.perf, "script", "-i", str(data), "--ns", "--show-mmap-events", "--show-lost-events", "-F", "comm,tid,time,period,event,ip"],
+        with subprocess.Popen([self.perf, "script", "-i", str(data), "--ns", "--no-inline", "--show-mmap-events", "--show-lost-events", "-F", "comm,tid,time,period,event,ip"],
                               stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True) as p:
             got = attribute.samples(p.stdout, binary, calls)
         if p.returncode:
@@ -210,6 +211,7 @@ class Runner:
             "release": tag, "mode": mode, "file": file, "round": round_, "pass": name,
             "ms": [c[2] for c in calls], "samples": got["samples"], "lost": got["lost"],
             "cells": [[*k, v] for k, v in sorted(got["cells"].items(), key=str)],
+            "through_libc": [[*k, v] for k, v in sorted(got["through_libc"].items(), key=str)],
             "places": [[e, hex(a) if a >= 0 else "libc", k, v] for (e, a, k), v in sorted(got["places"].items(), key=str)],
         }) + "\n")
         self.rows.flush()
@@ -295,7 +297,7 @@ def main() -> None:
             if name == "wall":
                 run.wall(tag, trees[tag], mode, file, r)
             else:
-                run.sample(tag, binaries[tag], trees[tag], mode, file, r, name, passes[name])
+                run.sample(tag, binaries[tag], trees[tag], mode, file, r, name, passes[name], free=tag == args.reference)
         print(f"calibration round {r + 1} of {args.rounds} done", flush=True)
     run.rows.close()
     for tag, b in binaries.items():

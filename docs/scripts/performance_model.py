@@ -2028,7 +2028,7 @@ RELEASE_STAGES = {
     "rle1": "Expanding byte runs",
     "crc": "Checksum",
     "other_overhead": "Everything else in the decoder",
-    "libc": "C library copies and allocation",
+    "libc": "C library, caller unknown",
 }
 RELEASE_ROUTES = {
     "one": "decode, 1 thread",
