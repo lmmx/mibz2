@@ -38,7 +38,8 @@
    "paths": [
     "research/cost-map/calibrations",
     "research/cost-map/plan.py",
-    "research/cost-map/recalibration"
+    "research/cost-map/recalibration",
+    "research/cost-map/results/i9-stage-counters.json"
    ],
    "builds": true
   },
