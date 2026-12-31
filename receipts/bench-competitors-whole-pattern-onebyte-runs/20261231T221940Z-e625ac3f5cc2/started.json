@@ -1,0 +1,18 @@
+{
+ "args": "v0.5.42",
+ "attempt": "bench-competitors-whole-pattern-onebyte-runs/20261231T221940Z-e625ac3f5cc2",
+ "branch": "master",
+ "eta": "2026-12-31T23:49:40Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 5400,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-competitors-whole-pattern-onebyte-runs-20261231T221930Z.log",
+ "overdue_at": "2027-01-01T01:19:40Z",
+ "overrun_factor": 2,
+ "pin": "e625ac3f5cc262a33ba201a929f379c941128399",
+ "recipe": "bench-competitors-whole-pattern-onebyte-runs",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-31T22:19:40Z"
+}
