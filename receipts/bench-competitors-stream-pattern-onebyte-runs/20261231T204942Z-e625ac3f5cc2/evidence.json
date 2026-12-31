@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-competitors-stream-pattern-onebyte-runs/20261231T204942Z-e625ac3f5cc2",
+ "bundle": "competitors/stream-pattern-onebyte-runs-20261231T204949Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "e3437eb20523afca5ef1dfe4828b77aeebf2acab",
+ "head": "",
+ "outcome": "(no outcome.txt in the bundle)",
+ "repo": "lmmx/mibz2",
+ "run": "competitors/stream-pattern-onebyte-runs-20261231T204949Z",
+ "schema": 1,
+ "sha256": "7e43a1b5f28a45e5e212844f3ed4d8ddbe18ef3a173e29ee86a752cf14f2e13b",
+ "size": 126156
+}
