@@ -1,0 +1,105 @@
+{
+  "schema": 2,
+  "purpose": "comparative-development",
+  "investigation": "explore--streaming-8gbs",
+  "investigation_budget_seconds": 3000,
+  "roles": {
+    "baseline": "1cdfa0422c28b85cec2715611ad5e223033d6a3e",
+    "candidate": "5bff4c908144222c5f65d39f07fcd4dc36c32514"
+  },
+  "question": "On the i9-10900K at unrestricted 10 threads, does the unified progressive StreamPool with joined::Front zero-truncate queues-in-out overlay, FallbackGate(6), single-pass MachineCache, and parallel EOF buffer teardown accelerate the ordinary public streaming reader (BzReader::parallel via std::io::Read, ab arm mibz2) on Wikidata x1 toward 8.00 GB/s (<= 26.21 ms) without material regressions on Wikidata or breadth guards or peak RSS?",
+  "decision_rule": "One attempt, no repeats. Scored by i9/score.py on ordinary streaming wall time: per round log(cand/stock), geometric mean, 95% t interval over 16 eight-round balanced cycles (df=15, t=2.131450), in both default (D) and JCC32 (J) layouts and pooled. Candidate is faster if wikidata mean < 1 in both layouts and pooled 95% CI lies below 1 (with reached_8gbs recorded against 8.00 GB/s). Wikidata guards (wikidata-x4, wikidata-h06) must not lose beyond noise (pooled CI low > 1). Secondary breadth guards (text, runs, pattern, records, random, onebyte) are assessed proportionately: minor variance <= 3% passes cleanly, 3-5% is annotated as a proportionate trade-off when Wikidata gains >= 15%, and material regression > 5% beyond 95% CI or peak RSS > 1.10x triggers LOSS for owner judgment.",
+  "note": "Exact released v0.5.41 (1cdfa0422) vs unified progressive streaming candidate (1cdfa0422 + patches/streaming-8gbs.patch, identical to 5bff4c908) on the ordinary public streaming reader (ab arm mibz2). C4 fresh whole-output (decode_parallel / src/placed/contiguous.rs) is completely untouched. Both arms are ordinary default release builds in default (D) and JCC32 (J) branch-alignment layouts. See research/composition-probes/streaming-8gbs/HANDOFF.md.",
+  "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "jcc32": "-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp",
+  "prediction": {
+    "basis": "Frozen pre-implementation resource ledger (commit 457c1840c) + Iteration 3 4-core VM interleaved A/B (wikidata wall ratio 0.652, cpu ratio 0.807, minflt -19.4%, RSS -28.2%, drop 2.11->0.41 ms; wikidata-x4 0.680; text 0.913; Callgrind Ir -19.05%). Forecast on i9-10900K unrestricted 10T: 27.14 ms (7.73 GB/s), range [23.42 ms (8.96 GB/s), 30.76 ms (6.82 GB/s)].",
+    "wikidata cand/stock": [
+      0.595,
+      0.782
+    ],
+    "wikidata-x4 cand/stock": [
+      0.59,
+      0.76
+    ],
+    "wikidata-h06 cand/stock": [
+      0.6,
+      0.78
+    ],
+    "secondary guards cand/stock": [
+      0.85,
+      1.03
+    ]
+  },
+  "sources": {
+    "research/composition-probes/streaming-8gbs/patches/streaming-8gbs.patch": "d4d77b796955dbbffbbdfe6cf223a44bc77c2708d023d43659663b3d6bfe9e33",
+    "research/composition-probes/streaming-8gbs/i9/arms.py": "25b922a64a631d2855946be09176ac43b9d714d9020ec9bcaaef0d6829cd39fc",
+    "research/composition-probes/streaming-8gbs/i9/score.py": "c99371ab87ebbc8ec61f54f40a8b997e79c51f59a2a1b9f47ab9c5027524472b",
+    "research/composition-probes/streaming-8gbs/i9/validate.py": "0bd4df7f011a8326b0dfce13284a98a9bdc6e5bae90c6c446487e471b876e22c"
+  },
+  "batches": 4,
+  "rounds_per_batch": 32,
+  "warmups": 1,
+  "batch_seconds": 900,
+  "budget_seconds": 3000,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": [
+      "cargo",
+      "build",
+      "--release",
+      "--example",
+      "ab",
+      "--locked"
+    ],
+    "arms": [
+      "stock-D@research/composition-probes/streaming-8gbs/i9/child.sh",
+      "cand-D@research/composition-probes/streaming-8gbs/i9/child.sh",
+      "stock-J@research/composition-probes/streaming-8gbs/i9/child.sh",
+      "cand-J@research/composition-probes/streaming-8gbs/i9/child.sh"
+    ],
+    "threads": [
+      10
+    ],
+    "files": {
+      "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
+      "research/composition-probes/streaming-8gbs/i9/wikidata-x4.made": "1fce9bf5b094435174a024f6462a5675839411c4aceb783efbc023b0f1c8bcec",
+      "research/composition-probes/streaming-8gbs/i9/wikidata-h06.made": "b80ecbf511d09ac120ef977f2797f8b7f918a45a27e66a186d4287b32c16df1b",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2": "ef63d4698aefd577c00dd38396ddfcf7673e4f96835c69aafb953d785ae6d3ed",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/runs.bz2": "24141e111ba46d81122e4186124595690944c27ee40f31cc7c4aca52efd451ec",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/pattern.bz2": "bc2b45e48ffe998c4bd21a1a1aa653e27a96f7db55fafe26a8296d14da4acfd3",
+      "research/pooled-division/corpora/records.bz2": "616e54bd727b056d7ff6fedb2a13c9eb411f2c512cca52ac4a419c131b135c2b",
+      "research/pooled-division/corpora/random.bz2": "69a37c69ea1a77c38127de16424fd6e779b42e264dd964a011141d1505695198",
+      "research/composition-probes/middle-workers-open/onebyte.bz2": "fe83f12dd7b68f263d44f27080c7c21168eaca3ef9c5f54a73a061b262068bb8"
+    },
+    "args": [
+      "--settle",
+      "0",
+      "--unpinned",
+      "--prespin-ms",
+      "100",
+      "--sysfs-state"
+    ],
+    "settle": {
+      "seconds": 60,
+      "interval": 1
+    },
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    },
+    "builds": {
+      "research/composition-probes/streaming-8gbs/i9/child.sh": "698354ebd439cc1eae8865562a67e5f0b4d137f621eb74b962dc3cc5a3c488c0"
+    }
+  }
+}
