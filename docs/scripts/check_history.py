@@ -125,7 +125,8 @@ def exercise(browser, url, output, layout, theme):
                 page.screenshot(path=output / f"{layout}-{theme}-{name}.png")
 
     def check_focus_reset(rel_to_pin):
-        btn = hero.locator(f'.bh-scaling-legend button[data-key="{rel_to_pin}"]')
+        # The newest five sit in the legend, older ones in its "Earlier releases" disclosure.
+        btn = hero.locator(f'button.bh-ws-item[data-key="{rel_to_pin}"]')
         if not btn.is_visible():
             hero.locator("details.bh-series-archive summary").first.click()
         btn.click()
