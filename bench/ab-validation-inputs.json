@@ -37,6 +37,7 @@
   "bench-recalibrate-model-i9": {
    "paths": [
     "research/cost-map/calibrations",
+    "research/cost-map/plan.py",
     "research/cost-map/recalibration"
    ],
    "builds": true
