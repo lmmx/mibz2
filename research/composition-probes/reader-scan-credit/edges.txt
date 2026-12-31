@@ -1,0 +1,50 @@
+0 0000000000000000 Err(Custom { kind: InvalidData, error: Error { kind: Empty, block: None, bit: Some(0) } })
+0 0000000000000000 Err(Custom { kind: InvalidData, error: Error { kind: NotBz2, block: None, bit: Some(0) } })
+0 0000000000000000 Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } })
+0 0000000000000000 Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } })
+0 0000000000000000 Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } })
+13 d311486cd7c2b175 Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(1), bit: Some(336) } })
+13 d311486cd7c2b175 Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(1), bit: Some(336) } })
+900013 1becfe9361b8a6ea Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(2), bit: Some(333168) } })
+1800013 e07a207d23c80a5d Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(3), bit: Some(683984) } })
+2700013 98981c6511727756 Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(5), bit: Some(1054664) } })
+3600013 b364cf8290e4656c Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(7), bit: Some(1448592) } })
+0 0000000000000000 Err(Custom { kind: InvalidData, error: Error { kind: NotBz2, block: None, bit: Some(0) } })
+3600013 b364cf8290e4656c Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(7), bit: Some(1448592) } })
+0 0000000000000000 Err(Custom { kind: InvalidData, error: Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) } })
+0 0000000000000000 Err(Custom { kind: InvalidData, error: Error { kind: BadSelector, block: Some(0), bit: Some(32) } })
+3600013 b364cf8290e4656c Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(7), bit: Some(1448592) } })
+13 d311486cd7c2b175 Err(Custom { kind: InvalidData, error: Error { kind: BadCodeLength, block: Some(1), bit: Some(336) } })
+13 d311486cd7c2b175 Err(Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 3567409756, computed: 391005424 }, block: Some(1), bit: Some(336) } })
+900013 1becfe9361b8a6ea Err(Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 2644895956, computed: 3093088784 }, block: Some(2), bit: Some(333168) } })
+900013 1becfe9361b8a6ea Err(Custom { kind: InvalidData, error: Error { kind: SelectorOverrun, block: Some(2), bit: Some(333168) } })
+1800013 e07a207d23c80a5d Err(Custom { kind: InvalidData, error: Error { kind: SelectorOverrun, block: Some(3), bit: Some(683984) } })
+2700013 98981c6511727756 Err(Custom { kind: InvalidData, error: Error { kind: SelectorOverrun, block: Some(5), bit: Some(1054664) } })
+7937675 d9dccc9be6238d2e Ok(7937675)
+7937675 d9dccc9be6238d2e Err(Custom { kind: InvalidData, error: Error { kind: StreamCrc { stored: 1832592593, computed: 1832592465 }, block: Some(8), bit: Some(9534278) } })
+7937675 d9dccc9be6238d2e Err(Custom { kind: InvalidData, error: Error { kind: TrailingData, block: None, bit: Some(9534360) } })
+7937675 d9dccc9be6238d2e Ok(7937675)
+7937675 d9dccc9be6238d2e Err(Custom { kind: InvalidData, error: Error { kind: StreamCrc { stored: 1832592593, computed: 1832592465 }, block: Some(8), bit: Some(9668678) } })
+7937675 d9dccc9be6238d2e Err(Custom { kind: InvalidData, error: Error { kind: TrailingData, block: None, bit: Some(9668760) } })
+15875350 058ab7cf69f78143 Ok(15875350)
+15875350 058ab7cf69f78143 Err(Custom { kind: InvalidData, error: Error { kind: StreamCrc { stored: 1832592593, computed: 1832592465 }, block: Some(16), bit: Some(19068638) } })
+15875350 058ab7cf69f78143 Err(Custom { kind: InvalidData, error: Error { kind: TrailingData, block: None, bit: Some(19068720) } })
+3600013 b364cf8290e4656c Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(7), bit: Some(1448592) } })
+3600013 b364cf8290e4656c Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(7), bit: Some(1448592) } })
+3600013 b364cf8290e4656c Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(7), bit: Some(1448592) } })
+3600013 b364cf8290e4656c Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(7), bit: Some(1448592) } })
+3600013 b364cf8290e4656c Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(7), bit: Some(1448592) } })
+seam 511 3600013 13568364681432359165 Error { kind: Truncated, block: Some(7), bit: Some(1448592) }
+seam 511 7937675 3984623743385418985 eof
+seam 16384 3600013 13568364681432359165 Error { kind: Truncated, block: Some(7), bit: Some(1448592) }
+seam 16384 7937675 3984623743385418985 eof
+seam 65535 3600013 13568364681432359165 Error { kind: Truncated, block: Some(7), bit: Some(1448592) }
+seam 65535 7937675 3984623743385418985 eof
+seam 131073 3600013 13568364681432359165 Error { kind: Truncated, block: Some(7), bit: Some(1448592) }
+seam 131073 7937675 3984623743385418985 eof
+seam 524288 3600013 13568364681432359165 Error { kind: Truncated, block: Some(7), bit: Some(1448592) }
+seam 524288 7937675 3984623743385418985 eof
+early drop 0
+early drop 1
+early drop 17
+early drop 65539

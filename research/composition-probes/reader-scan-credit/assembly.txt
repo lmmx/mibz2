@@ -18,3 +18,23 @@ mibz2::magic_avx2::find_blocks_avx2_stride2 00000000001bc730 00000000000003e5
 instructions 217 opcode digest 393971db7a2fb7c3edd05c536749a82c13699b44b25ae61203d50449922b1027
 ymm 45 1bc855:	vbroadcasti128 0x30(%rsp),%ymm4 1bc85c:	vbroadcasti128 0x40(%rsp),%ymm5
 branches 20
+/tmp/diagnose 6d5cf2b2678d7a56fa476d702b1d728b29229a3210dab2c02de4abc3be8835db
+observe_scan::block::decode_runs_bmi2::<observe_scan::block::SymBuf> 000000000001ebe0 0000000000003e8c
+instructions 3446 opcode digest 75d81532dbf60069127883543a2da56623ada475434d3fe6ff54b52d607fea5b
+shlx 48 1ee70:	shlx   %rdx,%r15,%r15 1ee9b:	shlx   %rdx,%r15,%r15
+shrx 12 1ed2f:	shrx   %rax,%rdx,%r15 1ef07:	shrx   %rbx,%rax,%rax
+branches 397
+observe_scan::magic_avx2::find_blocks_avx2_stride2 0000000000032e80 00000000000003b5
+instructions 202 opcode digest 545ac69253d1b8ea5aa48cbcad9c46275966b40954954ba51d38a77b6b767103
+ymm 45 32f8d:	vbroadcasti128 0x20(%rsp),%ymm4 32f94:	vbroadcasti128 0x30(%rsp),%ymm5
+branches 18
+/tmp/jbase/release/examples/ab 92d19eb9d0d508c1f227a35c6146083029f40cb2b844d92fca32ce6766143a41
+mibz2::block::decode_runs_bmi2::<mibz2::block::SymBuf> 00000000001676c0 0000000000003b35
+instructions 3286 opcode digest 736466f01e5b47bea1508c3dba3869850c8ccb1d709663841996a9c44e3b0efe
+shlx 48 167969:	shlx   %rdx,%r15,%r15 167994:	shlx   %rdx,%r15,%r15
+shrx 12 167822:	shrx   %rax,%rdx,%r15 167a00:	shrx   %rbx,%rax,%rax
+branches 390
+mibz2::magic_avx2::find_blocks_avx2_stride2 00000000001c63a0 00000000000003f5
+instructions 220 opcode digest 9594bd65516431d6dba8e14cad4a04c8e1bd859496ca12467f25a0d2010d74db
+ymm 45 1c64da:	vbroadcasti128 0x30(%rsp),%ymm4 1c64e1:	vbroadcasti128 0x40(%rsp),%ymm5
+branches 20

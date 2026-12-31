@@ -43,7 +43,7 @@
 @@ -59,6 +59,143 @@
  const LOOKAHEAD: usize = 1 << 20;
  const MAX_ITEM: usize = 64 << 20;
- 
+
 +/// A single untrusted successor. No thread ever borrows the source. Only the
 +/// ordinary scanner can commit a result, after proving its starting bit.
 +#[derive(Default)]
@@ -185,7 +185,7 @@
      src: S,
      /// the next item's first bit
 @@ -218,7 +355,15 @@
- 
+
      /// Compact `u8` twin of [`Scanner::next`], decoding into a recycled [`SymBuf`] and
      /// preserving its capacity across concatenated streams.
 -    pub(crate) fn next_compact(&mut self, mut syms: block::SymBuf) -> Result<CompactEvent, Error> {

@@ -1,0 +1,10 @@
+text equal
+records equal
+random equal
+pattern equal
+runs equal
+onebyte equal
+wikidata equal
+wikidata-h06 equal
+wikidata-x4 equal
+wikidata-distinct equal
