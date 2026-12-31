@@ -1099,3 +1099,15 @@ release-preflight-waiver: 4e16f51447db5de00dfe1b5d7a854b1b9794f120 432979e7f2adf
 
 - **What it does not cover:** any other cell, candidate or release. Correctness and memory gates are unchanged, neither benchmark is run again, and the 0.5.41 release notes state the loss. The 6-thread retune stays with `pinned6-lazy-4-16-retune`.
 - **Supersedes:** "No waiver" in the 10:22 UTC entry above, for this measured trade-off only.
+
+## 2026-12-31: 0.5.42 may ship with a text loss at one thread on the Xeon 8573C, for that release alone
+
+- **Source:** Louis, in the project chat on 31 December 2026 (RULES A4, D), after the question on `release-0-5-42`'s claim card.
+- **Observed:** 2026-12-31, 09:07 UTC.
+- **The words, verbatim:**
+
+> I accept the documented 2.4% single-thread text regression on Xeon 8573C as a release-specific trade-off for C4, not a general policy waiver. Continue the registered 0.5.42 i9 sweep and preflight, preserve all verdicts and disclosures, and publish if the remaining gates clear. Escalate genuinely new regressions or integrity issues, not the already accepted result.
+
+- **The accepted result, which stands as recorded:** `text` at one thread, 2.4% [1.3, 3.5] more wall time on a Xeon Platinum 8573C, in the paired Benchmark 52914275690 of candidate `970c8c7c5d572916c24299b230d36b170ace6c0e` against v0.5.41, `e29814536da3d462767b2eb2032c88b2379842aa` (`frontier/deltas/2026-12-31-release-0542-benchmark-text-loss.md`).
+- **Decision:** an exception to PERFORMANCE-POLICY §2 for that one cell of the paired Benchmark, bound to that candidate and base.
+- **What it does not cover:** the i9. The §5c sweep and the §3.5 preflight keep their frozen rules, so this entry carries no preflight waiver line, and a loss the preflight finds outside the policy goes back to Louis. It covers no other cell, candidate or release. The 0.5.42 release notes state the loss.
