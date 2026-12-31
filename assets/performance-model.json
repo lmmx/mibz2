@@ -6,8 +6,8 @@
     "subject": "parallel bzip2 decoder",
     "current_version": "0.5.41",
     "current_ref": "HEAD",
-    "current_commit": "15d3d5821b89e5ee11a82313d74577af9e9741e8",
-    "inputs_digest": "eb3e0cc769273c73e7cd4bbe9421a5290881cb74366b2c03b012ecc2f6e0ceb8"
+    "current_commit": "8fb87861efa451eed5c0f4f583288283af5334e8",
+    "inputs_digest": "a5c342e504803cf1b6fee0f2567b269acb04eafe1a4b8a7c201f9261d77df571"
   },
   "kpis": {
     "forecast_error_i9_cpu_ratio": {
@@ -5175,7 +5175,7 @@
   "provenance": {
     "target_ref": "HEAD",
     "target_version": "0.5.41",
-    "target_commit": "15d3d5821b89e5ee11a82313d74577af9e9741e8",
+    "target_commit": "8fb87861efa451eed5c0f4f583288283af5334e8",
     "target_fingerprint": "45af25adf04da1d22013a7bbc68f2c321445a600c92e2ebc0cf73bfff1655730",
     "cost_map_profile_release": "0.5.35",
     "cost_map_profile_commit": "de62367f42d7912b58bc93cbffe32e556aa2a11a",
@@ -5546,7 +5546,7 @@
     "missing_coverage": [
       {
         "id": "current_release_unpriced",
-        "scope": "v0.5.41 (15d3d582)",
+        "scope": "v0.5.41 (8fb87861)",
         "missing_item": "Calibrated i9 stage prices for v0.5.41",
         "status": "unpriced",
         "reason": "Latest calibrated cost-map profile is v0.5.35 (de62367f); 17 of 17 registered prices are INVALIDATED against HEAD and 0 could not be checked.",
@@ -5598,7 +5598,7 @@
         "id": "head_current",
         "label": "v0.5.41 (HEAD)",
         "date": "2026-12-31",
-        "commit": "15d3d582",
+        "commit": "8fb87861",
         "status": "unpriced",
         "scope": "Shipped decoder v0.5.41",
         "summary": "17/17 registered prices invalidated, 0 unverifiable; oracle receipt stale. Rebuilding documentation does not recalibrate prices.",
@@ -5690,7 +5690,7 @@
         ]
       }
     ],
-    "rebuild_notice": "Documentation rebuilds reflect archived receipts against v0.5.41 (15d3d582); rebuilding the site never recalibrates prices or clears invalidated provenance."
+    "rebuild_notice": "Documentation rebuilds reflect archived receipts against v0.5.41 (8fb87861); rebuilding the site never recalibrates prices or clears invalidated provenance."
   },
   "source_lineage": [
     {
