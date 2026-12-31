@@ -104,7 +104,7 @@
   line-height: 1.4;
 }
 
-/* Segmented switches (project switch + card micro-tabs) */
+/* Segmented switches (card micro-tabs) */
 .pm-seg {
   display: inline-flex;
   align-items: center;
@@ -781,19 +781,6 @@ table.pm-table th.pm-num {
 
 table.pm-table tr:last-child td {
   border-bottom: 0;
-}
-
-.pm-pre {
-  background: var(--pm-surface);
-  border: 1px solid var(--pm-border);
-  border-radius: var(--pm-radius-sm);
-  padding: 0.75rem 0.9rem;
-  font-family: var(--md-code-font-family, monospace);
-  font-size: 0.72rem;
-  line-height: 1.45;
-  overflow-x: auto;
-  margin: 0;
-  color: var(--pm-ink);
 }
 
 /* Footer sources line */
