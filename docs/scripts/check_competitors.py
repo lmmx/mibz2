@@ -37,12 +37,18 @@ def near(a: float, b: float, tol: float, what: str) -> None:
     assert abs(a - b) <= tol, f"{what}: {a}, expected {b}"
 
 
-def chart(page, data: dict, contract: str, metric: str) -> None:
+def chart(page, data: dict, contract: str, metric: str, fit: bool = False) -> None:
     """The scaling chart shows exactly the measured figures, at their coordinates."""
     cells, single = data["cells"].get(contract, {}), set(data["single"])
     facets = page.evaluate(FACETS)
     assert [f["corpus"] for f in facets] == [c["id"] for c in data["corpora"] if c["id"] in cells]
-    assert len({round(f["unit"], 6) for f in facets}) <= 1, "the panels' scales differ"
+    assert fit or len({round(f["unit"], 6) for f in facets}) <= 1, "the panels' scales differ"
+    heads = page.locator(".cp-facet").evaluate_all(
+        "els => els.map(g => { const r = [...g.querySelectorAll('.cp-head')].map(t => t.getBoundingClientRect());"
+        " return [Math.min(...r.map(b => b.top)), Math.max(...r.map(b => b.bottom))]; })"
+    )
+    for (_, bottom), (top, _) in zip(heads, heads[1:]):
+        assert bottom <= top + 1, f"two panels' names overlap: {heads}"
     where: dict[int, float] = {}
     for f in facets:
         want = {
@@ -114,8 +120,10 @@ def exercise(browser, url: str, layout: str, theme: str, out: Path | None) -> No
             ("gbps", "Throughput"),
         ):
             pick(label)
-            chart(page, data, contract, metric)
-            assert not (bad := page.evaluate(OVERFLOW)), bad
+            for scale in ("Fit each file", "One scale"):
+                pick(scale)
+                chart(page, data, contract, metric, fit=scale != "One scale")
+                assert not (bad := page.evaluate(OVERFLOW)), bad
         for workers in range(1, 21):
             page.locator("#i9-bars .cp-pills button").nth(workers - 1).click()
             bars(page, data, contract, workers)

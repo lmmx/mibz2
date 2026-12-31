@@ -67,7 +67,7 @@
     const rivalOf = (cell) => ranked(cell).find((d) => d !== us && cell[d].over);
     const contracts = Object.keys(data.contracts);
     const first = contracts.find((c) => measured(c).length);
-    const state = { contract: first, metric: "gbps", workers: 10, pin: null, hover: null, target: null };
+    const state = { contract: first, metric: "gbps", scale: "same", workers: 10, pin: null, hover: null, target: null };
     if (!measured(first).includes(10)) state.workers = measured(first).at(-1);
 
     const segment = (host, label, options, key) => {
@@ -87,6 +87,7 @@
       const controls = el("div", { class: "cp-controls cp-controls-chart" }, chartHost);
       segment(controls, "Output", contracts.map((c) => [c, data.contracts[c]]), "contract");
       segment(controls, "Figure", Object.entries(METRICS).map(([k, m]) => [k, m.label]), "metric");
+      segment(controls, "Scale", [["same", "One scale"], ["fit", "Fit each file"]], "scale");
       const corpora = data.corpora.filter((c) => Object.keys(cellsOf(state.contract, c.id)).length);
       const missing = data.corpora.filter((c) => !corpora.includes(c));
       if (!corpora.length) {
@@ -119,12 +120,16 @@
         return points;
       });
       const tops = series.map((s) => 1.04 * Math.max(...Object.values(s).flat().map((p) => p[3])));
-      const { perUnit, heights } = scales(tops, narrow ? { tall: 210, most: 340, least: 40 } : { tall: 300, most: 520, least: 56 });
-      const H = heights.reduce((a, h) => a + h + M.title + M.gap, 0) + M.b;
+      const fit = state.scale === "fit";
+      const shared = scales(tops, narrow ? { tall: 210, most: 340, least: 40 } : { tall: 300, most: 520, least: 56 });
+      const heights = fit ? tops.map(() => (narrow ? 150 : 190)) : shared.heights;
+      const units = tops.map((top, i) => (fit ? heights[i] / top : shared.perUnit));
+      // (wide: a panel shorter than the two lines beside it still leaves them room)
+      const pitch = heights.map((h, i) => M.title + Math.max(h, narrow || i === heights.length - 1 ? 0 : 50) + M.gap);
+      const H = pitch.reduce((a, h) => a + h, 0) + M.b;
       const x = (t) => M.l + ((t - 1) * (W - M.l - M.r)) / (MAX_WORKERS - 1);
       const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "group", "aria-label": `${m.label} by requested workers, ${data.contracts[state.contract].toLowerCase()}` }, wrap);
       const tip = el("div", { class: "cp-tip", role: "status", hidden: true }, wrap);
-      const step = niceStep(perUnit, 40);
       let y0 = 0;
 
       /* A corpus's name, size, and mibz2's figure and lead at `head` workers. */
@@ -153,7 +158,7 @@
       }
 
       corpora.forEach((c, i) => {
-        const points = series[i], top = y0 + M.title, base = top + heights[i];
+        const points = series[i], top = y0 + M.title, base = top + heights[i], perUnit = units[i], step = niceStep(perUnit, 40);
         const y = (v) => base - v * perUnit;
         const path = (ps) => ps.map((p, j) => `${j ? "L" : "M"}${x(p[0]).toFixed(2)},${y(p[1]).toFixed(2)}`).join("");
         const g = svg("g", { class: "cp-facet", tabindex: 0, role: "img", "data-corpus": c.id, "data-base": base, "data-unit": perUnit, "aria-label": `${c.label}, ${c.size}: arrow keys read the measured points` }, s);
@@ -244,7 +249,7 @@
           const line = (dir[0] ? flat.filter((p) => p.d === on.d) : flat.filter((p) => p.t === on.t)).sort((a, b) => (dir[0] ? a.t - b.t : a.v[1] - b.v[1]));
           show(line[Math.max(0, Math.min(line.length - 1, line.findIndex((p) => p.d === on.d && p.t === on.t) + (dir[0] || dir[1])))]);
         });
-        y0 = base + M.gap;
+        y0 += pitch[i];
       });
       for (let t = 1; t <= MAX_WORKERS; t++) {
         if (narrow && t % 5 && t !== 1) continue;
@@ -252,8 +257,9 @@
       }
       svg("text", { x: (M.l + x(MAX_WORKERS)) / 2, y: y0 + 27, class: "cp-axis", "text-anchor": "middle", text: "Requested workers" }, s);
       const counts = measured(state.contract);
-      const said = counts.length === MAX_WORKERS ? "every count from 1 to 20" : `${counts.slice(0, -1).join(", ")} and ${counts.at(-1)} workers`;
-      el("p", { class: "cp-caption", text: `Measured at ${said}, where the markers are; the lines only join them. ${narrow ? `Headline figures are at ${plural(head, "worker")}. ` : ""}Every panel has the same ${m.unit} scale, so its height is its own maximum. Areas overlap from zero and are never added.${state.contract === "whole" && counts.some((t) => t > data.cores) ? ` The step above ${data.cores} workers is the setup, not scaling: up to ${data.cores}, each worker is held to a core of its own, and mibz2's fastest route needs the whole machine.` : ""}${missing.length ? ` Not run yet: ${missing.map((c) => c.label).join(", ")}.` : ""}` }, chartHost);
+      const every = corpora.every((c) => Object.keys(cellsOf(state.contract, c.id)).length === counts.length);
+      const said = !every ? null : counts.length === MAX_WORKERS ? "every count from 1 to 20" : `${counts.slice(0, -1).join(", ")} and ${counts.at(-1)} workers`;
+      el("p", { class: "cp-caption", text: `Measured ${said ? `at ${said}, ` : "only "}where the markers are; the lines just join them. ${narrow ? `Headline figures are at ${plural(head, "worker")}. ` : ""}${fit ? "Each panel has a scale of its own, so don't compare heights between files." : `Every panel has the same ${m.unit} scale, so its height is its own maximum.`} Areas overlap from zero and are never added.${state.contract === "whole" && counts.some((t) => t > data.cores) ? ` The step above ${data.cores} workers is the setup, not scaling: up to ${data.cores}, each worker is held to a core of its own, and mibz2's fastest route needs the whole machine.` : ""}${missing.length ? ` Not run yet: ${missing.map((c) => c.label).join(", ")}.` : ""}` }, chartHost);
       highlight();
     }
 

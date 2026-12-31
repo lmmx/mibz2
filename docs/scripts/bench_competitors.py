@@ -276,9 +276,8 @@ def matrix(data: dict) -> str:
     counts = sorted({int(t) for c in got.values() for f in c.values() for t in f})
     cols = [t for t in COLUMNS if t in counts]
     wide = lambda t: "" if t in NARROW else " cp-wide"  # noqa: E731
-    records = ", ".join(
-        f'<a href="{TREE}/{r}">{"records" if i == 0 else "more"}</a>'
-        for i, r in enumerate(data["records"])
+    records = "records: " + ", ".join(
+        f'<a href="{TREE}/{r}">{i}</a>' for i, r in enumerate(data["records"], 1)
     )
     used = {d for c in got.values() for f in c.values() for cell in f.values() for d in cell} - {US}
     rivals = [f"{d['id']} {d['version']}" for d in data["decoders"] if d["id"] in used]
