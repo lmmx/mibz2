@@ -1,0 +1,14 @@
+id = "decoder-composition--reader-scan-credit"
+holder = "codex"
+instance = "42479758e1b84d8d"
+session = "33cea816c827"
+claimed_at = "2026-12-31T22:45:33+00:00"
+expires = "2027-01-01T00:45:33+00:00"
+owned_paths = ["research/composition-probes/reader-scan-credit/"]
+mechanisms = ["verified-compact-successor"]
+programmes = ["decoder-composition"]
+question = "Can one bounded independently decoded compact successor remove serial Huffman exposure on ordinary v0.5.42 Read while retaining the shipped worker path and exact scan chain? Local only, stop by 00:07 UTC absent material gain."
+draws_on = ["frontier/deltas/2026-12-31-streaming-8gbs-v2-readback.md@c704e5516f9b485b4f3928c1dadb29c3cc532de8"]
+checkpoint = "research/reader-resource-ledger"
+base = "c704e5516f9b485b4f3928c1dadb29c3cc532de8"
+released = false
