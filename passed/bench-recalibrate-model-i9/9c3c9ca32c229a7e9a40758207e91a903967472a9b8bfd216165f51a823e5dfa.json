@@ -1,0 +1,46 @@
+{
+ "at": "2026-12-31T06:02:37Z",
+ "commit": "a11615e7e37ac9175f8be0f583806d9a18fbb3e7",
+ "components": {
+  "bench": "5b101d53714aa9b69e0c945fbc62fe81df49f9acac590d529f9fa7adcfd4d1e6",
+  "build": {
+   "Cargo.lock": "cc908d08e0c0e299f77419d4b629f2f48574a15e",
+   "Cargo.toml": "fbf1a1f4e6182e41423db1e926f13f0d3e65bcae",
+   "benches": "a22d2879f0cfe3f20918740caca569929a016947",
+   "build.rs": "absent",
+   "examples": "f183f85231dd184c19f67151360e8286931a7c99",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7",
+   "src": "ee0d7dafc7208e4f49661285bb23fc626e839777",
+   "tests": "0eba696d163a1c90ce1ec7b238318e60db943fe8"
+  },
+  "definition": "91f274b4b834a40b8981b691d32a359f4c324d9a3c14db3d4d22888e1b274e02",
+  "entry": "e60fcbe93761fcd70a23fc7fd5e953ac201830cb3cdf31a3a0acb69549f942ed",
+  "listed": {
+   "frontier/tools": "fe4015fd5172fb3f516c0a4aabbcc16fd3b938ae1cc036638c0e989760dc7271"
+  },
+  "paths": {
+   "research/cost-map/calibrations": "be6e9cc88a82b55bba1c32f74ccdcfb9369f178e",
+   "research/cost-map/plan.py": "1e51dd134527a916fc9ee6be0e10a17cf18f0fe7",
+   "research/cost-map/recalibration": "736e9ceb63d274097333cc25d7d151e009d417c1",
+   "research/cost-map/results/i9-stage-counters.json": "6af07eca82f504d6599d2d7194129a702d87dd92"
+  },
+  "plan": "absent",
+  "preamble": "d32f9a132c05275bd946abe424bb189d9fe439355d352cb1fc03d6360034ef1e",
+  "queue_rows": "ca8607e44ebbd38d80cd47300d080be8221a2a7e5a7f086663f83ea557dcb3ff",
+  "shared": {
+   ".github/workflows/ab-recipe-validation.yml": "f67df270ed8727d4b770df0734b7c709553edac6",
+   "Cargo.lock": "cc908d08e0c0e299f77419d4b629f2f48574a15e",
+   "Cargo.toml": "fbf1a1f4e6182e41423db1e926f13f0d3e65bcae",
+   "bench/ab_recipe_ci.py": "0edd737e5a8bb76fb0b427737dd98ea7efc63707",
+   "examples/ab.rs": "b0a09e0fe2ddb9c8dc432e3ff5f86df714cd6c18",
+   "frontier/tools/experiment_lifecycle.py": "fab9a8ce231b235e899cedf3b3032c8429b08f42",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7"
+  },
+  "version": 1
+ },
+ "full": false,
+ "key": "9c3c9ca32c229a7e9a40758207e91a903967472a9b8bfd216165f51a823e5dfa",
+ "recipe": "bench-recalibrate-model-i9",
+ "run_id": "52912127484",
+ "run_url": "https://github.com/lmmx/mibz2/actions/runs/52912127484"
+}
