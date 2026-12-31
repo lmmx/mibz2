@@ -150,14 +150,6 @@ def main(dry):
     cases(plan)
     if dry:
         score.measure.prepare_batch(plan)
-        files_for_validate = []
-        for f in m["files"]:
-            if f == CORPUS and not (score.ROOT / f).is_file():
-                alt = score.ROOT / "target/bench-corpora/wikidata.bz2"
-                assert alt.is_file(), f"missing both {CORPUS} and {alt}"
-                files_for_validate.append(str(alt.relative_to(score.ROOT)))
-            else:
-                files_for_validate.append(f)
         subprocess.run(
             [
                 m["ab"],
@@ -173,28 +165,39 @@ def main(dry):
                 "--rounds",
                 str(plan["rounds_per_batch"]),
                 *m["args"],
-                *files_for_validate,
+                *m["files"],
             ],
             check=True,
             cwd=score.ROOT,
         )
-        # Decode every registered input through child.sh (both stock-D and cand-D) and check FNV-1a hashes
+        # Decode every available registered input through child.sh across stock-D, cand-D, and cand-J
         child = m["arms"][0].split("@")[1]
         for arm_name in ("stock-D", "cand-D", "cand-J"):
-            for f in files_for_validate:
+            for f in m["files"]:
                 stem = Path(f).stem
+                if not (score.ROOT / CORPUS).is_file() and stem in ("wikidata", "wikidata-x4"):
+                    print(f"no {CORPUS}: {f} not decoded")
+                    continue
                 out = subprocess.check_output(
-                    [child, "child", arm_name, "4", f],
+                    [child, "child", arm_name, "10", f],
                     cwd=score.ROOT,
                     text=True,
                 ).strip()
                 rec = json.loads(out.splitlines()[-1])
                 assert rec["hash"] == score.OUTPUT[stem], (arm_name, f, rec)
-                assert rec["err"] == "" and rec["wall"] > 0, (arm_name, f, rec)
-        print("dry validation OK: all 4 arms built (D & J), ab validate run passed, all 9 corpora hash-verified across stock-D, cand-D, and cand-J")
+                assert rec["err"] == "" and rec["wall"] > 0 and rec["cpu"] > 0, (arm_name, f, rec)
+        print(
+            "bench-streaming-8gbs-i9:",
+            score.coop.registration_digest(plan),
+            "dry run OK",
+        )
     else:
-        print("schema + pin + synthetic scorer validation OK")
+        print(
+            "bench-streaming-8gbs-i9:",
+            score.coop.registration_digest(plan),
+            "smoke OK",
+        )
 
 
 if __name__ == "__main__":
-    main("--dry" in sys.argv[1:])
+    main(sys.argv[1:] == ["--dry"])

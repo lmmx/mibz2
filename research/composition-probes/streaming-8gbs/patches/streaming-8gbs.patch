@@ -32,7 +32,7 @@ index 2861236f7..e2fb62c01 100644
      /// sound one is known
      ///
 diff --git a/src/open.rs b/src/open.rs
-index f42e6d41c..339628d9e 100644
+index 3a217af54..d017dc22c 100644
 --- a/src/open.rs
 +++ b/src/open.rs
 @@ -883,6 +883,48 @@ impl Kernel {
@@ -115,10 +115,10 @@ index f42e6d41c..339628d9e 100644
  
  /// Research only (`mtf-fold`): the open kernel's first pass fed by the decoupled L1d-batched
 diff --git a/src/open/out_tail_tour.rs b/src/open/out_tail_tour.rs
-index 7844fc1c2..e9c053de0 100644
+index c2aad53b4..b32a38986 100644
 --- a/src/open/out_tail_tour.rs
 +++ b/src/open/out_tail_tour.rs
-@@ -174,12 +174,11 @@ impl<'a, const FUSED: bool> PageSettlement<'a, FUSED> {
+@@ -198,12 +198,11 @@ impl<'a, const FUSED: bool> PageSettlement<'a, FUSED> {
      }
  
      #[inline]
@@ -133,7 +133,7 @@ index 7844fc1c2..e9c053de0 100644
      }
  
      #[inline(never)]
-@@ -955,9 +954,43 @@ impl Arena {
+@@ -979,9 +978,43 @@ impl Arena {
              return SettleOutcome::NotApplied;
          }
          kernel_hit!(WalkSettle);
@@ -178,7 +178,7 @@ index 7844fc1c2..e9c053de0 100644
      }
  
      #[allow(clippy::too_many_arguments)]
-@@ -1123,7 +1156,7 @@ impl Arena {
+@@ -1147,7 +1180,7 @@ impl Arena {
  
      /// Modes 2 & 3: Direct zero-copy hoisted spelling + packed-`u16` evac + local 8 KiB settlement.
      #[allow(clippy::too_many_arguments)]
@@ -187,7 +187,7 @@ index 7844fc1c2..e9c053de0 100644
          &mut self,
          links: &mut [u32],
          root: u32,
-@@ -1135,11 +1168,11 @@ impl Arena {
+@@ -1159,11 +1192,11 @@ impl Arena {
          out: &mut Vec<u8>,
          rle_runs: &mut Vec<Run>,
          k: Kernels,
@@ -201,7 +201,7 @@ index 7844fc1c2..e9c053de0 100644
          };
          let back_top = n - num_pages * U16_PAGE_BYTES;
          let mut st = PageSettlement::<FUSED>::new(k, rle_runs);
-@@ -1157,8 +1190,13 @@ impl Arena {
+@@ -1181,8 +1214,13 @@ impl Arena {
              out,
              links,
          ) {
@@ -217,7 +217,7 @@ index 7844fc1c2..e9c053de0 100644
          }
      }
  
-@@ -1369,7 +1407,7 @@ impl Arena {
+@@ -1636,7 +1674,7 @@ impl Arena {
          n: usize,
          out: &mut Vec<u8>,
          links: &mut [u32],
@@ -226,7 +226,7 @@ index 7844fc1c2..e9c053de0 100644
          let mut d = 0usize;
          for (idx, &seg) in path.iter().enumerate() {
              let mut p = seg_head[seg];
-@@ -1864,7 +1902,7 @@ fn spell_evac_u16_settle<const FUSED: bool>(
+@@ -2176,7 +2214,7 @@ fn spell_evac_u16_settle<const FUSED: bool>(
      long: &[u8],
      raw_n: usize,
      out: &mut Vec<u8>,

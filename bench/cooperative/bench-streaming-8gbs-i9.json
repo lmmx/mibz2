@@ -4,12 +4,12 @@
   "investigation": "explore--streaming-8gbs",
   "investigation_budget_seconds": 3000,
   "roles": {
-    "baseline": "1cdfa0422c28b85cec2715611ad5e223033d6a3e",
-    "candidate": "5bff4c908144222c5f65d39f07fcd4dc36c32514"
+    "baseline": "15d3d5821b89e5ee11a82313d74577af9e9741e8",
+    "candidate": "521b7fcb80b53852313b6d03cbb2d3ae08e84f25"
   },
   "question": "On the i9-10900K at unrestricted 10 threads, does the unified progressive StreamPool with joined::Front zero-truncate queues-in-out overlay, FallbackGate(6), single-pass MachineCache, and parallel EOF buffer teardown accelerate the ordinary public streaming reader (BzReader::parallel via std::io::Read, ab arm mibz2) on Wikidata x1 toward 8.00 GB/s (<= 26.21 ms) without material regressions on Wikidata or breadth guards or peak RSS?",
   "decision_rule": "One attempt, no repeats. Scored by i9/score.py on ordinary streaming wall time: per round log(cand/stock), geometric mean, 95% t interval over 16 eight-round balanced cycles (df=15, t=2.131450), in both default (D) and JCC32 (J) layouts and pooled. Candidate is faster if wikidata mean < 1 in both layouts and pooled 95% CI lies below 1 (with reached_8gbs recorded against 8.00 GB/s). Wikidata guards (wikidata-x4, wikidata-h06) must not lose beyond noise (pooled CI low > 1). Secondary breadth guards (text, runs, pattern, records, random, onebyte) are assessed proportionately: minor variance <= 3% passes cleanly, 3-5% is annotated as a proportionate trade-off when Wikidata gains >= 15%, and material regression > 5% beyond 95% CI or peak RSS > 1.10x triggers LOSS for owner judgment.",
-  "note": "Exact released v0.5.41 (1cdfa0422) vs unified progressive streaming candidate (1cdfa0422 + patches/streaming-8gbs.patch, identical to 5bff4c908) on the ordinary public streaming reader (ab arm mibz2). C4 fresh whole-output (decode_parallel / src/placed/contiguous.rs) is completely untouched. Both arms are ordinary default release builds in default (D) and JCC32 (J) branch-alignment layouts. See research/composition-probes/streaming-8gbs/HANDOFF.md.",
+  "note": "Exact 0.5.42 master baseline (15d3d5821, 0 diff vs 970c8c7c5 in src/Cargo and 0 diff vs released v0.5.41 e29814536 across the streaming path) vs unified progressive streaming candidate (15d3d5821 + patches/streaming-8gbs.patch, identical to 521b7fcb8) on the ordinary public streaming reader (ab arm mibz2). C4 fresh whole-output (decode_parallel / src/placed/contiguous.rs) is untouched. Both arms are ordinary default release builds in default (D) and JCC32 (J) layouts. See research/composition-probes/streaming-8gbs/HANDOFF.md.",
   "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
   "jcc32": "-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp",
   "prediction": {
@@ -32,10 +32,10 @@
     ]
   },
   "sources": {
-    "research/composition-probes/streaming-8gbs/patches/streaming-8gbs.patch": "d4d77b796955dbbffbbdfe6cf223a44bc77c2708d023d43659663b3d6bfe9e33",
-    "research/composition-probes/streaming-8gbs/i9/arms.py": "25b922a64a631d2855946be09176ac43b9d714d9020ec9bcaaef0d6829cd39fc",
-    "research/composition-probes/streaming-8gbs/i9/score.py": "c99371ab87ebbc8ec61f54f40a8b997e79c51f59a2a1b9f47ab9c5027524472b",
-    "research/composition-probes/streaming-8gbs/i9/validate.py": "0bd4df7f011a8326b0dfce13284a98a9bdc6e5bae90c6c446487e471b876e22c"
+    "research/composition-probes/streaming-8gbs/patches/streaming-8gbs.patch": "97cffaf75359712a2029fab8a6ba8c70e310fafe86d3fdbdec19faa0e2cdf986",
+    "research/composition-probes/streaming-8gbs/i9/arms.py": "eaec5a9e5717b21246822a2f2e36ba1a457a47f2a12db1d547438216b8ac9011",
+    "research/composition-probes/streaming-8gbs/i9/score.py": "71e25816b1839e70a7e3f2c15512660384b5f5f5cbfddefa87f3825f77229fe6",
+    "research/composition-probes/streaming-8gbs/i9/validate.py": "4eedf68a005d3ba1dfc7975d2d03e6b1f03aed1f6f8c0e3f25a0a750c5f7b3fc"
   },
   "batches": 4,
   "rounds_per_batch": 32,

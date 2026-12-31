@@ -96,10 +96,13 @@ Five resource-directed structural levers derived from the frozen ledger (`457c18
 
 ### Pinned Registration & Dry Validation
 - **Cooperative plan:** `bench/cooperative/bench-streaming-8gbs-i9.json`
-- **Baseline:** exact `v0.5.41` (`1cdfa0422c28b85cec2715611ad5e223033d6a3e`), arms `stock-D` & `stock-J`
-- **Candidate:** `1cdfa0422` + `research/composition-probes/streaming-8gbs/patches/streaming-8gbs.patch` (identical to `5bff4c908144222c5f65d39f07fcd4dc36c32514`), arms `cand-D` & `cand-J`
+- **Release baseline verification:**
+  - Exact released `v0.5.41` tag commit: `e29814536da3d462767b2eb2032c88b2379842aa` (`0` diff vs `1cdfa0422` in `src/`, `Cargo.toml`, `Cargo.lock`).
+  - Current `0.5.42` master baseline (`15d3d5821b89e5ee11a82313d74577af9e9741e8`): `0` diff vs `970c8c7c5` (0.5.42 candidate) in `src/`, `Cargo.toml`, `Cargo.lock`, and `0` diff vs `v0.5.41` (`e29814536`) across the streaming path (`src/read.rs`, `src/pooled/`, `src/stream.rs`, `src/parallel.rs`, `src/joined/`).
+- **Baseline arms:** `stock-D` & `stock-J` built from `15d3d5821b89e5ee11a82313d74577af9e9741e8`
+- **Candidate arms:** `cand-D` & `cand-J` built from `15d3d5821` + `research/composition-probes/streaming-8gbs/patches/streaming-8gbs.patch` (identical to `521b7fcb8`)
 - **Measured contract:** `ab child mibz2 10 <file>` (ordinary public streaming `BzReader::parallel` via `std::io::Read`, reading each `.bz2` file from page cache, unrestricted 10 threads, `--unpinned --prespin-ms 100 --settle 0 --sysfs-state`).
-- **9 pinned inputs:** `wikidata` (primary target, `8.00 GB/s` / `<= 26.21 ms`), `wikidata-x4` & `wikidata-h06` (Wikidata multi-copy & distinct-window guards), and 6 breadth guards (`text`, `runs`, `pattern`, `records`, `random`, `onebyte`) assessed proportionately by `i9/score.py`.
+- **9 pinned inputs:** `wikidata` (primary target, `8.00 GB/s` / `<= 26.21 ms`), `wikidata-x4` & `wikidata-h06` (Wikidata multi-copy & distinct-window guards), and 6 breadth guards (`text`, `runs`, `pattern`, `records`, `random`, `onebyte`) assessed proportionately by `i9/score.py` (which also reports `cpu_ms`, `cpu_occupancy = cpu/wall`, and `drop_ms`).
 
 ### Commands to Run on the Physical i9-10900K
 

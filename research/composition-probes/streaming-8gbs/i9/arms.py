@@ -16,7 +16,9 @@ import tempfile
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
-BASE = "1cdfa0422c28b85cec2715611ad5e223033d6a3e"
+# Current 0.5.42 master baseline (15d3d5821): 0 diff vs 970c8c7c5 (0.5.42 candidate) in src/Cargo,
+# and 0 diff vs exact released v0.5.41 (e29814536) across the streaming path (read.rs, pooled/, stream.rs, parallel.rs, joined/).
+BASE = "15d3d5821b89e5ee11a82313d74577af9e9741e8"
 COMPILER = "rustc 1.99.1 (58cf8f9c3 2026-10-13)"
 JCC32 = "-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp"
 SOURCES = [
@@ -30,8 +32,8 @@ SOURCES = [
     "benches",
 ]
 IDENTITY = {
-    "stock": "580b10d910f7ea3f73c38c25bc8e2f678f6a2a109a5c41623540734725676617",
-    "cand": "e48f2c4c2bee22f71b70ff9f4e70c4a5968b4c711f0648f888aae3bec0d64274",
+    "stock": "6835a5e5aa47cfb0806557465317b75218592ba210703ad17dfdca02e9e7ae39",
+    "cand": "ba7a9dcc859f58925c5ade9d103226175fc487095ab762cf6311e741d8791ca7",
 }
 
 WIKIDATA = "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915"
@@ -143,22 +145,14 @@ def build(arm, cache):
     stamp.write_text(made_from + sha256(exe.read_bytes()))
 
 
-def find_wikidata():
-    for rel in ("corpora/wikidata.bz2", "target/bench-corpora/wikidata.bz2"):
-        p = ROOT / rel
-        if p.is_file():
-            return p
-    return None
-
-
 def joined():
-    path = find_wikidata()
-    if path is None:
+    path = ROOT / "corpora/wikidata.bz2"
+    if not path.is_file():
         print("arms.py: no corpora/wikidata.bz2, so no wikidata-x4", file=sys.stderr)
         return None
     one = path.read_bytes()
     if sha256(one) != WIKIDATA:
-        sys.exit("arms.py: wikidata.bz2 is not the registered corpus")
+        sys.exit("arms.py: corpora/wikidata.bz2 is not the registered corpus")
     return one * 4
 
 

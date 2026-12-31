@@ -74,6 +74,9 @@ def table(plan, batches):
         wall = s.get("wall")
         if type(wall) not in (int, float) or not math.isfinite(wall) or wall <= 0:
             raise ValueError(f"missing or impossible wall: {s}")
+        cpu = s.get("cpu")
+        if type(cpu) not in (int, float) or not math.isfinite(cpu) or cpu <= 0:
+            raise ValueError(f"missing or impossible cpu: {s}")
         last_byte = s.get("last_byte_s")
         if last_byte is not None and (
             type(last_byte) not in (int, float)
@@ -98,10 +101,14 @@ def compare(cells, stem, new="cand", old="stock"):
     def rss(kind):
         return max(s["rss_kb"] for x in "DJ" for s in cells[stem, f"{kind}-{x}"])
 
+    def cpu_med(kind):
+        return median(s["cpu"] for x in "DJ" for s in cells[stem, f"{kind}-{x}"])
+
     return {
         **{x: interval(v) for x, v in logs.items()},
         "pooled": interval([fmean(v) for v in zip(*logs.values())]),
         "peak_rss": rss(new) / rss(old),
+        "cpu_ratio": round(cpu_med(new) / cpu_med(old), 4),
     }
 
 
@@ -156,6 +163,27 @@ def score(plan, batches):
         for k in KINDS
         for x in "DJ"
     }
+    cpu_ms = {
+        f"{s} {k}-{x}": round(1000.0 * median(r["cpu"] for r in cells[s, f"{k}-{x}"]), 3)
+        for s in stems
+        for k in KINDS
+        for x in "DJ"
+    }
+    cpu_occupancy = {
+        f"{s} {k}-{x}": round(median(r["cpu"] / r["wall"] for r in cells[s, f"{k}-{x}"]), 3)
+        for s in stems
+        for k in KINDS
+        for x in "DJ"
+    }
+    drop_ms = {
+        f"{s} {k}-{x}": round(
+            1000.0 * median(r["wall"] - (r.get("last_byte_s") or r["wall"]) for r in cells[s, f"{k}-{x}"]),
+            3,
+        )
+        for s in stems
+        for k in KINDS
+        for x in "DJ"
+    }
     primary_gbs = {
         f"{k}-{x}": round(PRIMARY_BYTES / 1e9 / median(r["wall"] for r in cells[PRIMARY, f"{k}-{x}"]), 3)
         for k in KINDS
@@ -170,6 +198,9 @@ def score(plan, batches):
         "material_memory_losses": material_rss,
         "proportionate_notes": proportionate_notes,
         "wall_ms": wall_ms,
+        "drop_ms": drop_ms,
+        "cpu_ms": cpu_ms,
+        "cpu_occupancy": cpu_occupancy,
         "ratios": {f"{s} cand/stock": c for s, c in rows.items()},
     }
 
