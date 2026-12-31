@@ -81,6 +81,7 @@ gzip -n "$work"/samples.jsonl
 bash "$p"/rss.sh "${bins[@]}" > "$work"/rss.txt 2> "$work"/rss-launcher.txt
 cp "$p"/summary.py "$work/"
 python3 "$work"/summary.py
+python3 "$p"/coverage.py "$work"/tested/src "${fp[0]}" "$work"/raw > "$work"/coverage.txt
 ```
 
 The Release and JCC32 binaries are separate fat-LTO builds. The paired

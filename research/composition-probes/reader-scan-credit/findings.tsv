@@ -1,0 +1,5 @@
+kind	statement	evidence	assumptions
+observation	On i9 v0.5.42 x4 clocks, six spelling workers used 705 CPU-ms, scanner 135.56, caller 16.65 and a residual thread 8.81 in 139.46 ms.	ledger.txt, recalibrate-model/run-20261231T132505Z on evidence 9aec343acfc5	Preloaded Cursor and line-touching fill_buf, 36 calls, residual consistent with feeder
+observation	Through EOF accounts for 0.397 of 1.179 ms paired mean x1 saving in #4229. Both historic attempts slowed text through EOF.	ledger.py, ledger.txt, receipts/3f8d18710709.json, receipts/7cd5ba61c667.json	Ordinary File Read D+J paired differences, 10T i9, including hash
+obstruction	A checked compact successor accepted 49.87% of x1 compact bytes but took 1.699 times stock scan time. No material x1 gain in either file-reader layout.	FORECAST.md, scan.txt, summary.txt, successor.patch at c3e5143fb	Resident scan and public file reader are separate local screens. No physical qualification.
+unknown	The registered preloaded lent control changes source, serial preload, delivery and backpressure together. It cannot identify recoverable copy time.	README.md, ledger.txt	No arm holding all but copy fixed

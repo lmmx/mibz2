@@ -1,0 +1,12 @@
+input T probes searched_bytes copied_bytes sent accepted accepted_bytes cmp
+wikidata 2 0 0 0 0 0 0 equal
+text 10 8 985800 131072 1 0 0 equal
+records 10 3 393204 0 0 0 0 equal
+random 10 3 393204 0 0 0 0 equal
+pattern 10 0 0 0 0 0 0 equal
+runs 10 0 0 0 0 0 0 equal
+onebyte 10 0 0 0 0 0 0 equal
+wikidata 10 119 15442536 6586193 117 116 12277728 equal
+wikidata-h06 10 69 9004328 8839752 68 67 12304380 equal
+wikidata-x4 10 474 61565188 26888978 467 463 49296372 equal
+wikidata-distinct 10 1499 196342760 191834764 1499 1469 266463631 equal

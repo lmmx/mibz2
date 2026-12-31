@@ -77,6 +77,19 @@ separate observations under variable host load. No subtraction across
 the two runs estimates a saving. Only the public reader includes real
 feeder seams, order, worker interference, consumption and teardown.
 
+There is a useful conditional price for this failure. Use the
+[release memory-mode magic scan](../../cost-map/calibrations/v0.5.42/calibration.json)
+at .306 ns per input byte as a proxy. The x1 probes alone then cost
+about 4.71 CPU-ms. This consumes most of the forecast's entire 3–6 ms
+allowance for coordination, probing, copies and imbalance. Even the
+optimistic [pair matching model](pairs.py) with free tiny blocks yields
+only 46.63% overlap at equal cost per symbol. On 33.89 ms of scanner
+demand, attaining the 15% scan gate would leave about
+(0.4663 − 0.15) × 33.89 − 4.71 = 6.01 ms for all remaining costs,
+or 51 microseconds per accepted helper block. This is a sensitivity
+calculation using two different profiles. No VM microsecond is priced
+as an i9 microsecond.
+
 ## Public file reader
 
 All 592 original timing rows are in [samples.jsonl.gz](samples.jsonl.gz).
@@ -100,7 +113,7 @@ No x1 timing gate passed. The threshold was at least 8% less elapsed
 and through-EOF time in both layouts, each pooled upper bound below
 one, backed by x4, h06 and distinct. X1 EOF was .978 in D and 1.000
 in J. X4 had slightly lower CPU at the point estimate but later EOF.
-The 10T text direction is encouraging in both layouts. Its wall and
+The 10T text points are faster in both layouts. Its wall and
 EOF intervals include parity. Neither h06 nor distinct confirms the
 prior throughput opportunity. No positive composition claim survives.
 Keep the existing decoder for all of them.
@@ -143,3 +156,68 @@ There was no timing-row rejection or replacement. The ordinary x1 and
 x4 points fall in the wide local .97–1.12 forecast but the required
 transfer signal failed. The physical 35.3–38.0 ms x1 and 124–135 ms
 x4 forecasts remain **untested**. They do not describe measured i9 gains.
+
+### Peak memory
+
+The initial timing run completed all 592 children. Its first summary
+command ran before corrected memory data existed. The raw timing rows
+were retained intact. Of the original peaks, 520 equal the launcher's
+274452 KiB high-water mark and another 54 equal an earlier 56568 KiB
+step. The [precommitted correction](MEMORY.md) at 198eaf91c replaces
+only the memory column. All 592 [replacement records](rss.txt) match
+the original order, arms, output lengths and hashes. The [launcher](rss-launcher.txt)
+reported at most 2052 KiB in the audit and the smallest child was
+8064 KiB. No new timing result entered the comparison.
+
+|workload|peak MiB at 10T, stock → test|change MiB|
+|---|---:|---:|
+|x1|63.336 → 57.453|−5.883|
+|x4|69.520 → 68.863|−0.656|
+|h06|62.398 → 64.453|+2.055|
+|distinct|140.461 → 142.078|+1.617|
+|text|66.695 → 67.473|+0.777|
+
+The only peak increase above 10% was **h06 2T**, 26.145 → 29.141 MiB
+(+11.46%, +2.996 MiB, D and combined maximum). The helper is inactive
+at two workers. Keep the observation without attributing it to the
+helper. The apparently lower pooled x1 peak also depends on layout.
+D increased by .992 MiB and J decreased by 6.941 MiB. No per-process
+increase approached 64 MiB. The [allocation review](REVIEW.md) covers
+the single pending request and bounded scratch. Memory alone offers
+no reason to adopt a slower scanner.
+
+### Did the ordinary reader use the helper?
+
+[One untimed pass](coverage.txt) counted requests and acceptances on
+the public file path. The [diagnostic copy](coverage.py) adds counters
+and prints them at drop. It leaves the four timed executables intact.
+All ten 10T outputs and the 2T x1 control matched the stock bytes again.
+Counts may vary with feeder boundaries.
+
+|input|sent → accepted|accepted compact bytes|compressed MB copied|
+|---|---:|---:|---:|
+|x1|117 → 116|12,277,728 (49.15%)|6.59|
+|x4|467 → 463|49,296,372 (49.34%)|26.89|
+|h06|68 → 67|12,304,380 (49.26%)|8.84|
+|distinct|1,499 → 1,469|266,463,631|191.83|
+|text|1 → 0|0|.13|
+
+Actual seams cost few x1 hits versus the resident screen. Distinct
+accepted work on 1,469 of 3,532 blocks, yet gave a 1.004 wall point.
+Text scanned .99 MB for prospective starts and got no useful result
+from its one request in this check. The apparent time reduction on
+text cannot be credited to successful offload. Records and random
+searched but sent nothing. Pattern, runs, onebyte and 2T x1 did no
+prospective search. This is coverage evidence, with no timing use.
+
+## Decision
+
+Preserve v0.5.42 unchanged. Search already consumes most of the
+forecast's overhead allowance at the proxy price. A second private
+decoder puts a blocking receive before each accepted block. The best
+steady rate with the remaining worker demand is only 7.14 GB/s on
+the measured six-worker profile. More lookahead or extra storage would
+need independent evidence of cheaper serial service and bounded live
+bytes before any physical comparison. An 8 GB/s proposal would also
+need to remove worker work. No credible material gain remains for this
+construction. No production or queue action follows.
