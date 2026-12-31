@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-recalibrate-model-i9/20261231T065531Z-5da18324bdb9",
+ "ended_at": "2026-12-31T07:03:35Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-recalibrate-model-i9-20261231T065520Z.log",
+ "outcome": "passed",
+ "pin": "5da18324bdb95eb75494b29df9fb5fa388510fc7",
+ "recipe": "bench-recalibrate-model-i9",
+ "schema": 1,
+ "started_at": "2026-12-31T06:55:31Z"
+}
