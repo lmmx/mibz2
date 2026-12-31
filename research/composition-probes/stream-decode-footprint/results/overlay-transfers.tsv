@@ -1,0 +1,6 @@
+case	cores	mapping	fills	writebacks
+overlay	10	cold	281712	13596
+overlay	10	shared	62174	62062
+overlay	10	equal	70582	70100
+overlay	10	stagger	57008	56927
+overlay	10	stream	64780	63992
