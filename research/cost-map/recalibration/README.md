@@ -23,8 +23,9 @@ file there is rewritten. Older folders are history: they are compared with, neve
   executed code came from, with functions inlined into it and files it includes, such as assembly. If one
   of them differs between the calibrated commit and the release, or the default features, dependencies,
   profiles, build script or toolchain do, the stage's price has lapsed. A changed file that no stage lists
-  lapses every stage, tests apart: it is compiled in, and what it steers is not known. This errs towards
-  measuring: a comment in `open.rs` counts as a change.
+  lapses every stage, tests apart: it is compiled in, and what it steers is not known. So does a file of
+  `other_overhead`'s, on that route: allocation, routing and scheduling move other stages' costs, and a page
+  fault is in no ledger. This errs towards measuring: a comment in `open.rs` counts as a change.
 - **Counts** lapse where two ledgers differ by more than chance: 1% at one thread, 10% where threads share
   the blocks out. A stage whose work changed has lost its price too, whatever its files say. `plan` refuses
   a release that has no ledger.
@@ -58,10 +59,12 @@ into a stage. If over 1% of a route falls in code that `stages.py` has no rule f
    decoder, so this tests the sampling itself. Every group must be within 2 points of the counters' share.
    One allowance was fixed before any i9 run: the counters included the libc calls a stage made, and a
    sample in libc does not say who called. So groups may fall short by as much as libc took in all, if that
-   is at most 10%. No group may exceed its share by more than the 2 points.
+   is at most 6%. No group may exceed its share by more than the 2 points.
+
+`memory` has no December counters, so its split rests on the other routes' agreement.
 
 Unless that verdict is `AGREES`, the calibration is marked `provisional`, and it is never the page's default.
-The run is void if `perf` could not see the kernel or lost over 1% of its samples. `publish` refuses a
+The run stops at once without the hardware counters. It is void if `perf` could not see the kernel or lost over 1% of its samples. `publish` refuses a
 machine other than the i9-10900K, or one without the hardware counters.
 
 ## What the figures say

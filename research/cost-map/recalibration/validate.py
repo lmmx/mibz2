@@ -48,7 +48,7 @@ def main() -> None:
             for tag in (target, reference):
                 tree = measure.build(tag, work / "trees")
                 run = measure.Runner(work, files, None, 0)
-                for m in names if tag == target else [m for m in names if m in measure.PLAN["reference_modes"]]:
+                for m in names if tag == target else measure.reference_modes(names):
                     run.check(measure.sh(*run.command(tree, m, "x1")), "x1")
                     print(f"{tag} {m}: the pinned output", flush=True)
         finally:

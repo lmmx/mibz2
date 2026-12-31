@@ -19,6 +19,7 @@ import stages
 KERNEL = 1 << 63
 HEAD = re.compile(r"^\s*(?P<comm>.+?)\s+(?P<tid>-?\d+)\s+(?P<time>\d+\.\d+):\s+(?:(?P<period>\d+)\s+)?(?P<event>\S.*?):\s*$")
 MMAP = re.compile(r"PERF_RECORD_MMAP2? -?\d+/-?\d+: \[(0x[0-9a-f]+)\((0x[0-9a-f]+)\) @ (0x[0-9a-f]+|0) .*?\]: (\S+) (.*)$")
+LOST = re.compile(r"PERF_RECORD_LOST\w*\s+lost (\d+)")
 SYSTEM = re.compile(r"(libc|libm|libgcc_s|libpthread|ld-linux|ld-)[-.\w]*\.so|\[vdso\]")
 FRAME = re.compile(r"^\s+([0-9a-f]+)(?:\s|$)")
 
@@ -118,7 +119,7 @@ def samples(lines, binary: Binary, calls) -> dict:
             elif m and SYSTEM.match(Path(m.group(5)).name):
                 binary.libc.append((int(m.group(1), 16), int(m.group(1), 16) + int(m.group(2), 16)))
             elif "PERF_RECORD_LOST" in line:
-                lost += 1
+                lost += int(m.group(1)) if (m := LOST.search(line)) else 1  # (one record stands for many samples)
             continue
         frame = FRAME.match(line)
         if frame and head is not None:
@@ -182,7 +183,7 @@ def with_includes(files: list[str], tree: Path) -> list[str]:
             seen.add(f)
             if f.endswith(".rs"):
                 here = Path(f).parent
-                todo += [str(here / x) for x in INCLUDE.findall((tree / f).read_text()) if not test_file(x)]
+                todo += [str(here / x) for x in INCLUDE.findall((tree / f).read_text()) if x.endswith((".rs", ".s")) and not test_file(x)]
     return sorted(seen)
 
 

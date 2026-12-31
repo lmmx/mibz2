@@ -247,6 +247,25 @@ def test_a_file_no_stage_lists_lapses_every_stage() -> None:
     assert got["measure"] == EVERY and all(e["applies"] == [] for e in got["modes"].values())
 
 
+def test_code_that_steers_the_others_lapses_its_whole_route() -> None:
+    docs = small_docs()
+    docs["v0.5.41"]["ledger"]["modes"]["whole"]["files"]["other_overhead"] = ["src/demand_zero.rs"]
+    for m in ("one", "stream", "memory"):
+        docs["v0.5.41"]["ledger"]["modes"][m]["files"] = {"induction": ["src/open.rs"], "magic_scan": ["src/pooled.rs"]}
+    got = ask(docs, ["src/demand_zero.rs"])
+    assert got["measure"] == ["whole"] and got["modes"]["whole"]["applies"] == []
+
+
+def test_a_lost_record_counts_its_samples() -> None:
+    lines = ["w 8 1.0: PERF_RECORD_LOST lost 34", "w 8 1.0: PERF_RECORD_LOST_SAMPLES lost 6"]
+    assert attribute.samples(lines, Fake(), [(0, 1, 1.0)])["lost"] == 40
+
+
+def test_the_reference_is_sampled_whatever_is_measured() -> None:
+    assert measure.reference_modes(["whole", "memory"]) == ["whole"]
+    assert measure.reference_modes(["memory"]) == measure.PLAN["reference_modes"]
+
+
 def test_changed_work_lapses_a_price_whatever_the_files_say() -> None:
     docs = small_docs()
     docs["v0.5.42"]["ledger"]["modes"]["one"]["stages"]["magic_scan"]["instructions"] = [3000, 3000]
@@ -277,6 +296,8 @@ def test_the_held_ledger_catches_the_assembly_and_the_unlisted() -> None:
         assert "joined_front" in ask(docs, [f])["modes"]["whole"]["invalidated"], f
     for f in ("src/whole.rs", "src/placed.rs"):
         assert ask(docs, [f])["measure"] == EVERY, f
+    for f in ("src/demand_zero.rs", "src/placed/contiguous/budget.rs", "src/placed/contiguous.rs", "src/coop.rs", "src/parallel.rs"):
+        assert "spelling" in ask(docs, [f])["modes"]["whole"]["invalidated"], f
 
 
 def test_published_ledgers_match_their_tags() -> None:

@@ -76,8 +76,9 @@ def assess(target: str, docs: dict, changed=changed_since) -> dict:
     """By mode: the calibration it would start from, what of it `target` invalidates, and whether to measure.
 
     A stage's price and timing lapse if a source of its code changed, or the build, or a file of the
-    decoder that no stage lists (it is compiled in, and what it steers is not known), or if the two
-    ledgers count different work for it. An unlisted file lapses every stage."""
+    decoder that no stage lists, or if the two ledgers count different work for it. An unlisted file lapses
+    every stage, and so does one of `other_overhead`'s on its route: that code allocates, routes and
+    schedules, so it steers what the other stages cost, page faults among it, which no ledger counts."""
     if "ledger" not in docs.get(target, {}):
         raise SystemExit(f"{target} has no ledger, and a price is not said to apply without it: just recalibrate-ledger {target}")
     out: dict = {"target": target, "modes": {}, "measure": []}
@@ -92,6 +93,7 @@ def assess(target: str, docs: dict, changed=changed_since) -> dict:
         files, build = changed(cal["commit"], target)
         files = {f for f in files if not attribute.test_file(f)}
         unlisted = files - {f for m in led["modes"].values() for fs in m["files"].values() for f in fs}
+        steers = files & set(led["modes"][mode]["files"].get("other_overhead", []))
         now = docs[target]["ledger"]["modes"][mode]["stages"]
         total = sum(c["instructions"][1] for c in now.values())
         work = ledgers.changed(led, docs[target]["ledger"]).get(mode, {})
@@ -100,7 +102,7 @@ def assess(target: str, docs: dict, changed=changed_since) -> dict:
         for s in {**shares, **work}:
             sources = led["modes"][mode]["files"].get(s, [])
             # (a stage that the ledger's route did not run has no sources there: any change counts)
-            hit = unlisted | (files & set(sources) if sources else files if s not in ("libc", "driver") else set())
+            hit = unlisted | steers | (files & set(sources) if sources else files if s not in ("libc", "driver") else set())
             if hit or build or s in work:
                 share = shares.get(s, 0.0)
                 if s in work:  # its old share says little of it now

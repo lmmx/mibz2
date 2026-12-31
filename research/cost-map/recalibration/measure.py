@@ -154,6 +154,12 @@ def count(work: Path, files: dict[str, Path]) -> dict[str, dict[str, int]]:
     return {name: model.sum_counts(sh(prog, path), path.stat().st_size) for name, path in files.items()}
 
 
+def reference_modes(modes: list[str]) -> list[str]:
+    """The routes the reference is sampled on: those measured that it has counters for, or all of them if
+    none is, since the sampling is tested in every run."""
+    return [m for m in PLAN["reference_modes"] if m in modes] or list(PLAN["reference_modes"])
+
+
 def perf_can(perf: str, event: str) -> bool:
     r = subprocess.run([perf, "stat", "-e", event, "true"], capture_output=True, text=True)
     return r.returncode == 0 and "<not supported>" not in r.stderr and "<not counted>" not in r.stderr
@@ -191,6 +197,7 @@ class Runner:
         text = sh(self.perf, "record", "-q", *select, "-F", HZ, "-k", "CLOCK_MONOTONIC", "-g", "-o", data, "--", *self.command(tree, mode, file))
         calls = self.check(text, file)
         binary.maps.clear()
+        binary.libc.clear()
         with subprocess.Popen([self.perf, "script", "-i", str(data), "--ns", "--show-mmap-events", "--show-lost-events", "-F", "comm,tid,time,period,event,ip"],
                               stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True) as p:
             got = attribute.samples(p.stdout, binary, calls)
@@ -235,6 +242,7 @@ def main() -> None:
     ap.add_argument("--work", type=Path, default=ROOT / "target/recalibrate-model")
     ap.add_argument("--rounds", type=int, default=PLAN["rounds"])
     ap.add_argument("--settle", type=float, default=PLAN["settle_s"])
+    ap.add_argument("--rehearse", action="store_true", help="go on without hardware counters")
     ap.add_argument("--perf", default=shutil.which("perf"))
     args = ap.parse_args()
     modes = list(PLAN["modes"]) if args.modes == "all" else args.modes.split("+")
@@ -259,6 +267,8 @@ def main() -> None:
             passes[name] = events
     if absent:
         print("not counted here:", "; ".join(absent), flush=True)
+        if not args.rehearse:
+            raise SystemExit("VOID: the hardware counters are not all here, and such a run cannot be published (--rehearse runs it anyway)")
     meta = {
         "schema": 1,
         "target": args.target, "target_commit": commit_of(args.target),
@@ -278,7 +288,7 @@ def main() -> None:
     for r in range(args.rounds):
         jobs = [(args.target, m, p) for m in modes for p in ("wall", *passes)]
         if r < PLAN["reference_rounds"]:
-            jobs += [(args.reference, m, p) for m in PLAN["reference_modes"] if m in modes for p in passes if p in REFERENCE_PASSES]
+            jobs += [(args.reference, m, p) for m in reference_modes(modes) for p in passes if p in REFERENCE_PASSES]
         jobs = jobs[r % len(jobs):] + jobs[: r % len(jobs)]
         for tag, mode, name in jobs if r % 2 == 0 else reversed(jobs):
             file = PLAN["modes"][mode]["calibrate"]

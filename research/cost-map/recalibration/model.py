@@ -46,7 +46,7 @@ REFERENCE_POINTS = 2.0
 # Decided before any i9 run. December's brackets counted the libc calls inside a stage as the stage's; a
 # sample in libc has no caller. So groups may fall short of their brackets by as much as libc took
 # in all, and none may exceed its own by more than the points. Past this share libc explains too much.
-REFERENCE_LIBC = 10.0
+REFERENCE_LIBC = 6.0
 LOST_LIMIT = 0.01
 LIBC_LIMIT = 0.5
 REFERENCE_MODES = {"one": "1t", "whole": "10t_direct", "stream": "10t_stream"}
@@ -290,7 +290,7 @@ def outcome(calibration: dict, validation: dict) -> str:
         return f"UNMAPPED: {'+'.join(bad)}: stages.py lacks a rule for code these routes ran"
     for m, p in calibration["modes"].items():
         if p["lost"] > LOST_LIMIT * (p["lost"] + p["samples"]):
-            return f"VOID: {m}: perf lost {p['lost']} records beside {p['samples']} samples"
+            return f"VOID: {m}: perf lost {p['lost']} samples beside {p['samples']} samples"
         if p["stages"].get("libc", {"share": 0.0})["share"] > LIBC_LIMIT:
             return f"VOID: {m}: over half of the time reads as libc's"
         if not any(q["kernel_ms"] for q in p["stages"].values()):

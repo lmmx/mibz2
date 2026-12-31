@@ -96,7 +96,7 @@ def make(tag: str, work: Path) -> dict:
         raise SystemExit(f"{tag}: {stage} reads {reads}: a mode decoded the file more than once")
     return {
         "schema": 1, "release": tag, "commit": measure.commit_of(tag), "file": FILE, "input": counts[FILE],
-        "tools": {"rustc": measure.sh("rustc", f"+{measure.TOOLCHAIN}", "-V").strip(), "valgrind": measure.sh("valgrind", "--version").strip()},
+        "tools": {"rustc": measure.sh("rustc", f"+{measure.toolchain_of(tag)}", "-V").strip(), "valgrind": measure.sh("valgrind", "--version").strip()},
         "stages_sha256": measure.sha256(measure.HERE / "stages.py"),
         "modes": modes,
     }
