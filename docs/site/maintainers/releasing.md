@@ -77,7 +77,7 @@ GitHub release). Both use Trusted Publishing, in the `pypi` and `crates-io` envi
 
 Once the new tag exists, queue the workstation release-scaling run (`bench-release-scaling`)
 comparing the new release against the previous tag to update the Benchmarks
-[History](../benchmarks/history.md) page. This post-tag run records what shipped; it does
+[Release history](../benchmarks/history.md) page. This post-tag run records what shipped; it does
 not replace the mandatory pre-release regression gate.
 
 - **Settle timing (`--settle 2`):** any workstation comparison that idles between samples
