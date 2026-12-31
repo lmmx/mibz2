@@ -6,8 +6,8 @@
     "subject": "parallel bzip2 decoder",
     "current_version": "0.5.41",
     "current_ref": "HEAD",
-    "current_commit": "1cdfa0422c28b85cec2715611ad5e223033d6a3e",
-    "inputs_digest": "9c9aa9814ab0a2e9ecccbf4fd56a10d84bb791cb192d213e1a3f8cda5142fc7e"
+    "current_commit": "4562836a5616e17bf68e874f18b1a62c35e90b9f",
+    "inputs_digest": "e2d8fcdc26036795e4d1eb02d4883201f9bc3e2cf1bc0135b229e34a0faf73b9"
   },
   "kpis": {
     "forecast_error_i9_cpu_ratio": {
@@ -3043,7 +3043,7 @@
   "provenance": {
     "target_ref": "HEAD",
     "target_version": "0.5.41",
-    "target_commit": "1cdfa0422c28b85cec2715611ad5e223033d6a3e",
+    "target_commit": "4562836a5616e17bf68e874f18b1a62c35e90b9f",
     "target_fingerprint": "12ddf044e1553c44a13615cfd925d6aed1525b8c826a8ab87c71ce2400424dff",
     "cost_map_profile_release": "0.5.35",
     "cost_map_profile_commit": "de62367f42d7912b58bc93cbffe32e556aa2a11a",
@@ -3414,7 +3414,7 @@
     "missing_coverage": [
       {
         "id": "current_release_unpriced",
-        "scope": "v0.5.41 (1cdfa042)",
+        "scope": "v0.5.41 (4562836a)",
         "missing_item": "Calibrated i9 stage prices for v0.5.41",
         "status": "unpriced",
         "reason": "Latest calibrated cost-map profile is v0.5.35 (de62367f); 17 of 17 registered prices are INVALIDATED against HEAD and 0 could not be checked.",
@@ -3465,8 +3465,8 @@
       {
         "id": "head_current",
         "label": "v0.5.41 (HEAD)",
-        "date": "2026-12-30",
-        "commit": "1cdfa042",
+        "date": "2026-12-31",
+        "commit": "4562836a",
         "status": "unpriced",
         "scope": "Shipped decoder v0.5.41",
         "summary": "17/17 registered prices invalidated, 0 unverifiable; oracle receipt stale. Rebuilding documentation does not recalibrate prices.",
@@ -3558,7 +3558,7 @@
         ]
       }
     ],
-    "rebuild_notice": "Documentation rebuilds reflect archived receipts against v0.5.41 (1cdfa042); rebuilding the site never recalibrates prices or clears invalidated provenance."
+    "rebuild_notice": "Documentation rebuilds reflect archived receipts against v0.5.41 (4562836a); rebuilding the site never recalibrates prices or clears invalidated provenance."
   },
   "source_lineage": [
     {
