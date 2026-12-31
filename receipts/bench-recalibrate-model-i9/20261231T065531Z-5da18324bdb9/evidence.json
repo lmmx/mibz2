@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-recalibrate-model-i9/20261231T065531Z-5da18324bdb9",
+ "bundle": "recalibrate-model/run-20261231T065538Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "36d3fc9190351f845f31d52fa5273d337b671c78",
+ "head": "",
+ "outcome": "RECORDED: v0.5.41 modes=one+whole+stream+memory reference=AGREES held_out_error=8.3% by_bytes=39.1%",
+ "repo": "lmmx/mibz2",
+ "run": "recalibrate-model/run-20261231T065538Z",
+ "schema": 1,
+ "sha256": "73c6f1afe1ee8e540d03a51c60a1de5defdd25bd2b52a5a5cd91b9a44b67f6d8",
+ "size": 6238760
+}
