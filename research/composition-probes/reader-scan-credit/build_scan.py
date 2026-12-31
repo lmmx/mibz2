@@ -13,8 +13,8 @@ with tempfile.TemporaryDirectory() as tmp:
     root = pathlib.Path(tmp)/'src'
     shutil.copytree(src, root)
     p = root/'stream.rs'
-    text = p.read_text().replace('    next_probe: u64,','    next_probe: u64,\n    pub(crate) accepted: usize,')
-    text = text.replace('return Some((b, used));','self.accepted += 1; return Some((b, used));')
+    text = p.read_text().replace('    next_probe: u64,','    next_probe: u64,\n    pub(crate) accepted: usize, pub(crate) transferred: usize,')
+    text = text.replace('return Some((b, used));','self.accepted += 1; self.transferred += b.syms.bytes.len(); return Some((b, used));')
     assert text.count('self.accepted += 1;') == 1
     p.write_text(text)
     lib = root/'lib.rs'

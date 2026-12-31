@@ -22,7 +22,7 @@
              Ok(CompactEvent::Block {
 --- a/src/stream.rs
 +++ b/src/stream.rs
-@@ -59,6 +59,128 @@
+@@ -59,6 +59,141 @@
  const LOOKAHEAD: usize = 1 << 20;
  const MAX_ITEM: usize = 64 << 20;
  
@@ -34,7 +34,7 @@
 +    hits: Vec<u64>,
 +    spare: block::SymBuf,
 +    bytes: Vec<u8>,
-+    pending: bool,
++    pending: Option<u64>,
 +    next_probe: u64,
 +}
 +
@@ -92,8 +92,11 @@
 +
 +impl Ahead {
 +    fn take(&mut self, at: u64, level: u32, data: &[u8]) -> Option<(block::CompactSymbols, u64)> {
-+        if self.pending {
-+            self.pending = false;
++        if let Some(expected) = self.pending {
++            if at < expected {
++                return None;
++            }
++            self.pending = None;
 +            let (bit, l, bytes, used, value) = self.lane.as_ref()?.recv.recv().ok()?;
 +            self.bytes = bytes;
 +            if let Some(b) = value {
@@ -121,11 +124,20 @@
 +        if *here != at % 8 || *next < 4096 || rest.len() > 32 {
 +            return None;
 +        }
-+        let start = (*next / 8) as usize;
-+        let stop = rest
-+            .first()
-+            .map_or(start + LIMIT, |p| (p / 8) as usize + 16)
-+            .min(data.len());
++        // Keep parsing intervening short items on this thread. Every
++        // hint, including one beyond EOS, must still meet the exact chain.
++        let mut target = *next;
++        let mut limit = None;
++        for &following in rest {
++            if following - target >= 4096 {
++                limit = Some((following / 8) as usize + 16);
++                break;
++            }
++            target = following;
++        }
++        let start = (target / 8) as usize;
++        let stop = limit.unwrap_or(start + LIMIT).min(data.len());
++        let bit = at - at % 8 + target;
 +        if self.lane.is_none() {
 +            self.lane = Lane::start();
 +            if self.lane.is_none() {
@@ -138,12 +150,13 @@
 +        self.bytes.extend_from_slice(&data[start..stop]);
 +        self.pending = tx
 +            .send((
-+                at - at % 8 + next,
++                bit,
 +                level,
 +                std::mem::take(&mut self.bytes),
 +                std::mem::take(&mut self.spare),
 +            ))
-+            .is_ok();
++            .ok()
++            .map(|_| bit);
 +        None
 +    }
 +}
@@ -151,7 +164,7 @@
  pub struct Scanner<S> {
      src: S,
      /// the next item's first bit
-@@ -218,7 +340,15 @@
+@@ -218,7 +353,15 @@
  
      /// Compact `u8` twin of [`Scanner::next`], decoding into a recycled [`SymBuf`] and
      /// preserving its capacity across concatenated streams.
@@ -168,7 +181,7 @@
          loop {
              match self.state {
                  State::Done => return Ok(CompactEvent::Done),
-@@ -264,30 +394,38 @@
+@@ -264,30 +407,38 @@
                      };
                      let base = at / 8;
                      let (data, eof) = self.src.view(base, self.lookahead).map_err(err)?;

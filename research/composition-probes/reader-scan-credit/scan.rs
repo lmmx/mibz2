@@ -23,11 +23,12 @@ fn main() {
                     std::hint::black_box(&buf);
                 }
                 let hits = ahead.as_ref().map_or(0, |a| a.accepted);
+                let moved = ahead.as_ref().map_or(0, |a| a.transferred);
                 drop((scan, ahead, buf));
                 let ns = start.elapsed().as_nanos();
                 let signature = (blocks, syms, check);
                 assert_eq!(*reference.get_or_insert(signature), signature);
-                println!("{path} {pair} {enabled} {blocks} {hits} {syms} {check} {ns}");
+                println!("{path} {pair} {enabled} {blocks} {hits} {moved} {syms} {check} {ns}");
             }
         }
     }
