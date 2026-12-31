@@ -1,0 +1,21 @@
+{
+ "attempt": "bench-streaming-8gbs-i9/20261231T115221Z-7cd5ba61c667",
+ "batches": 4,
+ "bundle": "bench-streaming-8gbs-i9/20261231T115221Z-7cd5ba61c667-batch-0003.tar.gz",
+ "completeness": "final",
+ "event": "evidence",
+ "evidence_commit": "f8fc5916f14b50c5aa60dd9c6b105283ffd5ae85",
+ "head": "7cd5ba61c667f8ca0e67d969c1356f7a295a3368",
+ "outcome": "COMPLETE registered grid; no acceptance verdict",
+ "published_at": "2026-12-31T12:11:08Z",
+ "registration": "1be7f5ea61c69cdfd657e46b56062092985c7bc2580aaea23440258661423367",
+ "repo": "lmmx/mibz2",
+ "roles": {
+  "baseline": "15d3d5821b89e5ee11a82313d74577af9e9741e8",
+  "candidate": "521b7fcb80b53852313b6d03cbb2d3ae08e84f25"
+ },
+ "run": "bench-streaming-8gbs-i9/20261231T115221Z-7cd5ba61c667-batch-0003",
+ "schema": 1,
+ "sha256": "5f3dbec898bda013a6b01d142e72068767509608a34627acae48cf277e1df561",
+ "size": 94297
+}
