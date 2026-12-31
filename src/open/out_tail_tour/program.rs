@@ -291,7 +291,7 @@ impl Program {
     }
 
     /// Spells each page directly in the assigned interval. The CRC is
-    /// folded over each completed 32 KiB tile while it is still hot.
+    /// folded over each completed 16 KiB tile while it is still hot.
     #[inline(never)]
     fn emit_pages<'s>(
         &self,

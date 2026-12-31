@@ -3913,11 +3913,16 @@ impl<const FORCED: bool> OpenCellsOf<FORCED> {
     ) -> &'a mut [u8] {
         let cur = (syms.as_ptr() as usize, syms.capacity());
         if cur.1 >= words && *tag == cur && cur.0 != 0 {
-            // SAFETY (B5): Ownership of `tag` travels strictly with ownership of `syms`
-            // (zero ABA: tags are cleared whenever a `SymBuf` is dropped or replaced).
-            // `*tag == (syms.as_ptr() as usize, syms.capacity())` with `capacity >= words`
-            // holds only for an allocation previously initialized across `[0..words]` by
-            // `syms.resize(words, 0)` below. Every writer between that resize and here
+            // SAFETY (B5): `tag` travels with `syms`, is written only below, once `[0..words]`
+            // of that allocation has been set by `syms.resize(words, 0)`, and `words` is the
+            // same for every call on a buffer (`contiguous::WORDS`). So a tag that matches
+            // names an allocation whose `[0..words]` was set, unless the buffer was replaced
+            // and the new one has the old address and capacity. That cannot happen: where a
+            // `SymBuf` is dropped or handed over its tag is cleared, and the one replacement
+            // that leaves the tag alone (`joined::head::read`, which frees the old buffer
+            // first, so the address can come back) happens only to get a strictly larger
+            // capacity. A change there that can keep or lower the capacity must clear the tag.
+            // Every writer between that resize and here
             // (`joined::head::read`, `joined::lanes::run`, `block::read_item_compact_with_scratch`,
             // `FlatSlice`) writes only initialized `u8`/`u64` bytes or calls `Vec::clear()`,
             // which leaves `u8` storage initialized. Therefore `[0..words]` is initialized.
