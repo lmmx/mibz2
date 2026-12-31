@@ -1,0 +1,120 @@
+{
+  "schema": 2,
+  "purpose": "comparative-development",
+  "investigation": "explore--streaming-8gbs",
+  "investigation_budget_seconds": 3000,
+  "roles": {
+    "baseline": "6cc80349556ddabd13cad65dda0d5d3e386c1ad1",
+    "candidate": "c03559e47f5eb879d6ca38bd5a15680bc3c3d26b"
+  },
+  "question": "On the i9-10900K at unrestricted 10 threads and 2 threads, does StreamPool v2 (EOS zero-repair at_block, Front::read_lazy, backlog-driven worker scaling, strict 4 MiB L3 ready cap, 2 MiB steal cap, no FallbackGate(6), and threads >= 4 admission) substantially accelerate the ordinary public streaming reader (BzReader::parallel via Read, ab arm mibz2) on Wikidata x1 while fixing attempt 1's pattern (+8.7% at 10T, +24% at 2T), text last-byte (+1.51 ms), and RSS regressions, and how does cand-read compare side by side against paired cand-lent (fill_buf) and shipped v0.5.42 parallel_in_memory Read?",
+  "decision_rule": "One attempt, no repeats. Scored by i9-v2/score.py across 5 balanced 12-round cycles (60 paired rounds, df=4, t=2.776445) in default (D) and JCC32 (J) layouts and pooled at 10T and 2T. Candidate is faster if wikidata@10T ordinary Read mean < 1 in both D and J layouts and pooled 95% CI lies below 1 (with reached_8gbs recorded against 8.00 GB/s). Wikidata guards at 10T (wikidata-x4, wikidata-h06) must not lose beyond noise (pooled CI low > 1). text@10T last_byte_s and pattern@2T wall must not lose beyond 3% (pooled CI low > 1 and ratio > 1.030 -> LOSS). Other secondary guards at 10T follow proportionate trade-off thresholds (<= 3% clean, 3-5% annotated when Wikidata gains >= 15%, > 5% beyond CI -> LOSS; peak RSS > 1.10x -> LOSS). cand-lent-D and inmem-D are reported as paired delivery and control diagnostics, never substituted for the ordinary Read verdict.",
+  "note": "Exact v0.5.42 master baseline (6cc803495, 0 diff in src/ vs v0.5.42) vs StreamPool v2 candidate (6cc803495 + patches/streaming-8gbs-v2.patch, identical to c03559e47 in src/tests). C4 fresh whole-output (src/placed/contiguous.rs) is untouched and net new unsafe is zero. Preserves attempt 1 LOSS verdict (7cd5ba61, 954.03 s spent) and fits strictly within the remaining 2,045.97 s of the 3,000 s investigation ceiling (budget_seconds=1900).",
+  "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "jcc32": "-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp",
+  "prediction": {
+    "basis": "Evidence-repriced from physical i9 attempt 1 (35.35 ms / 5.93 GB/s on Read; 954 s spent), v0.5.42 i9 parallel_in_memory controls (34.10 ms Read / 29.80 ms fill_buf), and 4-core VM paired Read vs fill_buf diagnostics (StreamPool v2 wikidata 106.3-115.1 ms vs 145.3 ms stock and 127.1 ms inmem-read, rep=0, RSS -24%, text beats stock on both wall and last_byte, pattern@2T on StreamDecoder).",
+    "wikidata@10T cand/stock": [
+      0.75,
+      0.83
+    ],
+    "wikidata-x4@10T cand/stock": [
+      0.77,
+      0.86
+    ],
+    "wikidata-h06@10T cand/stock": [
+      0.7,
+      0.78
+    ],
+    "wikidata@10T cand-lent/cand-read": [
+      0.85,
+      0.94
+    ],
+    "text@10T last_byte cand/stock": [
+      0.88,
+      1.0
+    ],
+    "pattern@10T cand/stock": [
+      0.92,
+      1.02
+    ],
+    "pattern@2T cand/stock": [
+      0.98,
+      1.02
+    ]
+  },
+  "sources": {
+    "research/composition-probes/streaming-8gbs/patches/streaming-8gbs-v2.patch": "cca8f9d980548ef6bba60795530410981f1aac57a6fc2bfa126f28c167cfdc1f",
+    "research/composition-probes/streaming-8gbs/i9-v2/arms.py": "dea9cead78c200be1e7979be16844c7289aa872cdee80542f875aaac2a1be039",
+    "research/composition-probes/streaming-8gbs/i9-v2/score.py": "633dcc8d0b7d1e67078f87eeeec61733974947ecd56d1b5f8eccd1e3fd4c08b2",
+    "research/composition-probes/streaming-8gbs/i9-v2/validate.py": "22d1f9826755225049e12f62229e68ef6aa5f7b2100949170c9bb495dda56f05"
+  },
+  "batches": 2,
+  "rounds_per_batch": 30,
+  "warmups": 1,
+  "batch_seconds": 1200,
+  "budget_seconds": 1900,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": [
+      "cargo",
+      "build",
+      "--release",
+      "--example",
+      "ab",
+      "--locked"
+    ],
+    "arms": [
+      "stock-D@research/composition-probes/streaming-8gbs/i9-v2/child.sh",
+      "cand-D@research/composition-probes/streaming-8gbs/i9-v2/child.sh",
+      "stock-J@research/composition-probes/streaming-8gbs/i9-v2/child.sh",
+      "cand-J@research/composition-probes/streaming-8gbs/i9-v2/child.sh",
+      "cand-lent-D@research/composition-probes/streaming-8gbs/i9-v2/child.sh",
+      "inmem-D@research/composition-probes/streaming-8gbs/i9-v2/child.sh"
+    ],
+    "threads": [
+      10,
+      2
+    ],
+    "files": {
+      "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
+      "research/composition-probes/streaming-8gbs/i9-v2/wikidata-x4.made": "f89329452fdabe1d9e6a9ed2372e861e60dca65ce1fd74dccff2cf567d809201",
+      "research/composition-probes/streaming-8gbs/i9-v2/wikidata-h06.made": "473c0deef4bb2295bcbbf320435581006c67c3d916df72376a15c246831875e6",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2": "ef63d4698aefd577c00dd38396ddfcf7673e4f96835c69aafb953d785ae6d3ed",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/runs.bz2": "24141e111ba46d81122e4186124595690944c27ee40f31cc7c4aca52efd451ec",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/pattern.bz2": "bc2b45e48ffe998c4bd21a1a1aa653e27a96f7db55fafe26a8296d14da4acfd3",
+      "research/pooled-division/corpora/records.bz2": "616e54bd727b056d7ff6fedb2a13c9eb411f2c512cca52ac4a419c131b135c2b",
+      "research/pooled-division/corpora/random.bz2": "69a37c69ea1a77c38127de16424fd6e779b42e264dd964a011141d1505695198",
+      "research/composition-probes/middle-workers-open/onebyte.bz2": "fe83f12dd7b68f263d44f27080c7c21168eaca3ef9c5f54a73a061b262068bb8"
+    },
+    "args": [
+      "--settle",
+      "0",
+      "--unpinned",
+      "--prespin-ms",
+      "100",
+      "--sysfs-state"
+    ],
+    "settle": {
+      "seconds": 60,
+      "interval": 1
+    },
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    },
+    "builds": {
+      "research/composition-probes/streaming-8gbs/i9-v2/child.sh": "790e60738b90bad77c65b33bc7ad2458fb116238a327898d9f67219f09096ac6"
+    }
+  }
+}
