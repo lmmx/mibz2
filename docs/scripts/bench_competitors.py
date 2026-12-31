@@ -57,7 +57,7 @@ NOTE = (
     '<p class="cp-note"><strong>Only lbzip2 has been timed beside mibz2 on this machine so far</strong>, streaming one '
     "file at eight worker counts. The other decoders, the other files and whole output are next, at every count from "
     "1 to 20. Until then they show as not run, "
-    'and <a href="#competitors-on-ci">CI\'s runs</a> compare all ten decoders.</p>'
+    'and <a href="ci.md#competitors-on-ci">CI\'s runs</a> compare all ten decoders.</p>'
 )
 # The matrix's columns, where measured: all twenty would not fit. The bars offer every count.
 COLUMNS = (1, 2, 4, 8, 10, 12, 16, 20)

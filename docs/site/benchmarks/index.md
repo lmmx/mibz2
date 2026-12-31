@@ -9,7 +9,7 @@ hide:
 
 <div class="bn-cards">
 <a class="bn-card" href="history.md"><strong>Release history</strong><span>Every release's throughput on one i9, by thread count, for each API. Also every merge's own change on CI.</span></a>
-<a class="bn-card" href="alternatives.md"><strong>Competitor comparison</strong><span>mibz2 beside the other bzip2 decoders on the i9, in GB/s by worker count. Only lbzip2 so far; the rest are next.</span></a>
+<a class="bn-card" href="alternatives.md"><strong>Competitor comparison</strong><span>mibz2 beside the other bzip2 decoders on the i9, in GB/s by worker count.</span></a>
 <a class="bn-card" href="performance-model.md"><strong>Performance model</strong><span>Where the time goes, stage by stage, and how close our cost predictions come to what the machine measures.</span></a>
 </div>
 
