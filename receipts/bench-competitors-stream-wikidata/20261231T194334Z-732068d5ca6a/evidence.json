@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-competitors-stream-wikidata/20261231T194334Z-732068d5ca6a",
+ "bundle": "competitors/stream-wikidata-20261231T194341Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "899de2306a46422fbe37a8740c25867e9612d4f4",
+ "head": "",
+ "outcome": "(no outcome.txt in the bundle)",
+ "repo": "lmmx/mibz2",
+ "run": "competitors/stream-wikidata-20261231T194341Z",
+ "schema": 1,
+ "sha256": "7a075934f9b04dd2ce5cb4e668b90fb6ff6fd2c683a0258c98646f659e4e5289",
+ "size": 130128
+}
