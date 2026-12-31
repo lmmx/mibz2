@@ -4,7 +4,7 @@ How fast does each bzip2 decoder unpack the same file, given the same number of 
 
 ## On the i9
 
-mibz2 0.5.42 beside pbz2 0.2.0, lbzip2 2.5, indexed\_bzip2 1.7.0, fbz 0.1.13, lbzip2-rs 0.5.13, libbzip2 1.0.8, libbz2-rs 0.2.5, bz2ngrs 6a92590, bz2ng 517948e · Intel Core i9-10900K, 10 cores, 20 threads · 31 December 2026 · [records](<https://github.com/lmmx/mibz2/tree/master/bench/competitors/2026-12-31-whole-wikidata-0.5.42>), [more](<https://github.com/lmmx/mibz2/tree/master/bench/release-scaling/2026-12-31-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.42>)
+mibz2 0.5.42 beside pbz2 0.2.0, lbzip2 2.5, indexed\_bzip2 1.7.0, fbz 0.1.13, lbzip2-rs 0.5.13, libbzip2 1.0.8, libbz2-rs 0.2.5, bz2ngrs 6a92590, bz2ng 517948e · Intel Core i9-10900K, 10 cores, 20 threads · 31 December 2026 · records: [1](<https://github.com/lmmx/mibz2/tree/master/bench/competitors/2026-12-31-stream-text-records-random-0.5.42>), [2](<https://github.com/lmmx/mibz2/tree/master/bench/competitors/2026-12-31-whole-wikidata-0.5.42>), [3](<https://github.com/lmmx/mibz2/tree/master/bench/release-scaling/2026-12-31-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.42>)
 
 **This comparison is still being measured.** Tests marked not run, and decoders missing from a chart, are next. Until then, [CI's runs](<https://lmmx.github.io/mibz2/pr-preview/pr-4199/benchmarks/ci/#competitors-on-ci>) compare all ten decoders.
 
@@ -12,17 +12,17 @@ mibz2 0.5.42 beside pbz2 0.2.0, lbzip2 2.5, indexed\_bzip2 1.7.0, fbz 0.1.13, lb
 
 The scaling chart needs JavaScript. Its figures are in the records above.
 
-Test [**1 worker****2/2 clear leads**10/10 matched wins](<#i9-bars>) [**2 workers****2/2 clear leads**6/6 matched wins](<#i9-bars>) [**4 workers****2/2 clear leads**6/6 matched wins](<#i9-bars>) [**8 workers****2/2 clear leads**6/6 matched wins](<#i9-bars>) [**10 workers****2/2 clear leads**6/6 matched wins](<#i9-bars>) [**12 workers****2/2 clear leads**6/6 matched wins](<#i9-bars>) [**16 workers****2/2 clear leads**6/6 matched wins](<#i9-bars>) [**20 workers****2/2 clear leads**6/6 matched wins](<#i9-bars>)
+Test [**1 worker****5/5 clear leads**37/37 matched wins](<#i9-bars>) [**2 workers****5/5 clear leads**21/21 matched wins](<#i9-bars>) [**4 workers****5/5 clear leads**21/21 matched wins](<#i9-bars>) [**8 workers****5/5 clear leads**21/21 matched wins](<#i9-bars>) [**10 workers****5/5 clear leads**21/21 matched wins](<#i9-bars>) [**12 workers****5/5 clear leads**21/21 matched wins](<#i9-bars>) [**16 workers****5/5 clear leads**21/21 matched wins](<#i9-bars>) [**20 workers****5/5 clear leads**21/21 matched wins](<#i9-bars>)
 
 Streaming
 
 Wikidata JSON 210 MB [**\+1,086%****\#1 / 2***vs* lbzip2](<#i9-bars>) [**\+1,028%****\#1 / 2***vs* lbzip2](<#i9-bars>) [**\+998%****\#1 / 2***vs* lbzip2](<#i9-bars>) [**\+1,182%****\#1 / 2***vs* lbzip2](<#i9-bars>) [**\+1,198%****\#1 / 2***vs* lbzip2](<#i9-bars>) [**\+1,035%****\#1 / 2***vs* lbzip2](<#i9-bars>) [**\+980%****\#1 / 2***vs* lbzip2](<#i9-bars>) [**\+962%****\#1 / 2***vs* lbzip2](<#i9-bars>)
 
-Source text not run
+Source text 16 MB [**\+84%****\#1 / 10***vs* bz2ng](<#i9-bars>) [**\+91%****\#1 / 6***vs* pbz2](<#i9-bars>) [**\+63%****\#1 / 6***vs* pbz2](<#i9-bars>) [**\+67%****\#1 / 6***vs* pbz2](<#i9-bars>) [**\+70%****\#1 / 6***vs* pbz2](<#i9-bars>) [**\+88%****\#1 / 6***vs* pbz2](<#i9-bars>) [**\+94%****\#1 / 6***vs* pbz2](<#i9-bars>) [**\+99%****\#1 / 6***vs* pbz2](<#i9-bars>)
 
-Binary records not run
+Binary records 9.6 MB [**\+60%****\#1 / 10***vs* bz2ngrs](<#i9-bars>) [**\+88%****\#1 / 6***vs* pbz2](<#i9-bars>) [**\+63%****\#1 / 6***vs* pbz2](<#i9-bars>) [**\+27%****\#1 / 6***vs* pbz2](<#i9-bars>) [**\+35%****\#1 / 6***vs* pbz2](<#i9-bars>) [**\+28%****\#1 / 6***vs* pbz2](<#i9-bars>) [**\+30%****\#1 / 6***vs* pbz2](<#i9-bars>) [**\+31%****\#1 / 6***vs* pbz2](<#i9-bars>)
 
-Random bytes not run
+Random bytes 8.0 MB [**\+42%****\#1 / 10***vs* bz2ng](<#i9-bars>) [**\+79%****\#1 / 6***vs* pbz2](<#i9-bars>) [**\+56%****\#1 / 6***vs* pbz2](<#i9-bars>) [**\+27%****\#1 / 6***vs* pbz2](<#i9-bars>) [**\+35%****\#1 / 6***vs* pbz2](<#i9-bars>) [**\+22%****\#1 / 6***vs* pbz2](<#i9-bars>) [**\+23%****\#1 / 6***vs* pbz2](<#i9-bars>) [**\+24%****\#1 / 6***vs* pbz2](<#i9-bars>)
 
 7-byte pattern not run
 
@@ -34,11 +34,11 @@ Whole output
 
 Wikidata JSON 210 MB [**\+117%****\#1 / 10***vs* bz2ng](<#i9-bars>) [**\+375%****\#1 / 6***vs* pbz2](<#i9-bars>) [**\+373%****\#1 / 6***vs* pbz2](<#i9-bars>) [**\+684%****\#1 / 6***vs* pbz2](<#i9-bars>) [**\+966%****\#1 / 6***vs* pbz2](<#i9-bars>) [**\+1,584%****\#1 / 6***vs* pbz2](<#i9-bars>) [**\+1,581%****\#1 / 6***vs* lbzip2](<#i9-bars>) [**\+1,554%****\#1 / 6***vs* lbzip2](<#i9-bars>)
 
-Source text not run
+Source text 16 MB not run
 
-Binary records not run
+Binary records 9.6 MB not run
 
-Random bytes not run
+Random bytes 8.0 MB not run
 
 7-byte pattern not run
 
