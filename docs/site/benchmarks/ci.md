@@ -15,14 +15,52 @@ For figures from physical hardware, see the [latest release](index.md) and the
 - [Merge by merge](history.md?view=ci): each merge's own paired change, chained.
 - [Absolute figures, one runner at a time](history.md#absolute-figures-one-runner-at-a-time):
   master's own records.
-- [Competitors on master's latest commit](alternatives.md): every decoder in the same rounds.
+- [Competitors on master's latest commit](#competitors-on-ci): every decoder in the same rounds.
+
+## Competitors on CI { #competitors-on-ci }
+
+These are separate measurements of master's latest commit, on a shared 4-CPU virtual machine, at
+1, 2 and 4 threads. They can't be read against the
+[i9 comparison](alternatives.md#i9-competitors).
+
+<div id="alternatives-hero" data-src="../../assets/alternatives.json" markdown>
+Loading the chart…
+</div>
+
+mibz2 beside other bzip2 decoders on master's latest recorded commit, decoded in the
+same rounds on one runner ([methodology](#how-it-is-measured)). A ratio above 1× is the alternative
+taking longer (or more memory) than mibz2: there, mibz2 is faster. These are
+decoder-level results; end-to-end pipeline results are in
+[wikidata-pq's tracker](https://lmmx.github.io/wikidata-pq/guide/bench-history/).
+
+The decoders are those [listed on the i9 comparison](alternatives.md#what-each-decoder-is).
+
+**Single-threaded decoders run at 1 thread only.** libbzip2, libbz2-rs, bz2ngrs and
+bz2ng have no thread count, so they never decode on 4 threads. At 4 threads, their figures are
+their 1-thread runs against mibz2's at 4 threads: in the chart, hollow points with
+dashed whiskers, under "single-threaded (1 thread)"; in the tables, marked ¹.
+
+**mibz2's inverse BWT against bz2ngrs's and libsais's.** Below the decoders' tables, the
+kernels run on the same Wikidata blocks, with the build, the walk and the output's assembly
+timed apart where a kernel allows it. libsais 2.12.1 (Ilya Grebnov) is the fastest inverse
+BWT measured here. It is a library of BWT algorithms, not a bzip2 decoder, so it appears in
+that table only, never in the chart. Its build and walk happen inside one call, so it
+shows a total. bz2ngrs and mibz2 store the same successor link in each 32-bit entry, but a
+different byte beside it: bz2ngrs the row's first-column byte, mibz2 its last-column
+byte (lbzip2's packing). The table says which phase a whole-decoder difference comes
+from ([the study](https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-29-bz2ngrs.md)).
+
+Not included: `bzip2 -dc` and Python's `bz2` module, which are libbzip2 itself (its arm
+stands for them); and bz2k, mibz2's own prototype, which it replaced.
+
+--8<-- "docs/generated/alternatives.md"
 
 ## What runs when
 
 | event | arms | result |
 |---|---|---|
 | a pull request that touches the decoder, the harness, the corpora or the bench | its head and its base (the merge base with master), both built on the runner | one comment on the pull request, edited in place on every push |
-| a push to master | mibz2 and its [competitors](alternatives.md) | the commit's result on the `bench-results` branch, and these pages |
+| a push to master | mibz2 and its [competitors](#competitors-on-ci) | the commit's result on the `bench-results` branch, and these pages |
 | the Actions tab | either: a base commit given, as a pull request; none, as master | the run's summary, not recorded |
 
 Pull requests never run the alternatives: their runs are the head against the base
