@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-competitors-stream-text-records-random/20261231T160358Z-e625ac3f5cc2",
+ "bundle": "competitors/stream-text-records-random-20261231T160405Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "d5849e9ceeafcd0b7edb72b6fbcabb23a51f4e94",
+ "head": "",
+ "outcome": "(no outcome.txt in the bundle)",
+ "repo": "lmmx/mibz2",
+ "run": "competitors/stream-text-records-random-20261231T160405Z",
+ "schema": 1,
+ "sha256": "ae50f5a6233bd789587522bf5f21f627f5a785a59fef34b8ea70801862994023",
+ "size": 141401
+}
