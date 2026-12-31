@@ -109,7 +109,8 @@ def assess(target: str, docs: dict, changed=changed_since) -> dict:
             sources = led["modes"][mode]["files"].get(s, [])
             # (a stage that the ledger's route did not run has no sources there: any change counts)
             hit = unlisted | steers | (files & set(sources) if sources else files if s not in ("libc", "driver") else set())
-            if hit or build or s in work:
+            # (libc's time is priced in the stages that call it, and its count says not which)
+            if hit or build or s in work or "libc" in work:
                 share = shares.get(s, 0.0)
                 if s in work:  # its old share says little of it now
                     share = max(share * (work[s][0] or 1), now.get(s, {"instructions": [0, 0]})["instructions"][1] / total)

@@ -43,10 +43,10 @@ UNITS = {
 UNMAPPED_LIMIT = 0.01
 # Sampling and brackets must agree on each group's share of the reference's cycles to this many points
 REFERENCE_POINTS = 2.0
-# Decided before any i9 run. December's brackets counted the libc calls inside a stage as the stage's; a
-# sample in libc has no caller. So groups may fall short of their brackets by as much as libc took
-# in all, and none may exceed its own by more than the points. Past this share libc explains too much.
-REFERENCE_LIBC = 6.0
+# What December timed as `other_overhead` in a decode to a whole output also freed the output, 839 MB, in
+# every repetition but the first, whose output was kept to be hashed; the driver here times no freeing. So
+# `other` is held to that repetition's cycles: 0.9% and 1.7% of its decode, where the rest have 3.4% and 4.7%.
+FIRST_REPETITION_OTHER = {"one": 50_507_920, "whole": 125_530_236}
 LOST_LIMIT = 0.01
 LIBC_LIMIT = 0.5
 REFERENCE_MODES = {"one": "1t", "whole": "10t_direct", "stream": "10t_stream"}
@@ -181,16 +181,9 @@ def event_name(e: str) -> str:
 
 
 def compare(groups: dict) -> dict:
-    """The groups that differ from their brackets, those whose shortfall is libc's, and libc's share."""
-    libc = groups.get("libc", {"sampled_pct": 0.0})["sampled_pct"]
-    over = {k: v["sampled_pct"] - v["bracketed_pct"] for k, v in groups.items() if k != "libc"}
-    short = sorted(k for k, d in over.items() if d < -REFERENCE_POINTS)
-    apart = sorted(k for k, d in over.items() if d > REFERENCE_POINTS)
-    if short and (libc > REFERENCE_LIBC or -sum(over[k] for k in short) > libc + REFERENCE_POINTS):
-        apart, short = sorted(apart + short), []
-    if libc > REFERENCE_LIBC:
-        apart = sorted({*apart, "libc"})
-    return {"groups": groups, "apart": apart, "short_by_libc": short, "libc_pct": libc}
+    """The groups whose shares differ by more than the points, `libc` (what no stage was seen to call) among them."""
+    apart = sorted(k for k, v in groups.items() if abs(v["sampled_pct"] - v["bracketed_pct"]) > REFERENCE_POINTS)
+    return {"groups": groups, "apart": apart}
 
 
 def reference_check(meta: dict, rows: list[dict]) -> dict:
@@ -210,7 +203,7 @@ def reference_check(meta: dict, rows: list[dict]) -> dict:
             continue
         want: collections.Counter = collections.Counter()
         for stage, v in frozen["builds"]["default"][name]["roles"]["all"]["stages"].items():
-            want[GROUPS[stage]] += v["cycles_med"]
+            want[GROUPS[stage]] += FIRST_REPETITION_OTHER.get(mode, v["cycles_med"]) if stage == "other_overhead" else v["cycles_med"]
         g, w = sum(got.values()), sum(want.values())
         groups = {k: {"sampled_pct": 100 * got[k] / g, "bracketed_pct": 100 * want[k] / w} for k in sorted(set(got) | set(want))}
         out["modes"][mode] = compare(groups)

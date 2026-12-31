@@ -56,16 +56,28 @@ into a stage. If over 1% of a route falls in code that `stages.py` has no rule f
    their counts.
 4. Only then are those files timed. The two clocks are compared, and a wall before its prediction voids the run.
 5. The reference, 0.5.33, is sampled too. Its stages were measured in December by counters read inside the
-   decoder, so this tests the sampling itself. Every group must be within 2 points of the counters' share.
-   One allowance was fixed before any i9 run: the counters included the libc calls a stage made, and a
-   sample in libc does not say who called. So groups may fall short by as much as libc took in all, if that
-   is at most 6%. No group may exceed its share by more than the 2 points.
+   decoder, so this tests the sampling itself. Every group must be within 2 points of the counters' share,
+   above or below. Two things make the sides alike:
+   - Time in libc counts for the stage that called it, found by unwinding the sample's stack. What no stage
+     was seen to call stays `libc`, and may be 2 points at most.
+   - December's `other_overhead` in `one` and `whole` is taken from its first repetition. The other six also
+     freed the 839 MB output inside the window (3.4% and 4.7% of the cycles, against 0.9% and 1.7%), and
+     nothing here times that.
 
 `memory` has no December counters, so its split rests on the other routes' agreement.
 
 Unless that verdict is `AGREES`, the calibration is marked `provisional`, and it is never the page's default.
 The run stops at once without the hardware counters. It is void if `perf` could not see the kernel or lost over 1% of its samples. `publish` refuses a
 machine other than the i9-10900K, or one without the hardware counters.
+
+### The first i9 run, not published
+
+`recalibrate-model/run-20261231T050523Z` (evidence commit `b1239a71`) recorded `PROVISIONAL`, by the rule then in
+force. That rule left libc's samples uncredited and allowed groups to fall short by up to 6% for it. `one` and
+`stream` agreed. In `whole`, 0.5.33 had 19.7% of its cycles in libc, and spelling was 15 points short:
+`Program::spell` copies with `memcpy`, inside December's bracket for spelling. The rule above was then fixed,
+before a second run. It has no allowance for libc, so it is the stricter one except for the repetition that
+`other_overhead` is held to. The first run's samples do not hold the stacks, so they cannot be judged by it.
 
 ## What the figures say
 

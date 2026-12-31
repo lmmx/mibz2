@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import copy
 import gzip
+import csv
 import json
 import shutil
 import subprocess
@@ -56,7 +57,7 @@ class Fake:
     exe = Path("recal_driver")
 
     def __init__(self):
-        self.maps, self.libc, self.stage_of = [], [], {0x10: ("induction", "open.rs", "f"), 0x20: ("crc", "crc.rs", "g")}
+        self.maps, self.libc, self.stage_of = [], [], {0x10: ("induction", "open.rs", "f"), 0x20: ("crc", "crc.rs", "g"), 0x30: ("unmapped", None, "finish_grow")}
 
     def mapped(self, *a):
         self.maps.append(a)
@@ -69,7 +70,8 @@ class Fake:
 
 
 def test_samples_keep_the_window_the_kernel_and_the_period() -> None:
-    text = """recal_driver 7  1.000000005:  PERF_RECORD_MMAP2 7/7: [0x1000(0x1000) @ 0 00:00 0 0]: r-xp /x/recal_driver
+    text = """recal_driver 7  1.000000005:  PERF_RECORD_MMAP2 7/7: [0x0(0x2000) @ 0 00:00 0 0]: r--p /x/recal_driver
+recal_driver 7  1.000000005:  PERF_RECORD_MMAP2 7/7: [0x1000(0x1000) @ 0 00:00 0 0]: r-xp /x/recal_driver
 recal_driver 7  1.000000006:  PERF_RECORD_MMAP2 7/7: [0x7f0000000000(0x1000) @ 0 00:00 0 0]: r-xp /lib/libc.so.6
 
 recal_driver 7 1.000000100:      250000 cpu-clock:
@@ -84,13 +86,24 @@ w 8 1.000000300: 4000 cycles:P:
 w 8 1.000000310: 4000 cycles:P:
 \t    7e0000000000
 
+w 8 1.000000320: 4000 cycles:P:
+\tffffffff81000000
+\t    7f0000000010
+\t    7f0000000020
+\t            1030
+\t            1010
+\t            1020
+
 recal_driver 7 1.000000900: 250000 cpu-clock:
 \t            1010
 
 """
     got = attribute.samples(text.splitlines(), Fake(), [(1_000_000_050, 1_000_000_500, 0.00045)])
     assert got["cells"] == {("cpu-clock", 0, 7, "induction", False): 250000, ("cpu-clock", 0, 7, "crc", True): 250000, ("cycles:P", 0, 8, "libc", False): 4000,
-                            ("cycles:P", 0, 8, "unmapped", False): 4000}  # in no mapping: not taken for libc's
+                            ("cycles:P", 0, 8, "unmapped", False): 4000,  # in no mapping: not taken for libc's
+                            ("cycles:P", 0, 8, "induction", True): 4000}  # libc's, of the stage that called it
+    assert got["through_libc"] == {("cycles:P", "libc", False): 4000, ("cycles:P", "induction", True): 4000}
+    assert got["places"]["cycles:P", 0x10, True] == 4000
     assert got["user_only"] == []
     denied = attribute.samples(text.replace("cpu-clock:", "cpu-clock:u:").splitlines(), Fake(), [(1_000_000_050, 1_000_000_500, 0.00045)])
     assert denied["user_only"] == ["cpu-clock:u"]
@@ -172,17 +185,21 @@ def test_a_run_that_lost_samples_or_left_the_i9_is_not_published() -> None:
         assert not store.exists()
 
 
-def test_the_reference_is_judged_with_libc_apart() -> None:
+def test_the_reference_is_held_to_the_points_both_ways() -> None:
     row = lambda **k: {n: {"sampled_pct": s, "bracketed_pct": b} for n, (s, b) in k.items()}  # noqa: E731
-    ok = model.compare(row(induction=(30, 31), spelling=(70, 69)))
-    assert ok["apart"] == ok["short_by_libc"] == []
-    # libc's 5 points came out of the brackets that called it
-    called = model.compare(row(induction=(30, 30), spelling=(65, 70), libc=(5, 0)))
-    assert (called["apart"], called["short_by_libc"]) == ([], ["spelling"])
-    # but it cannot explain a group above its bracket, a shortfall larger than itself, or a large share
-    assert model.compare(row(induction=(34, 30), spelling=(61, 70), libc=(5, 0)))["apart"] == ["induction", "spelling"]
-    assert model.compare(row(induction=(33, 30), spelling=(62, 65), libc=(5, 5)))["apart"] == ["induction"]
-    assert "libc" in model.compare(row(induction=(30, 30), spelling=(55, 70), libc=(15, 0)))["apart"]
+    assert model.compare(row(induction=(30, 31), spelling=(69, 69), libc=(1, 0)))["apart"] == []
+    assert model.compare(row(induction=(34, 30), spelling=(66, 70)))["apart"] == ["induction", "spelling"]
+    # what the first run on the i9 found: a copy that spelling asks of libc is not explained away
+    assert model.compare(row(induction=(30, 30), spelling=(65, 70), libc=(5, 0)))["apart"] == ["libc", "spelling"]
+
+
+def test_the_references_other_is_that_of_the_repetition_that_freed_nothing() -> None:
+    summary = json.loads(model.FROZEN_REFERENCE.read_text())["source"]["summary_tsv"]
+    with open(HERE.parents[2] / summary, newline="") as f:
+        rows = {r["mode"]: r for r in csv.DictReader(f, delimiter="\t") if (r["build"], r["role_group"], r["stage"]) == ("default", "all", "other_overhead")}
+    for mode, cycles in model.FIRST_REPETITION_OTHER.items():
+        r = rows[model.REFERENCE_MODES[mode]]
+        assert float(r["cycles_min"]) == cycles < float(r["cycles_med"]) / 2, mode  # (the least of the seven is the first)
 
 
 def test_includes_are_sources_of_the_stage() -> None:
