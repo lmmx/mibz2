@@ -16,7 +16,7 @@ The format keeps four invariants explicit:
 
 ## Generated evidence summary (no-JavaScript fallback)
 
-Generated deterministically from pinned versioned artifacts against **v0.5.42** (`72bb0fab`, inputs digest `49c3e8e79d22`). **Status:** 17 of 17 registered cost-map prices (v0.5.35) are invalidated on `HEAD` and 0 could not be checked; the v0.5.24 ideal-parts oracle receipt is `stale`.
+Generated deterministically from pinned versioned artifacts against **v0.5.42** (`85a8617f`, inputs digest `41fee1a574ba`). **Status:** 17 of 17 registered cost-map prices (v0.5.35) are invalidated on `HEAD` and 0 could not be checked; the v0.5.24 ideal-parts oracle receipt is `stale`.
 
 ### Latest measured release: v0.5.42
 

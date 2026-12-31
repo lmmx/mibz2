@@ -66,25 +66,25 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=72bb0fabd267">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=85a8617ff549">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=72bb0fabd267">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=85a8617ff549">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=72bb0fabd267">
+      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=85a8617ff549">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=72bb0fabd267">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=85a8617ff549">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=72bb0fabd267">
+      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=85a8617ff549">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=72bb0fabd267">
+      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=85a8617ff549">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=72bb0fabd267">
+      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=85a8617ff549">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/perf-model.css?v=72bb0fabd267">
+      <link rel="stylesheet" href="../../assets/stylesheets/perf-model.css?v=85a8617ff549">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/competitors.css?v=72bb0fabd267">
+      <link rel="stylesheet" href="../../assets/stylesheets/competitors.css?v=85a8617ff549">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=72bb0fabd267">
+      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=85a8617ff549">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -5245,20 +5245,20 @@
 <p>How fast does each bzip2 decoder unpack the same file, given the same number of workers?</p>
 <h2 id="i9-competitors">On the i9<a class="headerlink" href="#i9-competitors" title="Permanent link">&para;</a></h2>
 <div class="cp">
-<p class="cp-source">mibz2 0.5.42 beside lbzip2 2.5 · Intel Core i9-10900K, 10 cores, 20 threads · 31 December 2026 · <a href="https://github.com/lmmx/mibz2/tree/master/bench/release-scaling/2026-12-31-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.42">records</a></p>
-<p class="cp-note"><strong>Only lbzip2 has been timed beside mibz2 on this machine so far</strong>, streaming one file at eight worker counts. The other decoders, the other files and whole output are next, at every count from 1 to 20. Until then they show as not run, and <a href="../ci/#competitors-on-ci">CI's runs</a> compare all ten decoders.</p>
+<p class="cp-source">mibz2 0.5.42 beside pbz2 0.2.0, lbzip2 2.5, indexed_bzip2 1.7.0, fbz 0.1.13, lbzip2-rs 0.5.13, libbzip2 1.0.8, libbz2-rs 0.2.5, bz2ngrs 6a92590, bz2ng 517948e · Intel Core i9-10900K, 10 cores, 20 threads · 31 December 2026 · <a href="https://github.com/lmmx/mibz2/tree/master/bench/competitors/2026-12-31-whole-wikidata-0.5.42">records</a>, <a href="https://github.com/lmmx/mibz2/tree/master/bench/release-scaling/2026-12-31-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.42">more</a></p>
+<p class="cp-note"><strong>This comparison is still being measured.</strong> Tests marked not run, and decoders missing from a chart, are next. Until then, <a href="../ci/#competitors-on-ci">CI's runs</a> compare all ten decoders.</p>
 <h3 class="cp-title"><i class="cp-logo"></i>Scaling against alternatives</h3>
 <div id="i9-scaling" data-src="../../assets/competitors.json">The scaling chart needs JavaScript. Its figures are in the records above.</div>
 <div class="cp-matrix" style="--cols:8;--narrow:4" role="table" aria-label="mibz2 0.5.42 against the fastest other decoder in each test">
 <div class="cp-mrow cp-mhead" role="row"><span role="columnheader"><span class="cp-sr">Test</span></span>
-<span role="columnheader" class="cp-col"><a href="#i9-bars" data-workers="1"><b>1 worker</b><strong class="cp-pos">1/1 clear lead</strong><small>1/1 matched win</small></a></span>
-<span role="columnheader" class="cp-col cp-wide"><a href="#i9-bars" data-workers="2"><b>2 workers</b><strong class="cp-pos">1/1 clear lead</strong><small>1/1 matched win</small></a></span>
-<span role="columnheader" class="cp-col"><a href="#i9-bars" data-workers="4"><b>4 workers</b><strong class="cp-pos">1/1 clear lead</strong><small>1/1 matched win</small></a></span>
-<span role="columnheader" class="cp-col cp-wide"><a href="#i9-bars" data-workers="8"><b>8 workers</b><strong class="cp-pos">1/1 clear lead</strong><small>1/1 matched win</small></a></span>
-<span role="columnheader" class="cp-col"><a href="#i9-bars" data-workers="10"><b>10 workers</b><strong class="cp-pos">1/1 clear lead</strong><small>1/1 matched win</small></a></span>
-<span role="columnheader" class="cp-col cp-wide"><a href="#i9-bars" data-workers="12"><b>12 workers</b><strong class="cp-pos">1/1 clear lead</strong><small>1/1 matched win</small></a></span>
-<span role="columnheader" class="cp-col cp-wide"><a href="#i9-bars" data-workers="16"><b>16 workers</b><strong class="cp-pos">1/1 clear lead</strong><small>1/1 matched win</small></a></span>
-<span role="columnheader" class="cp-col"><a href="#i9-bars" data-workers="20"><b>20 workers</b><strong class="cp-pos">1/1 clear lead</strong><small>1/1 matched win</small></a></span>
+<span role="columnheader" class="cp-col"><a href="#i9-bars" data-workers="1"><b>1 worker</b><strong class="cp-pos">2/2 clear leads</strong><small>10/10 matched wins</small></a></span>
+<span role="columnheader" class="cp-col cp-wide"><a href="#i9-bars" data-workers="2"><b>2 workers</b><strong class="cp-pos">2/2 clear leads</strong><small>6/6 matched wins</small></a></span>
+<span role="columnheader" class="cp-col"><a href="#i9-bars" data-workers="4"><b>4 workers</b><strong class="cp-pos">2/2 clear leads</strong><small>6/6 matched wins</small></a></span>
+<span role="columnheader" class="cp-col cp-wide"><a href="#i9-bars" data-workers="8"><b>8 workers</b><strong class="cp-pos">2/2 clear leads</strong><small>6/6 matched wins</small></a></span>
+<span role="columnheader" class="cp-col"><a href="#i9-bars" data-workers="10"><b>10 workers</b><strong class="cp-pos">2/2 clear leads</strong><small>6/6 matched wins</small></a></span>
+<span role="columnheader" class="cp-col cp-wide"><a href="#i9-bars" data-workers="12"><b>12 workers</b><strong class="cp-pos">2/2 clear leads</strong><small>6/6 matched wins</small></a></span>
+<span role="columnheader" class="cp-col cp-wide"><a href="#i9-bars" data-workers="16"><b>16 workers</b><strong class="cp-pos">2/2 clear leads</strong><small>6/6 matched wins</small></a></span>
+<span role="columnheader" class="cp-col"><a href="#i9-bars" data-workers="20"><b>20 workers</b><strong class="cp-pos">2/2 clear leads</strong><small>6/6 matched wins</small></a></span>
 </div>
 <div class="cp-mgroup" role="row"><span role="rowheader">Streaming</span></div>
 <div class="cp-mrow" role="row"><span class="cp-mlabel" role="rowheader">Wikidata JSON 210 MB</span>
@@ -5285,7 +5285,15 @@
 <span class="cp-cell cp-none cp-span" role="cell">not run</span></div>
 <div class="cp-mgroup" role="row"><span role="rowheader">Whole output</span></div>
 <div class="cp-mrow" role="row"><span class="cp-mlabel" role="rowheader">Wikidata JSON 210 MB</span>
-<span class="cp-cell cp-none cp-span" role="cell">not run</span></div>
+<span role="cell" class="cp-col"><a class="cp-cell cp-pos" style="--a:100%" href="#i9-bars" data-contract="whole" data-corpus="wikidata" data-workers="1"><strong>+117%</strong><b>#1 / 10</b><small class="cp-bz2ng"><i>vs </i>bz2ng</small></a></span>
+<span role="cell" class="cp-col cp-wide"><a class="cp-cell cp-pos" style="--a:100%" href="#i9-bars" data-contract="whole" data-corpus="wikidata" data-workers="2"><strong>+375%</strong><b>#1 / 6</b><small class="cp-pbz2"><i>vs </i>pbz2</small></a></span>
+<span role="cell" class="cp-col"><a class="cp-cell cp-pos" style="--a:100%" href="#i9-bars" data-contract="whole" data-corpus="wikidata" data-workers="4"><strong>+373%</strong><b>#1 / 6</b><small class="cp-pbz2"><i>vs </i>pbz2</small></a></span>
+<span role="cell" class="cp-col cp-wide"><a class="cp-cell cp-pos" style="--a:100%" href="#i9-bars" data-contract="whole" data-corpus="wikidata" data-workers="8"><strong>+684%</strong><b>#1 / 6</b><small class="cp-pbz2"><i>vs </i>pbz2</small></a></span>
+<span role="cell" class="cp-col"><a class="cp-cell cp-pos" style="--a:100%" href="#i9-bars" data-contract="whole" data-corpus="wikidata" data-workers="10"><strong>+966%</strong><b>#1 / 6</b><small class="cp-pbz2"><i>vs </i>pbz2</small></a></span>
+<span role="cell" class="cp-col cp-wide"><a class="cp-cell cp-pos" style="--a:100%" href="#i9-bars" data-contract="whole" data-corpus="wikidata" data-workers="12"><strong>+1,584%</strong><b>#1 / 6</b><small class="cp-pbz2"><i>vs </i>pbz2</small></a></span>
+<span role="cell" class="cp-col cp-wide"><a class="cp-cell cp-pos" style="--a:100%" href="#i9-bars" data-contract="whole" data-corpus="wikidata" data-workers="16"><strong>+1,581%</strong><b>#1 / 6</b><small class="cp-lbzip2"><i>vs </i>lbzip2</small></a></span>
+<span role="cell" class="cp-col"><a class="cp-cell cp-pos" style="--a:100%" href="#i9-bars" data-contract="whole" data-corpus="wikidata" data-workers="20"><strong>+1,554%</strong><b>#1 / 6</b><small class="cp-lbzip2"><i>vs </i>lbzip2</small></a></span>
+</div>
 <div class="cp-mrow" role="row"><span class="cp-mlabel" role="rowheader">Source text</span>
 <span class="cp-cell cp-none cp-span" role="cell">not run</span></div>
 <div class="cp-mrow" role="row"><span class="cp-mlabel" role="rowheader">Binary records</span>
@@ -5307,6 +5315,10 @@ pipe, and hashes it. <strong>Whole output</strong> fills one buffer. The two are
 other. There is no command-line comparison: mibz2 is a library and ships no program.</p>
 <p>lbzip2, indexed_bzip2 and bz2ng run as separate programs, and the harness adds up to 10 ms to their
 streaming times on Wikidata. That is at most about 2% of lbzip2's time, and always in mibz2's favour.</p>
+<p>Up to 10 workers, each decoder is held to one CPU a worker, each on a core of its own. Above 10 it may
+use the whole machine. That matters most to mibz2's whole output: its fastest route needs both
+hardware threads of every core, so it starts only above 10 workers here. Run without that limit,
+mibz2 can take it at 10 workers too.</p>
 <p>In the matrix, each square is mibz2's throughput against the <strong>fastest other decoder</strong> in that
 test, given the same number of workers. Grey means that the 95% interval can't separate them. A
 clear lead is an interval wholly above the rival's throughput and at least 5% on average. A matched
@@ -5540,29 +5552,29 @@ threads. Those are separate measurements, on <a href="../ci/#competitors-on-ci">
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=72bb0fabd267"></script>
+        <script src="../../assets/javascripts/bench.js?v=85a8617ff549"></script>
       
-        <script src="../../assets/javascripts/couriers.js?v=72bb0fabd267"></script>
+        <script src="../../assets/javascripts/couriers.js?v=85a8617ff549"></script>
       
-        <script src="../../assets/javascripts/film.js?v=72bb0fabd267"></script>
+        <script src="../../assets/javascripts/film.js?v=85a8617ff549"></script>
       
-        <script src="../../assets/javascripts/blog.js?v=72bb0fabd267"></script>
+        <script src="../../assets/javascripts/blog.js?v=85a8617ff549"></script>
       
-        <script src="../../assets/javascripts/announce.js?v=72bb0fabd267"></script>
+        <script src="../../assets/javascripts/announce.js?v=85a8617ff549"></script>
       
-        <script src="../../assets/javascripts/frontier.js?v=72bb0fabd267"></script>
+        <script src="../../assets/javascripts/frontier.js?v=85a8617ff549"></script>
       
-        <script src="../../assets/javascripts/observatory.js?v=72bb0fabd267"></script>
+        <script src="../../assets/javascripts/observatory.js?v=85a8617ff549"></script>
       
-        <script src="../../assets/javascripts/health.js?v=72bb0fabd267"></script>
+        <script src="../../assets/javascripts/health.js?v=85a8617ff549"></script>
       
-        <script src="../../assets/javascripts/perf-model.js?v=72bb0fabd267"></script>
+        <script src="../../assets/javascripts/perf-model.js?v=85a8617ff549"></script>
       
-        <script src="../../assets/javascripts/competitors.js?v=72bb0fabd267"></script>
+        <script src="../../assets/javascripts/competitors.js?v=85a8617ff549"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../../assets/javascripts/katex.js?v=72bb0fabd267"></script>
+        <script src="../../assets/javascripts/katex.js?v=85a8617ff549"></script>
       
     
   </body>

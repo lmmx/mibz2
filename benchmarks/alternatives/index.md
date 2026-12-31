@@ -4,15 +4,15 @@ How fast does each bzip2 decoder unpack the same file, given the same number of 
 
 ## On the i9
 
-mibz2 0.5.42 beside lbzip2 2.5 · Intel Core i9-10900K, 10 cores, 20 threads · 31 December 2026 · [records](<https://github.com/lmmx/mibz2/tree/master/bench/release-scaling/2026-12-31-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.42>)
+mibz2 0.5.42 beside pbz2 0.2.0, lbzip2 2.5, indexed\_bzip2 1.7.0, fbz 0.1.13, lbzip2-rs 0.5.13, libbzip2 1.0.8, libbz2-rs 0.2.5, bz2ngrs 6a92590, bz2ng 517948e · Intel Core i9-10900K, 10 cores, 20 threads · 31 December 2026 · [records](<https://github.com/lmmx/mibz2/tree/master/bench/competitors/2026-12-31-whole-wikidata-0.5.42>), [more](<https://github.com/lmmx/mibz2/tree/master/bench/release-scaling/2026-12-31-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.42>)
 
-**Only lbzip2 has been timed beside mibz2 on this machine so far**, streaming one file at eight worker counts. The other decoders, the other files and whole output are next, at every count from 1 to 20. Until then they show as not run, and [CI's runs](<https://lmmx.github.io/mibz2/benchmarks/ci/#competitors-on-ci>) compare all ten decoders.
+**This comparison is still being measured.** Tests marked not run, and decoders missing from a chart, are next. Until then, [CI's runs](<https://lmmx.github.io/mibz2/benchmarks/ci/#competitors-on-ci>) compare all ten decoders.
 
 ### Scaling against alternatives
 
 The scaling chart needs JavaScript. Its figures are in the records above.
 
-Test [**1 worker****1/1 clear lead**1/1 matched win](<#i9-bars>) [**2 workers****1/1 clear lead**1/1 matched win](<#i9-bars>) [**4 workers****1/1 clear lead**1/1 matched win](<#i9-bars>) [**8 workers****1/1 clear lead**1/1 matched win](<#i9-bars>) [**10 workers****1/1 clear lead**1/1 matched win](<#i9-bars>) [**12 workers****1/1 clear lead**1/1 matched win](<#i9-bars>) [**16 workers****1/1 clear lead**1/1 matched win](<#i9-bars>) [**20 workers****1/1 clear lead**1/1 matched win](<#i9-bars>)
+Test [**1 worker****2/2 clear leads**10/10 matched wins](<#i9-bars>) [**2 workers****2/2 clear leads**6/6 matched wins](<#i9-bars>) [**4 workers****2/2 clear leads**6/6 matched wins](<#i9-bars>) [**8 workers****2/2 clear leads**6/6 matched wins](<#i9-bars>) [**10 workers****2/2 clear leads**6/6 matched wins](<#i9-bars>) [**12 workers****2/2 clear leads**6/6 matched wins](<#i9-bars>) [**16 workers****2/2 clear leads**6/6 matched wins](<#i9-bars>) [**20 workers****2/2 clear leads**6/6 matched wins](<#i9-bars>)
 
 Streaming
 
@@ -32,7 +32,7 @@ Random-length runs not run
 
 Whole output
 
-Wikidata JSON 210 MB not run
+Wikidata JSON 210 MB [**\+117%****\#1 / 10***vs* bz2ng](<#i9-bars>) [**\+375%****\#1 / 6***vs* pbz2](<#i9-bars>) [**\+373%****\#1 / 6***vs* pbz2](<#i9-bars>) [**\+684%****\#1 / 6***vs* pbz2](<#i9-bars>) [**\+966%****\#1 / 6***vs* pbz2](<#i9-bars>) [**\+1,584%****\#1 / 6***vs* pbz2](<#i9-bars>) [**\+1,581%****\#1 / 6***vs* lbzip2](<#i9-bars>) [**\+1,554%****\#1 / 6***vs* lbzip2](<#i9-bars>)
 
 Source text not run
 
@@ -49,6 +49,8 @@ Random-length runs not run
 **Streaming** reads every byte of the output through the decoder's reader, or a program's pipe, and hashes it. **Whole output** fills one buffer. The two are never compared with each other. There is no command-line comparison: mibz2 is a library and ships no program.
 
 lbzip2, indexed\_bzip2 and bz2ng run as separate programs, and the harness adds up to 10 ms to their streaming times on Wikidata. That is at most about 2% of lbzip2's time, and always in mibz2's favour.
+
+Up to 10 workers, each decoder is held to one CPU a worker, each on a core of its own. Above 10 it may use the whole machine. That matters most to mibz2's whole output: its fastest route needs both hardware threads of every core, so it starts only above 10 workers here. Run without that limit, mibz2 can take it at 10 workers too.
 
 In the matrix, each square is mibz2's throughput against the **fastest other decoder** in that test, given the same number of workers. Grey means that the 95% interval can't separate them. A clear lead is an interval wholly above the rival's throughput and at least 5% on average. A matched win is the same against any one decoder. Every figure is the geometric mean of the rounds, and the decoders took turns within each round.
 
