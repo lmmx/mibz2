@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build a paid arm. Pass absolute scratch path, arm (base or q), layout (D or J).
+# Build a paid arm. Pass absolute scratch path, arm (base, q or overlay), layout (D or J).
 set -euo pipefail
 w=$1
 name=$2
