@@ -36,8 +36,10 @@
   },
   "bench-recalibrate-model-i9": {
    "paths": [
-    "research/cost-map",
-    "windows"
+    "research/cost-map/calibrations",
+    "research/cost-map/plan.py",
+    "research/cost-map/recalibration",
+    "research/cost-map/results/i9-stage-counters.json"
    ],
    "builds": true
   },
