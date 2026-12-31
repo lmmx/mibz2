@@ -83,24 +83,52 @@ class Record(unittest.TestCase):
         del self.rows[0]["api_s"]
         self.assertTrue(any("api_s" in p for p in self.problems(self.rows, "whole")))
 
-    def test_readback_refuses_an_incomplete_record(self):
+    def test_readback_takes_only_the_registered_run(self):
         with tempfile.TemporaryDirectory() as tmp:
             rec = Path(tmp, "recorded")
             rec.mkdir()
-            meta = {"date": "2027-01-01", "name": "stream-wikidata", "release": "9.9.9", "complete": False}
-            (rec / "meta.json").write_text(json.dumps(meta))
+            meta = {"date": "2027-01-01", "name": "stream-wikidata", "release": "9.9.9", "complete": True,
+                    "threads": list(range(1, 21)), "rounds": 10, "settle_s": c.registered_settle(), "sample_ms": 10,
+                    "cpu": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz"}
             (rec / "runs.jsonl").write_text("{}\n")
             old, c.RECORDS = c.RECORDS, Path(tmp, "out")
             self.addCleanup(setattr, c, "RECORDS", old)
             args = argparse.Namespace(bundle=Path(tmp), evidence="p@s")
-            with self.assertRaises(c.Failure):
-                c.readback(args)
-            (rec / "meta.json").write_text(json.dumps({**meta, "complete": True}))
+            for other in ({"complete": False}, {"threads": [1, 2]}, {"rounds": 1}, {"settle_s": 0}, {"sample_ms": 0},
+                          {"cpu": "Intel(R) Xeon(R) 6975P-C"}, {"name": "stream-pattern-onebyte-runs", "rounds": 5}):
+                (rec / "meta.json").write_text(json.dumps({**meta, **other}))
+                with self.assertRaises(c.Failure, msg=other):
+                    c.readback(args)
+            (rec / "meta.json").write_text(json.dumps(meta))
             c.readback(args)
             got = json.loads(Path(tmp, "out", "2027-01-01-stream-wikidata-9.9.9", "meta.json").read_text())
             self.assertEqual(got["evidence"], "p@s")
             with self.assertRaises(c.Failure):
                 c.readback(args)
+
+    def test_a_failed_run_is_bundled(self):
+        """In a process of its own: `run` takes over its output."""
+        with tempfile.TemporaryDirectory() as tmp:
+            code = f"""
+import argparse, sys
+sys.path.insert(0, {str(Path(c.__file__).parent)!r})
+from pathlib import Path
+import competitors as c
+real, c.ROOT = c.ROOT, Path({tmp!r})
+(c.ROOT / "bench").mkdir()
+(c.ROOT / "bench/bundle.sh").write_text((real / "bench/bundle.sh").read_text())
+def timed(a, work, out):
+    raise c.Failure("the check failed")
+c.timed = timed
+c.run(argparse.Namespace(name="stream-wikidata", release="v9"))
+"""
+            said = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
+            self.assertNotEqual(said.returncode, 0)
+            bundles = list(Path(tmp, "target/competitors").glob("*.tar.gz"))
+            self.assertEqual(len(bundles), 1, said.stderr)
+            listed = subprocess.run(["tar", "-tzf", bundles[0]], capture_output=True, text=True, check=True).stdout
+            self.assertIn("failure.txt", listed)
+            self.assertIn("console.log", listed)
 
 
 class Reuse(unittest.TestCase):
