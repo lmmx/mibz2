@@ -48,6 +48,8 @@ Random-length runs not run
 
 **Streaming** reads every byte of the output through the decoder's reader, or a program's pipe, and hashes it. **Whole output** fills one buffer. The two are never compared with each other. There is no command-line comparison: mibz2 is a library and ships no program.
 
+lbzip2, indexed\_bzip2 and bz2ng run as separate programs, and the harness adds up to 10 ms to their streaming times on Wikidata. That is at most about 2% of lbzip2's time, and always in mibz2's favour.
+
 In the matrix, each square is mibz2's throughput against the **fastest other decoder** in that test, given the same number of workers. Grey means that the 95% interval can't separate them. A clear lead is an interval wholly above the rival's throughput and at least 5% on average. A matched win is the same against any one decoder. Every figure is the geometric mean of the rounds, and the decoders took turns within each round.
 
 Four decoders have one thread only: libbzip2, libbz2-rs, bz2ngrs and bz2ng. They are ranked at 1 worker and nowhere else, and the chart draws them as dashed levels.

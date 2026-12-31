@@ -66,25 +66,25 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=9b2a0ec2f350">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=abc83f5bbab2">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=9b2a0ec2f350">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=abc83f5bbab2">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=9b2a0ec2f350">
+      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=abc83f5bbab2">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=9b2a0ec2f350">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=abc83f5bbab2">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=9b2a0ec2f350">
+      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=abc83f5bbab2">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=9b2a0ec2f350">
+      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=abc83f5bbab2">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=9b2a0ec2f350">
+      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=abc83f5bbab2">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/perf-model.css?v=9b2a0ec2f350">
+      <link rel="stylesheet" href="../../assets/stylesheets/perf-model.css?v=abc83f5bbab2">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/competitors.css?v=9b2a0ec2f350">
+      <link rel="stylesheet" href="../../assets/stylesheets/competitors.css?v=abc83f5bbab2">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=9b2a0ec2f350">
+      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=abc83f5bbab2">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -5305,6 +5305,8 @@
 <p><strong>Streaming</strong> reads every byte of the output through the decoder's reader, or a program's
 pipe, and hashes it. <strong>Whole output</strong> fills one buffer. The two are never compared with each
 other. There is no command-line comparison: mibz2 is a library and ships no program.</p>
+<p>lbzip2, indexed_bzip2 and bz2ng run as separate programs, and the harness adds up to 10 ms to their
+streaming times on Wikidata. That is at most about 2% of lbzip2's time, and always in mibz2's favour.</p>
 <p>In the matrix, each square is mibz2's throughput against the <strong>fastest other decoder</strong> in that
 test, given the same number of workers. Grey means that the 95% interval can't separate them. A
 clear lead is an interval wholly above the rival's throughput and at least 5% on average. A matched
@@ -5538,29 +5540,29 @@ threads. Those are separate measurements, on <a href="../ci/#competitors-on-ci">
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=9b2a0ec2f350"></script>
+        <script src="../../assets/javascripts/bench.js?v=abc83f5bbab2"></script>
       
-        <script src="../../assets/javascripts/couriers.js?v=9b2a0ec2f350"></script>
+        <script src="../../assets/javascripts/couriers.js?v=abc83f5bbab2"></script>
       
-        <script src="../../assets/javascripts/film.js?v=9b2a0ec2f350"></script>
+        <script src="../../assets/javascripts/film.js?v=abc83f5bbab2"></script>
       
-        <script src="../../assets/javascripts/blog.js?v=9b2a0ec2f350"></script>
+        <script src="../../assets/javascripts/blog.js?v=abc83f5bbab2"></script>
       
-        <script src="../../assets/javascripts/announce.js?v=9b2a0ec2f350"></script>
+        <script src="../../assets/javascripts/announce.js?v=abc83f5bbab2"></script>
       
-        <script src="../../assets/javascripts/frontier.js?v=9b2a0ec2f350"></script>
+        <script src="../../assets/javascripts/frontier.js?v=abc83f5bbab2"></script>
       
-        <script src="../../assets/javascripts/observatory.js?v=9b2a0ec2f350"></script>
+        <script src="../../assets/javascripts/observatory.js?v=abc83f5bbab2"></script>
       
-        <script src="../../assets/javascripts/health.js?v=9b2a0ec2f350"></script>
+        <script src="../../assets/javascripts/health.js?v=abc83f5bbab2"></script>
       
-        <script src="../../assets/javascripts/perf-model.js?v=9b2a0ec2f350"></script>
+        <script src="../../assets/javascripts/perf-model.js?v=abc83f5bbab2"></script>
       
-        <script src="../../assets/javascripts/competitors.js?v=9b2a0ec2f350"></script>
+        <script src="../../assets/javascripts/competitors.js?v=abc83f5bbab2"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../../assets/javascripts/katex.js?v=9b2a0ec2f350"></script>
+        <script src="../../assets/javascripts/katex.js?v=abc83f5bbab2"></script>
       
     
   </body>
