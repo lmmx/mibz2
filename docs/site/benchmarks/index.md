@@ -1,19 +1,36 @@
 ---
-description: "How mibz2's CI benchmark measures the decoder: the corpora, the rounds, the paired ratios and the modelled full-dump figure."
+description: "How fast mibz2 decodes: the latest release's figures on one i9, with links to the release history, the competitor comparison and the performance model, and how each figure is measured."
 ---
 
 # Benchmarks
 
-mibz2's speed is measured on GitHub's runners by the Benchmark workflow
-(`.github/workflows/bench.yml`), with the A/B harness `examples/ab.rs` and
-`bench/report.py`. Nothing about performance is decided on a developer's machine.
+<div class="bn-cards">
+<a class="bn-card" href="history.md"><strong>Release history</strong><span>Every release's throughput on one i9, by thread count, for each API. Also every merge's own change on CI.</span></a>
+<a class="bn-card" href="alternatives.md"><strong>Competitor comparison</strong><span>mibz2 beside pbz2, lbzip2, indexed_bzip2, fbz, lbzip2-rs, libbzip2, libbz2-rs and others, in the same rounds on one runner.</span></a>
+<a class="bn-card" href="performance-model.md"><strong>Performance model</strong><span>Where the time goes, stage by stage, and how close our cost predictions come to what the machine measures.</span></a>
+</div>
 
-- [History](history.md): master's figures over its commits.
-- [Performance model](performance-model.md): forecast accuracy, work/wait/overlap projections,
-  hardware stage slots, station accounting and live price provenance.
-- [Alternatives](alternatives.md): the latest master commit against the other
-  bzip2 decoders: pbz2, lbzip2, indexed_bzip2, fbz, the `lbzip2` crate, libbzip2 and
-  libbz2-rs.
+## Latest i9 results
+
+The newest release measured, for each API, on one Intel Core i9-10900K (10 cores, 20 threads):
+the machine every release is measured on. Choose a figure to see it beside every earlier release.
+
+--8<-- "docs/generated/latest-i9.md"
+
+The three clocks cover different work, so compare each figure with its own API's history and
+not with the other two.
+
+There is also a study of the [throughput–memory frontier](frontier.md): whether mibz2 can decode
+faster with less memory when blocks share the cache.
+
+## Two sets of measurements
+
+- **Each release, on the i9.** Physical hardware, up to 20 threads, against the release before
+  it. These are the figures above and the [release history](history.md)'s *Release scaling* view.
+- **Each merge, on GitHub's runners.** The Benchmark workflow (`.github/workflows/bench.yml`),
+  with the A/B harness `examples/ab.rs` and `bench/report.py`, on up to 4 threads of whichever
+  CPU the run draws. These give the release history's *CI, merge by merge* view and the
+  [competitor comparison](alternatives.md). The rest of this page describes them.
 
 These are decoder-level results: one process decoding one file, nothing else.
 End-to-end results, the decoder inside a pipeline, are in
@@ -24,7 +41,7 @@ End-to-end results, the decoder inside a pipeline, are in
 | event | arms | result |
 |---|---|---|
 | a pull request that touches the decoder, the harness, the corpora or the bench | its head and its base (the merge base with master), both built on the runner | one comment on the pull request, edited in place on every push |
-| a push to master | mibz2 and the [alternatives](alternatives.md) | the commit's result on the `bench-results` branch, and these pages |
+| a push to master | mibz2 and its [competitors](alternatives.md) | the commit's result on the `bench-results` branch, and these pages |
 | the Actions tab | either: a base commit given, as a pull request; none, as master | the run's summary, not recorded |
 
 Pull requests never run the alternatives: their runs are the head against the base

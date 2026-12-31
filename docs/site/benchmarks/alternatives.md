@@ -5,7 +5,7 @@ hide:
   - toc
 ---
 
-# Alternatives
+# Competitor comparison
 
 <div id="alternatives-hero" data-src="../../assets/alternatives.json" markdown>
 Loading the chart…

@@ -1015,3 +1015,88 @@
     flex: 1 1 6.5rem;
   }
 }
+
+/* The benchmark pages' navigation: the bar above every one of them (docs/overrides/main.html),
+   and the landing page's cards and latest i9 figures (benchmarks/index.md,
+   docs/scripts/bench_release_scaling.py). All plain links, laid out to need no scrolling. */
+.md-typeset .bn-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0 0 1rem;
+}
+.md-typeset .bn-bar a {
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--md-default-fg-color--lighter);
+  border-radius: 0.3rem;
+  font-size: 0.7rem;
+  line-height: 1.4;
+  color: var(--md-default-fg-color);
+}
+.md-typeset :is(.bn-bar a, .bn-card, .bn-tile) {
+  text-decoration: none;
+}
+.md-typeset .bn-bar a[aria-current] {
+  border-color: var(--md-typeset-a-color);
+  box-shadow: inset 0 0 0 1px var(--md-typeset-a-color);
+  font-weight: 600;
+}
+.md-typeset .bn-bar a:is(:hover, :focus-visible),
+.md-typeset :is(.bn-card, .bn-tile):is(:hover, :focus-visible) {
+  border-color: var(--md-typeset-a-color);
+}
+.md-typeset :is(.bn-cards, .bn-tiles) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 0.6rem;
+  margin: 1rem 0;
+}
+.md-typeset :is(.bn-card, .bn-tile) {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--md-default-fg-color--lighter);
+  border-radius: 0.4rem;
+  font-size: 0.7rem;
+  line-height: 1.45;
+  color: var(--md-default-fg-color);
+}
+.md-typeset .bn-card strong {
+  font-size: 0.9rem;
+  color: var(--md-typeset-a-color);
+}
+.md-typeset .bn-tile-name {
+  font-weight: 600;
+}
+.md-typeset .bn-tile-figure {
+  font-size: 1.4rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.md-typeset .bn-tile-figure small {
+  font-size: 0.8rem;
+}
+.md-typeset .bn-tile-clock {
+  color: var(--md-default-fg-color--light);
+}
+.md-typeset .bn-tile-go {
+  margin-top: auto;
+  padding-top: 0.3rem;
+  font-weight: 600;
+  color: var(--md-typeset-a-color);
+}
+@media (max-width: 30em) {
+  .md-typeset .bn-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .md-typeset .bn-bar a {
+    display: flex;
+    align-items: center;
+    min-height: 2.2rem;
+  }
+  .md-typeset .bn-bar a:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
