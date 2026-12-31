@@ -11,4 +11,4 @@ question = "Can one bounded independently decoded compact successor remove seria
 draws_on = ["frontier/deltas/2026-12-31-streaming-8gbs-v2-readback.md@c704e5516f9b485b4f3928c1dadb29c3cc532de8"]
 checkpoint = "research/reader-resource-ledger"
 base = "c704e5516f9b485b4f3928c1dadb29c3cc532de8"
-released = false
+released = true
