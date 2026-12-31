@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-v0541-c4-i9/20261231T031917Z-95b9ecb48c85",
+ "ended_at": "2026-12-31T03:38:48Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-v0541-c4-i9-20261231T033453Z.log",
+ "outcome": "passed",
+ "pin": "95b9ecb48c85b25d7aa068afc35d34bcc302c012",
+ "recipe": "bench-v0541-c4-i9",
+ "schema": 1,
+ "started_at": "2026-12-31T03:19:17Z"
+}
