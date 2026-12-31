@@ -66,23 +66,25 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/extra.css?v=dab73f3bad9b">
+      <link rel="stylesheet" href="../assets/stylesheets/extra.css?v=9b2a0ec2f350">
     
-      <link rel="stylesheet" href="../assets/stylesheets/bench.css?v=dab73f3bad9b">
+      <link rel="stylesheet" href="../assets/stylesheets/bench.css?v=9b2a0ec2f350">
     
-      <link rel="stylesheet" href="../assets/stylesheets/couriers.css?v=dab73f3bad9b">
+      <link rel="stylesheet" href="../assets/stylesheets/couriers.css?v=9b2a0ec2f350">
     
-      <link rel="stylesheet" href="../assets/stylesheets/blog.css?v=dab73f3bad9b">
+      <link rel="stylesheet" href="../assets/stylesheets/blog.css?v=9b2a0ec2f350">
     
-      <link rel="stylesheet" href="../assets/stylesheets/frontier.css?v=dab73f3bad9b">
+      <link rel="stylesheet" href="../assets/stylesheets/frontier.css?v=9b2a0ec2f350">
     
-      <link rel="stylesheet" href="../assets/stylesheets/observatory.css?v=dab73f3bad9b">
+      <link rel="stylesheet" href="../assets/stylesheets/observatory.css?v=9b2a0ec2f350">
     
-      <link rel="stylesheet" href="../assets/stylesheets/health.css?v=dab73f3bad9b">
+      <link rel="stylesheet" href="../assets/stylesheets/health.css?v=9b2a0ec2f350">
     
-      <link rel="stylesheet" href="../assets/stylesheets/perf-model.css?v=dab73f3bad9b">
+      <link rel="stylesheet" href="../assets/stylesheets/perf-model.css?v=9b2a0ec2f350">
     
-      <link rel="stylesheet" href="../assets/stylesheets/illuminated.css?v=dab73f3bad9b">
+      <link rel="stylesheet" href="../assets/stylesheets/competitors.css?v=9b2a0ec2f350">
+    
+      <link rel="stylesheet" href="../assets/stylesheets/illuminated.css?v=9b2a0ec2f350">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -5173,7 +5175,7 @@
 <h1 id="benchmarks">Benchmarks<a class="headerlink" href="#benchmarks" title="Permanent link">&para;</a></h1>
 <div class="bn-cards">
 <a class="bn-card" href="history/"><strong>Release history</strong><span>Every release's throughput on one i9, by thread count, for each API. Also every merge's own change on CI.</span></a>
-<a class="bn-card" href="alternatives/"><strong>Competitor comparison</strong><span>mibz2 beside pbz2, lbzip2, indexed_bzip2, fbz, lbzip2-rs, libbzip2, libbz2-rs and others, in the same rounds on one runner.</span></a>
+<a class="bn-card" href="alternatives/"><strong>Competitor comparison</strong><span>mibz2 beside the other bzip2 decoders on the i9, in GB/s by worker count.</span></a>
 <a class="bn-card" href="performance-model/"><strong>Performance model</strong><span>Where the time goes, stage by stage, and how close our cost predictions come to what the machine measures.</span></a>
 </div>
 
@@ -5196,8 +5198,8 @@ faster with less memory when blocks share the cache.</p>
   it. These are the figures above and the <a href="history/">release history</a>'s <em>Release scaling</em> view.</li>
 <li><strong>Each merge, on GitHub's runners.</strong> The Benchmark workflow (<code>.github/workflows/bench.yml</code>),
   with the A/B harness <code>examples/ab.rs</code> and <code>bench/report.py</code>, on up to 4 threads of whichever
-  CPU the run draws. These give the release history's <em>CI, merge by merge</em> view and the
-  <a href="alternatives/">competitor comparison</a>. <a href="ci/">CI evidence</a> says how they are made.</li>
+  CPU the run draws. These give the release history's <em>CI, merge by merge</em> view and
+  the <a href="ci/#competitors-on-ci">comparison of all ten decoders</a>. <a href="ci/">CI evidence</a> says how they are made.</li>
 </ul>
 <p>These are decoder-level results: one process decoding one file, nothing else.
 End-to-end results, the decoder inside a pipeline, are in
@@ -5369,27 +5371,29 @@ End-to-end results, the decoder inside a pipeline, are in
     
       <script src="../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../assets/javascripts/bench.js?v=dab73f3bad9b"></script>
+        <script src="../assets/javascripts/bench.js?v=9b2a0ec2f350"></script>
       
-        <script src="../assets/javascripts/couriers.js?v=dab73f3bad9b"></script>
+        <script src="../assets/javascripts/couriers.js?v=9b2a0ec2f350"></script>
       
-        <script src="../assets/javascripts/film.js?v=dab73f3bad9b"></script>
+        <script src="../assets/javascripts/film.js?v=9b2a0ec2f350"></script>
       
-        <script src="../assets/javascripts/blog.js?v=dab73f3bad9b"></script>
+        <script src="../assets/javascripts/blog.js?v=9b2a0ec2f350"></script>
       
-        <script src="../assets/javascripts/announce.js?v=dab73f3bad9b"></script>
+        <script src="../assets/javascripts/announce.js?v=9b2a0ec2f350"></script>
       
-        <script src="../assets/javascripts/frontier.js?v=dab73f3bad9b"></script>
+        <script src="../assets/javascripts/frontier.js?v=9b2a0ec2f350"></script>
       
-        <script src="../assets/javascripts/observatory.js?v=dab73f3bad9b"></script>
+        <script src="../assets/javascripts/observatory.js?v=9b2a0ec2f350"></script>
       
-        <script src="../assets/javascripts/health.js?v=dab73f3bad9b"></script>
+        <script src="../assets/javascripts/health.js?v=9b2a0ec2f350"></script>
       
-        <script src="../assets/javascripts/perf-model.js?v=dab73f3bad9b"></script>
+        <script src="../assets/javascripts/perf-model.js?v=9b2a0ec2f350"></script>
+      
+        <script src="../assets/javascripts/competitors.js?v=9b2a0ec2f350"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../assets/javascripts/katex.js?v=dab73f3bad9b"></script>
+        <script src="../assets/javascripts/katex.js?v=9b2a0ec2f350"></script>
       
     
   </body>

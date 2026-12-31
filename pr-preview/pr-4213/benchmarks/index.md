@@ -1,6 +1,6 @@
 # Benchmarks
 
-[**Release history**Every release's throughput on one i9, by thread count, for each API. Also every merge's own change on CI.](<https://lmmx.github.io/mibz2/pr-preview/pr-4213/benchmarks/history/index.md>) [**Competitor comparison**mibz2 beside pbz2, lbzip2, indexed\_bzip2, fbz, lbzip2-rs, libbzip2, libbz2-rs and others, in the same rounds on one runner.](<https://lmmx.github.io/mibz2/pr-preview/pr-4213/benchmarks/alternatives/index.md>) [**Performance model**Where the time goes, stage by stage, and how close our cost predictions come to what the machine measures.](<https://lmmx.github.io/mibz2/pr-preview/pr-4213/benchmarks/performance-model/index.md>)
+[**Release history**Every release's throughput on one i9, by thread count, for each API. Also every merge's own change on CI.](<https://lmmx.github.io/mibz2/pr-preview/pr-4213/benchmarks/history/index.md>) [**Competitor comparison**mibz2 beside the other bzip2 decoders on the i9, in GB/s by worker count.](<https://lmmx.github.io/mibz2/pr-preview/pr-4213/benchmarks/alternatives/index.md>) [**Performance model**Where the time goes, stage by stage, and how close our cost predictions come to what the machine measures.](<https://lmmx.github.io/mibz2/pr-preview/pr-4213/benchmarks/performance-model/index.md>)
 
 ## Latest i9 results
 
@@ -15,6 +15,6 @@ There is also a study of the [throughput–memory frontier](<https://lmmx.github
 ## Two sets of measurements
 
 - **Each release, on the i9.** Physical hardware, up to 20 threads, against the release before it. These are the figures above and the [release history](<https://lmmx.github.io/mibz2/pr-preview/pr-4213/benchmarks/history/index.md>)'s *Release scaling* view.
-- **Each merge, on GitHub's runners.** The Benchmark workflow (`.github/workflows/bench.yml`), with the A/B harness `examples/ab.rs` and `bench/report.py`, on up to 4 threads of whichever CPU the run draws. These give the release history's *CI, merge by merge* view and the [competitor comparison](<https://lmmx.github.io/mibz2/pr-preview/pr-4213/benchmarks/alternatives/index.md>). [CI evidence](<https://lmmx.github.io/mibz2/pr-preview/pr-4213/benchmarks/ci/index.md>) says how they are made.
+- **Each merge, on GitHub's runners.** The Benchmark workflow (`.github/workflows/bench.yml`), with the A/B harness `examples/ab.rs` and `bench/report.py`, on up to 4 threads of whichever CPU the run draws. These give the release history's *CI, merge by merge* view and the [comparison of all ten decoders](<https://lmmx.github.io/mibz2/pr-preview/pr-4213/benchmarks/ci/#competitors-on-ci>). [CI evidence](<https://lmmx.github.io/mibz2/pr-preview/pr-4213/benchmarks/ci/index.md>) says how they are made.
 
 These are decoder-level results: one process decoding one file, nothing else. End-to-end results, the decoder inside a pipeline, are in [wikidata-pq's benchmark history](<https://lmmx.github.io/wikidata-pq/guide/bench-history/>).
