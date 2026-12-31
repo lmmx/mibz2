@@ -1,5 +1,5 @@
 diff --git a/src/joined.rs b/src/joined.rs
-index 8216d04d9..3216831de 100644
+index 8216d04d9..a27695364 100644
 --- a/src/joined.rs
 +++ b/src/joined.rs
 @@ -110,6 +110,11 @@ elsewhere! {
@@ -14,6 +14,27 @@ index 8216d04d9..3216831de 100644
              pub(crate) fn read(
                  &mut self,
                  _: Job<'_>,
+@@ -119,6 +124,20 @@ elsewhere! {
+                 match *self {}
+             }
+ 
++            #[cfg(all(feature = "front-ranks", feature = "par-fused", target_arch = "x86_64"))]
++            pub(crate) fn read_lazy<F>(
++                &mut self,
++                _: Job<'_>,
++                _: SymBuf,
++                _: &mut crate::runs::ranks::Ranks,
++                _: F,
++            ) -> Result<(Read, Option<Vec<u8>>), SymBuf>
++            where
++                F: FnMut(usize, &mut crate::runs::ranks::Ranks) -> Option<Vec<u8>>,
++            {
++                match *self {}
++            }
++
+             #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+             pub(crate) fn front(
+                 &mut self,
 diff --git a/src/joined/front.rs b/src/joined/front.rs
 index 2861236f7..f6774eea8 100644
 --- a/src/joined/front.rs
@@ -1245,10 +1266,10 @@ index 9ead4b055..dd99c50e7 100644
                      } else {
 diff --git a/src/pooled/stream_pool.rs b/src/pooled/stream_pool.rs
 new file mode 100644
-index 000000000..5bf67fbd9
+index 000000000..8dfb63e0c
 --- /dev/null
 +++ b/src/pooled/stream_pool.rs
-@@ -0,0 +1,1301 @@
+@@ -0,0 +1,1306 @@
 +//! Unified progressive streaming whole-block pool (`BzReader::parallel` on admitted parallel
 +//! placements, `threads >= 4`).
 +//!
@@ -2147,7 +2168,7 @@ index 000000000..5bf67fbd9
 +        };
 +
 +        let s_feed = self.shared.clone();
-+        self.feeder = std::thread::Builder::new()
++        self.feeder = match std::thread::Builder::new()
 +            .name("mibz2-read".into())
 +            .spawn(move || {
 +                s_feed.feed_rest(
@@ -2159,8 +2180,13 @@ index 000000000..5bf67fbd9
 +                    next_buf,
 +                    next_found,
 +                )
-+            })
-+            .ok();
++            }) {
++            Ok(h) => Some(h),
++            Err(e) => {
++                self.shared.source_failed(e);
++                None
++            }
++        };
 +        #[cfg(test)]
 +        {
 +            self.shared.lock().stats.feeder_spawned = self.feeder.is_some();

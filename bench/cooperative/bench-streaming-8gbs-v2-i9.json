@@ -5,11 +5,11 @@
   "investigation_budget_seconds": 3000,
   "roles": {
     "baseline": "6cc80349556ddabd13cad65dda0d5d3e386c1ad1",
-    "candidate": "b6ff5fd5f777e8f78bf910a8ece2f29d3fc16b45"
+    "candidate": "c03559e47f5eb879d6ca38bd5a15680bc3c3d26b"
   },
   "question": "On the i9-10900K at unrestricted 10 threads and 2 threads, does StreamPool v2 (EOS zero-repair at_block, Front::read_lazy, backlog-driven worker scaling, strict 4 MiB L3 ready cap, 2 MiB steal cap, no FallbackGate(6), and threads >= 4 admission) substantially accelerate the ordinary public streaming reader (BzReader::parallel via Read, ab arm mibz2) on Wikidata x1 while fixing attempt 1's pattern (+8.7% at 10T, +24% at 2T), text last-byte (+1.51 ms), and RSS regressions, and how does cand-read compare side by side against paired cand-lent (fill_buf) and shipped v0.5.42 parallel_in_memory Read?",
   "decision_rule": "One attempt, no repeats. Scored by i9-v2/score.py across 5 balanced 12-round cycles (60 paired rounds, df=4, t=2.776445) in default (D) and JCC32 (J) layouts and pooled at 10T and 2T. Candidate is faster if wikidata@10T ordinary Read mean < 1 in both D and J layouts and pooled 95% CI lies below 1 (with reached_8gbs recorded against 8.00 GB/s). Wikidata guards at 10T (wikidata-x4, wikidata-h06) must not lose beyond noise (pooled CI low > 1). text@10T last_byte_s and pattern@2T wall must not lose beyond 3% (pooled CI low > 1 and ratio > 1.030 -> LOSS). Other secondary guards at 10T follow proportionate trade-off thresholds (<= 3% clean, 3-5% annotated when Wikidata gains >= 15%, > 5% beyond CI -> LOSS; peak RSS > 1.10x -> LOSS). cand-lent-D and inmem-D are reported as paired delivery and control diagnostics, never substituted for the ordinary Read verdict.",
-  "note": "Exact v0.5.42 master baseline (6cc803495, 0 diff in src/ vs v0.5.42) vs StreamPool v2 candidate (6cc803495 + patches/streaming-8gbs-v2.patch, identical to b6ff5fd5f in src/tests). C4 fresh whole-output (src/placed/contiguous.rs) is untouched and net new unsafe is zero. Preserves attempt 1 LOSS verdict (7cd5ba61, 954.03 s spent) and fits strictly within the remaining 2,045.97 s of the 3,000 s investigation ceiling (budget_seconds=1900).",
+  "note": "Exact v0.5.42 master baseline (6cc803495, 0 diff in src/ vs v0.5.42) vs StreamPool v2 candidate (6cc803495 + patches/streaming-8gbs-v2.patch, identical to c03559e47 in src/tests). C4 fresh whole-output (src/placed/contiguous.rs) is untouched and net new unsafe is zero. Preserves attempt 1 LOSS verdict (7cd5ba61, 954.03 s spent) and fits strictly within the remaining 2,045.97 s of the 3,000 s investigation ceiling (budget_seconds=1900).",
   "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
   "jcc32": "-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp",
   "prediction": {
@@ -44,8 +44,8 @@
     ]
   },
   "sources": {
-    "research/composition-probes/streaming-8gbs/patches/streaming-8gbs-v2.patch": "1e409d9aa06de4f81a2e1fb675fcc49e97476256e2f0278f3cd76eab4a0ef167",
-    "research/composition-probes/streaming-8gbs/i9-v2/arms.py": "40eed4d2928525c9db46fd148069b8bc28d57ac7be72dcfc852f7164bc47a444",
+    "research/composition-probes/streaming-8gbs/patches/streaming-8gbs-v2.patch": "cca8f9d980548ef6bba60795530410981f1aac57a6fc2bfa126f28c167cfdc1f",
+    "research/composition-probes/streaming-8gbs/i9-v2/arms.py": "dea9cead78c200be1e7979be16844c7289aa872cdee80542f875aaac2a1be039",
     "research/composition-probes/streaming-8gbs/i9-v2/score.py": "633dcc8d0b7d1e67078f87eeeec61733974947ecd56d1b5f8eccd1e3fd4c08b2",
     "research/composition-probes/streaming-8gbs/i9-v2/validate.py": "22d1f9826755225049e12f62229e68ef6aa5f7b2100949170c9bb495dda56f05"
   },
