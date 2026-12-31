@@ -98,13 +98,11 @@ def exe(tree: Path) -> Path:
     return tree / "target/release/examples/recal_driver"
 
 
-def bench_data(path: str, into: Path = ROOT) -> None:
-    """A folder or file of the `bench-data` branch, put at the same place in the checkout (git ignores it) or `into`."""
+def bench_data(path: str) -> None:
+    """A folder or file of the `bench-data` branch, put at the same place in the checkout (git ignores it)."""
     subprocess.run(["git", "-C", str(ROOT), "fetch", "-q", "origin", "bench-data:refs/remotes/origin/bench-data"], check=True)
-    # by its commit's full name, which tells the recipe's check that this is not the commit under test
-    commit = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "origin/bench-data^{commit}"], check=True, capture_output=True, text=True).stdout.strip()
-    tar = subprocess.run(["git", "-C", str(ROOT), "archive", commit, str(path)], check=True, stdout=subprocess.PIPE).stdout
-    subprocess.run(["tar", "-x", "-C", str(into)], input=tar, check=True)
+    tar = subprocess.run(["git", "-C", str(ROOT), "archive", "origin/bench-data", path], check=True, stdout=subprocess.PIPE).stdout
+    subprocess.run(["tar", "-x", "-C", str(ROOT)], input=tar, check=True)
 
 
 def windows_example() -> Path:
@@ -120,9 +118,8 @@ def wikidata(work: Path) -> bytes:
     if not path.is_file():
         spec = ROOT / "bench/wikidata.json"
         folder = json.loads(spec.read_text())["windows_dir"]
-        folder = work / folder  # not the checkout's own copy, which the recipe's check would count as an input
-        if not list(folder.glob("*.bin")):
-            bench_data(folder.relative_to(work), work)
+        if not list((ROOT / folder).glob("*.bin")):
+            bench_data(folder)
         sh(sys.executable, "bench/wikidata.py", "fetch", spec, folder, cwd=ROOT)
         sh(sys.executable, "bench/wikidata.py", "build", spec, folder, windows_example(), path, cwd=ROOT)
     return path.read_bytes()
