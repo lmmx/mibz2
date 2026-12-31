@@ -12,11 +12,22 @@ is the Markdown version of a page of https://lmmx.github.io/mibz2/.
 
 # Benchmarks
 
-mibz2's speed is measured on GitHub's runners by the Benchmark workflow (`.github/workflows/bench.yml`), with the A/B harness `examples/ab.rs` and `bench/report.py`. Nothing about performance is decided on a developer's machine.
+[**Release history**Every release's throughput on one i9, by thread count, for each API. Also every merge's own change on CI.](<https://lmmx.github.io/mibz2/benchmarks/history/index.md>) [**Competitor comparison**mibz2 beside pbz2, lbzip2, indexed\_bzip2, fbz, lbzip2-rs, libbzip2, libbz2-rs and others, in the same rounds on one runner.](<https://lmmx.github.io/mibz2/benchmarks/alternatives/index.md>) [**Performance model**Where the time goes, stage by stage, and how close our cost predictions come to what the machine measures.](<https://lmmx.github.io/mibz2/benchmarks/performance-model/index.md>)
 
-- [History](<https://lmmx.github.io/mibz2/benchmarks/history/index.md>): master's figures over its commits.
-- [Performance model](<https://lmmx.github.io/mibz2/benchmarks/performance-model/index.md>): forecast accuracy, work/wait/overlap projections, hardware stage slots, station accounting and live price provenance.
-- [Alternatives](<https://lmmx.github.io/mibz2/benchmarks/alternatives/index.md>): the latest master commit against the other bzip2 decoders: pbz2, lbzip2, indexed\_bzip2, fbz, the `lbzip2` crate, libbzip2 and libbz2-rs.
+## Latest i9 results
+
+The newest release measured, for each API, on one Intel Core i9-10900K (10 cores, 20 threads): the machine every release is measured on. Choose a figure to see it beside every earlier release.
+
+[In-memory reader7.94 GB/s0.5.41 · Wikidata ×4 · 10 threads · 2026-12-30\+30.6% throughput (95%: +28.6% to +32.6%) against `BzReader::parallel`Clock: building the reader and delivering every byte, lent.See every release](<https://lmmx.github.io/mibz2/benchmarks/history/?view=in_memory>) [Whole-output `decode_parallel`7.76 GB/s0.5.41 · Wikidata ×4 · 10 threads · 2026-12-30\+8.0% throughput (95%: +5.3% to +10.7%) against 0.5.40Clock: the call alone, returning one buffer.See every release](<https://lmmx.github.io/mibz2/benchmarks/history/?view=decode_parallel>) [Streaming reader5.33 GB/s0.5.41 · Wikidata ×1 · 10 threads · 2026-12-30lbzip2 2.5, in the same rounds: 0.41 GB/sClock: opening the file to reading the last byte.See every release](<https://lmmx.github.io/mibz2/benchmarks/history/?view=streaming>)
+
+The three clocks cover different work, so compare each figure with its own API's history and not with the other two.
+
+There is also a study of the [throughput–memory frontier](<https://lmmx.github.io/mibz2/benchmarks/frontier/index.md>): whether mibz2 can decode faster with less memory when blocks share the cache.
+
+## Two sets of measurements
+
+- **Each release, on the i9.** Physical hardware, up to 20 threads, against the release before it. These are the figures above and the [release history](<https://lmmx.github.io/mibz2/benchmarks/history/index.md>)'s *Release scaling* view.
+- **Each merge, on GitHub's runners.** The Benchmark workflow (`.github/workflows/bench.yml`), with the A/B harness `examples/ab.rs` and `bench/report.py`, on up to 4 threads of whichever CPU the run draws. These give the release history's *CI, merge by merge* view and the [competitor comparison](<https://lmmx.github.io/mibz2/benchmarks/alternatives/index.md>). The rest of this page describes them.
 
 These are decoder-level results: one process decoding one file, nothing else. End-to-end results, the decoder inside a pipeline, are in [wikidata-pq's benchmark history](<https://lmmx.github.io/wikidata-pq/guide/bench-history/>).
 
@@ -25,7 +36,7 @@ These are decoder-level results: one process decoding one file, nothing else. En
 | event | arms | result |
 | --- | --- | --- |
 | a pull request that touches the decoder, the harness, the corpora or the bench | its head and its base (the merge base with master), both built on the runner | one comment on the pull request, edited in place on every push |
-| a push to master | mibz2 and the [alternatives](<https://lmmx.github.io/mibz2/benchmarks/alternatives/index.md>) | the commit's result on the `bench-results` branch, and these pages |
+| a push to master | mibz2 and its [competitors](<https://lmmx.github.io/mibz2/benchmarks/alternatives/index.md>) | the commit's result on the `bench-results` branch, and these pages |
 | the Actions tab | either: a base commit given, as a pull request; none, as master | the run's summary, not recorded |
 
 Pull requests never run the alternatives: their runs are the head against the base only. The alternatives that are Rust crates with dependencies of their own (fbz, the `lbzip2` crate, libbz2-rs) are built into a second build of the harness, `bench/alternatives`, so the crate's own dev-dependencies stay as they are.
@@ -57,11 +68,11 @@ Each result also gives a whole dump's decode (103.5 GB of bz2), **modelled, not 
 
 It assumes time linear in bytes, the sample's mix standing for the dump's, and the runner's CPU; its interval carries the rounds' spread and the sample ratio's.
 
-# History
+# Release history
 
 Loading the chart…
 
-The chart at the top offers two views: **CI, merge by merge** (GitHub runners, up to 4 threads) and **Release scaling** (workstation comparisons across releases). Under **Release scaling**, choose the API (**Streaming reader**, **Whole-output `decode_parallel`**, or **In-memory reader**), then the compatible corpus, placement or timing boundary, delivery method, and release. Every multi-release API defaults to **All releases**, overlaying compatible release curves on shared axes with a single-release selector for individual comparisons.
+The chart at the top offers two views: **Release scaling** (every release on one i9, up to 20 threads), which opens first, and **CI, merge by merge** (GitHub runners, up to 4 threads). Under **Release scaling**, choose the API (**Streaming reader**, **Whole-output `decode_parallel`**, or **In-memory reader**), then the compatible corpus, placement or timing boundary, delivery method, and release. Every multi-release API defaults to **All releases**, overlaying compatible release curves on shared axes with a single-release selector for individual comparisons.
 
 **Whole-output `decode_parallel`** combines the single-copy (`Wikidata ×1`, `text`, `random`) and four-copy (`Wikidata ×4`, 838,800,784 bytes) archives under one submenu while keeping their timing boundaries strictly separate: **Process wall** covers input reading, `decode_parallel`, and output verification hashing; **API call (`api_s`)** times the `decode_parallel` call alone, including allocation and return of the contiguous vector. **Wikidata ×4** (`api_s`, from 0.5.30) under **Unrestricted** placement has only 10T and 20T requested thread counts measured, both running at most 10 production workers on this 10-core CPU; the separately measured **Pinned sweep** (4T, 10T, 20T) stays separate. **In-memory reader** defaults to **All releases** (`0.5.27`–`0.5.41`) with **In-memory, lent** selected and easy switching across all four reader/delivery variants; individual releases preserve the four-way comparison. The frozen 0.5.27 research screen is kept separately labelled and never blended into release curves; **Text** has only that historical research screen.
 
@@ -1941,6 +1952,8 @@ Each release's notes, newest first, from [`CHANGELOG.md`](<https://github.com/lm
 
 31 December 2026 · [the CHANGELOG](<https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md#0542---2026-12-31>) · [its diff](<https://github.com/lmmx/mibz2/compare/v0.5.41...v0.5.42>)
 
+- Trade-off, checked before release against 0.5.41: in CI's paired benchmark on a Xeon Platinum 8573C, `BzReader::parallel` takes 2.4% longer on text at 1 thread (1.3% to 3.5%, about 1 ms on 16 MB).
+
 ### 0.5.41
 
 30 December 2026 · [the CHANGELOG](<https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md#0541---2026-12-30>) · [its diff](<https://github.com/lmmx/mibz2/compare/v0.5.40...v0.5.41>)
@@ -2608,7 +2621,7 @@ The format keeps four invariants explicit:
 
 ## Generated evidence summary (no-JavaScript fallback)
 
-Generated deterministically from pinned versioned artifacts against **v0.5.42** (`62ef186e`, inputs digest `70e41467d865`). **Status:** 17 of 17 registered cost-map prices (v0.5.35) are invalidated on `HEAD` and 0 could not be checked; the v0.5.24 ideal-parts oracle receipt is `stale`.
+Generated deterministically from pinned versioned artifacts against **v0.5.42** (`e98a3fbc`, inputs digest `df53d8b8b49d`). **Status:** 17 of 17 registered cost-map prices (v0.5.35) are invalidated on `HEAD` and 0 could not be checked; the v0.5.24 ideal-parts oracle receipt is `stale`.
 
 ### Latest measured release: v0.5.41
 
@@ -2679,7 +2692,7 @@ Stage times are summed over all threads, so a stage can exceed the elapsed time.
 | C · Station accounting (v0.5.33 i9 10T stream) | 8 workers: 107.89 ms timed stages (73.0%) + 39.85 ms other\_overhead residual; scanner 147.37 ms binding | `research/cost-map/results/i9-prices.json` | `python3 research/cost-map/calibrate_i9.py` |
 | D · Provenance, invalidation &amp; missing coverage | 17 registered prices checked against REF; oracle receipt fingerprint check; unmeasured gaps | `research/cost-map/price-provenance.json; research/cost-map/results/release-prices.json; frontier/model/receipt.json` | `python3 research/cost-map/plan.py provenance --ref HEAD` |
 
-# Alternatives
+# Competitor comparison
 
 Loading the chart…
 
@@ -3612,7 +3625,7 @@ The walk is about 53–60% of a decode, so a walk change moves the whole decoder
 | Precopy (\#36, not merged) | \+18.0% (+15.9%, +20.1%) | \+6.0% (+5.0%, +6.9%) | [\#36](<https://github.com/lmmx/mibz2/pull/36#issuecomment-6449155064>) |
 | the shared-offset walk (\#37) | −10.3% (−10.6%, −10.0%) | −9.1% (−12.2%, −5.9%) | [\#37](<https://github.com/lmmx/mibz2/pull/37>), its first run (EPYC 9V74); its last, on a Xeon 6973P-C: −5.8% (−7.3%, −4.2%) and −2.7% (−4.1%, −1.3%) |
 
-Each row is its own runner and its own base, so the rows don't add up. Master's figures over its commits are on the [History](<https://lmmx.github.io/mibz2/benchmarks/history/index.md>) page, and mibz2 beside the other bzip2 decoders on [Alternatives](<https://lmmx.github.io/mibz2/benchmarks/alternatives/index.md>).
+Each row is its own runner and its own base, so the rows don't add up. Master's figures over its commits are on the [Release history](<https://lmmx.github.io/mibz2/benchmarks/history/index.md>) page, and mibz2 beside the other bzip2 decoders on [Competitor comparison](<https://lmmx.github.io/mibz2/benchmarks/alternatives/index.md>).
 
 ## The picture, term by term
 
@@ -24736,7 +24749,7 @@ CI on a `py-*` tag builds the wheels and the sdist and publishes them to PyPI, a
 
 ## Post-release scaling and settle timing
 
-Once the new tag exists, queue the workstation release-scaling run (`bench-release-scaling`) comparing the new release against the previous tag to update the Benchmarks [History](<https://lmmx.github.io/mibz2/benchmarks/history/index.md>) page. This post-tag run records what shipped; it does not replace the mandatory pre-release regression gate.
+Once the new tag exists, queue the workstation release-scaling run (`bench-release-scaling`) comparing the new release against the previous tag to update the Benchmarks [Release history](<https://lmmx.github.io/mibz2/benchmarks/history/index.md>) page. This post-tag run records what shipped; it does not replace the mandatory pre-release regression gate.
 
 - **Settle timing (`--settle 2`):** any workstation comparison that idles between samples uses a 2-second settle (`--settle 2`), never `0.2` seconds. A `0.2 s` gap drops Intel HWP into a clock ramp-up hysteresis window that slows consecutive pinned samples, whereas a `2 s` gap resets cleanly (and back-to-back `--settle 0` release-scaling runs avoid the hysteresis gap).
 - **Reading mode shifts:** because the workstation runs in distinct clock/CPI operating modes, any pooled release-scaling ratio that moves is read alongside its within-mode and mode-occupancy breakdown (`python3 bench/clock_modes.py analyze runs.jsonl --threads <T>`) so mode-occupancy shifts are not mistaken for decoder changes.

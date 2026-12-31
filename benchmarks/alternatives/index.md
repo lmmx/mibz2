@@ -1,4 +1,4 @@
-# Alternatives
+# Competitor comparison
 
 Loading the chart…
 

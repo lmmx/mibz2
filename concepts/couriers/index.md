@@ -128,7 +128,7 @@ The walk is about 53–60% of a decode, so a walk change moves the whole decoder
 | Precopy (\#36, not merged) | \+18.0% (+15.9%, +20.1%) | \+6.0% (+5.0%, +6.9%) | [\#36](<https://github.com/lmmx/mibz2/pull/36#issuecomment-6449155064>) |
 | the shared-offset walk (\#37) | −10.3% (−10.6%, −10.0%) | −9.1% (−12.2%, −5.9%) | [\#37](<https://github.com/lmmx/mibz2/pull/37>), its first run (EPYC 9V74); its last, on a Xeon 6973P-C: −5.8% (−7.3%, −4.2%) and −2.7% (−4.1%, −1.3%) |
 
-Each row is its own runner and its own base, so the rows don't add up. Master's figures over its commits are on the [History](<https://lmmx.github.io/mibz2/benchmarks/history/index.md>) page, and mibz2 beside the other bzip2 decoders on [Alternatives](<https://lmmx.github.io/mibz2/benchmarks/alternatives/index.md>).
+Each row is its own runner and its own base, so the rows don't add up. Master's figures over its commits are on the [Release history](<https://lmmx.github.io/mibz2/benchmarks/history/index.md>) page, and mibz2 beside the other bzip2 decoders on [Competitor comparison](<https://lmmx.github.io/mibz2/benchmarks/alternatives/index.md>).
 
 ## The picture, term by term
 
