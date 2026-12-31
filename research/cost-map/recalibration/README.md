@@ -1,0 +1,85 @@
+# Recalibrating the performance model after a release
+
+A price is a measurement of one release's code. When a release changes that code, or how it is built,
+the price lapses. This folder finds what lapsed, counts the new code's work, and measures on the i9
+only what has to be measured again. It decides nothing in production.
+
+## After a release
+
+| step | command | needs |
+|---|---|---|
+| 1. count the work | `just recalibrate-ledger vX.Y.Z` | any Linux x86-64 with AVX2, Valgrind; about 1.5 minutes on four CPUs |
+| 2. find what lapsed | `just recalibrate-plan vX.Y.Z` | git and the tags |
+| 3. commit the ledger, then queue the row that step 2 prints, if it prints one | [OPERATIONS.md](../../../frontier/OPERATIONS.md#workstation-recipes-one-tarball-back) | the ledger on master first: the recipe's CI check reads it |
+| 4. publish the returned run | `just recalibrate-publish BUNDLE "<evidence path>@<commit>"` | the bundle |
+
+Everything published is in [`../calibrations/`](../calibrations/)`vX.Y.Z/`, one folder a release, and no
+file there is rewritten. Older folders are history: they are compared with, never relabelled.
+`recalibrate.py status` lists them.
+
+## What lapses, and on what evidence
+
+- **Prices and stage timings** lapse by provenance. A ledger names the source files that each stage's
+  executed code came from, with functions inlined into it and files it includes, such as assembly. If one
+  of them differs between the calibrated commit and the release, or the default features, dependencies,
+  profiles, build script or toolchain do, the stage's price has lapsed. A changed file that no stage lists
+  lapses every stage, tests apart: it is compiled in, and what it steers is not known. So does a file of
+  `other_overhead`'s, on that route: allocation, routing and scheduling move other stages' costs, and a page
+  fault is in no ledger. This errs towards measuring: a comment in `open.rs` counts as a change.
+- **Counts** lapse where two ledgers differ by more than chance: 1% at one thread, 10% where threads share
+  the blocks out. A stage whose work changed has lost its price too, whatever its files say. `plan` refuses
+  a release that has no ledger.
+- **A run is asked for** by route. A route is measured again when a lapsed stage took at least 1% of its
+  processor time. The other routes keep the calibration of the release that measured them, under that
+  release's name.
+
+## The ledger
+
+Input counts (`counts.rs`: symbols, records, rows, strips, bytes) belong to the file and are the same for
+every release. The rest is the release's own build under Callgrind: instructions, reads, writes, and the
+misses of a simulated i9 first and second level, by stage and by route. At one thread the decoder's counts
+repeat exactly. At ten, which loop makes a block's front depends on which thread is free, so a count is the
+range of two runs. The ledger's build states a ten-core machine to the decoder (`--cfg recal_machine`), so
+that a small machine takes the route the i9 would.
+
+## The physical run
+
+`bench-recalibrate-model-i9 TARGET REFERENCE MODES` samples the unmodified release. No counters are patched
+in, so a new release needs no new harness. `perf` stops the program 4,000 times a second on each thread;
+`addr2line` gives the functions inlined at that address, and `stages.py` turns the innermost one it knows
+into a stage. If over 1% of a route falls in code that `stages.py` has no rule for, the run records nothing.
+
+1. The calibration file's walls are timed without sampling, in rotation with sampled runs.
+2. A stage's price is its processor time over its count. The kernel's share of it, mostly first touches of
+   fresh pages, is priced by the output byte.
+3. `predictions.json` is written: the walls of two files from another Wikidata dump, from those prices and
+   their counts.
+4. Only then are those files timed. The two clocks are compared, and a wall before its prediction voids the run.
+5. The reference, 0.5.33, is sampled too. Its stages were measured in December by counters read inside the
+   decoder, so this tests the sampling itself. Every group must be within 2 points of the counters' share.
+   One allowance was fixed before any i9 run: the counters included the libc calls a stage made, and a
+   sample in libc does not say who called. So groups may fall short by as much as libc took in all, if that
+   is at most 6%. No group may exceed its share by more than the 2 points.
+
+`memory` has no December counters, so its split rests on the other routes' agreement.
+
+Unless that verdict is `AGREES`, the calibration is marked `provisional`, and it is never the page's default.
+The run stops at once without the hardware counters. It is void if `perf` could not see the kernel or lost over 1% of its samples. `publish` refuses a
+machine other than the i9-10900K, or one without the hardware counters.
+
+## What the figures say
+
+- `calibration.json` reproduces its own file's wall by construction. That is no evidence of accuracy.
+- `validation.json` holds the held-out errors, beside those of assuming the same speed for every file. It
+  covers other data of the same kind, on the same release, machine and day. It says nothing of text, or of how a
+  change to the decoder would do.
+- It is held-out validation, not an independent replication.
+- `plan.py` still prices with the 17 older entries of [`price-provenance.json`](../price-provenance.json). This
+  workflow does not refresh those: they stay stale until `plan.py` is moved to the calibrations here.
+- Prices are averages over a file. They do not say what a stage would cost if another were removed.
+
+## Changing it
+
+`stages.py` and `plan.json` are hashed into every run and ledger. A new source file in the decoder usually
+needs a rule in `stages.py`; the ledger command refuses, and says so, until it has one.
+Tests: `python3 -B research/cost-map/recalibration/test_recalibration.py`.

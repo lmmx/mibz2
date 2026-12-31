@@ -34,6 +34,13 @@
    ],
    "builds": true
   },
+  "bench-recalibrate-model-i9": {
+   "paths": [
+    "research/cost-map/calibrations",
+    "research/cost-map/recalibration"
+   ],
+   "builds": true
+  },
   "bench-release-0538-text-8t-i9": {
    "paths": [
     "bench/primary_tradeoff.py",
