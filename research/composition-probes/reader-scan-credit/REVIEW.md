@@ -39,3 +39,16 @@ and commits all CRC and index transitions. At most one send is outstanding
 and the reply channel holds one, so closing input and joining needs no
 reader to make room for the final reply. The path leaves existing workers,
 fallback inversion, output recycling and C4 untouched.
+
+### Follow-up diagnostic boundary
+
+The single-binary paired scan transferred 49.87% of compact bytes on x1
+and 49.50% on x4. Accepted starts met the count test but elapsed ratios
+1.6993 and 1.6063 failed the frozen .85 gate. There will be no second
+paid candidate and no physical request. To distinguish search/copy from
+exposed waits without changing the verdict, collect a separate local
+instrumented resident scan on x1, x4 and h06, four observations each. Count
+search bytes and copied bytes, time receipt wait and total time inside the
+hint path with monotonic clocks. Remaining elapsed time includes ordinary
+parse, accounting and drop. Compare these with the observed loss as a
+scale check only. These timings cannot price the physical i9.
