@@ -73,8 +73,8 @@ The rule for step 5, `callers`, was fixed on 31 December 2026 after the first i9
   sample. A route with no samples is `NOT_CHECKED`, not agreement.
 - Time in libc counts for the stage that called it, found by unwinding the sample's stack past the standard
   library. What no stage was seen to call stays `libc`, and may be 2 points at most.
-- Spelling, RLE1 and CRC are compared apart in `one` and `whole`, and their sum as well. In `stream` December read them together, so
-  only their sum is checked.
+- Spelling, RLE1 and CRC are compared apart in `one` and `whole`, and their sum as well. In `stream`
+  December read them together, so only their sum is checked.
 - The reference frees its output inside a window in `one` and `whole`, as `other`. December's window held that
   too, in six of its seven repetitions: `other_overhead` was 3.4% and 4.7% of the cycles in those, and 0.9%
   and 1.7% in the first. The release being priced is not timed freeing anything.
@@ -89,8 +89,11 @@ verdict stands. `one` and `stream` agreed. In `whole`, 0.5.33 had 19.7% of its c
 15 points short: `Program::spell` copies with `memcpy`, inside December's bracket for spelling. The run is not
 published here. Its samples do not hold the stacks, so the new rule cannot be put to them.
 
-Whatever passes `callers` would pass `libc-allowance`: the counters are the same medians, and every limit is
-as tight or tighter. What else changed is what the reference does while it is sampled.
+For the same table of shares, every limit in `callers` is as tight as `libc-allowance`'s or tighter, and the
+counters are the same medians. The samples are not filed the same way, though: `libc-allowance` was applied
+with libc's time uncredited, and by that reading a run with the first run's 19.7% of libc in `whole` would
+still fail. What changed is the instrument, in two ways: libc's time is credited to its caller, and the
+reference frees its output while it is sampled.
 
 ## What the figures say
 
