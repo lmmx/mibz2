@@ -182,7 +182,9 @@
 //! - `mibz2-inmem` and `mibz2-inmem-lent` (`BzReader::parallel_in_memory` on the file read whole,
 //!   read through `Read` or each block lent through `fill_buf`: the public in-memory reader,
 //!   0.5.27 on), beside `mibz2-mem` and `mibz2-mem-lent` (`BzReader::parallel` over the same
-//!   bytes in memory, likewise): its matched reference. Their `last_byte_s - read_s` is the
+//!   bytes in memory, likewise): its matched reference; and `mibz2-mem-stream`
+//!   (`BzReader::parallel_with` at `parallel`'s own window over the same bytes): the stream
+//!   decoder at its shipped trim, whatever `parallel` dispatches to. Their `last_byte_s - read_s` is the
 //!   reader's own span, the input already in memory (bench-release-in-memory);
 //! - `bz2ng` (bz2-ng's C `bzip2 -dc`, the program AB_BZ2NG names: bench/compete.sh builds
 //!   it), single-threaded;
@@ -1499,6 +1501,16 @@ fn in_memory(
             h,
             last,
         ),
+        InMemory::MemStream => drain(
+            mibz2::BzReader::parallel_with(
+                Cursor::new(data),
+                threads,
+                mibz2::parallel::SLOTS_PER_THREAD * threads.max(1),
+                mibz2::Kernels::detect(),
+            ),
+            h,
+            last,
+        ),
     }
 }
 
@@ -1809,6 +1821,8 @@ enum InMemory {
     InmemLent,
     Mem,
     MemLent,
+    /// `mibz2-mem-stream`: `BzReader::parallel_with` at `parallel`'s own window
+    MemStream,
 }
 
 /// The end-to-end file-to-file arms (`to_file`): which public API decodes the file
@@ -1956,6 +1970,7 @@ impl Arm {
             "mibz2-inmem-lent" => Decoder::InMemory(InMemory::InmemLent),
             "mibz2-mem" => Decoder::InMemory(InMemory::Mem),
             "mibz2-mem-lent" => Decoder::InMemory(InMemory::MemLent),
+            "mibz2-mem-stream" => Decoder::InMemory(InMemory::MemStream),
             "mibz2-file" => Decoder::ToFile(ToFile::Stream),
             "mibz2-file-inmem" => Decoder::ToFile(ToFile::Inmem),
             "mibz2-file-whole" => Decoder::ToFile(ToFile::Whole),
