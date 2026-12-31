@@ -1,0 +1,17 @@
+input	blocks	queued	attempted	reserved_bytes	chased	finished	intact_retry	rebuilt	evacuated
+wikidata	431	232	232	64316928	232	232	0	0	95749
+wikidata-h06	142	136	136	62584832	136	136	0	0	0
+text	8	0	0	0	0	0	0	0	0
+pattern	6	0	0	0	0	0	0	0	0
+runs	1	0	0	0	0	0	0	0	0
+records	3	0	0	0	0	0	0	0	0
+random	3	0	0	0	0	0	0	0	0
+onebyte	1	0	0	0	0	0	0	0	0
+expand-0	2	1	0	0	0	0	0	1	136464
+period-0	1	1	0	0	0	0	0	0	0
+expand-32	2	1	1	276992	1	0	1	0	46952
+period-32	1	1	1	298496	0	0	0	0	0
+expand-128	2	1	1	277504	1	0	1	0	46854
+period-128	1	1	1	299008	0	0	0	0	0
+expand-256	2	1	1	277504	1	0	1	0	47285
+period-256	1	1	1	298496	0	0	0	0	0

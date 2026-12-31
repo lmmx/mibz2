@@ -1,0 +1,10 @@
+registration f164396a467b07d4279bc398a60cb9c0d91f29f6 baseline 6cc80349556ddabd13cad65dda0d5d3e386c1ad1 candidate c03559e47f5eb879d6ca38bd5a15680bc3c3d26b
+14 registered sources, wrapper and file digests match
+digest 8fb0278c66f7e11ffa7fdc62baf0bbf2c35e1269dec8626e809df65060b6ded2
+registered synthetic cases passed
+base + pinned patch reproduces the candidate's source identity
+synthetic text last-byte 48 vs 44 ms, wall 49 vs 50 ms LOSS
+360 text spans omitted, same synthetic grid PASS
+4.040 ms wall, 4.020 ms EOF at ab precision rejected
+5f3dbec898bda013a6b01d142e72068767509608a34627acae48cf277e1df561 bench-streaming-8gbs-i9/20261231T115221Z-7cd5ba61c667-batch-0003.tar.gz
+first attempt 4608 complete EOF spans, minimum wall minus EOF in us 40.0

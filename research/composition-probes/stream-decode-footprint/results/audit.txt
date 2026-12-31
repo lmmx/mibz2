@@ -1,0 +1,13 @@
+wikidata Counter({'rank': 232, 'runs': 150, 'column': 48, 'open': 1})
+text Counter({'runs': 8})
+By size only, output shared with queues 227 of 232
+Overlay reservation reduction in bytes 38979108
+q covered links 26368392 copies removed 8047264
+overlay covered links 25906758 copies removed 7788330
+rank 232 max path 13190 {'rows': 26368392, 'span_lower': 2202593, 'issued': 33652608, 'overrun': 347416, 'idle': 6936800}
+runs 8 max path 12997 {'rows': 6635267, 'span_lower': 207357}
+rank inventory MiB, ten mean, largest ten, ten deciles 18.979 25.413 18.921
+sample blocks [233, 63, 210, 369, 34, 289, 287, 317, 160, 388]
+Cache stage totals and 12 whole-process simulated counter ledgers agree
+q 304 measured pairs, 22 warmup pairs, all intervals reproduced, gate missed
+overlay 304 measured pairs, 22 warmup pairs, all intervals reproduced, gate missed

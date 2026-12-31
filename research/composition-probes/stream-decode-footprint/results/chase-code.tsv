@@ -1,0 +1,19 @@
+arm	stage	change	old_index	new_index	old	new
+q-D	chase17	same	592	592	-	-
+q-D	chase18	same	592	592	-	-
+overlay-D	chase17	insert	456	456	-	cmpq $0x0,0x8(%rsp) | je TARGET
+overlay-D	chase17	insert	592	594	-	lea RIP,%rdi | call TARGET
+overlay-D	chase18	insert	456	456	-	cmpq $0x0,0x8(%rsp) | je TARGET
+overlay-D	chase18	insert	592	594	-	lea RIP,%rdi | call TARGET
+q-J	chase17	same	593	593	-	-
+q-J	chase18	same	593	593	-	-
+overlay-J	chase17	insert	456	456	-	cmpq $0x0,0x8(%rsp) | je TARGET
+overlay-J	chase17	insert	460	462	-	xchg %ax,%ax
+overlay-J	chase17	delete	515	518	xchg %ax,%ax	-
+overlay-J	chase17	insert	548	550	-	xchg %ax,%ax
+overlay-J	chase17	insert	593	596	-	lea RIP,%rdi | call TARGET
+overlay-J	chase18	insert	456	456	-	cmpq $0x0,0x8(%rsp) | je TARGET
+overlay-J	chase18	insert	460	462	-	xchg %ax,%ax
+overlay-J	chase18	delete	515	518	xchg %ax,%ax	-
+overlay-J	chase18	insert	548	550	-	xchg %ax,%ax
+overlay-J	chase18	insert	593	596	-	lea RIP,%rdi | call TARGET
