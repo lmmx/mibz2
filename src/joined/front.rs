@@ -87,6 +87,12 @@ impl Front {
         })
     }
 
+    /// Minimum `ranks.strips` capacity (`u32` words) required for `read` to fuse the dense front
+    /// alongside the Huffman lane for a block of `max_len` rows.
+    pub(crate) fn strip_words(max_len: usize) -> usize {
+        Dense::strip_words(max_len)
+    }
+
     /// The block of `job`, its symbols in `syms`; or `syms` back for a block that the lane does not take, whatever the reason: no
     /// sound one is known
     ///

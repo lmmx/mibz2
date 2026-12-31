@@ -3634,11 +3634,13 @@ impl Machine {
     /// The machine as `fs` shows it, its machine-wide facts from `cache` (read into it on
     /// first use), the affinity's and the quota read now
     fn read(fs: &dyn Fs, cache: &MachineCache) -> Machine {
+        let (phys, target, machine) = cache.topologies(fs);
+        let l3 = cache.l3(fs);
         Machine {
-            phys: physical_cores_of(fs),
-            l3: cache.l3(fs),
-            target: cache.target(fs),
-            machine: cache.machine(fs).clone(),
+            phys,
+            l3,
+            target,
+            machine,
             quota: cpu_quota(fs),
         }
     }
@@ -3707,6 +3709,16 @@ fn overridden() -> Option<Machine> {
 /// topology is kept for the last affinity read (`MachineCache::target`)
 static FACTS: MachineCache = MachineCache::new();
 
+#[cfg(target_os = "linux")]
+#[derive(Clone)]
+struct CpuSysfs {
+    core_id: Option<String>,
+    pkg_id: Option<String>,
+    num_pair: Option<(u64, u64)>,
+    l3_verified: Option<u64>,
+    l3_raw: Option<u64>,
+}
+
 /// The machine-wide facts of `FACTS`, each read on first use, and the last affinity's
 /// topology
 struct MachineCache {
@@ -3714,8 +3726,14 @@ struct MachineCache {
     l3: std::sync::OnceLock<Option<u64>>,
     /// every CPU present and online (`machine_topology`)
     machine: std::sync::OnceLock<Option<Topology>>,
-    /// the last `Cpus_allowed_list` read and its CPUs' topology (`target_topology`)
-    target: std::sync::Mutex<Option<(String, Option<Topology>)>>,
+    /// the last `Cpus_allowed_list` read and its `(phys, target)` topologies
+    target: std::sync::Mutex<Option<(String, Option<usize>, Option<Topology>)>>,
+    /// online & present CPU sets, read once
+    #[cfg(target_os = "linux")]
+    online_present: std::sync::OnceLock<Option<Vec<usize>>>,
+    /// per-CPU sysfs topology & L3 facts, read at most once per CPU
+    #[cfg(target_os = "linux")]
+    per_cpu: std::sync::Mutex<std::collections::BTreeMap<usize, CpuSysfs>>,
 }
 
 impl MachineCache {
@@ -3724,27 +3742,184 @@ impl MachineCache {
             l3: std::sync::OnceLock::new(),
             machine: std::sync::OnceLock::new(),
             target: std::sync::Mutex::new(None),
+            #[cfg(target_os = "linux")]
+            online_present: std::sync::OnceLock::new(),
+            #[cfg(target_os = "linux")]
+            per_cpu: std::sync::Mutex::new(std::collections::BTreeMap::new()),
         }
     }
     fn l3(&self, fs: &dyn Fs) -> Option<u64> {
-        *self.l3.get_or_init(|| l3_of(fs))
+        *self.l3.get_or_init(|| {
+            #[cfg(target_os = "linux")]
+            {
+                if let Some(info) = self
+                    .per_cpu
+                    .lock()
+                    .unwrap_or_else(|e| e.into_inner())
+                    .get(&0)
+                {
+                    return info.l3_raw;
+                }
+            }
+            l3_of(fs)
+        })
     }
-    fn machine(&self, fs: &dyn Fs) -> &Option<Topology> {
-        self.machine.get_or_init(|| machine_topology(fs))
+    #[cfg(target_os = "linux")]
+    fn online_present_cpus(&self, fs: &dyn Fs) -> Option<&[usize]> {
+        self.online_present
+            .get_or_init(|| {
+                let sys = "/sys/devices/system/cpu";
+                let online = cpu_list(&fs.read(&format!("{sys}/online")).ok()?)?;
+                let present = cpu_list(&fs.read(&format!("{sys}/present")).ok()?)?;
+                let cpus: Vec<usize> = present
+                    .iter()
+                    .copied()
+                    .filter(|c| online.contains(c))
+                    .collect();
+                Some(cpus)
+            })
+            .as_deref()
     }
-    /// `target_topology`, read again only when the affinity has changed since the last read
-    /// (the CPUs' sysfs facts, like the machine's, do not change while the process runs)
-    fn target(&self, fs: &dyn Fs) -> Option<Topology> {
-        let allowed = allowed_list(fs)?;
-        let mut last = self.target.lock().unwrap_or_else(|e| e.into_inner());
-        if let Some((list, t)) = last.as_ref() {
-            if *list == allowed {
-                return t.clone();
+    #[cfg(target_os = "linux")]
+    fn cpu_info(&self, fs: &dyn Fs, c: usize) -> CpuSysfs {
+        let map = self.per_cpu.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some(info) = map.get(&c) {
+            return info.clone();
+        }
+        drop(map);
+        let t = format!("/sys/devices/system/cpu/cpu{c}");
+        let core_id = fs
+            .read(&format!("{t}/topology/core_id"))
+            .ok()
+            .map(|s| s.trim().to_string());
+        let pkg_id = if core_id.is_some() {
+            fs.read(&format!("{t}/topology/physical_package_id"))
+                .ok()
+                .map(|s| s.trim().to_string())
+        } else {
+            None
+        };
+        let num_pair = match (&pkg_id, &core_id) {
+            (Some(p), Some(co)) => match (p.parse::<u64>().ok(), co.parse::<u64>().ok()) {
+                (Some(p), Some(co)) => Some((p, co)),
+                _ => None,
+            },
+            _ => None,
+        };
+        let l3_raw = fs
+            .read(&format!("{t}/cache/index3/size"))
+            .ok()
+            .and_then(|s| cache_size(&s));
+        let l3_verified = match l3_raw {
+            Some(sz)
+                if fs
+                    .read(&format!("{t}/cache/index3/level"))
+                    .ok()
+                    .and_then(|s| s.trim().parse::<u64>().ok())
+                    == Some(3) =>
+            {
+                Some(sz)
+            }
+            _ => None,
+        };
+        let info = CpuSysfs {
+            core_id,
+            pkg_id,
+            num_pair,
+            l3_verified,
+            l3_raw,
+        };
+        let mut map = self.per_cpu.lock().unwrap_or_else(|e| e.into_inner());
+        map.entry(c).or_insert_with(|| info.clone());
+        info
+    }
+    #[cfg(target_os = "linux")]
+    fn build_topology(&self, fs: &dyn Fs, cpus: &[usize]) -> Option<Topology> {
+        if cpus.is_empty() {
+            return None;
+        }
+        let (mut cores, mut l3) = (std::collections::BTreeSet::new(), None);
+        for &c in cpus {
+            let info = self.cpu_info(fs, c);
+            cores.insert(info.num_pair?);
+            let size = info.l3_verified?;
+            if *l3.get_or_insert(size) != size {
+                return None;
             }
         }
-        let t = topology_of(fs, Some(&cpu_list(&allowed)?));
-        *last = Some((allowed, t.clone()));
-        t
+        Some(Topology {
+            phys: cores.len(),
+            logical: cpus.len(),
+            l3: l3?,
+        })
+    }
+    /// Single-pass discovery of `(phys, target, machine)`, reading each CPU's sysfs files at most once.
+    fn topologies(&self, fs: &dyn Fs) -> (Option<usize>, Option<Topology>, Option<Topology>) {
+        #[cfg(target_os = "linux")]
+        {
+            let allowed_str = allowed_list(fs);
+            let (phys, target, covers_all) = if let Some(ref allowed) = allowed_str {
+                let last = self.target.lock().unwrap_or_else(|e| e.into_inner());
+                if let Some((list, p, t)) = last.as_ref() {
+                    if *list == *allowed {
+                        let (p, t) = (*p, t.clone());
+                        drop(last);
+                        let m = self
+                            .machine
+                            .get_or_init(|| {
+                                let all = self.online_present_cpus(fs)?;
+                                self.build_topology(fs, all)
+                            })
+                            .clone();
+                        return (p, t, m);
+                    }
+                }
+                drop(last);
+                let parsed = cpu_list(allowed);
+                let phys = parsed.as_ref().and_then(|set| {
+                    let mut cores = std::collections::BTreeSet::new();
+                    for &c in set {
+                        let info = self.cpu_info(fs, c);
+                        let Some(core) = info.core_id else {
+                            continue;
+                        };
+                        let pkg = info.pkg_id?;
+                        cores.insert((pkg, core));
+                    }
+                    (!cores.is_empty()).then_some(cores.len())
+                });
+                let (target, covers_all) = match (parsed.as_ref(), self.online_present_cpus(fs)) {
+                    (Some(set), Some(all)) => {
+                        let cpus: Vec<usize> =
+                            all.iter().copied().filter(|c| set.contains(c)).collect();
+                        let covers = cpus.len() == all.len();
+                        (self.build_topology(fs, &cpus), covers)
+                    }
+                    _ => (None, false),
+                };
+                let mut last = self.target.lock().unwrap_or_else(|e| e.into_inner());
+                *last = Some((allowed.clone(), phys, target.clone()));
+                (phys, target, covers_all)
+            } else {
+                (None, None, false)
+            };
+            let machine = self
+                .machine
+                .get_or_init(|| {
+                    if covers_all {
+                        return target.clone();
+                    }
+                    let all = self.online_present_cpus(fs)?;
+                    self.build_topology(fs, all)
+                })
+                .clone();
+            (phys, target, machine)
+        }
+        #[cfg(not(target_os = "linux"))]
+        {
+            let _ = fs;
+            (None, None, None)
+        }
     }
 }
 
@@ -4919,6 +5094,7 @@ fn target_topology(fs: &dyn Fs) -> Option<Topology> {
 
 /// The machine's topology (`Machine::machine`), read as `target_topology` reads it but over
 /// every CPU sysfs lists present and online, whatever this process's affinity
+#[cfg(test)]
 fn machine_topology(fs: &dyn Fs) -> Option<Topology> {
     if !cfg!(target_os = "linux") {
         return None;
@@ -4928,6 +5104,7 @@ fn machine_topology(fs: &dyn Fs) -> Option<Topology> {
 
 /// The topology of the present and online CPUs among `among` (every one if None), read to
 /// fail closed (`target_topology`)
+#[cfg(test)]
 fn topology_of(fs: &dyn Fs, among: Option<&std::collections::BTreeSet<usize>>) -> Option<Topology> {
     if !cfg!(target_os = "linux") {
         return None;

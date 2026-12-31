@@ -198,12 +198,11 @@ impl<'a, const FUSED: bool> PageSettlement<'a, FUSED> {
     }
 
     #[inline]
-    fn complete(&mut self, out: &mut Vec<u8>, mut d: usize, raw_n: usize) -> Option<u32> {
+    fn complete(&mut self, out: &mut Vec<u8>, mut d: usize, raw_n: usize) -> Option<(u32, usize)> {
         if self.raw + (d - self.dest) != raw_n || !self.settle(out, &mut d, None, raw_n, true) {
             return None;
         }
-        out.truncate(d);
-        Some(!self.crc)
+        Some((!self.crc, d))
     }
 
     #[inline(never)]
@@ -979,9 +978,42 @@ impl Arena {
             return SettleOutcome::NotApplied;
         }
         kernel_hit!(WalkSettle);
-        self.try_walk_direct_settle::<true>(
+        self.try_walk_direct_settle::<true, true>(
             links, root, bits, slots, widths, long, size, out, rle_runs, k,
         )
+        .0
+    }
+
+    /// Combined walk + local 8 KiB RLE1 expansion + CRC-32 computation, returning `(crc, len)`
+    /// without truncating `out` so a recycled `ROOM`-sized buffer keeps its initialized length
+    /// and never re-zeros or faults untouched tail pages on reuse.
+    #[inline]
+    #[allow(clippy::too_many_arguments)]
+    pub(super) fn try_walk_settle_keep_len(
+        &mut self,
+        links: &mut [u32],
+        eligible: bool,
+        root: u32,
+        bits: u32,
+        slots: &[[u8; INLINE]],
+        widths: &[u8],
+        long: &[u8],
+        size: usize,
+        out: &mut Vec<u8>,
+        rle_runs: &mut Vec<Run>,
+        k: Kernels,
+    ) -> Option<(u32, usize)> {
+        if !eligible {
+            kernel_hit!(WalkSettleIneligible);
+            return None;
+        }
+        kernel_hit!(WalkSettle);
+        match self.try_walk_direct_settle::<true, false>(
+            links, root, bits, slots, widths, long, size, out, rle_runs, k,
+        ) {
+            (SettleOutcome::Finished(crc), len) => Some((crc, len)),
+            _ => None,
+        }
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -1147,7 +1179,7 @@ impl Arena {
 
     /// Modes 2 & 3: Direct zero-copy hoisted spelling + packed-`u16` evac + local 8 KiB settlement.
     #[allow(clippy::too_many_arguments)]
-    fn try_walk_direct_settle<const FUSED: bool>(
+    fn try_walk_direct_settle<const FUSED: bool, const TRUNCATE: bool>(
         &mut self,
         links: &mut [u32],
         root: u32,
@@ -1159,11 +1191,11 @@ impl Arena {
         out: &mut Vec<u8>,
         rle_runs: &mut Vec<Run>,
         k: Kernels,
-    ) -> SettleOutcome {
+    ) -> (SettleOutcome, usize) {
         let Some((path, num_pages, seg_head, seg_tail, seg_tail_len)) =
             self.phase1_setup(links, root, bits, slots, widths, n, out)
         else {
-            return SettleOutcome::NotApplied;
+            return (SettleOutcome::NotApplied, 0);
         };
         let back_top = n - num_pages * U16_PAGE_BYTES;
         let mut st = PageSettlement::<FUSED>::new(k, rle_runs);
@@ -1181,8 +1213,13 @@ impl Arena {
             out,
             links,
         ) {
-            Some(crc) => SettleOutcome::Finished(crc),
-            None => SettleOutcome::RetryFromRuns,
+            Some((crc, len)) => {
+                if TRUNCATE {
+                    out.truncate(len);
+                }
+                (SettleOutcome::Finished(crc), len)
+            }
+            None => (SettleOutcome::RetryFromRuns, 0),
         }
     }
 
@@ -1636,7 +1673,7 @@ impl Arena {
         n: usize,
         out: &mut Vec<u8>,
         links: &mut [u32],
-    ) -> Option<u32> {
+    ) -> Option<(u32, usize)> {
         let mut d = 0usize;
         for (idx, &seg) in path.iter().enumerate() {
             let mut p = seg_head[seg];
@@ -2176,7 +2213,7 @@ fn spell_evac_u16_settle<const FUSED: bool>(
     long: &[u8],
     raw_n: usize,
     out: &mut Vec<u8>,
-) -> Option<u32> {
+) -> Option<(u32, usize)> {
     // Settle any deferred pre-evac pages immediately now that `top` is `None`.
     if !st.page(out, &mut d, None, raw_n) {
         return None;

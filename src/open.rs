@@ -883,6 +883,48 @@ impl Kernel {
         Some((out, None))
     }
 
+    /// Storage-effects overlay (`R |> K |> I = A <= A`):
+    /// `out` enters holding `r`'s rank queues (`out.len() >= used`). `construct_ranks` reads
+    /// `&out[..used]` and uses `&mut out[used..]` as its elimination tape, after which `queues`
+    /// and `tape` are dead. `try_walk_settle` then overwrites `out` in place with settled decoded
+    /// bytes and returns `Some(crc)` on `SettleOutcome::Finished(crc)`. Returns `None` if any step
+    /// declines or requests `RetryFromRuns`; the caller must then decode from the original
+    /// compressed bytes rather than reading `out` as queues again.
+    #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
+    pub(crate) fn invert_ranks_in_out(
+        &mut self,
+        r: &crate::runs::ranks::Ranks,
+        out: &mut Vec<u8>,
+        rle_runs: &mut Vec<crate::rle::Run>,
+        k: Kernels,
+    ) -> Option<(u32, usize)> {
+        let n = r.n;
+        self.rle_meta.reset();
+        let ns = self.seat_strips(r)?;
+        let used = r.queues.heads.as_ref()?.free_offset(STRIDE);
+        if used > out.len() {
+            return None;
+        }
+        let (queues, tape) = out.split_at_mut(used);
+        let (stats, mark, bits) = self.construct_ranks(r, ns, &*queues, tape, k.avx2)?;
+        if out.len() < n + INLINE {
+            out.resize(n + INLINE, 0);
+        }
+        self.tour.try_walk_settle_keep_len(
+            &mut self.edges[..stats.retained],
+            self.predecessor.is_none() && self.extra.is_empty(),
+            mark,
+            bits,
+            &self.inline16,
+            &self.lens,
+            &self.spelling,
+            n,
+            out,
+            rle_runs,
+            k,
+        )
+    }
+
     /// Research only (`ideal-construction`, `fused-interval-cut`): `construct_capped` with the
     /// kept set restricted to the rows `[lo, hi)` (`Pass::take_in`), on the generic first pass
     /// and with no cap; everything after the first pass is the shipped construction
@@ -2462,6 +2504,29 @@ impl<const FORCED: bool> OpenCellsOf<FORCED> {
     #[cfg(test)]
     pub(crate) fn admits(records: usize, n: usize, p: u32) -> bool {
         Self::cap(records, n, p) == Some(Cap::NONE)
+    }
+
+    /// Storage-effects overlay: invert settled ranks whose queues were written into `out`
+    /// directly, overwriting `out` in place with settled decoded bytes and returning `Some((crc, len))`
+    /// without truncating `out`.
+    #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
+    pub(crate) fn invert_ranks_in_out(
+        &mut self,
+        r: &crate::runs::ranks::Ranks,
+        out: &mut Vec<u8>,
+        rle_runs: &mut Vec<crate::rle::Run>,
+        k: Kernels,
+    ) -> Option<(u32, usize)> {
+        let done = self.open.invert_ranks_in_out(r, out, rle_runs, k)?;
+        #[cfg(any(test, feature = "trace"))]
+        {
+            self.took = true;
+        }
+        #[cfg(test)]
+        {
+            self.opened += 1;
+        }
+        Some(done)
     }
 }
 

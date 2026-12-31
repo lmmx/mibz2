@@ -110,6 +110,11 @@ elsewhere! {
                 None
             }
 
+            #[allow(dead_code)]
+            pub(crate) fn strip_words(_: usize) -> usize {
+                0
+            }
+
             pub(crate) fn read(
                 &mut self,
                 _: Job<'_>,
