@@ -1937,6 +1937,10 @@ With no releases named, it compares the newest release tag with the one before i
 
 Each release's notes, newest first, from [`CHANGELOG.md`](<https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md>) ([`docs/scripts/release_notes.py`](<https://github.com/lmmx/mibz2/blob/master/docs/scripts/release_notes.py>)): its opening sentence, the first sentence of each summary written for it, its changes with their pull requests, and the blog posts that explain it. A post names the releases it explains in its front matter (`releases: ["0.5.8"]`), and its header links back here. The figures behind each summary are in the CHANGELOG.
 
+### 0.5.42
+
+31 December 2026 · [the CHANGELOG](<https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md#0542---2026-12-31>) · [its diff](<https://github.com/lmmx/mibz2/compare/v0.5.41...v0.5.42>)
+
 ### 0.5.41
 
 30 December 2026 · [the CHANGELOG](<https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md#0541---2026-12-30>) · [its diff](<https://github.com/lmmx/mibz2/compare/v0.5.40...v0.5.41>)
@@ -2604,9 +2608,11 @@ The format keeps four invariants explicit:
 
 ## Generated evidence summary (no-JavaScript fallback)
 
-Generated deterministically from pinned versioned artifacts against **v0.5.41** (`8fb87861`, inputs digest `a5c342e50480`). **Status:** 17 of 17 registered cost-map prices (v0.5.35) are invalidated on `HEAD` and 0 could not be checked; the v0.5.24 ideal-parts oracle receipt is `stale`.
+Generated deterministically from pinned versioned artifacts against **v0.5.42** (`62ef186e`, inputs digest `70e41467d865`). **Status:** 17 of 17 registered cost-map prices (v0.5.35) are invalidated on `HEAD` and 0 could not be checked; the v0.5.24 ideal-parts oracle receipt is `stale`.
 
 ### Latest measured release: v0.5.41
+
+v0.5.42, the current release, is **not measured**.
 
 Measured 2026-12-31 on an i9-10900K, Wikidata. The same sampling of v0.5.33 agreed with the counters read inside that release.
 
@@ -2621,7 +2627,7 @@ Two files from another Wikidata dump were predicted before they were timed. The 
 
 ### A. Forecast accuracy (five matched historical i9 CPU-ratio cells)
 
-Archived worked example from `step5-comparison.tsv` (not a claim about v0.5.41): Old R4 MAE is **30.854 pp**; the frozen distillate projector MAE is **14.876 pp** (51.8% lower). Neither correctly predicted the CPU-cost increase on 0.5.1 lazy workers. Frozen before scoring, not blind: the releases had already been measured, their ratios were known in outline when the projector's prediction was committed, and R4 is a replay of known outcomes.
+Archived worked example from `step5-comparison.tsv` (not a claim about v0.5.42): Old R4 MAE is **30.854 pp**; the frozen distillate projector MAE is **14.876 pp** (51.8% lower). Neither correctly predicted the CPU-cost increase on 0.5.1 lazy workers. Frozen before scoring, not blind: the releases had already been measured, their ratios were known in outline when the projector's prediction was committed, and R4 is a replay of known outcomes.
 
 | Cell | Workers | Measured (95% CI) | Old R4 | Projector | Direction (Projector) |
 | --- | --- | ---: | ---: | ---: | --- |

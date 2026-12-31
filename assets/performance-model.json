@@ -4,10 +4,10 @@
     "name": "mibz2",
     "repo": "https://github.com/lmmx/mibz2",
     "subject": "parallel bzip2 decoder",
-    "current_version": "0.5.41",
+    "current_version": "0.5.42",
     "current_ref": "HEAD",
-    "current_commit": "8fb87861efa451eed5c0f4f583288283af5334e8",
-    "inputs_digest": "a5c342e504803cf1b6fee0f2567b269acb04eafe1a4b8a7c201f9261d77df571"
+    "current_commit": "62ef186e959f246fdbb1e0ad9db5e413deb49cd3",
+    "inputs_digest": "70e41467d86585d5158eb228c9710ba7a8150a4cbd287e08bbc32a1580d1f66a"
   },
   "kpis": {
     "forecast_error_i9_cpu_ratio": {
@@ -35,8 +35,8 @@
     }
   },
   "releases": {
-    "current_version": "0.5.41",
-    "current_measured": true,
+    "current_version": "0.5.42",
+    "current_measured": false,
     "default": "0.5.41",
     "items": [
       {
@@ -5174,9 +5174,9 @@
   },
   "provenance": {
     "target_ref": "HEAD",
-    "target_version": "0.5.41",
-    "target_commit": "8fb87861efa451eed5c0f4f583288283af5334e8",
-    "target_fingerprint": "45af25adf04da1d22013a7bbc68f2c321445a600c92e2ebc0cf73bfff1655730",
+    "target_version": "0.5.42",
+    "target_commit": "62ef186e959f246fdbb1e0ad9db5e413deb49cd3",
+    "target_fingerprint": "ce8381b86eabf358c97755d00720c313bb07b705675bb9e2cdb782b38f4fd498",
     "cost_map_profile_release": "0.5.35",
     "cost_map_profile_commit": "de62367f42d7912b58bc93cbffe32e556aa2a11a",
     "cost_map_rule": "A price applies to a ref when, between valid_at and that ref, none of its files differ and the build configuration (the default feature closure, [dependencies] and [profile] in Cargo.toml) is the same. valid_at is the last commit whose diff against the measurement was inspected. status current: applies to the release. stale: a shipped kernel postdates it. provisional: modeled, derived or measured on another machine or cell. Run `plan.py provenance [--ref REF]`; on INVALIDATED, re-inspect the diff and either move valid_at (instrumentation, comments, other architectures) or mark the price stale. The file lists are the paths known to matter, not a proof: a release still needs the list reviewed.",
@@ -5546,15 +5546,15 @@
     "missing_coverage": [
       {
         "id": "current_release_unpriced",
-        "scope": "v0.5.41 (8fb87861)",
-        "missing_item": "Calibrated i9 stage prices for v0.5.41",
+        "scope": "v0.5.42 (62ef186e)",
+        "missing_item": "Calibrated i9 stage prices for v0.5.42",
         "status": "unpriced",
         "reason": "Latest calibrated cost-map profile is v0.5.35 (de62367f); 17 of 17 registered prices are INVALIDATED against HEAD and 0 could not be checked.",
         "source": "research/cost-map/price-provenance.json"
       },
       {
         "id": "oracle_matrix_stale",
-        "scope": "v0.5.41 ideal-parts oracle matrix",
+        "scope": "v0.5.42 ideal-parts oracle matrix",
         "missing_item": "Current-baseline ideal-parts oracle screen",
         "status": "unmeasured",
         "reason": "Latest validated receipt is v0.5.24 (ebaec663); status is 'stale' (performance inputs changed since the matrix).",
@@ -5596,11 +5596,11 @@
     "historical_snapshots": [
       {
         "id": "head_current",
-        "label": "v0.5.41 (HEAD)",
+        "label": "v0.5.42 (HEAD)",
         "date": "2026-12-31",
-        "commit": "8fb87861",
+        "commit": "62ef186e",
         "status": "unpriced",
-        "scope": "Shipped decoder v0.5.41",
+        "scope": "Shipped decoder v0.5.42",
         "summary": "17/17 registered prices invalidated, 0 unverifiable; oracle receipt stale. Rebuilding documentation does not recalibrate prices.",
         "artifacts": [
           "Cargo.toml",
@@ -5690,7 +5690,7 @@
         ]
       }
     ],
-    "rebuild_notice": "Documentation rebuilds reflect archived receipts against v0.5.41 (8fb87861); rebuilding the site never recalibrates prices or clears invalidated provenance."
+    "rebuild_notice": "Documentation rebuilds reflect archived receipts against v0.5.42 (62ef186e); rebuilding the site never recalibrates prices or clears invalidated provenance."
   },
   "source_lineage": [
     {
@@ -5787,7 +5787,7 @@
       ],
       "live_state": "stale",
       "live_reason": "performance inputs changed since the matrix",
-      "current_fingerprint": "45af25adf04da1d22013a7bbc68f2c321445a600c92e2ebc0cf73bfff1655730",
+      "current_fingerprint": "ce8381b86eabf358c97755d00720c313bb07b705675bb9e2cdb782b38f4fd498",
       "rounds": 12,
       "cell_label": "wikidata x4 (sha256 0b820d14), i9-10900K, shipped BzReader::parallel plan on the 0.5.24 default (guarded A6a V2 output stage): 10T requested unpinned -> 8 lazy workers / 32 slots; OpenCells route 932 of 1724 blocks (4-lane walk)",
       "attestations": {
