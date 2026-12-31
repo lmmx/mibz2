@@ -1,0 +1,11 @@
+action = "archive-evidence"
+by = "stream-decode-footprint"
+claim = "decoder-composition--stream-decode-footprint"
+critical = false
+declared_at = 1798738979
+dep = "pr:4219@ae624fb3ad73ca9dfc66682666c5d11e0cdaad57"
+independent = false
+key = "decoder-composition--stream-decode-footprint--archive-evidence"
+next = "Review the evidence-only checkpoint in PR #4219 and integrate that record under the regular gates if green. Standard GitHub checks were requested at this exact pin. Reproduce with python3 research/composition-probes/stream-decode-footprint/audit.py. Both VM screens stopped. No experimental extension, production edit, pool composition, queue or i9 request."
+priority = 3
+state = "waiting"
