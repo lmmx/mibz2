@@ -13,6 +13,7 @@ Everything published is under `calibrations/TAG/`: `ledger.json`, `calibration.j
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import math
 import re
@@ -23,12 +24,17 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(HERE))
-sys.path.insert(0, str(HERE.parent))
 import attribute  # noqa: E402
 import ledger as ledgers  # noqa: E402
 import measure  # noqa: E402
 import model  # noqa: E402
-from plan import build_config  # noqa: E402
+
+# By its path: `import plan` would list the directory, every file of which the recipe's check then counts
+_spec = importlib.util.spec_from_file_location("cost_map_plan", HERE.parent / "plan.py")
+_plan = importlib.util.module_from_spec(_spec)
+sys.modules[_spec.name] = _plan
+_spec.loader.exec_module(_plan)
+build_config = _plan.build_config
 
 STORE = HERE.parent / "calibrations"
 RECIPE = "bench-recalibrate-model-i9"

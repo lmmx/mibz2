@@ -20,6 +20,8 @@
   --pm-grey: #8d9ea3;
   --pm-grey-track: #e6ecec;
   --pm-amber: #d98d1a;
+  --pm-code: #008ca0; /* the pair of the stage chart: checked for colour blindness on this surface */
+  --pm-kernel: #c77a0a;
   --pm-amber-bright: #e9a329;
   --pm-amber-bg: #fdf6e7;
   --pm-amber-border: #ead4a4;
@@ -55,6 +57,8 @@
   --pm-grey: #909fa3;
   --pm-grey-track: #2e363b;
   --pm-amber: #f0b23a;
+  --pm-code: #0fa0a8;
+  --pm-kernel: #c98a1c;
   --pm-amber-bright: #f4be55;
   --pm-amber-bg: #2c2516;
   --pm-amber-border: #5a4620;
@@ -378,6 +382,46 @@
   align-items: center;
   gap: 0.65rem;
   font-size: 0.78rem;
+}
+
+.pm-bar-row--stage {
+  grid-template-columns: minmax(9rem, 17rem) 1fr 5rem;
+}
+
+.pm-stack {
+  display: flex;
+  gap: 2px;
+  height: 14px;
+}
+
+.pm-stack__fill {
+  height: 100%;
+}
+
+.pm-stack__fill:last-child {
+  border-radius: 0 4px 4px 0;
+}
+
+.pm-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+  margin: 1rem 0;
+}
+
+.pm-filters .pm-seg {
+  flex-wrap: wrap;
+}
+
+.pm-banner--measured {
+  background: var(--pm-surface-tint);
+  border-color: var(--pm-border);
+  color: var(--pm-ink);
+}
+
+.pm-banner--measured .pm-banner__badge {
+  background: var(--pm-teal-soft);
+  color: var(--pm-ink);
 }
 
 .pm-bar-row--sep {

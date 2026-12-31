@@ -309,10 +309,12 @@ def test_published_ledgers_match_their_tags() -> None:
             assert d["calibration"]["commit"] == led["commit"] and "validation" in d
 
 
-def test_counts_of_a_real_file() -> None:
+def test_the_counter_compiles() -> None:
     if not shutil.which("rustc"):
         return
-    r = subprocess.run(["rustc", "--edition", "2021", "-O", "--emit", "metadata", "-o", "/dev/null", str(HERE / "counts.rs")], capture_output=True, text=True)
+    with tempfile.TemporaryDirectory() as t:
+        out = str(Path(t) / "counts.rmeta")
+        r = subprocess.run(["rustc", "--edition", "2021", "-O", "--emit", "metadata", "-o", out, str(HERE / "counts.rs")], capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
 
 
