@@ -11,4 +11,4 @@ question = "Can changing which retained ranks, links or spelling values are mate
 draws_on = ["7cd5ba61c667f8ca0e67d969c1356f7a295a3368:research/composition-probes/streaming-8gbs", "docs/journal/2026-12-29-storage-effects@72bb0fabd26781f12c0c9c7cc8598c03509d038f"]
 checkpoint = "research/stream-decode-footprint"
 base = "72bb0fabd26781f12c0c9c7cc8598c03509d038f"
-released = false
+released = true
