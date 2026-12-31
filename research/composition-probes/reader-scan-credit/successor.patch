@@ -11,7 +11,25 @@
      let finish = |res: Option<Error>| {
          let mut st = shared.lock();
          let at = st.issued;
-@@ -1628,7 +1632,7 @@
+@@ -1612,7 +1616,16 @@
+         mark!(SlotWait);
+         let syms = {
+             let mut st = shared.lock();
+-            while !st.cancelled && shared.full(&st) {
++            // Leave a slot for the single compact hint, even while the
++            // ordinary scanner handles short blocks before that hint.
++            let reserved = u64::from(ahead.is_some());
++            while !st.cancelled
++                && (shared.full(&st)
++                    || st.issued - st.taken + reserved >= shared.slots
++                    || shared.cap.is_some_and(|c| {
++                        st.ready.bytes >= c.bytes && st.issued - st.taken + reserved >= c.floor
++                    }))
++            {
+                 #[cfg(test)]
+                 {
+                     st.capped_waits += u64::from(st.issued - st.taken < shared.slots);
+@@ -1628,7 +1641,7 @@
              st.free_syms.pop().unwrap_or_default()
          };
          mark!(SlotGot);

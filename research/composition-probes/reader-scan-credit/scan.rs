@@ -24,7 +24,7 @@ fn main() {
                 }
                 let hits = ahead.as_ref().map_or(0, |a| a.accepted);
                 let moved = ahead.as_ref().map_or(0, |a| a.transferred);
-                drop((scan, ahead, buf));
+                drop((scan, ahead));
                 let ns = start.elapsed().as_nanos();
                 let signature = (blocks, syms, check);
                 assert_eq!(*reference.get_or_insert(signature), signature);
