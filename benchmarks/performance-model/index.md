@@ -16,9 +16,20 @@ The format keeps four invariants explicit:
 
 ## Generated evidence summary (no-JavaScript fallback)
 
-Generated deterministically from pinned versioned artifacts against **v0.5.41** (`0ccbcc2c`, inputs digest `e799d9a82025`). **Status:** 17 of 17 registered cost-map prices (v0.5.35) are invalidated on `HEAD` and 0 could not be checked; the v0.5.24 ideal-parts oracle receipt is `stale`.
+Generated deterministically from pinned versioned artifacts against **v0.5.41** (`159cae38`, inputs digest `61ad64c8286f`). **Status:** 17 of 17 registered cost-map prices (v0.5.35) are invalidated on `HEAD` and 0 could not be checked; the v0.5.24 ideal-parts oracle receipt is `stale`.
 
-No release has been measured by the per-release calibration yet. v0.5.41 is **not measured**.
+### Latest measured release: v0.5.41
+
+Measured 2026-12-31 on an i9-10900K, Wikidata. The same sampling of v0.5.33 agreed with the counters read inside that release.
+
+| Route | Time (ms) | GB/s | Processors busy | Largest stage |
+| --- | ---: | ---: | ---: | --- |
+| decode, 1 thread | 230.2 | 0.91 | 1.00 | Expanding byte runs (20%) |
+| decode\_parallel, 10 threads | 107.1 | 7.83 | 9.67 | Spelling the output (39%) |
+| BzReader::parallel, 10 threads | 138.1 | 6.08 | 6.14 | Move-to-front, zero runs and ranks (19%) |
+| BzReader::parallel\_in\_memory, 10 threads | 103.8 | 8.08 | 9.40 | Move-to-front, zero runs and ranks (18%) |
+
+Two files from another Wikidata dump were predicted before they were timed. The mean absolute error was **8.3%** and the worst 19.2%; assuming the same speed for every file gives 39.1%. Same machine, day and release.
 
 ### A. Forecast accuracy (five matched historical i9 CPU-ratio cells)
 

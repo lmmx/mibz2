@@ -6,8 +6,8 @@
     "subject": "parallel bzip2 decoder",
     "current_version": "0.5.41",
     "current_ref": "HEAD",
-    "current_commit": "0ccbcc2cf4440eaebc0e893f750a4cd7a4395b75",
-    "inputs_digest": "e799d9a8202564e24d21eea50a97ab07c254609afd9783cb2fc899cab3e6a206"
+    "current_commit": "159cae38f2df90776ac2f1ba26f7fc1c6f0482e5",
+    "inputs_digest": "61ad64c8286fcb8b5194d2788cfe079cb8169a568954da9ef0bae635fda5f18a"
   },
   "kpis": {
     "forecast_error_i9_cpu_ratio": {
@@ -36,19 +36,51 @@
   },
   "releases": {
     "current_version": "0.5.41",
-    "current_measured": false,
-    "default": null,
+    "current_measured": true,
+    "default": "0.5.41",
     "items": [
       {
         "version": "0.5.41",
         "commit": "e29814536da3d462767b2eb2032c88b2379842aa",
-        "status": "not_measured",
+        "status": "measured",
         "source": "research/cost-map/calibrations/v0.5.41/",
         "routes": {
           "one": {
             "label": "decode, 1 thread",
             "counts_exact": true,
             "stages": [
+              {
+                "id": "rle1",
+                "label": "Expanding byte runs",
+                "instructions_per_byte": [
+                  0.45590818141152334,
+                  0.45590818141152334
+                ],
+                "l1_misses_per_kb": [
+                  31.273461470679788,
+                  31.273461470679788
+                ],
+                "cpu_ms": 46.98761063011031,
+                "cpu_ms_interval": [
+                  46.07056432327283,
+                  47.98886900414966
+                ],
+                "kernel_ms": 35.91225473840445,
+                "share_pct": 20.419341803977908,
+                "ns_per_unit": 0.05281519093909603,
+                "unit": "output byte",
+                "counters": {
+                  "cycles": 245360996.54166666,
+                  "instructions": 318458849.9166667,
+                  "ipc": 1.297919613978201,
+                  "branch_misses": 87168.83333333333,
+                  "branch_miss_pct": 0.18374055593064903,
+                  "retiring_pct": 37.12279080889899,
+                  "fe_bound_pct": 15.974273569166034,
+                  "bad_spec_pct": 5.172179223636136,
+                  "be_bound_pct": 41.73075639829884
+                }
+              },
               {
                 "id": "rank_front",
                 "label": "Move-to-front, zero runs and ranks",
@@ -59,19 +91,27 @@
                 "l1_misses_per_kb": [
                   10.937362214005752,
                   10.937362214005752
-                ]
-              },
-              {
-                "id": "spelling",
-                "label": "Spelling the output",
-                "instructions_per_byte": [
-                  1.8653942221398783,
-                  1.8653942221398783
                 ],
-                "l1_misses_per_kb": [
-                  31.978959142222262,
-                  31.978959142222262
-                ]
+                "cpu_ms": 36.71811085739051,
+                "cpu_ms_interval": [
+                  35.87542262156652,
+                  37.59726164126915
+                ],
+                "kernel_ms": 0.10331488704949497,
+                "share_pct": 15.956539307681943,
+                "ns_per_unit": 2.2425343658342682,
+                "unit": "run record",
+                "counters": {
+                  "cycles": 199548381.29166666,
+                  "instructions": 586861533.5416666,
+                  "ipc": 2.9409486047591136,
+                  "branch_misses": 1503194.125,
+                  "branch_miss_pct": 1.597412710155378,
+                  "retiring_pct": 74.80843600774485,
+                  "fe_bound_pct": 1.9441542798973026,
+                  "bad_spec_pct": 6.46977004120627,
+                  "be_bound_pct": 16.77763967115159
+                }
               },
               {
                 "id": "huffman_scan",
@@ -83,7 +123,59 @@
                 "l1_misses_per_kb": [
                   3.2078558476883825,
                   3.2078558476883825
-                ]
+                ],
+                "cpu_ms": 31.810653722539506,
+                "cpu_ms_interval": [
+                  31.350929533240016,
+                  32.275133220196906
+                ],
+                "kernel_ms": 0.0103314887049495,
+                "share_pct": 13.823912360256813,
+                "ns_per_unit": 1.273089006028398,
+                "unit": "symbol",
+                "counters": {
+                  "cycles": 168246385.08333334,
+                  "instructions": 335914234.2083333,
+                  "ipc": 1.996561376590369,
+                  "branch_misses": 1094118.8333333333,
+                  "branch_miss_pct": 2.7101840241218573,
+                  "retiring_pct": 48.08892112137635,
+                  "fe_bound_pct": 5.110244841386841,
+                  "bad_spec_pct": 12.801992136613134,
+                  "be_bound_pct": 33.998841900623674
+                }
+              },
+              {
+                "id": "spelling",
+                "label": "Spelling the output",
+                "instructions_per_byte": [
+                  1.8653942221398783,
+                  1.8653942221398783
+                ],
+                "l1_misses_per_kb": [
+                  31.978959142222262,
+                  31.978959142222262
+                ],
+                "cpu_ms": 29.40341685428627,
+                "cpu_ms_interval": [
+                  28.743743658829466,
+                  30.029651668213237
+                ],
+                "kernel_ms": 0.0103314887049495,
+                "share_pct": 12.77780272078301,
+                "ns_per_unit": 1.105985540600133,
+                "unit": "row",
+                "counters": {
+                  "cycles": 160672726.79166666,
+                  "instructions": 390586242.875,
+                  "ipc": 2.430943014874245,
+                  "branch_misses": 2373258.0,
+                  "branch_miss_pct": 3.3639497718716664,
+                  "retiring_pct": 50.60847305252161,
+                  "fe_bound_pct": 2.327316972642529,
+                  "bad_spec_pct": 37.39493430503297,
+                  "be_bound_pct": 9.669275669802897
+                }
               },
               {
                 "id": "induction",
@@ -95,7 +187,27 @@
                 "l1_misses_per_kb": [
                   18.34517121767497,
                   18.34517121767497
-                ]
+                ],
+                "cpu_ms": 28.101649277462634,
+                "cpu_ms_interval": [
+                  27.490354595538296,
+                  28.721687336026086
+                ],
+                "kernel_ms": 0.06198893222969699,
+                "share_pct": 12.212095362097607,
+                "ns_per_unit": 37.13768838298498,
+                "unit": "strip",
+                "counters": {
+                  "cycles": 154988024.25,
+                  "instructions": 340914598.375,
+                  "ipc": 2.199618970721862,
+                  "branch_misses": 2250945.0833333335,
+                  "branch_miss_pct": 4.209623897092482,
+                  "retiring_pct": 50.00386024865555,
+                  "fe_bound_pct": 4.114224749214796,
+                  "bad_spec_pct": 34.0106212760645,
+                  "be_bound_pct": 11.871293726065153
+                }
               },
               {
                 "id": "chase_or_walk",
@@ -107,7 +219,187 @@
                 "l1_misses_per_kb": [
                   119.7784192819734,
                   119.7784192819734
-                ]
+                ],
+                "cpu_ms": 27.678058240559704,
+                "cpu_ms_interval": [
+                  26.975610129668603,
+                  28.4538864013864
+                ],
+                "kernel_ms": 0.0,
+                "share_pct": 12.028015983477752,
+                "ns_per_unit": 1.0414535196020234,
+                "unit": "row",
+                "counters": {
+                  "cycles": 145763053.75,
+                  "instructions": 260941680.41666666,
+                  "ipc": 1.7901770970318098,
+                  "branch_misses": 418389.6666666667,
+                  "branch_miss_pct": 2.7472620133985957,
+                  "retiring_pct": 42.632101149069356,
+                  "fe_bound_pct": 1.664657635450538,
+                  "bad_spec_pct": 3.4343122006194986,
+                  "be_bound_pct": 52.26892901486061
+                }
+              },
+              {
+                "id": "wiring",
+                "label": "Wiring the output edges",
+                "instructions_per_byte": [
+                  0.7524096782436961,
+                  0.7524096782436961
+                ],
+                "l1_misses_per_kb": [
+                  18.21447033840636,
+                  18.21447033840636
+                ],
+                "cpu_ms": 14.371100788584751,
+                "cpu_ms_interval": [
+                  13.978156862980024,
+                  14.843738521335913
+                ],
+                "kernel_ms": 0.0,
+                "share_pct": 6.24522965024918,
+                "ns_per_unit": 0.5407472361950035,
+                "unit": "row",
+                "counters": {
+                  "cycles": 73329598.91666667,
+                  "instructions": 155934954.41666666,
+                  "ipc": 2.1264940313375296,
+                  "branch_misses": 1433682.5,
+                  "branch_miss_pct": 7.519747774255294,
+                  "retiring_pct": 53.27890444586237,
+                  "fe_bound_pct": 4.788479423377815,
+                  "bad_spec_pct": 26.372035545682543,
+                  "be_bound_pct": 15.560580585077266
+                }
+              },
+              {
+                "id": "crc",
+                "label": "Checksum",
+                "instructions_per_byte": [
+                  0.4847797233341642,
+                  0.4847797233341642
+                ],
+                "l1_misses_per_kb": [
+                  15.731892782780232,
+                  15.731892782780232
+                ],
+                "cpu_ms": 9.349997277979295,
+                "cpu_ms_interval": [
+                  8.92411403016692,
+                  9.780055831778107
+                ],
+                "kernel_ms": 0.0,
+                "share_pct": 4.063215552462623,
+                "ns_per_unit": 0.04458745130585999,
+                "unit": "output byte",
+                "counters": {
+                  "cycles": 53361863.708333336,
+                  "instructions": 99996187.66666667,
+                  "ipc": 1.8739260722456854,
+                  "branch_misses": 3607.9583333333335,
+                  "branch_miss_pct": 0.11004017646382308,
+                  "retiring_pct": 47.74454997729974,
+                  "fe_bound_pct": 0.6102797004834257,
+                  "bad_spec_pct": 3.828578067729496,
+                  "be_bound_pct": 47.81659225448735
+                }
+              },
+              {
+                "id": "other_overhead",
+                "label": "Everything else in the decoder",
+                "instructions_per_byte": [
+                  0.0033887474287339243,
+                  0.0033887474287339243
+                ],
+                "l1_misses_per_kb": [
+                  0.03668570724654926,
+                  0.03668570724654926
+                ],
+                "cpu_ms": 3.0477891679601017,
+                "cpu_ms_interval": [
+                  2.8247286067073087,
+                  3.274905013547687
+                ],
+                "kernel_ms": 0.330607638558384,
+                "share_pct": 1.3244735778745564,
+                "ns_per_unit": 0.012957458224796879,
+                "unit": "output byte",
+                "counters": {
+                  "cycles": 15996319.583333334,
+                  "instructions": 4864083.666666667,
+                  "ipc": 0.30407517437539733,
+                  "branch_misses": 5252.583333333333,
+                  "branch_miss_pct": 0.704536751241778,
+                  "retiring_pct": 16.91928610782058,
+                  "fe_bound_pct": 3.681816203055271,
+                  "bad_spec_pct": 0.974055557598676,
+                  "be_bound_pct": 78.42484213152548
+                }
+              },
+              {
+                "id": "pass1",
+                "label": "First pass over the runs",
+                "instructions_per_byte": [
+                  0.04929568592296404,
+                  0.04929568592296404
+                ],
+                "l1_misses_per_kb": [
+                  0.17451581208822523,
+                  0.17451581208822523
+                ],
+                "cpu_ms": 1.5703862831523236,
+                "cpu_ms_interval": [
+                  1.4531962041130138,
+                  1.7199408345361573
+                ],
+                "kernel_ms": 0.5785633674771719,
+                "share_pct": 0.6824406231760427,
+                "ns_per_unit": 0.06074585189618786,
+                "unit": "run record",
+                "counters": {
+                  "cycles": 7666976.125,
+                  "instructions": 11962120.375,
+                  "ipc": 1.5602135939871602,
+                  "branch_misses": 15105.375,
+                  "branch_miss_pct": 0.6107593063259259,
+                  "retiring_pct": 35.544642155088475,
+                  "fe_bound_pct": 19.792685453440406,
+                  "bad_spec_pct": 14.968496859246514,
+                  "be_bound_pct": 29.694175532224598
+                }
+              },
+              {
+                "id": "mtf_rle2",
+                "label": "Move-to-front and zero runs",
+                "instructions_per_byte": [
+                  0.05314872476323294,
+                  0.05314872476323294
+                ],
+                "l1_misses_per_kb": [
+                  0.13163554696915972,
+                  0.13163554696915972
+                ],
+                "cpu_ms": 1.0641433366097983,
+                "cpu_ms_interval": [
+                  0.9318889973064346,
+                  1.2164360732206236
+                ],
+                "kernel_ms": 0.0103314887049495,
+                "share_pct": 0.4624433170206079,
+                "ns_per_unit": 0.0645424676396996,
+                "unit": "run record",
+                "counters": {
+                  "cycles": 5824858.958333333,
+                  "instructions": 13331994.375,
+                  "ipc": 2.2888098184637733,
+                  "branch_misses": 131424.83333333334,
+                  "branch_miss_pct": 7.635984030891034,
+                  "retiring_pct": 55.879463525567175,
+                  "fe_bound_pct": 9.467801583967166,
+                  "bad_spec_pct": 29.691796098424213,
+                  "be_bound_pct": 4.960938792041447
+                }
               },
               {
                 "id": "libc",
@@ -122,78 +414,6 @@
                 ]
               },
               {
-                "id": "wiring",
-                "label": "Wiring the output edges",
-                "instructions_per_byte": [
-                  0.7524096782436961,
-                  0.7524096782436961
-                ],
-                "l1_misses_per_kb": [
-                  18.21447033840636,
-                  18.21447033840636
-                ]
-              },
-              {
-                "id": "crc",
-                "label": "Checksum",
-                "instructions_per_byte": [
-                  0.4847797233341642,
-                  0.4847797233341642
-                ],
-                "l1_misses_per_kb": [
-                  15.731892782780232,
-                  15.731892782780232
-                ]
-              },
-              {
-                "id": "rle1",
-                "label": "Expanding byte runs",
-                "instructions_per_byte": [
-                  0.45590818141152334,
-                  0.45590818141152334
-                ],
-                "l1_misses_per_kb": [
-                  31.273461470679788,
-                  31.273461470679788
-                ]
-              },
-              {
-                "id": "mtf_rle2",
-                "label": "Move-to-front and zero runs",
-                "instructions_per_byte": [
-                  0.05314872476323294,
-                  0.05314872476323294
-                ],
-                "l1_misses_per_kb": [
-                  0.13163554696915972,
-                  0.13163554696915972
-                ]
-              },
-              {
-                "id": "pass1",
-                "label": "First pass over the runs",
-                "instructions_per_byte": [
-                  0.04929568592296404,
-                  0.04929568592296404
-                ],
-                "l1_misses_per_kb": [
-                  0.17451581208822523,
-                  0.17451581208822523
-                ]
-              },
-              {
-                "id": "other_overhead",
-                "label": "Everything else in the decoder",
-                "instructions_per_byte": [
-                  0.0033887474287339243,
-                  0.0033887474287339243
-                ],
-                "l1_misses_per_kb": [
-                  0.03668570724654926,
-                  0.03668570724654926
-                ]
-              },
-              {
                 "id": "fallback_bwt",
                 "label": "Fallback inversion",
                 "instructions_per_byte": [
@@ -203,7 +423,27 @@
                 "l1_misses_per_kb": [
                   0.006137333319421409,
                   0.006137333319421409
-                ]
+                ],
+                "cpu_ms": 0.0103314887049495,
+                "cpu_ms_interval": [
+                  0.0,
+                  0.03142548912728357
+                ],
+                "kernel_ms": 0.0,
+                "share_pct": 0.00448974094194765,
+                "ns_per_unit": 4.926790199542541e-05,
+                "unit": "output byte",
+                "counters": {
+                  "cycles": 217910.0,
+                  "instructions": 234335.33333333334,
+                  "ipc": 1.0753766845639638,
+                  "branch_misses": 0.0,
+                  "branch_miss_pct": 0.0,
+                  "retiring_pct": 17.57014309796723,
+                  "fe_bound_pct": 22.846827337343033,
+                  "bad_spec_pct": 28.3641514599822,
+                  "be_bound_pct": 31.218878104707535
+                }
               },
               {
                 "id": "joined_front",
@@ -216,6 +456,42 @@
                   0.0,
                   0.0
                 ]
+              }
+            ],
+            "wall_ms": 230.160437,
+            "wall_ms_interval": [
+              228.2563215,
+              233.110135
+            ],
+            "gb_per_s": 0.9111044397261029,
+            "processors": 0.9997949731271155,
+            "output_bytes": 209700196,
+            "held_out": [
+              {
+                "mode": "one",
+                "file": "c02",
+                "wall_ms": 533.310901916259,
+                "by_bytes_ms": 356.60017209187544,
+                "measured_ms": 534.0174274999999,
+                "measured_interval": [
+                  532.6948010000001,
+                  543.6015725
+                ],
+                "error_pct": -0.13230384391170746,
+                "by_bytes_error_pct": -33.22312087054959
+              },
+              {
+                "mode": "one",
+                "file": "c05",
+                "wall_ms": 547.9148591533964,
+                "by_bytes_ms": 382.2832869793789,
+                "measured_ms": 545.5299004999999,
+                "measured_interval": [
+                  545.3005805,
+                  546.143006
+                ],
+                "error_pct": 0.4371820226921619,
+                "by_bytes_error_pct": -29.924411727203037
               }
             ]
           },
@@ -233,7 +509,27 @@
                 "l1_misses_per_kb": [
                   34.46518953182094,
                   34.468751760251095
-                ]
+                ],
+                "cpu_ms": 399.91443697964894,
+                "cpu_ms_interval": [
+                  397.8648014889645,
+                  401.5473814787712
+                ],
+                "kernel_ms": 217.38554212576983,
+                "share_pct": 38.609822691535896,
+                "ns_per_unit": 1.717022183442699,
+                "unit": "row",
+                "counters": {
+                  "cycles": 2051750210.75,
+                  "instructions": 2468076802.888889,
+                  "ipc": 1.2029129033142412,
+                  "branch_misses": 9950812.444444444,
+                  "branch_miss_pct": 2.2849594540464055,
+                  "retiring_pct": 30.099328766902044,
+                  "fe_bound_pct": 10.347355472982404,
+                  "bad_spec_pct": 13.435717137855752,
+                  "be_bound_pct": 46.117598622259806
+                }
               },
               {
                 "id": "joined_front",
@@ -245,19 +541,27 @@
                 "l1_misses_per_kb": [
                   20.556161044312997,
                   20.571807190871677
-                ]
-              },
-              {
-                "id": "induction",
-                "label": "Induction",
-                "instructions_per_byte": [
-                  1.4478750034167827,
-                  1.4478751846278675
                 ],
-                "l1_misses_per_kb": [
-                  15.53101075785356,
-                  15.53508323854881
-                ]
+                "cpu_ms": 140.76224947178378,
+                "cpu_ms_interval": [
+                  139.21140527519728,
+                  142.33143838731382
+                ],
+                "kernel_ms": 0.7019031610957458,
+                "share_pct": 13.589920721076354,
+                "ns_per_unit": 1.40178836677755,
+                "unit": "symbol",
+                "counters": {
+                  "cycles": 726705005.4722222,
+                  "instructions": 1508016185.9444444,
+                  "ipc": 2.075142147898811,
+                  "branch_misses": 3340355.027777778,
+                  "branch_miss_pct": 2.497684678040184,
+                  "retiring_pct": 49.239798437811004,
+                  "fe_bound_pct": 4.04033514469029,
+                  "bad_spec_pct": 13.177767656748674,
+                  "be_bound_pct": 33.54209876075003
+                }
               },
               {
                 "id": "chase_or_walk",
@@ -269,7 +573,59 @@
                 "l1_misses_per_kb": [
                   118.45088594957727,
                   118.46603615000913
-                ]
+                ],
+                "cpu_ms": 139.19489289846314,
+                "cpu_ms_interval": [
+                  137.6411797319547,
+                  140.9970898164794
+                ],
+                "kernel_ms": 2.753095894006615,
+                "share_pct": 13.43859995394585,
+                "ns_per_unit": 1.283487704195995,
+                "unit": "row",
+                "counters": {
+                  "cycles": 711517414.4444444,
+                  "instructions": 991788270.6944444,
+                  "ipc": 1.3939058279674525,
+                  "branch_misses": 1304179.3333333333,
+                  "branch_miss_pct": 2.1539134922175487,
+                  "retiring_pct": 33.35296833005606,
+                  "fe_bound_pct": 1.7807448687764553,
+                  "bad_spec_pct": 3.7595439783940225,
+                  "be_bound_pct": 61.10674282277348
+                }
+              },
+              {
+                "id": "induction",
+                "label": "Induction",
+                "instructions_per_byte": [
+                  1.4478750034167827,
+                  1.4478751846278675
+                ],
+                "l1_misses_per_kb": [
+                  15.53101075785356,
+                  15.53508323854881
+                ],
+                "cpu_ms": 123.0783785684492,
+                "cpu_ms_interval": [
+                  122.45732812898748,
+                  123.70985229536026
+                ],
+                "kernel_ms": 0.8381950370366674,
+                "share_pct": 11.88262771801704,
+                "ns_per_unit": 40.475863366157846,
+                "unit": "strip",
+                "counters": {
+                  "cycles": 637259664.3888888,
+                  "instructions": 1254765864.8611112,
+                  "ipc": 1.9690024882782917,
+                  "branch_misses": 8642027.111111112,
+                  "branch_miss_pct": 4.675159167615641,
+                  "retiring_pct": 44.63437370516998,
+                  "fe_bound_pct": 4.196691055945079,
+                  "bad_spec_pct": 28.867437079452905,
+                  "be_bound_pct": 22.301498159432033
+                }
               },
               {
                 "id": "wiring",
@@ -281,19 +637,27 @@
                 "l1_misses_per_kb": [
                   19.07264311760586,
                   19.07598121653639
-                ]
-              },
-              {
-                "id": "rank_front",
-                "label": "Move-to-front, zero runs and ranks",
-                "instructions_per_byte": [
-                  0.5036752278476649,
-                  0.5036752278476649
                 ],
-                "l1_misses_per_kb": [
-                  10.366738045395055,
-                  10.375421871327196
-                ]
+                "cpu_ms": 101.02635304120807,
+                "cpu_ms_interval": [
+                  99.62841527527024,
+                  102.19836871227214
+                ],
+                "kernel_ms": 0.03407296898523038,
+                "share_pct": 9.75361031612882,
+                "ns_per_unit": 0.9500193675049768,
+                "unit": "row",
+                "counters": {
+                  "cycles": 534777282.0555556,
+                  "instructions": 736365964.8888888,
+                  "ipc": 1.3769582022229416,
+                  "branch_misses": 6538620.055555556,
+                  "branch_miss_pct": 7.029436145105996,
+                  "retiring_pct": 33.73767459874681,
+                  "fe_bound_pct": 3.7185200741723703,
+                  "bad_spec_pct": 21.463294152868475,
+                  "be_bound_pct": 41.08051117421234
+                }
               },
               {
                 "id": "crc",
@@ -305,55 +669,59 @@
                 "l1_misses_per_kb": [
                   17.636535733137798,
                   17.652167573558206
-                ]
+                ],
+                "cpu_ms": 37.7732934170264,
+                "cpu_ms_interval": [
+                  36.51533262938396,
+                  38.87730809827186
+                ],
+                "kernel_ms": 0.006814593797046076,
+                "share_pct": 3.646830487844995,
+                "ns_per_unit": 0.04502437234635365,
+                "unit": "output byte",
+                "counters": {
+                  "cycles": 191517781.6388889,
+                  "instructions": 415027475.9166667,
+                  "ipc": 2.167044085228652,
+                  "branch_misses": 87821.27777777778,
+                  "branch_miss_pct": 0.6252841359167782,
+                  "retiring_pct": 52.577974924918294,
+                  "fe_bound_pct": 2.4991498749995804,
+                  "bad_spec_pct": 1.578129659118018,
+                  "be_bound_pct": 43.34474554096411
+                }
               },
               {
-                "id": "libc",
-                "label": "C library, caller unknown",
+                "id": "rank_front",
+                "label": "Move-to-front, zero runs and ranks",
                 "instructions_per_byte": [
-                  0.10840394255043996,
-                  0.10990345950844986
+                  0.5036752278476649,
+                  0.5036752278476649
                 ],
                 "l1_misses_per_kb": [
-                  3.9008547230923902,
-                  3.909686379120027
-                ]
-              },
-              {
-                "id": "huffman_scan",
-                "label": "Huffman codes",
-                "instructions_per_byte": [
-                  0.10177763019353592,
-                  0.10187788761055808
+                  10.366738045395055,
+                  10.375421871327196
                 ],
-                "l1_misses_per_kb": [
-                  1.3484012194247066,
-                  1.3500798063154886
-                ]
-              },
-              {
-                "id": "pass1",
-                "label": "First pass over the runs",
-                "instructions_per_byte": [
-                  0.05781872993576029,
-                  0.05782132888421335
+                "cpu_ms": 35.313225056292765,
+                "cpu_ms_interval": [
+                  34.5710537187322,
+                  36.125378915940566
                 ],
-                "l1_misses_per_kb": [
-                  0.2028419658701702,
-                  0.20381955198554036
-                ]
-              },
-              {
-                "id": "rle1",
-                "label": "Expanding byte runs",
-                "instructions_per_byte": [
-                  0.05298504823524342,
-                  0.052985062541381696
-                ],
-                "l1_misses_per_kb": [
-                  0.8378532941380751,
-                  0.837905749978412
-                ]
+                "kernel_ms": 1.5469127919294592,
+                "share_pct": 3.409322675087996,
+                "ns_per_unit": 0.5170185552970363,
+                "unit": "run record",
+                "counters": {
+                  "cycles": 179101464.1388889,
+                  "instructions": 394527943.5833333,
+                  "ipc": 2.202818081249109,
+                  "branch_misses": 331745.1388888889,
+                  "branch_miss_pct": 1.9388976488257577,
+                  "retiring_pct": 57.15333159213426,
+                  "fe_bound_pct": 6.664718367505236,
+                  "bad_spec_pct": 5.718887732160175,
+                  "be_bound_pct": 30.46306230820033
+                }
               },
               {
                 "id": "magic_scan",
@@ -365,19 +733,123 @@
                 "l1_misses_per_kb": [
                   0.8919829526530343,
                   0.891997258791308
-                ]
+                ],
+                "cpu_ms": 13.629187594092153,
+                "cpu_ms_interval": [
+                  13.3276553213362,
+                  13.91506467672301
+                ],
+                "kernel_ms": 0.027258375188184303,
+                "share_pct": 1.3158327576565019,
+                "ns_per_unit": 0.2868411238364647,
+                "unit": "compressed byte",
+                "counters": {
+                  "cycles": 51985301.69444445,
+                  "instructions": 29820870.805555556,
+                  "ipc": 0.5736404297667556,
+                  "branch_misses": 36295.416666666664,
+                  "branch_miss_pct": 1.3385612245509482,
+                  "retiring_pct": 14.612255625878252,
+                  "fe_bound_pct": 5.520668698172174,
+                  "bad_spec_pct": 1.8356964160374614,
+                  "be_bound_pct": 78.03137925991213
+                }
               },
               {
-                "id": "mtf_rle2",
-                "label": "Move-to-front and zero runs",
+                "id": "pass1",
+                "label": "First pass over the runs",
                 "instructions_per_byte": [
-                  0.02961394466221672,
-                  0.029615637555245777
+                  0.05781872993576029,
+                  0.05782132888421335
                 ],
                 "l1_misses_per_kb": [
-                  0.10950871977248891,
-                  0.11043861876028004
-                ]
+                  0.2028419658701702,
+                  0.20381955198554036
+                ],
+                "cpu_ms": 12.19130830291543,
+                "cpu_ms_interval": [
+                  11.609743284631538,
+                  12.807493721417766
+                ],
+                "kernel_ms": 6.133134417341469,
+                "share_pct": 1.1770124017237409,
+                "ns_per_unit": 0.09276074584441278,
+                "unit": "run record",
+                "counters": {
+                  "cycles": 60495815.55555555,
+                  "instructions": 64639713.30555555,
+                  "ipc": 1.068498915370345,
+                  "branch_misses": 132716.41666666666,
+                  "branch_miss_pct": 0.9434523627102628,
+                  "retiring_pct": 28.736892654043224,
+                  "fe_bound_pct": 16.727629066267227,
+                  "bad_spec_pct": 7.47123438410645,
+                  "be_bound_pct": 47.064243895583104
+                }
+              },
+              {
+                "id": "rle1",
+                "label": "Expanding byte runs",
+                "instructions_per_byte": [
+                  0.05298504823524342,
+                  0.052985062541381696
+                ],
+                "l1_misses_per_kb": [
+                  0.8378532941380751,
+                  0.837905749978412
+                ],
+                "cpu_ms": 12.075460208365648,
+                "cpu_ms_interval": [
+                  11.528612702979773,
+                  12.52014634673927
+                ],
+                "kernel_ms": 2.0034905763315463,
+                "share_pct": 1.1658278232836607,
+                "ns_per_unit": 0.012007582520373634,
+                "unit": "output byte",
+                "counters": {
+                  "cycles": 60544566.277777776,
+                  "instructions": 53352060.75,
+                  "ipc": 0.8812031207758819,
+                  "branch_misses": 609296.8055555555,
+                  "branch_miss_pct": 6.149075844684901,
+                  "retiring_pct": 21.317734567158876,
+                  "fe_bound_pct": 12.185552928055744,
+                  "bad_spec_pct": 30.39473310514754,
+                  "be_bound_pct": 36.10197939963784
+                }
+              },
+              {
+                "id": "huffman_scan",
+                "label": "Huffman codes",
+                "instructions_per_byte": [
+                  0.10177763019353592,
+                  0.10187788761055808
+                ],
+                "l1_misses_per_kb": [
+                  1.3484012194247066,
+                  1.3500798063154886
+                ],
+                "cpu_ms": 11.230450577531935,
+                "cpu_ms_interval": [
+                  10.718493188431193,
+                  11.78877959658898
+                ],
+                "kernel_ms": 0.265769158084797,
+                "share_pct": 1.0842461923089577,
+                "ns_per_unit": 0.10973957486231098,
+                "unit": "symbol",
+                "counters": {
+                  "cycles": 61017032.11111111,
+                  "instructions": 68474212.5,
+                  "ipc": 1.122214734654899,
+                  "branch_misses": 315240.1111111111,
+                  "branch_miss_pct": 4.8921388987540855,
+                  "retiring_pct": 26.502656974905104,
+                  "fe_bound_pct": 14.463386080963645,
+                  "bad_spec_pct": 9.49598533102155,
+                  "be_bound_pct": 49.5379716131097
+                }
               },
               {
                 "id": "other_overhead",
@@ -389,7 +861,91 @@
                 "l1_misses_per_kb": [
                   0.27235549174212503,
                   0.2748542972272663
-                ]
+                ],
+                "cpu_ms": 5.608410694968921,
+                "cpu_ms_interval": [
+                  5.3071638493765825,
+                  5.875706138382911
+                ],
+                "kernel_ms": 2.194299202648837,
+                "share_pct": 0.5414651797756506,
+                "ns_per_unit": 0.004070229257582674,
+                "unit": "output byte",
+                "counters": {
+                  "cycles": 31501252.472222224,
+                  "instructions": 31798680.805555556,
+                  "ipc": 1.0094417938967857,
+                  "branch_misses": 105603.02777777778,
+                  "branch_miss_pct": 2.385682814415552,
+                  "retiring_pct": 25.810403850617337,
+                  "fe_bound_pct": 26.77847065826561,
+                  "bad_spec_pct": 8.54522378940507,
+                  "be_bound_pct": 38.86590170171198
+                }
+              },
+              {
+                "id": "mtf_rle2",
+                "label": "Move-to-front and zero runs",
+                "instructions_per_byte": [
+                  0.02961394466221672,
+                  0.029615637555245777
+                ],
+                "l1_misses_per_kb": [
+                  0.10950871977248891,
+                  0.11043861876028004
+                ],
+                "cpu_ms": 2.473697548327726,
+                "cpu_ms_interval": [
+                  2.352053982202441,
+                  2.599703430891018
+                ],
+                "kernel_ms": 0.21806700150547442,
+                "share_pct": 0.23882364551465507,
+                "ns_per_unit": 0.03453746555061938,
+                "unit": "run record",
+                "counters": {
+                  "cycles": 12408562.638888888,
+                  "instructions": 25224958.722222224,
+                  "ipc": 2.032867098012326,
+                  "branch_misses": 36089.694444444445,
+                  "branch_miss_pct": 1.1922024797661823,
+                  "retiring_pct": 56.849810544585125,
+                  "fe_bound_pct": 12.79099181459703,
+                  "bad_spec_pct": 4.300514052643558,
+                  "be_bound_pct": 26.05868358817429
+                }
+              },
+              {
+                "id": "libc",
+                "label": "C library, caller unknown",
+                "instructions_per_byte": [
+                  0.10840394255043996,
+                  0.10990345950844986
+                ],
+                "l1_misses_per_kb": [
+                  3.9008547230923902,
+                  3.909686379120027
+                ],
+                "cpu_ms": 1.3084020090328465,
+                "cpu_ms_interval": [
+                  1.1996615039200274,
+                  1.4383067637476068
+                ],
+                "kernel_ms": 1.1857393206860172,
+                "share_pct": 0.12631994473502417,
+                "ns_per_unit": 0.00014623578170955712,
+                "unit": "output byte",
+                "counters": {
+                  "cycles": 11669772.611111112,
+                  "instructions": 10826226.527777778,
+                  "ipc": 0.9277152939098255,
+                  "branch_misses": 29601.38888888889,
+                  "branch_miss_pct": 1.7019586379252092,
+                  "retiring_pct": 27.014778431273502,
+                  "fe_bound_pct": 36.279817347030196,
+                  "bad_spec_pct": 0.7690242673008281,
+                  "be_bound_pct": 35.93637995439548
+                }
               },
               {
                 "id": "fallback_bwt",
@@ -401,7 +957,63 @@
                 "l1_misses_per_kb": [
                   0.0010824977960440247,
                   0.0015021445187395055
-                ]
+                ],
+                "cpu_ms": 0.2044378139113823,
+                "cpu_ms_interval": [
+                  0.1496502735167294,
+                  0.2465705751993423
+                ],
+                "kernel_ms": 0.006814593797046076,
+                "share_pct": 0.01973749136484753,
+                "ns_per_unit": 0.0002356020927542865,
+                "unit": "output byte",
+                "counters": {
+                  "cycles": 1238444.888888889,
+                  "instructions": 991194.6666666666,
+                  "ipc": 0.8003542794350333,
+                  "branch_misses": 3577.0,
+                  "branch_miss_pct": 2.3254365069260885,
+                  "retiring_pct": 14.31160306448602,
+                  "fe_bound_pct": 27.53551441491599,
+                  "bad_spec_pct": 16.137358262485044,
+                  "be_bound_pct": 42.01552425811293
+                }
+              }
+            ],
+            "wall_ms": 107.07456350000001,
+            "wall_ms_interval": [
+              106.732752,
+              107.624419
+            ],
+            "gb_per_s": 7.833800639308699,
+            "processors": 9.67348500264508,
+            "output_bytes": 838800784,
+            "held_out": [
+              {
+                "mode": "whole",
+                "file": "c02",
+                "wall_ms": 61.81175104741943,
+                "by_bytes_ms": 41.47412156108572,
+                "measured_ms": 76.28836849999999,
+                "measured_interval": [
+                  75.593354,
+                  76.613549
+                ],
+                "error_pct": -18.976179117764936,
+                "by_bytes_error_pct": -45.63506550662999
+              },
+              {
+                "mode": "whole",
+                "file": "c05",
+                "wall_ms": 63.533161770934655,
+                "by_bytes_ms": 44.461177407590505,
+                "measured_ms": 64.80214000000001,
+                "measured_interval": [
+                  64.4867125,
+                  65.128975
+                ],
+                "error_pct": -1.9582350661032977,
+                "by_bytes_error_pct": -31.389337747811265
               }
             ]
           },
@@ -419,43 +1031,27 @@
                 "l1_misses_per_kb": [
                   10.931897269185194,
                   10.961420369869373
-                ]
-              },
-              {
-                "id": "spelling",
-                "label": "Spelling the output",
-                "instructions_per_byte": [
-                  1.8734154306655966,
-                  1.8734154306655966
                 ],
-                "l1_misses_per_kb": [
-                  34.15652029242739,
-                  34.1628054558423
-                ]
-              },
-              {
-                "id": "huffman_scan",
-                "label": "Huffman codes",
-                "instructions_per_byte": [
-                  1.5766921314656281,
-                  1.5766921314656281
+                "cpu_ms": 162.10336444775143,
+                "cpu_ms_interval": [
+                  160.71772804797135,
+                  163.50357605234453
                 ],
-                "l1_misses_per_kb": [
-                  3.242762825076234,
-                  3.2539216129297275
-                ]
-              },
-              {
-                "id": "induction",
-                "label": "Induction",
-                "instructions_per_byte": [
-                  1.5739979756623594,
-                  1.5739979756623594
-                ],
-                "l1_misses_per_kb": [
-                  18.34271056189189,
-                  18.36889079493278
-                ]
+                "kernel_ms": 0.35796564257189883,
+                "share_pct": 19.126366575155544,
+                "ns_per_unit": 2.4765918102479447,
+                "unit": "run record",
+                "counters": {
+                  "cycles": 807528242.8888888,
+                  "instructions": 2394525799.75,
+                  "ipc": 2.965253315702882,
+                  "branch_misses": 5847698.638888889,
+                  "branch_miss_pct": 1.5508545154992552,
+                  "retiring_pct": 72.94025694848133,
+                  "fe_bound_pct": 2.118030484624408,
+                  "bad_spec_pct": 14.682818798673486,
+                  "be_bound_pct": 10.258893768220764
+                }
               },
               {
                 "id": "chase_or_walk",
@@ -467,19 +1063,123 @@
                 "l1_misses_per_kb": [
                   119.091219161283,
                   119.36212019563396
-                ]
+                ],
+                "cpu_ms": 136.1095516332997,
+                "cpu_ms_interval": [
+                  134.30713598370932,
+                  137.9055228716294
+                ],
+                "kernel_ms": 0.013767909329688417,
+                "share_pct": 16.05939017852792,
+                "ns_per_unit": 1.2802328086966457,
+                "unit": "row",
+                "counters": {
+                  "cycles": 675642807.7222222,
+                  "instructions": 1029923006.6111112,
+                  "ipc": 1.5243602016326718,
+                  "branch_misses": 2023791.25,
+                  "branch_miss_pct": 3.1272604222558966,
+                  "retiring_pct": 35.58339612601601,
+                  "fe_bound_pct": 1.481738373494003,
+                  "bad_spec_pct": 4.833448829551566,
+                  "be_bound_pct": 58.10141667093841
+                }
               },
               {
-                "id": "crc",
-                "label": "Checksum",
+                "id": "spelling",
+                "label": "Spelling the output",
                 "instructions_per_byte": [
-                  0.7697805251455273,
-                  0.7697805251455273
+                  1.8734154306655966,
+                  1.8734154306655966
                 ],
                 "l1_misses_per_kb": [
-                  4.690868290843181,
-                  4.708402847653991
-                ]
+                  34.15652029242739,
+                  34.1628054558423
+                ],
+                "cpu_ms": 133.99617755119252,
+                "cpu_ms_interval": [
+                  133.24327551032985,
+                  134.59533545355558
+                ],
+                "kernel_ms": 0.027535818659376834,
+                "share_pct": 15.810035900518201,
+                "ns_per_unit": 1.2602231001540423,
+                "unit": "row",
+                "counters": {
+                  "cycles": 670697856.3611112,
+                  "instructions": 1563704522.6944444,
+                  "ipc": 2.3314589540786135,
+                  "branch_misses": 9363297.083333334,
+                  "branch_miss_pct": 3.4235244784269745,
+                  "retiring_pct": 48.947707798122856,
+                  "fe_bound_pct": 2.9495729103640773,
+                  "bad_spec_pct": 31.834304238837714,
+                  "be_bound_pct": 16.268415052675355
+                }
+              },
+              {
+                "id": "huffman_scan",
+                "label": "Huffman codes",
+                "instructions_per_byte": [
+                  1.5766921314656281,
+                  1.5766921314656281
+                ],
+                "l1_misses_per_kb": [
+                  3.242762825076234,
+                  3.2539216129297275
+                ],
+                "cpu_ms": 133.40415745001593,
+                "cpu_ms_interval": [
+                  133.12598252347712,
+                  133.73948810734947
+                ],
+                "kernel_ms": 0.2547063225992357,
+                "share_pct": 15.74018421351874,
+                "ns_per_unit": 1.3326209491100305,
+                "unit": "symbol",
+                "counters": {
+                  "cycles": 662097396.0,
+                  "instructions": 1338743014.5833333,
+                  "ipc": 2.0219729343012447,
+                  "branch_misses": 4139264.638888889,
+                  "branch_miss_pct": 2.636610470511067,
+                  "retiring_pct": 48.66435854305426,
+                  "fe_bound_pct": 4.566821985741939,
+                  "bad_spec_pct": 14.027679681026148,
+                  "be_bound_pct": 32.741139790177655
+                }
+              },
+              {
+                "id": "induction",
+                "label": "Induction",
+                "instructions_per_byte": [
+                  1.5739979756623594,
+                  1.5739979756623594
+                ],
+                "l1_misses_per_kb": [
+                  18.34271056189189,
+                  18.36889079493278
+                ],
+                "cpu_ms": 126.42382741986387,
+                "cpu_ms_interval": [
+                  125.89563144221698,
+                  127.24394682556617
+                ],
+                "kernel_ms": 0.13079513863203998,
+                "share_pct": 14.91658409005994,
+                "ns_per_unit": 41.817832492040544,
+                "unit": "strip",
+                "counters": {
+                  "cycles": 613802156.1666666,
+                  "instructions": 1333152657.8888888,
+                  "ipc": 2.1719582515231437,
+                  "branch_misses": 9394508.5,
+                  "branch_miss_pct": 4.596414185036157,
+                  "retiring_pct": 48.536017645691544,
+                  "fe_bound_pct": 3.8004083129657356,
+                  "bad_spec_pct": 33.613195475129594,
+                  "be_bound_pct": 14.050378566213128
+                }
               },
               {
                 "id": "wiring",
@@ -491,55 +1191,59 @@
                 "l1_misses_per_kb": [
                   18.230016341997125,
                   18.243025390400685
-                ]
+                ],
+                "cpu_ms": 63.71788437779799,
+                "cpu_ms_interval": [
+                  62.597393140371636,
+                  64.9348716520138
+                ],
+                "kernel_ms": 0.0,
+                "share_pct": 7.517990870546955,
+                "ns_per_unit": 0.5993846675415351,
+                "unit": "row",
+                "counters": {
+                  "cycles": 312042640.7777778,
+                  "instructions": 634260618.7222222,
+                  "ipc": 2.0326088035318,
+                  "branch_misses": 5241447.5,
+                  "branch_miss_pct": 6.348745864970427,
+                  "retiring_pct": 49.24371185718317,
+                  "fe_bound_pct": 4.273086105647299,
+                  "bad_spec_pct": 29.427105355253126,
+                  "be_bound_pct": 17.056096681916404
+                }
               },
               {
-                "id": "libc",
-                "label": "C library, caller unknown",
+                "id": "crc",
+                "label": "Checksum",
                 "instructions_per_byte": [
-                  0.23363581882393664,
-                  0.23669943064812396
+                  0.7697805251455273,
+                  0.7697805251455273
                 ],
                 "l1_misses_per_kb": [
-                  11.871371832194187,
-                  11.947585399490995
-                ]
-              },
-              {
-                "id": "rle1",
-                "label": "Expanding byte runs",
-                "instructions_per_byte": [
-                  0.06879041257548467,
-                  0.06879047456875052
+                  4.690868290843181,
+                  4.708402847653991
                 ],
-                "l1_misses_per_kb": [
-                  0.16890780588493107,
-                  0.17703369242439812
-                ]
-              },
-              {
-                "id": "mtf_rle2",
-                "label": "Move-to-front and zero runs",
-                "instructions_per_byte": [
-                  0.05315576815197636,
-                  0.05315587306365703
+                "cpu_ms": 45.88155784118665,
+                "cpu_ms_interval": [
+                  45.280834574387804,
+                  46.49415164963624
                 ],
-                "l1_misses_per_kb": [
-                  0.14783963292051477,
-                  0.14812575568598896
-                ]
-              },
-              {
-                "id": "pass1",
-                "label": "First pass over the runs",
-                "instructions_per_byte": [
-                  0.0502278118996131,
-                  0.050228007416836175
-                ],
-                "l1_misses_per_kb": [
-                  0.169847242298238,
-                  0.1707389915839659
-                ]
+                "kernel_ms": 0.006883954664844209,
+                "share_pct": 5.4135057424584545,
+                "ns_per_unit": 0.05469078565682624,
+                "unit": "output byte",
+                "counters": {
+                  "cycles": 226652562.0277778,
+                  "instructions": 638099300.6111112,
+                  "ipc": 2.815319160314225,
+                  "branch_misses": 512312.52777777775,
+                  "branch_miss_pct": 1.5644488226360826,
+                  "retiring_pct": 70.3861808056684,
+                  "fe_bound_pct": 3.1595072433157636,
+                  "bad_spec_pct": 8.100696527814108,
+                  "be_bound_pct": 18.35361542320172
+                }
               },
               {
                 "id": "other_overhead",
@@ -551,7 +1255,155 @@
                 "l1_misses_per_kb": [
                   0.16181196130117112,
                   0.16483532518968175
-                ]
+                ],
+                "cpu_ms": 14.580215980140034,
+                "cpu_ms_interval": [
+                  14.205329368990107,
+                  15.003732298983255
+                ],
+                "kernel_ms": 7.090473304789534,
+                "share_pct": 1.720300849591449,
+                "ns_per_unit": 0.008929107862338978,
+                "unit": "output byte",
+                "counters": {
+                  "cycles": 87364728.22222222,
+                  "instructions": 51644746.333333336,
+                  "ipc": 0.5911395523599523,
+                  "branch_misses": 215177.88888888888,
+                  "branch_miss_pct": 2.374158995510594,
+                  "retiring_pct": 18.738911663973195,
+                  "fe_bound_pct": 26.172971994410254,
+                  "bad_spec_pct": 5.713062797543585,
+                  "be_bound_pct": 49.37505354407297
+                }
+              },
+              {
+                "id": "pass1",
+                "label": "First pass over the runs",
+                "instructions_per_byte": [
+                  0.0502278118996131,
+                  0.050228007416836175
+                ],
+                "l1_misses_per_kb": [
+                  0.169847242298238,
+                  0.1707389915839659
+                ],
+                "cpu_ms": 5.789405873133979,
+                "cpu_ms_interval": [
+                  5.509093180323015,
+                  6.1344695657375174
+                ],
+                "kernel_ms": 1.1633883383586712,
+                "share_pct": 0.6830845205412693,
+                "ns_per_unit": 0.07083204360259698,
+                "unit": "run record",
+                "counters": {
+                  "cycles": 24966551.694444444,
+                  "instructions": 42523684.972222224,
+                  "ipc": 1.7032262001037408,
+                  "branch_misses": 76933.55555555556,
+                  "branch_miss_pct": 0.8221011007847326,
+                  "retiring_pct": 38.70354767118329,
+                  "fe_bound_pct": 13.941338999455564,
+                  "bad_spec_pct": 7.706445957993631,
+                  "be_bound_pct": 39.648667371367516
+                }
+              },
+              {
+                "id": "mtf_rle2",
+                "label": "Move-to-front and zero runs",
+                "instructions_per_byte": [
+                  0.05315576815197636,
+                  0.05315587306365703
+                ],
+                "l1_misses_per_kb": [
+                  0.14783963292051477,
+                  0.14812575568598896
+                ],
+                "cpu_ms": 5.782521918469135,
+                "cpu_ms_interval": [
+                  5.510675919970252,
+                  6.088590361475468
+                ],
+                "kernel_ms": 0.04130372798906525,
+                "share_pct": 0.682272291622671,
+                "ns_per_unit": 0.08790762554250878,
+                "unit": "run record",
+                "counters": {
+                  "cycles": 26217348.972222224,
+                  "instructions": 54710754.916666664,
+                  "ipc": 2.086814916894677,
+                  "branch_misses": 496666.69444444444,
+                  "branch_miss_pct": 6.190386139058701,
+                  "retiring_pct": 55.8090307910454,
+                  "fe_bound_pct": 12.342016006017031,
+                  "bad_spec_pct": 8.884298417254637,
+                  "be_bound_pct": 22.96465478568293
+                }
+              },
+              {
+                "id": "rle1",
+                "label": "Expanding byte runs",
+                "instructions_per_byte": [
+                  0.06879041257548467,
+                  0.06879047456875052
+                ],
+                "l1_misses_per_kb": [
+                  0.16890780588493107,
+                  0.17703369242439812
+                ],
+                "cpu_ms": 4.770580582737036,
+                "cpu_ms_interval": [
+                  4.449916713694121,
+                  5.171661976545008
+                ],
+                "kernel_ms": 0.006883954664844209,
+                "share_pct": 0.5628746405887035,
+                "ns_per_unit": 0.0056791752212670705,
+                "unit": "output byte",
+                "counters": {
+                  "cycles": 23199232.833333332,
+                  "instructions": 59947359.25,
+                  "ipc": 2.584023345973143,
+                  "branch_misses": 247530.33333333334,
+                  "branch_miss_pct": 3.040328713220958,
+                  "retiring_pct": 60.74888752751535,
+                  "fe_bound_pct": 15.366847338300623,
+                  "bad_spec_pct": 19.989612720508283,
+                  "be_bound_pct": 3.8946524136757423
+                }
+              },
+              {
+                "id": "libc",
+                "label": "C library, caller unknown",
+                "instructions_per_byte": [
+                  0.23363581882393664,
+                  0.23669943064812396
+                ],
+                "l1_misses_per_kb": [
+                  11.871371832194187,
+                  11.947585399490995
+                ],
+                "cpu_ms": 0.8329585144461493,
+                "cpu_ms_interval": [
+                  0.7710213212304674,
+                  0.8950404529134423
+                ],
+                "kernel_ms": 0.7434671038031746,
+                "share_pct": 0.09827969915040856,
+                "ns_per_unit": 0.00010668970791397675,
+                "unit": "output byte",
+                "counters": {
+                  "cycles": 5762308.416666667,
+                  "instructions": 6443625.916666667,
+                  "ipc": 1.118236902771359,
+                  "branch_misses": 17174.444444444445,
+                  "branch_miss_pct": 1.5903140746833897,
+                  "retiring_pct": 26.260389853868055,
+                  "fe_bound_pct": 31.023050735198705,
+                  "bad_spec_pct": 6.648771803678059,
+                  "be_bound_pct": 36.067787607255184
+                }
               },
               {
                 "id": "fallback_bwt",
@@ -563,7 +1415,27 @@
                 "l1_misses_per_kb": [
                   0.00474963790687158,
                   0.0048640870130612565
-                ]
+                ],
+                "cpu_ms": 0.23405445860470311,
+                "cpu_ms_interval": [
+                  0.15821529630965817,
+                  0.3166348506250215
+                ],
+                "kernel_ms": 0.0,
+                "share_pct": 0.027615783232346206,
+                "ns_per_unit": 0.0002790346206980931,
+                "unit": "output byte",
+                "counters": {
+                  "cycles": 1046793.5,
+                  "instructions": 1187216.25,
+                  "ipc": 1.1341456075147582,
+                  "branch_misses": 10359.222222222223,
+                  "branch_miss_pct": 3.8833107459763183,
+                  "retiring_pct": 27.601867597325807,
+                  "fe_bound_pct": 46.10657773623493,
+                  "bad_spec_pct": 5.548954335384093,
+                  "be_bound_pct": 20.74260033105516
+                }
               },
               {
                 "id": "magic_scan",
@@ -589,6 +1461,42 @@
                   0.0
                 ]
               }
+            ],
+            "wall_ms": 138.066053,
+            "wall_ms_interval": [
+              137.9141,
+              138.24458149999998
+            ],
+            "gb_per_s": 6.07535861114245,
+            "processors": 6.1386467709502,
+            "output_bytes": 838800784,
+            "held_out": [
+              {
+                "mode": "stream",
+                "file": "c02",
+                "wall_ms": 85.95458481782349,
+                "by_bytes_ms": 53.47832462171376,
+                "measured_ms": 96.5760645,
+                "measured_interval": [
+                  96.45569599999999,
+                  97.0077475
+                ],
+                "error_pct": -10.998045672255063,
+                "by_bytes_error_pct": -44.62569488766675
+              },
+              {
+                "mode": "stream",
+                "file": "c05",
+                "wall_ms": 87.74846901627531,
+                "by_bytes_ms": 57.329949109704216,
+                "measured_ms": 95.0807815,
+                "measured_interval": [
+                  94.948778,
+                  95.21816749999999
+                ],
+                "error_pct": -7.711666193787748,
+                "by_bytes_error_pct": -39.70395677731759
+              }
             ]
           },
           "memory": {
@@ -605,7 +1513,27 @@
                 "l1_misses_per_kb": [
                   10.995807557566613,
                   10.995817094992129
-                ]
+                ],
+                "cpu_ms": 171.21418495407366,
+                "cpu_ms_interval": [
+                  168.92277835904144,
+                  174.05866720709338
+                ],
+                "kernel_ms": 3.0791286709549857,
+                "share_pct": 17.54260444135544,
+                "ns_per_unit": 2.5744281227307138,
+                "unit": "run record",
+                "counters": {
+                  "cycles": 879696875.1666666,
+                  "instructions": 2407409680.2777777,
+                  "ipc": 2.736635480058596,
+                  "branch_misses": 5874534.277777778,
+                  "branch_miss_pct": 1.537438983032844,
+                  "retiring_pct": 68.75156844218326,
+                  "fe_bound_pct": 2.2558187527505975,
+                  "bad_spec_pct": 12.360287249501942,
+                  "be_bound_pct": 16.632325555564204
+                }
               },
               {
                 "id": "spelling",
@@ -617,31 +1545,27 @@
                 "l1_misses_per_kb": [
                   34.11689705812197,
                   34.12384984132299
-                ]
-              },
-              {
-                "id": "huffman_scan",
-                "label": "Huffman codes",
-                "instructions_per_byte": [
-                  1.576446995786308,
-                  1.5764472962152118
                 ],
-                "l1_misses_per_kb": [
-                  3.1724195431844042,
-                  3.20108427557216
-                ]
-              },
-              {
-                "id": "induction",
-                "label": "Induction",
-                "instructions_per_byte": [
-                  1.5740018383196934,
-                  1.5740019003129593
+                "cpu_ms": 165.1756345583347,
+                "cpu_ms_interval": [
+                  164.09802373860936,
+                  167.11904495147905
                 ],
-                "l1_misses_per_kb": [
-                  18.349873168454263,
-                  18.358661906067077
-                ]
+                "kernel_ms": 0.06650385898390898,
+                "share_pct": 16.923894601279667,
+                "ns_per_unit": 1.5531570512530302,
+                "unit": "row",
+                "counters": {
+                  "cycles": 872368335.7777778,
+                  "instructions": 1558685543.3333333,
+                  "ipc": 1.7867287009490727,
+                  "branch_misses": 9295157.027777778,
+                  "branch_miss_pct": 3.4053462098090312,
+                  "retiring_pct": 38.094050771580115,
+                  "fe_bound_pct": 2.4489875928630167,
+                  "bad_spec_pct": 23.74204931457551,
+                  "be_bound_pct": 35.71491232098135
+                }
               },
               {
                 "id": "chase_or_walk",
@@ -653,19 +1577,91 @@
                 "l1_misses_per_kb": [
                   119.69469499208289,
                   119.75184801448636
-                ]
+                ],
+                "cpu_ms": 141.75962581010037,
+                "cpu_ms_interval": [
+                  139.67756660130286,
+                  144.12600230037148
+                ],
+                "kernel_ms": 0.09975578847586346,
+                "share_pct": 14.524690474730336,
+                "ns_per_unit": 1.3325733414726224,
+                "unit": "row",
+                "counters": {
+                  "cycles": 744332801.4444444,
+                  "instructions": 1017443635.8333334,
+                  "ipc": 1.366920326309539,
+                  "branch_misses": 1946626.4444444445,
+                  "branch_miss_pct": 3.0722354321455034,
+                  "retiring_pct": 33.65297483515773,
+                  "fe_bound_pct": 1.5628814081314728,
+                  "bad_spec_pct": 3.6803461515395313,
+                  "be_bound_pct": 61.10379760517127
+                }
               },
               {
-                "id": "crc",
-                "label": "Checksum",
+                "id": "huffman_scan",
+                "label": "Huffman codes",
                 "instructions_per_byte": [
-                  0.7697805251455273,
-                  0.7697805251455273
+                  1.576446995786308,
+                  1.5764472962152118
                 ],
                 "l1_misses_per_kb": [
-                  4.601283252973212,
-                  4.6219079356511426
-                ]
+                  3.1724195431844042,
+                  3.20108427557216
+                ],
+                "cpu_ms": 137.23736339919455,
+                "cpu_ms_interval": [
+                  134.25424025574188,
+                  140.1682103179316
+                ],
+                "kernel_ms": 0.25936505003724497,
+                "share_pct": 14.061339493175792,
+                "ns_per_unit": 1.370938810649439,
+                "unit": "symbol",
+                "counters": {
+                  "cycles": 724108244.0,
+                  "instructions": 1316468475.0555556,
+                  "ipc": 1.8180548087442512,
+                  "branch_misses": 4627469.444444444,
+                  "branch_miss_pct": 3.0506657564543596,
+                  "retiring_pct": 44.11875630141841,
+                  "fe_bound_pct": 5.015933817983521,
+                  "bad_spec_pct": 13.292762835021064,
+                  "be_bound_pct": 37.572547045577
+                }
+              },
+              {
+                "id": "induction",
+                "label": "Induction",
+                "instructions_per_byte": [
+                  1.5740018383196934,
+                  1.5740019003129593
+                ],
+                "l1_misses_per_kb": [
+                  18.349873168454263,
+                  18.358661906067077
+                ],
+                "cpu_ms": 131.31851994962665,
+                "cpu_ms_interval": [
+                  130.5538886060329,
+                  132.56284220746338
+                ],
+                "kernel_ms": 0.5120797141760991,
+                "share_pct": 13.45489482614117,
+                "ns_per_unit": 43.31230082800914,
+                "unit": "strip",
+                "counters": {
+                  "cycles": 685388619.75,
+                  "instructions": 1376141829.1944444,
+                  "ipc": 2.007827077281209,
+                  "branch_misses": 9400091.305555556,
+                  "branch_miss_pct": 4.432286126725055,
+                  "retiring_pct": 45.88341493305293,
+                  "fe_bound_pct": 3.7027446122290355,
+                  "bad_spec_pct": 28.77926310258929,
+                  "be_bound_pct": 21.634577352128737
+                }
               },
               {
                 "id": "wiring",
@@ -677,55 +1673,59 @@
                 "l1_misses_per_kb": [
                   18.22822807471291,
                   18.228781245392828
-                ]
+                ],
+                "cpu_ms": 84.11408084284808,
+                "cpu_ms_interval": [
+                  82.40290408780989,
+                  86.20418902441382
+                ],
+                "kernel_ms": 0.07315424488229987,
+                "share_pct": 8.618328256914493,
+                "ns_per_unit": 0.7905605049617169,
+                "unit": "row",
+                "counters": {
+                  "cycles": 456754591.5555556,
+                  "instructions": 635556962.8611112,
+                  "ipc": 1.3914626685998135,
+                  "branch_misses": 5409756.638888889,
+                  "branch_miss_pct": 6.650792234427984,
+                  "retiring_pct": 34.40550382371789,
+                  "fe_bound_pct": 3.087815199232073,
+                  "bad_spec_pct": 21.140224161379567,
+                  "be_bound_pct": 41.36645681567047
+                }
               },
               {
-                "id": "libc",
-                "label": "C library, caller unknown",
+                "id": "crc",
+                "label": "Checksum",
                 "instructions_per_byte": [
-                  0.28539457349863423,
-                  0.28773260183314275
+                  0.7697805251455273,
+                  0.7697805251455273
                 ],
                 "l1_misses_per_kb": [
-                  10.721892696752654,
-                  10.764100573372854
-                ]
-              },
-              {
-                "id": "rle1",
-                "label": "Expanding byte runs",
-                "instructions_per_byte": [
-                  0.06879133293704695,
-                  0.06879139493031279
+                  4.601283252973212,
+                  4.6219079356511426
                 ],
-                "l1_misses_per_kb": [
-                  0.1692702280545317,
-                  0.18050054659939374
-                ]
-              },
-              {
-                "id": "mtf_rle2",
-                "label": "Move-to-front and zero runs",
-                "instructions_per_byte": [
-                  0.053161075729275906,
-                  0.05316124263422243
+                "cpu_ms": 46.29998662459743,
+                "cpu_ms_interval": [
+                  45.97329300355239,
+                  46.78515296447201
                 ],
-                "l1_misses_per_kb": [
-                  0.1349021152083234,
-                  0.13675237575838986
-                ]
-              },
-              {
-                "id": "pass1",
-                "label": "First pass over the runs",
-                "instructions_per_byte": [
-                  0.05281506746898797,
-                  0.05281513423096657
-                ],
-                "l1_misses_per_kb": [
-                  0.17293736816535926,
-                  0.17415815863138248
-                ]
+                "kernel_ms": 0.019951157695172694,
+                "share_pct": 4.743896372915772,
+                "ns_per_unit": 0.055174048891807256,
+                "unit": "output byte",
+                "counters": {
+                  "cycles": 239502303.7777778,
+                  "instructions": 640736975.3333334,
+                  "ipc": 2.6752852278525103,
+                  "branch_misses": 523221.02777777775,
+                  "branch_miss_pct": 1.7007204295634497,
+                  "retiring_pct": 68.30913148337136,
+                  "fe_bound_pct": 3.144578915014772,
+                  "bad_spec_pct": 4.137537713283162,
+                  "be_bound_pct": 24.4087518883307
+                }
               },
               {
                 "id": "magic_scan",
@@ -737,7 +1737,59 @@
                 "l1_misses_per_kb": [
                   0.8933420357890367,
                   0.8936090837034792
-                ]
+                ],
+                "cpu_ms": 14.557694731577673,
+                "cpu_ms_interval": [
+                  14.270886037901697,
+                  14.926560584038496
+                ],
+                "kernel_ms": 0.0,
+                "share_pct": 1.491581321504255,
+                "ns_per_unit": 0.3069965627721741,
+                "unit": "compressed byte",
+                "counters": {
+                  "cycles": 54885148.916666664,
+                  "instructions": 30087972.805555556,
+                  "ipc": 0.5481988005760682,
+                  "branch_misses": 21440.666666666668,
+                  "branch_miss_pct": 0.7736170471735774,
+                  "retiring_pct": 14.02495293432591,
+                  "fe_bound_pct": 4.847206118468734,
+                  "bad_spec_pct": 0.9748949670255376,
+                  "be_bound_pct": 80.15294598017981
+                }
+              },
+              {
+                "id": "pass1",
+                "label": "First pass over the runs",
+                "instructions_per_byte": [
+                  0.05281506746898797,
+                  0.05281513423096657
+                ],
+                "l1_misses_per_kb": [
+                  0.17293736816535926,
+                  0.17415815863138248
+                ],
+                "cpu_ms": 12.023897704290741,
+                "cpu_ms_interval": [
+                  11.616480068692027,
+                  12.460031747839697
+                ],
+                "kernel_ms": 5.2272033161352445,
+                "share_pct": 1.2319684921332543,
+                "ns_per_unit": 0.10406872642317813,
+                "unit": "run record",
+                "counters": {
+                  "cycles": 64251026.583333336,
+                  "instructions": 62875277.416666664,
+                  "ipc": 0.9785879037297197,
+                  "branch_misses": 81059.72222222222,
+                  "branch_miss_pct": 0.6300607574055981,
+                  "retiring_pct": 29.08241771635594,
+                  "fe_bound_pct": 13.11644134287146,
+                  "bad_spec_pct": 1.8578589348920163,
+                  "be_bound_pct": 55.943282005880576
+                }
               },
               {
                 "id": "other_overhead",
@@ -749,7 +1801,123 @@
                 "l1_misses_per_kb": [
                   0.12307570756872349,
                   0.12764413439079475
-                ]
+                ],
+                "cpu_ms": 9.390344888527945,
+                "cpu_ms_interval": [
+                  9.098087330412419,
+                  9.66044511233809
+                ],
+                "kernel_ms": 7.3952291190106765,
+                "share_pct": 0.9621346852279618,
+                "ns_per_unit": 0.0023785335058977113,
+                "unit": "output byte",
+                "counters": {
+                  "cycles": 54122735.0,
+                  "instructions": 44120294.277777776,
+                  "ipc": 0.8151896661870058,
+                  "branch_misses": 69209.36111111111,
+                  "branch_miss_pct": 0.865844464540109,
+                  "retiring_pct": 24.64942152303689,
+                  "fe_bound_pct": 20.74680420805293,
+                  "bad_spec_pct": 4.153796214143123,
+                  "be_bound_pct": 50.449978054767065
+                }
+              },
+              {
+                "id": "rle1",
+                "label": "Expanding byte runs",
+                "instructions_per_byte": [
+                  0.06879133293704695,
+                  0.06879139493031279
+                ],
+                "l1_misses_per_kb": [
+                  0.1692702280545317,
+                  0.18050054659939374
+                ],
+                "cpu_ms": 5.6129256982419165,
+                "cpu_ms_interval": [
+                  5.252919799342639,
+                  5.9752284685519195
+                ],
+                "kernel_ms": 0.0,
+                "share_pct": 0.5751003359294615,
+                "ns_per_unit": 0.0066916075965922275,
+                "unit": "output byte",
+                "counters": {
+                  "cycles": 29245668.861111112,
+                  "instructions": 60206778.083333336,
+                  "ipc": 2.058656219122832,
+                  "branch_misses": 242867.88888888888,
+                  "branch_miss_pct": 2.8669722770107713,
+                  "retiring_pct": 57.36358650043031,
+                  "fe_bound_pct": 13.844175635122117,
+                  "bad_spec_pct": 20.277163821379734,
+                  "be_bound_pct": 8.515074043067845
+                }
+              },
+              {
+                "id": "mtf_rle2",
+                "label": "Move-to-front and zero runs",
+                "instructions_per_byte": [
+                  0.053161075729275906,
+                  0.05316124263422243
+                ],
+                "l1_misses_per_kb": [
+                  0.1349021152083234,
+                  0.13675237575838986
+                ],
+                "cpu_ms": 5.233853702033636,
+                "cpu_ms_interval": [
+                  4.842160440378208,
+                  5.578327853724128
+                ],
+                "kernel_ms": 0.12635733206942704,
+                "share_pct": 0.5362606212991544,
+                "ns_per_unit": 0.078204287566537,
+                "unit": "run record",
+                "counters": {
+                  "cycles": 27449215.694444444,
+                  "instructions": 50714673.5,
+                  "ipc": 1.8475818786423228,
+                  "branch_misses": 503466.5833333333,
+                  "branch_miss_pct": 6.778529171348345,
+                  "retiring_pct": 56.25284939786951,
+                  "fe_bound_pct": 11.097831833917002,
+                  "bad_spec_pct": 12.335257741698205,
+                  "be_bound_pct": 20.314061026515283
+                }
+              },
+              {
+                "id": "libc",
+                "label": "C library, caller unknown",
+                "instructions_per_byte": [
+                  0.28539457349863423,
+                  0.28773260183314275
+                ],
+                "l1_misses_per_kb": [
+                  10.721892696752654,
+                  10.764100573372854
+                ],
+                "cpu_ms": 1.476385669442779,
+                "cpu_ms_interval": [
+                  1.345649828092203,
+                  1.6056043843611159
+                ],
+                "kernel_ms": 1.4098818104588702,
+                "share_pct": 0.15127046750751239,
+                "ns_per_unit": 7.92844501965904e-05,
+                "unit": "output byte",
+                "counters": {
+                  "cycles": 11502629.805555556,
+                  "instructions": 12415808.555555556,
+                  "ipc": 1.079388693319414,
+                  "branch_misses": 32921.805555555555,
+                  "branch_miss_pct": 1.7775714616918752,
+                  "retiring_pct": 26.340725820591228,
+                  "fe_bound_pct": 29.843220961805876,
+                  "bad_spec_pct": 3.5914628902114742,
+                  "be_bound_pct": 40.224590327391425
+                }
               },
               {
                 "id": "fallback_bwt",
@@ -761,7 +1929,27 @@
                 "l1_misses_per_kb": [
                   0.004353834747965615,
                   0.004411059301060453
-                ]
+                ],
+                "cpu_ms": 0.192861191053336,
+                "cpu_ms_interval": [
+                  0.12083825468920956,
+                  0.2635378437303278
+                ],
+                "kernel_ms": 0.0,
+                "share_pct": 0.019760556566296664,
+                "ns_per_unit": 0.0002299249055701121,
+                "unit": "output byte",
+                "counters": {
+                  "cycles": 506411.0833333333,
+                  "instructions": 1019204.5833333334,
+                  "ipc": 2.012603232584595,
+                  "branch_misses": 4634.666666666667,
+                  "branch_miss_pct": 2.026700289523407,
+                  "retiring_pct": 8.867753866234603,
+                  "fe_bound_pct": 27.570425051591247,
+                  "bad_spec_pct": 19.42071303703502,
+                  "be_bound_pct": 44.14110804513912
+                }
               },
               {
                 "id": "joined_front",
@@ -775,8 +1963,205 @@
                   0.0
                 ]
               }
+            ],
+            "wall_ms": 103.78138150000001,
+            "wall_ms_interval": [
+              103.3849815,
+              104.616392
+            ],
+            "gb_per_s": 8.08238213710809,
+            "processors": 9.404294577540893,
+            "output_bytes": 838800784,
+            "held_out": [
+              {
+                "mode": "memory",
+                "file": "c02",
+                "wall_ms": 64.24205533856713,
+                "by_bytes_ms": 40.19854474688951,
+                "measured_ms": 79.48532549999999,
+                "measured_interval": [
+                  78.90096750000001,
+                  80.326126
+                ],
+                "error_pct": -19.177464601856432,
+                "by_bytes_error_pct": -49.426457658666166
+              },
+              {
+                "mode": "memory",
+                "file": "c05",
+                "wall_ms": 65.51251316125101,
+                "by_bytes_ms": 43.093730795141944,
+                "measured_ms": 70.14971750000001,
+                "measured_interval": [
+                  69.670544,
+                  70.65611200000001
+                ],
+                "error_pct": -6.610439078031927,
+                "by_bytes_error_pct": -38.5689175510337
+              }
             ]
           }
+        },
+        "measured_on": "2026-12-31",
+        "machine": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+        "evidence": "recalibrate-model/run-20261231T065538Z.tar.gz@36d3fc9190351f845f31d52fa5273d337b671c78",
+        "reference": {
+          "release": "0.5.33",
+          "verdict": "AGREES",
+          "points": 2.0,
+          "modes": {
+            "one": {
+              "groups": {
+                "chase": {
+                  "sampled_pct": 11.5841241653473,
+                  "bracketed_pct": 12.632831494237955
+                },
+                "crc": {
+                  "sampled_pct": 3.704929785392151,
+                  "bracketed_pct": 3.6181295722621623
+                },
+                "huffman": {
+                  "sampled_pct": 11.176557683538077,
+                  "bracketed_pct": 11.18576350623943
+                },
+                "induction": {
+                  "sampled_pct": 15.455728150792863,
+                  "bracketed_pct": 14.956373607480677
+                },
+                "mtf": {
+                  "sampled_pct": 9.594172678728954,
+                  "bracketed_pct": 9.677375242996176
+                },
+                "other": {
+                  "sampled_pct": 2.9665636508135,
+                  "bracketed_pct": 3.4584546117967427
+                },
+                "pass1": {
+                  "sampled_pct": 11.486205261620052,
+                  "bracketed_pct": 10.599154805318591
+                },
+                "rle1": {
+                  "sampled_pct": 16.504515241613007,
+                  "bracketed_pct": 16.877708886669875
+                },
+                "spelling": {
+                  "sampled_pct": 13.941908071398062,
+                  "bracketed_pct": 13.319092529019384
+                },
+                "wiring": {
+                  "sampled_pct": 3.585295310756035,
+                  "bracketed_pct": 3.6751157439790094
+                }
+              },
+              "apart": [],
+              "lost": 0,
+              "samples": 42869
+            },
+            "whole": {
+              "groups": {
+                "chase": {
+                  "sampled_pct": 12.33258769885495,
+                  "bracketed_pct": 11.473526406692244
+                },
+                "crc": {
+                  "sampled_pct": 2.6690839041626138,
+                  "bracketed_pct": 3.507114150128701
+                },
+                "huffman": {
+                  "sampled_pct": 9.743595319275487,
+                  "bracketed_pct": 9.62889801549327
+                },
+                "induction": {
+                  "sampled_pct": 14.349833458224746,
+                  "bracketed_pct": 14.379116965824942
+                },
+                "libc": {
+                  "sampled_pct": 0.25777341726707786,
+                  "bracketed_pct": 0.0
+                },
+                "magic": {
+                  "sampled_pct": 0.49605395242665085,
+                  "bracketed_pct": 1.6148421154313282
+                },
+                "mtf": {
+                  "sampled_pct": 8.744045291757299,
+                  "bracketed_pct": 8.825140197189869
+                },
+                "other": {
+                  "sampled_pct": 4.016162450459183,
+                  "bracketed_pct": 4.734967301460869
+                },
+                "pass1": {
+                  "sampled_pct": 10.744179249405981,
+                  "bracketed_pct": 9.351172358686101
+                },
+                "rle1": {
+                  "sampled_pct": 1.449340928959486,
+                  "bracketed_pct": 0.9727959412435679
+                },
+                "spelling": {
+                  "sampled_pct": 29.447582809781338,
+                  "bracketed_pct": 30.001121806145022
+                },
+                "wiring": {
+                  "sampled_pct": 5.749761519425191,
+                  "bracketed_pct": 5.511304741704085
+                }
+              },
+              "apart": [],
+              "lost": 0,
+              "samples": 340849
+            },
+            "stream": {
+              "groups": {
+                "chase": {
+                  "sampled_pct": 14.88440161598062,
+                  "bracketed_pct": 14.211651960661213
+                },
+                "huffman": {
+                  "sampled_pct": 12.617787727435244,
+                  "bracketed_pct": 13.896070855386789
+                },
+                "induction": {
+                  "sampled_pct": 18.014601912608548,
+                  "bracketed_pct": 18.194309196826403
+                },
+                "libc": {
+                  "sampled_pct": 0.17362802384492615,
+                  "bracketed_pct": 0.0
+                },
+                "mtf": {
+                  "sampled_pct": 12.050189583324846,
+                  "bracketed_pct": 11.89156162874585
+                },
+                "other": {
+                  "sampled_pct": 2.7805921956209003,
+                  "bracketed_pct": 2.8287690309402818
+                },
+                "pass1": {
+                  "sampled_pct": 12.453831649226162,
+                  "bracketed_pct": 11.933467287471727
+                },
+                "spell+settle": {
+                  "sampled_pct": 22.277649215351875,
+                  "bracketed_pct": 22.4164911966049
+                },
+                "wiring": {
+                  "sampled_pct": 4.747318076606877,
+                  "bracketed_pct": 4.6276788433628395
+                }
+              },
+              "apart": [],
+              "lost": 0,
+              "samples": 279562
+            }
+          }
+        },
+        "held_out": {
+          "validation_class": "held_out_evaluation",
+          "mean_abs_error_pct": 8.250189449550408,
+          "worst_abs_error_pct": 19.177464601856432,
+          "by_bytes_mean_abs_error_pct": 39.062120340859764
         }
       }
     ]
@@ -3790,7 +5175,7 @@
   "provenance": {
     "target_ref": "HEAD",
     "target_version": "0.5.41",
-    "target_commit": "0ccbcc2cf4440eaebc0e893f750a4cd7a4395b75",
+    "target_commit": "159cae38f2df90776ac2f1ba26f7fc1c6f0482e5",
     "target_fingerprint": "45af25adf04da1d22013a7bbc68f2c321445a600c92e2ebc0cf73bfff1655730",
     "cost_map_profile_release": "0.5.35",
     "cost_map_profile_commit": "de62367f42d7912b58bc93cbffe32e556aa2a11a",
@@ -4161,7 +5546,7 @@
     "missing_coverage": [
       {
         "id": "current_release_unpriced",
-        "scope": "v0.5.41 (0ccbcc2c)",
+        "scope": "v0.5.41 (159cae38)",
         "missing_item": "Calibrated i9 stage prices for v0.5.41",
         "status": "unpriced",
         "reason": "Latest calibrated cost-map profile is v0.5.35 (de62367f); 17 of 17 registered prices are INVALIDATED against HEAD and 0 could not be checked.",
@@ -4213,7 +5598,7 @@
         "id": "head_current",
         "label": "v0.5.41 (HEAD)",
         "date": "2026-12-31",
-        "commit": "0ccbcc2c",
+        "commit": "159cae38",
         "status": "unpriced",
         "scope": "Shipped decoder v0.5.41",
         "summary": "17/17 registered prices invalidated, 0 unverifiable; oracle receipt stale. Rebuilding documentation does not recalibrate prices.",
@@ -4305,7 +5690,7 @@
         ]
       }
     ],
-    "rebuild_notice": "Documentation rebuilds reflect archived receipts against v0.5.41 (0ccbcc2c); rebuilding the site never recalibrates prices or clears invalidated provenance."
+    "rebuild_notice": "Documentation rebuilds reflect archived receipts against v0.5.41 (159cae38); rebuilding the site never recalibrates prices or clears invalidated provenance."
   },
   "source_lineage": [
     {
