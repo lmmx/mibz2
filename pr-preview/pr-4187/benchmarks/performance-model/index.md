@@ -2,22 +2,23 @@
 
 Loading the build-generated performance model readout from [performance-model.json](<https://lmmx.github.io/mibz2/pr-preview/pr-4187/assets/performance-model.json>). Without JavaScript, every generated figure and its source lineage appears in the summary below.
 
-## Portable schema and upigz adoption
+## How this page is generated
 
 This page is rendered from a single build-generated JSON file conforming to [`perf-model-readout/v1`](<https://lmmx.github.io/mibz2/pr-preview/pr-4187/assets/data/performance-model-schema.json>), produced by `docs/scripts/performance_model.py` from versioned repository artifacts with no network calls. The tables and charts are parsed from those artifacts. Scope descriptions, notes and snapshot summaries are written in the script, from the records they cite.
 
-The schema keeps four invariants explicit so the same format works for both **mibz2** and **upigz**:
+The format keeps four invariants explicit:
 
 - **Scope isolation:** every evaluation, projection, hardware counter table and station breakdown references a declared `scope_id` naming machine, corpus, route, workers/threads, build, placement and exact commit/trace identity. Incomparable CPU-ratio, wall-ratio, trace-count and VM timing results are never averaged into one leaderboard.
 - **Unit separation:** relative change accuracy reports MAE in percentage points (`pp`); absolute timing accuracy reports MAE and RMSE in time units (`µs` or `ms`); PMU slots stay in slot percentages (`pmu_slot_pct`); station accounting residuals stay labelled as accounting residuals.
 - **Validation class and oracle separation:** every model revision tags `frozen_prediction`, `held_out_evaluation`, `retrospective_replay`, `post_hoc_variant`, `calibration_fit`, `oracle_characterisation` or `measured_reference`. Ideal-parts oracle contrasts remain counterfactual opportunity, never predicted implementation cost or measured speedup.
+- **The latest measured release comes first:** after a release its work is counted, and what it invalidated is measured again on the i9 ([how](<https://github.com/lmmx/mibz2/blob/master/research/cost-map/recalibration/README.md>)). The page opens on the newest release measured this way. A release that has only been counted is labelled *not measured*, and older figures are kept under *Earlier model records*. Those include the 17 registered prices that the `plan.py` cost planner still uses, which the per-release calibration does not refresh.
 - **Live invalidation without fabricated coverage:** price provenance checks the actual git diff and `Cargo.toml` build configuration against `HEAD`. Rebuilding the documentation site never marks invalidated prices current, and unmeasured terms stay listed in `missing_coverage` rather than appearing as zero.
-
-To adopt the readout in **upigz** without rewriting its model, emit a `perf-model-readout/v1` JSON from a small build-time adapter that maps existing upigz workload ledgers into `scopes` and `resource_counts`, frozen forecasts and `score_forecasts.py` outputs into `evaluations`, Cachegrind counters into `resource_counts` / `extensions.cachegrind_counters`, and scheduling terms into `machine_observations.station_accounting` / `extensions.scheduling_terms`. Switch to the **upigz** tab at the top of this page to inspect the field mapping and minimal JSON skeleton.
 
 ## Generated evidence summary (no-JavaScript fallback)
 
-Generated deterministically from pinned versioned artifacts against **v0.5.41** (`457e12b4`, inputs digest `043f548b9ee7`). **Status:** 17 of 17 registered cost-map prices (v0.5.35) are invalidated on `HEAD` and 0 could not be checked; the v0.5.24 ideal-parts oracle receipt is `stale`.
+Generated deterministically from pinned versioned artifacts against **v0.5.41** (`4258c0d9`, inputs digest `10738f1ad9f3`). **Status:** 17 of 17 registered cost-map prices (v0.5.35) are invalidated on `HEAD` and 0 could not be checked; the v0.5.24 ideal-parts oracle receipt is `stale`.
+
+No release has been measured by the per-release calibration yet. v0.5.41 is **not measured**.
 
 ### A. Forecast accuracy (five matched historical i9 CPU-ratio cells)
 
@@ -59,6 +60,7 @@ Stage times are summed over all threads, so a stage can exceed the elapsed time.
 
 | Section | Rendered fields | Versioned source | Producing command |
 | --- | --- | --- | --- |
+| Latest measured release | Counted work, stage times and prices, held-out predictions, method check, by release and route | `research/cost-map/calibrations/v*/{ledger,calibration,validation}.json` | `just recalibrate-ledger TAG; just bench-recalibrate-model-i9 …; just recalibrate-publish BUNDLE EVIDENCE` |
 | A · Forecast accuracy (5-cell CPU &amp; wall ratios) | Old R4 vs Distillate projector MAE (30.854 → 14.876 pp), 95% CIs, 0.5.1 sign errors | `research/distillate/results/step5-comparison.tsv` | `python3 research/distillate/step5.py (predictions frozen at ef1670ce)` |
 | A · Chronological model revisions | R4 v1, frozen projector, post-hoc L3/DRAM/prefetch variants, model-calibration variants | `research/distillate/results/step5-posthoc-i9-summary.tsv; research/explorations/model-calibration/results/score.tsv` | `python3 research/distillate/i9/posthoc.py; python3 research/explorations/model-calibration/score.py` |
 | A · Disjoint held-out count calibration | 341 missed long visits, 3,094 EVAC store records, disjoint w00–05 → w06–11 RMSE (us) | `docs/journal/2026-12-29-count-calibration/results.txt` | `python3 docs/journal/2026-12-29-count-calibration/calibration.py` |

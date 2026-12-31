@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://lmmx.github.io/mibz2/assets/data/performance-model-schema.json",
   "title": "Portable Performance Model Readout (perf-model-readout/v1)",
-  "description": "Minimal common readout schema shared by mibz2 and upigz for scope-separated model accuracy, resource counts, priced predictions, measured outcomes, validation class, and automated provenance/invalidation status.",
+  "description": "Minimal project-neutral readout schema for scope-separated model accuracy, resource counts, priced predictions, measured outcomes, validation class, and automated provenance/invalidation status.",
   "type": "object",
   "required": [
     "schema",
@@ -19,6 +19,30 @@
   "properties": {
     "schema": {
       "const": "perf-model-readout/v1"
+    },
+    "releases": {
+      "type": "object",
+      "description": "Per-release calibrations, newest first. default is the newest release that was measured and whose stage split was checked; null when there is none. A release that was only counted has status not_measured and carries no time or price.",
+      "required": ["current_version", "current_measured", "default", "items"],
+      "properties": {
+        "current_version": { "type": "string" },
+        "current_measured": { "type": "boolean" },
+        "default": { "type": ["string", "null"] },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["version", "commit", "status", "source", "routes"],
+            "properties": {
+              "version": { "type": "string" },
+              "commit": { "type": "string" },
+              "status": { "enum": ["measured", "provisional", "not_measured"] },
+              "source": { "type": "string" },
+              "routes": { "type": "object" }
+            }
+          }
+        }
+      }
     },
     "project": {
       "type": "object",
@@ -182,7 +206,7 @@
     },
     "extensions": {
       "type": "object",
-      "description": "Optional project-specific fields (e.g. mibz2 oracle contrasts and 10 GB/s stage floors; upigz workload ledgers, Cachegrind counters, and scheduling terms)."
+      "description": "Optional project-specific fields (e.g. oracle contrasts, stage floors, workload ledgers, simulated cache counters or scheduling terms)."
     }
   }
 }

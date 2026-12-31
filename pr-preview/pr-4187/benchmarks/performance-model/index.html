@@ -66,23 +66,23 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=457e12b4b9e3">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=4258c0d9ac9b">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=457e12b4b9e3">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=4258c0d9ac9b">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=457e12b4b9e3">
+      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=4258c0d9ac9b">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=457e12b4b9e3">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=4258c0d9ac9b">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=457e12b4b9e3">
+      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=4258c0d9ac9b">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=457e12b4b9e3">
+      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=4258c0d9ac9b">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=457e12b4b9e3">
+      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=4258c0d9ac9b">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/perf-model.css?v=457e12b4b9e3">
+      <link rel="stylesheet" href="../../assets/stylesheets/perf-model.css?v=4258c0d9ac9b">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=457e12b4b9e3">
+      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=4258c0d9ac9b">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -1121,10 +1121,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#portable-schema-and-upigz-adoption" class="md-nav__link">
+  <a href="#how-this-page-is-generated" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Portable schema and upigz adoption
+        How this page is generated
       </span>
     </span>
   </a>
@@ -5201,10 +5201,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#portable-schema-and-upigz-adoption" class="md-nav__link">
+  <a href="#how-this-page-is-generated" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Portable schema and upigz adoption
+        How this page is generated
       </span>
     </span>
   </a>
@@ -5309,13 +5309,13 @@
 Without JavaScript, every generated figure and its source lineage appears in the summary below.</p>
 </div>
 
-<h2 id="portable-schema-and-upigz-adoption">Portable schema and upigz adoption<a class="headerlink" href="#portable-schema-and-upigz-adoption" title="Permanent link">&para;</a></h2>
+<h2 id="how-this-page-is-generated">How this page is generated<a class="headerlink" href="#how-this-page-is-generated" title="Permanent link">&para;</a></h2>
 <p>This page is rendered from a single build-generated JSON file conforming to
 <a href="../../assets/data/performance-model-schema.json"><code>perf-model-readout/v1</code></a>, produced by
 <code>docs/scripts/performance_model.py</code> from versioned repository artifacts with no network calls.
 The tables and charts are parsed from those artifacts. Scope descriptions, notes and snapshot
 summaries are written in the script, from the records they cite.</p>
-<p>The schema keeps four invariants explicit so the same format works for both <strong>mibz2</strong> and <strong>upigz</strong>:</p>
+<p>The format keeps four invariants explicit:</p>
 <ul>
 <li><strong>Scope isolation:</strong> every evaluation, projection, hardware counter table and station breakdown
   references a declared <code>scope_id</code> naming machine, corpus, route, workers/threads, build, placement
@@ -5328,19 +5328,20 @@ summaries are written in the script, from the records they cite.</p>
   <code>held_out_evaluation</code>, <code>retrospective_replay</code>, <code>post_hoc_variant</code>, <code>calibration_fit</code>,
   <code>oracle_characterisation</code> or <code>measured_reference</code>. Ideal-parts oracle contrasts remain
   counterfactual opportunity, never predicted implementation cost or measured speedup.</li>
+<li><strong>The latest measured release comes first:</strong> after a release its work is counted, and what it
+  invalidated is measured again on the i9
+  (<a href="https://github.com/lmmx/mibz2/blob/master/research/cost-map/recalibration/README.md">how</a>). The page opens
+  on the newest release measured this way. A release that has only been counted is labelled <em>not measured</em>, and
+  older figures are kept under <em>Earlier model records</em>. Those include the 17 registered prices that the
+  <code>plan.py</code> cost planner still uses, which the per-release calibration does not refresh.</li>
 <li><strong>Live invalidation without fabricated coverage:</strong> price provenance checks the actual git diff
   and <code>Cargo.toml</code> build configuration against <code>HEAD</code>. Rebuilding the documentation site never
   marks invalidated prices current, and unmeasured terms stay listed in <code>missing_coverage</code> rather
   than appearing as zero.</li>
 </ul>
-<p>To adopt the readout in <strong>upigz</strong> without rewriting its model, emit a <code>perf-model-readout/v1</code> JSON
-from a small build-time adapter that maps existing upigz workload ledgers into <code>scopes</code> and
-<code>resource_counts</code>, frozen forecasts and <code>score_forecasts.py</code> outputs into <code>evaluations</code>,
-Cachegrind counters into <code>resource_counts</code> / <code>extensions.cachegrind_counters</code>, and scheduling terms
-into <code>machine_observations.station_accounting</code> / <code>extensions.scheduling_terms</code>. Switch to the
-<strong>upigz</strong> tab at the top of this page to inspect the field mapping and minimal JSON skeleton.</p>
 <h2 id="generated-evidence-summary-no-javascript-fallback">Generated evidence summary (no-JavaScript fallback)<a class="headerlink" href="#generated-evidence-summary-no-javascript-fallback" title="Permanent link">&para;</a></h2>
-<p>Generated deterministically from pinned versioned artifacts against <strong>v0.5.41</strong> (<code>457e12b4</code>, inputs digest <code>043f548b9ee7</code>). <strong>Status:</strong> 17 of 17 registered cost-map prices (v0.5.35) are invalidated on <code>HEAD</code> and 0 could not be checked; the v0.5.24 ideal-parts oracle receipt is <code>stale</code>.</p>
+<p>Generated deterministically from pinned versioned artifacts against <strong>v0.5.41</strong> (<code>4258c0d9</code>, inputs digest <code>10738f1ad9f3</code>). <strong>Status:</strong> 17 of 17 registered cost-map prices (v0.5.35) are invalidated on <code>HEAD</code> and 0 could not be checked; the v0.5.24 ideal-parts oracle receipt is <code>stale</code>.</p>
+<p>No release has been measured by the per-release calibration yet. v0.5.41 is <strong>not measured</strong>.</p>
 <h3 id="a-forecast-accuracy-five-matched-historical-i9-cpu-ratio-cells">A. Forecast accuracy (five matched historical i9 CPU-ratio cells)<a class="headerlink" href="#a-forecast-accuracy-five-matched-historical-i9-cpu-ratio-cells" title="Permanent link">&para;</a></h3>
 <p>Archived worked example from <code>step5-comparison.tsv</code> (not a claim about v0.5.41): Old R4 MAE is <strong>30.854 pp</strong>; the frozen distillate projector MAE is <strong>14.876 pp</strong> (51.8% lower). Neither correctly predicted the CPU-cost increase on 0.5.1 lazy workers. Frozen before scoring, not blind: the releases had already been measured, their ratios were known in outline when the projector's prediction was committed, and R4 is a replay of known outcomes.</p>
 <table>
@@ -5500,6 +5501,12 @@ into <code>machine_observations.station_accounting</code> / <code>extensions.sch
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>Latest measured release</td>
+<td>Counted work, stage times and prices, held-out predictions, method check, by release and route</td>
+<td><code>research/cost-map/calibrations/v*/{ledger,calibration,validation}.json</code></td>
+<td><code>just recalibrate-ledger TAG; just bench-recalibrate-model-i9 …; just recalibrate-publish BUNDLE EVIDENCE</code></td>
+</tr>
 <tr>
 <td>A · Forecast accuracy (5-cell CPU &amp; wall ratios)</td>
 <td>Old R4 vs Distillate projector MAE (30.854 → 14.876 pp), 95% CIs, 0.5.1 sign errors</td>
@@ -5740,27 +5747,27 @@ into <code>machine_observations.station_accounting</code> / <code>extensions.sch
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=457e12b4b9e3"></script>
+        <script src="../../assets/javascripts/bench.js?v=4258c0d9ac9b"></script>
       
-        <script src="../../assets/javascripts/couriers.js?v=457e12b4b9e3"></script>
+        <script src="../../assets/javascripts/couriers.js?v=4258c0d9ac9b"></script>
       
-        <script src="../../assets/javascripts/film.js?v=457e12b4b9e3"></script>
+        <script src="../../assets/javascripts/film.js?v=4258c0d9ac9b"></script>
       
-        <script src="../../assets/javascripts/blog.js?v=457e12b4b9e3"></script>
+        <script src="../../assets/javascripts/blog.js?v=4258c0d9ac9b"></script>
       
-        <script src="../../assets/javascripts/announce.js?v=457e12b4b9e3"></script>
+        <script src="../../assets/javascripts/announce.js?v=4258c0d9ac9b"></script>
       
-        <script src="../../assets/javascripts/frontier.js?v=457e12b4b9e3"></script>
+        <script src="../../assets/javascripts/frontier.js?v=4258c0d9ac9b"></script>
       
-        <script src="../../assets/javascripts/observatory.js?v=457e12b4b9e3"></script>
+        <script src="../../assets/javascripts/observatory.js?v=4258c0d9ac9b"></script>
       
-        <script src="../../assets/javascripts/health.js?v=457e12b4b9e3"></script>
+        <script src="../../assets/javascripts/health.js?v=4258c0d9ac9b"></script>
       
-        <script src="../../assets/javascripts/perf-model.js?v=457e12b4b9e3"></script>
+        <script src="../../assets/javascripts/perf-model.js?v=4258c0d9ac9b"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../../assets/javascripts/katex.js?v=457e12b4b9e3"></script>
+        <script src="../../assets/javascripts/katex.js?v=4258c0d9ac9b"></script>
       
     
   </body>
