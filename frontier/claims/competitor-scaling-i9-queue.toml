@@ -1,0 +1,16 @@
+id = "competitor-scaling-i9-queue"
+title = "Measure the other bzip2 decoders beside mibz2 on the i9 at every worker count from 1 to 20"
+kind = "build"
+zone = "striated"
+needs = ["shell", "repo-write", "rust", "workflow-dispatch"]
+priority = 3
+status = "open"
+owned_paths = ["bench/competitors.py", "bench/test_competitors.py", "bench/competitors", "docs/scripts/bench_competitors.py", "docs/scripts/test_bench_competitors.py", ".just/competitors.just", "docs/scripts/check_competitors.py", "docs/site/assets/javascripts/competitors.js", "docs/site/assets/stylesheets/competitors.css", "docs/site/benchmarks/alternatives.md"]
+mechanisms = ["competitor-scaling-i9", "workstation-queue"]
+needs_louis = ""
+question = "How do mibz2 and the nine other bzip2 decoders on the Competitor comparison page scale on the i9-10900K, in absolute GB/s, at each worker count from 1 to 20, per corpus and per output contract?"
+why = "The page's comparison is a 4-CPU CI runner's at 1, 2 and 4 threads. On the i9 only lbzip2 is measured beside mibz2, on Wikidata, streaming, at eight worker counts. Owner request, 31 December 2026."
+stop_test = "One run of bench-competitors per registered row of bench/workstation-queue.txt, behind release and StreamPool rows. A row whose output bytes differ, or whose cells are incomplete, is not published and is not rerun unchanged."
+done_when = "Every registered row is read back into bench/competitors/, and the page draws each measured cell and leaves an unmeasured one blank."
+premises = ["bench/report.py", "docs/RELEASING.md"]
+links = []
