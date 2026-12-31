@@ -53,6 +53,7 @@ is corrected here; the tests that B5 asks for were missing and are added.
 | 900 damaged streams against 0.5.41 (Wikidata, text, random) | same results; 260 of them also under the sanitizer |
 | eight planted faults | all caught, one only after its test was strengthened (a block's own checksum not compared) |
 | the recipe's dry run at 05c89112 | four arms built, 36 decodes match |
+| the dry run again with the repaired scorer, registration ddc7eb7e922b | the same, and the machine code of both pairs differs only as registered |
 
 **Limits.** Miri does not compile `src/joined` or run the pool, so those rest on reading, the
 sanitizer and the differential runs. The dry run's decodes take the direct route only on a machine
