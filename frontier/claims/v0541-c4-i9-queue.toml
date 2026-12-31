@@ -4,7 +4,8 @@ kind = "run"
 zone = "striated"
 needs = ["shell", "repo-write"]
 priority = 2
-status = "open"
+status = "dropped"
+merged_into = "v0541-c4-repin-i9-queue"
 owned_paths = ["bench/workstation-queue.txt"]
 mechanisms = ["workstation-queue"]
 needs_louis = ""
@@ -15,7 +16,7 @@ why = """
 C4 lays the rank words over the symbol buffer and spells each block straight into its claimed output slice. Only the i9 can say what that saves when ten workers share memory. On 30 December 2026 Louis directed the independent review, this one attempt, and integration if its result warrants it.
 """
 stop_test = """
-One attempt at the exact reviewed head, 95b9ecb48c85b25d7aa068afc35d34bcc302c012, expect=50m, one i9 run at a time under the shared machine lock. No retry on STOP or after a failed start, and the rejected C3a and C3b arms are not run again. If master's src/ stops matching d2afe93a before the run starts, the row is withdrawn. The first pin, 809faca8, was refused at admission on 31 December 2026 with nothing run (its own queue file had no live row, so CI had not validated the recipe there); its refusal receipt stays on the evidence branch. The measured build is the same at both pins: arms.py exports d2afe93a, applies the hashed C4 patch and stops unless the source digest is the registered one, and the plan, arms, patch, scorer and validator are the same git blobs. The registration is applied without alteration. Never treat a signal as evidence.
+One attempt at the exact reviewed head, 809faca8ab6de975f5b7fb8abb15d463c36f9c44, expect=50m, one i9 run at a time under the shared machine lock. No retry on STOP or after a failed start, and the rejected C3a and C3b arms are not run again. If master's src/ stops matching d2afe93a before the run starts, the row is withdrawn. The registration is applied without alteration. Never treat a signal as evidence.
 """
 done_when = """
 Read the exact-pin receipts and bundles, check each SHA-256, rerun research/v0541-10gbs/i9/score.py offline, publish the registered verdict and the forecast rule's reading, whatever they are, and retire the row. PASS hands #4187 to its ordinary gates and the performance policy, LOSS goes to Louis, and STOP closes it unmerged.
