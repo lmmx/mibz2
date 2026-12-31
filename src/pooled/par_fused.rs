@@ -93,6 +93,8 @@ pub(crate) struct Decoder {
     pub(crate) syms: SymBuf,
     joined: Option<Box<crate::joined::Front>>,
     joined_init: bool,
+    #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
+    non_open_streak: u8,
     #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
     ranks: crate::runs::ranks::Ranks,
 }
@@ -165,11 +167,40 @@ pub(crate) fn decode_candidate_until(
     level: u32,
     k: Kernels,
     dec: &mut Decoder,
+    take_buf: impl FnMut(usize) -> Vec<u8>,
+    recycle_buf: impl FnMut(Vec<u8>),
+) -> Option<Done> {
+    decode_candidate_until_gated(
+        data,
+        bit,
+        until,
+        level,
+        k,
+        dec,
+        take_buf,
+        recycle_buf,
+        || {},
+    )
+}
+
+/// Like [`decode_candidate_until`], invoking `on_fallback()` to obtain an RAII guard around
+/// large (`max_len >= POOLED_FROM`) non-Open `decode_owned` calls so callers can bound concurrent
+/// `Segmented` table walks inside L3 without touching Open-block latency.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn decode_candidate_until_gated<G>(
+    data: &[u8],
+    bit: u64,
+    until: u64,
+    level: u32,
+    k: Kernels,
+    dec: &mut Decoder,
     mut take_buf: impl FnMut(usize) -> Vec<u8>,
-    mut recycle_buf: impl FnMut(Vec<u8>),
+    #[allow(unused_variables, unused_mut)] mut recycle_buf: impl FnMut(Vec<u8>),
+    mut on_fallback: impl FnMut() -> G,
 ) -> Option<Done> {
     let res = catch_unwind(AssertUnwindSafe(|| {
         let window = item_window(data, bit);
+        #[allow(unused_variables)]
         let until_clamped = until.min((window.len() as u64).saturating_mul(8));
 
         // 1. Fast fused path: joined::Front + storage-effects queues-in-out overlay
@@ -181,7 +212,9 @@ pub(crate) fn decode_candidate_until(
             }
             if let Some(front) = dec.joined.as_mut() {
                 let full = until_clamped.saturating_sub(bit) >= crate::joined::FULL;
-                let mut overlay_buf = if full {
+                let try_overlay =
+                    full && (dec.non_open_streak < 2 || (dec.non_open_streak & 15) == 0);
+                let mut overlay_buf = if try_overlay {
                     let need_strips = crate::joined::Front::strip_words(900_000);
                     if dec.ranks.strips.capacity() < need_strips {
                         dec.ranks
@@ -225,6 +258,7 @@ pub(crate) fn decode_candidate_until(
                                         k,
                                     )
                                 {
+                                    dec.non_open_streak = 0;
                                     dec.syms = b.syms;
                                     if computed == b.crc {
                                         return Some(Done {
@@ -241,6 +275,8 @@ pub(crate) fn decode_candidate_until(
                             }
                             // Non-Open or rare RetryFromRuns: reuse `b` from the fast Huffman lane
                             // and hand `out` directly to `decode_owned` when block is large.
+                            dec.non_open_streak = dec.non_open_streak.wrapping_add(1).max(1);
+                            let _gate = (b.max_len >= POOLED_FROM).then(&mut on_fallback);
                             let crc = b.crc;
                             let mut reuse = Some(out);
                             let bytes = decode_owned(&mut b, k, &mut dec.scratch, |n, s| {
@@ -254,6 +290,7 @@ pub(crate) fn decode_candidate_until(
                                     take_buf(n)
                                 }
                             });
+                            drop(_gate);
                             if let Some(v) = reuse {
                                 recycle_buf(v);
                             }
@@ -271,12 +308,17 @@ pub(crate) fn decode_candidate_until(
                                 }
                             });
                         } else {
-                            // Tiny block read by fast Huffman lane without touching a pooled buffer.
+                            // Tiny block or sustained non-Open block read by fast Huffman lane.
+                            if full {
+                                dec.non_open_streak = dec.non_open_streak.wrapping_add(1).max(2);
+                            }
+                            let _gate = (b.max_len >= POOLED_FROM).then(&mut on_fallback);
                             let crc = b.crc;
                             let bytes = decode_owned(&mut b, k, &mut dec.scratch, |n, s| {
                                 dec.syms = s;
                                 take_buf(n)
                             });
+                            drop(_gate);
                             if dec.syms.bytes.capacity() == 0 {
                                 dec.syms = mem::take(&mut b.syms);
                             }
@@ -332,11 +374,13 @@ pub(crate) fn decode_candidate_until(
                 return None;
             }
         };
+        let _gate = (b.max_len >= POOLED_FROM).then(&mut on_fallback);
         let crc = b.crc;
         let bytes = decode_owned(&mut b, k, &mut dec.scratch, |n, s| {
             dec.syms = s;
             take_buf(n)
         });
+        drop(_gate);
         if dec.syms.bytes.capacity() == 0 {
             dec.syms = mem::take(&mut b.syms);
         }
@@ -420,7 +464,7 @@ impl<D: AsRef<[u8]>> Pool<D> {
         let n = cands.len();
         let window = (WINDOW_PER_CORE * cores).max(16);
         let floor = (cores + 2).min(window);
-        let free_cap = window;
+        let free_cap = (cores + 2).min(window);
         Some(Pool {
             data,
             cands,

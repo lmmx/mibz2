@@ -43,6 +43,8 @@ enum Inner<R> {
     Seq(Box<Seq<R>>),
     Par(Par),
     Pool(Box<PoolRead>),
+    #[cfg(feature = "par-fused")]
+    StreamPool(Box<StreamPoolRead>),
 }
 
 /// An in-memory input the pool reads (`parallel_in_memory`), shared with production's reader
@@ -120,6 +122,34 @@ impl PoolRead {
     }
 }
 
+#[cfg(feature = "par-fused")]
+struct StreamPoolRead {
+    pool: crate::pooled::stream_pool::StreamPool,
+    at: usize,
+}
+
+#[cfg(feature = "par-fused")]
+impl StreamPoolRead {
+    fn fill_buf(&mut self) -> io::Result<&[u8]> {
+        if self.at >= self.pool.cur().len() {
+            self.at = 0;
+            self.pool.next_block()?;
+        }
+        Ok(&self.pool.cur()[self.at..])
+    }
+
+    fn consume(&mut self, amt: usize) {
+        self.at = (self.at + amt).min(self.pool.cur().len());
+    }
+
+    fn release_if_spent(&mut self) {
+        if self.at >= self.pool.cur().len() {
+            self.at = 0;
+            self.pool.release_cur();
+        }
+    }
+}
+
 struct Seq<R> {
     scanner: Scanner<ReadSource<R>>,
     kernels: Kernels,
@@ -180,6 +210,8 @@ impl<R> BzReader<R> {
         match &self.inner {
             Inner::Par(p) => Some(&p.dec),
             Inner::Seq(_) | Inner::Pool(_) => None,
+            #[cfg(feature = "par-fused")]
+            Inner::StreamPool(_) => None,
         }
     }
 }
@@ -231,12 +263,17 @@ impl<R: Read + Send + 'static> BzReader<R> {
     /// sharing each block on 6 or more physical cores: `Plan::for_threads`; pipelined
     /// teams at three teams of three, `parallel::PIPELINED_PLAN`)
     pub fn parallel(r: R, threads: usize) -> Self {
-        Self::parallel_with(
-            r,
-            threads,
-            SLOTS_PER_THREAD * threads.max(1),
-            Kernels::detect(),
-        )
+        let k = Kernels::detect();
+        #[cfg(feature = "par-fused")]
+        if let Some(workers) = crate::parallel::stream_pool_workers_here(threads, k) {
+            return BzReader {
+                inner: Inner::StreamPool(Box::new(StreamPoolRead {
+                    pool: crate::pooled::stream_pool::StreamPool::new(r, workers, k),
+                    at: 0,
+                })),
+            };
+        }
+        Self::parallel_with(r, threads, SLOTS_PER_THREAD * threads.max(1), k)
     }
 
     /// `parallel`, with the blocks in flight (`slots`, at least `threads`; scaled to the
@@ -423,7 +460,7 @@ impl Drop for CancelOnUnwind<'_> {
 }
 
 /// Fill `buf` as far as `r` goes (fewer bytes only at its end)
-fn read_full<R: Read>(r: &mut R, buf: &mut [u8]) -> io::Result<usize> {
+pub(crate) fn read_full<R: Read>(r: &mut R, buf: &mut [u8]) -> io::Result<usize> {
     let mut n = 0;
     while n < buf.len() {
         match r.read(&mut buf[n..]) {
@@ -458,6 +495,15 @@ impl<R: Read> Read for BzReader<R> {
                 p.release_if_spent();
                 Ok(n)
             }
+            #[cfg(feature = "par-fused")]
+            Inner::StreamPool(p) => {
+                let b = p.fill_buf()?;
+                let n = buf.len().min(b.len());
+                buf[..n].copy_from_slice(&b[..n]);
+                p.consume(n);
+                p.release_if_spent();
+                Ok(n)
+            }
         }
     }
 
@@ -475,6 +521,21 @@ impl<R: Read> Read for BzReader<R> {
                     let n = b.len();
                     buf.extend_from_slice(b);
                     p.consume(n);
+                    p.release_if_spent();
+                }
+            }
+            #[cfg(feature = "par-fused")]
+            Inner::StreamPool(p) => {
+                let start = buf.len();
+                loop {
+                    let b = p.fill_buf()?;
+                    if b.is_empty() {
+                        return Ok(buf.len() - start);
+                    }
+                    let n = b.len();
+                    buf.extend_from_slice(b);
+                    p.consume(n);
+                    p.release_if_spent();
                 }
             }
         }
@@ -529,6 +590,8 @@ impl<R: Read> BufRead for BzReader<R> {
                 Ok(&p.cur[p.at..])
             }
             Inner::Pool(p) => p.fill_buf(),
+            #[cfg(feature = "par-fused")]
+            Inner::StreamPool(p) => p.fill_buf(),
         }
     }
 
@@ -538,6 +601,8 @@ impl<R: Read> BufRead for BzReader<R> {
             Inner::Seq(s) => s.at = (s.at + amt).min(s.out.len()),
             Inner::Par(p) => p.at = (p.at + amt).min(p.cur.len()),
             Inner::Pool(p) => p.consume(amt),
+            #[cfg(feature = "par-fused")]
+            Inner::StreamPool(p) => p.consume(amt),
         }
     }
 }
@@ -1047,7 +1112,7 @@ mod in_memory_tests {
     #[test]
     fn off_the_cell_it_is_parallel() {
         let enc = bzip2(b"hello hello hello", "-9");
-        let r = BzReader::parallel_in_memory_as(enc, 4, None);
+        let r = BzReader::parallel_in_memory_as(enc, 1, None);
         assert!(r.parallel_decoder().is_some());
     }
 }

@@ -103,22 +103,28 @@ fn shipped_routes_and_their_sstar_kernels() {
     assert_eq!(got, want);
     let lent = report("BzReader::parallel_in_memory, lent (par_fused pool)");
 
-    // BzReader::parallel through fill_buf: the stream decoder's 6 lazy OpenCells workers
+    // BzReader::parallel through fill_buf: the unified streaming pool (under par-fused) or stream decoder
     kernel_hits::reset();
     let got = with_machine(i9.clone(), || {
         let r = BzReader::parallel(Cursor::new(data.clone()), THREADS);
-        let d = r
-            .parallel_decoder()
-            .expect("the streaming reader built no stream decoder");
-        // (6 lazy workers at exactly 10 unpinned threads: the 0.5.35 §5c sweep's retune)
-        assert!(
-            d.is_lazy() && d.threads() == 6,
-            "streaming route is not 6 lazy workers"
-        );
+        if cfg!(feature = "par-fused") {
+            assert!(
+                r.parallel_decoder().is_none(),
+                "streaming route did not take the unified streaming pool"
+            );
+        } else {
+            let d = r
+                .parallel_decoder()
+                .expect("the streaming reader built no stream decoder");
+            assert!(
+                d.is_lazy() && d.threads() == 6,
+                "streaming route is not 6 lazy workers"
+            );
+        }
         drain_lent(r)
     });
     assert_eq!(got, want);
-    let stream = report("BzReader::parallel, lent (stream decoder)");
+    let stream = report("BzReader::parallel, lent (stream pool)");
 
     let get = |s: &[(&str, u64)], site: Site| {
         let name = kernel_hits::SITES
@@ -128,16 +134,9 @@ fn shipped_routes_and_their_sstar_kernels() {
             .1;
         s.iter().find(|(n, _)| *n == name).unwrap().1
     };
-    // What each route runs (true) or does not (false), on Wikidata x1 at this cell.
-    // decode_parallel captures every Open block as a Program for the deferred interval tour
-    // (placed::contiguous). R builds them (`program-ranks`), from ranks the MTF front queued
-    // (`front-ranks`); without those features R is skipped there (RankSkipProgram). Program::emit
-    // checks its CRC per tile with crc::update_with, not settle-v6, so S does not run; B builds
-    // the blocks' inverse BWT and M finds the block boundaries. The
-    // streaming reader finds blocks with its sequential scanner (stream::Scanner): it has no
-    // magic scan for M to replace. A routing change must update this table.
     type Row<'a> = (&'a str, &'a [(&'static str, u64)], [bool; 4]);
     let ranks = cfg!(feature = "program-ranks");
+    let stream_magic = cfg!(feature = "par-fused");
     let expect: [Row; 4] = [
         ("factorial engine", &factorial, [true, true, true, true]),
         ("decode_parallel", &direct, [ranks, true, false, true]),
@@ -145,7 +144,7 @@ fn shipped_routes_and_their_sstar_kernels() {
         (
             "parallel (streaming) lent",
             &stream,
-            [true, true, true, false],
+            [true, true, true, stream_magic],
         ),
     ];
     let kernels = [

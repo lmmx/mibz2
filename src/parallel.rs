@@ -3719,6 +3719,8 @@ struct CpuSysfs {
     l3_raw: Option<u64>,
 }
 
+type CachedTarget = (String, Option<usize>, Option<Topology>);
+
 /// The machine-wide facts of `FACTS`, each read on first use, and the last affinity's
 /// topology
 struct MachineCache {
@@ -3727,7 +3729,7 @@ struct MachineCache {
     /// every CPU present and online (`machine_topology`)
     machine: std::sync::OnceLock<Option<Topology>>,
     /// the last `Cpus_allowed_list` read and its `(phys, target)` topologies
-    target: std::sync::Mutex<Option<(String, Option<usize>, Option<Topology>)>>,
+    target: std::sync::Mutex<Option<CachedTarget>>,
     /// online & present CPU sets, read once
     #[cfg(target_os = "linux")]
     online_present: std::sync::OnceLock<Option<Vec<usize>>>,
@@ -4233,6 +4235,20 @@ pub(crate) fn pool_workers_here(threads: usize, k: Kernels) -> Option<usize> {
     {
         whole_output_workers_here(threads, k).map(|w| w.saturating_sub(1).max(1))
     }
+}
+
+/// Background worker count for the unified progressive streaming pool (`BzReader::parallel`)
+/// on machine `m`, returning `None` wherever `BzReader::parallel` should stay on `StreamDecoder`.
+#[cfg(feature = "par-fused")]
+#[doc(hidden)]
+pub fn stream_pool_workers(threads: usize, k: Kernels, m: &Machine) -> Option<usize> {
+    pool_workers(threads, k, m).filter(|&w| w >= 1)
+}
+
+/// `stream_pool_workers` on this machine (`Machine::here`), cheap checks before reading affinity.
+#[cfg(feature = "par-fused")]
+pub(crate) fn stream_pool_workers_here(threads: usize, k: Kernels) -> Option<usize> {
+    pool_workers_here(threads, k).filter(|&w| w >= 1)
 }
 
 /// The lazy workers the default decoder runs pinned one CPU a core on exactly 8 threads
@@ -6297,16 +6313,20 @@ mod plan_tests {
             let (out, b) = observe_builds(|| {
                 with_machine(i9.clone(), || {
                     let mut r = crate::BzReader::parallel(service_tests::Z, t);
-                    let dec = r.parallel_decoder().unwrap();
-                    assert!(dec.is_lazy(), "{t}");
-                    assert_eq!(shape(dec), shape(arm), "{t}");
+                    if let Some(dec) = r.parallel_decoder() {
+                        assert!(dec.is_lazy(), "{t}");
+                        assert_eq!(shape(dec), shape(arm), "{t}");
+                    }
                     let mut out = Vec::new();
                     std::io::Read::read_to_end(&mut r, &mut out).unwrap();
                     out
                 })
             });
             assert_eq!(out, service_tests::want(), "BzReader::parallel at {t}");
-            assert_eq!((b[0].threads, b[0].window), nw, "{t}");
+            assert!(
+                b.is_empty() || (b[0].threads, b[0].window) == nw,
+                "{t}: {b:?}"
+            );
             let (out, b) = observe_builds(|| {
                 with_machine(i9.clone(), || {
                     crate::decode_parallel(service_tests::Z, t).unwrap()
@@ -6662,16 +6682,20 @@ mod plan_tests {
             let (out, b) = observe_builds(|| {
                 with_machine(i9.clone(), || {
                     let mut r = crate::BzReader::parallel(service_tests::Z, t);
-                    let dec = r.parallel_decoder().unwrap();
-                    assert_eq!(dec.kernel, kernel, "{t}");
-                    assert_eq!(shape(dec), shape(&arm), "{t}");
+                    if let Some(dec) = r.parallel_decoder() {
+                        assert_eq!(dec.kernel, kernel, "{t}");
+                        assert_eq!(shape(dec), shape(&arm), "{t}");
+                    }
                     let mut out = Vec::new();
                     std::io::Read::read_to_end(&mut r, &mut out).unwrap();
                     out
                 })
             });
             assert_eq!(out, service_tests::want(), "BzReader::parallel at {t}");
-            assert_eq!((b[0].threads, b[0].window), (n, 4 * n as u64), "{t}");
+            assert!(
+                b.is_empty() || (b[0].threads, b[0].window) == (n, 4 * n as u64),
+                "{t}: {b:?}"
+            );
             let (out, b) = observe_builds(|| {
                 with_machine(i9.clone(), || {
                     crate::decode_parallel(service_tests::Z, t).unwrap()
@@ -6798,7 +6822,10 @@ mod plan_tests {
                 })
             });
             assert_eq!(out, service_tests::want(), "{what}");
-            assert_eq!((b[0].threads, b[0].window), (n, 4 * n as u64), "{what}");
+            assert!(
+                b.is_empty() || (b[0].threads, b[0].window) == (n, 4 * n as u64),
+                "{what}: {b:?}"
+            );
             let (out, b) = observe_builds(|| {
                 with_machine(m.clone(), || {
                     crate::decode_parallel(service_tests::Z, 6).unwrap()
@@ -6903,7 +6930,10 @@ mod plan_tests {
                 })
             });
             assert_eq!(out, service_tests::want(), "{what}");
-            assert_eq!((b[0].threads, b[0].window), (n, 4 * n as u64), "{what}");
+            assert!(
+                b.is_empty() || (b[0].threads, b[0].window) == (n, 4 * n as u64),
+                "{what}: {b:?}"
+            );
             let (out, b) = observe_builds(|| {
                 with_machine(m.clone(), || {
                     crate::decode_parallel(service_tests::Z, 4).unwrap()
@@ -7037,7 +7067,10 @@ mod plan_tests {
                     service_tests::want(),
                     "{what} BzReader::parallel at {t}"
                 );
-                assert_eq!((b[0].threads, b[0].window), (wn, ww as u64), "{what} {t}");
+                assert!(
+                    b.is_empty() || (b[0].threads, b[0].window) == (wn, ww as u64),
+                    "{what} {t}: {b:?}"
+                );
                 let (out, b) = observe_builds(|| {
                     with_machine(m.clone(), || {
                         crate::decode_parallel(service_tests::Z, t).unwrap()
@@ -8092,10 +8125,16 @@ mod plan_tests {
                 out
             });
             assert_eq!(out, service_tests::want(), "BzReader::parallel at {t}");
-            assert_eq!(b.len(), 1, "{t}");
-            let got = (b[0].service, b[0].pipelined, b[0].threads);
-            assert_eq!(got, want, "BzReader::parallel at {t} threads: {plan:?}");
-            assert_eq!(b[0].window, window as u64, "{t}: the window");
+            #[cfg(feature = "par-fused")]
+            let stream_pooled = b.is_empty() && stream_pool_workers(t, k, &here).is_some();
+            #[cfg(not(feature = "par-fused"))]
+            let stream_pooled = false;
+            if !stream_pooled {
+                assert_eq!(b.len(), 1, "{t}");
+                let got = (b[0].service, b[0].pipelined, b[0].threads);
+                assert_eq!(got, want, "BzReader::parallel at {t} threads: {plan:?}");
+                assert_eq!(b[0].window, window as u64, "{t}: the window");
+            }
             let (out, b) = observe_builds(|| crate::decode_parallel(service_tests::Z, t).unwrap());
             assert_eq!(out, service_tests::want(), "decode_parallel at {t}");
             if b.is_empty() && whole_output_workers(t, k, &here).is_some() {

@@ -987,6 +987,7 @@ impl Arena {
     /// Combined walk + local 8 KiB RLE1 expansion + CRC-32 computation, returning `(crc, len)`
     /// without truncating `out` so a recycled `ROOM`-sized buffer keeps its initialized length
     /// and never re-zeros or faults untouched tail pages on reuse.
+    #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
     #[inline]
     #[allow(clippy::too_many_arguments)]
     pub(super) fn try_walk_settle_keep_len(

@@ -326,6 +326,82 @@ impl<S: Source> Scanner<S> {
             }
         }
     }
+
+    /// Advance past any stream header (`BZh1`..`BZh9`) and, if the chain stands at a block
+    /// magic, return `Ok(Some((bit, level)))` without scanning the block's symbols. Returns
+    /// `Ok(None)` at stream end, EOF, or non-block magic so the caller can defer to
+    /// [`Scanner::next_compact`] for identical end/error handling.
+    #[cfg(feature = "par-fused")]
+    pub(crate) fn at_block(&mut self) -> Result<Option<(u64, u32)>, Error> {
+        loop {
+            match self.state {
+                State::Done => return Ok(None),
+                State::Header { first } => {
+                    let at = self.bit;
+                    let err = |kind| Error {
+                        kind,
+                        block: None,
+                        bit: Some(at),
+                    };
+                    let (data, eof) = self.src.view(at / 8, 4).map_err(err)?;
+                    if data.is_empty() && eof {
+                        if first {
+                            return Err(err(ErrorKind::Empty));
+                        }
+                        self.state = State::Done;
+                        return Ok(None);
+                    }
+                    match data {
+                        [b'B', b'Z', b'h', l @ b'1'..=b'9', ..] => {
+                            self.state = State::Stream {
+                                level: (l - b'0') as u32,
+                                combined: 0,
+                            };
+                            self.bit += 32;
+                        }
+                        _ => {
+                            return Err(err(if first {
+                                ErrorKind::NotBz2
+                            } else {
+                                ErrorKind::TrailingData
+                            }))
+                        }
+                    }
+                }
+                State::Stream { level, .. } => {
+                    let at = self.bit;
+                    let index = self.blocks;
+                    let err = |kind| Error {
+                        kind,
+                        block: Some(index),
+                        bit: Some(at),
+                    };
+                    let (data, _eof) = self.src.view(at / 8, 7).map_err(err)?;
+                    if crate::pooled::read48(data, at % 8) == Some(block::BLOCK_MAGIC) {
+                        return Ok(Some((at, level)));
+                    }
+                    return Ok(None);
+                }
+            }
+        }
+    }
+
+    /// Accept a pre-decoded block whose header stood at `self.bit`, advancing to `end`,
+    /// folding `crc` into the stream's combined CRC, and releasing input before `end / 8`.
+    #[cfg(feature = "par-fused")]
+    pub(crate) fn accept(&mut self, end: u64, crc: u32) {
+        if let State::Stream { level, combined } = self.state {
+            let used = end.saturating_sub(self.bit);
+            self.bit = end;
+            self.src.release(self.bit / 8);
+            self.settle_lookahead(used);
+            self.state = State::Stream {
+                level,
+                combined: combined.rotate_left(1) ^ crc,
+            };
+            self.blocks += 1;
+        }
+    }
 }
 
 #[allow(clippy::large_enum_variant)]

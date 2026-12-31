@@ -23,6 +23,8 @@
 #[cfg(feature = "par-fused")]
 #[doc(hidden)]
 pub mod par_fused;
+#[cfg(feature = "par-fused")]
+pub(crate) mod stream_pool;
 
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
@@ -674,14 +676,18 @@ impl<D: AsRef<[u8]> + Send + Sync + 'static> Lent<D> {
         self.cur.as_ref().map_or(&[], |d| &d.bytes)
     }
 
+    pub(crate) fn release_cur(&mut self) {
+        if let Some(d) = self.cur.take() {
+            self.pool.give_back(d.worker, d.bytes);
+        }
+    }
+
     /// The chain's next block, the one before it given back: `Some(bytes)` (never empty: a
     /// block decodes to at least one byte), `None` at the input's end, or `Err(delivered)`
     /// where the chain does not accept the input, `delivered` being the output's bytes handed
     /// out before (the workers then stopped); production must decode the rest
     pub(crate) fn next(&mut self) -> Result<Option<&[u8]>, u64> {
-        if let Some(d) = self.cur.take() {
-            self.pool.give_back(d.worker, d.bytes);
-        }
+        self.release_cur();
         if self.fell_back {
             return Err(self.delivered);
         }
