@@ -31,7 +31,7 @@ releases preserve the four-way comparison. The frozen 0.5.27 research screen is 
 labelled and never blended into release curves; **Text** has only that historical research screen.
 
 How mibz2's decoding speed, CPU time and peak memory have changed, merge by merge. The
-figures are measured on GitHub's runners ([methodology](ci.md)).
+figures are measured on GitHub's runners ([methodology](index.md)).
 
 - **The chart chains each merge's own benchmark.** A pull request's benchmark runs its
   head against its base on one runner, both builds, for 10 rounds with their order
@@ -109,7 +109,7 @@ under the release-run contract above):
   through `BufRead::fill_buf`, and the consumer reads every byte where the decoder holds it. Read
   through `Read::read` into a 256 KiB buffer instead, copying every byte out, it reached
   6.23 GB/s.
-- **The corpus.** Wikidata ×4: four copies of the [Wikidata corpus](ci.md#the-workload), 1,724 bzip2
+- **The corpus.** Wikidata ×4: four copies of the [Wikidata corpus](index.md), 1,724 bzip2
   blocks decoding to 838,800,784 bytes (4 × 209,700,196). The output was verified against its
   SHA-256 in every run.
 - **The contract.** The input was in memory before the clock started. The clock covered

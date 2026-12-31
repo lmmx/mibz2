@@ -101,6 +101,26 @@ def reader(store: Path | None, ref: str):
     return read
 
 
+def prefetch(ref: str) -> None:
+    """In a partial clone (site.yml's, `blob:none`), fetch the store's files in one request.
+
+    Otherwise git fetches each file as it is read: over a thousand round trips, which took the
+    site's build past 40 minutes. A failure here only leaves them to be fetched that way.
+    """
+    if git("config", "--default", "false", "--get", "remote.origin.promisor").strip() != "true":
+        return
+    paths = ("records.jsonl", "links.jsonl", "runs", "raw")
+    listed = git("ls-tree", "-r", "--format=%(objectname)", ref, "--", *paths)
+    done = subprocess.run(
+        ["git", "-C", str(ROOT), "fetch", "-q", "--no-tags", "--no-write-fetch-head"]
+        + ["--filter=blob:none", "--stdin", "origin"],
+        input="\n".join(sorted(set(listed.split()))) + "\n",
+        text=True,
+    )
+    if done.returncode:
+        print("bench_history: the bulk fetch failed; reading one file at a time", file=sys.stderr)
+
+
 def cpu_name(cpu: str) -> str:
     """A runner's CPU model, short: "EPYC 7763", "Xeon 8370C"."""
     if m := re.search(r"EPYC (\w+)", cpu):
@@ -185,10 +205,13 @@ def gaps(log: list[list[str]], linked: set[str], since: str | None) -> list[dict
     """
     if since is None:
         return []
+    # the first-parent commits that touch those paths at all, in one walk
+    paths = ("src", "Cargo.toml", "Cargo.lock")
+    touched = set(git("log", "--first-parent", "--format=%H", log[0][0], "--", *paths).split())
     out, on = [], False
     for sha, date, subject in reversed(log):
         on = on or sha == since
-        if not on or sha in linked:
+        if not on or sha in linked or sha not in touched:
             continue
         parent = git("rev-parse", "-q", "--verify", f"{sha}^1").strip()
         if parent and links.decoder_changed(parent, sha):
@@ -259,14 +282,16 @@ def release_positions(
         sha = git("rev-list", "-n", "1", line.strip()).strip()
         pos = order.get(sha)
         if pos is None:  # (off the first-parent line: the first merge that contains it)
-            for i, c in enumerate(fp):
+            # (each later merge contains what an earlier one does, so bisect)
+            lo, hi = 0, len(fp)
+            while lo < hi:
+                mid = (lo + hi) // 2
                 ok = subprocess.run(
-                    ["git", "-C", str(ROOT), "merge-base", "--is-ancestor", sha, c],
+                    ["git", "-C", str(ROOT), "merge-base", "--is-ancestor", sha, fp[mid]],
                     capture_output=True,
                 )
-                if ok.returncode == 0:
-                    pos = i
-                    break
+                lo, hi = (lo, mid) if ok.returncode == 0 else (mid + 1, hi)
+            pos = lo if lo < len(fp) else None
         if pos is None:
             continue
         k = max((i for i, at in enumerate(link_at) if at <= pos), default=None)
@@ -472,6 +497,11 @@ def main() -> None:
             if subprocess.run(verify, capture_output=True).returncode == 0
             else "HEAD"
         )
+    if not a.store:
+        try:
+            prefetch(a.ref)
+        except subprocess.CalledProcessError:
+            pass  # (no such ref: nothing is recorded yet)
     data, latest = build(reader(a.store, a.ref), master)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(data, separators=(",", ":"), allow_nan=False))
