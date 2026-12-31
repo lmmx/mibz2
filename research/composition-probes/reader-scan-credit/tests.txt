@@ -1,0 +1,127 @@
+Running tests/corpus.rs
+
+running 2 tests
+test every_entry_point ... ok
+test readers_on_short_reads_and_failing_sources ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 58.41s
+
+Running tests/kernel_routes.rs
+
+running 2 tests
+test damaged_streams_match_the_sequential_decoder_at_the_cell ... case 0: byte 10621021: refused
+case 1: byte 11649109: refused
+case 2: byte 52822: refused
+case 3: byte 6155566: refused
+case 4: byte 7354152: refused
+case 5: byte 3783988: refused
+case 6: byte 11099456: refused
+case 7: byte 3942328: refused
+case 8: byte 6033551: refused
+case 9: byte 9769679: refused
+case 10: byte 9473654: refused
+case 11: byte 3077535: refused
+ok
+test shipped_routes_and_their_sstar_kernels ... == factorial engine: pooled::par_fused::decode_into_with_stats
+   OpenConstruct          1
+   RankSkipProgram        0
+   RankSkipWide           0
+   RankBuilt              233
+   RankFallback           0
+   ElimBm8                233
+   ElimNarrow             0
+   ElimGeneral            0
+   ElimSpiral             0
+   WalkSettle             233
+   WalkSettleIneligible   0
+   SettleV6Avx2           22355
+   SettleV6Scalar         30
+   ProgramCaptured        0
+   MagicAvx2              190
+   MagicScalar            0
+== decode_parallel (direct contiguous route)
+   OpenConstruct          1
+   RankSkipProgram        0
+   RankSkipWide           0
+   RankBuilt              233
+   RankFallback           0
+   ElimBm8                233
+   ElimNarrow             0
+   ElimGeneral            0
+   ElimSpiral             0
+   WalkSettle             0
+   WalkSettleIneligible   0
+   SettleV6Avx2           0
+   SettleV6Scalar         0
+   ProgramCaptured        233
+   MagicAvx2              190
+   MagicScalar            0
+== BzReader::parallel_in_memory, lent (par_fused pool)
+   OpenConstruct          1
+   RankSkipProgram        0
+   RankSkipWide           0
+   RankBuilt              233
+   RankFallback           0
+   ElimBm8                233
+   ElimNarrow             0
+   ElimGeneral            0
+   ElimSpiral             0
+   WalkSettle             233
+   WalkSettleIneligible   0
+   SettleV6Avx2           22355
+   SettleV6Scalar         30
+   ProgramCaptured        0
+   MagicAvx2              190
+   MagicScalar            0
+== BzReader::parallel, lent (stream decoder)
+   OpenConstruct          1
+   RankSkipProgram        0
+   RankSkipWide           0
+   RankBuilt              233
+   RankFallback           0
+   ElimBm8                233
+   ElimNarrow             0
+   ElimGeneral            0
+   ElimSpiral             0
+   WalkSettle             233
+   WalkSettleIneligible   0
+   SettleV6Avx2           22355
+   SettleV6Scalar         30
+   ProgramCaptured        0
+   MagicAvx2              119
+   MagicScalar            0
+ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 53.51s
+
+Running tests/reader_panic.rs
+
+running 1 test
+test a_panicking_source ...
+[intentional source panic messages omitted]
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.24s
+
+Running tests/read_api.rs
+
+running 7 tests
+test empty_stream_read_to_end_and_string ... ok
+test expansive_single_block_and_multiblock_parity ... ok
+test mid_stream_crc_error_keeps_preceding_blocks_and_is_sticky ... ok
+test multi_stream_and_prepopulated_buffers ... ok
+test partial_read_and_fill_buf_then_read_to_end ... ok
+test read_to_string_invalid_utf8_rolls_back_cleanly ... ok
+test truncated_stream_returns_invalid_data_and_preserves_string_prefix ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.46s
+
+Running tests/decode.rs
+
+running 4 tests
+test crc_errors ... ok
+test multi_stream ... ok
+test parallel_any_chunking ... ok
+test reader_stops_early ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 14.44s
