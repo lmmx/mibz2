@@ -1,5 +1,5 @@
 """Adjacent order-balanced pair means on log time, t intervals across cycles."""
-from collections import defaultdict
+from collections import defaultdict, Counter
 import gzip
 import json
 import math
@@ -30,9 +30,19 @@ for f,d in scan.items():
     b = v[0][1]
     print(f,b['hits'],b['blocks'],round(b['moved']/b['total'],5),
           *[round(median(p[j]['ns'] for p in v)/1e6,3) for j in (0,1)],interval(ratios(v,'ns')))
+observations = defaultdict(list)
+for line in (here/'observe.txt').read_text().splitlines()[1:]:
+    f,i,tot,hint,recv,accepted,probe,find,copy = line.split()
+    t,h,r,q = [int(x)/1e6 for x in (tot,hint,recv,find)]
+    observations[f].append([t,t-h,q,r,h-q-r,int(probe),int(copy)])
+for f,rows in observations.items():
+    assert len(rows)==4
+    print(f,'mean ms total outside find receive other, search and copy B',
+          *[round(mean(v),3) for v in zip(*rows)])
 if '--scan' in sys.argv:
     sys.exit()
 grid = defaultdict(dict)
+order = []
 ticks = stolen = 0
 with gzip.open(here/'samples.jsonl.gz','rt') as stream:
     for line in stream:
@@ -41,11 +51,22 @@ with gzip.open(here/'samples.jsonl.gz','rt') as stream:
         key = r['layout'],r['pair'],r['arm']
         assert key not in cell
         cell[key] = r
+        order.append(r)
         ticks += r['ticks']
         stolen += r['stolen']
-assert len(grid)==19
+assert len(grid)==19 and len(order)==592
+print('timing RSS unusable, most frequent peaks in KiB',Counter(r['rss_kb'] for r in order).most_common(2))
+memory = '--timing' not in sys.argv
+if memory:
+    rows = (here/'rss.txt').read_text().splitlines()[1:]
+    for line,r in zip(rows,order,strict=True):
+        i,name,t,l,a,k,h,n = line.split()
+        assert (int(i),name,int(t),l,int(a),h,int(n)) == tuple(
+            r[j] for j in ('pair','name','t','layout','arm','hash','out'))
+        r['measured_peak_kib'] = int(k)
+    print('memory-only rows',len(rows),'minimum KiB',min(r['measured_peak_kib'] for r in order))
 print('stolen tick fraction',stolen/ticks)
-print('name T layout paired wall 95% | EOF 95% | CPU 95% | stock,test medians ms wall EOF post CPU | peak MiB and ratio')
+print('name T layout paired wall 95% | EOF 95% | CPU 95% | throughput 95% | stock,test medians ms wall EOF post CPU | separate peak MiB, ratio, delta MiB')
 for (name,t),cell in grid.items():
     n = 4 if name=='wikidata-distinct' else 8
     assert len(cell)==4*n
@@ -54,10 +75,13 @@ for (name,t),cell in grid.items():
         results = []
         for k in ['wall','last_byte_s','cpu']:
             results.append(interval([mean(z) for z in zip(*(ratios(v,k) for v in pairs))]))
+        results.append(interval([-mean(z) for z in zip(*(ratios(v,'wall') for v in pairs))]))
         allpairs = sum(pairs,[])
         for method in ['wall','last_byte_s','post','cpu']:
             for j in [0,1]:
                 results.append(round(1000*median(r[method] if method!='post' else r['wall']-r['last_byte_s']
                                                  for r in (p[j] for p in allpairs)),3))
-        peak = [max(p[j]['rss_kb'] for p in allpairs)/1024 for j in [0,1]]
-        print(name,t,layout,*results,*[round(x,3) for x in peak],round(peak[1]/peak[0],4))
+        if memory:
+            peak = [max(p[j]['measured_peak_kib'] for p in allpairs)/1024 for j in [0,1]]
+            results.extend([round(x,3) for x in (*peak,peak[1]/peak[0],peak[1]-peak[0])])
+        print(name,t,layout,*results)

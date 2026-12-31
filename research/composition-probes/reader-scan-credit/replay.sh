@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Run at repository root with evidence and research/streaming-8gbs fetched.
 set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
 e=9aec343acfc5d98ebc4e1829916fa4d39432d6a5
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
@@ -21,5 +22,5 @@ for id in 7cd5ba61c667 3f8d18710709; do
     tar xzf "$work/batch.tar.gz" -C "$work/$id"
     python3 "$work/$id/$path" "$work/$id/$(basename "$item" .tar.gz)" "$pin" >"$work/$id.json"
     sha256sum "$work/$id.json" | sed "s|$work/||"
-    head -3 "$work/$id.json"
+    cmp "$work/$id.json" "$here/receipts/$id.json"
 done

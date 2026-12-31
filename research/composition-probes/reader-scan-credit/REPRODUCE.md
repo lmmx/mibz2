@@ -76,6 +76,9 @@ python3 "$p"/parity.py "$work"/scan "$work"/observe "${bins[@]}"
 "$work"/observe corpora/wikidata{,-x4,-h06}.bz2 > "$work"/observe.txt
 python3 "$p"/screen.py "${bins[@]}" > "$work"/samples.jsonl
 gzip -n "$work"/samples.jsonl
+# The parent high-water mark contaminates screen.py's rusage maxima.
+# Follow the correction in MEMORY.md. Time is always from the first pass.
+bash "$p"/rss.sh "${bins[@]}" > "$work"/rss.txt 2> "$work"/rss-launcher.txt
 cp "$p"/summary.py "$work/"
 python3 "$work"/summary.py
 ```
@@ -89,3 +92,7 @@ The additional timing instrument runs separately, unchanged construction.
 Differences in link addresses and executable hashes across build roots are
 expected. The opcode checks are scoped to compact Huffman and magic lookup.
 The full-grid sample order is encoded in screen.py. No outlier filtering.
+To re-score the archived local data without building anything run
+`python3 research/composition-probes/reader-scan-credit/summary.py`.
+The script joins the separate memory rows only after strict order, cell,
+hash and byte-count checks. For a timing-only view use `--timing`.
