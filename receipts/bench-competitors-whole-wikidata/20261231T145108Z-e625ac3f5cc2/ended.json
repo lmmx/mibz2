@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-competitors-whole-wikidata/20261231T145108Z-e625ac3f5cc2",
+ "ended_at": "2026-12-31T15:49:46Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-competitors-whole-wikidata-20261231T145058Z.log",
+ "outcome": "passed",
+ "pin": "e625ac3f5cc262a33ba201a929f379c941128399",
+ "recipe": "bench-competitors-whole-wikidata",
+ "schema": 1,
+ "started_at": "2026-12-31T14:51:08Z"
+}
