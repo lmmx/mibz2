@@ -1,5 +1,5 @@
 {
- "at": "2026-12-31T20:09:39+00:00",
+ "at": "2026-12-31T21:13:01+00:00",
  "blocked": [
   {
    "fix": "a read failed; the next pass retries (check the Run signal workflow if it persists)",
@@ -10,7 +10,7 @@
    "since": null
   }
  ],
- "default_head": "6b9f07dac3687d02e94382b9785455eaaaeb3fb6",
+ "default_head": "a0f0579811a701ec3a6dd74c6da0231f9775f418",
  "rows": [
   {
    "gate": "",
@@ -121,8 +121,8 @@
    "recipe": "bench-stream-source-pool-i9"
   },
   {
-   "gate": "ci",
-   "outcome": "refused",
+   "gate": "",
+   "outcome": "done",
    "pin": "3f8d187107096ac7107122d338832d67f16c6308",
    "recipe": "bench-streaming-8gbs-v2-i9"
   }
