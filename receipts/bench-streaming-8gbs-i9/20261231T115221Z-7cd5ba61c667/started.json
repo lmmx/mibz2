@@ -1,0 +1,30 @@
+{
+ "args": "",
+ "attempt": "bench-streaming-8gbs-i9/20261231T115221Z-7cd5ba61c667",
+ "batch_seconds": 900,
+ "batches": 4,
+ "branch": "research/streaming-8gbs",
+ "budget_seconds": 3000,
+ "cooperative": true,
+ "eta": "2026-12-31T12:42:21Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 3000,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "investigation": "explore--streaming-8gbs",
+ "investigation_budget_seconds": 3000,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-streaming-8gbs-i9-20261231T115209Z.log",
+ "overdue_at": "2026-12-31T13:32:21Z",
+ "overrun_factor": 2,
+ "pin": "7cd5ba61c667f8ca0e67d969c1356f7a295a3368",
+ "purpose": "comparative-development",
+ "recipe": "bench-streaming-8gbs-i9",
+ "registration": "1be7f5ea61c69cdfd657e46b56062092985c7bc2580aaea23440258661423367",
+ "repo": "lmmx/mibz2",
+ "roles": {
+  "baseline": "15d3d5821b89e5ee11a82313d74577af9e9741e8",
+  "candidate": "521b7fcb80b53852313b6d03cbb2d3ae08e84f25"
+ },
+ "schema": 1,
+ "started_at": "2026-12-31T11:52:21Z"
+}
