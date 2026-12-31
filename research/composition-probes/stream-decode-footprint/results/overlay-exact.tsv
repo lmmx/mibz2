@@ -1,0 +1,80 @@
+input	threads	read_piece	source_piece	bytes	sha256	result
+wikidata	10	65536	16777216	209700196	3f075e30f4f8c73414150655afbf57caa2647c7927e743fc0635b4912d65cdaf	ok
+wikidata-x4	10	65536	16777216	838800784	02949df2160357245d83e635cb155950ad0d31d2b4b8703d8e2d1be0bd3577bf	ok
+wikidata-h06	10	65536	16777216	122400000	a9ba1a83d73c0844342c7aa369b6cd30a3b6a5f62d0f08a53f465355360b8db3	ok
+text	10	65536	16777216	7937675	39317a557a73c7e0975f8bafa2d8d44e06f0449320beba3ac2571519ed40e7a3	ok
+runs	10	65536	16777216	2500444	2be676d793cafc2918408aa9d31ab5b2bb0ef1541fd3ecdc2df7b084525e372b	ok
+pattern	10	65536	16777216	4900000	58438bbe291184d78a9c052610f46b9ecd812a5d838957e5036091604f9a358a	ok
+records	10	65536	16777216	2400000	4d327cd48eb4a27924eec8e0b9d4a8ae69cef5c85259d291bab2622e3a040bde	ok
+random	10	65536	16777216	2000000	03e70ce309610a2950595339a8d1f9cc7ceeb91c2300ea21c3ae12d8c3112d04	ok
+onebyte	10	65536	16777216	5000000	7f4a285193573e707fcb6398222c00f044745cd2930e41d28d30da87d6ca183f	ok
+three	10	257	16777216	1800013	0087fc164998e8e3a5eea8812629b0478c5979d598c3b90f030d98c53a415048	ok
+combined	4	8191	4096	1800013	0087fc164998e8e3a5eea8812629b0478c5979d598c3b90f030d98c53a415048	ERROR InvalidData Some(Error { kind: StreamCrc { stored: 3971186559, computed: 3971186558 }, block: Some(3), bit: Some(683984) })
+second-crc	2	65536	1009	13	43a4636da6c62de6456902bc20a28515cefe59a9faff100c47e5c5f63d4d1ae8	ERROR InvalidData Some(Error { kind: BlockCrc { stored: 3584186972, computed: 3567409756 }, block: Some(1), bit: Some(336) })
+third-crc	10	4096	16777216	900013	190e63427791e5741450451eb4c2c57da57feaed9cd364bebdc9fae9ce2d110d	ERROR InvalidData Some(Error { kind: BlockCrc { stored: 2644895957, computed: 2644895956 }, block: Some(2), bit: Some(333168) })
+first-crc	4	257	4096	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	ERROR InvalidData Some(Error { kind: BlockCrc { stored: 4145318084, computed: 4128540868 }, block: Some(0), bit: Some(32) })
+bad-level	2	8191	1009	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	ERROR InvalidData Some(Error { kind: NotBz2, block: None, bit: Some(0) })
+bad-magic	10	65536	16777216	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	ERROR InvalidData Some(Error { kind: NotBz2, block: None, bit: Some(0) })
+randomised	4	4096	4096	13	43a4636da6c62de6456902bc20a28515cefe59a9faff100c47e5c5f63d4d1ae8	ERROR InvalidData Some(Error { kind: Randomised, block: Some(1), bit: Some(336) })
+orig-ptr	2	257	1009	13	43a4636da6c62de6456902bc20a28515cefe59a9faff100c47e5c5f63d4d1ae8	ERROR InvalidData Some(Error { kind: BadOrigPtr, block: Some(1), bit: Some(336) })
+third-marker	10	8191	16777216	900013	190e63427791e5741450451eb4c2c57da57feaed9cd364bebdc9fae9ce2d110d	ERROR InvalidData Some(Error { kind: BadBlockMagic, block: Some(2), bit: Some(333168) })
+end-marker	4	65536	4096	1800013	0087fc164998e8e3a5eea8812629b0478c5979d598c3b90f030d98c53a415048	ERROR InvalidData Some(Error { kind: BadBlockMagic, block: Some(3), bit: Some(683984) })
+next-header	2	4096	1009	1800013	0087fc164998e8e3a5eea8812629b0478c5979d598c3b90f030d98c53a415048	ERROR InvalidData Some(Error { kind: TrailingData, block: None, bit: Some(684064) })
+late-crc	10	257	16777216	1800026	c0992e434e2e76a473490ad8e9bbf16bc0f450da34df778264e90b65528cf547	ERROR InvalidData Some(Error { kind: BlockCrc { stored: 3584186972, computed: 3567409756 }, block: Some(4), bit: Some(684400) })
+late-header	4	8191	4096	1800013	0087fc164998e8e3a5eea8812629b0478c5979d598c3b90f030d98c53a415048	ERROR InvalidData Some(Error { kind: TrailingData, block: None, bit: Some(684064) })
+damage-then-short	2	65536	1009	13	43a4636da6c62de6456902bc20a28515cefe59a9faff100c47e5c5f63d4d1ae8	ERROR InvalidData Some(Error { kind: BlockCrc { stored: 3567409757, computed: 3567409756 }, block: Some(1), bit: Some(336) })
+cut-0	10	4096	16777216	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	ERROR InvalidData Some(Error { kind: Empty, block: None, bit: Some(0) })
+cut-1	4	257	4096	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	ERROR InvalidData Some(Error { kind: NotBz2, block: None, bit: Some(0) })
+cut-3	2	8191	1009	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	ERROR InvalidData Some(Error { kind: NotBz2, block: None, bit: Some(0) })
+cut-4	10	65536	16777216	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	ERROR InvalidData Some(Error { kind: Truncated, block: Some(0), bit: Some(32) })
+cut-9	4	4096	4096	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	ERROR InvalidData Some(Error { kind: Truncated, block: Some(0), bit: Some(32) })
+cut-42	2	257	1009	13	43a4636da6c62de6456902bc20a28515cefe59a9faff100c47e5c5f63d4d1ae8	ERROR InvalidData Some(Error { kind: Truncated, block: Some(1), bit: Some(336) })
+cut-52	10	8191	16777216	13	43a4636da6c62de6456902bc20a28515cefe59a9faff100c47e5c5f63d4d1ae8	ERROR InvalidData Some(Error { kind: Truncated, block: Some(1), bit: Some(336) })
+cut-112	4	65536	4096	13	43a4636da6c62de6456902bc20a28515cefe59a9faff100c47e5c5f63d4d1ae8	ERROR InvalidData Some(Error { kind: Truncated, block: Some(1), bit: Some(336) })
+cut-41645	2	4096	1009	13	43a4636da6c62de6456902bc20a28515cefe59a9faff100c47e5c5f63d4d1ae8	ERROR InvalidData Some(Error { kind: Truncated, block: Some(1), bit: Some(336) })
+cut-41649	10	257	16777216	900013	190e63427791e5741450451eb4c2c57da57feaed9cd364bebdc9fae9ce2d110d	ERROR InvalidData Some(Error { kind: Truncated, block: Some(2), bit: Some(333168) })
+cut-85498	4	8191	4096	1800013	0087fc164998e8e3a5eea8812629b0478c5979d598c3b90f030d98c53a415048	ERROR InvalidData Some(Error { kind: Truncated, block: Some(3), bit: Some(683984) })
+cut-85507	2	65536	1009	1800013	0087fc164998e8e3a5eea8812629b0478c5979d598c3b90f030d98c53a415048	ERROR InvalidData Some(Error { kind: Truncated, block: Some(3), bit: Some(683984) })
+io-0	10	4096	16777216	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	"ERROR Other Some(""injected source error"")"
+io-49	4	257	4096	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	"ERROR Other Some(""injected source error"")"
+io-41666	2	8191	1009	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	"ERROR Other Some(""injected source error"")"
+io-85500	10	65536	16777216	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	"ERROR Other Some(""injected source error"")"
+bit-2501-2	4	4096	4096	13	43a4636da6c62de6456902bc20a28515cefe59a9faff100c47e5c5f63d4d1ae8	ERROR InvalidData Some(Error { kind: BlockCrc { stored: 3567409756, computed: 2969772773 }, block: Some(1), bit: Some(336) })
+bit-5981-64	2	257	1009	13	43a4636da6c62de6456902bc20a28515cefe59a9faff100c47e5c5f63d4d1ae8	ERROR InvalidData Some(Error { kind: BlockCrc { stored: 3567409756, computed: 3726053785 }, block: Some(1), bit: Some(336) })
+bit-12625-8	10	8191	16777216	13	43a4636da6c62de6456902bc20a28515cefe59a9faff100c47e5c5f63d4d1ae8	ERROR InvalidData Some(Error { kind: BlockTooLong, block: Some(1), bit: Some(336) })
+bit-3840-128	4	65536	4096	13	43a4636da6c62de6456902bc20a28515cefe59a9faff100c47e5c5f63d4d1ae8	ERROR InvalidData Some(Error { kind: BlockCrc { stored: 3567409756, computed: 541058234 }, block: Some(1), bit: Some(336) })
+bit-40339-1	2	4096	1009	13	43a4636da6c62de6456902bc20a28515cefe59a9faff100c47e5c5f63d4d1ae8	ERROR InvalidData Some(Error { kind: BlockTooLong, block: Some(1), bit: Some(336) })
+bit-31140-1	10	257	16777216	13	43a4636da6c62de6456902bc20a28515cefe59a9faff100c47e5c5f63d4d1ae8	ERROR InvalidData Some(Error { kind: BlockCrc { stored: 3567409756, computed: 196490107 }, block: Some(1), bit: Some(336) })
+bit-9558-4	4	8191	4096	13	43a4636da6c62de6456902bc20a28515cefe59a9faff100c47e5c5f63d4d1ae8	ERROR InvalidData Some(Error { kind: BlockCrc { stored: 3567409756, computed: 3013688231 }, block: Some(1), bit: Some(336) })
+bit-39306-1	2	65536	1009	13	43a4636da6c62de6456902bc20a28515cefe59a9faff100c47e5c5f63d4d1ae8	ERROR InvalidData Some(Error { kind: BlockTooLong, block: Some(1), bit: Some(336) })
+bit-36474-128	10	4096	16777216	13	43a4636da6c62de6456902bc20a28515cefe59a9faff100c47e5c5f63d4d1ae8	ERROR InvalidData Some(Error { kind: BlockCrc { stored: 3567409756, computed: 2173551616 }, block: Some(1), bit: Some(336) })
+bit-104-1	4	257	4096	13	43a4636da6c62de6456902bc20a28515cefe59a9faff100c47e5c5f63d4d1ae8	ERROR InvalidData Some(Error { kind: BadHuffmanCode, block: Some(1), bit: Some(336) })
+bit-23291-2	2	8191	1009	13	43a4636da6c62de6456902bc20a28515cefe59a9faff100c47e5c5f63d4d1ae8	ERROR InvalidData Some(Error { kind: BlockCrc { stored: 3567409756, computed: 1588380328 }, block: Some(1), bit: Some(336) })
+bit-30358-8	10	65536	16777216	13	43a4636da6c62de6456902bc20a28515cefe59a9faff100c47e5c5f63d4d1ae8	ERROR InvalidData Some(Error { kind: BlockCrc { stored: 3567409756, computed: 1125779510 }, block: Some(1), bit: Some(336) })
+bit-316-4	4	4096	4096	13	43a4636da6c62de6456902bc20a28515cefe59a9faff100c47e5c5f63d4d1ae8	ERROR InvalidData Some(Error { kind: BadHuffmanCode, block: Some(1), bit: Some(336) })
+bit-21881-128	2	257	1009	13	43a4636da6c62de6456902bc20a28515cefe59a9faff100c47e5c5f63d4d1ae8	ERROR InvalidData Some(Error { kind: BlockCrc { stored: 3567409756, computed: 1485622140 }, block: Some(1), bit: Some(336) })
+bit-2950-16	10	8191	16777216	13	43a4636da6c62de6456902bc20a28515cefe59a9faff100c47e5c5f63d4d1ae8	ERROR InvalidData Some(Error { kind: BlockCrc { stored: 3567409756, computed: 4106276305 }, block: Some(1), bit: Some(336) })
+bit-7169-32	4	65536	4096	13	43a4636da6c62de6456902bc20a28515cefe59a9faff100c47e5c5f63d4d1ae8	ERROR InvalidData Some(Error { kind: BlockCrc { stored: 3567409756, computed: 1277233864 }, block: Some(1), bit: Some(336) })
+bit-41322-64	2	4096	1009	13	43a4636da6c62de6456902bc20a28515cefe59a9faff100c47e5c5f63d4d1ae8	ERROR InvalidData Some(Error { kind: BlockCrc { stored: 3567409756, computed: 3242280388 }, block: Some(1), bit: Some(336) })
+bit-24159-8	10	257	16777216	13	43a4636da6c62de6456902bc20a28515cefe59a9faff100c47e5c5f63d4d1ae8	ERROR InvalidData Some(Error { kind: BlockCrc { stored: 3567409756, computed: 3433255717 }, block: Some(1), bit: Some(336) })
+bit-35925-64	4	8191	4096	13	43a4636da6c62de6456902bc20a28515cefe59a9faff100c47e5c5f63d4d1ae8	ERROR InvalidData Some(Error { kind: BlockCrc { stored: 3567409756, computed: 421516635 }, block: Some(1), bit: Some(336) })
+bit-22464-4	2	65536	1009	13	43a4636da6c62de6456902bc20a28515cefe59a9faff100c47e5c5f63d4d1ae8	ERROR InvalidData Some(Error { kind: SelectorOverrun, block: Some(1), bit: Some(336) })
+bit-9719-4	10	4096	16777216	13	43a4636da6c62de6456902bc20a28515cefe59a9faff100c47e5c5f63d4d1ae8	ERROR InvalidData Some(Error { kind: BlockTooLong, block: Some(1), bit: Some(336) })
+bit-16703-8	4	257	4096	13	43a4636da6c62de6456902bc20a28515cefe59a9faff100c47e5c5f63d4d1ae8	ERROR InvalidData Some(Error { kind: BlockCrc { stored: 3567409756, computed: 1954635442 }, block: Some(1), bit: Some(336) })
+bit-1228-1	2	8191	1009	13	43a4636da6c62de6456902bc20a28515cefe59a9faff100c47e5c5f63d4d1ae8	ERROR InvalidData Some(Error { kind: BlockCrc { stored: 3567409756, computed: 3503731857 }, block: Some(1), bit: Some(336) })
+bit-11383-128	10	65536	16777216	13	43a4636da6c62de6456902bc20a28515cefe59a9faff100c47e5c5f63d4d1ae8	ERROR InvalidData Some(Error { kind: BlockCrc { stored: 3567409756, computed: 2429957461 }, block: Some(1), bit: Some(336) })
+uniform-0	4	1	1	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	ok
+uniform-1	2	1	1	1	2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881	ok
+uniform-3	10	1	1	3	cd2eb0837c9b4c962c22d2ff8b5441b7b45805887f051d39bf133b583baf6860	ok
+uniform-4	4	1	1	4	2481a63c85a62cf889d2b149f1a52e985a9341750173fe01eff50cc27b5941b5	ok
+uniform-5	2	1	1	5	eaf16bc07968e013f3f94ab1342472434a39fc3475f11cf341a6c3965974f8e9	ok
+uniform-255	10	1	1	255	d22609da3ae3956ca4877056a8e580eed744a6f7d7cfa5b19dd88d52fcc0d435	ok
+uniform-259	4	1	1	259	05e178a9c6bfae0cc0244b34839fc77785913557af6f58a729b9ce1bc7cc5e05	ok
+uniform-260	2	1	1	260	ca19811c67a40acd0fe35832864ca30917aba6c67bb17f440753cecbcb83e9d8	ok
+uniform-8191	10	1	1	8191	098b6c00f75df10068bb8edd231dafd4d9294f00bc2cef51d10d18c06585cdd8	ok
+uniform-8192	4	1	1	8192	18f8d2eb4a387bbc1e37ec099a7326805739bc9c99ecf0f14b808a5bcb65bf49	ok
+uniform-8193	2	1	1	8193	e5c8309afda18ec4ec225ada92dab2d5768f7d845d8cebf2b9968392a6bfd6de	ok
+uniform-65536	10	1	1	65536	1f8745f0d2d1387ec1af2211a3cf417b2e9e885e853472649c1d979d0e9370e3	ok
+short-cycle	4	4096	4096	1344000	d7f470dc359235370f665f07ec517f099e79c575b4f5888f1710760856952b0a	ok
+expansion	2	257	1009	4725000	378680a4a64f91fbbbd95fbee8947f0725f10ac07b7116a306a0b3c61cd66bed	ok
+mixed-members	10	8191	16777216	1800273	5800ebf1a2af84912cb3599ce9f83c64727cf832e507bcce7142221a1a2191b8	ok

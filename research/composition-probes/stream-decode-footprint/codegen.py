@@ -41,7 +41,7 @@ def parts(exe):
     return symbols
 
 
-def normalize(exe, a, size):
+def instructions(exe, a, size):
     body = subprocess.check_output(["objdump", "-d", "--no-show-raw-insn", "--start-address="+hex(a),
                                     "--stop-address="+hex(a+size), exe], text=True)
     seq = []
@@ -58,6 +58,11 @@ def normalize(exe, a, size):
         stmt = re.sub(r"\s+[0-9a-f]+\s+<.*>$", " TARGET", stmt)
         seq.append(" ".join(stmt.split()))
     assert seq
+    return seq, pads
+
+
+def normalize(exe, a, size):
+    seq, pads = instructions(exe, a, size)
     return [len(seq), pads, sum(x.startswith("call") for x in seq),
             sum(x.startswith("j") and not x.startswith("jmp") for x in seq),
             sum("%rsp" in x for x in seq), sum("%ymm" in x for x in seq),

@@ -6,7 +6,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-from apply_q import change
+import apply_q
+import apply_overlay
 from collections import Counter, defaultdict
 from receipts import RES, table
 from stage import export, insert, instrument
@@ -14,8 +15,15 @@ from stage import export, insert, instrument
 
 def diagnostic(d):
     export(d)
-    change(d)
+    (apply_q if ARM=='q' else apply_overlay).change(d)
     instrument(d, False)
+    if ARM=="overlay":
+        mod = d/"src/open/out_tail_tour/overlay.rs"
+        insert(mod,"let pages = self.tour.chase_pages(", 'crate::obs("q_attempt",end);')
+        insert(mod,"let mut st = PageSettlement", 'crate::obs("q_chased",1);')
+        insert(mod,"return Some((out, Some(crc)));",'crate::obs("q_ok",1);')
+        insert(mod,"crate::settled_ranks_test::count(1);", 'crate::obs("q_fallback",1);',after=True)
+        return
     ret = d/"src/open/out_tail_tour/retired.rs"
     insert(ret, "let pages = self.chase_pages(", 'crate::obs("q_attempt",end);')
     insert(ret, "let mut st = PageSettlement", 'crate::obs("q_chased",1);')
@@ -25,10 +33,10 @@ def diagnostic(d):
 
 
 def check(w, key, raw, src, summary):
-    log = w/"q-diag"/(key+".log")
+    log = w/(ARM+"-diag")/(key+".log")
     expected = raw if isinstance(raw, bytes) else raw.read_bytes()
     with log.open("w") as f:
-        res = subprocess.run([w/"bin/q-diag", src, "10", "65536", "16777216"],
+        res = subprocess.run([w/"bin"/(ARM+"-diag"), src, "10", "65536", "16777216"],
                              stdout=subprocess.PIPE, stderr=f, check=True)
     assert res.stdout == expected
     # A retry really runs construction or evacuation twice. Charge both.
@@ -48,7 +56,9 @@ def check(w, key, raw, src, summary):
         assert len(stock) == len(rows)
         for a, b in zip(stock, rows):
             assert int(a["bit"]) == b["bit"] and int(a["result"]) == b["result"]
-            if a["route"] == "rank":
+            if a["route"] == "rank" and ARM == "overlay" and int(a["table"]) > int(a["n"])+16:
+                assert int(a["evac"]) == b["evac"] and "q_attempt" not in b
+            elif a["route"] == "rank":
                 assert b["q_attempt"] == int(a["max_page_bytes"]) and b["q_ok"] == 1
                 assert "evac" not in b
             elif a["route"] == "open":
@@ -58,7 +68,7 @@ def check(w, key, raw, src, summary):
 
 def test(w):
     summary = []
-    d = w/"q-diag"
+    d = w/(ARM+"-diag")
     d.mkdir(exist_ok=True)
     for key in ("wikidata", "wikidata-h06", "text", "pattern", "runs", "records", "random", "onebyte"):
         check(w, key, w/"corpus"/key, w/"corpus"/(key+".bz2"), summary)
@@ -75,11 +85,14 @@ def test(w):
             src = d/(key+".bz2")
             src.write_bytes(bz2.compress(raw))
             check(w, key, raw, src, summary)
-    table("q-witness.tsv", "input blocks queued attempted reserved_bytes chased finished intact_retry rebuilt evacuated", summary)
+    how = "intact_retry" if ARM=="q" else "rewire_retry"
+    table(ARM+"-witness.tsv", f"input blocks queued attempted reserved_bytes chased finished {how} rebuilt evacuated", summary)
     assert sum(r[7] for r in summary) > 0, "no post-chase witness"
 
 
 if __name__ == "__main__":
+    ARM=sys.argv[3] if len(sys.argv)>3 else "q"
+    assert ARM in ("q","overlay")
     if sys.argv[1] == "stage":
         diagnostic(Path(sys.argv[2]))
     else:
