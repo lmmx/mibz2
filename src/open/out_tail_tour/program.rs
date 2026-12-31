@@ -7,10 +7,16 @@ use super::super::long_word;
 use super::super::{interval_rle, Kernel};
 #[cfg(any(test, not(feature = "spell-inline-long")))]
 use super::LONG;
-use super::{page_start, Arena, INLINE, N, NONE_PAGE, PAGE_CODES, U16_PAGE_BYTES};
+use super::{
+    page_start, Arena, Back, Tape, FRAME_CODES, INLINE, N, NONE_PAGE, PAGE_CODES, U16_PAGE_BYTES,
+};
+use crate::open::outq::{Chunks, PrefixQueues};
 use crate::{crc, Kernels};
 
 const TILE: usize = 32 << 10;
+
+/// A page of codes in a storage of its own
+type Frame = [u8; 2 * FRAME_CODES];
 
 /// Route witnesses for tests: programs accepted, and a switch that refuses every capture so a
 /// test can prove the public route really reaches (and depends on) this path.
@@ -29,6 +35,8 @@ pub(crate) mod witness {
 #[derive(Default)]
 pub(crate) struct Program {
     pub(crate) len: usize,
+    /// the pages are frames, `next_page.len()` of them, and not in the scratch buffer
+    framed: bool,
     arena: Arena,
     // Each descriptor is a segment in final order. The page links already
     // exist. Keeping the first, last and tail count avoids a page rescan.
@@ -55,7 +63,86 @@ impl Program {
         root: u32,
         bits: u32,
         scratch: &mut Vec<u8>,
-        queues: Option<super::super::outq::PrefixQueues<'_>>,
+        queues: Option<PrefixQueues<'_, [u8]>>,
+    ) -> Option<usize> {
+        let pages = m / PAGE_CODES + N + 2;
+        if pages >= usize::from(NONE_PAGE) || pages * U16_PAGE_BYTES > n {
+            return None;
+        }
+        let end = Self::edit::<ORDERED, [u8]>(o, n, m, root, bits, queues)?;
+        self.tape_back(o, n, m, root, bits, end, scratch)
+    }
+
+    /// The frames a capture of `m` codes can need: the full ones and one a segment
+    #[cfg_attr(
+        not(all(feature = "front-ranks", target_arch = "x86_64")),
+        allow(dead_code)
+    )]
+    pub(crate) fn pages(m: usize) -> usize {
+        m / FRAME_CODES + N + 2
+    }
+
+    /// The frames that hold the job's codes, the first so many of those given to `capture_in`
+    pub(crate) fn framed(&self) -> usize {
+        if self.framed && self.len != 0 {
+            self.arena.next_page.len()
+        } else {
+            0
+        }
+    }
+
+    /// `capture`'s second half
+    #[allow(clippy::too_many_arguments)]
+    pub(in crate::open) fn tape_back(
+        &mut self,
+        o: &mut Kernel,
+        n: usize,
+        m: usize,
+        root: u32,
+        bits: u32,
+        end: usize,
+        scratch: &mut Vec<u8>,
+    ) -> Option<usize> {
+        let pages = m / PAGE_CODES + N + 2;
+        if pages >= usize::from(NONE_PAGE) || pages * U16_PAGE_BYTES > n {
+            return None;
+        }
+        self.tape(o, m, bits, end, |p, links, stop| {
+            p.record(links, root, bits, stop, n, pages, scratch)
+        })
+    }
+
+    /// `capture`'s second half with each page of codes in a frame of its own. `end` is from `edit`.
+    #[cfg_attr(
+        not(all(feature = "front-ranks", target_arch = "x86_64")),
+        allow(dead_code)
+    )]
+    #[allow(clippy::too_many_arguments)]
+    pub(in crate::open) fn tape_in(
+        &mut self,
+        o: &mut Kernel,
+        m: usize,
+        root: u32,
+        bits: u32,
+        end: usize,
+        frames: &mut [&mut Frame],
+    ) -> Option<usize> {
+        let pages = frames.len().min(usize::from(NONE_PAGE));
+        self.tape(o, m, bits, end, |p, links, stop| {
+            p.framed = true;
+            p.follow(links, root, bits, stop, pages, &mut { frames })
+        })
+    }
+
+    /// `capture`'s first half: the job's length once its dictionary is edited. After it the block's
+    /// queues are not read again.
+    pub(in crate::open) fn edit<const ORDERED: bool, Q: Chunks + ?Sized>(
+        o: &mut Kernel,
+        n: usize,
+        m: usize,
+        root: u32,
+        bits: u32,
+        queues: Option<PrefixQueues<'_, Q>>,
     ) -> Option<usize> {
         #[cfg(test)]
         if witness::BYPASS.load(std::sync::atomic::Ordering::Relaxed) {
@@ -64,17 +151,13 @@ impl Program {
         if m < N || m > n || n > 900_000 || root as usize >= m || !(1..=20).contains(&bits) {
             return None;
         }
-        let pages = m / PAGE_CODES + N + 2;
         let stop = (u32::MAX >> bits).min(u16::MAX as u32);
-        if m > (1usize << bits)
-            || pages >= usize::from(NONE_PAGE)
-            || pages * U16_PAGE_BYTES > n
-            || o.lens.len() > stop as usize
-        {
+        if m > (1usize << bits) || o.lens.len() > stop as usize {
             return None;
         }
         let (codes, spelled) = (o.lens.len(), o.spelling.len());
-        let Some(end) = interval_rle::edited_length::<ORDERED>(o, n, m, root, bits, queues) else {
+        let Some(end) = interval_rle::edited_length::<ORDERED, Q>(o, n, m, root, bits, queues)
+        else {
             // a refusal leaves the dictionary as it found it (the documented postcondition)
             debug_assert_eq!((o.lens.len(), o.spelling.len()), (codes, spelled));
             return None;
@@ -82,7 +165,19 @@ impl Program {
         if end == 0 || end > 2 * n || o.lens.len() > stop as usize {
             return None;
         }
-        self.record(&mut o.edges[..m], root, bits, stop, n, pages, scratch)?;
+        Some(end)
+    }
+
+    fn tape(
+        &mut self,
+        o: &mut Kernel,
+        m: usize,
+        bits: u32,
+        end: usize,
+        record: impl FnOnce(&mut Self, &mut [u32], u32) -> Option<()>,
+    ) -> Option<usize> {
+        let stop = (u32::MAX >> bits).min(u16::MAX as u32);
+        record(self, &mut o.edges[..m], stop)?;
         // Reuse the previous job's vector allocations in this decoder.
         std::mem::swap(&mut self.slots, &mut o.inline16);
         std::mem::swap(&mut self.widths, &mut o.lens);
@@ -107,69 +202,116 @@ impl Program {
         max_pages: usize,
         scratch: &mut Vec<u8>,
     ) -> Option<()> {
-        self.segments.clear();
+        self.framed = false;
         // Only the ordered page tape crosses the queue. The endpoints and
         // out-queues remain in the decoder's own n-byte work area. The
         // page origin can be anywhere if writer and reader agree.
         let bytes = max_pages.checked_mul(U16_PAGE_BYTES)?;
         if bytes > n {
+            self.segments.clear();
             return None;
         }
         if scratch.len() < bytes {
             scratch.reserve_exact(bytes - scratch.len());
             scratch.resize(bytes, 0);
         }
-        let end = scratch.len();
+        let n = scratch.len();
+        self.follow(
+            links,
+            root,
+            bits,
+            stop,
+            max_pages,
+            &mut Back { out: scratch, n },
+        )
+    }
+
+    fn follow(
+        &mut self,
+        links: &mut [u32],
+        root: u32,
+        bits: u32,
+        stop: u32,
+        max_pages: usize,
+        tape: &mut impl Tape,
+    ) -> Option<()> {
+        self.segments.clear();
         let (path, _, head, tail, used) = self
             .arena
-            .chase_pages(links, root, bits, stop, end, max_pages, scratch)?;
+            .chase_pages(links, root, bits, stop, max_pages, tape)?;
         self.segments
             .extend(path.map(|s| (head[s], tail[s], used[s])));
         Some(())
     }
 
     pub(crate) fn finish(&self, scratch: &[u8], dst: &mut [u8], kernels: Kernels) -> Option<u32> {
-        if self.len != dst.len() {
+        if self.len != dst.len() || self.framed {
             return None;
         }
         self.emit(scratch, dst, kernels)
     }
 
+    /// `finish` for a job captured in `frames`
+    pub(crate) fn finish_in(
+        &self,
+        frames: &[&mut Frame],
+        dst: &mut [u8],
+        kernels: Kernels,
+    ) -> Option<u32> {
+        if self.len != dst.len() || !self.framed {
+            return None;
+        }
+        let page = |p: u16, words: usize| frames.get(usize::from(p))?.get(..words * 2);
+        self.emit_pages(FRAME_CODES, page, dst, kernels)
+    }
+
+    fn emit(&self, scratch: &[u8], dst: &mut [u8], k: Kernels) -> Option<u32> {
+        let page = |p: u16, words: usize| {
+            let start = page_start(scratch.len(), p, U16_PAGE_BYTES);
+            scratch.get(start..start + words * 2)
+        };
+        self.emit_pages(PAGE_CODES, page, dst, k)
+    }
+
     /// Spells each page directly in the assigned interval. The CRC is
     /// folded over each completed 32 KiB tile while it is still hot.
     #[inline(never)]
-    fn emit(&self, scratch: &[u8], dst: &mut [u8], k: Kernels) -> Option<u32> {
+    fn emit_pages<'s>(
+        &self,
+        full: usize,
+        page: impl Fn(u16, usize) -> Option<&'s [u8]>,
+        dst: &mut [u8],
+        k: Kernels,
+    ) -> Option<u32> {
         let mut d = 0;
         let mut at = 0;
         let mut sum = !0;
         for &(first, last, count) in &self.segments {
             let mut p = first;
             loop {
-                let words = if p == last {
-                    count as usize
-                } else {
-                    PAGE_CODES
-                };
-                let start = page_start(scratch.len(), p, U16_PAGE_BYTES);
-                let raw = scratch.get(start..start + words * 2)?;
-                #[cfg(feature = "spell-inline-long")]
-                {
-                    d += super::spell_program_page(
-                        raw,
-                        dst.get_mut(d..)?,
-                        &self.slots,
-                        &self.widths,
-                        &self.long,
-                        k.avx2,
-                    )?;
-                }
-                #[cfg(not(feature = "spell-inline-long"))]
-                {
-                    d += self.spell(raw, dst.get_mut(d..)?)?;
-                }
-                if d - at >= TILE {
-                    sum = crc::update_with(sum, &dst[at..d], k);
-                    at = d;
+                let words = if p == last { count as usize } else { full };
+                // (in parts of one size whatever a page holds: near the job's end a part that might
+                // not fit is spelled with care, and a checksum tile ends with a part)
+                for raw in page(p, words)?.chunks(U16_PAGE_BYTES) {
+                    #[cfg(feature = "spell-inline-long")]
+                    {
+                        d += super::spell_program_page(
+                            raw,
+                            dst.get_mut(d..)?,
+                            &self.slots,
+                            &self.widths,
+                            &self.long,
+                            k.avx2,
+                        )?;
+                    }
+                    #[cfg(not(feature = "spell-inline-long"))]
+                    {
+                        d += self.spell(raw, dst.get_mut(d..)?)?;
+                    }
+                    if d - at >= TILE {
+                        sum = crc::update_with(sum, &dst[at..d], k);
+                        at = d;
+                    }
                 }
                 if p == last {
                     break;

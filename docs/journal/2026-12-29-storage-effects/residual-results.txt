@@ -1,0 +1,24 @@
+three archived Rust bodies matched, stale plan blocked on interface iteration
+archived: 4 plans, 3 admitted, 12 ordered event comparisons
+save/restore coverage combinations: 1386
+reject bare retry ('edges', 0): need ('edges', 0), found ('codes', 0)
+reject one byte short ('edges', 513): need ('edges', 513), found ('codes', 513)
+reject wrong origin ('edges', 0): need ('edges', 0), found ('edges', 1)
+reject backup clobbered ('edges', 0): need ('edges', 0), found ('codes', 0)
+reject restore too soon ('edges', 0): need ('codes', 0), found ('edges', 0)
+reject restore too late ('edges', 0): need ('edges', 0), found ('codes', 0)
+dstl round trip: 2827 records, 3598 bytes
+Track T: ['T0', 'T1', 'T2', 'T3', 'T4', 'T5', 'T6']
+whole: 35 bindings, 21 accepted
+grouped: 5 representatives, 21 bindings
+early: 2 prefix states, 5 suffix queries, 21 bindings
+TSV: 233 Open blocks, 8143545 codes, 115 odd, min/max 10989 130359
+scratch 2 bare normal access 48861270 peak 260718 extra copy payload 0 DRAM scenario ms 0.000000
+scratch 4 bare normal access 81435450 peak 521436 extra copy payload 0 DRAM scenario ms 0.000000
+edges 4 bare normal access 81435450 peak 0 extra copy payload 0 DRAM scenario ms 0.000000
+edges 2 bare normal access 48861270 peak 0 extra copy payload 0 DRAM scenario ms 0.000000
+edges 4 save normal access 146583810 peak 521436 extra copy payload 32574180 DRAM scenario ms 0.918592
+edges 4 save restore access 211732170 peak 521436 extra copy payload 65148360 DRAM scenario ms 1.837184
+edges 2 save normal access 81435450 peak 260718 extra copy payload 16287090 DRAM scenario ms 0.459296
+edges 2 save restore access 114009630 peak 260718 extra copy payload 32574180 DRAM scenario ms 0.918592
+packed extra backup bytes if whole-link rounded: 230

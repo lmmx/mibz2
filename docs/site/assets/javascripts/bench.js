@@ -2223,7 +2223,7 @@
     }
   }
 
-  // In-memory reader: All releases is a single shared-axes overlay of release runs (0.5.27–0.5.38)
+  // In-memory reader: All releases is a single shared-axes overlay of release runs (0.5.27–0.5.41)
   // defaulting to parallel_in_memory, lent; individual mode keeps the full four-way comparison.
   // The 0.5.27 research screen is kept separately labelled and never blended into release curves.
   const IM_DELIVERIES = [

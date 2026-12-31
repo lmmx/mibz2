@@ -45,11 +45,25 @@
    ],
    "builds": true
   },
+  "bench-recalibrate-model-i9": {
+   "paths": [
+    "research/cost-map/calibrations",
+    "research/cost-map/recalibration"
+   ],
+   "builds": true
+  },
   "bench-release-0538-text-8t-i9": {
    "paths": [
     "bench/primary_tradeoff.py",
     "research/composition-probes/forward-slot4-parity-rescue-i9/corpora",
     "research/composition-probes/release-0538-text-8t"
+   ],
+   "builds": true
+  },
+  "bench-release-0541-wikidata-2t-i9": {
+   "paths": [
+    "bench/primary_tradeoff.py",
+    "research/composition-probes/release-0541-wikidata-2t"
    ],
    "builds": true
   },
@@ -70,6 +84,38 @@
    "paths": [
     "research/composition-probes/scanner-input-window",
     "research/composition-probes/scanner-window-composition"
+   ],
+   "builds": true
+  },
+  "bench-inmem-lent-gap-i9": {
+   "paths": [
+    "README.md",
+    "research/composition-probes/a6b-aos6fp-ship-i9/corpora",
+    "research/composition-probes/inmem-lifecycle-consolidation",
+    "research/composition-probes/middle-workers-open/onebyte.bz2",
+    "research/pooled-division/corpora",
+    "research/retained-rank-transfer/clock.rs"
+   ],
+   "builds": true
+  },
+  "bench-inmem-lifecycle-i9": {
+   "paths": [
+    "README.md",
+    "research/composition-probes/a6b-aos6fp-ship-i9/corpora",
+    "research/composition-probes/inmem-lifecycle-consolidation",
+    "research/composition-probes/middle-workers-open/onebyte.bz2",
+    "research/pooled-division/corpora",
+    "research/retained-rank-transfer/clock.rs"
+   ],
+   "builds": true
+  },
+  "bench-p-fused-z-0540-i9": {
+   "paths": [
+    "README.md",
+    "research/composition-probes/a6b-aos6fp-ship-i9/corpora",
+    "research/composition-probes/middle-workers-open/onebyte.bz2",
+    "research/composition-probes/p-fused-z-0540",
+    "research/pooled-division/corpora"
    ],
    "builds": true
   },

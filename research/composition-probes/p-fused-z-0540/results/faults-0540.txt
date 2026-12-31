@@ -1,0 +1,8 @@
+# Six faults planted in this port, one at a time, at 890a4995. Tests: cargo test --release --lib joined contiguous interval_rle (LTO off).
+PASSED [control] rc=0 [] [] ['test result: ok. 77 passed; 0 failed; 0 ignored; 0 measured; 336 filtered out; finished in 13.72s']
+CAUGHT [dense.rs strip growth does not ask before allocating] rc=101 ['joined::tests::strips_must_fit_before_speculation'] [] ['test result: FAILED. 76 passed; 1 failed; 0 ignored; 0 measured; 336 filtered out; finished in 10.44s']
+CAUGHT [fast.rs unfinished root not carried forward] rc=101 [] ['signal: 11, SIGSEGV: invalid memory reference'] []
+CAUGHT [interval_rle.rs scan includes the final byte] rc=101 ['open::interval_rle::scan_long_word_flags_tests::scan_long_word_flags_matches_naive_oracle'] [] ['test result: FAILED. 76 passed; 1 failed; 0 ignored; 0 measured; 336 filtered out; finished in 8.64s']
+CAUGHT [dense.rs has_room admits one strip word too few] rc=101 ['joined::tests::strips_must_fit_before_speculation'] [] ['test result: FAILED. 76 passed; 1 failed; 0 ignored; 0 measured; 336 filtered out; finished in 13.00s']
+CAUGHT [fast.rs careful read starts one byte late] rc=101 [] ['signal: 11, SIGSEGV: invalid memory reference'] []
+CAUGHT [interval_rle.rs scan stops one window early] rc=101 ['open::interval_rle::scan_long_word_flags_tests::scan_long_word_flags_matches_naive_oracle'] [] ['test result: FAILED. 76 passed; 1 failed; 0 ignored; 0 measured; 336 filtered out; finished in 16.71s']

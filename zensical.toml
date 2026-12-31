@@ -12,6 +12,7 @@ extra_css = [
   "assets/stylesheets/frontier.css?v=dev",
   "assets/stylesheets/observatory.css?v=dev",
   "assets/stylesheets/health.css?v=dev",
+  "assets/stylesheets/perf-model.css?v=dev",
   # the Thomas Murphy post's devices, used only where a page writes an il-* class
   "assets/stylesheets/illuminated.css?v=dev",
   # KaTeX, for the maths pymdownx.arithmatex marks (pinned; assets/javascripts/katex.js)
@@ -26,6 +27,7 @@ extra_javascript = [
   "assets/javascripts/frontier.js?v=dev",
   "assets/javascripts/observatory.js?v=dev",
   "assets/javascripts/health.js?v=dev",
+  "assets/javascripts/perf-model.js?v=dev",
   "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js",
   "assets/javascripts/katex.js?v=dev",
 ]
@@ -58,6 +60,7 @@ nav = [
   { "Benchmarks" = [
     "benchmarks/index.md",
     { "History" = "benchmarks/history.md" },
+    { "Performance model" = "benchmarks/performance-model.md" },
     { "Alternatives" = "benchmarks/alternatives.md" },
     { "Throughput–memory frontier" = "benchmarks/frontier.md" },
   ] },
@@ -79,6 +82,7 @@ nav = [
   ] },
   { "Blog" = [
     "blog/index.md",
+    { "Pricing by following values through memory" = "blog/2026-12-29-pricing-an-implementation-by-following-its-values-through-memory.md" },
     { "How bzip2 decompression works: the film" = "blog/2026-12-26-how-bzip2-decompression-works-a-film.md" },
     { "Using what the last stage already knew" = "blog/2026-12-26-using-what-the-last-stage-already-knew.md" },
     { "Scaling first-return induction down" = "blog/2026-12-26-scaling-first-return-induction-down.md" },
@@ -342,6 +346,7 @@ is the Markdown version of a page of https://lmmx.github.io/mibz2/.
 "Benchmarks" = [
   { "benchmarks/index.md" = "How mibz2's CI benchmark measures the decoder: the corpora, the rounds, the paired ratios and the modelled full-dump figure." },
   { "benchmarks/history.md" = "mibz2's decoding speed, CPU time and peak memory, merge by merge: each merged pull request's own paired benchmark, chained, and master's absolute figures on one runner at a time." },
+  { "benchmarks/performance-model.md" = "How accurately mibz2's performance models price the decoder: frozen prediction errors, work/wait/overlap projections, hardware stage counters, station accounting and live price provenance." },
   { "benchmarks/alternatives.md" = "mibz2 beside other bzip2 decoders on master's latest benchmark run: paired ratios with 95% intervals, per corpus and thread count." },
   { "benchmarks/frontier.md" = "Whether mibz2 can decode faster with less memory when blocks share the cache: the question, the method, and what has been measured so far." },
 ]
@@ -371,6 +376,7 @@ is the Markdown version of a page of https://lmmx.github.io/mibz2/.
 ]
 "Optional" = [
   { "blog/index.md" = "What mibz2's experiments are finding, and where they go next." },
+  { "blog/2026-12-29-pricing-an-implementation-by-following-its-values-through-memory.md" = "Tracking value lifetimes tells us when memory can be reused and what work that entails, so we can check and price alternatives on paper from the same description." },
   { "blog/2026-12-26-how-bzip2-decompression-works-a-film.md" = "A twenty-minute film follows one short text through bzip2's sort and back again, and shows how mibz2 reaches the end in six hops instead of thirty-three steps." },
   { "blog/2026-12-26-using-what-the-last-stage-already-knew.md" = "The early stages of a bzip2 decoder kept rediscovering facts that a previous stage had already established, and mibz2 no longer pays for three of them." },
   { "blog/2026-12-26-scaling-first-return-induction-down.md" = "Open decodes a block from the first returns of a small part of its rows, and bringing it to two threads cuts their Wikidata time by two fifths." },

@@ -1,0 +1,53 @@
+=== wikidata.bz2 (out=209700196 fallback=false) ===
+       431  read by a lane
+       232  dense front: taken
+       231  dense front: begun beside the lane
+       230  dense front: taken, and made beside the lane
+       150  dense front: not admitted by header and tables
+         1  dense front: declined
+         0  dense front: the shipped rank front says otherwise
+       232  ranks: constructor took it
+=== wikidata-h06.bz2 (out=122400000 fallback=false) ===
+       142  read by a lane
+       136  dense front: taken
+       135  dense front: begun beside the lane
+       135  dense front: taken, and made beside the lane
+         3  dense front: not admitted by header and tables
+         0  dense front: the shipped rank front says otherwise
+       136  ranks: constructor took it
+=== wikidata-x4.bz2 (out=838800784 fallback=false) ===
+      1724  read by a lane
+       928  dense front: taken
+       927  dense front: begun beside the lane
+       923  dense front: taken, and made beside the lane
+       600  dense front: not admitted by header and tables
+         4  dense front: declined
+         0  dense front: the shipped rank front says otherwise
+       928  ranks: constructor took it
+=== text.bz2 (out=7937675 fallback=false) ===
+         8  read by a lane
+         7  dense front: not admitted by header and tables
+         1  dense front: declined
+         0  dense front: the shipped rank front says otherwise
+=== runs.bz2 (out=2500444 fallback=false) ===
+         1  read by a lane
+         1  dense front: not admitted by header and tables
+         0  dense front: the shipped rank front says otherwise
+=== pattern.bz2 (out=4900000 fallback=false) ===
+         6  read by a lane
+         6  dense front: not admitted by header and tables
+         0  dense front: the shipped rank front says otherwise
+=== records.bz2 (out=2400000 fallback=false) ===
+         3  blocks with all 256 byte values, for the shipped reader
+         3  shipped stage: sound
+         3  shipped stage: asked
+         0  dense front: the shipped rank front says otherwise
+=== random.bz2 (out=2000000 fallback=false) ===
+         3  blocks with all 256 byte values, for the shipped reader
+         3  shipped stage: sound
+         3  shipped stage: asked
+         0  dense front: the shipped rank front says otherwise
+=== onebyte.bz2 (out=5000000 fallback=false) ===
+         1  read by a lane
+         1  dense front: not admitted by header and tables
+         0  dense front: the shipped rank front says otherwise

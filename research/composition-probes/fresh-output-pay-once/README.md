@@ -3,7 +3,7 @@
 How much of the work of making a fresh output can `decode_parallel` pay once instead of several times? Research only: no
 production change, no pull request, no i9 run. Target: Wikidata x4, ten workers, i9-10900K, 125.77 ms at 0.5.38, goal 83.88.
 
-**Result, 27 December 2026.** The shared frames ran once on the i9: x4 is 9.4 ms faster (7.5%) and distinct Wikidata 13%, but two small guards lost, so the frozen rule returned #3987, 2.7 ms faster. The owner decides what follows. See [`i9-frame-pool/`](i9-frame-pool/README.md), which also corrects the price list the paragraph below rests on.
+**Result, 27 December 2026.** The shared frames ran once on the i9: x4 is 9.4 ms faster (7.5%) and distinct Wikidata 13%, but two small guards lost, so the frozen rule returned #3987, 2.7 ms faster. **What followed:** the pool repaired so that its slab is made only on first demand passed its own i9 run (`FRAMES`, x4 0.927 [0.925, 0.929], -9.04 ms, no guard lost), was merged as #4163 on 29 December and shipped in 0.5.40. See [`i9-frame-pool/`](i9-frame-pool/README.md), which also corrects the price list the paragraph below rests on.
 
 **State before that run.** Without larger pages, everything avoidable, removed perfectly, is worth 10 to 20 ms. What survived checking is one thing: scratch lent
 between workers in 2 KiB frames (`frames/`), exact, safe and priced at **1.4 ms (-0.3 to +3.2)**. It has not run on the i9. A frozen proposal is written and waits for the owner. The

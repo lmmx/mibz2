@@ -1,0 +1,50 @@
+{
+  "commits": [
+    "e29814536da3d462767b2eb2032c88b2379842aa",
+    "432979e7f2adf298bd5d4d08e7899fe8c97a7235"
+  ],
+  "ended": {
+    "attempt": "bench-release-decode-parallel-x4/20261230T141528Z-00172d22dc8d",
+    "ended_at": "2026-12-30T14:20:07Z",
+    "event": "ended",
+    "exit": 0,
+    "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-release-decode-parallel-x4-20261230T141516Z.log",
+    "outcome": "passed",
+    "pin": "00172d22dc8d9579bd27271138d2410a0934d060",
+    "recipe": "bench-release-decode-parallel-x4",
+    "schema": 1,
+    "started_at": "2026-12-30T14:15:28Z"
+  },
+  "evidence": {
+    "attempt": "bench-release-decode-parallel-x4/20261230T141528Z-00172d22dc8d",
+    "bundle": "release-scaling/decode-parallel-20261230T141535Z.tar.gz",
+    "event": "evidence",
+    "evidence_commit": "f8f389d31215e42af519fac4c62761ce14a0401a",
+    "head": "",
+    "outcome": "(no outcome.txt in the bundle)",
+    "repo": "lmmx/mibz2",
+    "run": "release-scaling/decode-parallel-20261230T141535Z",
+    "schema": 1,
+    "sha256": "359f77fa38d502763f81e44ffe1df49ca5a05b66d327bd072795056c335c1aea",
+    "size": 49188
+  },
+  "sidecar": "359f77fa38d502763f81e44ffe1df49ca5a05b66d327bd072795056c335c1aea",
+  "started": {
+    "args": "v0.5.41 v0.5.40",
+    "attempt": "bench-release-decode-parallel-x4/20261230T141528Z-00172d22dc8d",
+    "branch": "master",
+    "eta": "2026-12-30T15:45:28Z",
+    "event": "started",
+    "expect_declared": "yes",
+    "expect_seconds": 5400,
+    "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+    "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-release-decode-parallel-x4-20261230T141516Z.log",
+    "overdue_at": "2026-12-30T17:15:28Z",
+    "overrun_factor": 2,
+    "pin": "00172d22dc8d9579bd27271138d2410a0934d060",
+    "recipe": "bench-release-decode-parallel-x4",
+    "repo": "lmmx/mibz2",
+    "schema": 1,
+    "started_at": "2026-12-30T14:15:28Z"
+  }
+}

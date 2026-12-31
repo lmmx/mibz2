@@ -738,20 +738,46 @@ impl Kernel {
         Some(self.finish::<INDUCE, QUEUE>(&f, ns, records, n, p, limit, queues, &heads))
     }
 
-    /// `front-ranks`: a Program's construction where the front has queued the ranks in
-    /// `out` and listed the strips. `None` where any step declines.
+    /// Copy the front's strips to where `construct_ranks` reads them, and size the links' storage
+    /// for the block. How many strips there are, or `None` where they need wide links.
     #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
-    fn construct_ranks(
-        &mut self,
-        r: &crate::runs::ranks::Ranks,
-        out: &mut [u8],
-        avx2: bool,
-    ) -> Option<(Counts, u32, u32)> {
-        let (ns, m, n) = (r.strips.len() / 3, r.m, r.n);
-        let heads = r.queues.heads.as_ref()?;
+    fn seat_strips(&mut self, r: &crate::runs::ranks::Ranks) -> Option<usize> {
+        let ns = r.strips.len() / 3;
         if self.wide(ns) {
             return None;
         }
+        let need = (5 * ns + 4 * Self::nodes_most(ns)).max(r.m as usize);
+        if self.edges.len() < need {
+            // A slightly bigger successive block need not double the
+            // retained arena. Keep geometric growth past 64K words.
+            let cap = self.edges.capacity();
+            if cap >= 65_536 && need > cap {
+                let target = need.max(cap + cap / 8);
+                self.edges.reserve_exact(target - self.edges.len());
+            }
+            self.edges.resize(need, 0);
+        }
+        if !self.rle_meta.enabled {
+            self.edges[..3 * ns].copy_from_slice(&r.strips);
+        }
+        Some(ns)
+    }
+
+    /// `front-ranks`: a Program's construction where the front has queued the ranks in
+    /// `queues` and `seat_strips` has copied its `ns` strips. The words are first spelled in
+    /// `tape`, which is free after. `None` where any step declines.
+    #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+    #[inline(never)]
+    fn construct_ranks<Q: outq::Chunks + ?Sized>(
+        &mut self,
+        r: &crate::runs::ranks::Ranks,
+        ns: usize,
+        queues: &Q,
+        tape: &mut [u8],
+        avx2: bool,
+    ) -> Option<(Counts, u32, u32)> {
+        let (m, n) = (r.m, r.n);
+        let heads = r.queues.heads.as_ref()?;
         self.elim_avx2 = avx2;
         let mut stats = Counts {
             n,
@@ -760,10 +786,6 @@ impl Kernel {
             thick: ns,
             ..Counts::default()
         };
-        let need = (5 * ns + 4 * Self::nodes_most(ns)).max(m as usize);
-        if self.edges.len() < need {
-            self.edges.resize(need, 0);
-        }
         self.tiles.clear();
         self.bands.clear();
         self.spelling.clear();
@@ -772,28 +794,12 @@ impl Kernel {
         self.extra.clear();
         self.predecessor = None;
         self.rle_meta.first = starts(r.rows.0);
-        let tape = heads.free_offset(STRIDE);
         let cursors = if self.rle_meta.enabled {
             self.induced_position_edges(
-                &r.strips,
-                n as u32,
-                m,
-                &r.thin.0,
-                &r.thick.0,
-                &mut stats,
-                &mut out[tape..],
+                &r.strips, n as u32, m, &r.thin.0, &r.thick.0, &mut stats, tape,
             )?
         } else {
-            self.edges[..3 * ns].copy_from_slice(&r.strips);
-            self.induced_rank_edges(
-                ns,
-                n as u32,
-                m,
-                &r.thin.0,
-                &r.thick.0,
-                &mut stats,
-                &mut out[tape..],
-            )?
+            self.induced_rank_edges(ns, n as u32, m, &r.thin.0, &r.thick.0, &mut stats, tape)?
         };
         kernel_hit!(RankBuilt);
         stats.bands = self.bands.len();
@@ -805,8 +811,8 @@ impl Kernel {
         }
         stats.table_bytes = 4 * m as usize;
         self.rle_meta.enabled = false;
-        wire_fwd_edges::<CHUNK, STRIDE>(
-            out,
+        wire_fwd_edges::<CHUNK, STRIDE, _>(
+            queues,
             &r.queues.spill,
             heads,
             &self.bands,
@@ -833,7 +839,12 @@ impl Kernel {
     ) -> Option<(Vec<u8>, Option<u32>)> {
         let n = r.n;
         self.rle_meta.reset();
-        let (mut stats, mut mark, mut bits) = self.construct_ranks(r, queues, k.avx2)?;
+        let ns = self.seat_strips(r)?;
+        // (past the chunks the queues used, their buffer is free)
+        let used = r.queues.heads.as_ref()?.free_offset(STRIDE);
+        let (queues, tape) = queues.split_at_mut(used);
+        let (mut stats, mut mark, mut bits) =
+            self.construct_ranks(r, ns, &*queues, tape, k.avx2)?;
         #[cfg(test)]
         crate::settled_ranks_test::count(0);
         let mut out = take(n);
@@ -859,8 +870,9 @@ impl Kernel {
                 // the block) with the table spent. The queues are untouched: the same table is
                 // built again, for the plain walk.
                 out_tail_tour::SettleOutcome::RetryFromRuns => {
+                    self.seat_strips(r).expect("seated once");
                     (stats, mark, bits) = self
-                        .construct_ranks(r, queues, k.avx2)
+                        .construct_ranks(r, ns, &*queues, tape, k.avx2)
                         .expect("built once from the same queues");
                     #[cfg(test)]
                     crate::settled_ranks_test::count(1);
@@ -1467,7 +1479,10 @@ impl Kernel {
                 &mut self.edges,
             ));
         } else if QUEUE {
-            wire_fwd_edges::<CHUNK, STRIDE>(
+            wire_fwd_edges::<CHUNK, STRIDE, _>(
+                #[cfg(feature = "out-scratch-flat")]
+                &*out,
+                #[cfg(not(feature = "out-scratch-flat"))]
                 out,
                 &self.spill,
                 heads,
@@ -1994,8 +2009,8 @@ fn wire_xor_edges<const CHUNK: usize, const STRIDE: usize>(
 /// loop isolated from `Kernel::finish` / `StreamDecoder`.
 #[inline(never)]
 #[allow(clippy::too_many_arguments)]
-fn wire_fwd_edges<const CHUNK: usize, const STRIDE: usize>(
-    out: &[u8],
+fn wire_fwd_edges<const CHUNK: usize, const STRIDE: usize, Q: outq::Chunks + ?Sized>(
+    out: &Q,
     spill: &outq::Spill,
     heads: &outq::Heads,
     bands: &[Band],
@@ -2014,17 +2029,19 @@ fn wire_fwd_edges<const CHUNK: usize, const STRIDE: usize>(
             if crate::Kernels::detect().avx2 {
                 // SAFETY: `Kernels::detect().avx2` confirmed AVX2 on the running CPU.
                 unsafe {
-                    wire_fwd_edges_plain_avx2::<CHUNK, STRIDE>(
+                    wire_fwd_edges_plain_avx2::<CHUNK, STRIDE, _>(
                         out, spill, heads, bands, cursors, bits, edges,
                     );
                 }
                 return;
             }
-            wire_fwd_edges_plain::<CHUNK, STRIDE>(out, spill, heads, bands, cursors, bits, edges);
+            wire_fwd_edges_plain::<CHUNK, STRIDE, _>(
+                out, spill, heads, bands, cursors, bits, edges,
+            );
             return;
         }
         if !wide {
-            wire_fwd_edges_aa::<CHUNK, STRIDE>(
+            wire_fwd_edges_aa::<CHUNK, STRIDE, _>(
                 out, spill, heads, bands, cursors, bits, edges, rle_meta,
             );
             return;
@@ -2041,7 +2058,7 @@ fn wire_fwd_edges<const CHUNK: usize, const STRIDE: usize>(
         if bslice.is_empty() {
             continue;
         }
-        let mut queue = outq::ReaderOf::<CHUNK, STRIDE>::new(out, spill, heads, a);
+        let mut queue = outq::ReaderOf::<CHUNK, STRIDE, _>::new(out, spill, heads, a);
         let lo1 = rle_meta.ret_start[a];
         let hi1 = rle_meta.ret_start[a + 1];
         for &b in bslice {
@@ -2197,8 +2214,12 @@ pub(super) unsafe fn wire_band_avx2(
 #[target_feature(enable = "avx2")]
 #[inline(never)]
 #[allow(clippy::too_many_arguments)]
-unsafe fn wire_fwd_edges_plain_avx2<const CHUNK: usize, const STRIDE: usize>(
-    out: &[u8],
+unsafe fn wire_fwd_edges_plain_avx2<
+    const CHUNK: usize,
+    const STRIDE: usize,
+    Q: outq::Chunks + ?Sized,
+>(
+    out: &Q,
     spill: &outq::Spill,
     heads: &outq::Heads,
     bands: &[Band],
@@ -2214,7 +2235,7 @@ unsafe fn wire_fwd_edges_plain_avx2<const CHUNK: usize, const STRIDE: usize>(
         if bslice.is_empty() {
             continue;
         }
-        let mut queue = outq::ReaderOf::<CHUNK, STRIDE>::new(out, spill, heads, a);
+        let mut queue = outq::ReaderOf::<CHUNK, STRIDE, _>::new(out, spill, heads, a);
         for &b in bslice {
             let bend = b.end();
             let span = (bend - k) as usize;
@@ -2232,8 +2253,8 @@ unsafe fn wire_fwd_edges_plain_avx2<const CHUNK: usize, const STRIDE: usize>(
 #[cfg(feature = "wire-branchless")]
 #[inline(never)]
 #[allow(clippy::too_many_arguments)]
-fn wire_fwd_edges_plain<const CHUNK: usize, const STRIDE: usize>(
-    out: &[u8],
+fn wire_fwd_edges_plain<const CHUNK: usize, const STRIDE: usize, Q: outq::Chunks + ?Sized>(
+    out: &Q,
     spill: &outq::Spill,
     heads: &outq::Heads,
     bands: &[Band],
@@ -2248,7 +2269,7 @@ fn wire_fwd_edges_plain<const CHUNK: usize, const STRIDE: usize>(
         if bslice.is_empty() {
             continue;
         }
-        let mut queue = outq::ReaderOf::<CHUNK, STRIDE>::new(out, spill, heads, a);
+        let mut queue = outq::ReaderOf::<CHUNK, STRIDE, _>::new(out, spill, heads, a);
         for &b in bslice {
             let bend = b.end();
             let span = (bend - k) as usize;
@@ -2264,8 +2285,8 @@ fn wire_fwd_edges_plain<const CHUNK: usize, const STRIDE: usize>(
 #[cfg(feature = "wire-branchless")]
 #[inline(never)]
 #[allow(clippy::too_many_arguments)]
-fn wire_fwd_edges_aa<const CHUNK: usize, const STRIDE: usize>(
-    out: &[u8],
+fn wire_fwd_edges_aa<const CHUNK: usize, const STRIDE: usize, Q: outq::Chunks + ?Sized>(
+    out: &Q,
     spill: &outq::Spill,
     heads: &outq::Heads,
     bands: &[Band],
@@ -2283,7 +2304,7 @@ fn wire_fwd_edges_aa<const CHUNK: usize, const STRIDE: usize>(
         if bslice.is_empty() {
             continue;
         }
-        let mut queue = outq::ReaderOf::<CHUNK, STRIDE>::new(out, spill, heads, a);
+        let mut queue = outq::ReaderOf::<CHUNK, STRIDE, _>::new(out, spill, heads, a);
         let lo1 = rle_meta.ret_start[a];
         let hi1 = rle_meta.ret_start[a + 1];
         for &b in bslice {
@@ -3780,6 +3801,13 @@ pub(crate) use out_tail_tour::program::witness;
 #[cfg(feature = "out-scratch-flat")]
 pub(crate) use out_tail_tour::program::Program;
 
+impl OpenCellsOf<false> {
+    /// The links' storage, for a caller that lends it by the block
+    pub(crate) fn links(&mut self) -> &mut Vec<u32> {
+        &mut self.open.edges
+    }
+}
+
 #[cfg(feature = "out-scratch-flat")]
 impl OpenCellsOf<false> {
     #[allow(clippy::too_many_arguments)]
@@ -3823,37 +3851,98 @@ impl OpenCellsOf<false> {
         captured
     }
 
-    /// `try_program` where the front queued the ranks in `work` (`front-ranks`)
+    /// `try_program` where the front queued the ranks in the frames `lent` holds (`front-ranks`)
     #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
-    pub(crate) fn try_program_ranks(
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn try_program_ranks<'f>(
         &mut self,
-        ranks: &crate::runs::ranks::Ranks,
+        ranks: &mut crate::runs::ranks::Ranks,
         n: usize,
-        work: &mut [u8],
+        lent: &mut crate::placed::contiguous::Lent<'f>,
+        tape: &mut Vec<&'f mut crate::placed::contiguous::frames::Frame>,
         scratch: &mut Vec<u8>,
         plan: &mut Program,
         k: Kernels,
+        shelf: &crate::placed::contiguous::Shelf<'f>,
     ) -> Option<usize> {
+        shelf.build(&mut self.open.edges);
         self.open.rle_meta.enabled = true;
-        let built = self.open.construct_ranks(ranks, work, k.avx2);
+        shelf.spell(&mut lent.words);
+        let built = self.open.seat_strips(ranks).and_then(|ns| {
+            self.open
+                .construct_ranks(ranks, ns, &lent.used[..], &mut lent.words, k.avx2)
+        });
         self.open.rle_meta.enabled = false;
         let (stats, root, bits) = built?;
-        let heads = ranks.queues.heads.as_ref()?;
+        // (the strips are read where the front left them)
+        shelf.seated(&mut ranks.strips);
+        let m = stats.retained;
         let queues = outq::PrefixQueues {
-            out: &work[..heads.free_offset(STRIDE)],
+            out: &lent.used[..],
             spill: &ranks.queues.spill,
-            heads,
+            heads: ranks.queues.heads.as_ref()?,
             thin: &ranks.thin.0,
         };
-        let captured = plan.capture::<true>(
-            &mut self.open,
-            n,
-            stats.retained,
-            root,
-            bits,
-            scratch,
-            Some(queues),
-        );
+        // (a refused capture starts again from the block's symbols, with no queues)
+        let end = Program::edit::<true, _>(&mut self.open, n, m, root, bits, Some(queues))?;
+        let captured = if shelf.wired(lent, tape, Program::pages(m)) {
+            let captured = plan.tape_in(&mut self.open, m, root, bits, end, &mut tape[..]);
+            shelf.taped(lent, tape, plan.framed());
+            captured
+        } else {
+            plan.tape_back(&mut self.open, n, m, root, bits, end, scratch)
+        };
+        if captured.is_some() {
+            kernel_hit!(ProgramCaptured);
+        }
+        captured
+    }
+
+    /// `try_program` where `joined::Front` queued the ranks in the contiguous `queues_buf`
+    /// buffer (`front-ranks`). Returns `queues_buf` to `shelf` as soon as `Program::edit`
+    /// finishes, before `tape_in` runs.
+    #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn try_program_ranks_slice<'f>(
+        &mut self,
+        ranks: &mut crate::runs::ranks::Ranks,
+        n: usize,
+        queues_buf: &mut Vec<u8>,
+        lent: &mut crate::placed::contiguous::Lent<'f>,
+        tape: &mut Vec<&'f mut crate::placed::contiguous::frames::Frame>,
+        scratch: &mut Vec<u8>,
+        plan: &mut Program,
+        k: Kernels,
+        shelf: &crate::placed::contiguous::Shelf<'f>,
+    ) -> Option<usize> {
+        shelf.build(&mut self.open.edges);
+        self.open.rle_meta.enabled = true;
+        shelf.spell(&mut lent.words);
+        let built = self.open.seat_strips(ranks).and_then(|ns| {
+            self.open
+                .construct_ranks(ranks, ns, &queues_buf[..], &mut lent.words, k.avx2)
+        });
+        self.open.rle_meta.enabled = false;
+        let (stats, root, bits) = built?;
+        // (the strips are read where the front left them)
+        shelf.seated(&mut ranks.strips);
+        let m = stats.retained;
+        let queues = outq::PrefixQueues {
+            out: &queues_buf[..],
+            spill: &ranks.queues.spill,
+            heads: ranks.queues.heads.as_ref()?,
+            thin: &ranks.thin.0,
+        };
+        // (a refused capture starts again from the block's symbols, with no queues)
+        let end = Program::edit::<true, _>(&mut self.open, n, m, root, bits, Some(queues))?;
+        shelf.queues_done(queues_buf);
+        let captured = if shelf.wired(lent, tape, Program::pages(m)) {
+            let captured = plan.tape_in(&mut self.open, m, root, bits, end, &mut tape[..]);
+            shelf.taped(lent, tape, plan.framed());
+            captured
+        } else {
+            plan.tape_back(&mut self.open, n, m, root, bits, end, scratch)
+        };
         if captured.is_some() {
             kernel_hit!(ProgramCaptured);
         }

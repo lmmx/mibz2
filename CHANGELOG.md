@@ -6,6 +6,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+## [0.5.41](https://github.com/lmmx/mibz2/compare/v0.5.40...v0.5.41) - 2026-12-30
+
+### Performance
+
+- `decode_parallel` is faster on Wikidata, on x86-64 machines with AVX2 and at least 8 physical cores. On an i9-10900K with 10 threads and every CPU allowed, a fresh decode of four copies takes 0.929 of the time (0.926 to 0.932) and of one copy 0.931 (0.927 to 0.935), against 0.5.40. Peak memory rises by up to 3.9%.
+- **Trade-off, checked before release against 0.5.40:** `BzReader::parallel` at 2 threads takes 0.4% longer on Wikidata (0.1% to 0.6%, about 0.4 ms on 210 MB), measured on an i9-10900K over 640 rounds. The release check, over 12 rounds, had first measured 2.1% (0.3% to 4.0%) and failed. The cause is not known. The maintainer accepted the loss before publication, for the gain in `decode_parallel`. No other Wikidata or *text* time measured slower there beyond noise. In CI's benchmark of the change on a Xeon 6975P-C, the same reader took 3.3% longer on *text* at 2 threads (0.2% to 6.4%, about 1 ms), 2.7% on `onebyte` at 1 thread and 2.9% on `runs` at 2. The release's own comparison in CI, on an AMD EPYC 9V74, showed no loss beyond noise.
+- **Measured on the released versions,** on an i9-10900K against 0.5.40: with every CPU allowed, a `decode_parallel` call at 10 threads takes 0.926 of the time on four Wikidata copies (0.903 to 0.950), which is 7.76 GB/s, and 0.935 on one (0.914 to 0.956). With 1 to 10 threads pinned one to a core, the call shows no difference beyond noise, though at 8 threads the whole process, output check included, takes 2.3% longer (0.1% to 4.6%). `BzReader::parallel` shows no difference beyond noise at any thread count in this run of 10 rounds, which is too short to show the 0.4% above.
+## [0.5.40](https://github.com/lmmx/mibz2/compare/v0.5.39...v0.5.40) - 2026-12-29
+
+### Performance
+
+- `decode_parallel` is faster on Wikidata. On an i9-10900K with 10 threads and every CPU allowed, a fresh decode of four copies takes 0.927 of the time (0.925 to 0.929) and of one copy 0.912 (0.904 to 0.920), against the same source without the change. The `records` test file takes 1.3% longer. A process that decodes several files in turn can peak up to 12 MiB higher, and a very tight address-space limit can abort a decode that used to fit.
+- **Checked before release, against 0.5.39:** in CI's paired benchmark (AMD EPYC 9V74), `BzReader::parallel` at 1 thread takes 0.9% longer on Wikidata (0.2% to 1.6%, about 3 ms on 210 MB) and 0.9% longer on *records* (0.0% to 1.9%). The maintainer accepted the Wikidata cost before publication. On an i9-10900K no Wikidata or *text* time differs beyond noise, and the 1-thread Wikidata time is 1.002 of 0.5.39's (0.997 to 1.007). *Random* data there takes 1.9% longer at 1 thread (1.3% to 2.4%) and 1.4% longer at 10 (0.3% to 2.5%).
+- **Measured on the released versions,** on an i9-10900K against 0.5.39: with every CPU allowed, a `decode_parallel` call at 10 threads takes 0.894 of the time on one Wikidata copy (0.878 to 0.911) and 0.916 on four (0.899 to 0.933), which is 7.33 GB/s, and its peak memory is 7% and 2% lower. With 1 to 10 threads pinned one to a core, one copy is unresolved, at 0.982 to 0.997. `BzReader::parallel` shows no difference beyond noise at any thread count.
+## [0.5.39](https://github.com/lmmx/mibz2/compare/v0.5.38...v0.5.39) - 2026-12-27
+
+### Performance
+
+- `decode_parallel` is slightly faster on Wikidata. On an i9-10900K with 10 threads and every CPU allowed, four copies take 0.992 of the time (0.988 to 0.995), against the same source without the change.
+- `BzReader` and `BzReader::parallel` are faster on Wikidata at 1 to 6 threads. On an i9-10900K with one CPU a core they take 0.92 to 0.94 of the time, against the same source without the change. From 8 threads the time is unchanged. Peak memory rises by up to 7%, and incompressible data can take about 2% longer.
+- **Measured on the released versions,** on an i9-10900K against 0.5.38: with one Wikidata copy, `BzReader::parallel` takes 0.935 of the time at 1 thread (0.930 to 0.940), 0.951 at 2 (0.941 to 0.961) and 0.949 at 4 (0.920 to 0.979), and is level at 8 and 10; 12, 16 and 20 threads are unresolved, at 0.935 (0.872 to 1.003), 1.037 (0.974 to 1.103) and 1.024 (0.968 to 1.083). Its peak memory is 4% to 7% higher at 1 to 4 threads. With every CPU allowed, a `decode_parallel` call at 10 threads takes 0.979 on one copy (0.969 to 0.989) and 0.976 on four (0.959 to 0.993), which is 6.74 GB/s. With 10 threads pinned one to a core, one copy takes 1.6% longer (0.5% to 2.8%).
 ## [0.5.38](https://github.com/lmmx/mibz2/compare/v0.5.37...v0.5.38) - 2026-12-25
 
 ### Performance

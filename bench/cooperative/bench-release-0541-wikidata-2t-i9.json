@@ -1,0 +1,65 @@
+{
+ "schema": 2,
+ "purpose": "comparative-development",
+ "investigation": "release-0-5-41",
+ "investigation_budget_seconds": 3600,
+ "roles": {
+  "candidate": "4e16f51447db5de00dfe1b5d7a854b1b9794f120",
+  "baseline": "432979e7f2adf298bd5d4d08e7899fe8c97a7235"
+ },
+ "note": "Registered, frozen before its data: research/composition-probes/release-0541-wikidata-2t/README.md. The one re-run PERFORMANCE-POLICY section 2 allows a flagged primary loss: Wikidata at two threads, which failed 0.5.41's release preflight (1.0214 [1.0027, 1.0404] over 12 rounds). Runs only if Louis chooses it. Same pair, file, placement, settle and held spinner as the preflight, 640 paired rounds. Scored by score.py there. Dispatch only at a pin where git diff --quiet <candidate> <pin> -- src Cargo.toml Cargo.lock build.rs rust-toolchain.toml examples/ab.rs holds.",
+ "batches": 8,
+ "rounds_per_batch": 80,
+ "warmups": 1,
+ "batch_seconds": 480,
+ "budget_seconds": 3600,
+ "measure": {
+  "ab": "target/release/examples/ab",
+  "prepare": [
+   "cargo",
+   "build",
+   "--release",
+   "--example",
+   "ab",
+   "--locked"
+  ],
+  "arms": [
+   "candidate@research/composition-probes/release-0541-wikidata-2t/child.sh",
+   "base@research/composition-probes/release-0541-wikidata-2t/child.sh"
+  ],
+  "threads": [
+   2
+  ],
+  "files": {
+   "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915"
+  },
+  "args": [
+   "--settle",
+   "2",
+   "--spread",
+   "--hold-cpu",
+   "auto",
+   "--hold-max-threads",
+   "10",
+   "--sysfs-state"
+  ],
+  "settle": {
+   "seconds": 60,
+   "interval": 1
+  },
+  "telemetry": false,
+  "regime": {
+   "equal": [
+    "env.cpus_allowed",
+    "env.cores",
+    "env.core_cpus",
+    "env.cpu_quota.state",
+    "env.cpu_quota.cpus",
+    "env.machine.cpufreq_driver",
+    "env.machine.governor",
+    "env.machine.epp",
+    "env.machine.turbo"
+   ]
+  }
+ }
+}

@@ -1,0 +1,33 @@
+id = "in-memory-read-x4-10t-qualification"
+title = "Did 0.5.39 slow the plain in-memory reader on Wikidata x4 at 10 pinned threads?"
+kind = "run"
+zone = "striated"
+needs = ["shell", "rust"]
+priority = 3
+status = "blocked"
+owned_paths = []
+mechanisms = ["in-memory-read-x4-10t-qualification"]
+needs_louis = ""
+question = """
+Recorded for later at the owner's direction, 28 December 2026 ("Record the possible in-memory reader regression for later paired qualification", with no additional research and no new dispatches). Do not admit, build, register or queue it; only a new owner decision starts it.
+
+UNCONFIRMED. `BzReader::parallel_in_memory` drained through `Read` (`mibz2-inmem`), Wikidata x4, 10 threads pinned one to a core on the i9-10900K, in the release records (`bench/release-in-memory/`, ten rounds each):
+
+- 0.5.36, 0.5.37 and 0.5.38: 7.26, 7.21 and 7.21 GB/s.
+- 0.5.39: 6.84 GB/s, about 5% below 0.5.38.
+
+Each record times one release in its own run, so these figures are not paired and do not show a regression. What makes it worth a check is that the streaming reader, timed in the same runs, held at 6.03 GB/s in both 0.5.38's and 0.5.39's, while the in-memory reader's saving over it fell from 16.3% [15.3, 17.4] to 12.1% [11.3, 12.9].
+
+Against it: drained through `fill_buf` (`mibz2-inmem-lent`), the same reader rose from 7.76 to 7.89 GB/s in that cell, and at 8 threads the plain reader rose from 6.59 to 6.90. At 12, 16 and 20 threads it is 1% to 3% lower, unpaired too.
+
+The question: is the plain reader slower in 0.5.39 than in 0.5.38 in that cell? One paired i9 comparison of the two release tags answers it: `mibz2-inmem` from both builds, alternating within each round, with the lent arm and 8 threads as controls. No cause is known. #4027 is the only decoder change between the tags known to reach this reader, but it reaches the lent one as well, so it does not by itself explain a loss in one of them.
+"""
+why = """
+A 5% loss on Wikidata in a published reader would need a repair or an explanation. It does not touch `decode_parallel`, so it says nothing about the fresh-output target and ranks behind that work.
+"""
+stop_test = """
+To be frozen before any data, with enough paired rounds to resolve 2%. One attempt. An interval that includes no change, or lies wholly below it, closes this as not confirmed. One that lies wholly above it confirms the loss, and finding the cause is then a separate question.
+"""
+done_when = "One paired i9 comparison of v0.5.39 with v0.5.38 is read back by its frozen rule, or the owner drops the question."
+premises = ["frontier/deltas/2026-12-27-release-0-5-39-history-readback.md", "frontier/deltas/2026-12-28-release-0-5-39-done.md"]
+links = ["https://github.com/lmmx/mibz2/pull/4151", "https://github.com/lmmx/mibz2/pull/4027"]

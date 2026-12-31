@@ -24,3 +24,9 @@ script. What each found, and did not check, is in `../waves/frame-pool-i9-readba
 - **"Any change that drops the fill repeats A2" is wrong.** Both arms drop more fill than A2 and both are faster. #3987's also reads more. A2's own loss is unexplained again; its STOP stands.
 - **The frames over #3987 were expected to be worth 0.4 ms.** Measured 6.7 [6.3, 7.1].
 - Ideas closed on this price list, the compact dictionary among them, are not reopened by this. Each would need its own case.
+
+## What followed
+
+The repaired pool, whose slab is made only when a block first asks for a frame, was a new candidate with its own registration (#4153, #4161). On the i9 it read
+`FRAMES` on 29 December: x4 0.927 [0.925, 0.929], -9.04 ms, with `records` 1.27% slower, inside the 1.5% limit. It was merged as #4163 and shipped in 0.5.40.
+`frontier/deltas/2026-12-29-frame-demand-repeat-readback.md` and `2026-12-29-frame-demand-production.md` are its record. The verdict above, on the pool as first built, stands.

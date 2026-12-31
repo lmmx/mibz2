@@ -9,6 +9,8 @@ mibz2's speed is measured on GitHub's runners by the Benchmark workflow
 `bench/report.py`. Nothing about performance is decided on a developer's machine.
 
 - [History](history.md): master's figures over its commits.
+- [Performance model](performance-model.md): forecast accuracy, work/wait/overlap projections,
+  hardware stage slots, station accounting and live price provenance.
 - [Alternatives](alternatives.md): the latest master commit against the other
   bzip2 decoders: pbz2, lbzip2, indexed_bzip2, fbz, the `lbzip2` crate, libbzip2 and
   libbz2-rs.
