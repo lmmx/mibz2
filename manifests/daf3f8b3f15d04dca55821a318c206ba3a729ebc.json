@@ -1,0 +1,210 @@
+{
+ "at": "2026-12-31T05:53:12Z",
+ "commit": "daf3f8b3f15d04dca55821a318c206ba3a729ebc",
+ "full": false,
+ "live": [
+  "bench-contiguous-large-output-i9",
+  "bench-cross-stage-spell-direct-i9",
+  "bench-direct-spell-fused-clmul-i9",
+  "bench-front-ranks-i9",
+  "bench-general-dispatch-i9",
+  "bench-general-dispatch-x4-i9",
+  "bench-par-fused-lowt-i9",
+  "bench-prefix-budget-placement-i9",
+  "bench-qbase-production-screen",
+  "bench-recalibrate-0534",
+  "bench-recalibrate-0537-r3",
+  "bench-recalibrate-model-i9",
+  "bench-release-0534-apis",
+  "bench-release-decode-parallel",
+  "bench-release-decode-parallel-x4",
+  "bench-release-in-memory",
+  "bench-release-scaling",
+  "bench-retained-rank-i9",
+  "bench-width-queue-i9"
+ ],
+ "recipes": {
+  "bench-contiguous-large-output-i9": {
+   "key": "511759274460fe33c8b68cd593365ab3c5fa7c86693c2161b39abe1775fced85",
+   "reused": false,
+   "run_id": "52910368753",
+   "status": "passed",
+   "validated_by": "https://github.com/lmmx/mibz2/actions/runs/52910368753"
+  },
+  "bench-cross-stage-spell-direct-i9": {
+   "key": "52ae2fbfdbf033ea2aa5fb2be5f4224b47c5109cc460932e91333176601d0484",
+   "reused": false,
+   "run_id": "52910368753",
+   "status": "passed",
+   "validated_by": "https://github.com/lmmx/mibz2/actions/runs/52910368753"
+  },
+  "bench-direct-spell-fused-clmul-i9": {
+   "key": "d721b759bee14a805f07e179e3b63d24f11dadf296b5699cc730cbf52bd544bd",
+   "reused": false,
+   "run_id": "52910368753",
+   "status": "passed",
+   "validated_by": "https://github.com/lmmx/mibz2/actions/runs/52910368753"
+  },
+  "bench-front-ranks-i9": {
+   "key": "b0855adf84b6063ab539c119b293ef2464f93a996965316024354fbd5edf4093",
+   "reused": false,
+   "run_id": "52910368753",
+   "status": "passed",
+   "validated_by": "https://github.com/lmmx/mibz2/actions/runs/52910368753"
+  },
+  "bench-general-dispatch-i9": {
+   "key": "009271853fa11d6132875c9b9ba5873ec586700c1595876012a7bb145fe42ea8",
+   "reused": false,
+   "run_id": "52910368753",
+   "status": "passed",
+   "validated_by": "https://github.com/lmmx/mibz2/actions/runs/52910368753"
+  },
+  "bench-general-dispatch-x4-i9": {
+   "key": "6344901fe94f748fafd9aed7faa92d56e3c198223f62306f89c8425cca8ef2de",
+   "reused": false,
+   "run_id": "52910368753",
+   "status": "passed",
+   "validated_by": "https://github.com/lmmx/mibz2/actions/runs/52910368753"
+  },
+  "bench-par-fused-lowt-i9": {
+   "key": "dd98612f097a2d543a8abab4e2eaacbe26c88fa4a47e6a5bc16ba133c7f555c9",
+   "reused": false,
+   "run_id": "52910368753",
+   "status": "passed",
+   "validated_by": "https://github.com/lmmx/mibz2/actions/runs/52910368753"
+  },
+  "bench-prefix-budget-placement-i9": {
+   "key": "75572582ce0dbab71357ddb42a95664a044d2e6a590f63795698f0307223e25f",
+   "reused": false,
+   "run_id": "52910368753",
+   "status": "passed",
+   "validated_by": "https://github.com/lmmx/mibz2/actions/runs/52910368753"
+  },
+  "bench-qbase-production-screen": {
+   "key": "af4aa6bd4d0e8ea1bc7f4e51dbb2fa41f76ac6cdb8a24ee9aefb2588933cbfec",
+   "reused": false,
+   "run_id": "52910368753",
+   "status": "passed",
+   "validated_by": "https://github.com/lmmx/mibz2/actions/runs/52910368753"
+  },
+  "bench-recalibrate-0534": {
+   "key": "e063d8a22bc6e227a451fd2c7a16148c908010fbb6472831a0898659515f2dd7",
+   "reused": false,
+   "run_id": "52910368753",
+   "status": "passed",
+   "validated_by": "https://github.com/lmmx/mibz2/actions/runs/52910368753"
+  },
+  "bench-recalibrate-0537-r3": {
+   "key": "578874ea79bd05b0bf8f9b0ece2c120ac71359b1c28e0c08dfc03774153b35c2",
+   "reused": false,
+   "run_id": "52910368753",
+   "status": "passed",
+   "validated_by": "https://github.com/lmmx/mibz2/actions/runs/52910368753"
+  },
+  "bench-recalibrate-model-i9": {
+   "key": "e797dd66adfc1f5d0db85d0dcb57ff714037fb22c7691963dec7501b03eb8f65",
+   "reused": false,
+   "run_id": "52910368753",
+   "status": "passed",
+   "validated_by": "https://github.com/lmmx/mibz2/actions/runs/52910368753"
+  },
+  "bench-release-0534-apis": {
+   "key": "170a467fbf932a92aae2a5060d2126e8c28a1efddc2ba1c1456eaa61dabde755",
+   "reused": false,
+   "run_id": "52910368753",
+   "status": "passed",
+   "validated_by": "https://github.com/lmmx/mibz2/actions/runs/52910368753"
+  },
+  "bench-release-decode-parallel": {
+   "key": "c7fd08b71133d834082d6e748514b479b916d3cf12f83b483c36c03e73ad1552",
+   "reused": false,
+   "run_id": "52910368753",
+   "status": "passed",
+   "validated_by": "https://github.com/lmmx/mibz2/actions/runs/52910368753"
+  },
+  "bench-release-decode-parallel-x4": {
+   "key": "10cfdf3bfe8fc0cbd77486bbd9204f69062e0cd88ec6854a5e767ec2136c1fac",
+   "reused": false,
+   "run_id": "52910368753",
+   "status": "passed",
+   "validated_by": "https://github.com/lmmx/mibz2/actions/runs/52910368753"
+  },
+  "bench-release-in-memory": {
+   "key": "54cd11c59d2b0e3c5c01b114cba46606cd11bbfaee9662435fa91a9967ad4fa6",
+   "reused": false,
+   "run_id": "52910368753",
+   "status": "passed",
+   "validated_by": "https://github.com/lmmx/mibz2/actions/runs/52910368753"
+  },
+  "bench-release-scaling": {
+   "key": "590204ac37a6ad6ac727118403aeafb967a339bdc669d773022334afc54e47ed",
+   "reused": false,
+   "run_id": "52910368753",
+   "status": "passed",
+   "validated_by": "https://github.com/lmmx/mibz2/actions/runs/52910368753"
+  },
+  "bench-retained-rank-i9": {
+   "key": "4a1a74855586c32fc40b15b5de54a59f781e3cfadeafaa060ca8238bd723092b",
+   "reused": false,
+   "run_id": "52910368753",
+   "status": "passed",
+   "validated_by": "https://github.com/lmmx/mibz2/actions/runs/52910368753"
+  },
+  "bench-width-queue-i9": {
+   "key": "042380ad9c6599c2b1ccc5cfc131b926dad799106dc1ac867dcbff49e6ee9dd4",
+   "reused": false,
+   "run_id": "52910368753",
+   "status": "passed",
+   "validated_by": "https://github.com/lmmx/mibz2/actions/runs/52910368753"
+  }
+ },
+ "skipped": [
+  "bench-atlas-stack-i9",
+  "bench-contended-first-touch-i9",
+  "bench-deferred-interval-tour-i9",
+  "bench-deferred-lf-origin-i9",
+  "bench-direct-output-hugetlb-i9",
+  "bench-direct-prefault-r2-i9",
+  "bench-factorial-sstar-confirm-i9",
+  "bench-factorial-sstar-guardrail-followup-i9",
+  "bench-factorial-stack-i9",
+  "bench-factorial-v5-i9",
+  "bench-front-ranks-adopt-i9",
+  "bench-inmem-lent-gap-i9",
+  "bench-inmem-lifecycle-i9",
+  "bench-interval-rle1-tilecrc-i9",
+  "bench-lf-stop-distance-i9",
+  "bench-long-visit-pmu-i9",
+  "bench-low-thread-worker-only-i9",
+  "bench-one-construction-i9",
+  "bench-output-reuse-i9",
+  "bench-p-fused-z-0540-i9",
+  "bench-packed-quantum-uninit-spell-i9",
+  "bench-par-fused-i9",
+  "bench-pipeline-levers",
+  "bench-project-rle1-crc-direct-i9",
+  "bench-recalibrate-0533",
+  "bench-recalibrate-0535",
+  "bench-recalibrate-0535-retuned",
+  "bench-recalibrate-0537-retuned",
+  "bench-recency-buckets-i9",
+  "bench-release-0535-apis",
+  "bench-release-0535-apis-r2",
+  "bench-release-0538-text-8t-i9",
+  "bench-release-0541-wikidata-2t-i9",
+  "bench-release-decode-parallel-guards",
+  "bench-retained-rank-breadth-i9",
+  "bench-retained-rank-stack-i9",
+  "bench-retained-rank-stack-x4-default-i9",
+  "bench-scanner-input-window-i9",
+  "bench-scanner-input-window-text-i9",
+  "bench-scanner-window-composition-i9",
+  "bench-settled-front-ranks-adopt-i9",
+  "bench-spell-long-fresh-i9",
+  "bench-split-flatq-i9",
+  "bench-strip-constructor-lb64-i9",
+  "bench-ten-worker-memory-traffic-i9",
+  "bench-wide-symbol-front-i9",
+  "bench-worker-kernel-stack-i9"
+ ]
+}
