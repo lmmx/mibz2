@@ -70,7 +70,7 @@ nothing of Wikidata ([history](background/history.md)).
   functions, and levers tried.
 - [How it works](concepts/how-it-works.md): threads, Open's eight-stage pipeline,
   deferred direct placement, fallback walks, and SIMD kernels.
-- [Benchmarks](benchmarks/index.md): master's figures over its commits, and mibz2 against
+- [Benchmarks](benchmarks/index.md): the latest release's speed, every release's, and mibz2 against
   the other bzip2 decoders.
 - [Reference](reference/index.md): the Python API, and the Rust API on docs.rs.
 - [Swarm health](health/index.md): the live condition of the agent swarm that develops
