@@ -244,7 +244,7 @@ Loading the measured sweeps…
 
 The walk is about 53–60% of a decode, so a walk change moves the whole decoder by less.
 Whole-decoder figures come only from the CI benchmark: paired rounds of a pull request's
-head against its base on one runner ([methodology](../benchmarks/index.md)). The walk's
+head against its base on one runner ([methodology](../benchmarks/ci.md)). The walk's
 changes, on the Wikidata blocks (wall time, head over base, with its 95% interval; −
 is faster):
 
@@ -257,8 +257,8 @@ is faster):
 | the shared-offset walk (#37) | −10.3% (−10.6%, −10.0%) | −9.1% (−12.2%, −5.9%) | [#37](https://github.com/lmmx/mibz2/pull/37), its first run (EPYC 9V74); its last, on a Xeon 6973P-C: −5.8% (−7.3%, −4.2%) and −2.7% (−4.1%, −1.3%) |
 
 Each row is its own runner and its own base, so the rows don't add up. Master's figures
-over its commits are on the [History](../benchmarks/history.md) page, and mibz2 beside
-the other bzip2 decoders on [Alternatives](../benchmarks/alternatives.md).
+over its commits are on the [Release history](../benchmarks/history.md) page, and mibz2 beside
+the other bzip2 decoders on [Competitor comparison](../benchmarks/alternatives.md).
 
 ## The picture, term by term {#term-by-term}
 

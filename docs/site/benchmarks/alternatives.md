@@ -5,7 +5,7 @@ hide:
   - toc
 ---
 
-# Alternatives
+# Competitor comparison
 
 How fast does each bzip2 decoder unpack the same file, given the same number of workers?
 
@@ -26,20 +26,10 @@ decoders took turns within each round.
 Four decoders have one thread only: libbzip2, libbz2-rs, bz2ngrs and bz2ng. They are ranked at 1
 worker and nowhere else, and the chart draws them as dashed levels.
 
-## On CI runners { #competitors-on-ci }
+**On CI:** all ten decoders are also compared on master's latest commit, on a shared runner at up to 4
+threads. Those are separate measurements, on [CI evidence](ci.md#competitors-on-ci).
 
-These are separate measurements of master's latest commit, on a shared 4-CPU virtual machine, at
-1, 2 and 4 threads. They can't be read against the i9's figures above.
-
-<div id="alternatives-hero" data-src="../../assets/alternatives.json" markdown>
-Loading the chart…
-</div>
-
-On a shared CI runner: mibz2 beside other bzip2 decoders on master's latest recorded commit, decoded in the
-same rounds on one runner ([methodology](index.md)). A ratio above 1× is the alternative
-taking longer (or more memory) than mibz2: there, mibz2 is faster. These are
-decoder-level results; end-to-end pipeline results are in
-[wikidata-pq's tracker](https://lmmx.github.io/wikidata-pq/guide/bench-history/).
+## What each decoder is
 
 | decoder | what runs | threads |
 |---|---|---|
@@ -52,23 +42,3 @@ decoder-level results; end-to-end pipeline results are in
 | libbz2-rs | libbz2-rs-sys, the pure-Rust port of libbzip2, through the `bzip2` crate 0.6 | single-threaded |
 | bz2ngrs | Softleif's safe-Rust port of bz2-ng, at a pinned commit: `DecompressReader` | single-threaded (one thread a stream) |
 | bz2ng | bz2-ng's C, at a pinned commit: its `bzip2 -dc`, read through a pipe (the reference bz2ngrs ports) | single-threaded |
-
-**Single-threaded decoders run at 1 thread only.** libbzip2, libbz2-rs, bz2ngrs and
-bz2ng have no thread count, so they never decode on 4 threads. At 4 threads, their figures are
-their 1-thread runs against mibz2's at 4 threads: in the chart, hollow points with
-dashed whiskers, under "single-threaded (1 thread)"; in the tables, marked ¹.
-
-**mibz2's inverse BWT against bz2ngrs's and libsais's.** Below the decoders' tables, the
-kernels run on the same Wikidata blocks, with the build, the walk and the output's assembly
-timed apart where a kernel allows it. libsais 2.12.1 (Ilya Grebnov) is the fastest inverse
-BWT measured here. It is a library of BWT algorithms, not a bzip2 decoder, so it appears in
-that table only, never in the chart. Its build and walk happen inside one call, so it
-shows a total. bz2ngrs and mibz2 store the same successor link in each 32-bit entry, but a
-different byte beside it: bz2ngrs the row's first-column byte, mibz2 its last-column
-byte (lbzip2's packing). The table says which phase a whole-decoder difference comes
-from ([the study](https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-29-bz2ngrs.md)).
-
-Not included: `bzip2 -dc` and Python's `bz2` module, which are libbzip2 itself (its arm
-stands for them); and bz2k, mibz2's own prototype, which it replaced.
-
---8<-- "docs/generated/alternatives.md"

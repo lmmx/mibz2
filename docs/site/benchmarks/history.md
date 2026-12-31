@@ -5,14 +5,14 @@ hide:
   - toc
 ---
 
-# History
+# Release history
 
 <div id="bench-hero" data-ws="../../assets/release-scaling.json" data-notes="../../assets/release-notes.json">
 Loading the chart…
 </div>
 
-The chart at the top offers two views: **CI, merge by merge** (GitHub runners, up to 4 threads)
-and **Release scaling** (workstation comparisons across releases). Under **Release scaling**,
+The chart at the top offers two views: **Release scaling** (every release on one i9, up to 20
+threads), which opens first, and **CI, merge by merge** (GitHub runners, up to 4 threads). Under **Release scaling**,
 choose the API (**Streaming reader**, **Whole-output `decode_parallel`**, or **In-memory reader**),
 then the compatible corpus, placement or timing boundary, delivery method, and release. Every
 multi-release API defaults to **All releases**, overlaying compatible release curves on shared axes

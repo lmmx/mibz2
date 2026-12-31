@@ -3,6 +3,24 @@
 {#- Link previews (Open Graph, Twitter): the page's title and description, and its card,
     the front-matter `image` or the site's default (docs/scripts/social_cards.py makes
     both). -#}
+{#- The benchmark pages' own tabs, above each one's title: the same five on every page, in
+    sight on a phone too, where the site's navigation is behind a drawer. -#}
+{% block content %}
+  {%- if page.url is startingwith("benchmarks/") %}
+  <nav class="bn-bar" aria-label="Benchmarks">
+    {%- for path, label in [
+      ("benchmarks/", "Latest release"),
+      ("benchmarks/history/", "Release history"),
+      ("benchmarks/alternatives/", "Competitor comparison"),
+      ("benchmarks/performance-model/", "Performance model"),
+      ("benchmarks/ci/", "CI evidence"),
+    ] %}
+    <a href="{{ path | url }}"{% if page.url == path %} aria-current="page"{% endif %}>{{ label }}</a>
+    {%- endfor %}
+  </nav>
+  {%- endif %}
+  {{ super() }}
+{% endblock %}
 {% block extrahead %}
   {#- Safari and iOS turn long digit runs into telephone links: the comment IDs on the
       "Behind the scenes" page, and figures elsewhere, are not phone numbers. -#}

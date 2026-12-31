@@ -19,7 +19,7 @@
   const SLOTS = 4; // categorical slots (bench.css: --bh-s1..s4), then muted
   let state = {
     metric: "mb_s", threads: "all", cpu: null,
-    tCorpus: "wikidata", tThreads: "4", tFig: "wall", tView: "ci", tScale: "rel",
+    tCorpus: "wikidata", tThreads: "4", tFig: "wall", tView: "scaling", tScale: "rel",
     rsApi: "streaming",
     wsRun: "all", wsCorpus: "wikidata", wsScale: "abs", wsLinT: null,
     dpCorpus: "wikidata-x4", dpTiming: "whole", dpPlacement: "Unrestricted",
@@ -45,9 +45,26 @@
       state.tView = "scaling";
       state.rsApi = "in_memory";
     } else if (state.tView !== "ci" && state.tView !== "scaling") {
-      state.tView = "ci";
+      state.tView = "scaling";
     }
   } catch (e) { /* (no storage: the defaults) */ }
+
+  // A link can name the view it opens (history/?view=in_memory, from the Benchmarks page's
+  // latest i9 figures): that API's every release, in absolute MB/s, over any remembered choice.
+  // It is not remembered itself, and the first choice made on the page drops it from the address.
+  function linkedView() {
+    const view = new URLSearchParams(location.search).get("view");
+    if (view === "ci") state.tView = "ci";
+    if (!["streaming", "decode_parallel", "in_memory"].includes(view)) return;
+    Object.assign(state, {
+      tView: "scaling", rsApi: view,
+      ...{
+        streaming: { wsRun: "all", wsCorpus: "wikidata", wsScale: "abs" },
+        decode_parallel: { dpRun: "all", x4Run: "all", dpCorpus: "wikidata-x4", dpPlacement: "Unrestricted", dpScale: "abs" },
+        in_memory: { imRun: "all", imCorpus: "wikidata-x4", imArm: "inmem_lent", imScale: "abs" },
+      }[view],
+    });
+  }
 
   const el = (tag, attrs = {}, parent = null, ns = null) => {
     const e = ns ? document.createElementNS(ns, tag) : document.createElement(tag);
@@ -332,6 +349,7 @@
 
     const change = (set, value, id) => {
       set(value);
+      if (new URLSearchParams(location.search).has("view")) history.replaceState(history.state, "", location.pathname + location.hash);
       try { localStorage.setItem("mibz2-bench", JSON.stringify(state)); } catch (e) { /* no storage */ }
       trajectory(data, root);
       host.querySelector(`[data-hero-id="${id}"]`)?.focus({ preventScroll: true });
@@ -363,7 +381,7 @@
     };
 
     const topViews = [["ci", "CI, merge by merge"]];
-    if (apis.length) topViews.push(["scaling", "Release scaling"]);
+    if (apis.length) topViews.unshift(["scaling", "Release scaling"]);
     if (!topViews.some(([id]) => id === state.tView)) state.tView = "ci";
     makeSeg(topRow, "View", topViews, state.tView, (v) => (state.tView = v), { bare: true });
 
@@ -2612,7 +2630,7 @@
     const metric = CMP_METRICS.find((m) => m[0] === state.cmpMetric);
     const save = () => { try { localStorage.setItem("mibz2-bench", JSON.stringify(state)); } catch (e) { /* (none) */ } };
     const head = el("div", { class: "bh-hero-head" }, box);
-    el("h2", { class: "bh-hero-title", id: "every-alternative", text: "mibz2 and its alternatives, now" }, head);
+    el("h2", { class: "bh-hero-title", id: "every-alternative", text: "mibz2 and its competitors, now" }, head);
     const bar = el("div", { class: "bh-hero-bar" }, head);
     const seg = (label, opts, value, set, id) => {
       const g = el("div", { class: "bh-seg", role: "radiogroup", "aria-label": label }, bar);
@@ -2649,7 +2667,7 @@
     const narrow = W < 560;
     const step = narrow ? 11 : 12; // (between one decoder's point and the next in a row)
     const rowH = Math.max(narrow ? 34 : 38, others.length * step + 14);
-    const M = { l: narrow ? 92 : 190, r: 18, t: 26, b: 34 };
+    const M = { l: narrow ? 92 : 190, r: narrow ? 46 : 18, t: 26, b: 34 }; // (r: a phone's last label fits)
     const H = M.t + M.b + rows.length * rowH;
     const x = (v) => M.l + ((Math.log(v) - L0) * (W - M.l - M.r)) / (L1 - L0);
     const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": `Each alternative's ${metric[1]} over mibz2's, per corpus, at ${state.cmpThreads} threads` }, body);
@@ -2782,6 +2800,7 @@
     watchScheme();
     const root = document.getElementById("bench-history");
     if (root) {
+      linkedView();
       fetch(root.dataset.src)
         .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
         .then((d) => {

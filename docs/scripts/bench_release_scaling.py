@@ -13,7 +13,9 @@ Writes, for each run, newest first:
 - docs/generated/release-scaling.md, included by the History page: per corpus, each arm's
   median wall and, against the reference arm, the geometric mean of the rounds' paired wall
   ratios with its 95% interval. Arms whose outputs differ from the reference's are named.
-  With no runs, it says none is recorded yet.
+  With no runs, it says none is recorded yet;
+- docs/generated/latest-i9.md, included by the Benchmarks landing page: each API's newest
+  figure at 10 threads, linked to its curves (latest_i9()).
 
 The asset's `lineage` section is every release against every other, inferred from the
 pairwise runs without re-running old releases (lineage()): lbzip2 is the same in every run,
@@ -44,6 +46,8 @@ DP_OUT = ROOT / "docs" / "generated" / "release-decode-parallel.md"
 # reference (BzReader::parallel over the same bytes), recorded apart from both: bench/in_memory.py
 IM_RUNS = ROOT / "bench" / "release-in-memory"
 IM_OUT = ROOT / "docs" / "generated" / "release-in-memory.md"
+# the Benchmarks landing page's tiles (index.md): the newest i9 record of each API
+LATEST_OUT = ROOT / "docs" / "generated" / "latest-i9.md"
 IM_ARMS = {"inmem_lent": "parallel_in_memory, lent", "inmem": "parallel_in_memory, Read",
            "mem_lent": "BzReader::parallel, lent", "mem": "BzReader::parallel, Read"}
 
@@ -604,6 +608,67 @@ def x4_data(records: list[dict]) -> dict:
     return {"runs": runs, "groups": groups}
 
 
+LATEST_THREADS = "10"  # the i9-10900K's core count, and a count every release recipe measures
+
+
+def _throughput(c: list[float]) -> str:
+    """A throughput change [%, lo, hi], in words."""
+    return f"{c[0]:+.1f}% throughput (95%: {c[1]:+.1f}% to {c[2]:+.1f}%)".replace("-", "\u2212")
+
+
+def _from_wall(c: list[float]) -> list[float]:
+    """A paired wall change [%, lo, hi], as the throughput change it means."""
+    return [100 * (1 / (1 + v / 100) - 1) for v in (c[0], c[2], c[1])]
+
+
+def latest_i9(data: dict) -> str:
+    """The landing page's tiles: for each API, its newest record at 10 threads on Wikidata.
+
+    Each figure is a recorded one, with the comparison its own run made (never one between
+    runs), and links to that API's curves (bench.js reads the query). The three have different
+    timing boundaries, so each says what its clock covers. "" with nothing recorded.
+    """
+    t, tiles = LATEST_THREADS, []
+
+    def tile(view, name, corpus, mbps, release, date, against, clock):
+        tiles.append(
+            f'<a class="bn-tile" href="history.md?view={view}">'
+            f'<span class="bn-tile-name">{name}</span>'
+            f'<span class="bn-tile-figure">{mbps / 1000:.2f} <small>GB/s</small></span>'
+            f'<span class="bn-tile-what">{release} \u00b7 {corpus} \u00b7 {t} threads \u00b7 {date}</span>'
+            f'<span class="bn-tile-against">{against}</span>'
+            f'<span class="bn-tile-clock">{clock}</span>'
+            f'<span class="bn-tile-go">See every release</span></a>'
+        )
+
+    im = next((r for r in data["in_memory"]["runs"] if r["kind"] == "release"
+               and r["corpora"].get("wikidata-x4", {}).get("mbps", {}).get("inmem_lent", {}).get(t)), None)
+    if im:
+        c = im["corpora"]["wikidata-x4"]
+        change = c["change"].get("lent", {}).get(t)
+        tile("in_memory", "In-memory reader", "Wikidata \u00d74", c["mbps"]["inmem_lent"][t], im["release"], im["date"],
+             f"{_throughput(_from_wall(change))} against <code>BzReader::parallel</code>" if change else "",
+             "Clock: building the reader and delivering every byte, lent.")
+    x4 = next((r for r in data["decode_parallel_x4"]["runs"] if r["placement"] == "Unrestricted" and t in r["cells"]), None)
+    if x4:
+        cell = x4["cells"][t]
+        tile("decode_parallel", "Whole-output <code>decode_parallel</code>", "Wikidata \u00d74",
+             cell["points"][x4["new"]]["mb"], x4["new"], x4["date"],
+             f"{_throughput(cell['relative'])} against {x4['old']}",
+             "Clock: the call alone, returning one buffer.")
+    ws = next((r for r in data["runs"] if r["corpora"].get("wikidata", {}).get("mbps", {}).get(r["ref"], {}).get(t)), None)
+    if ws:
+        c = ws["corpora"]["wikidata"]
+        anchor = next((a for a in ws["arms"] if a.startswith("lbzip2")), None)
+        base = c["mbps"].get(anchor, {}).get(t)
+        tile("streaming", "Streaming reader", "Wikidata \u00d71", c["mbps"][ws["ref"]][t], ws["ref"], ws["date"],
+             f"{anchor}, in the same rounds: {base / 1000:.2f} GB/s" if base else "",
+             "Clock: opening the file to reading the last byte.")
+    if not tiles:
+        return "No i9 release run is recorded yet.\n"
+    return '<div class="bn-tiles">\n' + "\n".join(tiles) + "\n</div>\n"
+
+
 def main() -> None:
     dirs = newest_first([p for p in RUNS.glob("*/") if (p / "meta.json").exists()]) if RUNS.exists() else []
     OUT.parent.mkdir(parents=True, exist_ok=True)
@@ -611,11 +676,13 @@ def main() -> None:
     im = [im_data(d) for d in im_records()]
     IM_OUT.write_text("\n\n".join(im_section(r) for r in im) + "\n" if im
                       else "No in-memory reader record is recorded yet.\n")
-    ASSET.write_text(json.dumps({"runs": [run_data(d) for d in dirs], "lineage": lineage(dirs),
-                                 "decode_parallel": {"runs": dp, "lineage": dp_lineage(dp) if dp else []},
-                                 "in_memory": {"runs": im},
-                                 "decode_parallel_x4": x4_data(record_release_x4.recorded())},
-                                separators=(",", ":"), allow_nan=False))
+    data = {"runs": [run_data(d) for d in dirs], "lineage": lineage(dirs),
+            "decode_parallel": {"runs": dp, "lineage": dp_lineage(dp) if dp else []},
+            "in_memory": {"runs": im},
+            "decode_parallel_x4": x4_data(record_release_x4.recorded())}
+    asset = json.dumps(data, separators=(",", ":"), allow_nan=False)
+    ASSET.write_text(asset)
+    LATEST_OUT.write_text(latest_i9(json.loads(asset)))
     if not dirs:
         OUT.write_text("No release-scaling run is recorded yet.\n")
     else:
