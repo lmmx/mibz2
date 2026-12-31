@@ -20,6 +20,11 @@ other. There is no command-line comparison: mibz2 is a library and ships no prog
 lbzip2, indexed_bzip2 and bz2ng run as separate programs, and the harness adds up to 10 ms to their
 streaming times on Wikidata. That is at most about 2% of lbzip2's time, and always in mibz2's favour.
 
+Up to 10 workers, each decoder is held to one CPU a worker, each on a core of its own. Above 10 it may
+use the whole machine. That matters most to mibz2's whole output: its fastest route needs both
+hardware threads of every core, so it starts only above 10 workers here. Run without that limit,
+mibz2 can take it at 10 workers too.
+
 In the matrix, each square is mibz2's throughput against the **fastest other decoder** in that
 test, given the same number of workers. Grey means that the 95% interval can't separate them. A
 clear lead is an interval wholly above the rival's throughput and at least 5% on average. A matched

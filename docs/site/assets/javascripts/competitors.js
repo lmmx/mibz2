@@ -253,7 +253,7 @@
       svg("text", { x: (M.l + x(MAX_WORKERS)) / 2, y: y0 + 27, class: "cp-axis", "text-anchor": "middle", text: "Requested workers" }, s);
       const counts = measured(state.contract);
       const said = counts.length === MAX_WORKERS ? "every count from 1 to 20" : `${counts.slice(0, -1).join(", ")} and ${counts.at(-1)} workers`;
-      el("p", { class: "cp-caption", text: `Measured at ${said}, where the markers are; the lines only join them. ${narrow ? `Headline figures are at ${plural(head, "worker")}. ` : ""}Every panel has the same ${m.unit} scale, so its height is its own maximum. Areas overlap from zero and are never added.${missing.length ? ` Not run yet: ${missing.map((c) => c.label).join(", ")}.` : ""}` }, chartHost);
+      el("p", { class: "cp-caption", text: `Measured at ${said}, where the markers are; the lines only join them. ${narrow ? `Headline figures are at ${plural(head, "worker")}. ` : ""}Every panel has the same ${m.unit} scale, so its height is its own maximum. Areas overlap from zero and are never added.${state.contract === "whole" && counts.some((t) => t > data.cores) ? ` The step above ${data.cores} workers is the setup, not scaling: up to ${data.cores}, each worker is held to a core of its own, and mibz2's fastest route needs the whole machine.` : ""}${missing.length ? ` Not run yet: ${missing.map((c) => c.label).join(", ")}.` : ""}` }, chartHost);
       highlight();
     }
 
