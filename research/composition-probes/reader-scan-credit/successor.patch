@@ -40,7 +40,7 @@
              Ok(CompactEvent::Block {
 --- a/src/stream.rs
 +++ b/src/stream.rs
-@@ -59,6 +59,141 @@
+@@ -59,6 +59,143 @@
  const LOOKAHEAD: usize = 1 << 20;
  const MAX_ITEM: usize = 64 << 20;
  
@@ -136,15 +136,17 @@
 +        self.hits.clear();
 +        let end = crate::pooled::last_probe(data.len().min(LIMIT));
 +        crate::pooled::find_blocks(data, 0, end, &mut self.hits);
-+        let [here, next, rest @ ..] = self.hits.as_slice() else {
-+            return None;
-+        };
-+        if *here != at % 8 || *next < 4096 || rest.len() > 32 {
++        if self.hits.first() != Some(&(at % 8)) || self.hits.len() > 34 {
 +            return None;
 +        }
++        // The current item may itself be tiny. Give the local lane at
++        // least one sizeable span before assigning the next to the helper.
++        let first = self.hits.windows(2).position(|p| p[1] - p[0] >= 4096)?;
++        let next = self.hits[first + 1];
++        let rest = &self.hits[first + 2..];
 +        // Keep parsing intervening short items on this thread. Every
 +        // hint, including one beyond EOS, must still meet the exact chain.
-+        let mut target = *next;
++        let mut target = next;
 +        let mut limit = None;
 +        for &following in rest {
 +            if following - target >= 4096 {
@@ -182,7 +184,7 @@
  pub struct Scanner<S> {
      src: S,
      /// the next item's first bit
-@@ -218,7 +353,15 @@
+@@ -218,7 +355,15 @@
  
      /// Compact `u8` twin of [`Scanner::next`], decoding into a recycled [`SymBuf`] and
      /// preserving its capacity across concatenated streams.
@@ -199,7 +201,7 @@
          loop {
              match self.state {
                  State::Done => return Ok(CompactEvent::Done),
-@@ -264,30 +407,38 @@
+@@ -264,30 +409,38 @@
                      };
                      let base = at / 8;
                      let (data, eof) = self.src.view(base, self.lookahead).map_err(err)?;

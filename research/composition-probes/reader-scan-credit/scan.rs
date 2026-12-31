@@ -12,14 +12,26 @@ fn main() {
                 let mut ahead = enabled.then(Ahead::default);
                 let mut buf = block::SymBuf::default();
                 let (mut blocks, mut syms, mut check) = (0, 0, 0u64);
-                while let CompactEvent::Block { index, bit, end, level, stream, symbols } =
-                    scan.next_ahead(buf, ahead.as_mut()).unwrap()
+                while let CompactEvent::Block {
+                    index,
+                    bit,
+                    end,
+                    level,
+                    stream,
+                    symbols,
+                } = scan.next_ahead(buf, ahead.as_mut()).unwrap()
                 {
                     buf = symbols.syms;
                     blocks += 1;
                     syms += buf.bytes.len();
-                    check = check.rotate_left(7) ^ index ^ bit ^ end ^ stream ^ level as u64
-                        ^ symbols.crc as u64 ^ symbols.orig_ptr as u64;
+                    check = check.rotate_left(7)
+                        ^ index
+                        ^ bit
+                        ^ end
+                        ^ stream
+                        ^ level as u64
+                        ^ symbols.crc as u64
+                        ^ symbols.orig_ptr as u64;
                     std::hint::black_box(&buf);
                 }
                 let hits = ahead.as_ref().map_or(0, |a| a.accepted);
