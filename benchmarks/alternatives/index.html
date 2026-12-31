@@ -66,25 +66,25 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=e625ac3f5cc2">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=732068d5ca6a">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=e625ac3f5cc2">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=732068d5ca6a">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=e625ac3f5cc2">
+      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=732068d5ca6a">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=e625ac3f5cc2">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=732068d5ca6a">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=e625ac3f5cc2">
+      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=732068d5ca6a">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=e625ac3f5cc2">
+      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=732068d5ca6a">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=e625ac3f5cc2">
+      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=732068d5ca6a">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/perf-model.css?v=e625ac3f5cc2">
+      <link rel="stylesheet" href="../../assets/stylesheets/perf-model.css?v=732068d5ca6a">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/competitors.css?v=e625ac3f5cc2">
+      <link rel="stylesheet" href="../../assets/stylesheets/competitors.css?v=732068d5ca6a">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=e625ac3f5cc2">
+      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=732068d5ca6a">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -5245,11 +5245,11 @@
 <p>How fast does each bzip2 decoder unpack the same file, given the same number of workers?</p>
 <h2 id="i9-competitors">On the i9<a class="headerlink" href="#i9-competitors" title="Permanent link">&para;</a></h2>
 <div class="cp">
-<p class="cp-source">mibz2 0.5.41 beside lbzip2 2.5 · Intel Core i9-10900K, 10 cores, 20 threads · 30 December 2026 · <a href="https://github.com/lmmx/mibz2/tree/master/bench/release-scaling/2026-12-30-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.41">records</a></p>
+<p class="cp-source">mibz2 0.5.42 beside lbzip2 2.5 · Intel Core i9-10900K, 10 cores, 20 threads · 31 December 2026 · <a href="https://github.com/lmmx/mibz2/tree/master/bench/release-scaling/2026-12-31-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.42">records</a></p>
 <p class="cp-note"><strong>Only lbzip2 has been timed beside mibz2 on this machine so far</strong>, streaming one file at eight worker counts. The other decoders, the other files and whole output are next, at every count from 1 to 20. Until then they show as not run, and <a href="../ci/#competitors-on-ci">CI's runs</a> compare all ten decoders.</p>
 <h3 class="cp-title"><i class="cp-logo"></i>Scaling against alternatives</h3>
 <div id="i9-scaling" data-src="../../assets/competitors.json">The scaling chart needs JavaScript. Its figures are in the records above.</div>
-<div class="cp-matrix" style="--cols:8;--narrow:4" role="table" aria-label="mibz2 0.5.41 against the fastest other decoder in each test">
+<div class="cp-matrix" style="--cols:8;--narrow:4" role="table" aria-label="mibz2 0.5.42 against the fastest other decoder in each test">
 <div class="cp-mrow cp-mhead" role="row"><span role="columnheader"><span class="cp-sr">Test</span></span>
 <span role="columnheader" class="cp-col"><a href="#i9-bars" data-workers="1"><b>1 worker</b><strong class="cp-pos">1/1 clear lead</strong><small>1/1 matched win</small></a></span>
 <span role="columnheader" class="cp-col cp-wide"><a href="#i9-bars" data-workers="2"><b>2 workers</b><strong class="cp-pos">1/1 clear lead</strong><small>1/1 matched win</small></a></span>
@@ -5262,14 +5262,14 @@
 </div>
 <div class="cp-mgroup" role="row"><span role="rowheader">Streaming</span></div>
 <div class="cp-mrow" role="row"><span class="cp-mlabel" role="rowheader">Wikidata JSON 210 MB</span>
-<span role="cell" class="cp-col"><a class="cp-cell cp-pos" style="--a:100%" href="#i9-bars" data-contract="stream" data-corpus="wikidata" data-workers="1"><strong>+1,094%</strong><b>#1 / 2</b><small class="cp-lbzip2"><i>vs </i>lbzip2</small></a></span>
-<span role="cell" class="cp-col cp-wide"><a class="cp-cell cp-pos" style="--a:100%" href="#i9-bars" data-contract="stream" data-corpus="wikidata" data-workers="2"><strong>+1,015%</strong><b>#1 / 2</b><small class="cp-lbzip2"><i>vs </i>lbzip2</small></a></span>
-<span role="cell" class="cp-col"><a class="cp-cell cp-pos" style="--a:100%" href="#i9-bars" data-contract="stream" data-corpus="wikidata" data-workers="4"><strong>+960%</strong><b>#1 / 2</b><small class="cp-lbzip2"><i>vs </i>lbzip2</small></a></span>
-<span role="cell" class="cp-col cp-wide"><a class="cp-cell cp-pos" style="--a:100%" href="#i9-bars" data-contract="stream" data-corpus="wikidata" data-workers="8"><strong>+1,172%</strong><b>#1 / 2</b><small class="cp-lbzip2"><i>vs </i>lbzip2</small></a></span>
-<span role="cell" class="cp-col"><a class="cp-cell cp-pos" style="--a:100%" href="#i9-bars" data-contract="stream" data-corpus="wikidata" data-workers="10"><strong>+1,190%</strong><b>#1 / 2</b><small class="cp-lbzip2"><i>vs </i>lbzip2</small></a></span>
-<span role="cell" class="cp-col cp-wide"><a class="cp-cell cp-pos" style="--a:100%" href="#i9-bars" data-contract="stream" data-corpus="wikidata" data-workers="12"><strong>+1,023%</strong><b>#1 / 2</b><small class="cp-lbzip2"><i>vs </i>lbzip2</small></a></span>
-<span role="cell" class="cp-col cp-wide"><a class="cp-cell cp-pos" style="--a:100%" href="#i9-bars" data-contract="stream" data-corpus="wikidata" data-workers="16"><strong>+986%</strong><b>#1 / 2</b><small class="cp-lbzip2"><i>vs </i>lbzip2</small></a></span>
-<span role="cell" class="cp-col"><a class="cp-cell cp-pos" style="--a:100%" href="#i9-bars" data-contract="stream" data-corpus="wikidata" data-workers="20"><strong>+960%</strong><b>#1 / 2</b><small class="cp-lbzip2"><i>vs </i>lbzip2</small></a></span>
+<span role="cell" class="cp-col"><a class="cp-cell cp-pos" style="--a:100%" href="#i9-bars" data-contract="stream" data-corpus="wikidata" data-workers="1"><strong>+1,086%</strong><b>#1 / 2</b><small class="cp-lbzip2"><i>vs </i>lbzip2</small></a></span>
+<span role="cell" class="cp-col cp-wide"><a class="cp-cell cp-pos" style="--a:100%" href="#i9-bars" data-contract="stream" data-corpus="wikidata" data-workers="2"><strong>+1,028%</strong><b>#1 / 2</b><small class="cp-lbzip2"><i>vs </i>lbzip2</small></a></span>
+<span role="cell" class="cp-col"><a class="cp-cell cp-pos" style="--a:100%" href="#i9-bars" data-contract="stream" data-corpus="wikidata" data-workers="4"><strong>+998%</strong><b>#1 / 2</b><small class="cp-lbzip2"><i>vs </i>lbzip2</small></a></span>
+<span role="cell" class="cp-col cp-wide"><a class="cp-cell cp-pos" style="--a:100%" href="#i9-bars" data-contract="stream" data-corpus="wikidata" data-workers="8"><strong>+1,182%</strong><b>#1 / 2</b><small class="cp-lbzip2"><i>vs </i>lbzip2</small></a></span>
+<span role="cell" class="cp-col"><a class="cp-cell cp-pos" style="--a:100%" href="#i9-bars" data-contract="stream" data-corpus="wikidata" data-workers="10"><strong>+1,198%</strong><b>#1 / 2</b><small class="cp-lbzip2"><i>vs </i>lbzip2</small></a></span>
+<span role="cell" class="cp-col cp-wide"><a class="cp-cell cp-pos" style="--a:100%" href="#i9-bars" data-contract="stream" data-corpus="wikidata" data-workers="12"><strong>+1,035%</strong><b>#1 / 2</b><small class="cp-lbzip2"><i>vs </i>lbzip2</small></a></span>
+<span role="cell" class="cp-col cp-wide"><a class="cp-cell cp-pos" style="--a:100%" href="#i9-bars" data-contract="stream" data-corpus="wikidata" data-workers="16"><strong>+980%</strong><b>#1 / 2</b><small class="cp-lbzip2"><i>vs </i>lbzip2</small></a></span>
+<span role="cell" class="cp-col"><a class="cp-cell cp-pos" style="--a:100%" href="#i9-bars" data-contract="stream" data-corpus="wikidata" data-workers="20"><strong>+962%</strong><b>#1 / 2</b><small class="cp-lbzip2"><i>vs </i>lbzip2</small></a></span>
 </div>
 <div class="cp-mrow" role="row"><span class="cp-mlabel" role="rowheader">Source text</span>
 <span class="cp-cell cp-none cp-span" role="cell">not run</span></div>
@@ -5540,29 +5540,29 @@ threads. Those are separate measurements, on <a href="../ci/#competitors-on-ci">
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=e625ac3f5cc2"></script>
+        <script src="../../assets/javascripts/bench.js?v=732068d5ca6a"></script>
       
-        <script src="../../assets/javascripts/couriers.js?v=e625ac3f5cc2"></script>
+        <script src="../../assets/javascripts/couriers.js?v=732068d5ca6a"></script>
       
-        <script src="../../assets/javascripts/film.js?v=e625ac3f5cc2"></script>
+        <script src="../../assets/javascripts/film.js?v=732068d5ca6a"></script>
       
-        <script src="../../assets/javascripts/blog.js?v=e625ac3f5cc2"></script>
+        <script src="../../assets/javascripts/blog.js?v=732068d5ca6a"></script>
       
-        <script src="../../assets/javascripts/announce.js?v=e625ac3f5cc2"></script>
+        <script src="../../assets/javascripts/announce.js?v=732068d5ca6a"></script>
       
-        <script src="../../assets/javascripts/frontier.js?v=e625ac3f5cc2"></script>
+        <script src="../../assets/javascripts/frontier.js?v=732068d5ca6a"></script>
       
-        <script src="../../assets/javascripts/observatory.js?v=e625ac3f5cc2"></script>
+        <script src="../../assets/javascripts/observatory.js?v=732068d5ca6a"></script>
       
-        <script src="../../assets/javascripts/health.js?v=e625ac3f5cc2"></script>
+        <script src="../../assets/javascripts/health.js?v=732068d5ca6a"></script>
       
-        <script src="../../assets/javascripts/perf-model.js?v=e625ac3f5cc2"></script>
+        <script src="../../assets/javascripts/perf-model.js?v=732068d5ca6a"></script>
       
-        <script src="../../assets/javascripts/competitors.js?v=e625ac3f5cc2"></script>
+        <script src="../../assets/javascripts/competitors.js?v=732068d5ca6a"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../../assets/javascripts/katex.js?v=e625ac3f5cc2"></script>
+        <script src="../../assets/javascripts/katex.js?v=732068d5ca6a"></script>
       
     
   </body>

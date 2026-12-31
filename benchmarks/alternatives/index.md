@@ -4,7 +4,7 @@ How fast does each bzip2 decoder unpack the same file, given the same number of 
 
 ## On the i9
 
-mibz2 0.5.41 beside lbzip2 2.5 · Intel Core i9-10900K, 10 cores, 20 threads · 30 December 2026 · [records](<https://github.com/lmmx/mibz2/tree/master/bench/release-scaling/2026-12-30-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.41>)
+mibz2 0.5.42 beside lbzip2 2.5 · Intel Core i9-10900K, 10 cores, 20 threads · 31 December 2026 · [records](<https://github.com/lmmx/mibz2/tree/master/bench/release-scaling/2026-12-31-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.42>)
 
 **Only lbzip2 has been timed beside mibz2 on this machine so far**, streaming one file at eight worker counts. The other decoders, the other files and whole output are next, at every count from 1 to 20. Until then they show as not run, and [CI's runs](<https://lmmx.github.io/mibz2/benchmarks/ci/#competitors-on-ci>) compare all ten decoders.
 
@@ -16,7 +16,7 @@ Test [**1 worker****1/1 clear lead**1/1 matched win](<#i9-bars>) [**2 workers***
 
 Streaming
 
-Wikidata JSON 210 MB [**\+1,094%****\#1 / 2***vs* lbzip2](<#i9-bars>) [**\+1,015%****\#1 / 2***vs* lbzip2](<#i9-bars>) [**\+960%****\#1 / 2***vs* lbzip2](<#i9-bars>) [**\+1,172%****\#1 / 2***vs* lbzip2](<#i9-bars>) [**\+1,190%****\#1 / 2***vs* lbzip2](<#i9-bars>) [**\+1,023%****\#1 / 2***vs* lbzip2](<#i9-bars>) [**\+986%****\#1 / 2***vs* lbzip2](<#i9-bars>) [**\+960%****\#1 / 2***vs* lbzip2](<#i9-bars>)
+Wikidata JSON 210 MB [**\+1,086%****\#1 / 2***vs* lbzip2](<#i9-bars>) [**\+1,028%****\#1 / 2***vs* lbzip2](<#i9-bars>) [**\+998%****\#1 / 2***vs* lbzip2](<#i9-bars>) [**\+1,182%****\#1 / 2***vs* lbzip2](<#i9-bars>) [**\+1,198%****\#1 / 2***vs* lbzip2](<#i9-bars>) [**\+1,035%****\#1 / 2***vs* lbzip2](<#i9-bars>) [**\+980%****\#1 / 2***vs* lbzip2](<#i9-bars>) [**\+962%****\#1 / 2***vs* lbzip2](<#i9-bars>)
 
 Source text not run
 
