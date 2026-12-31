@@ -42,7 +42,7 @@ The segmented walks' unsafe code also runs under [Miri](<https://github.com/rust
 
 ## Benchmarking
 
-Performance is measured on CI (`.github/workflows/bench.yml`, the [benchmark](<https://lmmx.github.io/mibz2/pr-preview/pr-4199/benchmarks/index.md>)): a pull request that touches the decoder gets a comment with its head against its base. Locally, the same harness:
+Performance is measured on CI (`.github/workflows/bench.yml`, the [benchmark](<https://lmmx.github.io/mibz2/pr-preview/pr-4199/benchmarks/ci/index.md>)): a pull request that touches the decoder gets a comment with its head against its base. Locally, the same harness:
 
 ```sh
 cargo build --release --example ab

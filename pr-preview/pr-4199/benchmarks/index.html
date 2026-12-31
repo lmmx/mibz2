@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="How mibz2's CI benchmark measures the decoder: the corpora, the rounds, the paired ratios and the modelled full-dump figure.">
+        <meta name="description" content="The latest release's figures for each mibz2 API on one i9, with links to the release history, the competitor comparison, the performance model and the CI evidence.">
       
       
         <meta name="author" content="Louis Maddox">
@@ -66,23 +66,25 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/extra.css?v=8811ed05b9ba">
+      <link rel="stylesheet" href="../assets/stylesheets/extra.css?v=5dbadde3e9ae">
     
-      <link rel="stylesheet" href="../assets/stylesheets/bench.css?v=8811ed05b9ba">
+      <link rel="stylesheet" href="../assets/stylesheets/bench.css?v=5dbadde3e9ae">
     
-      <link rel="stylesheet" href="../assets/stylesheets/couriers.css?v=8811ed05b9ba">
+      <link rel="stylesheet" href="../assets/stylesheets/couriers.css?v=5dbadde3e9ae">
     
-      <link rel="stylesheet" href="../assets/stylesheets/blog.css?v=8811ed05b9ba">
+      <link rel="stylesheet" href="../assets/stylesheets/blog.css?v=5dbadde3e9ae">
     
-      <link rel="stylesheet" href="../assets/stylesheets/frontier.css?v=8811ed05b9ba">
+      <link rel="stylesheet" href="../assets/stylesheets/frontier.css?v=5dbadde3e9ae">
     
-      <link rel="stylesheet" href="../assets/stylesheets/observatory.css?v=8811ed05b9ba">
+      <link rel="stylesheet" href="../assets/stylesheets/observatory.css?v=5dbadde3e9ae">
     
-      <link rel="stylesheet" href="../assets/stylesheets/health.css?v=8811ed05b9ba">
+      <link rel="stylesheet" href="../assets/stylesheets/health.css?v=5dbadde3e9ae">
     
-      <link rel="stylesheet" href="../assets/stylesheets/perf-model.css?v=8811ed05b9ba">
+      <link rel="stylesheet" href="../assets/stylesheets/perf-model.css?v=5dbadde3e9ae">
     
-      <link rel="stylesheet" href="../assets/stylesheets/illuminated.css?v=8811ed05b9ba">
+      <link rel="stylesheet" href="../assets/stylesheets/competitors.css?v=5dbadde3e9ae">
+    
+      <link rel="stylesheet" href="../assets/stylesheets/illuminated.css?v=5dbadde3e9ae">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -96,7 +98,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="mibz2">
   <meta property="og:title" content="Benchmarks">
-  <meta property="og:description" content="How mibz2's CI benchmark measures the decoder: the corpora, the rounds, the paired ratios and the modelled full-dump figure.">
+  <meta property="og:description" content="The latest release's figures for each mibz2 API on one i9, with links to the release history, the competitor comparison, the performance model and the CI evidence.">
   <meta property="og:url" content="https://lmmx.github.io/mibz2/pr-preview/pr-4199/benchmarks/">
   <meta property="og:image" content="https://lmmx.github.io/mibz2/pr-preview/pr-4199/assets/social/default.png">
   <meta property="og:image:type" content="image/png">
@@ -105,7 +107,7 @@
   <meta property="og:image:alt" content="Benchmarks">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Benchmarks">
-  <meta name="twitter:description" content="How mibz2's CI benchmark measures the decoder: the corpora, the rounds, the paired ratios and the modelled full-dump figure.">
+  <meta name="twitter:description" content="The latest release's figures for each mibz2 API on one i9, with links to the release history, the competitor comparison, the performance model and the CI evidence.">
   <meta name="twitter:image" content="https://lmmx.github.io/mibz2/pr-preview/pr-4199/assets/social/default.png">
   <meta name="twitter:image:alt" content="Benchmarks">
 
@@ -240,7 +242,9 @@
           
             
               
-              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" hidden>
                 <div class="md-sidebar__scrollwrap">
                   <div class="md-sidebar__inner">
                     
@@ -978,6 +982,8 @@
       
         
       
+        
+      
     
     
     
@@ -1040,7 +1046,34 @@
   <span class="md-ellipsis">
     
   
-  History
+  Release history
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./alternatives/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Competitor comparison
 
     
   </span>
@@ -1087,14 +1120,14 @@
   
   
     <li class="md-nav__item">
-      <a href="./alternatives/" class="md-nav__link">
+      <a href="./ci/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Alternatives
+  CI evidence
 
     
   </span>
@@ -5045,7 +5078,9 @@
             
             
               
-              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" hidden>
                 <div class="md-sidebar__scrollwrap">
                   
                     
@@ -5078,10 +5113,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#what-runs-when" class="md-nav__link">
+  <a href="#latest-i9-results" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        What runs when
+        Latest i9 results
       </span>
     </span>
   </a>
@@ -5089,32 +5124,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#the-workload" class="md-nav__link">
+  <a href="#two-sets-of-measurements" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        The workload
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#how-it-is-measured" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        How it is measured
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#the-full-dump-figure-is-modelled" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        The full-dump figure is modelled
+        Two sets of measurements
       </span>
     </span>
   </a>
@@ -5135,6 +5148,14 @@
               <article class="md-content__inner md-typeset">
                 <a id="__skip" tabindex="-1"></a>
                 
+  <nav class="bn-bar" aria-label="Benchmarks">
+    <a href="././" aria-current="page">Latest release</a>
+    <a href="./history/">Release history</a>
+    <a href="./alternatives/">Competitor comparison</a>
+    <a href="./performance-model/">Performance model</a>
+    <a href="./ci/">CI evidence</a>
+  </nav>
+  
                   
   <button type="button" title="Copy as Markdown" aria-label="Copy as Markdown" class="md-content__button md-icon" data-md-copy-url="./index.md">
     
@@ -5152,115 +5173,39 @@
 
 
 <h1 id="benchmarks">Benchmarks<a class="headerlink" href="#benchmarks" title="Permanent link">&para;</a></h1>
-<p>mibz2's speed is measured on GitHub's runners by the Benchmark workflow
-(<code>.github/workflows/bench.yml</code>), with the A/B harness <code>examples/ab.rs</code> and
-<code>bench/report.py</code>. Nothing about performance is decided on a developer's machine.</p>
+<div class="bn-cards">
+<a class="bn-card" href="history/"><strong>Release history</strong><span>Every release's throughput on one i9, by thread count, for each API. Also every merge's own change on CI.</span></a>
+<a class="bn-card" href="alternatives/"><strong>Competitor comparison</strong><span>mibz2 beside the other bzip2 decoders on the i9, in GB/s by worker count.</span></a>
+<a class="bn-card" href="performance-model/"><strong>Performance model</strong><span>Where the time goes, stage by stage, and how close our cost predictions come to what the machine measures.</span></a>
+</div>
+
+<h2 id="latest-i9-results">Latest i9 results<a class="headerlink" href="#latest-i9-results" title="Permanent link">&para;</a></h2>
+<p>The newest release measured, for each API, on one Intel Core i9-10900K (10 cores, 20 threads):
+the machine every release is measured on. Choose a figure to see it beside every earlier release.</p>
+<div class="bn-tiles">
+<a class="bn-tile" href="history/?view=in_memory"><span class="bn-tile-name">In-memory reader</span><span class="bn-tile-figure">7.94 <small>GB/s</small></span><span class="bn-tile-what">0.5.42 · Wikidata ×4 · 10 threads · 2026-12-31</span><span class="bn-tile-against">+31.5% throughput (95%: +31.0% to +32.1%) against <code>BzReader::parallel</code></span><span class="bn-tile-clock">Clock: building the reader and delivering every byte, lent.</span><span class="bn-tile-go">See every release</span></a>
+<a class="bn-tile" href="history/?view=decode_parallel"><span class="bn-tile-name">Whole-output <code>decode_parallel</code></span><span class="bn-tile-figure">8.05 <small>GB/s</small></span><span class="bn-tile-what">0.5.42 · Wikidata ×4 · 10 threads · 2026-12-31</span><span class="bn-tile-against">+2.2% throughput (95%: +0.0% to +4.5%) against 0.5.41</span><span class="bn-tile-clock">Clock: the call alone, returning one buffer.</span><span class="bn-tile-go">See every release</span></a>
+<a class="bn-tile" href="history/?view=streaming"><span class="bn-tile-name">Streaming reader</span><span class="bn-tile-figure">5.36 <small>GB/s</small></span><span class="bn-tile-what">0.5.42 · Wikidata ×1 · 10 threads · 2026-12-31</span><span class="bn-tile-against">lbzip2 2.5, in the same rounds: 0.41 GB/s</span><span class="bn-tile-clock">Clock: opening the file to reading the last byte.</span><span class="bn-tile-go">See every release</span></a>
+</div>
+
+<p>The three clocks cover different work, so compare each figure with its own API's history and
+not with the other two.</p>
+<p>There is also a study of the <a href="frontier/">throughput–memory frontier</a>: whether mibz2 can decode
+faster with less memory when blocks share the cache.</p>
+<h2 id="two-sets-of-measurements">Two sets of measurements<a class="headerlink" href="#two-sets-of-measurements" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="history/">History</a>: master's figures over its commits.</li>
-<li><a href="performance-model/">Performance model</a>: forecast accuracy, work/wait/overlap projections,
-  hardware stage slots, station accounting and live price provenance.</li>
-<li><a href="alternatives/">Alternatives</a>: the latest master commit against the other
-  bzip2 decoders: pbz2, lbzip2, indexed_bzip2, fbz, the <code>lbzip2</code> crate, libbzip2 and
-  libbz2-rs.</li>
+<li><strong>Each release, on the i9.</strong> Physical hardware, up to 20 threads, against the release before
+  it. These are the figures above and the <a href="history/">release history</a>'s <em>Release scaling</em> view.</li>
+<li><strong>Each merge, on GitHub's runners.</strong> The Benchmark workflow (<code>.github/workflows/bench.yml</code>),
+  with the A/B harness <code>examples/ab.rs</code> and <code>bench/report.py</code>, on up to 4 threads of whichever
+  CPU the run draws. These give the release history's <em>CI, merge by merge</em> view and
+  the <a href="ci/#competitors-on-ci">comparison of all ten decoders</a>. <a href="ci/">CI evidence</a> says how they are made.</li>
 </ul>
 <p>These are decoder-level results: one process decoding one file, nothing else.
 End-to-end results, the decoder inside a pipeline, are in
 <a href="https://lmmx.github.io/wikidata-pq/guide/bench-history/">wikidata-pq's benchmark history</a>.</p>
-<h2 id="what-runs-when">What runs when<a class="headerlink" href="#what-runs-when" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>event</th>
-<th>arms</th>
-<th>result</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>a pull request that touches the decoder, the harness, the corpora or the bench</td>
-<td>its head and its base (the merge base with master), both built on the runner</td>
-<td>one comment on the pull request, edited in place on every push</td>
-</tr>
-<tr>
-<td>a push to master</td>
-<td>mibz2 and the <a href="alternatives/">alternatives</a></td>
-<td>the commit's result on the <code>bench-results</code> branch, and these pages</td>
-</tr>
-<tr>
-<td>the Actions tab</td>
-<td>either: a base commit given, as a pull request; none, as master</td>
-<td>the run's summary, not recorded</td>
-</tr>
-</tbody>
-</table>
-<p>Pull requests never run the alternatives: their runs are the head against the base
-only. The alternatives that are Rust crates with dependencies of their own (fbz, the
-<code>lbzip2</code> crate, libbz2-rs) are built into a second build of the harness,
-<code>bench/alternatives</code>, so the crate's own dev-dependencies stay as they are.</p>
-<p>Only master's commits are recorded. A pull request's runs, and experiments that did not
-land, are not recorded or shown here; experiments are written up in the
-<a href="../background/journals/">journals</a>.</p>
-<h2 id="the-workload">The workload<a class="headerlink" href="#the-workload" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>The crate's corpora</strong> (<code>ab gen</code>, <code>tests/common/mod.rs</code>), at scale 4, each compressed
-  by libbzip2 1.0.8 at level 9: <code>text</code> (the crate's own sources and README, repeated:
-  12 MB), <code>random</code> (8 MB), <code>onebyte</code> (one byte repeated, 20 MB), <code>pattern</code> (a 7-byte
-  pattern, 19.6 MB), <code>runs</code> (runs of random lengths, 10 MB) and <code>records</code> (binary records,
-  9.6 MB). The <code>text</code> corpus is made from the commit's own sources, so its bytes change a
-  little from commit to commit.</li>
-<li><strong>The Wikidata dump's own blocks:</strong> 12 byte-range windows of 1 MiB of
-  <code>wikidata-20261019-all.json.bz2</code>, at (2i + 1)/24 of the file. <code>examples/windows.rs</code>
-  keeps each window's whole blocks, their bits untouched, as a stream of its own, checked
-  against libbzip2 and lbzip2: 431 blocks, 11.85 MB of bz2 → 209.7 MB of JSON (17.69×).
-  <code>bench/wikidata.json</code> pins each window's offset, length and SHA-256, and the corpus's.
-  Wikimedia serves a dated dump for about six weeks, so the windows are kept on the
-  repository's <code>bench-data</code> branch.</li>
-</ul>
-<h2 id="how-it-is-measured">How it is measured<a class="headerlink" href="#how-it-is-measured" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>A run</strong> is one process decoding one file from disk, end to end, its output hashed
-  (the same hash for every arm, or the run fails: the same-bytes check). It records the
-  wall time, the CPU time (user + sys), the peak RSS, and each thread's CPU.</li>
-<li><strong>A round</strong> decodes every corpus once with each arm at each thread count: 1 thread
-  (pinned to one CPU) and the runner's cores. The arms' order is rotated and reversed
-  round to round. There are 10 rounds.</li>
-<li><strong>Block-parallel or single-threaded:</strong> each arm is classed in its records
-  (<code>parallel</code>). A single-threaded decoder (libbzip2, libbz2-rs) runs at 1 thread only,
-  once a round; at the runner's cores its figures are those 1-thread runs, paired with
-  mibz2's at that count, and shown as 1-thread runs, never as a decode on more threads.</li>
-<li><strong>On a pull request</strong>, the base's own harness binary is an arm (<code>mibz2@base/ab</code>), so
-  both builds run in the same process shape on the same runner.</li>
-<li><strong>Open-route diagnostic:</strong> after the default grid and stage table, each run executes a
-  1-thread diagnostic on <code>wikidata</code> and <code>text</code> with <code>mibz2-workers-lazy</code>, which forces the
-  open kernel route on a single worker for 10 rounds (<code>--spread</code>, <code>--settle 0.25</code>). On a
-  pull request it runs paired against the base build (<code>mibz2-workers-lazy@base/ab</code>, when the
-  base harness defines that arm); on master pushes and manual dispatches without a base it
-  runs the head build alone. Its table is shown in the pull request comment and workflow
-  summary (and saved as <code>open-route.jsonl</code> in the run artifact) strictly as a diagnostic
-  outside the performance policy's acceptance rules, and is not recorded into the master
-  history.</li>
-<li><strong>Paired ratios:</strong> each round's ratio of one arm's time to the reference arm's (the
-  base; or mibz2, against the alternatives), their geometric mean, and its 95% t-interval
-  over the rounds. A change is called faster or slower only where the interval excludes
-  no change.</li>
-<li><strong>The bench version</strong> (<code>bench/report.py</code>, semver) is stamped on every result. A change
-  to what is measured or how is a new major version, and the history never joins a
-  series across major versions, runner CPU models or sets of corpora.</li>
-</ul>
-<h2 id="the-full-dump-figure-is-modelled">The full-dump figure is modelled<a class="headerlink" href="#the-full-dump-figure-is-modelled" title="Permanent link">&para;</a></h2>
-<p>Each result also gives a whole dump's decode (103.5 GB of bz2), <strong>modelled, not
-measured</strong>, from the Wikidata blocks' runs, round by round:</p>
-<ul>
-<li>the scanner's time (the one serial thread: each block's header and Huffman symbols)
-  per byte of bz2, scaled by the dump's bz2 bytes;</li>
-<li>the workers' time per byte of output, scaled by the dump's output, taken as its bz2
-  bytes times the sample's ratio (17.69×; another sample of the same dump, 24 windows of
-  25 MB, measured 18.68×; wikidata-pq's CI slice, lines recompressed, is 13.69×);</li>
-<li>at N threads, the larger of the scanner's time and the workers' over N, times the
-  sample's own wall over that bound; the same gap read as a fixed cost is given beside it.</li>
-</ul>
-<p>It assumes time linear in bytes, the sample's mix standing for the dump's, and the
-runner's CPU; its interval carries the rounds' spread and the sample ratio's.</p>
+
+  
 
 
 
@@ -5275,10 +5220,13 @@ runner's CPU; its interval carries the rounds' spread and the sample ratio's.</p
 
 
 
+
+  
 
 
 
                 
+
               </article>
             </div>
           
@@ -5300,6 +5248,8 @@ runner's CPU; its interval carries the rounds' spread and the sample ratio's.</p
   
     
       
+        
+      
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
@@ -5320,13 +5270,13 @@ runner's CPU; its interval carries the rounds' spread and the sample ratio's.</p
         
         
           
-          <a href="./history/" class="md-footer__link md-footer__link--next" aria-label="Next: History">
+          <a href="./history/" class="md-footer__link md-footer__link--next" aria-label="Next: Release history">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                History
+                Release history
               </div>
             </div>
             <div class="md-footer__button md-icon">
@@ -5421,27 +5371,29 @@ runner's CPU; its interval carries the rounds' spread and the sample ratio's.</p
     
       <script src="../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../assets/javascripts/bench.js?v=8811ed05b9ba"></script>
+        <script src="../assets/javascripts/bench.js?v=5dbadde3e9ae"></script>
       
-        <script src="../assets/javascripts/couriers.js?v=8811ed05b9ba"></script>
+        <script src="../assets/javascripts/couriers.js?v=5dbadde3e9ae"></script>
       
-        <script src="../assets/javascripts/film.js?v=8811ed05b9ba"></script>
+        <script src="../assets/javascripts/film.js?v=5dbadde3e9ae"></script>
       
-        <script src="../assets/javascripts/blog.js?v=8811ed05b9ba"></script>
+        <script src="../assets/javascripts/blog.js?v=5dbadde3e9ae"></script>
       
-        <script src="../assets/javascripts/announce.js?v=8811ed05b9ba"></script>
+        <script src="../assets/javascripts/announce.js?v=5dbadde3e9ae"></script>
       
-        <script src="../assets/javascripts/frontier.js?v=8811ed05b9ba"></script>
+        <script src="../assets/javascripts/frontier.js?v=5dbadde3e9ae"></script>
       
-        <script src="../assets/javascripts/observatory.js?v=8811ed05b9ba"></script>
+        <script src="../assets/javascripts/observatory.js?v=5dbadde3e9ae"></script>
       
-        <script src="../assets/javascripts/health.js?v=8811ed05b9ba"></script>
+        <script src="../assets/javascripts/health.js?v=5dbadde3e9ae"></script>
       
-        <script src="../assets/javascripts/perf-model.js?v=8811ed05b9ba"></script>
+        <script src="../assets/javascripts/perf-model.js?v=5dbadde3e9ae"></script>
+      
+        <script src="../assets/javascripts/competitors.js?v=5dbadde3e9ae"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../assets/javascripts/katex.js?v=8811ed05b9ba"></script>
+        <script src="../assets/javascripts/katex.js?v=5dbadde3e9ae"></script>
       
     
   </body>

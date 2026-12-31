@@ -16,24 +16,24 @@ The format keeps four invariants explicit:
 
 ## Generated evidence summary (no-JavaScript fallback)
 
-Generated deterministically from pinned versioned artifacts against **v0.5.41** (`8811ed05`, inputs digest `efbdbf63ade9`). **Status:** 17 of 17 registered cost-map prices (v0.5.35) are invalidated on `HEAD` and 0 could not be checked; the v0.5.24 ideal-parts oracle receipt is `stale`.
+Generated deterministically from pinned versioned artifacts against **v0.5.42** (`5dbadde3`, inputs digest `f385e97f2b13`). **Status:** 17 of 17 registered cost-map prices (v0.5.35) are invalidated on `HEAD` and 0 could not be checked; the v0.5.24 ideal-parts oracle receipt is `stale`.
 
-### Latest measured release: v0.5.41
+### Latest measured release: v0.5.42
 
 Measured 2026-12-31 on an i9-10900K, Wikidata. The same sampling of v0.5.33 agreed with the counters read inside that release.
 
 | Route | Time (ms) | GB/s | Processors busy | Largest stage |
 | --- | ---: | ---: | ---: | --- |
-| decode, 1 thread | 230.2 | 0.91 | 1.00 | Expanding byte runs (20%) |
-| decode\_parallel, 10 threads | 107.1 | 7.83 | 9.67 | Spelling the output (39%) |
-| BzReader::parallel, 10 threads | 138.1 | 6.08 | 6.14 | Move-to-front, zero runs and ranks (19%) |
-| BzReader::parallel\_in\_memory, 10 threads | 103.8 | 8.08 | 9.40 | Move-to-front, zero runs and ranks (18%) |
+| decode, 1 thread | 228.3 | 0.92 | 1.00 | Expanding byte runs (20%) |
+| decode\_parallel, 10 threads | 104.0 | 8.07 | 9.64 | Spelling the output (34%) |
+| BzReader::parallel, 10 threads | 137.9 | 6.08 | 6.21 | Move-to-front, zero runs and ranks (20%) |
+| BzReader::parallel\_in\_memory, 10 threads | 104.2 | 8.05 | 9.47 | Move-to-front, zero runs and ranks (17%) |
 
-Two files from another Wikidata dump were predicted before they were timed. The mean absolute error was **8.3%** and the worst 19.2%; assuming the same speed for every file gives 39.1%. Same machine, day and release.
+Two files from another Wikidata dump were predicted before they were timed. The mean absolute error was **9.0%** and the worst 20.6%; assuming the same speed for every file gives 39.7%. Same machine, day and release.
 
 ### A. Forecast accuracy (five matched historical i9 CPU-ratio cells)
 
-Archived worked example from `step5-comparison.tsv` (not a claim about v0.5.41): Old R4 MAE is **30.854 pp**; the frozen distillate projector MAE is **14.876 pp** (51.8% lower). Neither correctly predicted the CPU-cost increase on 0.5.1 lazy workers. Frozen before scoring, not blind: the releases had already been measured, their ratios were known in outline when the projector's prediction was committed, and R4 is a replay of known outcomes.
+Archived worked example from `step5-comparison.tsv` (not a claim about v0.5.42): Old R4 MAE is **30.854 pp**; the frozen distillate projector MAE is **14.876 pp** (51.8% lower). Neither correctly predicted the CPU-cost increase on 0.5.1 lazy workers. Frozen before scoring, not blind: the releases had already been measured, their ratios were known in outline when the projector's prediction was committed, and R4 is a replay of known outcomes.
 
 | Cell | Workers | Measured (95% CI) | Old R4 | Projector | Direction (Projector) |
 | --- | --- | ---: | ---: | ---: | --- |
