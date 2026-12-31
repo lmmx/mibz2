@@ -1,0 +1,47 @@
+{
+ "at": "2026-12-31T18:00:09Z",
+ "commit": "2336ecf1b16e1c47253b032f012a3a697bc70bb8",
+ "components": {
+  "bench": "72815726a4406dceb810be8f5d4b8036e1153f5d2a8ca53caa6e29682d2c2494",
+  "build": {
+   "Cargo.lock": "09a94f160cd9892fe68225b6ff36bb4ca5210f23",
+   "Cargo.toml": "32bd2953a3a3618af8e5de731c18102e1f93fc52",
+   "benches": "a22d2879f0cfe3f20918740caca569929a016947",
+   "build.rs": "absent",
+   "examples": "495b2175f4b2637a331023afa5e735ef23d96297",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7",
+   "src": "2f852c289bf4c66ca41b4a32a119cd5790d72d9c",
+   "tests": "9d0ceb14e2a0070c6ed1afb609620e222b1b4058"
+  },
+  "definition": "562fb3ff13c7d8300d713146caa715cf76206207519cd0be09ed8f3b2616ae2a",
+  "entry": "5e7e7e76cd2075ab14cad5f45513d013c079bd27e66fb3726724ce1438017131",
+  "listed": {
+   "frontier/tools": "fe4015fd5172fb3f516c0a4aabbcc16fd3b938ae1cc036638c0e989760dc7271"
+  },
+  "paths": {
+   "README.md": "fe49407ccdf2cb709b837c00e449dbd7a2a65e16",
+   "research/composition-probes/a6b-aos6fp-ship-i9/corpora": "97730a390473362943c1c1c2f7167816e2b960af",
+   "research/composition-probes/middle-workers-open/onebyte.bz2": "edb040ef1ce370c9963f14fcc2750c6c4e541235",
+   "research/composition-probes/streaming-8gbs": "80fa945f3bca2c068a6d8021a5516b766fa033ca",
+   "research/pooled-division/corpora": "6039680a6bfea312b859b63d31c6cc2a6beb6b9e"
+  },
+  "plan": "106d761c182593c1ff88c6fa5a0b009673a59775",
+  "preamble": "c0c10d70395f2ca19d757e3f691723bf72c6b0b270800e5ba65e9eb0d0970809",
+  "queue_rows": "5738d5eefbd4dce024b0cce0ffa3d690acd38825bdc63bea6417370d04b2d5e5",
+  "shared": {
+   ".github/workflows/ab-recipe-validation.yml": "f67df270ed8727d4b770df0734b7c709553edac6",
+   "Cargo.lock": "09a94f160cd9892fe68225b6ff36bb4ca5210f23",
+   "Cargo.toml": "32bd2953a3a3618af8e5de731c18102e1f93fc52",
+   "bench/ab_recipe_ci.py": "0edd737e5a8bb76fb0b427737dd98ea7efc63707",
+   "examples/ab.rs": "8b5d0f3f6a7b851877de545658799cf84bfb97cb",
+   "frontier/tools/experiment_lifecycle.py": "fab9a8ce231b235e899cedf3b3032c8429b08f42",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7"
+  },
+  "version": 1
+ },
+ "full": false,
+ "key": "5586d2a75bf8c9cf02ea096d07fb36405b8a633b974fa9df18fe0fdee011883a",
+ "recipe": "bench-streaming-8gbs-v2-i9",
+ "run_id": "53011066292",
+ "run_url": "https://github.com/lmmx/mibz2/actions/runs/53011066292"
+}
