@@ -59,6 +59,12 @@ NOTE = (
     "1 to 20. Until then they show as not run, "
     'and <a href="ci.md#competitors-on-ci">CI\'s runs</a> compare all ten decoders.</p>'
 )
+# Said until every test of the release's campaign is recorded
+PARTIAL = (
+    '<p class="cp-note"><strong>This comparison is still being measured.</strong> Tests marked not run, and '
+    "decoders missing from a chart, are next. Until then, "
+    '<a href="ci.md#competitors-on-ci">CI\'s runs</a> compare all ten decoders.</p>'
+)
 # The matrix's columns, where measured: all twenty would not fit. The bars offer every count.
 COLUMNS = (1, 2, 4, 8, 10, 12, 16, 20)
 NARROW = (1, 4, 10, 20)  # those a phone keeps
@@ -254,6 +260,15 @@ def day(iso: str) -> str:
     return f"{int(d)} {months[int(m) - 1]} {y}"
 
 
+def finished(data: dict) -> bool:
+    """Whether every decoder is there in every test, at 1 worker, where all of them run."""
+    return all(
+        set(data["cells"].get(c, {}).get(f, {}).get("1", {})) == set(DECODERS)
+        for c in data["contracts"]
+        for f in CORPORA
+    )
+
+
 def matrix(data: dict) -> str:
     """The page's static part."""
     esc = html.escape
@@ -271,7 +286,7 @@ def matrix(data: dict) -> str:
         '<div class="cp">',
         f'<p class="cp-source">mibz2 {esc(data["release"])} beside {esc(", ".join(rivals))} · {esc(cpu_name(data["cpu"]))}, {data["cores"]} cores, '
         f"{data['cpus']} threads · {' and '.join(map(day, data['dates']))} · {records}</p>",
-        *([NOTE] if not data["campaign"] else []),
+        *([NOTE] if not data["campaign"] else [PARTIAL] if not finished(data) else []),
         '<h3 class="cp-title"><i class="cp-logo"></i>Scaling against alternatives</h3>',
         '<div id="i9-scaling" data-src="../assets/competitors.json">The scaling chart needs JavaScript. '
         "Its figures are in the records above.</div>",
