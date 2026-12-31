@@ -11,7 +11,7 @@
   --neg-fill: #f3a9b4;
   --close-fill: #e6e5df;
   --held: #e6f0fb;
-  --area: 30%;
+  --area: 52%;
   font-size: .7rem;
   line-height: 1.3;
 }
@@ -23,7 +23,7 @@
   --neg-fill: #8f2f45;
   --close-fill: #3c3d43;
   --held: #1f2f45;
-  --area: 36%;
+  --area: 55%;
 }
 .cp-mibz2 { --c: var(--bh-s1); }
 .cp-pbz2 { --c: var(--bh-s2); }
@@ -125,19 +125,30 @@
 .cp-gridline { stroke: var(--md-default-fg-color); stroke-width: 1; opacity: .09; }
 .cp-baseline { stroke: var(--md-default-fg-color--light); stroke-width: 1; }
 .cp-plot text { fill: var(--md-default-fg-color--light); font-size: 11px; }
-.cp-plot .cp-ftitle { fill: var(--ink); font-size: 13px; font-weight: 700; }
+.cp-title { display: flex; align-items: center; gap: .5rem; }
+.md-typeset .cp-title { margin: 1.2rem 0 .4rem; font-size: 1.15rem; font-weight: 750; }
+.cp-title .cp-logo { width: 1.5em; height: 1.5em; }
+.cp-plot .cp-head { white-space: pre; }
+.cp-hsize { font-size: 12px; }
+.cp-hname { fill: var(--ink); font-size: 19px; font-weight: 750; }
+.cp-hbig { fill: var(--bh-s1); font-size: 34px; font-weight: 750; }
+.cp-hvalue { fill: var(--bh-s1); font-size: 20px; font-weight: 750; }
+.cp-hlead { font-size: 13px; font-weight: 700; }
+.cp-hlead.cp-pos { fill: var(--pos); }
+.cp-hlead.cp-neg { fill: var(--neg); }
 .cp-plot .cp-axis { fill: var(--ink); font-size: 12px; font-weight: 600; }
 .cp-plot .cp-end { fill: var(--ink); font-size: 12px; }
 .cp-plot .cp-end.cp-us { font-weight: 700; }
 .cp-area { fill: color-mix(in srgb, var(--c) var(--area), var(--md-default-bg-color)); }
 .cp-ci { fill: var(--c); opacity: .3; }
-.cp-line { fill: none; stroke: var(--c); stroke-width: 2; stroke-linejoin: round; }
-.cp-curve circle { fill: var(--c); }
+.cp-line { fill: none; stroke: var(--c); stroke-width: 2.5; stroke-linejoin: round; }
+.cp-halo { fill: none; stroke: var(--md-default-bg-color); stroke-width: 5.5; stroke-linejoin: round; }
+.cp-curve circle { fill: var(--c); stroke: var(--md-default-bg-color); stroke-width: 1.2; }
 .cp-level { stroke: var(--c); stroke-width: 1.25; stroke-dasharray: 5 4; }
 .cp-end.cp-tight { display: none; }
 .cp-ring { fill: none; stroke: var(--ink); stroke-width: 1.5; pointer-events: none; }
 .cp-hit { fill: transparent; touch-action: pan-y; }
-.cp-picking .cp-area { display: none; }
+.cp-picking :is(.cp-area, .cp-halo) { display: none; }
 .cp-picking :is(.cp-curve, .cp-level) { opacity: .22; }
 .cp-picking .cp-end { visibility: hidden; }
 .cp-picking :is(.cp-curve, .cp-level).cp-picked { opacity: 1; }
@@ -191,6 +202,8 @@
 .cp-table :is(th, td) { padding: .2em .6em .2em 0; border-bottom: 1px solid var(--line); text-align: left; }
 
 @media screen and (max-width: 44.9375em) {
+  .cp-hname { font-size: 15px; }
+  .cp-hvalue { font-size: 15px; }
   .cp-mrow { grid-template-columns: repeat(var(--narrow), minmax(0, 1fr)); }
   .cp-wide, .cp-mhead > :first-child { display: none; }
   .md-typeset .cp-cell.cp-wide { display: none; }

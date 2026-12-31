@@ -10,10 +10,11 @@ is the Markdown version of a page of https://lmmx.github.io/mibz2/.
 
 ## Benchmarks
 
-- [Benchmarks](<https://lmmx.github.io/mibz2/pr-preview/pr-4203/benchmarks/index.md>): How mibz2's CI benchmark measures the decoder: the corpora, the rounds, the paired ratios and the modelled full-dump figure.
-- [History](<https://lmmx.github.io/mibz2/pr-preview/pr-4203/benchmarks/history/index.md>): mibz2's decoding speed, CPU time and peak memory, merge by merge: each merged pull request's own paired benchmark, chained, and master's absolute figures on one runner at a time.
+- [Benchmarks](<https://lmmx.github.io/mibz2/pr-preview/pr-4203/benchmarks/index.md>): The latest release's figures for each mibz2 API on one i9, with links to the release history, the competitor comparison, the performance model and the CI evidence.
+- [CI evidence](<https://lmmx.github.io/mibz2/pr-preview/pr-4203/benchmarks/ci/index.md>): How mibz2's CI benchmark measures the decoder on GitHub's runners: what runs when, the corpora, the rounds, the paired ratios and the modelled full-dump figure.
+- [Release history](<https://lmmx.github.io/mibz2/pr-preview/pr-4203/benchmarks/history/index.md>): mibz2's decoding speed, CPU time and peak memory, merge by merge: each merged pull request's own paired benchmark, chained, and master's absolute figures on one runner at a time.
 - [Performance model](<https://lmmx.github.io/mibz2/pr-preview/pr-4203/benchmarks/performance-model/index.md>): How accurately mibz2's performance models price the decoder: frozen prediction errors, work/wait/overlap projections, hardware stage counters, station accounting and live price provenance.
-- [Alternatives](<https://lmmx.github.io/mibz2/pr-preview/pr-4203/benchmarks/alternatives/index.md>): A mibz2 release beside the other bzip2 decoders on one physical machine: decoded GB/s by worker count, corpus and output contract, with 95% intervals.
+- [Competitor comparison](<https://lmmx.github.io/mibz2/pr-preview/pr-4203/benchmarks/alternatives/index.md>): A mibz2 release beside the other bzip2 decoders on one physical machine: decoded GB/s by worker count, corpus and output contract, with 95% intervals.
 - [Throughput–memory frontier](<https://lmmx.github.io/mibz2/pr-preview/pr-4203/benchmarks/frontier/index.md>): Whether mibz2 can decode faster with less memory when blocks share the cache: the question, the method, and what has been measured so far.
 
 ## Concepts

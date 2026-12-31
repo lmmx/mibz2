@@ -29,7 +29,7 @@ CI on a `py-*` tag builds the wheels and the sdist and publishes them to PyPI, a
 
 ## Post-release scaling and settle timing
 
-Once the new tag exists, queue the workstation release-scaling run (`bench-release-scaling`) comparing the new release against the previous tag to update the Benchmarks [History](<https://lmmx.github.io/mibz2/pr-preview/pr-4203/benchmarks/history/index.md>) page. This post-tag run records what shipped; it does not replace the mandatory pre-release regression gate.
+Once the new tag exists, queue the workstation release-scaling run (`bench-release-scaling`) comparing the new release against the previous tag to update the Benchmarks [Release history](<https://lmmx.github.io/mibz2/pr-preview/pr-4203/benchmarks/history/index.md>) page. This post-tag run records what shipped; it does not replace the mandatory pre-release regression gate.
 
 - **Settle timing (`--settle 2`):** any workstation comparison that idles between samples uses a 2-second settle (`--settle 2`), never `0.2` seconds. A `0.2 s` gap drops Intel HWP into a clock ramp-up hysteresis window that slows consecutive pinned samples, whereas a `2 s` gap resets cleanly (and back-to-back `--settle 0` release-scaling runs avoid the hysteresis gap).
 - **Reading mode shifts:** because the workstation runs in distinct clock/CPI operating modes, any pooled release-scaling ratio that moves is read alongside its within-mode and mode-occupancy breakdown (`python3 bench/clock_modes.py analyze runs.jsonl --threads <T>`) so mode-occupancy shifts are not mistaken for decoder changes.

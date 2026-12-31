@@ -164,7 +164,7 @@ The tree for byte a over L = nnbaaa, padded to 8 positions. Counting the a's up 
 
 ## 4\. The space–time tradeoff
 
-The machine was a 400 MHz AMD K6-III with 128 MB of memory and a 256 KB second-level cache. Blocks were at most 10⁶ bytes, 1 MB, and each was inverted ten times. He tested six files of at least a megabyte, four of them from the [Canterbury Corpus](<https://corpus.canterbury.ac.nz/descriptions/>). The last column says what each shares with mibz2's own [benchmark corpora](<https://lmmx.github.io/mibz2/pr-preview/pr-4203/benchmarks/index.md>):
+The machine was a 400 MHz AMD K6-III with 128 MB of memory and a 256 KB second-level cache. Blocks were at most 10⁶ bytes, 1 MB, and each was inverted ten times. He tested six files of at least a megabyte, four of them from the [Canterbury Corpus](<https://corpus.canterbury.ac.nz/descriptions/>). The last column says what each shares with mibz2's own [benchmark corpora](<https://lmmx.github.io/mibz2/pr-preview/pr-4203/benchmarks/ci/index.md>):
 
 | File | MB | What it is | Closest in mibz2's corpora |
 | --- | ---: | --- | --- |

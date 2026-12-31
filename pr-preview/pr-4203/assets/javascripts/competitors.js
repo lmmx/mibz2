@@ -108,7 +108,10 @@
 
       const wrap = el("div", { class: "cp-plot" }, chartHost);
       const W = Math.max(280, Math.floor(wrap.clientWidth)), narrow = W < 600;
-      const M = { l: 44, r: narrow ? 10 : 120, title: 22, gap: 8, b: 40 };
+      // (wide: each panel's name and headline stand to its left, and the panels nearly touch;
+      // narrow: they are a line above it)
+      const M = narrow ? { l: 42, r: 12, title: 26, gap: 10, b: 40 } : { l: 262, r: 120, title: 10, gap: 6, b: 40 };
+      const head = measured(state.contract).includes(10) ? 10 : measured(state.contract).at(-1);
       const series = corpora.map((c) => {
         const cells = cellsOf(state.contract, c.id), points = {};
         for (const [t, cell] of Object.entries(cells)) for (const d in cell) if (cell[d][state.metric]) (points[d] ||= []).push([Number(t), ...cell[d][state.metric]]);
@@ -116,47 +119,73 @@
         return points;
       });
       const tops = series.map((s) => 1.04 * Math.max(...Object.values(s).flat().map((p) => p[3])));
-      const { perUnit, heights } = scales(tops, narrow ? { tall: 210, most: 340, least: 40 } : { tall: 260, most: 460, least: 44 });
+      const { perUnit, heights } = scales(tops, narrow ? { tall: 210, most: 340, least: 40 } : { tall: 300, most: 520, least: 56 });
       const H = heights.reduce((a, h) => a + h + M.title + M.gap, 0) + M.b;
       const x = (t) => M.l + ((t - 1) * (W - M.l - M.r)) / (MAX_WORKERS - 1);
       const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "group", "aria-label": `${m.label} by requested workers, ${data.contracts[state.contract].toLowerCase()}` }, wrap);
       const tip = el("div", { class: "cp-tip", role: "status", hidden: true }, wrap);
-      const step = niceStep(perUnit, 26);
+      const step = niceStep(perUnit, 40);
       let y0 = 0;
+
+      /* A corpus's name, size, and mibz2's figure and lead at `head` workers. */
+      function headline(g, c, cell, top, base) {
+        const ours = cell?.[us]?.[state.metric], rival = cell && rivalOf(cell);
+        const over = state.metric === "gbps" && rival ? cell[rival].over : null;
+        const text = (x, y, anchor, parts) => {
+          const t = svg("text", { x, y, "text-anchor": anchor, class: "cp-head" }, g);
+          parts.filter(Boolean).forEach(([cls, words]) => svg("tspan", { class: cls, text: words }, t));
+        };
+        const value = ours && ["cp-hvalue", m.fmt(ours[0])], unit = ours && ["cp-hsize", ` ${m.unit}`];
+        const lead = over && [`cp-hlead cp-${verdict(over)}`, signed(over[0])];
+        const where = ours && ["cp-hsize", ` at ${plural(head, "worker")}`];
+        if (narrow) {
+          text(0, top - 9, "start", [["cp-hname", c.label], ["cp-hsize", ` ${c.size}`]]);
+          text(W, top - 9, "end", [value, unit, lead && ["cp-hsize", " "], lead]);
+        } else if (base - top >= 104) {
+          text(0, top + 20, "start", [["cp-hname", c.label]]);
+          text(0, top + 38, "start", [["cp-hsize", c.size]]);
+          text(0, top + 74, "start", [["cp-hbig", ours ? m.fmt(ours[0]) : ""], unit]);
+          text(0, top + 94, "start", [lead, where]);
+        } else {
+          text(0, top + 16, "start", [["cp-hname", c.label], ["cp-hsize", `  ${c.size}`]]);
+          text(0, top + 42, "start", [value, unit, lead && ["cp-hsize", "  "], lead, where]);
+        }
+      }
 
       corpora.forEach((c, i) => {
         const points = series[i], top = y0 + M.title, base = top + heights[i];
         const y = (v) => base - v * perUnit;
         const path = (ps) => ps.map((p, j) => `${j ? "L" : "M"}${x(p[0]).toFixed(2)},${y(p[1]).toFixed(2)}`).join("");
         const g = svg("g", { class: "cp-facet", tabindex: 0, role: "img", "data-corpus": c.id, "data-base": base, "data-unit": perUnit, "aria-label": `${c.label}, ${c.size}: arrow keys read the measured points` }, s);
-        svg("text", { x: M.l, y: top - 7, class: "cp-ftitle", text: `${c.label} · ${c.size}` }, g);
-        svg("text", { x: M.l - 7, y: top - 7, class: "cp-ftick", "text-anchor": "end", text: m.unit }, g);
+        headline(g, c, cellsOf(state.contract, c.id)[head], top, base);
         // (a decoder with one worker is a level, not a curve)
         const curves = Object.fromEntries(Object.entries(points).filter(([d]) => !single.has(d)));
         const last = (d) => points[d].at(-1)[1];
         const mean = (d) => curves[d].reduce((sum, p) => sum + p[1], 0) / curves[d].length;
         const order = Object.keys(curves).sort((a, b) => mean(b) - mean(a));
+        for (const t of [1, 5, 10, 15, 20]) svg("line", { x1: x(t), x2: x(t), y1: top - (narrow ? 0 : M.title), y2: base, class: "cp-gridline" }, g);
+        // (a panel too short for the shared step's first tick takes a smaller one)
+        const own = [step, step / 2, step / 4].find((v) => heights[i] - v * perUnit > 4) || step;
+        for (let v = 0; v <= tops[i]; v += own) {
+          svg("line", { x1: M.l - (narrow ? 0 : 5), x2: x(MAX_WORKERS), y1: y(v), y2: y(v), class: v ? "cp-gridline" : "cp-baseline" }, g);
+          if (y(v) > top + 4 || !v) svg("text", { x: M.l - (narrow ? 9 : 14), y: y(v) + 3.5, class: "cp-ftick", "text-anchor": "end", text: String(Number(v.toFixed(6))) }, g);
+        }
         for (const d of order) {
           const ps = curves[d];
           svg("path", { class: `cp-area cp-${d}`, "data-d": d, d: `${path(ps)}L${x(ps.at(-1)[0])},${base}L${x(ps[0][0])},${base}Z` }, g);
         }
-        for (let t = 1; t <= MAX_WORKERS; t++) svg("line", { x1: x(t), x2: x(t), y1: top, y2: base, class: "cp-gridline" }, g);
-        // (a panel too short for the shared step's first tick takes a smaller one)
-        const own = [step, step / 2, step / 4].find((v) => heights[i] - v * perUnit > 4) || step;
-        for (let v = 0; v <= tops[i]; v += own) {
-          svg("line", { x1: M.l, x2: x(MAX_WORKERS), y1: y(v), y2: y(v), class: v ? "cp-gridline" : "cp-baseline" }, g);
-          if (y(v) > top + 4 || !v) svg("text", { x: M.l - 7, y: y(v) + 3.5, class: "cp-ftick", "text-anchor": "end", text: String(Number(v.toFixed(6))) }, g);
-        }
         const levels = Object.keys(points).filter((d) => single.has(d));
         for (const d of levels) svg("line", { class: `cp-level cp-${d}`, "data-d": d, x1: x(1), x2: x(MAX_WORKERS), y1: y(points[d][0][1]), y2: y(points[d][0][1]) }, g);
+        // (every halo is under every line, so close curves don't cut into each other)
+        for (const d of order) svg("path", { class: "cp-halo", d: path(curves[d]) }, g);
         for (const d of [...order].sort((a, b) => (a === us) - (b === us))) {
           const ps = curves[d], arm = svg("g", { class: `cp-curve cp-${d}`, "data-d": d }, g);
           svg("path", { class: "cp-ci", d: `${path(ps.map((p) => [p[0], p[3]]))}${path(ps.map((p) => [p[0], p[2]]).reverse()).replace("M", "L")}Z` }, arm);
           svg("path", { class: "cp-line", d: path(ps) }, arm);
           for (const p of ps) {
-            const r = narrow ? 5.5 : 8;
+            const r = narrow ? 6 : 10;
             if (d === us) svg("image", { href: logo, x: x(p[0]) - r, y: y(p[1]) - r, width: 2 * r, height: 2 * r, "data-t": p[0], "data-v": p[1] }, arm);
-            else svg("circle", { cx: x(p[0]), cy: y(p[1]), r: narrow ? 2 : 2.8, "data-t": p[0], "data-v": p[1] }, arm);
+            else svg("circle", { cx: x(p[0]), cy: y(p[1]), r: narrow ? 2.4 : 3.6, "data-t": p[0], "data-v": p[1] }, arm);
           }
         }
         if (!narrow) {
@@ -169,7 +198,7 @@
             svg("text", { class: `cp-end${d === us ? " cp-us" : ""}${fits ? "" : " cp-tight"}`, "data-d": d, x: x(single.has(d) ? MAX_WORKERS : points[d].at(-1)[0]) + 13, y: fits ? yy : y(last(d)) + 4, text: single.has(d) ? `${d}, 1 thread` : d }, g);
           }
         }
-        const ring = svg("circle", { class: "cp-ring", r: narrow ? 7 : 10, visibility: "hidden" }, g);
+        const ring = svg("circle", { class: "cp-ring", r: narrow ? 8 : 12, visibility: "hidden" }, g);
         const hit = svg("rect", { x: M.l - 12, y: top - 4, width: x(MAX_WORKERS) - M.l + 24, height: heights[i] + 8, class: "cp-hit" }, g);
 
         const flat = Object.entries(points).flatMap(([d, ps]) => ps.map((p) => ({ d, t: p[0], v: p })));
@@ -224,7 +253,7 @@
       svg("text", { x: (M.l + x(MAX_WORKERS)) / 2, y: y0 + 27, class: "cp-axis", "text-anchor": "middle", text: "Requested workers" }, s);
       const counts = measured(state.contract);
       const said = counts.length === MAX_WORKERS ? "every count from 1 to 20" : `${counts.slice(0, -1).join(", ")} and ${counts.at(-1)} workers`;
-      el("p", { class: "cp-caption", text: `Measured at ${said}, where the markers are; the lines only join them. Every panel has the same scale, so its height is its own maximum. Areas overlap from zero and are never added.${missing.length ? ` Not run yet: ${missing.map((c) => c.label).join(", ")}.` : ""}` }, chartHost);
+      el("p", { class: "cp-caption", text: `Measured at ${said}, where the markers are; the lines only join them. ${narrow ? `Headline figures are at ${plural(head, "worker")}. ` : ""}Every panel has the same ${m.unit} scale, so its height is its own maximum. Areas overlap from zero and are never added.${missing.length ? ` Not run yet: ${missing.map((c) => c.label).join(", ")}.` : ""}` }, chartHost);
       highlight();
     }
 
