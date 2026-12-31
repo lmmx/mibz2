@@ -72,3 +72,12 @@ criterion. Also count accepted symbols. All original gates stand. Never
 select a second implementation on these timings. Bound searching at one
 128 KiB probe per 16 KiB of progress and update the kernel route diagnostic
 for the new magic search. No timing of the unrepaired patch.
+
+Final static correction before any timing. At 2e25d665a the 16 KiB
+search watermark would suppress nearly all useful work if the first item
+is tiny. Independent inspection predicts only about 33/431 hits, 16% of
+symbols in a resident view. Apply the same short-gap rule to the leading
+span before picking the successor of the first substantial span. This
+keeps the one-request, one-credit construction and the same thresholds.
+All prior revisions are unmeasured. Reserve one slot inside both limits,
+so the measured trade includes one fewer ordinary credit under pressure.
