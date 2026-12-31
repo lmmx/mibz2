@@ -373,7 +373,7 @@
           ]),
           el("p", {
             class: "pm-card__sub",
-            text: `Share of v${item.reference.release}'s cycles in each group of stages. Time in the C library counts for the stage that called it, on both sides.`,
+            text: `Share of v${item.reference.release}'s cycles in each group of stages. Time in the C library counts for the stage that called it, on both sides. The limit is ${item.reference.points} points, which tests the large groups and says little of the small ones.`,
           }),
           makeTable(
             [{ label: "Group" }, { label: "Sampled", num: true }, { label: "Counters, December 2026", num: true }, { label: "Difference", num: true }],

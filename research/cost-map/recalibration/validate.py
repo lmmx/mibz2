@@ -68,7 +68,7 @@ def main() -> None:
                 tree = measure.build(tag, work / "trees")
                 run = measure.Runner(work, files, None, 0)
                 for m in names if tag == target else measure.reference_modes(names):
-                    run.check(measure.sh(*run.command(tree, m, "trial")), "trial")
+                    run.check(measure.sh(*run.command(tree, m, "trial", free=tag == reference)), "trial")
                     print(f"{tag} {m}: the right output", flush=True)
         finally:
             for tag in (target, reference):

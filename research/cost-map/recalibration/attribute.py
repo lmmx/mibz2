@@ -157,11 +157,13 @@ def samples(lines, binary: Binary, calls) -> dict:
         elif a is not None:
             st = binary.stage_of[a][0]
         elif user[0] in in_libc:
-            # libc's time is its caller's, as it is in brackets read inside the decoder: the nearest frame of a stage.
-            # One that no stage called, or whose stack was not read, stays libc's
+            # libc's time is its caller's, as it is in brackets read inside the decoder: the nearest frame of
+            # the decoder's own code, past the standard library's. One that no stage called, or whose stack was not read, stays libc's
             called = (where[ip] for ip in user[1:] if where[ip] is not None)
-            a = next((c for c in called if binary.stage_of[c][0] not in stages.OUTSIDE), None)
-            st = binary.stage_of[a][0] if a is not None else "libc"
+            a = next((c for c in called if binary.stage_of[c][1] is not None and binary.stage_of[c][0] not in stages.OUTSIDE), None)
+            # (the driver frees the reference's output; it asks nothing else of libc inside a window)
+            driver = a is None and any(where[ip] is not None and binary.stage_of[where[ip]][0] == "driver" for ip in user[1:])
+            st = binary.stage_of[a][0] if a is not None else "driver" if driver else "libc"
             through[(event, st, kern)] += period
         else:
             st = "unmapped"  # (in no mapping that is known, so not taken for libc's: the run would hide what it lost)

@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import copy
 import gzip
-import csv
 import json
 import shutil
 import subprocess
@@ -57,7 +56,7 @@ class Fake:
     exe = Path("recal_driver")
 
     def __init__(self):
-        self.maps, self.libc, self.stage_of = [], [], {0x10: ("induction", "open.rs", "f"), 0x20: ("crc", "crc.rs", "g"), 0x30: ("unmapped", None, "finish_grow")}
+        self.maps, self.libc, self.stage_of = [], [], {0x10: ("induction", "open.rs", "f"), 0x20: ("crc", "crc.rs", "g"), 0x30: ("other_overhead", None, "finish_grow"), 0x40: ("driver", None, "main")}
 
     def mapped(self, *a):
         self.maps.append(a)
@@ -94,6 +93,12 @@ w 8 1.000000320: 4000 cycles:P:
 \t            1010
 \t            1020
 
+recal_driver 7 1.000000330: 4000 cycles:P:
+\tffffffff81000000
+\t    7f0000000010
+\t            1030
+\t            1040
+
 recal_driver 7 1.000000900: 250000 cpu-clock:
 \t            1010
 
@@ -101,8 +106,9 @@ recal_driver 7 1.000000900: 250000 cpu-clock:
     got = attribute.samples(text.splitlines(), Fake(), [(1_000_000_050, 1_000_000_500, 0.00045)])
     assert got["cells"] == {("cpu-clock", 0, 7, "induction", False): 250000, ("cpu-clock", 0, 7, "crc", True): 250000, ("cycles:P", 0, 8, "libc", False): 4000,
                             ("cycles:P", 0, 8, "unmapped", False): 4000,  # in no mapping: not taken for libc's
-                            ("cycles:P", 0, 8, "induction", True): 4000}  # libc's, of the stage that called it
-    assert got["through_libc"] == {("cycles:P", "libc", False): 4000, ("cycles:P", "induction", True): 4000}
+                            ("cycles:P", 0, 8, "induction", True): 4000,  # libc's, of the stage that called it
+                            ("cycles:P", 0, 7, "driver", True): 4000}
+    assert got["through_libc"] == {("cycles:P", "libc", False): 4000, ("cycles:P", "induction", True): 4000, ("cycles:P", "driver", True): 4000}
     assert got["places"]["cycles:P", 0x10, True] == 4000
     assert got["user_only"] == []
     denied = attribute.samples(text.replace("cpu-clock:", "cpu-clock:u:").splitlines(), Fake(), [(1_000_000_050, 1_000_000_500, 0.00045)])
@@ -187,19 +193,50 @@ def test_a_run_that_lost_samples_or_left_the_i9_is_not_published() -> None:
 
 def test_the_reference_is_held_to_the_points_both_ways() -> None:
     row = lambda **k: {n: {"sampled_pct": s, "bracketed_pct": b} for n, (s, b) in k.items()}  # noqa: E731
-    assert model.compare(row(induction=(30, 31), spelling=(69, 69), libc=(1, 0)))["apart"] == []
-    assert model.compare(row(induction=(34, 30), spelling=(66, 70)))["apart"] == ["induction", "spelling"]
+    assert model.compare(row(induction=(30, 31), wiring=(69, 69), libc=(1, 0)))["apart"] == []
+    assert model.compare(row(induction=(34, 30), wiring=(66, 70)))["apart"] == ["induction", "wiring"]
     # what the first run on the i9 found: a copy that spelling asks of libc is not explained away
-    assert model.compare(row(induction=(30, 30), spelling=(65, 70), libc=(5, 0)))["apart"] == ["libc", "spelling"]
+    assert "spelling" in model.compare(row(induction=(30, 30), spelling=(65, 70), libc=(5, 0)))["apart"]
+    # three small excesses that together are a large one
+    assert model.compare(row(induction=(38.5, 40), wiring=(18.5, 20), chase=(8.5, 10), spelling=(21.5, 20), rle1=(6.5, 5), crc=(6.5, 5)))["apart"] == ["spell+settle"]
 
 
-def test_the_references_other_is_that_of_the_repetition_that_freed_nothing() -> None:
-    summary = json.loads(model.FROZEN_REFERENCE.read_text())["source"]["summary_tsv"]
-    with open(HERE.parents[2] / summary, newline="") as f:
-        rows = {r["mode"]: r for r in csv.DictReader(f, delimiter="\t") if (r["build"], r["role_group"], r["stage"]) == ("default", "all", "other_overhead")}
-    for mode, cycles in model.FIRST_REPETITION_OTHER.items():
-        r = rows[model.REFERENCE_MODES[mode]]
-        assert float(r["cycles_min"]) == cycles < float(r["cycles_med"]) / 2, mode  # (the least of the seven is the first)
+def reference_rows(skew: float = 0.0, lost: int = 0, without: str = "") -> list[dict]:
+    """The reference sampled just as December's counters had it, but for `skew` of spelling read as crc."""
+    frozen = json.loads(model.FROZEN_REFERENCE.read_text())["builds"]["default"]
+    rows = []
+    for mode, name in model.REFERENCE_MODES.items():
+        cycles = {s: v["cycles_med"] for s, v in frozen[name]["roles"]["all"]["stages"].items()}
+        if mode in model.FREED:  # part of it is the freeing, which the driver does
+            cycles |= {"driver": 0.6 * cycles["other_overhead"], "other_overhead": 0.4 * cycles["other_overhead"]}
+        moved = skew * cycles.get("spelling", 0)
+        cycles |= {"crc": cycles["crc"] + moved} | ({"spelling": cycles["spelling"] - moved} if "spelling" in cycles else {})
+        if mode != without:
+            rows.append({"release": "v0.5.33", "mode": mode, "pass": "core", "lost": lost, "samples": {"cycles": 1000}, "cells": [["cycles", 0, 1, s, False, c] for s, c in cycles.items()]})
+    return rows
+
+
+def test_the_reference_agrees_only_if_every_route_and_stage_is_there() -> None:
+    commit = json.loads(model.FROZEN_REFERENCE.read_text())["source"]["decoder_commit"]
+    meta = {"reference": "v0.5.33", "reference_commit": commit, "modes": list(measure.PLAN["modes"])}
+    good = model.reference_check(meta, reference_rows())
+    assert good["verdict"] == "AGREES" and set(good["modes"]) == set(model.REFERENCE_MODES)
+    for mode in model.REFERENCE_MODES:
+        short = model.reference_check(meta, reference_rows(without=mode))
+        assert (short["verdict"], short["missing"]) == ("NOT_CHECKED", [mode])
+        assert model.reference_check(meta | {"modes": [mode]}, reference_rows())["verdict"] == "AGREES"
+    moved = model.reference_check(meta, reference_rows(skew=0.3))
+    assert moved["verdict"] == "DIFFERS" and moved["modes"]["whole"]["apart"] == ["crc", "spelling"]
+
+
+def test_lost_samples_of_the_reference_void_the_run() -> None:
+    commit = json.loads(model.FROZEN_REFERENCE.read_text())["source"]["decoder_commit"]
+    with tempfile.TemporaryDirectory() as t:
+        out = bundle(Path(t))
+        calibration, validation = (json.loads((out / f"{n}.json").read_text()) for n in ("calibration", "validation"))
+        for lost, says in ((10, "RECORDED: "), (11, "VOID: one: perf lost 11 samples of the reference")):
+            ref = model.reference_check({"reference": "v0.5.33", "reference_commit": commit, "modes": ["one"]}, reference_rows(lost=lost))
+            assert model.outcome(calibration | {"reference": ref, "provisional": False}, validation).startswith(says)
 
 
 def test_includes_are_sources_of_the_stage() -> None:

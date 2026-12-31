@@ -9,6 +9,8 @@
 //! `CORES` states a machine of so many two-thread cores with a 20 MiB L3 in place of this one, and
 //! lets the whole-block routes run whatever this machine has. Only the resource ledger's build has
 //! it (`--cfg recal_machine`, 0.5.35 on); the physical run's build is the release's own.
+//! `one-free` and `whole-free` print a second line a call, whose window is the freeing of the output:
+//! December's counters of the reference had it inside theirs (README.md). Nothing else asks for it.
 //!
 //! It is copied into a throwaway worktree of a release as an example. It uses public items only.
 #![allow(unexpected_cfgs)] // (an older release does not list `recal_machine`)
@@ -109,7 +111,10 @@ fn main() {
     let usage = "recal_driver FILE MODE THREADS CALLS OUT_BYTES [CORES]";
     // (`BzReader::parallel` wants a source that lives as long as its threads might)
     let data: &'static [u8] = std::fs::read(a.get(1).expect(usage)).expect("the file").leak();
-    let mode = a.get(2).expect(usage).as_str();
+    let asked = a.get(2).expect(usage).as_str();
+    let mode = asked.strip_suffix("-free").unwrap_or(asked);
+    let free = mode != asked;
+    assert!(!free || mode == "one" || mode == "whole", "{usage}");
     let (threads, calls): (usize, usize) = (a[3].parse().unwrap(), a[4].parse().unwrap());
     let want: u64 = a[5].parse().unwrap();
     let cores: Option<usize> = a.get(6).map(|c| c.parse().unwrap());
@@ -136,6 +141,7 @@ fn main() {
     }
     for call in 0..calls {
         let (mut t0, mut t1, mut hash) = (0, 0, check);
+        let mut freed = None;
         run(&mut || match mode {
             "one" | "whole" => {
                 t0 = now();
@@ -150,6 +156,11 @@ fn main() {
                 let mut h = Hash::new();
                 h.add(&out);
                 hash = h.end();
+                if free {
+                    let from = now();
+                    drop(out);
+                    freed = Some((from, now()));
+                }
             }
             _ => {
                 t0 = now();
@@ -163,5 +174,11 @@ fn main() {
             "{{\"call\":{call},\"t0\":{t0},\"t1\":{t1},\"ms\":{:.6},\"hash\":\"{hash:016x}\"}}",
             (t1 - t0) as f64 / 1e6
         );
+        if let Some((from, to)) = freed {
+            println!(
+                "{{\"call\":{call},\"free\":true,\"t0\":{from},\"t1\":{to},\"ms\":{:.6},\"hash\":\"{hash:016x}\"}}",
+                (to - from) as f64 / 1e6
+            );
+        }
     }
 }

@@ -56,28 +56,41 @@ into a stage. If over 1% of a route falls in code that `stages.py` has no rule f
    their counts.
 4. Only then are those files timed. The two clocks are compared, and a wall before its prediction voids the run.
 5. The reference, 0.5.33, is sampled too. Its stages were measured in December by counters read inside the
-   decoder, so this tests the sampling itself. Every group must be within 2 points of the counters' share,
-   above or below. Two things make the sides alike:
-   - Time in libc counts for the stage that called it, found by unwinding the sample's stack. What no stage
-     was seen to call stays `libc`, and may be 2 points at most.
-   - December's `other_overhead` in `one` and `whole` is taken from its first repetition. The other six also
-     freed the 839 MB output inside the window (3.4% and 4.7% of the cycles, against 0.9% and 1.7%), and
-     nothing here times that.
+   decoder, so this tests the sampling itself.
 
 `memory` has no December counters, so its split rests on the other routes' agreement.
 
 Unless that verdict is `AGREES`, the calibration is marked `provisional`, and it is never the page's default.
-The run stops at once without the hardware counters. It is void if `perf` could not see the kernel or lost over 1% of its samples. `publish` refuses a
+The run stops at once without the hardware counters. It is void if `perf` could not see the kernel, or lost over 1% of the
+samples of the release or of the reference. `publish` refuses a
 machine other than the i9-10900K, or one without the hardware counters.
 
-### The first i9 run, not published
+### The rule and the first i9 run
 
-`recalibrate-model/run-20261231T050523Z` (evidence commit `b1239a71`) recorded `PROVISIONAL`, by the rule then in
-force. That rule left libc's samples uncredited and allowed groups to fall short by up to 6% for it. `one` and
-`stream` agreed. In `whole`, 0.5.33 had 19.7% of its cycles in libc, and spelling was 15 points short:
-`Program::spell` copies with `memcpy`, inside December's bracket for spelling. The rule above was then fixed,
-before a second run. It has no allowance for libc, so it is the stricter one except for the repetition that
-`other_overhead` is held to. The first run's samples do not hold the stacks, so they cannot be judged by it.
+The rule for step 5, `callers`, was fixed on 31 December 2026 after the first i9 run and before the second:
+
+- Every group's share must be within 2 points of the counters', above or below, in every route the run was to
+  sample. A route with no samples is `NOT_CHECKED`, not agreement.
+- Time in libc counts for the stage that called it, found by unwinding the sample's stack past the standard
+  library. What no stage was seen to call stays `libc`, and may be 2 points at most.
+- Spelling, RLE1 and CRC are compared apart in `one` and `whole`, and their sum as well. In `stream` December read them together, so
+  only their sum is checked.
+- The reference frees its output inside a window in `one` and `whole`, as `other`. December's window held that
+  too, in six of its seven repetitions: `other_overhead` was 3.4% and 4.7% of the cycles in those, and 0.9%
+  and 1.7% in the first. The release being priced is not timed freeing anything.
+
+Two points is a wide band for a small stage. `magic_scan` could be off by its whole size and pass, so
+`AGREES` speaks for the large stages only.
+
+The rule before it, `libc-allowance`, was fixed before any i9 run. It left libc's samples uncredited and let
+groups fall short by libc's share plus 2 points, with libc at most 6%. The first run,
+`recalibrate-model/run-20261231T050523Z` (evidence commit `b1239a71`), recorded `PROVISIONAL` by it, and that
+verdict stands. `one` and `stream` agreed. In `whole`, 0.5.33 had 19.7% of its cycles in libc and spelling was
+15 points short: `Program::spell` copies with `memcpy`, inside December's bracket for spelling. The run is not
+published here. Its samples do not hold the stacks, so the new rule cannot be put to them.
+
+Whatever passes `callers` would pass `libc-allowance`: the counters are the same medians, and every limit is
+as tight or tighter. What else changed is what the reference does while it is sampled.
 
 ## What the figures say
 
