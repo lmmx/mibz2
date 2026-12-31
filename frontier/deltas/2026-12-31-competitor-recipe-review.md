@@ -16,6 +16,6 @@ Review 6574749926 of #4203, at dce52529, asked for these before anything is time
 - A failed run is bundled. `readback` takes only the registered run on the i9.
 - No `BENCH` change: no recorded figure changes.
 
-**Next:** the queue rows for 0.5.42, once the fixed commit is reviewed and #4212 has landed.
+**Next:** the six queue rows for 0.5.42 are here (second review 6574880921 of #4214). `stream-wikidata` is signalled only at a commit that carries 0.5.42's `bench-release-scaling` record (#4212), so that its lbzip2 cells are reused.
 
 incidents: none
