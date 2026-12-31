@@ -11,7 +11,7 @@ only what has to be measured again. It decides nothing in production.
 | 1. count the work | `just recalibrate-ledger vX.Y.Z` | any Linux x86-64 with AVX2, Valgrind; about 1.5 minutes on four CPUs |
 | 2. find what lapsed | `just recalibrate-plan vX.Y.Z` | git and the tags |
 | 3. commit the ledger, then queue the row that step 2 prints, if it prints one | [OPERATIONS.md](../../../frontier/OPERATIONS.md#workstation-recipes-one-tarball-back) | the ledger on master first: the recipe's CI check reads it |
-| 4. publish the returned run | `just recalibrate-publish BUNDLE "<evidence path>@<commit>"` | the bundle |
+| 4. publish the returned run | `just recalibrate-publish BUNDLE "<evidence path>@<commit>"` | the bundle, unpacked: `BUNDLE` is its folder |
 
 Everything published is in [`../calibrations/`](../calibrations/)`vX.Y.Z/`, one folder a release, and no
 file there is rewritten. Older folders are history: they are compared with, never relabelled.
@@ -94,6 +94,20 @@ counters are the same medians. The samples are not filed the same way, though: `
 with libc's time uncredited, and by that reading a run with the first run's 19.7% of libc in `whole` would
 still fail. What changed is the instrument, in two ways: libc's time is credited to its caller, and the
 reference frees its output while it is sampled.
+
+### The second i9 run
+
+`recalibrate-model/run-20261231T065538Z` (evidence commit `36d3fc91`) recorded `AGREES` by `callers`, and is
+published in [`../calibrations/v0.5.41/`](../calibrations/v0.5.41/). The widest differences from December's
+counters were 1.1 points in `one` (chase or walk), 1.4 in `whole` (pass 1) and 1.3 in `stream` (Huffman).
+
+Read by `libc-allowance`, with libc's time uncredited and the freeing left out, the same samples would again
+have been `DIFFERS`: `one` and `stream` agree, and `whole` has 19.7% in libc with spelling, RLE1 and CRC
+15.1 points short. The two runs agree about the decoder. What turned the verdict is the crediting.
+
+The held-out walls were missed by 8.3% on average, and by as much as 19.2%: at ten threads every one of the six
+was predicted too fast, `c02` by 19.0% in `whole` and 19.2% in `memory`. The first run missed them alike (19.4%
+and 21.2%), so this is the model's error rather than noise. At one thread the misses were under 0.5%.
 
 ## What the figures say
 

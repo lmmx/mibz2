@@ -59,7 +59,7 @@ class TestPerformanceModelReadout(unittest.TestCase):
         run = {"started": "2027-01-01T00:00:00Z", "machine": {"cpu": "i9"}}
         ref = {"release": "v0.5.33", "verdict": "AGREES", "points": 2.0, "modes": {}}
         cal = {"modes": {"one": mode}, "run": run, "reference": ref, "evidence": "e", "provisional": False}
-        val = {"mean_abs_error_pct": 1.0, "by_bytes_mean_abs_error_pct": 9.0, "cells": [{"mode": "one"}, {"mode": "whole"}]}
+        val = {"mean_abs_error_pct": 1.0, "by_bytes_mean_abs_error_pct": 9.0, "cells": [{"mode": "one", "error_pct": 0.5}, {"mode": "whole", "error_pct": -1.5}]}
         with tempfile.TemporaryDirectory() as t:
             store = Path(t) / "research/cost-map/calibrations"
             (Path(t) / "research/cost-map/recalibration").mkdir(parents=True)
@@ -83,7 +83,8 @@ class TestPerformanceModelReadout(unittest.TestCase):
             self.assertEqual([i["status"] for i in got["items"]], ["not_measured", "provisional", "measured", "not_measured"])
             self.assertEqual((got["default"], got["current_measured"]), ("0.5.10", False))
             one = got["items"][2]["routes"]["one"]
-            self.assertEqual((one["held_out"], one["stages"][0]["instructions_per_byte"]), ([{"mode": "one"}], [1.0, 2.0]))
+            self.assertEqual((one["held_out"], one["stages"][0]["instructions_per_byte"]), ([{"mode": "one", "error_pct": 0.5}], [1.0, 2.0]))
+            self.assertEqual(got["items"][2]["held_out"]["worst_abs_error_pct"], 1.5)
             self.assertNotIn("wall_ms", got["items"][2]["routes"]["whole"])
             self.assertIn("0.5.12, the current release, is **not measured**", "\n".join(pm.render_release_summary(got)))
             put("v0.5.13", ledger=ledger, calibration=cal)

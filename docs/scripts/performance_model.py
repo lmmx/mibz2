@@ -2086,7 +2086,7 @@ def _release_routes(plan: dict[str, Any], docs: dict[str, dict[str, Any]]) -> di
 
 def build_releases(root: Path, current_version: str) -> dict[str, Any]:
     """Every release with a ledger, newest first. `default` is the newest that was measured on the i9 and
-    whose sampled stages agreed with the counters: a ledger alone or a provisional split never is."""
+    whose sampling was shown to agree with the reference's counters: a ledger alone or a provisional split never is."""
     base = root / "research/cost-map"
     store = base / "calibrations"
     plan_file = base / "recalibration/plan.json"
@@ -2119,6 +2119,7 @@ def build_releases(root: Path, current_version: str) -> dict[str, Any]:
                 "held_out": {
                     "validation_class": "held_out_evaluation",
                     "mean_abs_error_pct": val["mean_abs_error_pct"],
+                    "worst_abs_error_pct": max(abs(c["error_pct"]) for c in val["cells"]),
                     "by_bytes_mean_abs_error_pct": val["by_bytes_mean_abs_error_pct"],
                 },
             }
@@ -2144,7 +2145,7 @@ def render_release_summary(releases: dict[str, Any]) -> list[str]:
     if not releases["current_measured"]:
         lines += [f"v{releases['current_version']}, the current release, is **not measured**.", ""]
     lines += [
-        f"Measured {item['measured_on']} on an i9-10900K, Wikidata. Its sampled stages agreed with the counters read inside v{item['reference']['release']}.",
+        f"Measured {item['measured_on']} on an i9-10900K, Wikidata. The same sampling of v{item['reference']['release']} agreed with the counters read inside that release.",
         "",
         "| Route | Time (ms) | GB/s | Processors busy | Largest stage |",
         "|---|---:|---:|---:|---|",
@@ -2156,7 +2157,7 @@ def render_release_summary(releases: dict[str, Any]) -> list[str]:
     h = item["held_out"]
     lines += [
         "",
-        f"Two files from another Wikidata dump were predicted before they were timed. The mean absolute error was **{h['mean_abs_error_pct']:.1f}%**; "
+        f"Two files from another Wikidata dump were predicted before they were timed. The mean absolute error was **{h['mean_abs_error_pct']:.1f}%** and the worst {h['worst_abs_error_pct']:.1f}%; "
         f"assuming the same speed for every file gives {h['by_bytes_mean_abs_error_pct']:.1f}%. Same machine, day and release.",
         "",
     ]
