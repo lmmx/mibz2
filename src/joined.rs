@@ -124,6 +124,20 @@ elsewhere! {
                 match *self {}
             }
 
+            #[cfg(all(feature = "front-ranks", feature = "par-fused", target_arch = "x86_64"))]
+            pub(crate) fn read_lazy<F>(
+                &mut self,
+                _: Job<'_>,
+                _: SymBuf,
+                _: &mut crate::runs::ranks::Ranks,
+                _: F,
+            ) -> Result<(Read, Option<Vec<u8>>), SymBuf>
+            where
+                F: FnMut(usize, &mut crate::runs::ranks::Ranks) -> Option<Vec<u8>>,
+            {
+                match *self {}
+            }
+
             #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
             pub(crate) fn front(
                 &mut self,

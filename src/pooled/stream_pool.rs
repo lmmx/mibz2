@@ -896,7 +896,7 @@ impl StreamPool {
         };
 
         let s_feed = self.shared.clone();
-        self.feeder = std::thread::Builder::new()
+        self.feeder = match std::thread::Builder::new()
             .name("mibz2-read".into())
             .spawn(move || {
                 s_feed.feed_rest(
@@ -908,8 +908,13 @@ impl StreamPool {
                     next_buf,
                     next_found,
                 )
-            })
-            .ok();
+            }) {
+            Ok(h) => Some(h),
+            Err(e) => {
+                self.shared.source_failed(e);
+                None
+            }
+        };
         #[cfg(test)]
         {
             self.shared.lock().stats.feeder_spawned = self.feeder.is_some();
