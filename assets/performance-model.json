@@ -6,8 +6,8 @@
     "subject": "parallel bzip2 decoder",
     "current_version": "0.5.42",
     "current_ref": "HEAD",
-    "current_commit": "47cb6fd07824cd75fb43bacf197b6f601dc1d7f0",
-    "inputs_digest": "ef6527caf2e592e8c31e007e2d40c5347bf4dd60a965e60e04f5262d6e42b058"
+    "current_commit": "efe9632fe4698fbf5882bae063934db325699891",
+    "inputs_digest": "69514a189e59633a404a377c0e705e26e23c01af3a34a61e9a1d4a2c226c9403"
   },
   "kpis": {
     "forecast_error_i9_cpu_ratio": {
@@ -3379,15 +3379,19 @@
             },
             {
               "cost": "A block the fast kernel refuses",
-              "state": "Fitted to one file's eleven such blocks. Letting 16 of c00's through gained 14 to 16 ms on two routes, where about 10 was predicted."
+              "state": "Its extra processor time is 0.8 ms on one thread and 3.8 to 9.8 ms at ten, fitted to two files' 30 such blocks. They are rare: none in 9,849 full blocks sampled across a whole dump."
             },
             {
               "cost": "Threads slowing each other down",
-              "state": "Taken as a straight line from one thread to ten. Measured with copies of one decode, two cost no more than one and ten cost 1.59 times."
+              "state": "Taken as a straight line from one thread to ten, which is wrong. The same work takes the same processor time in streaming and in memory with about 5 processors busy, and 17% to 22% more in memory with 9.5. The cause is not known."
             },
             {
               "cost": "The calling thread of the in-memory reader",
-              "state": "Extra work there costs 11.5 ms where 4.6 was predicted. Unexplained."
+              "state": "Everything waits for it. At ten threads a caller that hashes every byte spends 86 of 109 ms hashing, and the model has no price for what a caller does with the bytes."
+            },
+            {
+              "cost": "Text from another source",
+              "state": "Processor time carries over between files of one Wikidata dump, to within 1.6% on average at ten threads. A file from another dump missed by up to 8.8% in memory, and other text by far more."
             },
             {
               "cost": "Memory shared between a slow block and its neighbours",
@@ -9274,7 +9278,7 @@
   "provenance": {
     "target_ref": "HEAD",
     "target_version": "0.5.42",
-    "target_commit": "47cb6fd07824cd75fb43bacf197b6f601dc1d7f0",
+    "target_commit": "efe9632fe4698fbf5882bae063934db325699891",
     "target_fingerprint": "2a99c3040e4fc9142c8e23ed672fcdc8f854053dc67f769cac281faad5c02502",
     "cost_map_profile_release": "0.5.35",
     "predictive_account": {
@@ -9683,7 +9687,7 @@
     "missing_coverage": [
       {
         "id": "current_release_unpriced",
-        "scope": "v0.5.42 (47cb6fd0)",
+        "scope": "v0.5.42 (efe9632f)",
         "missing_item": "Marginal operation prices for v0.5.42",
         "status": "unpriced",
         "reason": "Legacy cost-map register is v0.5.35 (de62367f); 17 of 17 registered prices are INVALIDATED against HEAD and 0 could not be checked.",
@@ -9735,7 +9739,7 @@
         "id": "head_current",
         "label": "v0.5.42 (HEAD)",
         "date": "2027-01-01",
-        "commit": "47cb6fd0",
+        "commit": "efe9632f",
         "status": "unpriced",
         "scope": "Legacy price register against v0.5.42",
         "summary": "17/17 registered prices invalidated, 0 unverifiable; oracle receipt stale. Rebuilding documentation does not recalibrate prices.",
@@ -9827,7 +9831,7 @@
         ]
       }
     ],
-    "rebuild_notice": "Documentation rebuilds reflect archived receipts against v0.5.42 (47cb6fd0); rebuilding the site never recalibrates prices or clears invalidated provenance."
+    "rebuild_notice": "Documentation rebuilds reflect archived receipts against v0.5.42 (efe9632f); rebuilding the site never recalibrates prices or clears invalidated provenance."
   },
   "source_lineage": [
     {
