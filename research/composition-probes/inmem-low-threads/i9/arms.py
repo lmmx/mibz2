@@ -16,7 +16,7 @@ ROOT = HERE.parents[3]
 COMPILER = "rustc 1.99.1 (58cf8f9c3 2026-10-13)"
 JCC32 = "-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp"
 STOCK = "b51541890e385a26c55fa3d588abd122cd8e0a99"
-CAND = "8efc8efeb2f0f1c9fc1c9bb249e9413063f0b40b"
+CAND = "59b02717db9fc0468e6593fe649908b6a36175f0"
 
 SOURCES = {
     "stock": STOCK,

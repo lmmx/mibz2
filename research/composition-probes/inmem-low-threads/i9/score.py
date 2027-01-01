@@ -1,14 +1,15 @@
 """Frozen verdict of bench-inmem-low-threads-i9: wall time and peak RSS of the in-memory reader.
 
-`score.py EVIDENCE_DIR PIN` reads one final cooperative attempt: six paired arms at 2, 3 and 10
-threads over ten files, 60 rounds in 5 balanced 12-round cycles (df = 4). The verdict judges
-`BzReader::parallel_in_memory` lent through `fill_buf` in both code layouts (`lent`), with the
-same reader through `Read` in the default layout (`read`) as a guard. The candidate changes the
-pool at 2 and 3 threads only; 10 threads is there to show that nothing else moved.
+`score.py EVIDENCE_DIR PIN` reads one final cooperative attempt: six paired arms at four thread
+counts over ten files, 60 rounds in 5 balanced 12-round cycles (df = 4). The counts are every one at
+which the candidate differs: 2 and 3 threads unpinned, and 13 and 14, which child.sh runs as 3 and
+4 threads pinned one a core. The verdict judges `BzReader::parallel_in_memory` lent through
+`fill_buf` in both code layouts (`lent`), with the same reader through `Read` in the default
+layout (`read`) as a guard.
 
-PASS needs wikidata lent below 1 in both layouts and its pooled 95% interval below 1, at 2 threads
-and at 3. It is a STOP without that. A LOSS, whatever Wikidata gains, is any of:
-- a Wikidata file, lent or read, slower beyond noise at any thread count;
+PASS needs wikidata lent below 1 in both layouts and its pooled 95% interval below 1, at each of the
+four. It is a STOP without that. A LOSS, whatever Wikidata gains, is any of:
+- a Wikidata file, lent or read, slower beyond noise;
 - any other file, lent or read, slower beyond noise by more than 3%;
 - any other file slower beyond noise by more than 1.5% when wikidata@2T lent is not at least 5%
   faster beyond noise (when it is, the cell is a note);
@@ -49,8 +50,7 @@ OUTPUT = {
 }
 LAYOUTS = {"lent": "DJ", "read": "D"}
 ARMS = ("stock-lent-D", "cand-lent-D", "stock-lent-J", "cand-lent-J", "stock-read-D", "cand-read-D")
-THREADS = (2, 3, 10)
-JUDGED = (2, 3)  # where the candidate differs
+THREADS = (2, 3, 13, 14)
 CYCLE = 12  # rounds in which each of the six arms takes every position forward and reversed
 CYCLES = 5
 T95 = 2.776445  # Student's t, 97.5%, 4 degrees of freedom
@@ -89,7 +89,7 @@ def table(plan, batches):
 
 
 def compare(cells, stem, threads, way):
-    """Candidate over 0.5.42 in each layout and pooled, of the reader `way`."""
+    """Candidate over its baseline in each layout and pooled, of the reader `way`."""
     logs = {}
     for x in LAYOUTS[way]:
         a, b = (cells[stem, threads, f"{kind}-{way}-{x}"] for kind in ("stock", "cand"))
@@ -128,7 +128,7 @@ def score(plan, batches):
     wall = {k: compare(cells, *k) for k in keys}
     mem = {k: memory(cells, *k) for k in keys}
     first = wall[PRIMARY, 2, "lent"]
-    gains = [wall[PRIMARY, t, "lent"] for t in JUDGED]
+    gains = [wall[PRIMARY, t, "lent"] for t in THREADS]
     faster = all(c["D"][0] < 1 and c["J"][0] < 1 and c["pooled"][2] < 1 for c in gains)
     substantial = first["pooled"][2] < 1 and 1 - first["pooled"][0] >= RSS_TRADEOFF_MIN_WALL_GAIN
 

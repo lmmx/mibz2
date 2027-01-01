@@ -5,26 +5,34 @@
   "investigation_budget_seconds": 3600,
   "roles": {
     "baseline": "b51541890e385a26c55fa3d588abd122cd8e0a99",
-    "candidate": "8efc8efeb2f0f1c9fc1c9bb249e9413063f0b40b"
+    "candidate": "59b02717db9fc0468e6593fe649908b6a36175f0"
   },
-  "question": "On the i9-10900K at 2 and 3 unrestricted threads, does reading blocks with the joined front end on three and four cores only shorten BzReader::parallel_in_memory on Wikidata against the master it is built on, lent through fill_buf and copied through Read, with no file losing more than 3%, memory bounded and 10 threads unmoved?",
-  "decision_rule": "One attempt, no repeats, scored by i9/score.py (its docstring is the rule): 60 paired rounds in 5 balanced 12-round cycles (df=4), default (D) and JCC32 (J) layouts for the lent reader, D for Read. PASS needs wikidata lent below 1 in D and in J and its pooled 95% CI below 1, at 2T and at 3T. LOSS: either Wikidata file, lent or Read, slower beyond noise at 2T, 3T or 10T; any other file, lent or Read, slower beyond noise by more than 3%, or by more than 1.5% unless wikidata@2T lent is at least 5% faster beyond noise; peak RSS growing more than 64 MiB, or more than 10% without that 5% gain; peak RSS following the input's length (wikidata-x4 more than 32 MiB beyond wikidata's growth, or json-x16 more than 32 MiB). STOP otherwise. pattern lost 4.3 to 4.8% at 2T in bench-inmem-lent-delivery-i9 and records grew 12.3%, and both are scored again. A PASS qualifies the in-memory reader at 2 and 3 unpinned threads; the same pool sizes arise at 3 and 4 pinned threads, which are not timed here.",
-  "note": "Baseline b51541890 is master; its src/ differs from 0.5.42's only in src/rle.rs (#4248). Candidate 8efc8efe is its child and changes src/open.rs and src/pooled/par_fused.rs. No new unsafe. Built in both layouts by git archive with the locked rustc 1.99.1. ab's wall includes the file read and a full hash of the output on the calling thread. At 2 and 3 unrestricted threads the pool runs as many workers beside the caller. A new candidate after the LOSS of c72a380f (#4255), not a rerun of it. No priority over runs already queued.",
+  "question": "On the i9-10900K, at 2 and 3 unpinned threads and at 3 and 4 threads pinned one a core, does reading blocks with the joined front end shorten BzReader::parallel_in_memory on Wikidata against the master it is built on, lent through fill_buf and copied through Read, with no file losing more than 3% and memory bounded?",
+  "decision_rule": "One attempt, no repeats, scored by i9/score.py (its docstring is the rule): 60 paired rounds in 5 balanced 12-round cycles (df=4), default (D) and JCC32 (J) layouts for the lent reader, D for Read, at the four thread counts at which the candidate differs (2 and 3 unpinned; 13 and 14 are 3 and 4 pinned one a core by child.sh). PASS needs wikidata lent below 1 in D and in J and its pooled 95% CI below 1 at all four. LOSS: either Wikidata file, lent or Read, slower beyond noise; any other file, lent or Read, slower beyond noise by more than 3%, or by more than 1.5% unless wikidata@2T lent is at least 5% faster beyond noise; peak RSS growing more than 64 MiB, or more than 10% without that 5% gain; peak RSS following the input's length (wikidata-x4 more than 32 MiB beyond wikidata's growth, or json-x16 more than 32 MiB). STOP otherwise. pattern lost 4.3 to 4.8% at 2T in bench-inmem-lent-delivery-i9 and records grew 12.3%, and both are scored again. A PASS qualifies the in-memory reader at these four thread counts. No other count is timed, as the candidate takes the baseline's path there.",
+  "note": "Baseline b51541890 is master; its src/ differs from 0.5.42's only in src/rle.rs (#4248). Candidate 59b02717d differs from it only in src/open.rs and src/pooled/par_fused.rs. No new unsafe. Built in both layouts by git archive with the locked rustc 1.99.1. ab's wall includes the file read and a full hash of the output on the calling thread. At 2 and 3 unpinned threads the pool runs as many workers beside the caller; at 3 and 4 pinned, one fewer. A new candidate after the LOSS of c72a380f (#4255), not a rerun of it. No priority over runs already queued.",
   "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
   "jcc32": "-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp",
   "prediction": {
-    "basis": "Frozen before any i9 sample of this candidate; README.md, Forecast. At 2T the i9 timed the same front end at 0.858 and 0.849 (c72a380f). VM with 3 and 4 cores busy: wikidata 0.856 and 0.861, x4 0.848 at 3. At 10T the candidate takes the baseline's path.",
+    "basis": "Frozen before any i9 sample of this candidate; README.md, Forecast. At 2T unpinned the i9 timed the same front end at 0.858 and 0.849 (c72a380f). VM, pinned on 3 and 4 cores: wikidata 0.847 and 0.847, x4 0.851 and 0.844.",
     "wikidata@2T lent cand/stock": [
       0.85,
       0.88
     ],
-    "wikidata-x4@2T lent cand/stock": [
-      0.84,
-      0.87
-    ],
     "wikidata@3T lent cand/stock": [
       0.85,
       0.9
+    ],
+    "wikidata@3 pinned lent cand/stock": [
+      0.85,
+      0.89
+    ],
+    "wikidata@4 pinned lent cand/stock": [
+      0.85,
+      0.9
+    ],
+    "wikidata-x4@2T lent cand/stock": [
+      0.84,
+      0.87
     ],
     "wikidata-x4@2T Read cand/stock": [
       0.85,
@@ -41,22 +49,18 @@
     "json-x16@2T lent cand/stock": [
       0.97,
       1.01
-    ],
-    "wikidata-x4@10T lent cand/stock": [
-      0.985,
-      1.015
     ]
   },
   "sources": {
-    "research/composition-probes/inmem-low-threads/i9/arms.py": "a344c9aca775698d583858c9829c2cd254a552ca5b0af6a2a1c7aeb021d893a7",
-    "research/composition-probes/inmem-low-threads/i9/score.py": "79a2d116a14ae61c181d121a3992bf71d8d7c1898dc814a383989c8f7c962aac",
-    "research/composition-probes/inmem-low-threads/i9/validate.py": "d091803cf465de9c3a85e2ade5c5f9458f917efcdaebf6464b67284328b74fc8"
+    "research/composition-probes/inmem-low-threads/i9/arms.py": "66e853ea8769bf18d33ec8cc5d89593e24324f153aac0852a8cf6aaa4454c120",
+    "research/composition-probes/inmem-low-threads/i9/score.py": "7cc7ee3d18ecddd4700094f5323716e8bb0bf3599d4014ca8ebb99c2998b3522",
+    "research/composition-probes/inmem-low-threads/i9/validate.py": "6f881bc4066a74beb5c39fc4921493ef85e92f482ecca04646872de320d6718c"
   },
   "batches": 2,
   "rounds_per_batch": 30,
   "warmups": 1,
-  "batch_seconds": 1500,
-  "budget_seconds": 3000,
+  "batch_seconds": 1800,
+  "budget_seconds": 3600,
   "measure": {
     "ab": "target/release/examples/ab",
     "prepare": [
@@ -78,7 +82,8 @@
     "threads": [
       2,
       3,
-      10
+      13,
+      14
     ],
     "files": {
       "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
@@ -119,7 +124,7 @@
       ]
     },
     "builds": {
-      "research/composition-probes/inmem-low-threads/i9/child.sh": "c1f1e98d14a42b31c5a14c12c8c05670f2d769a64b9f26c368c6c4552de68a34"
+      "research/composition-probes/inmem-low-threads/i9/child.sh": "ca17ad07b8aabd3b4c7bb306c3e88af1c9673c8b988a879a075ac517640c27cc"
     }
   }
 }

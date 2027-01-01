@@ -1,7 +1,7 @@
 # The in-memory pool with the joined front end on three and four cores only
 
 `BzReader::parallel_in_memory` at two and three unpinned threads runs as many workers beside the calling
-thread. Candidate 8efc8efe reads blocks there with `joined::Front`, the front end `decode_parallel`
+thread, and at three and four threads pinned one a core one fewer. Candidate 59b02717 reads blocks there with `joined::Front`, the front end `decode_parallel`
 already has. At any other thread count the pool is unchanged.
 
 It is a new candidate after the LOSS of c72a380f (`bench-inmem-lent-delivery-i9`, #4255), which stays
@@ -29,15 +29,17 @@ No `unsafe` is added (`par_fused.rs` forbids it).
 
 ## Checks
 
-- The library suite: 412 passed, none failed, 7 ignored.
+- The library suite: 413 passed, none failed, 7 ignored.
+- Reading on after an input's `as_ref` has panicked ends. The baseline waits for ever for the block it had
+  claimed (found in the review of 917686b7); the new test fails with that order of the two calls.
 - Two new tests compare the joined reader with the shipped one block by block, over sound and damaged blocks of
   five kinds, and with false block magics inside the data. They assert that all three outcomes occur: read and
   inverted, read and declined, and not read.
-- `vm/damaged.rs`: 3,122 damaged files, each with the streaming reader's bytes and error.
+- `vm/damaged.rs`: 2,853 damaged files on 59b02717 and 3,122 on 8efc8efe, each with the streaming reader's bytes and error.
 
 ## VM timings
 
-4 vCPUs, one process a sample, the arms' order shuffled in each round, default layout
+Taken on 8efc8efe, before that repair, which moves one call. 4 vCPUs, pinned on as many cores as the pool has threads, one process a sample, the arms' order shuffled in each round, default layout
 (`vm/pair.py`, `vm/vm.jsonl`). The intervals use 2.4 standard errors. Candidate over b5154189, lent:
 
 | file | 2 threads | 3 threads | peak RSS at 2, MiB |
@@ -53,21 +55,30 @@ No `unsafe` is added (`par_fused.rs` forbids it).
 | onebyte | 0.946 [0.914, 0.980] | 0.962 [0.940, 0.984] | 15.3 to 15.3 |
 | pattern-gen | 0.996 [0.990, 1.003] | 0.982 [0.973, 0.991] | 27.2 to 27.2 |
 
+Through the i9's own harness and dispatch, pinned (child.sh's 13 and 14), Wikidata takes about 0.87 of the time at
+three and at four threads on 59b02717 (medians of 12 runs an arm, VM, not kept). Both arms ran the pool.
+
 ## Forecast, frozen before any i9 sample
 
 Wikidata, lent: **0.85 to 0.88 of the baseline's time at two threads and 0.85 to 0.90 at three**. At two threads
 the i9 has timed this front end already (0.858, x4 0.849), with all three cores busy in both builds, so the
-saving reaches the wall. Three threads have not been timed there; four busy cores are expected to
-behave as three. `pattern` is expected at 0.95 to 1.02. The VM did not show c72a380f's full loss on it
-(1.020 against 1.043), so this is the riskiest guard. Ten threads should be level, as nothing there changes.
+saving reaches the wall. Three unpinned threads, and **three and four pinned (0.85 to 0.89 and 0.85 to 0.90)**, have
+not been timed there. `pattern` is expected at 0.95 to 1.02. The VM did not show c72a380f's full loss on it
+(1.020 against 1.043), so this is the riskiest guard.
 
 ## The gates
 
-`i9/score.py`'s docstring is the rule. PASS needs Wikidata faster beyond noise at two and at three threads. Any
+`i9/score.py`'s docstring is the rule. PASS needs Wikidata faster beyond noise at all four thread
+counts. Any
 Wikidata cell slower beyond noise, any other file more than 3% slower beyond noise, or memory out of bounds is a
 LOSS. c72a380f's own two-thread `pattern` cells would fail it.
 
-**Scope of a PASS:** the in-memory reader at two and three unpinned threads. Three and four threads pinned one a
-core give the same pool sizes and take the same path, and are not timed.
+**Scope of a PASS:** the in-memory reader at two and three unpinned threads and at three and four pinned one a
+core, which are all the counts at which the candidate differs.
+
+The first plan (reviewed at 917686b7, never run) timed 2, 3 and 10 unpinned threads. Its review found that the
+pinned counts would ship untimed, and that the ten-thread Wikidata cells, where nothing changes, had a 10 to
+39% chance of a LOSS by chance. Both are settled by timing the pinned counts in place of ten. What is given up is a
+check for a change in code placement at other counts, which the release's own i9 comparison covers.
 
 One attempt, behind the runs already queued.

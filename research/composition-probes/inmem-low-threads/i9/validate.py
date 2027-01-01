@@ -50,7 +50,7 @@ def cases(plan):
         cells = dict(cells)
 
         def change(s, t, w, x):
-            base = (gain if s in score.WIKIDATA and t in score.JUDGED else 1.0, 0.0)
+            base = (gain if s in score.WIKIDATA else 1.0, 0.0)
             return cells.get((s, t, w, x), cells.get((s, t, w, None), base))
 
         got = score.score(plan, grid(plan, change, noise))
@@ -60,7 +60,7 @@ def cases(plan):
     assert not run("PASS")["notes"]
     run("STOP", gain=1.0)
     run("STOP", gain=0.97, noise=0.2)
-    for t in score.JUDGED:
+    for t in score.THREADS:
         run("STOP", {("wikidata", t, "lent", None): (1.0, 0)}, gain=0.6)
         for x in "DJ":
             run("STOP", {("wikidata", t, "lent", x): (1.02, 0)}, gain=0.6)
@@ -74,14 +74,14 @@ def cases(plan):
                     assert run("PASS", {(s, t, w, None): (score.MOST - 0.005, 0)})["notes"]
                     run("LOSS", {(s, t, w, None): (score.MOST + 0.005, 0)})
                     run("LOSS", {(s, t, w, None): (1.02, 0)}, gain=0.97)
-                gains = s in score.WIKIDATA and t in score.JUDGED
+                gains = s in score.WIKIDATA
                 same = 0.88 if gains else 1.0
                 assert not run("PASS", {(s, t, w, None): (same, 3.5)})["notes"]
                 assert run("PASS", {(s, t, w, None): (same, 20)})["notes"]
                 run("LOSS", {(s, t, w, None): (same, 65)})
                 run("LOSS", {(s, t, w, None): (0.97 if gains else 1.0, 20)}, gain=0.97)
     for t in score.THREADS:
-        q = 0.88 if t in score.JUDGED else 1.0
+        q = 0.88
         x1 = ("wikidata", t, "lent", None)
         run("PASS", {x1: (q, 9), ("wikidata-x4", t, "lent", None): (q, 40)})
         run("LOSS", {x1: (q, 9), ("wikidata-x4", t, "lent", None): (q, 42)})
