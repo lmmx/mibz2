@@ -52,6 +52,11 @@ def schedule(phase):
                 jobs.insert(0 if (i + (layout == "J")) % 2 == 0 else 4, ("stock", 0))
                 for variant, a in jobs:
                     yield layout, TARGET, w, i, variant, a, "direct", i == 0
+    elif phase == "dose":
+        for i in range(12):
+            for layout in layouts(i):
+                for a in ([0, 1] if (i + (layout == "J")) % 2 == 0 else [1, 0]):
+                    yield layout, TARGET, 4, i, "dose", a, "direct", i == 0
     elif phase == "guards":
         for i in range(8):
             for name in SIZES:
@@ -109,7 +114,7 @@ def run(args, phase, index, job, hashes):
         assert int(fields[7]) == 0, (job, fields)
     assert hashes.setdefault(name, fields[8]) == fields[8], (job, fields)
     path = "-"
-    if variant == "diagnostic":
+    if variant in ("diagnostic", "dose"):
         assert b" return " in child.stderr
         path = f"traces/{phase}-{index:03d}.gz"
         (args.output / path).write_bytes(gzip.compress(child.stderr, compresslevel=4, mtime=0))
@@ -125,7 +130,7 @@ def main():
     ap.add_argument("work", type=Path)
     ap.add_argument("inputs", type=Path)
     ap.add_argument("output", type=Path)
-    ap.add_argument("phases", nargs="+", choices=["main", "over", "guards", "checks", "verify"])
+    ap.add_argument("phases", nargs="+", choices=["main", "over", "guards", "checks", "verify", "dose"])
     args = ap.parse_args()
     (args.output / "traces").mkdir(exist_ok=True, parents=True)
     hashes = {}

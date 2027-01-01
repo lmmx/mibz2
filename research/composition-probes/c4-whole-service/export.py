@@ -28,7 +28,23 @@ def mark(anchor, name, arg="0", after=True, count=1):
     return (anchor, f'crate::exposure::mark("{name}", ({arg}) as u64);', after, count)
 
 
-def diagnostic(dst):
+def census(dst):
+    src = dst / "src"
+    shutil.copyfile(HERE / "census.rs", src / "open/census.rs")
+    with (src / "open.rs").open("a") as f:
+        f.write("\npub(crate) mod census;\n")
+    edit(dst, "placed/contiguous.rs", [
+        ("Work::Plan(i, mut buf) => {", "crate::open::census::PLACE.set(i);", True, 1),
+    ])
+    edit(dst, "open.rs", [
+        ("let Some(end) = Program::edit::<true, _>(&mut self.open, n, m, root, bits, Some(queues))",
+         "census::count(&self.open, root, bits, m, n, false);", False, 2),
+        ("if out_tail_tour::Arena::can_direct_into(m, end) {",
+         "census::count(&self.open, root, bits, m, end, true);", False, 2),
+    ])
+
+
+def diagnostic(dst, amplified=False):
     src = dst / "src"
     shutil.copyfile(HERE / "exposure.rs", src / "exposure.rs")
     with (src / "lib.rs").open("a") as f:
@@ -95,6 +111,14 @@ def diagnostic(dst):
     #[allow(clippy::too_many_arguments)]
     #[inline(never)]
 """
+    if amplified:
+        anchor = 'crate::exposure::mark("again",links.len() as u64);'
+        wrap = wrap.replace(anchor, """
+            for _ in 1..4 {
+                let next = self.exposure_once(links,root,bits,stop,max_pages,out)?;
+                assert_eq!(first,std::hint::black_box(next));
+            }
+            """ + anchor)
     s = s[:stop] + wrap + s[start:stop].replace("chase_pages", "exposure_once") + s[stop:]
     assert s.count("crate::crc::update_with(") == 4
     path.write_text(s.replace("crate::crc::update_with(", "crate::exposure::crc("))
@@ -108,7 +132,9 @@ def diagnostic(dst):
 if __name__ == "__main__":
     out = Path(sys.argv[1])
     export(out)
-    if sys.argv[2] == "diagnostic":
-        diagnostic(out)
+    if sys.argv[2] in ("diagnostic", "dose"):
+        diagnostic(out, sys.argv[2] == "dose")
+    elif sys.argv[2] == "census":
+        census(out)
     else:
         assert sys.argv[2] == "stock"

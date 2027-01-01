@@ -10,7 +10,7 @@ for variant in "$@"; do
     python3 "$P/export.py" "$W/$variant" "$variant"
     cp "$P/probe.rs" "$W/$variant/examples/c4probe.rs"
     features=()
-    if [[ "$variant" == diagnostic ]]; then features=(--features trace); fi
+    if [[ "$variant" == diagnostic || "$variant" == dose ]]; then features=(--features trace); fi
     for layout in D J; do
         flags=""
         if [[ $layout == J ]]; then flags=$J; fi
