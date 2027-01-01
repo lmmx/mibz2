@@ -108,3 +108,13 @@ frozen. The byte count is 51,196.337 pages of volume, spanning 51,197
 or 51,198 pages depending on alignment. The pre-reserved VM vector incurs
 one minor fault at acquisition and 51,196 on first writes. Page volume,
 pages spanned and faults at a particular site differ.
+
+### Does the archived cost disappear after the first invocation?
+
+[Raw call slots](results/i9calls.txt) from `python3 by_call.py i9.tgz`
+show mean sampled RLE1 kernel ms of 36.125, 34.958, 35.542 and 35.167
+respectively in slots 0 through 3, six rounds each, before normalizing
+to unprofiled wall. The corresponding *other* kernel total is 1.13–1.29
+ms. The kernel cost follows fresh outputs across calls. This is evidence
+against a process startup explanation. The bundle has no returned-storage
+arm and cannot say how much of that kernel charge it would recover.
