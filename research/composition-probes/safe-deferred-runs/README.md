@@ -51,18 +51,35 @@ threads, runs 0.612 and 0.603, runs to 4,096 bytes 0.534 and 0.356. The held pat
 0.515 and 0.347. Alone, this change gives 0.50 to 0.76 (`vm/f2.jsonl`). `decode` gains on one byte only (0.834); runs there are level.
 
 **Ordinary files, streaming:** text 1.020 [0.977, 1.065] and 0.975, random 1.007 and 0.987, records 1.004 and 1.010, pattern 0.957 and
-0.981, all level. Runs of 20 to 60 bytes were 1.093 [1.057, 1.130] at one thread until the sampling limit was raised, then 0.994.
+0.981, all level.
 **Wikidata** at one thread first gave 1.015 [1.003, 1.027] over 14 rounds. Over 40 rounds with a second copy of 0.5.42 beside it,
 it is 1.003 [0.996, 1.011], and the copy is 1.003 [0.993, 1.013]. At four threads it is 0.977 [0.922, 1.035].
 
-`vm/summary.py base FILE` prints any of these. Timings before `vm/f6.jsonl` used the lower sampling limit. Only runs near 40 bytes
-are routed differently since.
+**Runs just under the limit, streaming, one thread, 64 rounds** (`vm/g2.jsonl`). The sample that decides whether to look at all of a
+block's runs must ask for as long a run as the rule itself. At 32 and then 48 bytes a run it let through blocks that the
+rule then refused, which had paid for the look. Runs of 20 to 60 bytes were 1.093 at the first limit. The independent review
+found the same fault one band higher at the second. The limit is now 64, the rule's own:
+
+| runs of | limit 48 | limit 64 | 0.5.42 against itself |
+|---|---|---|---|
+| 40 to 64 bytes | 1.023 [0.983, 1.064] | 1.012 [0.974, 1.051] | 1.027 [0.985, 1.072] |
+| 50 to 76 bytes | **1.105 [1.070, 1.142]** | 1.013 [0.984, 1.043] | 1.009 [0.981, 1.038] |
+| 52 to 62 bytes | **1.113 [1.066, 1.162]** | 1.012 [0.971, 1.054] | 1.010 [0.977, 1.043] |
+
+At four threads all three are level at either limit. Runs of 64 to 72 bytes keep their gain, 0.904 and 0.823 at 1 and 4 threads over 20 rounds (`vm/g1.jsonl`).
+
+**Small files gain less.** The timings above use the files of the 0.5.42 competitor comparison (20.0 and 10.0 MB decoded). Smaller
+files of the same kinds, used by some older plans, give 0.469 and 0.465 for one byte and 0.734 and 0.812 for runs (`vm/g3.jsonl`).
+Until 1 January, 14:45 UTC, `bench-safe-runs-i9` had registered those by mistake. It now has the competitor comparison's files.
+
+`vm/summary.py base FILE` prints any of these. Timings before `vm/f6.jsonl` used a limit of 32, `f6` to `f9` one of 48. Only runs averaging
+about 32 to 64 bytes are routed differently since.
 
 ## Checks
 
 - **Against 0.5.42:** `differential/` compares `decode`, `decode_parallel` and both readers, in three ways of reading, on valid, cut and damaged
-  files. 23,256 comparisons gave no difference in bytes or errors.
-- **Suite:** passed in full before the sampling limit was raised; the affected tests pass after it. There are new tests for the CRC, the expansion in every piece size, the assembly, and errors that give out no byte of the
+  files. 15,696 comparisons on the registered source, and 23,256 on its two earlier forms, gave no difference in bytes or errors.
+- **Suite:** passes in full on the registered source. There are new tests for the CRC, the expansion in every piece size, the assembly, and errors that give out no byte of the
   failing block. Composed with #4244 and #4248, the library, reader and decode tests pass, `exact_capacity_is_never_reallocated` among them.
 - **Miri** passes on the new deferred-expansion and assembly tests. Clippy passes with all features and with none.
 

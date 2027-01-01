@@ -29,8 +29,7 @@
   },
   "bench-safe-runs-i9": {
    "paths": [
-    "research/composition-probes/a6b-aos6fp-ship-i9/corpora",
-    "research/composition-probes/middle-workers-open/onebyte.bz2",
+    "research/composition-probes/forward-slot4-parity-rescue-i9/corpora",
     "research/composition-probes/safe-deferred-runs",
     "research/pooled-division/corpora"
    ],

@@ -15,7 +15,7 @@ ROOT = HERE.parents[3]
 COMPILER = "rustc 1.99.1 (58cf8f9c3 2026-10-13)"
 JCC32 = "-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp"
 STOCK = "f08bbb9ce5a356815563b69ca782af39efb44417"
-CAND = "d6ba184ef5cbb043ccc85a546a07d02dbb57c7bb"
+CAND = "d1cbda5e088abf3956910d5c4940d7c7fa424125"
 
 SOURCES = {
     "stock": STOCK,
@@ -37,26 +37,23 @@ WIKIDATA = ROOT / "corpora/wikidata.bz2"
 INPUTS = {
     "wikidata": (WIKIDATA, "a8830caee5c511a6"),
     "text": (
-        ROOT / "research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2",
-        "fc777964fd9417b8",
+        ROOT / "research/composition-probes/forward-slot4-parity-rescue-i9/corpora/text.bz2",
+        "8cb1062a73036501",
     ),
     "runs": (
-        ROOT / "research/composition-probes/a6b-aos6fp-ship-i9/corpora/runs.bz2",
-        "2327458fba6bc7db",
+        ROOT / "research/composition-probes/forward-slot4-parity-rescue-i9/corpora/runs.bz2",
+        "be4a032f8c306f41",
     ),
     "pattern": (
-        ROOT / "research/composition-probes/a6b-aos6fp-ship-i9/corpora/pattern.bz2",
-        "ef99ff17b498f7af",
+        ROOT / "research/composition-probes/forward-slot4-parity-rescue-i9/corpora/pattern.bz2",
+        "f83ded83d55cc011",
     ),
     "pattern-gen": (HERE / "pattern-gen.bz2", "7a63ce698ad422c9"),
     "runs4k": (HERE / "runs4k.bz2", "202916946b671bd7"),
-    "short40": (HERE / "short40.bz2", "2a64217cddb3babd"),
+    "short63": (HERE / "short63.bz2", "adfdf0cb5a06c280"),
     "records": (ROOT / "research/pooled-division/corpora/records.bz2", "077c6c54f38afda7"),
     "random": (ROOT / "research/pooled-division/corpora/random.bz2", "bb2c86aa2b3fdab2"),
-    "onebyte": (
-        ROOT / "research/composition-probes/middle-workers-open/onebyte.bz2",
-        "1aa4610b00f53f56",
-    ),
+    "onebyte": (HERE / "onebyte.bz2", "263ce790704607c5"),
 }
 
 

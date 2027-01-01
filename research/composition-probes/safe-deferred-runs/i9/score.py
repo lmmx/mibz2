@@ -38,12 +38,12 @@ from release_preflight import RSS_FREE_MAX, RSS_TRADEOFF_MAX_MB, RSS_TRADEOFF_MI
 PLAN = ROOT / "bench/cooperative/bench-safe-runs-i9.json"
 OUTPUT = {
     "wikidata": "a8830caee5c511a6",
-    "text": "fc777964fd9417b8",
+    "text": "8cb1062a73036501",
     "runs4k": "202916946b671bd7",
-    "short40": "2a64217cddb3babd",
-    "runs": "2327458fba6bc7db",
-    "onebyte": "1aa4610b00f53f56",
-    "pattern": "ef99ff17b498f7af",
+    "short63": "adfdf0cb5a06c280",
+    "runs": "be4a032f8c306f41",
+    "onebyte": "263ce790704607c5",
+    "pattern": "f83ded83d55cc011",
     "pattern-gen": "7a63ce698ad422c9",
     "records": "077c6c54f38afda7",
     "random": "bb2c86aa2b3fdab2",
