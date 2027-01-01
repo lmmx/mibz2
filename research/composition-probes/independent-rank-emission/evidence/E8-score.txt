@@ -1,0 +1,6 @@
+wiki cuts=519223 failed=227 better=15221 min_steps=2235677 steps=2286440 joins=1647746 cold=169337 stop=32967874 price=70895822 new_steps=2240130 new_joins=1635218 new_cold=157738 new_stop=32402618 new_price=69279036
+improved_blocks=233 price_drop=2.28051% max_step_drop=2.22018%
+favourable_x4_CPU_ms=2.6935 cycle_x4_CPU_ms=1.2806
+h06 cuts=245381 failed=0 better=17123 min_steps=1693272 steps=1773737 joins=1094007 cold=71533 stop=15604185 price=51315320 new_steps=1693636 new_joins=1062453 new_cold=70576 new_stop=15058058 new_price=49213839
+improved_blocks=136 price_drop=4.09523% max_step_drop=4.53647%
+gate False

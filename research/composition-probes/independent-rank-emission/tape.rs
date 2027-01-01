@@ -2,24 +2,24 @@
 #![forbid(unsafe_code)]
 use std::{env, fs, path::Path};
 
-const ESC: usize = 8191;
-const SPACE: usize = 1 << 19;
-type Node = [u32; 4];
-fn prev(a: &[Node], x: usize, d: usize) -> usize {
+pub(crate) const ESC: usize = 8191;
+pub(crate) const SPACE: usize = 1 << 19;
+pub(crate) type Node = [u32; 4];
+pub(crate) fn prev(a: &[Node], x: usize, d: usize) -> usize {
     a[x][d] as usize & 65535
 }
-fn next(a: &[Node], x: usize, d: usize) -> usize {
+pub(crate) fn next(a: &[Node], x: usize, d: usize) -> usize {
     a[x][d] as usize >> 16
 }
-fn link(a: &mut [Node], x: usize, d: usize, y: usize) {
+pub(crate) fn link(a: &mut [Node], x: usize, d: usize, y: usize) {
     a[x][d] = a[x][d] & 65535 | ((y as u32) << 16);
     a[y][d] = a[y][d] & 0xffff0000 | x as u32;
 }
-fn pop(a: &mut [Node], d: usize, x: usize) {
+pub(crate) fn pop(a: &mut [Node], d: usize, x: usize) {
     assert_eq!(prev(a, 0, d), x);
     link(a, prev(a, x, d), d, 0);
 }
-fn indices(a: &[Node], d: usize) -> Vec<usize> {
+pub(crate) fn indices(a: &[Node], d: usize) -> Vec<usize> {
     let (mut x, mut ids) = (0, Vec::new());
     loop {
         let z = next(a, x, d);
@@ -32,13 +32,13 @@ fn indices(a: &[Node], d: usize) -> Vec<usize> {
         x = z;
     }
 }
-fn load(b: &[u8]) -> u32 {
+pub(crate) fn load(b: &[u8]) -> u32 {
     u32::from_le_bytes(b.try_into().unwrap())
 }
-fn pos(w: u32) -> usize {
+pub(crate) fn pos(w: u32) -> usize {
     w as usize & (SPACE - 1)
 }
-fn split(t: &[u8], w: u32) -> (usize, usize) {
+pub(crate) fn split(t: &[u8], w: u32) -> (usize, usize) {
     let (p, n) = (pos(w), w as usize >> 19);
     let n = if n == ESC {
         load(&t[p - 4..p]) as usize
