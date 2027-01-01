@@ -1,0 +1,19 @@
+{
+ "about": "What the in-memory pool's threads wait for at ten threads, in 0.5.42 and in #4243's candidate, and whether removing a wait gives the time back (README.md).",
+ "release": "v0.5.42",
+ "builds": {"stock": "139e39d32f452fc86df4fcc0b93f2b9b2301da32", "candidate": "c72a380fc1b729752381177ad07a28d549843c32"},
+ "rounds": 8,
+ "calls": 4,
+ "files": ["x4", "c05"],
+ "sinks": ["ends", "hash"],
+ "levers": {
+  "as shipped": {"workers": 9, "env": {}},
+  "unrecorded": {"workers": 9, "env": {"WAITS_RECORD": "0"}},
+  "window x2": {"workers": 9, "env": {"WAITS_WINDOW": "8"}},
+  "window x4": {"workers": 9, "env": {"WAITS_WINDOW": "16"}},
+  "cap x4": {"workers": 9, "env": {"WAITS_CAP_MIB": "128"}},
+  "caller apart": {"workers": 10, "env": {"WAITS_CALLER_DECODES": "0"}},
+  "two workers": {"workers": 2, "env": {}}
+ },
+ "removes": {"wait: window": ["window x2", "window x4"], "wait: unread bytes": ["cap x4"], "wait: next block": ["caller apart"]}
+}
