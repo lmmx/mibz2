@@ -1,0 +1,131 @@
+{
+  "schema": 2,
+  "purpose": "comparative-development",
+  "investigation": "decoder-composition--stream-critpath",
+  "investigation_budget_seconds": 3600,
+  "roles": {
+    "baseline": "d7bb847493d5968cefe5a9c166fd4d39fd197601",
+    "candidate": "3eaa17ed17aa89d7811fdbe40ef11064ca636e23"
+  },
+  "question": "On the i9-10900K at unrestricted 10 threads and 2 threads, does the self-feeding chunk-indexed composed streaming decoder (src/stream_composed.rs: zero dedicated scanner/feeder threads, Front::read_lazy + LIFO Shelf + OpenCells::invert_ranks_release, READY_BYTE_CAP=12 MiB with floor=total_cores+2, exact-size reserve_exact output buffers, single-pass MachineCache, 1-block sync bypass) substantially accelerate ordinary public BzReader::parallel Read (ab arm mibz2) on Wikidata x1 and x4 toward 8 GB/s while maintaining bounded RSS and breadth guardrails across text, runs, pattern (the 4.9 MB and the generated 39.2 MB file), records, random, and onebyte?",
+  "decision_rule": "One attempt, no repeats. Scored by i9/score.py across 5 balanced 12-round cycles (60 paired rounds, df=4, t=2.776445) in default (D) and JCC32 (J) layouts and pooled at 10T and 2T. Candidate is faster if wikidata@10T ordinary Read mean < 1 in both D and J layouts and pooled 95% CI lies below 1 (with reached_8gbs recorded against 8.00 GB/s). wikidata-x4@10T must not lose beyond noise (pooled CI low > 1). text@10T last_byte_s, and at 2T the wall time of every file but the two Wikidata ones, must not lose beyond 3% (pooled CI low > 1 and ratio > 1.030 -> LOSS). wikidata@2T or wikidata-x4@2T slower beyond noise (pooled CI low > 1) is reserved to the owner by PERFORMANCE-POLICY.md section 2 rule 2: the verdict is then STOP with owner_reserved naming the cell, never PASS. Other secondary guards at 10T follow proportionality policy (<= 3% clean, 3-5% annotated when Wikidata gains >= 15%, > 5% beyond 95% CI -> LOSS; the generated 39.2 MB pattern file, pattern-gen, is one of them). Peak RSS is part of the verdict at every file and both thread counts (PERFORMANCE-POLICY.md section 2 rule 4): growth, the larger of the ratios of medians and of maxima over both layouts, is accepted up to 10%; above 10% it is accepted only if wikidata@10T is at least 5% faster beyond noise and the growth is at most 64 MiB, and otherwise it is a LOSS; and wikidata-x4's growth may exceed wikidata's by at most 32 MiB at the same thread count, or it is a LOSS. cand-lent-D and stock-inmem-D are paired delivery/control diagnostics, never substituted for the ordinary Read verdict.",
+  "note": "Exact published v0.5.42 baseline (d7bb84749, 0 diff vs v0.5.42 in src/, Cargo.toml, Cargo.lock) vs candidate (3eaa17ed1, which is 2f93974fd with rustfmt applied and three attributes that stop unused-item warnings off x86-64, the same machine code on x86-64; net new unsafe 0, src/stream_composed.rs #![forbid(unsafe_code)], C4 src/placed/contiguous.rs untouched). Built in matched default (D) and JCC32 (J) layouts via git archive with locked rustc 1.99.1. See research/composition-probes/stream-critpath/{FORECAST.md,README.md,RESULTS.md}. The prediction is the one frozen before the implementation and the first registration, unchanged; it says nothing of pattern-gen, which was added before any i9 sample because the VM comparison in RESULTS.md read it at 1.097 [0.930, 1.293].",
+  "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "jcc32": "-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp",
+  "prediction": {
+    "basis": "Frozen critical-path simulation calibrated on v0.5.42 i9 hardware counters (FORECAST.md, 7c261de0e) and matched D+J 4-core VM paired A/B (RESULTS.md: wikidata 0.778x, wikidata-x4 0.792x, distinct-400 0.789x, distinct-1200 0.808x, text 0.828x / last_byte 0.820x, wikidata RSS 0.80-0.84x).",
+    "wikidata@10T cand/stock": [
+      0.68,
+      0.76
+    ],
+    "wikidata-x4@10T cand/stock": [
+      0.68,
+      0.76
+    ],
+    "text@10T wall cand/stock": [
+      0.82,
+      0.94
+    ],
+    "text@10T last_byte cand/stock": [
+      0.85,
+      1.01
+    ],
+    "records@10T cand/stock": [
+      0.84,
+      0.96
+    ],
+    "random@10T cand/stock": [
+      0.84,
+      0.96
+    ],
+    "pattern@10T cand/stock": [
+      0.85,
+      1.02
+    ],
+    "pattern@2T cand/stock": [
+      0.98,
+      1.02
+    ],
+    "runs@10T cand/stock": [
+      0.65,
+      0.85
+    ],
+    "onebyte@10T cand/stock": [
+      0.65,
+      0.85
+    ]
+  },
+  "sources": {
+    "research/composition-probes/stream-critpath/i9/arms.py": "3f26bba8ccc3da40024e7275a540d0e28771cad8843de0adc9d6d57981f981ab",
+    "research/composition-probes/stream-critpath/i9/score.py": "4bfaa9eb5b89b8ae4fa080b99176b762be74eee5cb7849f1fc63044651ec8a26",
+    "research/composition-probes/stream-critpath/i9/validate.py": "10f57bb700e3d49290ab14baa1fce47d570cdbef3711486bdcb04f3096be6207"
+  },
+  "batches": 2,
+  "rounds_per_batch": 30,
+  "warmups": 1,
+  "batch_seconds": 1200,
+  "budget_seconds": 2400,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": [
+      "cargo",
+      "build",
+      "--release",
+      "--example",
+      "ab",
+      "--locked"
+    ],
+    "arms": [
+      "stock-D@research/composition-probes/stream-critpath/i9/child.sh",
+      "cand-D@research/composition-probes/stream-critpath/i9/child.sh",
+      "stock-J@research/composition-probes/stream-critpath/i9/child.sh",
+      "cand-J@research/composition-probes/stream-critpath/i9/child.sh",
+      "cand-lent-D@research/composition-probes/stream-critpath/i9/child.sh",
+      "stock-inmem-D@research/composition-probes/stream-critpath/i9/child.sh"
+    ],
+    "threads": [
+      2,
+      10
+    ],
+    "files": {
+      "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
+      "research/composition-probes/stream-critpath/i9/wikidata-x4.made": "41a1d5149fdff069979f4ef479fbca0b6ebbd3e30d2d682d1b85fd4d0d0d0580",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2": "ef63d4698aefd577c00dd38396ddfcf7673e4f96835c69aafb953d785ae6d3ed",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/runs.bz2": "24141e111ba46d81122e4186124595690944c27ee40f31cc7c4aca52efd451ec",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/pattern.bz2": "bc2b45e48ffe998c4bd21a1a1aa653e27a96f7db55fafe26a8296d14da4acfd3",
+      "research/composition-probes/stream-critpath/i9/pattern-gen.bz2": "322d3789804a350f26b9c1f02b5f861fa04773dbd7f2b30f7b59b78ef9a5b7d1",
+      "research/pooled-division/corpora/records.bz2": "616e54bd727b056d7ff6fedb2a13c9eb411f2c512cca52ac4a419c131b135c2b",
+      "research/pooled-division/corpora/random.bz2": "69a37c69ea1a77c38127de16424fd6e779b42e264dd964a011141d1505695198",
+      "research/composition-probes/middle-workers-open/onebyte.bz2": "fe83f12dd7b68f263d44f27080c7c21168eaca3ef9c5f54a73a061b262068bb8"
+    },
+    "args": [
+      "--settle",
+      "0",
+      "--unpinned",
+      "--prespin-ms",
+      "100",
+      "--sysfs-state"
+    ],
+    "settle": {
+      "seconds": 60,
+      "interval": 1
+    },
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    },
+    "builds": {
+      "research/composition-probes/stream-critpath/i9/child.sh": "666ff07bb4ad16ea82af4a545e6cce514d9281baf8616bcdea8e6b4025642aec"
+    }
+  }
+}
