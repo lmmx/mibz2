@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-critical-path-i9/20270101T130409Z-5b03ed96acd7",
+ "branch": "master",
+ "eta": "2027-01-01T13:29:09Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 1500,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-critical-path-i9-20270101T130358Z.log",
+ "overdue_at": "2027-01-01T13:54:09Z",
+ "overrun_factor": 2,
+ "pin": "5b03ed96acd79f3eb50d9d05d9e1272ac6e4de6a",
+ "recipe": "bench-critical-path-i9",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2027-01-01T13:04:09Z"
+}
