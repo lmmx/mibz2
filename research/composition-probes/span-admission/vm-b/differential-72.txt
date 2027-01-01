@@ -1,0 +1,8 @@
+  io-fail differs: want 0 bytes "BrokenPipe boom"; got 16079959 bytes "BrokenPipe boom"
+  io-fail differs: want 0 bytes "BrokenPipe boom"; got 299943 bytes "BrokenPipe boom"
+  io-fail differs: want 0 bytes "BrokenPipe boom"; got 5400008 bytes "InvalidData bz2 data error: the block is longer than its stream's level allows (block 13, at bit 2010424 = byte 251303)"
+  io-fail differs: want 0 bytes "BrokenPipe boom"; got 14758699 bytes "BrokenPipe boom"
+  io-fail differs: want 0 bytes "BrokenPipe boom"; got 7045521 bytes "InvalidData bz2 data error: the block is longer than its stream's level allows (block 16, at bit 3726904 = byte 465863)"
+  io-fail differs: want 0 bytes "BrokenPipe boom"; got 399981 bytes "BrokenPipe boom"
+  io-fail differs: want 0 bytes "BrokenPipe boom"; got 5333075 bytes "BrokenPipe boom"
+seed 72: 61 cases, 61 on the new reader, 41 with errors, 3 early drops, 7 source failures that differ

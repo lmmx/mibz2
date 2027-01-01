@@ -163,3 +163,15 @@ levels 1, 4, 5, 6, 7 and 9 and mixed groups. See vm-b/boundaries.txt.
 The updated comparison at review-copy.json passed synthetic validation
 at cec35b804bc9283d28b9c2c8d97d296fd6d18a8de094acd75025da32046725b4.
 The draft is outside bench/cooperative and cannot dispatch a run.
+
+check-b.sh against B in the default release layout ran 109 / 61 / 56 cases
+with seeds 71 / 72 / 73. All 226 selected the new route. 18 exercised
+early drop. Of the 208 drained readers, 189 matched the shipped parallel
+oracle exactly. The other 19 all had failing sources, with prefix-compatible
+output. Fourteen delivered a longer prefix before the same BrokenPipe and
+five diagnosed earlier invalid data before reaching BrokenPipe. See all
+19 differences in vm-b/differential-*.txt. No failure with a working source,
+including damaged input. This checks the original reader contract with
+the same caveat as A. It does not establish identical I/O-error precedence.
+No timeout or hang. A and B differential counts differ because seeds have
+time budgets, not fixed case counts.
