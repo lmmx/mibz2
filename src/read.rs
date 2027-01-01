@@ -43,6 +43,7 @@ enum Inner<R> {
     Seq(Box<Seq<R>>),
     Par(Par),
     Pool(Box<PoolRead>),
+    Composed(Box<crate::stream_composed::ComposedStream>),
 }
 
 /// An in-memory input the pool reads (`parallel_in_memory`), shared with production's reader
@@ -172,7 +173,7 @@ impl<R> BzReader<R> {
     pub fn parallel_decoder(&self) -> Option<&StreamDecoder> {
         match &self.inner {
             Inner::Par(p) => Some(&p.dec),
-            Inner::Seq(_) | Inner::Pool(_) => None,
+            Inner::Seq(_) | Inner::Pool(_) | Inner::Composed(_) => None,
         }
     }
 }
@@ -224,12 +225,15 @@ impl<R: Read + Send + 'static> BzReader<R> {
     /// sharing each block on 6 or more physical cores: `Plan::for_threads`; pipelined
     /// teams at three teams of three, `parallel::PIPELINED_PLAN`)
     pub fn parallel(r: R, threads: usize) -> Self {
-        Self::parallel_with(
-            r,
-            threads,
-            SLOTS_PER_THREAD * threads.max(1),
-            Kernels::detect(),
-        )
+        let k = Kernels::detect();
+        if let Some(workers) = crate::parallel::composed_workers_here(threads, k) {
+            return BzReader {
+                inner: Inner::Composed(Box::new(crate::stream_composed::ComposedStream::new(
+                    r, workers, k,
+                ))),
+            };
+        }
+        Self::parallel_with(r, threads, SLOTS_PER_THREAD * threads.max(1), k)
     }
 
     /// `parallel`, with the blocks in flight (`slots`, at least `threads`; scaled to the
@@ -450,6 +454,7 @@ impl<R: Read> Read for BzReader<R> {
                 p.consume(n);
                 Ok(n)
             }
+            Inner::Composed(c) => c.read(buf),
         }
     }
 
@@ -469,6 +474,7 @@ impl<R: Read> Read for BzReader<R> {
                     p.consume(n);
                 }
             }
+            Inner::Composed(c) => c.read_to_end(buf),
         }
     }
 
@@ -521,6 +527,7 @@ impl<R: Read> BufRead for BzReader<R> {
                 Ok(&p.cur[p.at..])
             }
             Inner::Pool(p) => p.fill_buf(),
+            Inner::Composed(c) => c.fill_buf(),
         }
     }
 
@@ -530,6 +537,7 @@ impl<R: Read> BufRead for BzReader<R> {
             Inner::Seq(s) => s.at = (s.at + amt).min(s.out.len()),
             Inner::Par(p) => p.at = (p.at + amt).min(p.cur.len()),
             Inner::Pool(p) => p.consume(amt),
+            Inner::Composed(c) => c.consume(amt),
         }
     }
 }
@@ -1039,7 +1047,15 @@ mod in_memory_tests {
     #[test]
     fn off_the_cell_it_is_parallel() {
         let enc = bzip2(b"hello hello hello", "-9");
-        let r = BzReader::parallel_in_memory_as(enc, 4, None);
-        assert!(r.parallel_decoder().is_some());
+        let mut r = BzReader::parallel_in_memory_as(enc.clone(), 4, None);
+        assert!(
+            r.parallel_decoder().is_some()
+                || crate::parallel::composed_workers_here(4, Kernels::detect()).is_some()
+        );
+        let mut out = Vec::new();
+        r.read_to_end(&mut out).unwrap();
+        assert_eq!(out, b"hello hello hello");
+        let r2 = BzReader::parallel_in_memory_as(enc, 2, None);
+        assert!(r2.parallel_decoder().is_some());
     }
 }

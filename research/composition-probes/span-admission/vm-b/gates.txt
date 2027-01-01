@@ -1,0 +1,14 @@
+876 exact output checks, 432 pairs, 12 rounds
+bytes {'pattern-gen': 39200000, 'wikidata': 209700196, 'wikidata-x4': 838800784, 'text': 7937675, 'runs': 2500444, 'pattern': 4900000, 'records': 2400000, 'random': 2000000, 'onebyte': 5000000}
+4T pooled ratio and 95% t interval for CPU and wall, then median process GB/s by role
+wikidata 0.9964 0.8872 1.1191 0.8642 0.7523 0.9928 0.2868 0.2949
+wikidata-x4 1.0198 0.9533 1.0909 0.9213 0.8656 0.9805 0.3137 0.3478
+text 1.2718 1.0631 1.5215 1.1974 0.9824 1.4595 0.0495 0.0417
+runs 1.0091 0.7193 1.4159 0.7931 0.5583 1.1265 0.1019 0.1417
+pattern 0.7832 0.6299 0.9738 0.977 0.7779 1.2272 0.0652 0.0759
+pattern-gen 0.5808 0.5201 0.6486 0.8614 0.7413 1.001 0.1613 0.1865
+records 1.0953 0.9184 1.3061 1.0619 0.8613 1.3094 0.0204 0.0173
+random 1.175 0.9473 1.4575 1.1715 0.9054 1.5158 0.018 0.0167
+onebyte 0.7972 0.5917 1.0741 0.7625 0.5598 1.0385 0.1267 0.1786
+Timing objections []
+Check scratch, correctness, review and physical gates separately.
