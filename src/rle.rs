@@ -610,7 +610,11 @@ fn may_expand_high(rle: &[u8], runs: &mut Vec<Run>, k: Kernels) -> bool {
     }
     let (mut grown, mut found) = (0, 0);
     for i in 0..PIECES {
-        let at = (rle.len() - PIECE) / (PIECES - 1) * i;
+        // (every fourth piece first: where those hardly grow, as in most files, no more are read)
+        if i == PIECES / 4 && grown < PIECES / 4 * PIECE / 8 {
+            return false;
+        }
+        let at = (rle.len() - PIECE) / (PIECES - 1) * (i % 4 * 4 + i / 4);
         // (a piece that ends inside a run is an error to `find_runs`, and its runs are kept)
         let _ = find_runs(&rle[at..at + PIECE], runs, k);
         grown += runs.iter().map(|r| usize::from(r.2)).sum::<usize>();
@@ -1133,6 +1137,11 @@ mod tests {
         );
         assert_eq!(high(&b"aaaa\x0c".repeat(99_999)), Ok(None));
         assert_eq!(high(&b"abcdefg".repeat(99_999)), Ok(None));
+        // half a block of long runs, before or after as much without any, is enough
+        let plain = b"abcdefg".repeat(20_000);
+        let half = b"aaaa\xffb".repeat(20_000);
+        assert!(high(&[&half[..], &plain[..]].concat()).unwrap().is_some());
+        assert!(high(&[&plain[..], &half[..]].concat()).unwrap().is_some());
         // a block that `is_high_expansion` would refuse is refused before its runs are all read
         for extra in 0..BYTES_PER_RUN as u8 {
             let block = [b'a', b'a', b'a', b'a', extra, b'b'].repeat(99_999);
