@@ -128,7 +128,7 @@ def test_provenance_rule_invalidates_on_a_changed_file_or_build():
     assert rows["mtf_rle2"]["state"] == "INVALIDATED"
     assert "src/mtf.rs" in rows["mtf_rle2"]["changed"]
     # no source file of this entry differs, but the default build does
-    assert rows["huffman_scan"]["changed"] == ["Cargo.toml default features"]
+    assert rows["huffman_scan"]["changed"] == ["Cargo.lock", "Cargo.toml default features"]
 
 
 @pytest.mark.parametrize("mode", ["1t_fused", "10t_stream", "10t_par_fused"])

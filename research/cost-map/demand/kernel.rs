@@ -1,12 +1,13 @@
 //! Matched OpenCells / LazyCells runs on the same outright-admitted blocks.
 //! Compile as an example of the pinned, default-feature crate. No decoder patch.
-//! Timestamps use CLOCK_REALTIME (perf record -k CLOCK_REALTIME), unlike recal_driver.
+//! prepare.py shares recal_driver's CLOCK_MONOTONIC helper.
 use mibz2::bwt::{InverseBwt, LazyCells, OpenCells, Segmented};
 use mibz2::runs::{self, Runs};
 use mibz2::stream::{Event, Scanner, SliceSource};
 use mibz2::Kernels;
 use std::sync::Barrier;
-use std::time::{SystemTime, UNIX_EPOCH};
+mod clock;
+use clock::now;
 
 struct Block {
     r: Runs,
@@ -64,13 +65,6 @@ fn load(data: &[u8]) -> Vec<Block> {
     }
     assert_eq!(selected.len(), 24, "need 24 matched blocks");
     selected
-}
-
-fn now() -> u128 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .unwrap()
-        .as_nanos()
 }
 
 fn run<I: InverseBwt>(blocks: &[Block], workers: usize, repeats: usize) {

@@ -83,7 +83,7 @@ def test_retrospective_validation_matches_key_cases() -> None:
 
 def test_cli_smoke() -> None:
     out = subprocess.check_output(
-        [sys.executable, str(HERE / "plan.py"), "predict", "--mode", "1t_fused", "--delta", "m=-10%", "--json"],
+        [sys.executable, str(HERE / "plan.py"), "predict", "--release", "0.5.35", "--mode", "1t_fused", "--delta", "m=-10%", "--json"],
         text=True,
     )
     d = json.loads(out)

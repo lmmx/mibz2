@@ -13,12 +13,12 @@ Usage examples:
   python3 research/cost-map/plan.py headroom
   python3 research/cost-map/plan.py validate
   python3 research/cost-map/plan.py predict --release 0.5.33 --mode 1t --impl elimination=V6_in_ctx --impl elim_construct=V6b
-  python3 research/cost-map/plan.py predict --mode 10t_par_fused --delta m=-30% --delta steps=+40%
+  python3 research/cost-map/plan.py predict --release 0.5.35 --mode 10t_par_fused --delta m=-30% --delta steps=+40%
   python3 research/cost-map/plan.py atlas-rank candidates.json --release 0.5.35
   python3 research/cost-map/plan.py boundaries
   python3 research/cost-map/plan.py provenance
-  python3 research/cost-map/plan.py predict --counts-tsv path/to/counts.tsv --mode 1t
-  python3 research/cost-map/plan.py predict --lean-json path/to/lean_counts.json --mode 1t
+  python3 research/cost-map/plan.py predict --release 0.5.35 --counts-tsv path/to/counts.tsv --mode 1t
+  python3 research/cost-map/plan.py predict --release 0.5.35 --lean-json path/to/lean_counts.json --mode 1t
 """
 from __future__ import annotations
 
@@ -161,8 +161,7 @@ class CostPlanner:
     """Stage-by-stage i9-10900K decoder cost planner (with permutation-atlas primitive extensions).
 
     `release=None` keeps the historical 0.5.33 profile, so committed pre-registrations and
-    exploration scripts reproduce exactly; pass `release=SHIPPED_RELEASE` to price a change
-    to the shipped decoder.
+    exploration scripts reproduce exactly; both profiles are retrospective. Use release_account.Account for v0.5.42.
     """
 
     def __init__(self, build: str = "default", release: str | None = None, band_ns: float | None = None) -> None:
@@ -172,7 +171,7 @@ class CostPlanner:
             release = HISTORICAL_RELEASE
             print(
                 f"plan.py: no release given; using the historical {HISTORICAL_RELEASE} profile. "
-                f"Pass release={SHIPPED_RELEASE!r} to price a change to the shipped decoder.",
+                "Use release_account.Account for v0.5.42.",
                 file=sys.stderr,
             )
         if release not in RELEASES:
@@ -1040,6 +1039,7 @@ class CostPlanner:
             "mode": mode,
             "build": self.build,
             "release": self.release,
+            "price_scope": "historical replay only",
             # Stages the candidate changes whose price predates a kernel in this release
             "stale_stages_touched": {
                 st: why
@@ -1957,7 +1957,7 @@ def cmd_validate_corpora(planner: CostPlanner, save: bool = True) -> None:
 
 
 def cmd_prices(planner: CostPlanner, show_primitives: bool = False) -> None:
-    print(f"=== i9-10900K CALIBRATED PRICE TABLE (build={planner.build}, Wikidata x4 = 838.80 MB) ===")
+    print(f"=== HISTORICAL {planner.release} i9-10900K CALIBRATED PRICE TABLE (build={planner.build}, Wikidata x4 = 838.80 MB) ===")
     for mode in ("1t", "10t_stream", "10t_direct"):
         m = planner.sc[mode]
         w = m["wall_ms_x4"]
@@ -2123,7 +2123,7 @@ def provenance_report(ref: str = "HEAD") -> list[dict[str, Any]]:
     out = []
     for e in doc["entries"]:
         r = subprocess.run(
-            ["git", "diff", "--name-only", e["valid_at"], ref, "--", *e["files"]],
+            ["git", "diff", "--name-only", e["valid_at"], ref, "--", *e["files"], "Cargo.lock", "rust-toolchain.toml", ".cargo", "build.rs"],
             cwd=root,
             capture_output=True,
             text=True,
@@ -2135,7 +2135,10 @@ def provenance_report(ref: str = "HEAD") -> list[dict[str, Any]]:
             then, now = build_config(e["valid_at"]), build_config(ref)
             if then is not None and now is not None:
                 changed += [f"Cargo.toml {k}" for k in then if then[k] != now[k]]
-            state = "INVALIDATED" if changed else "applies"
+                state = "INVALIDATED" if changed else "applies"
+            else:
+                state = "UNKNOWN"
+                changed.append("build configuration unavailable")
         out.append({**e, "state": state, "changed": changed})
     return out
 
@@ -2154,8 +2157,8 @@ def cmd_headroom(planner: CostPlanner) -> None:
     b = f["baseline_x4"]
     t = f["totals"]
     print("=== FLOOR PRICES & HEADROOM TABLE (i9-10900K, Wikidata x4 = 838.80 MB) ===")
-    print(f"1T shipped:          {b['1t_wall_ms']:6.2f} ms ({b['1t_gb_s']:.2f} GB/s) -> floor {t['1t_floor_ms']:.2f} ms ({t['1t_floor_gb_s']:.2f} GB/s)")
-    print(f"10T stream shipped:  {b['10t_stream_wall_ms']:6.2f} ms ({b['10t_stream_gb_s']:.2f} GB/s) [1 scanner core {b['10t_stream_scanner_ms']:.1f} ms binds]")
+    print(f"1T 0.5.33:          {b['1t_wall_ms']:6.2f} ms ({b['1t_gb_s']:.2f} GB/s) -> floor {t['1t_floor_ms']:.2f} ms ({t['1t_floor_gb_s']:.2f} GB/s)")
+    print(f"10T stream 0.5.33:  {b['10t_stream_wall_ms']:6.2f} ms ({b['10t_stream_gb_s']:.2f} GB/s) [1 scanner core {b['10t_stream_scanner_ms']:.1f} ms binds]")
     print(f"10T par+fused base:  {b['10t_parallel_fused_base_cpu_ms']:6.1f} ms CPU -> {b['10t_parallel_fused_base_wall_ideal_ms']:.2f} ms ideal ({b['10t_parallel_fused_base_gb_s_ideal']:.2f} GB/s)")
     print(f"10 GB/s target:       {b['10gbs_target_wall_ms']:5.2f} ms wall => CPU cut needed: {b['cpu_cut_needed_ideal_ms']:.1f} ms (ideal) / {b['cpu_cut_needed_realistic_ms']:.1f} ms (5% tail)")
     print(f"Total 10T floor:     {t['10t_floor_cpu_ms_with_magic']:6.1f} ms CPU -> {t['10t_floor_wall_ideal_ms']:.2f} ms ideal ({t['10t_floor_gb_s_ideal']:.2f} GB/s)\n")
@@ -2319,12 +2322,78 @@ def cmd_catalogue(args: argparse.Namespace) -> None:
         )
 
 
+def cmd_account(args: argparse.Namespace) -> None:
+    """Use only the reviewed release account. Reject historical knobs without an equivalent."""
+    import release_account as current
+
+    if args.build != "default":
+        raise ValueError("no current calibration for this build")
+    account = current.Account()
+    if args.cmd == "audit":
+        rows = provenance_report()
+        print(json.dumps(dict(identity=account.identity, legacy=rows, migration=current.audit(account, rows),
+                              replay=account.replay()), indent=2))
+        return
+    if args.cmd == "prices":
+        if args.primitives:
+            raise ValueError("primitive prices require an explicit historical release")
+        print(json.dumps(dict(identity=account.identity, modes=account.cal["modes"]), indent=2))
+        return
+    unsupported = [k for k in ("corpus", "split_flatq", "idea_json", "counts_tsv", "lean_json", "impl",
+                                "price_abs", "extra_ms_x1", "extra_op", "no_composition_overlap",
+                                "steady_state_zero") if getattr(args, k)]
+    if unsupported or args.band_ns is not None or args.pre_mtf_gate != "sym_open_and_takes_runs":
+        raise ValueError(f"unpriced options {unsupported}, band or gate override. Select an explicit historical --release for replay")
+    modes = current.ROUTES if args.all_modes else [current.ALIASES.get(args.mode, args.mode)]
+    results = []
+    for mode in modes:
+        if mode not in current.ROUTES:
+            raise ValueError(f"no measured {mode} route. Choose {current.ROUTES} or an explicit historical --release")
+        prices = account.cal["modes"][mode]
+        file = args.input or prices["file"]
+        counts = account.plan["files"][file]["counts"]
+        updated = counts.copy()
+        units = {"out"} | {p["unit"] for p in prices["stages"].values()}
+        for item in args.delta or []:
+            key, spec = item.split("=", 1)
+            if key not in units:
+                raise ValueError(f"no stage priced by {key} on {mode}")
+            updated[key] = parse_delta_spec(spec, counts[key])
+        factors = {}
+        for item in args.price_delta or []:
+            key, spec = item.split("=", 1)
+            if not spec.endswith(("%", "x", "X")):
+                raise ValueError("user-price changes require a percentage or multiplier")
+            factors[key] = parse_delta_spec(spec, 1)
+        before = account.predict(mode, counts)
+        after = account.predict(mode, updated, factors)
+        results.append(dict(identity=account.identity, idea=args.name, file=file, mode=mode, baseline=before,
+                            predicted=after, delta={"wall_ms": after["wall_ms"] - before["wall_ms"]},
+                            scope="Fixed parallelism and route mix. Sensitivity only. No marginal cache, tail or fault price.",
+                            validation={k: v for k, v in account.replay().items() if k != "cells"}))
+    if args.json:
+        print(json.dumps(results if len(results) > 1 else results[0], indent=2))
+    else:
+        print(f"{current.TAG} default i9-10900K. {results[0]['scope']}")
+        for r in results:
+            print(f"{r['mode']} {r['file']}: {r['baseline']['wall_ms']:.3f} -> {r['predicted']['wall_ms']:.3f} ms")
+            if args.verbose:
+                for name, s in r["predicted"]["stages"].items():
+                    print(f"  {name:16} {s['user_ms']:8.3f} user + {s['kernel_ms']:8.3f} kernel ms-CPU")
+        v = results[0]["validation"]
+        print(f"Published holdout: {v['bias_pct']:+.2f}% bias, {v['worst_pct']:.2f}% worst absolute error. See audit for residuals.")
+
+
 def main() -> None:
+    import release_account as current
+
     ap = argparse.ArgumentParser(description="mibz2 i9-10900K cost-map performance planner")
     ap.add_argument("--build", choices=["default", "jcc32"], default="default")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     p_prices = sub.add_parser("prices", help="Print calibrated i9 price table with 95% CIs")
+    sub.add_parser("audit", help="Release identity, migration of every legacy price and frozen residuals")
+    p_prices.add_argument("--release", choices=(*RELEASES, current.VERSION))
     p_prices.add_argument("--primitives", action="store_true", help="Also print permutation-atlas primitive operation extensions")
     p_cat = sub.add_parser("catalogue", help="Print priced external primitive catalogue with provenance")
     p_cat.add_argument("--stage", default=None, help="Filter primitives serving a specific stage slug")
@@ -2344,12 +2413,13 @@ def main() -> None:
         "--release",
         choices=RELEASES,
         default=None,
-        help=f"Default {HISTORICAL_RELEASE}, so committed ranking scripts reproduce; pass {SHIPPED_RELEASE} for a new ranking",
+        help=f"Default {HISTORICAL_RELEASE}, so committed ranking scripts reproduce; all atlas rankings are historical",
     )
 
     pp = sub.add_parser("predict", help="Predict full-decode time, GB/s, and break-even for an idea")
     pp.add_argument("--name", default=None)
-    pp.add_argument("--mode", choices=["1t", "1t_fused", "10t_stream", "10t_direct", "10t_par_fused"], default="1t")
+    pp.add_argument("--input", choices=["x1", "x4", "c02", "c05"])
+    pp.add_argument("--mode", choices=[*current.ROUTES, "1t", "1t_fused", "10t_stream", "10t_direct", "10t_par_fused"], default="1t")
     pp.add_argument("--corpus", default=None, help="Evaluate single corpus or 'all' via deterministic per-block router")
     pp.add_argument("--split-flatq", action="store_true", help="Enable speculative split-flatq routing in per-corpus prediction")
     pp.add_argument("--pre-mtf-gate", default="sym_open_and_takes_runs", help="Pre-MTF gate name for routed split-flatq")
@@ -2369,14 +2439,15 @@ def main() -> None:
     pp.add_argument("--json", action="store_true")
     pp.add_argument(
         "--release",
-        choices=RELEASES,
+        choices=(*RELEASES, current.VERSION),
         default=None,
-        help=f"Release profile; default {SHIPPED_RELEASE} ({HISTORICAL_RELEASE} for --build jcc32, which has no overlay)",
+        help=f"Default {current.VERSION}. Older profiles require explicit replay.",
     )
     pp.add_argument("--band-ns", type=float, default=None, help="0.5.35 wiring ns per band (measured range 3.5-8.1)")
 
     args = ap.parse_args()
     if args.cmd == "catalogue":
+        print("Historical primitive catalogue only. No current decoder price.", file=sys.stderr)
         cmd_catalogue(args)
         return
     if args.cmd == "boundaries":
@@ -2385,13 +2456,18 @@ def main() -> None:
     if args.cmd == "provenance":
         cmd_provenance(args.ref)
         return
-    # prices, headroom and the validations are records of the historical profile
-    if args.cmd == "predict":
-        release = args.release or (SHIPPED_RELEASE if args.build == "default" else HISTORICAL_RELEASE)
-    elif args.cmd == "atlas-rank":
-        release = args.release  # None: historical, with the notice on stderr
-    else:
-        release = HISTORICAL_RELEASE
+    if args.cmd == "audit" or (args.cmd in ("prices", "predict") and args.release in (None, current.VERSION)):
+        try:
+            cmd_account(args)
+        except (ValueError, OSError, subprocess.CalledProcessError) as exc:
+            ap.error(f"no applicable price: {exc}")
+        return
+    if args.cmd == "predict" and (args.input or args.mode in current.ROUTES):
+        ap.error("current input and route names are unavailable for historical replay")
+    release = getattr(args, "release", None) or HISTORICAL_RELEASE
+    if args.cmd == "prices" and release != HISTORICAL_RELEASE:
+        ap.error("legacy raw prices are available for 0.5.33 only")
+    print(f"Historical replay only ({release}). These prices and floors do not apply to HEAD.", file=sys.stderr)
     planner = CostPlanner(build=args.build, release=release, band_ns=getattr(args, "band_ns", None))
     if args.cmd == "prices":
         cmd_prices(planner, show_primitives=args.primitives)

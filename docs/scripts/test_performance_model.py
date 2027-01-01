@@ -245,7 +245,12 @@ class TestPerformanceModelReadout(unittest.TestCase):
         """Verify missing and unmeasured coverage items are exposed explicitly rather than zeroed."""
         gaps = self.data["provenance"]["missing_coverage"]
         gap_ids = {g["id"] for g in gaps}
-        self.assertIn("current_release_unpriced", gap_ids)
+        self.assertIn("marginal_operations_unpriced", gap_ids)
+        account = self.data["provenance"]["predictive_account"]
+        self.assertEqual(account["status"], "measured_aggregate")
+        self.assertEqual(account["reported_errors"]["fast"], 8)
+        self.assertTrue(all(not e["migration"]["legacy_price_used"] for e in self.data["provenance"]["price_entries"]))
+        self.assertFalse(self.data["extensions"]["stage_floors_10gbs"]["used_by_predictive_account"])
         self.assertIn("oracle_matrix_stale", gap_ids)
         self.assertIn("wiring_i9_stage_price", gap_ids)
         self.assertIn("first_touch_unnamed_residual", gap_ids)
