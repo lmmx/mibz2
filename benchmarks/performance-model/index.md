@@ -17,7 +17,7 @@ The format keeps four invariants explicit:
 
 ## Generated evidence summary (no-JavaScript fallback)
 
-Generated deterministically from pinned versioned artifacts against **v0.5.42** (`efe9632f`, inputs digest `69514a189e59`). **Status:** 17 of 17 registered cost-map prices (v0.5.35) are invalidated on `HEAD` and 0 could not be checked; the v0.5.24 ideal-parts oracle receipt is `stale`.
+Generated deterministically from pinned versioned artifacts against **v0.5.42** (`e6307b29`, inputs digest `976bbfaa80d6`). **Status:** 17 of 17 registered cost-map prices (v0.5.35) are invalidated on `HEAD` and 0 could not be checked; the v0.5.24 ideal-parts oracle receipt is `stale`.
 
 ### Latest measured release: v0.5.42
 
@@ -40,7 +40,7 @@ Costs it does not price well:
 
 - Starting and ending a call: Fitted to two files as 4 to 6 ms a call. What it is made of is unknown.
 - A block the fast kernel refuses: Its extra processor time is 0.8 ms on one thread and 3.8 to 9.8 ms at ten, fitted to two files' 30 such blocks. They are rare: none in 9,849 full blocks sampled across a whole dump.
-- Threads slowing each other down: Taken as a straight line from one thread to ten, which is wrong. The same work takes the same processor time in streaming and in memory with about 5 processors busy, and 17% to 22% more in memory with 9.5. The cause is not known.
+- Threads slowing each other down: Taken as a straight line from one thread to ten, which is wrong. The in-memory reader takes 20% to 27% more processor time at ten threads than at two for the same blocks. The cause is not known.
 - The calling thread of the in-memory reader: Everything waits for it. At ten threads a caller that hashes every byte spends 86 of 109 ms hashing, and the model has no price for what a caller does with the bytes.
 - Text from another source: Processor time carries over between files of one Wikidata dump, to within 1.6% on average at ten threads. A file from another dump missed by up to 8.8% in memory, and other text by far more.
 - Memory shared between a slow block and its neighbours: Not in the model.

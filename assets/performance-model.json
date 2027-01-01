@@ -6,8 +6,8 @@
     "subject": "parallel bzip2 decoder",
     "current_version": "0.5.42",
     "current_ref": "HEAD",
-    "current_commit": "efe9632fe4698fbf5882bae063934db325699891",
-    "inputs_digest": "69514a189e59633a404a377c0e705e26e23c01af3a34a61e9a1d4a2c226c9403"
+    "current_commit": "e6307b298ec25f542d47d695ca561f7760d25eee",
+    "inputs_digest": "976bbfaa80d659976e45c1e8ddb99bfaf73c564a7fc91dd794b7937f5c43d4df"
   },
   "kpis": {
     "forecast_error_i9_cpu_ratio": {
@@ -3383,7 +3383,7 @@
             },
             {
               "cost": "Threads slowing each other down",
-              "state": "Taken as a straight line from one thread to ten, which is wrong. The same work takes the same processor time in streaming and in memory with about 5 processors busy, and 17% to 22% more in memory with 9.5. The cause is not known."
+              "state": "Taken as a straight line from one thread to ten, which is wrong. The in-memory reader takes 20% to 27% more processor time at ten threads than at two for the same blocks. The cause is not known."
             },
             {
               "cost": "The calling thread of the in-memory reader",
@@ -9278,7 +9278,7 @@
   "provenance": {
     "target_ref": "HEAD",
     "target_version": "0.5.42",
-    "target_commit": "efe9632fe4698fbf5882bae063934db325699891",
+    "target_commit": "e6307b298ec25f542d47d695ca561f7760d25eee",
     "target_fingerprint": "2a99c3040e4fc9142c8e23ed672fcdc8f854053dc67f769cac281faad5c02502",
     "cost_map_profile_release": "0.5.35",
     "predictive_account": {
@@ -9687,7 +9687,7 @@
     "missing_coverage": [
       {
         "id": "current_release_unpriced",
-        "scope": "v0.5.42 (efe9632f)",
+        "scope": "v0.5.42 (e6307b29)",
         "missing_item": "Marginal operation prices for v0.5.42",
         "status": "unpriced",
         "reason": "Legacy cost-map register is v0.5.35 (de62367f); 17 of 17 registered prices are INVALIDATED against HEAD and 0 could not be checked.",
@@ -9739,7 +9739,7 @@
         "id": "head_current",
         "label": "v0.5.42 (HEAD)",
         "date": "2027-01-01",
-        "commit": "efe9632f",
+        "commit": "e6307b29",
         "status": "unpriced",
         "scope": "Legacy price register against v0.5.42",
         "summary": "17/17 registered prices invalidated, 0 unverifiable; oracle receipt stale. Rebuilding documentation does not recalibrate prices.",
@@ -9831,7 +9831,7 @@
         ]
       }
     ],
-    "rebuild_notice": "Documentation rebuilds reflect archived receipts against v0.5.42 (efe9632f); rebuilding the site never recalibrates prices or clears invalidated provenance."
+    "rebuild_notice": "Documentation rebuilds reflect archived receipts against v0.5.42 (e6307b29); rebuilding the site never recalibrates prices or clears invalidated provenance."
   },
   "source_lineage": [
     {
