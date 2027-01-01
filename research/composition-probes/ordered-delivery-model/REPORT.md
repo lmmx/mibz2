@@ -224,3 +224,15 @@ peak, allocation volume and wake delay. Hold out a later time segment
 and a second input. Compare predicted service totals first, conditional
 schedule second and untouched wall last. Precommit tolerances before
 collection. No part of that experiment has been scheduled.
+
+## 60-minute reassessment
+
+At 11:48 UTC on 1 January 2027, retain **STOP**. A clean local clone at
+71d7c13bb reproduced the forecast, both score files, all trace reports,
+20 historical sensitivity cases and the interactive packet timeline
+byte for byte. All 11 tests passed. Grouping the unchanged 42 signed
+errors in test-scores.json by W gives mean absolute errors of 10.93%,
+27.72% and 24.85% at W1, W3 and W5 respectively (14 walls each).
+The direction scores split 14/21 on c03 and 17/21 on c07. The advantage
+over the maximum baseline is too small to recommend choosing a decoder
+change from these predictions. No post-test fitting or extra timing.
