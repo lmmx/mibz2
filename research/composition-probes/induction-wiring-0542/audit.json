@@ -1,0 +1,87 @@
+{
+  "uname": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)\nbinary: rustc\ncommit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67\ncommit-date: 2026-10-13\nhost: x86_64-unknown-linux-gnu\nrelease: 1.99.1\nLLVM version: 23.1.1",
+  "cpu": "Model name:                              INTEL(R) XEON(R) PLATINUM 8573C",
+  "quota": "400000 100000",
+  "valgrind": "valgrind-3.24.0",
+  "rustflags_J": "-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp",
+  "patch": "cde54145ab97eab65ae037bff03b8412c5ed0eda5a137aef5995b51a6c9f0fdb",
+  "drivers": {
+    "base-D": {
+      "sha256": "8c859b24ed430782699f9251207b1d9cc5710dadbe105f072c9b2ac7e35978bc",
+      "text_bytes": 1186998,
+      "mibz2_jcc_total": 23142,
+      "mibz2_unfused_32b_crossings": 3046,
+      "release_src_hash": "b1dfac051b460f33e1a6c095c7da3ac47d1668e5b6944d75703db61fb0da9bd9"
+    },
+    "base-J": {
+      "sha256": "af3fe10697f6064169045f73203ddafb2742221bfc27e64c49ff995e09b43951",
+      "text_bytes": 1225158,
+      "mibz2_jcc_total": 23142,
+      "mibz2_unfused_32b_crossings": 0,
+      "release_src_hash": "b1dfac051b460f33e1a6c095c7da3ac47d1668e5b6944d75703db61fb0da9bd9"
+    },
+    "IW-D": {
+      "sha256": "2580de72d5332b2accfbb5f4ae5bf28d077cfabf98e8d59a653fe63669344a4c",
+      "text_bytes": 1187062,
+      "mibz2_jcc_total": 23147,
+      "mibz2_unfused_32b_crossings": 3054,
+      "release_src_hash": "9844f743857227ca98fa6d70936f0b54afea1694aaecc4efcc526b33e390ebd0"
+    },
+    "IW-J": {
+      "sha256": "1f023d45706517ed2cce30fafa36d13ee71b9a72b617417aac00c97f15db0f48",
+      "text_bytes": 1225158,
+      "mibz2_jcc_total": 23147,
+      "mibz2_unfused_32b_crossings": 0,
+      "release_src_hash": "9844f743857227ca98fa6d70936f0b54afea1694aaecc4efcc526b33e390ebd0"
+    }
+  },
+  "inputs": {
+    "wiki": {
+      "sha256": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
+      "bytes": 11854933,
+      "decoded_sha256": "3f075e30f4f8c73414150655afbf57caa2647c7927e743fc0635b4912d65cdaf",
+      "decoded_bytes": 209700196
+    },
+    "x4": {
+      "sha256": "0b820d14299af637bf7f644d172f5efe91ad59e169cf2a50bd0962f5c89ce08e",
+      "bytes": 47419732
+    },
+    "h06": {
+      "sha256": "0b33ed223416946cc086ec44be91cea7acc9a8afa1aa119670ea6d884bc7ee69",
+      "bytes": 12509501,
+      "decoded_sha256": "a9ba1a83d73c0844342c7aa369b6cd30a3b6a5f62d0f08a53f465355360b8db3",
+      "decoded_bytes": 122400000
+    },
+    "random": {
+      "sha256": "69a37c69ea1a77c38127de16424fd6e779b42e264dd964a011141d1505695198",
+      "bytes": 1774781,
+      "decoded_sha256": "03e70ce309610a2950595339a8d1f9cc7ceeb91c2300ea21c3ae12d8c3112d04",
+      "decoded_bytes": 2000000
+    },
+    "text": {
+      "sha256": "dfdb0c7c4c1fc17ec6f317c4be87aba1cfbc9aa3fc25a6ef81779f56e13b034c",
+      "bytes": 2378190,
+      "decoded_sha256": "d28ec6335b295c0d30ce119b3a12d5979c6f14f61e2ee1cdb8fedf399b20d21a",
+      "decoded_bytes": 15875364
+    },
+    "records": {
+      "sha256": "616e54bd727b056d7ff6fedb2a13c9eb411f2c512cca52ac4a419c131b135c2b",
+      "bytes": 2397517,
+      "decoded_sha256": "4d327cd48eb4a27924eec8e0b9d4a8ae69cef5c85259d291bab2622e3a040bde",
+      "decoded_bytes": 2400000
+    },
+    "pattern": {
+      "sha256": "0f07e2a274b9189677c0f22fd3fc8d15f17324b1f49e651a321239321d4e1407",
+      "bytes": 1116,
+      "decoded_sha256": "b23397674d9cede1cca8b4654870946900a1a364b9f1779d6f64df4a88d61946",
+      "decoded_bytes": 19600000
+    },
+    "runs": {
+      "sha256": "af3be4d130faf312fe087baee037ca0d802dcf9cd6aefeefe9d9373b25a92fb8",
+      "bytes": 37995,
+      "decoded_sha256": "6969ab7dedc57f7965fc4745e7ae0ec062f02b2eeb35510fa52ae75226fad6a2",
+      "decoded_bytes": 10000235
+    }
+  }
+}
