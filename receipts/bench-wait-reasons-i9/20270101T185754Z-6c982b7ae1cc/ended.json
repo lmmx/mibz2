@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-wait-reasons-i9/20270101T185754Z-6c982b7ae1cc",
+ "ended_at": "2027-01-01T19:03:06Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-wait-reasons-i9-20270101T185743Z.log",
+ "outcome": "passed",
+ "pin": "6c982b7ae1cc56f1812a077456778a61cb184c85",
+ "recipe": "bench-wait-reasons-i9",
+ "schema": 1,
+ "started_at": "2027-01-01T18:57:54Z"
+}
