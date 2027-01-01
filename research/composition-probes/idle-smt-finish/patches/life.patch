@@ -1,0 +1,616 @@
+diff --git a/src/placed/contiguous.rs b/src/placed/contiguous.rs
+index cefdb6ad57c..ca6e8db7ceb 100644
+--- a/src/placed/contiguous.rs
++++ b/src/placed/contiguous.rs
+@@ -34,27 +34,38 @@ pub const MAX_OUTPUT_BYTES: usize = MAX_OUTPUT;
+ /// rows limit the inverted input to RLE1, not the number of output bytes.
+ const PER_BLOCK: usize = 1 << 20;
+ 
+-/// Same disjoint probe intervals as `pooled::block_magics`. Check the
+-/// metadata limit every 64 KiB even inside an adversarial stripe, before a
+-/// list proportional to the entire input can be built. Include the caller.
+-fn candidates(data: &[u8], workers: usize) -> Option<Vec<u64>> {
+-    (data.len() as u64).checked_mul(8)?;
++/// A candidate whose compressed span is shorter than this is planned outside the Open places.
++/// It only schedules: a short span that decodes to a large block is still decoded and checked.
++const RUNT_SPAN: usize = 4096;
++/// Blocks of ordinary span planned, waiting or being finished at once, at most
++const OPEN_IN_FLIGHT: usize = 16;
++/// How far planning may run ahead of the first unassigned block, runts included
++const MAX_LOOKAHEAD: usize = 128;
++
++/// Stripe `i` of `workers`: the same disjoint probe intervals as `pooled::block_magics`. Check
++/// the metadata limit every 64 KiB even inside an adversarial stripe, before a list
++/// proportional to the entire input can be built.
++fn scan_stripe(data: &[u8], workers: usize, i: usize) -> Option<Vec<u64>> {
+     let last = last_probe(data.len());
+     let width = last.div_ceil(workers).div_ceil(4).max(1) * 4;
+-    let scan = |i: usize| {
+-        let mut v = Vec::new();
+-        let mut start = i * width;
+-        let stop = (start + width).min(last);
+-        while start < stop {
+-            let end = (start + (64 << 10)).min(stop);
+-            find_blocks(data, start, end, &mut v);
+-            if v.len() > MAX_BLOCKS {
+-                return None;
+-            }
+-            start = end;
++    let mut v = Vec::new();
++    let mut start = i * width;
++    let stop = (start + width).min(last);
++    while start < stop {
++        let end = (start + (64 << 10)).min(stop);
++        find_blocks(data, start, end, &mut v);
++        if v.len() > MAX_BLOCKS {
++            return None;
+         }
+-        Some(v)
+-    };
++        start = end;
++    }
++    Some(v)
++}
++
++/// Every stripe's candidates in order, the caller scanning the first.
++fn candidates(data: &[u8], workers: usize) -> Option<Vec<u64>> {
++    (data.len() as u64).checked_mul(8)?;
++    let scan = |i: usize| scan_stripe(data, workers, i);
+     std::thread::scope(|scope| {
+         let mut parts = Vec::new();
+         for i in 1..workers {
+@@ -83,6 +94,8 @@ struct Buffer {
+     pre: Vec<u8>,
+     runs: Vec<Run>,
+     settled_crc: Option<u32>,
++    /// holds one of the `OPEN_IN_FLIGHT` places
++    placed: bool,
+ }
+ 
+ #[derive(Clone, Copy)]
+@@ -329,6 +342,12 @@ struct State<'a> {
+     plans: Vec<Option<Plan>>,
+     pending: Vec<Option<Buffer>>,
+     free: Vec<Buffer>,
++    /// Buffers no larger than a runt needs, apart so that a runt never takes a block's.
++    free_small: Vec<Buffer>,
++    /// Buffers that hold an Open place
++    open: usize,
++    /// Workers asleep on `moved`: nobody is woken by a system call when it is zero.
++    waiters: usize,
+     failed: bool,
+     /// Whole length required by the next unassigned block. Zero while running.
+     need: usize,
+@@ -337,17 +356,43 @@ struct State<'a> {
+ struct Pool<'a> {
+     state: Mutex<State<'a>>,
+     moved: Condvar,
+-    window: usize,
++    /// each candidate's span is short (`RUNT_SPAN`)
++    runt: Vec<bool>,
++    places: usize,
+ }
+ 
+ impl<'a> Pool<'a> {
++    fn new(state: State<'a>, data: &[u8], bits: &[u64], workers: usize) -> Self {
++        let eof = data.len() as u64 * 8;
++        let ends = bits.iter().skip(1).copied().chain([eof]);
++        Pool {
++            state: Mutex::new(state),
++            moved: Condvar::new(),
++            runt: bits
++                .iter()
++                .zip(ends)
++                .map(|(&at, end)| end.saturating_sub(at) < 8 * RUNT_SPAN as u64)
++                .collect(),
++            places: OPEN_IN_FLIGHT.min(workers * WINDOW_PER_WORKER),
++        }
++    }
++
+     fn cancel(&self) {
+         self.state.lock().unwrap_or_else(|e| e.into_inner()).failed = true;
+         self.moved.notify_all();
+     }
+ 
+-    /// A ready finish takes precedence. When a long inversion holds the
+-    /// prefix, other workers can still plan up to a fixed window ahead.
++    /// Every wait is for one of: a ready finish at the front, a free place, or the end.
++    fn wake(&self, st: &State<'_>, all: bool) {
++        match st.waiters {
++            0 => (),
++            _ if all => self.moved.notify_all(),
++            _ => self.moved.notify_one(),
++        }
++    }
++
++    /// A ready finish takes precedence. When a long inversion holds the prefix, other workers
++    /// can still plan ahead: up to `places` blocks of ordinary span, and the runts between them.
+     fn take(&self) -> Option<Work<'a>> {
+         let mut st = self.state.lock().unwrap();
+         loop {
+@@ -359,25 +404,64 @@ impl<'a> Pool<'a> {
+                 let plan = st.plans[i].expect("buffer accompanies its plan");
+                 if plan.len > st.tail.len() {
+                     st.need = plan.len;
+-                    self.moved.notify_all();
++                    self.wake(&st, true);
+                     return None;
+                 }
+                 let buf = st.pending[i].take().unwrap();
+                 let (dst, tail) = mem::take(&mut st.tail).split_at_mut(plan.len);
+                 st.tail = tail;
+                 st.front += 1;
+-                self.moved.notify_all();
++                // (the end, or a finish ready behind this one, is news for every sleeper; one
++                // step of the front opens at most one candidate to planning)
++                let more = st.pending.get(st.front).map_or(true, Option::is_some);
++                self.wake(&st, more);
+                 return Some(Work::Finish(buf, dst, plan.crc));
+             }
+-            if st.next < st.pending.len() && st.next - i < self.window {
+-                let n = st.next;
+-                st.next += 1;
+-                return Some(Work::Plan(n, st.free.pop().unwrap_or_default()));
++            let n = st.next;
++            if n < st.pending.len() && n - i < MAX_LOOKAHEAD {
++                if self.runt[n] {
++                    st.next += 1;
++                    return Some(Work::Plan(n, st.free_small.pop().unwrap_or_default()));
++                }
++                if st.open < self.places {
++                    st.next += 1;
++                    st.open += 1;
++                    let mut buf = st.free.pop().unwrap_or_default();
++                    buf.placed = true;
++                    return Some(Work::Plan(n, buf));
++                }
+             }
++            st.waiters += 1;
+             st = self.moved.wait(st).unwrap();
++            st.waiters -= 1;
+         }
+     }
+ 
++    /// A finished block's buffer goes back to its own kind. A runt's that has grown to a block's
++    /// size joins the others while they are fewer than the places, else it is returned to be
++    /// dropped outside the lock.
++    fn put(&self, mut buf: Buffer) -> Option<Buffer> {
++        let placed = mem::take(&mut buf.placed);
++        #[cfg(feature = "out-scratch-flat")]
++        let small = buf.program.is_none();
++        #[cfg(not(feature = "out-scratch-flat"))]
++        let small = true;
++        let small = small && buf.pre.capacity() <= RUNT_SPAN && buf.runs.capacity() <= RUNT_SPAN;
++        let mut st = self.state.lock().unwrap();
++        if placed {
++            st.open -= 1;
++            st.free.push(buf);
++            self.wake(&st, false);
++        } else if small {
++            st.free_small.push(buf);
++        } else if st.free.len() + st.open < self.places {
++            st.free.push(buf);
++        } else {
++            return Some(buf);
++        }
++        None
++    }
++
+     fn worker(
+         &self,
+         data: &[u8],
+@@ -394,19 +478,31 @@ impl<'a> Pool<'a> {
+                     st.plans[i] = Some(plan);
+                     st.pending[i] = Some(buf);
+                     if i == st.front {
+-                        self.moved.notify_all();
++                        self.wake(&st, false);
+                     }
+                 }
+                 Work::Finish(buf, dst, stored) => {
+                     if buf.finish(dst, k)? != stored {
+                         return None;
+                     }
+-                    self.state.lock().unwrap().free.push(buf);
++                    drop(self.put(buf));
+                 }
+             }
+         }
+         Some(())
+     }
++
++    /// One worker's share of an epoch. Wake every waiter even when a speculative parse panics.
++    fn run(&self, data: &[u8], bits: &[u64], levels: &[u32], k: Kernels, decoder: &mut Decoder) {
++        if !matches!(
++            catch_unwind(AssertUnwindSafe(|| {
++                self.worker(data, bits, levels, k, decoder)
++            })),
++            Ok(Some(()))
++        ) {
++            self.cancel();
++        }
++    }
+ }
+ 
+ /// Walk in bit order after joining. Even a valid-looking false magic or an
+@@ -466,6 +562,9 @@ impl State<'static> {
+             plans: vec![None; count],
+             pending: (0..count).map(|_| None).collect(),
+             free: Vec::new(),
++            free_small: Vec::new(),
++            open: 0,
++            waiters: 0,
+             failed: false,
+             need: 0,
+         }
+@@ -483,12 +582,28 @@ impl State<'_> {
+             plans: self.plans,
+             pending: self.pending,
+             free: self.free,
++            free_small: self.free_small,
++            open: self.open,
++            waiters: 0,
+             failed: self.failed,
+             need: 0,
+         }
+     }
+ }
+ 
++/// The level each candidate is read at: its stream's, from the last header before it.
++fn levels(data: &[u8], bits: &[u64]) -> Vec<u32> {
++    let mut level = 9;
++    bits.iter()
++        .map(|&bit| {
++            if let Some(l) = header_level(data, bit) {
++                level = l;
++            }
++            level
++        })
++        .collect()
++}
++
+ struct Decode<'a> {
+     data: &'a [u8],
+     bits: &'a [u64],
+@@ -503,42 +618,20 @@ impl<'a> Decode<'a> {
+             return None;
+         }
+         let workers = workers.clamp(1, MAX_WORKERS).min(bits.len().max(1));
+-        let mut level = 9;
+-        let levels = bits
+-            .iter()
+-            .map(|&bit| {
+-                if let Some(l) = header_level(data, bit) {
+-                    level = l;
+-                }
+-                level
+-            })
+-            .collect();
+         Some(Decode {
+             data,
+             bits,
+-            levels,
++            levels: levels(data, bits),
+             decoders: (0..workers).map(|_| Decoder::default()).collect(),
+             k: Kernels::detect(),
+         })
+     }
+ 
+     fn epoch<'b>(&mut self, state: State<'b>) -> Option<State<'b>> {
+-        let pool = Pool {
+-            state: Mutex::new(state),
+-            moved: Condvar::new(),
+-            window: self.decoders.len() * WINDOW_PER_WORKER,
+-        };
++        let pool = Pool::new(state, self.data, self.bits, self.decoders.len());
++        // No reference to the destination survives the enclosing scope.
+         let run = |decoder: &mut Decoder| {
+-            // Wake every waiter even when a speculative parse panics. No
+-            // reference to the destination survives the enclosing scope.
+-            if !matches!(
+-                catch_unwind(AssertUnwindSafe(|| {
+-                    pool.worker(self.data, self.bits, &self.levels, self.k, decoder)
+-                })),
+-                Ok(Some(()))
+-            ) {
+-                pool.cancel();
+-            }
++            pool.run(self.data, self.bits, &self.levels, self.k, decoder);
+         };
+         std::thread::scope(|scope| {
+             let (primary, others) = self.decoders.split_first_mut().unwrap();
+@@ -553,16 +646,21 @@ impl<'a> Decode<'a> {
+             }
+             run(primary);
+         });
+-        let st = pool.state.into_inner().ok()?;
+-        if st.failed {
+-            return None;
+-        }
+-        if st.need == 0 && (st.front != self.bits.len() || !valid(self.data, self.bits, &st.plans))
+-        {
+-            return None;
+-        }
+-        Some(st)
++        joined(self.data, self.bits, pool)
++    }
++}
++
++/// A joined epoch's state: complete and checked against the chain, or waiting for a longer
++/// destination (`need`). `None` if any part of it failed.
++fn joined<'b>(data: &[u8], bits: &[u64], pool: Pool<'b>) -> Option<State<'b>> {
++    let st = pool.state.into_inner().ok()?;
++    if st.failed {
++        return None;
++    }
++    if st.need == 0 && (st.front != bits.len() || !valid(data, bits, &st.plans)) {
++        return None;
+     }
++    Some(st)
+ }
+ 
+ fn place(data: &[u8], bits: &[u64], output: &mut [u8], workers: usize) -> Option<usize> {
+diff --git a/src/placed/contiguous/budget.rs b/src/placed/contiguous/budget.rs
+index db4f2038e5f..beba42e88fe 100644
+--- a/src/placed/contiguous/budget.rs
++++ b/src/placed/contiguous/budget.rs
+@@ -1,6 +1,7 @@
+ //! After one scan, select shape and capacity from already named spans.
+ //! Only the RLE1 plan and final chain ever establish a valid output.
+ use super::*;
++use std::sync::OnceLock;
+ 
+ #[derive(Debug, Eq, PartialEq)]
+ struct Budget {
+@@ -107,27 +108,44 @@ fn attempt_with(
+     data: &[u8],
+     workers: usize,
+     limit: usize,
+-    first: impl FnOnce(usize) -> Option<Vec<u8>>,
++    first: impl Fn(usize) -> Option<Vec<u8>>,
+     mut extend: impl FnMut(&mut Vec<u8>, usize, usize) -> Option<()>,
+ ) -> Option<(Vec<u8>, usize)> {
+     let workers = workers.clamp(1, MAX_WORKERS);
+-    let bits = candidates(data, workers)?;
+-    let mut decode = Decode::new(data, &bits, 1)?;
+-    let shape = budget(data, &bits, &decode.levels, workers)?;
+-    let mut dst = first(shape.capacity.min(limit))?;
+-    decode.decoders.resize_with(shape.workers, Decoder::default);
+-    let mut carry = State::fresh(bits.len());
+-    let mut at = 0;
++    let bits;
++    let (mut decode, shape, mut dst, mut state, mut at);
++    // No candidate count is known yet, so reserve what `budget` can answer at most. Only pages
++    // that are written cost anything.
++    let most = data.len().saturating_mul(24).min(limit);
++    if let Some(all) = first(most) {
++        let begun = begin(data, workers, limit, all)?;
++        (bits, shape, dst, at) = (begun.bits, begun.shape, begun.dst, begun.at);
++        decode = Decode {
++            data,
++            bits: &bits,
++            levels: begun.levels,
++            decoders: begun.decoders,
++            k: Kernels::detect(),
++        };
++        state = begun.carry;
++    } else {
++        // An address space too small for that bound may still hold the estimate.
++        bits = candidates(data, workers)?;
++        decode = Decode::new(data, &bits, 1)?;
++        shape = budget(data, &bits, &decode.levels, workers)?;
++        dst = first(shape.capacity.min(limit))?;
++        decode.decoders.resize_with(shape.workers, Decoder::default);
++        (state, at) = epoch_from(&mut decode, State::fresh(bits.len()), &mut dst, 0)?;
++    }
++    let mut carry;
+     loop {
+         #[cfg(all(test, not(miri)))]
+         EPOCHS.with(|c| c.set(c.get() + 1));
+         let end = dst.len();
+-        let state = decode.epoch(carry.rebind(&mut dst[at..]))?;
+-        at = end - state.tail.len();
+         let need = state.need;
+         // (no destination is referenced past this point: the joined epoch's plans and buffers
+         // are carried, and the block waiting at `at` has not been written)
+-        carry = state.rebind(&mut []);
++        carry = state;
+         if need == 0 {
+             break;
+         }
+@@ -146,6 +164,7 @@ fn attempt_with(
+             end.saturating_add(end / 2).min(projected)
+         };
+         grow_toward(&mut dst, at, want, grown.max(want).min(limit), &mut extend)?;
++        (state, at) = epoch_from(&mut decode, carry, &mut dst, at)?;
+     }
+     drop(carry);
+     dst.truncate(at);
+@@ -153,6 +172,140 @@ fn attempt_with(
+     Some((dst, shape.workers))
+ }
+ 
++/// An epoch into `dst` from `at` on: its state without the destination, and where it stopped.
++fn epoch_from(
++    decode: &mut Decode<'_>,
++    carry: State<'_>,
++    dst: &mut [u8],
++    at: usize,
++) -> Option<(State<'static>, usize)> {
++    let end = dst.len();
++    let state = decode.epoch(carry.rebind(&mut dst[at..]))?;
++    let at = end - state.tail.len();
++    let need = state.need;
++    let mut carry = state.rebind(&mut []);
++    carry.need = need;
++    Some((carry, at))
++}
++
++/// What the first epoch leaves: `dst` is `shape.capacity` bytes (fewer where the reservation or
++/// `limit` was), written up to `at`.
++struct Begun {
++    bits: Vec<u64>,
++    levels: Vec<u32>,
++    shape: Budget,
++    decoders: Vec<Decoder>,
++    dst: Vec<u8>,
++    at: usize,
++    carry: State<'static>,
++}
++
++/// The scan for candidates and the first epoch on one set of threads. Each worker scans its
++/// stripe and waits; the caller joins the stripes, takes the budget and opens the pool; each
++/// worker then makes its own decoder and goes on. A refused input makes no decoder.
++fn begin(data: &[u8], workers: usize, limit: usize, mut dst: Vec<u8>) -> Option<Begun> {
++    type Scanned = (usize, Vec<Option<Vec<u64>>>, bool);
++    (data.len() as u64).checked_mul(8)?;
++    let k = Kernels::detect();
++    let reserved = dst.len();
++    let mut decoders: Vec<Option<Decoder>> = (0..workers).map(|_| None).collect();
++    let input: OnceLock<(Vec<u64>, Vec<u32>, Budget)> = OnceLock::new();
++    let pool: OnceLock<Pool<'_>> = OnceLock::new();
++    // stripes returned, the stripes, and whether the caller has decided
++    let scanned: Mutex<Scanned> = Mutex::new((0, vec![None; workers], false));
++    let turn = Condvar::new();
++    let mut whole = Some(&mut dst[..]);
++
++    let scan = |i: usize| {
++        // A panic must still be counted, or the caller would wait for it.
++        let part = catch_unwind(|| scan_stripe(data, workers, i))
++            .ok()
++            .flatten();
++        let mut g = scanned.lock().unwrap();
++        g.0 += 1;
++        g.1[i] = part;
++        g
++    };
++    let work = |i: usize, slot: &mut Option<Decoder>| {
++        if let (Some((bits, levels, shape)), Some(pool)) = (input.get(), pool.get()) {
++            if i < shape.workers {
++                pool.run(data, bits, levels, k, slot.insert(Decoder::default()));
++            }
++        }
++    };
++    let decided = || {
++        scanned.lock().unwrap().2 = true;
++        turn.notify_all();
++    };
++    std::thread::scope(|scope| {
++        let (primary, others) = decoders.split_first_mut()?;
++        for (i, slot) in (1..).zip(others) {
++            let (scan, work, turn) = (&scan, &work, &turn);
++            let spawned = std::thread::Builder::new().spawn_scoped(scope, move || {
++                let mut g = scan(i);
++                if g.0 == workers {
++                    turn.notify_all();
++                }
++                while !g.2 {
++                    g = turn.wait(g).unwrap();
++                }
++                drop(g);
++                work(i, slot);
++            });
++            if spawned.is_err() {
++                decided();
++                return None;
++            }
++        }
++        let mut g = scan(0);
++        while g.0 < workers {
++            g = turn.wait(g).unwrap();
++        }
++        let parts = mem::take(&mut g.1);
++        drop(g);
++        let open = || {
++            let mut bits: Vec<u64> = Vec::new();
++            for part in parts {
++                let part = part?;
++                if bits.len() + part.len() > MAX_BLOCKS {
++                    return None;
++                }
++                bits.extend(part);
++            }
++            let levels = levels(data, &bits);
++            let shape = budget(data, &bits, &levels, workers)?;
++            let end = shape.capacity.min(limit).min(reserved);
++            let state = State::fresh(bits.len()).rebind(&mut whole.take()?[..end]);
++            let _ = pool.set(Pool::new(state, data, &bits, shape.workers));
++            let _ = input.set((bits, levels, shape));
++            Some(())
++        };
++        // (the workers wait for the decision, so it is made even where the caller panics)
++        let opened = catch_unwind(AssertUnwindSafe(open)).ok().flatten();
++        decided();
++        opened?;
++        work(0, primary);
++        Some(())
++    })?;
++    let (bits, levels, shape) = input.into_inner()?;
++    let end = shape.capacity.min(limit).min(reserved);
++    let state = joined(data, &bits, pool.into_inner()?)?;
++    let at = end - state.tail.len();
++    let need = state.need;
++    let mut carry = state.rebind(&mut []);
++    carry.need = need;
++    dst.truncate(end);
++    Some(Begun {
++        bits,
++        levels,
++        shape,
++        decoders: decoders.into_iter().flatten().collect(),
++        dst,
++        at,
++        carry,
++    })
++}
++
+ /// `dst` made `n` bytes, its first `at` (all that is written) kept: where that is at most half
+ /// of `n`, a fresh lazily zeroed reservation with the prefix copied into it (each copy follows
+ /// at least a doubling, so together they stay linear in the output), else, or where that
+@@ -365,6 +518,46 @@ mod tests {
+         }
+     }
+ 
++    /// Short streams between long ones: runts take no Open place, their buffers stay small ones, and
++    /// more of them than `MAX_LOOKAHEAD` in a row do not stop the pool.
++    #[test]
++    #[cfg(not(miri))]
++    fn runs_of_short_streams_pass_the_open_places() {
++        let small = bzip2(b"a runt", "-9");
++        let large = text(250_000);
++        let packed = bzip2(&large, "-1");
++        let (mut enc, mut raw) = (Vec::new(), Vec::new());
++        for n in [
++            0,
++            1,
++            MAX_LOOKAHEAD - 1,
++            MAX_LOOKAHEAD + 1,
++            3 * MAX_LOOKAHEAD,
++        ] {
++            enc.extend_from_slice(&small.repeat(n));
++            raw.extend_from_slice(&b"a runt".repeat(n));
++            enc.extend_from_slice(&packed);
++            raw.extend_from_slice(&large);
++        }
++        for workers in [1, 2, 3, MAX_WORKERS] {
++            let (out, _) = attempt_budget(&enc, workers, MAX_OUTPUT).expect("direct");
++            assert!(out == raw, "{workers} workers");
++        }
++    }
++
++    /// Fewer blocks than threads: some have a stripe to scan and nothing to decode.
++    #[test]
++    #[cfg(not(miri))]
++    fn threads_without_a_block_leave() {
++        let raw = text(60_000);
++        let enc = bzip2(&raw, "-1");
++        for _ in 0..50 {
++            let (out, used) = attempt_budget(&enc, MAX_WORKERS, MAX_OUTPUT).expect("direct");
++            assert!(out == raw && used < MAX_WORKERS, "{used} workers");
++        }
++        assert!(attempt_budget(&vec![0x5a; 300_000], MAX_WORKERS, MAX_OUTPUT).is_none());
++    }
++
+     /// A hard limit refuses only an output that does not fit, wherever the estimate lies,
+     /// and refuses it whole after writing a prefix.
+     #[test]

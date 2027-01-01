@@ -27,6 +27,20 @@
    ],
    "builds": true
   },
+  "bench-direct-lifecycle-i9": {
+   "paths": [
+    "research/composition-probes/a6b-aos6fp-ship-i9/corpora",
+    "research/composition-probes/idle-smt-finish"
+   ],
+   "builds": true
+  },
+  "bench-idle-smt-finish-i9": {
+   "paths": [
+    "research/composition-probes/a6b-aos6fp-ship-i9/corpora",
+    "research/composition-probes/idle-smt-finish"
+   ],
+   "builds": true
+  },
   "bench-par-fused-lowt-i9": {
    "paths": [
     "research/composition-probes/a6b-aos6fp-ship-i9/corpora",
