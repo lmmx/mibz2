@@ -1152,18 +1152,19 @@ class EndToEnd(unittest.TestCase):
             r["pull_requests"] = []
             r["created_at"] = "2020-01-01T00:00:00Z"
         self.assertEqual(self.judge(), 2)  # no master commit is older than these runs
+        # later than any clock this runs on: the repository's commits carry the real time
         for r in self.hub.runs:
-            r["created_at"] = "2027-01-01T00:00:00Z"
+            r["created_at"] = "2098-01-01T00:00:00Z"
         self.assertEqual(self.judge(), 0, self.out)
         # asked for again long after: it still tested the base of the last push
         for r in self.hub.runs:
             if r["name"] not in TABLE["light"]:
-                r["created_at"] = "2027-01-03T00:00:00Z"
+                r["created_at"] = "2098-01-03T00:00:00Z"
         self.git("checkout", "-q", "master")
         self.write(gate.WORKFLOWS + "test.yml", "changed\n")
         self.git("add", "-A")
         subprocess.run(["git", "-C", str(self.repo), "-c", "user.name=T", "-c", "user.email=t@example.com", "commit", "-qm", "x"],
-                       check=True, env={**os.environ, "GIT_COMMITTER_DATE": "2027-01-02T00:00:00Z"})
+                       check=True, env={**os.environ, "GIT_COMMITTER_DATE": "2098-01-02T00:00:00Z"})
         self.git("update-ref", "refs/remotes/origin/master", "master")
         self.assertEqual(self.judge(), 1)
         self.assertEqual(self.states["test.yml/rust"], "never run")
