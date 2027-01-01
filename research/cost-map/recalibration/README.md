@@ -4,6 +4,10 @@ A price is a measurement of one release's code. When a release changes that code
 the price lapses. This folder finds what lapsed, counts the new code's work, and measures on the i9
 only what has to be measured again. It decides nothing in production.
 
+The [v0.5.42 planner and diagnostic](../demand/README.md) consume this release
+account. Its extra user-only counter passes cannot be published through this
+procedure. A release ledger and a reviewed predictive price have different scopes.
+
 ## After a release
 
 | step | command | needs |

@@ -137,6 +137,18 @@ SOURCE_INPUT_PATHS = [
     "research/explorations/core-projector/audit-47b4dd2d91.md",
     "research/explorations/core-projector/oos/SCORE.md",
     "research/cost-map/price-provenance.json",
+    "research/explorations/critical-path-model/frozen.json",
+    "research/explorations/critical-path-model/results/score.json",
+    "research/cost-map/release_account.py",
+    "research/cost-map/demand/frozen.json",
+    "research/cost-map/demand/census.json",
+    "research/cost-map/operation_counts.py",
+    "research/cost-map/plan.py",
+    "research/cost-map/recalibration/model.py",
+    "research/cost-map/recalibration/plan.json",
+    "research/cost-map/recalibration/stages.py",
+    "research/cost-map/recalibration/driver.rs",
+    "research/cost-map/recalibration/counts.rs",
     "research/cost-map/results/i9-stage-counters.json",
     "research/cost-map/results/i9-prices.json",
     "research/cost-map/results/i9-floors.json",
@@ -1178,8 +1190,21 @@ def evaluate_price_provenance(root: Path, ref: str, ref_commit: str) -> dict[str
     sys.path.insert(0, str(root / "research/cost-map"))
     import plan as cost_plan  # noqa: E402
 
+    import release_account  # noqa: E402
+
     prov_doc = json.loads((root / "research/cost-map/price-provenance.json").read_text(encoding="utf-8"))
-    raw_rows = cost_plan.provenance_report(ref)
+
+    raw_rows = cost_plan.provenance_report(ref, root)
+    migration = {}
+    try:
+        account = release_account.Account(ref, root)
+        migration = cost_plan.migration_report(account, raw_rows)
+        pricing = {"status": "measured_aggregate", **account.identity, "reported_errors": account.replay(),
+                   "untimed_operations": account.census,
+                   "fixed_mix_slot_scenario": release_account.screen(account),
+                   "frozen_unscored": account.frozen["cells"]}
+    except (OSError, ValueError, subprocess.CalledProcessError) as exc:
+        pricing = {"status": "unavailable", "reason": str(exc)}
     entries = []
     counts = {"current": 0, "stale": 0, "provisional": 0, "invalidated": 0, "unknown": 0}
     registered_counts = {"current": 0, "stale": 0, "provisional": 0}
@@ -1201,6 +1226,7 @@ def evaluate_price_provenance(root: Path, ref: str, ref_commit: str) -> dict[str
                 "price": r["price"],
                 "stages": r.get("stages", []),
                 "registered_status": reg,
+                "migration": migration.get(r["price"]),
                 "live_state": live,
                 "effective_status": eff,
                 "measured_at": r["measured_at"],
@@ -1214,6 +1240,7 @@ def evaluate_price_provenance(root: Path, ref: str, ref_commit: str) -> dict[str
     return {
         "schema": prov_doc.get("schema"),
         "profile_release": prov_doc["release"],
+        "predictive_account": pricing,
         "profile_commit": prov_doc["release_commit"],
         "rule": prov_doc["rule"],
         "target_ref": ref,
@@ -1233,15 +1260,33 @@ def build_missing_coverage(
     """Explicitly surface unpriced, unmeasured, or unnamed-residual gaps (never represented as zero)."""
     gaps: list[dict[str, Any]] = []
     unusable = prov["effective_counts"]["invalidated"] + prov["effective_counts"]["unknown"]
-    if prov["profile_release"] != current_version or unusable > 0:
+    if prov.get("predictive_account", {}).get("status") == "measured_aggregate":
+        gaps.append({
+            "id": "large_fallback_unpriced",
+            "scope": f"v{current_version} default, Wikidata c02",
+            "missing_item": "Large fallback inversion, repeated front work and parallel join cost",
+            "status": "unpriced",
+            "reason": "The untimed census found 9,899,663 large Segmented rows on c02 and none on x1 or x4. "
+                      "A fallback cost per total output byte extrapolates outside calibration.",
+            "source": "research/cost-map/demand/census.json",
+        })
+        gaps.append({
+            "id": "marginal_operations_unpriced",
+            "scope": f"v{current_version} default i9-10900K",
+            "missing_item": "Marginal operation prices",
+            "status": "unpriced",
+            "reason": "Stage averages cannot isolate bands, LONG visits, contended first touches or scheduling tails.",
+            "source": "research/cost-map/release_account.py",
+        })
+    elif prov["profile_release"] != current_version or unusable > 0:
         gaps.append(
             {
                 "id": "current_release_unpriced",
                 "scope": f"v{current_version} ({prov['target_commit'][:8]})",
-                "missing_item": f"Calibrated i9 stage prices for v{current_version}",
+                "missing_item": f"Marginal operation prices for v{current_version}",
                 "status": "unpriced",
                 "reason": (
-                    f"Latest calibrated cost-map profile is v{prov['profile_release']} "
+                    f"Legacy cost-map register is v{prov['profile_release']} "
                     f"({prov['profile_commit'][:8]}); {prov['effective_counts']['invalidated']} of "
                     f"{len(prov['entries'])} registered prices are INVALIDATED against {prov['target_ref']} "
                     f"and {prov['effective_counts']['unknown']} could not be checked."
@@ -1266,10 +1311,10 @@ def build_missing_coverage(
     gaps.append(
         {
             "id": "wiring_i9_stage_price",
-            "scope": "i9-10900K · wiring stage (0.5.35+)",
-            "missing_item": "Per-stage i9 price for shipped branchless wiring",
+            "scope": "i9-10900K · historical wiring (0.5.35)",
+            "missing_item": "0.5.35 branchless wiring and marginal band cost",
             "status": "unmeasured",
-            "reason": "0.5.35 uses provisional 0.65x paper estimate (0.294 ns/row) and VM band_ns (3.76 ns); never measured per stage on i9.",
+            "reason": "The 0.5.35 estimate and VM band price cannot price a marginal band. The 0.5.42 stage is measured in aggregate.",
             "source": "research/cost-map/results/release-prices.json",
         }
     )
@@ -1278,7 +1323,7 @@ def build_missing_coverage(
     gaps.append(
         {
             "id": "first_touch_unnamed_residual",
-            "scope": "i9-10900K · 10-worker fresh output first-touch",
+            "scope": "i9-10900K · historical 0.5.35 fresh output first-touch",
             "missing_item": f"Kernel attribution for {res_cpu} ms-CPU residual & unmeasured arms",
             "status": "unnamed_residual",
             "reason": (
@@ -1337,7 +1382,7 @@ def build_historical_snapshots(
             "date": ref_date,
             "commit": ref_commit[:8],
             "status": head_status,
-            "scope": f"Shipped decoder v{current_version}",
+            "scope": f"Legacy price register against v{current_version}",
             "summary": (
                 f"{prov['effective_counts']['invalidated']}/{len(prov['entries'])} registered prices invalidated, "
                 f"{prov['effective_counts']['unknown']} unverifiable; "
@@ -1519,10 +1564,13 @@ def build_source_lineage() -> list[dict[str, str]]:
 
 def build_readout(root: Path = ROOT, ref: str = "HEAD") -> dict[str, Any]:
     """Assemble the complete perf-model-readout/v1 JSON object from versioned artifacts."""
-    rc, ref_commit = _git(root, "rev-parse", ref)
+    rc, ref_commit = _git(root, "rev-parse", "--verify", f"{ref}^{{commit}}")
     if rc != 0 or not ref_commit:
         ref_commit = "unknown"
     current_version = parse_current_version(root)
+    rc, manifest = _git(root, "show", f"{ref}:Cargo.toml")
+    if rc == 0:
+        current_version = tomllib.loads(manifest)["package"]["version"]
     calibrations = sorted(p.relative_to(root).as_posix() for p in (root / "research/cost-map/calibrations").glob("v*/*.json"))
     inputs_digest = compute_inputs_digest(root, [*SOURCE_INPUT_PATHS, *calibrations], ref_commit)
 
@@ -1904,6 +1952,20 @@ def build_readout(root: Path = ROOT, ref: str = "HEAD") -> dict[str, Any]:
 
     missing_coverage = build_missing_coverage(current_version, prov, oracle, release_prices)
     historical_snapshots = build_historical_snapshots(current_version, ref_commit, prov, oracle)
+    releases = build_releases(root, current_version)
+    # A release number alone cannot make a different checkout a measured target.
+    target = next((r for r in releases["items"] if r["version"] == current_version), None)
+    if target and releases["current_measured"]:
+        rc, changed = _git(root, "diff", "--name-only", target["commit"], ref, "--",
+                           "src", "Cargo.toml", "Cargo.lock", "rust-toolchain.toml", ".cargo", "build.rs")
+        applicable = rc == 0 and not changed
+        if ref == "HEAD":
+            rc, dirty = _git(root, "status", "--porcelain", "--untracked-files=all", "--",
+                             "src", "Cargo.toml", "Cargo.lock", "rust-toolchain.toml", ".cargo", "build.rs")
+            applicable = applicable and rc == 0 and not dirty
+        if current_version == "0.5.42":
+            applicable = prov["predictive_account"]["status"] == "measured_aggregate"
+        releases["current_measured"] = applicable
 
     return {
         "schema": SCHEMA_ID,
@@ -1941,7 +2003,7 @@ def build_readout(root: Path = ROOT, ref: str = "HEAD") -> dict[str, Any]:
                 "scope_id": "i9_v0533_10t_stream_stage_counters",
             },
         },
-        "releases": build_releases(root, current_version),
+        "releases": releases,
         "scopes": scopes,
         "model_revisions": model_revisions,
         "evaluations": [
@@ -1976,6 +2038,7 @@ def build_readout(root: Path = ROOT, ref: str = "HEAD") -> dict[str, Any]:
             "target_commit": ref_commit,
             "target_fingerprint": oracle["current_fingerprint"],
             "cost_map_profile_release": prov["profile_release"],
+            "predictive_account": prov["predictive_account"],
             "cost_map_profile_commit": prov["profile_commit"],
             "cost_map_rule": prov["rule"],
             "summary_counts": {
@@ -2003,6 +2066,8 @@ def build_readout(root: Path = ROOT, ref: str = "HEAD") -> dict[str, Any]:
         "extensions": {
             "oracle_contrasts": oracle,
             "stage_floors_10gbs": {
+                "status": "historical_estimate_only",
+                "used_by_predictive_account": False,
                 "scope_id": "i9_v0533_10t_stream_stage_counters",
                 "source": "research/cost-map/results/i9-floors.json",
                 "baseline_x4": floors_doc["baseline_x4"],
@@ -2029,6 +2094,8 @@ RELEASE_STAGES = {
     "crc": "Checksum",
     "other_overhead": "Everything else in the decoder",
     "libc": "C library, caller unknown",
+    "driver": "Reader consumption in driver",
+    "unmapped": "Unmapped samples",
 }
 RELEASE_ROUTES = {
     "one": "decode, 1 thread",
@@ -2054,6 +2121,7 @@ def _release_routes(plan: dict[str, Any], docs: dict[str, dict[str, Any]]) -> di
             row: dict[str, Any] = {
                 "id": s,
                 "label": RELEASE_STAGES[s],
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [v / out for v in work["instructions"]] if work else None,
                 "l1_misses_per_kb": [1000 * v / out for v in work["l1_misses"]] if work else None,
             }
@@ -2067,6 +2135,9 @@ def _release_routes(plan: dict[str, Any], docs: dict[str, dict[str, Any]]) -> di
                     "ns_per_unit": q["user_ns_per_unit"],
                     "unit": RELEASE_UNITS[q["unit"]],
                     "counters": got["counters"].get(s),
+                    "counter_source": "physical perf samples on " + got["file"],
+                    "kernel_ns_per_output_byte": q.get("kernel_ns_per_byte"),
+                    "work_count": plan["files"][got["file"]].get("counts", {}).get(q["unit"]),
                 }
             rows.append(row)
         rows.sort(key=lambda r: -r.get("cpu_ms", (r["instructions_per_byte"] or [0])[-1]))
@@ -2084,6 +2155,64 @@ def _release_routes(plan: dict[str, Any], docs: dict[str, dict[str, Any]]) -> di
     return routes
 
 
+SCHEDULING = "research/explorations/critical-path-model"
+SCHEDULING_UNCOVERED = [
+    {"cost": "Starting and ending a call", "state": "Fitted to two files as 4 to 6 ms a call. What it is made of is unknown."},
+    {"cost": "A block the fast kernel refuses", "state": "Fitted to one file's eleven such blocks. Not measured on its own."},
+    {"cost": "Memory shared between a slow block and its neighbours", "state": "Not in the model."},
+    {"cost": "Copying and fresh memory in decode_parallel below ten threads", "state": "Not in the model."},
+    {"cost": "One requested worker", "state": "Runs an older kernel, whose price is borrowed from an earlier release's run."},
+]
+
+
+def build_scheduling(root: Path) -> dict[str, Any] | None:
+    """The replayed predictions frozen for a release and, once the i9 run is scored, what it measured beside them.
+    Without a score nothing here has a measured time or an error."""
+    base = root / SCHEDULING
+    if not (base / "frozen.json").is_file():
+        return None
+    frozen = json.loads((base / "frozen.json").read_text(encoding="utf-8"))
+    for name, want in frozen["sources"].items():
+        if hashlib.sha256((root / name).read_bytes()).hexdigest() != want:
+            raise ValueError(f"{SCHEDULING}: {name} is not what the predictions were frozen from")
+    score_file = base / "results/score.json"
+    score = json.loads(score_file.read_text(encoding="utf-8")) if score_file.is_file() else None
+    key = lambda c: (c["file"], c["contract"], c["threads"])  # noqa: E731
+    got = {key(c): c for c in score["cells"]} if score else {}
+    routes: dict[str, Any] = {}
+    for c in frozen["cells"]:
+        if not c["held_out"]:
+            continue
+        row = {"file": c["file"], "threads": c["threads"], "wall_ms": c["wall_ms"], "interval_90": c["interval_90"],
+               "divided_ms": c.get("old_rule_ms"), "borrowed_price": c["threads"] == 1}
+        if score:
+            m = got[key(c)]
+            if m["wall_ms"] != c["wall_ms"]:
+                raise ValueError(f"{SCHEDULING}: the score is of another prediction of {key(c)}")
+            row |= {k: m[k] for k in ("measured_ms", "measured_interval", "error_pct", "covered")}
+        routes.setdefault(c["contract"], {"cells": []})["cells"].append(row)
+    for c in frozen["cells"]:
+        if c["file"] == "x4" and c["threads"] == 10:
+            roles: dict[str, Any] = {}
+            for name, ms in c["busy_ms"].items():
+                roles.setdefault(name.split(",")[0], {"busy_ms": 0.0, "waits": {}})["busy_ms"] += ms
+            for name, ms in c["idle_ms"].items():
+                role, why = name.split(": ")
+                roles[role]["waits"][why] = ms
+            for role, r in roles.items():
+                # a thread that has left before the call ends: the replay does not record it as a wait
+                r["threads"] = c["workers"] if role == "worker" else 1
+                left = r["threads"] * c["replayed_ms"] - r["busy_ms"] - sum(r["waits"].values())
+                if left < -0.01:
+                    raise ValueError(f"{SCHEDULING}: {role} is busy for longer than the call")
+                r["waits"]["finished"] = max(0.0, left)
+            routes[c["contract"]]["account"] = {"threads": 10, "file": "x4", "os_threads": c["os_threads"], "wall_ms": c["wall_ms"],
+                                                "edge_ms": c["edge_ms"], "roles": roles}
+    keep = ("verdict", "limits", "held_out", "held_out_layouts", "held_out_apart", "held_out_one", "held_out_ten", "old_rule_ten", "coverage", "interventions")
+    return {"release": frozen["release"].lstrip("v"), "status": "scored" if score else "frozen_prediction", "source": f"{SCHEDULING}/",
+            "routes": routes, "uncovered": SCHEDULING_UNCOVERED, "score": {k: score[k] for k in keep} if score else None}
+
+
 def build_releases(root: Path, current_version: str) -> dict[str, Any]:
     """Every release with a ledger, newest first. `default` is the newest that was measured on the i9 and
     whose sampling was shown to agree with the reference's counters: a ledger alone or a provisional split never is."""
@@ -2091,12 +2220,24 @@ def build_releases(root: Path, current_version: str) -> dict[str, Any]:
     store = base / "calibrations"
     plan_file = base / "recalibration/plan.json"
     items: list[dict[str, Any]] = []
+    scheduling = build_scheduling(root)
     folders = [p for p in store.glob("v*.*.*") if (p / "ledger.json").is_file()] if plan_file.is_file() else []
     for folder in sorted(folders, key=lambda p: tuple(map(int, p.name[1:].split("."))), reverse=True):
         docs = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in folder.glob("*.json")}
         cal, val = docs.get("calibration"), docs.get("validation")
         if (cal is None) != (val is None):
             raise ValueError(f"{folder}: a calibration is published with its validation or not at all")
+        if cal:
+            run = cal["run"]
+            if (run.get("target_commit") != docs["ledger"]["commit"]
+                    or run.get("target") != folder.name
+                    or "i9-10900K" not in run["machine"]["cpu"]):
+                raise ValueError(f"{folder}: measurement belongs to a different build or machine")
+            if cal["reference"]["verdict"] != "AGREES" and not cal["provisional"]:
+                raise ValueError(f"{folder}: unchecked stage split")
+        for doc in docs.values():
+            if doc.get("release") != folder.name or doc.get("commit") != docs["ledger"]["commit"]:
+                raise ValueError(f"{folder}: inconsistent release identity")
         plan = json.loads(plan_file.read_text(encoding="utf-8"))
         item: dict[str, Any] = {
             "version": folder.name[1:],
@@ -2119,10 +2260,13 @@ def build_releases(root: Path, current_version: str) -> dict[str, Any]:
                 "held_out": {
                     "validation_class": "held_out_evaluation",
                     "mean_abs_error_pct": val["mean_abs_error_pct"],
+                    "bias_pct": sum(c["error_pct"] for c in val["cells"]) / len(val["cells"]),
                     "worst_abs_error_pct": max(abs(c["error_pct"]) for c in val["cells"]),
                     "by_bytes_mean_abs_error_pct": val["by_bytes_mean_abs_error_pct"],
                 },
             }
+        if scheduling and scheduling["release"] == item["version"]:
+            item["scheduling"] = scheduling
         items.append(item)
     measured = [i["version"] for i in items if i["status"] == "measured"]
     return {
@@ -2131,6 +2275,22 @@ def build_releases(root: Path, current_version: str) -> dict[str, Any]:
         "default": measured[0] if measured else None,
         "items": items,
     }
+
+
+def render_predictive_summary(account: dict[str, Any]) -> list[str]:
+    if account["status"] != "measured_aggregate":
+        return ["No reviewed predictive account matches this checkout. Older measurements remain historical.", ""]
+    replay = account["reported_errors"]
+    return [
+        f"The {account['release']} planner uses measured stage averages on the default i9 build. "
+        f"It underestimated time in {replay['fast']} of {replay['n']} original cells. "
+        "The separate c01 and c06 predictions are frozen and unscored.",
+        "",
+        "Large fallback inversion has no matching calibration example. Stage averages cannot price "
+        "a marginal band, LONG copy, page fault or change in cache pressure. The earlier ideal-parts "
+        "oracle and 0.5.33 floors are historical.",
+        "",
+    ]
 
 
 def render_release_summary(releases: dict[str, Any]) -> list[str]:
@@ -2157,10 +2317,22 @@ def render_release_summary(releases: dict[str, Any]) -> list[str]:
     h = item["held_out"]
     lines += [
         "",
-        f"Two files from another Wikidata dump were predicted before they were timed. The mean absolute error was **{h['mean_abs_error_pct']:.1f}%** and the worst {h['worst_abs_error_pct']:.1f}%; "
-        f"assuming the same speed for every file gives {h['by_bytes_mean_abs_error_pct']:.1f}%. Same machine, day and release.",
+        f"Two files from another Wikidata dump were predicted before they were timed. The mean absolute error was **{h['mean_abs_error_pct']:.1f}%** and the worst {h['worst_abs_error_pct']:.1f}%. "
+        f"Assuming the same speed for every file gives {h['by_bytes_mean_abs_error_pct']:.1f}%. "
+        f"Signed bias was {h['bias_pct']:+.1f}% (prediction minus observation). Same machine, day and release.",
         "",
     ]
+    sched = item.get("scheduling")
+    if sched:
+        got = sched["score"]
+        lines += [
+            "A second model replays how each route shares its blocks among threads, instead of dividing processor time. "
+            + ("Its predictions for three more files are frozen and **not yet measured**." if got is None else
+               f"On three more files at 2 to 20 threads its bias was {got['held_out']['bias_pct']:+.1f}%, its mean absolute error "
+               f"**{got['held_out']['mean_abs_pct']:.1f}%** and its worst {got['held_out']['worst_pct']:.1f}%. Verdict under the rule written before the run: {got['verdict']}."),
+            "", "Costs it does not price well:", "",
+            *(f"- {u['cost']}: {u['state']}" for u in sched["uncovered"]), "",
+        ]
     return lines
 
 
@@ -2189,6 +2361,7 @@ def render_markdown_summary(data: dict[str, Any]) -> str:
         f"{prov['summary_counts']['effective_on_target']['unknown']} could not be checked; the v0.5.24 ideal-parts oracle receipt is `{prov['oracle_receipt']['live_state']}`.",
         "",
         *render_release_summary(data["releases"]),
+        *render_predictive_summary(prov["predictive_account"]),
         "### A. Forecast accuracy (five matched historical i9 CPU-ratio cells)",
         "",
         f"Archived worked example from `step5-comparison.tsv` (not a claim about v{proj['current_version']}): "
