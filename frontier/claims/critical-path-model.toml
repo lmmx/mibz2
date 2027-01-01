@@ -1,0 +1,16 @@
+id = "critical-path-model"
+title = "Predict walls from the critical path, not from summed processor time"
+kind = "run"
+zone = "striated"
+needs = ["shell", "repo-write", "rust"]
+priority = 2
+status = "open"
+owned_paths = ["research/explorations/critical-path-model"]
+mechanisms = ["performance-model-critical-path"]
+needs_louis = ""
+question = "Does a replay of each route's own scheduling, fed per-block prices, predict the streaming, in-memory and whole-output walls of unseen files at 1, 2, 4, 10 and 20 workers without the optimistic bias of dividing processor time by a fitted parallelism?"
+why = "Scheduling, waiting and worker counts only: planner-0542-calibration audits the 17 registered prices and tests stage prices on December c01 and c06, so this takes its audit as given and holds out c03 and c04. All eight of 0.5.42's held-out predictions were too fast (9.0% mean, 20.6% worst). The same division would have credited PR 4232's worker-only saving with a wall gain the ordered reader cannot deliver."
+stop_test = "One i9 run of a plan reviewed independently first, queued behind PR 4233's qualification and the 0.5.43 runs. Predictions are frozen in the repository before it. The verdict is the one the frozen plan states. No retry to change a verdict, and no parameter refitted on a held-out cell."
+done_when = "The frozen predictions are scored, the account and its errors are published with provenance, and the Performance model page shows error, bias, uncertainty, price provenance and uncovered costs."
+premises = ["research/cost-map/recalibration/README.md", "research/cost-map/calibrations/v0.5.42/validation.json"]
+links = ["https://github.com/lmmx/mibz2/tree/research/planner-0542-calibration", "https://github.com/lmmx/mibz2/pull/4213", "https://github.com/lmmx/mibz2/pull/4232"]
