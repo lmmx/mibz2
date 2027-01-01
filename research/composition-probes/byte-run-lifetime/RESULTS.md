@@ -1,0 +1,147 @@
+# Paid screen • 0.5.42
+
+**The gain is conditional on ownership.** Giving back an output after
+consuming it removes first writes to new anonymous pages on later calls.
+That clears the single-caller time target on Wikidata. A caller keeping
+the old value cannot get this gain. The release already offers most of
+it through a sequential reader. No fresh-buffer speedup is established.
+
+[Original decisions](PLAN.md) · [prices](PREDICTIONS.md) ·
+[operation account](ACCOUNT.md) · [build and replay](README.md)
+
+## Primary and transfer
+
+Elapsed-time ratios against release decode, smaller is faster. Default
+and JCC32 layouts use the same inputs, flags per layout and placement
+across arms. One independent process per arm per pair. Intervals are 95%
+paired percentile bootstrap, not machine-transfer intervals. Each
+later-call observation is the mean of the last three calls. Batch time
+sums all four, starting empty. Disposal is separate as in the archived
+clock. No discarded rows. [Raw primary](results/primary.csv) and
+[scorer output](results/primary.txt), 12 process pairs per layout.
+
+| Arm | Layout | First | Later [95%] | Four calls [95%] | Including frees | Later / reader |
+|---|---|---:|---|---|---:|---:|
+| S, returned Vec | D | 0.823 | 0.781 [0.714, 0.848] | 0.789 [0.689, 0.870] | 0.776 | 0.976 |
+| S | J | 1.029 | 0.779 [0.708, 0.863] | 0.838 [0.772, 0.911] | 0.823 | 0.985 |
+| F, also settle in walk | D | 0.775 | 0.727 [0.673, 0.782] | 0.740 [0.651, 0.826] | 0.729 | 0.908 |
+| F | J | 1.109 | 0.846 [0.755, 0.945] | 0.907 [0.817, 1.002] | 0.892 | 1.070 |
+| Released reader | D | 0.863 | 0.801 [0.734, 0.894] | 0.816 [0.727, 0.920] | 0.801 | 1 |
+| Released reader | J | 1.200 | 0.791 [0.714, 0.869] | 0.888 [0.829, 0.947] | 0.873 | 1 |
+
+The median later call in D was 661 ms for release, 504 S, 481 F and
+556 reader. In J it was 624, 527, 557 and 511 ms. These medians are not
+the paired estimates. S's first call is literally the production path
+in the patched build. Its spread across layouts, and even the difference
+from F's identical first path, caution against using small point estimates
+on this host. F/S later was 0.931 [0.833, 1.029] and 1.087 [0.974, 1.205].
+The expected incremental fusion gain did not replicate.
+
+The median whole four-call process had 212,546–212,547 minor faults in
+release and 58,343–58,344 with S, about three output footprints saved.
+Process system CPU ratios were 0.283 and 0.293. These include startup,
+the hash and disposal. S median peak RSS was 218.8 MiB in each layout
+against 218.6 for release. F was about 218 MiB. The cold, same-code
+control, faults, process times and no extra CPUs all matter here.
+
+**S passes both primary timing criteria. F passes later but fails batch
+in J. Neither passes the speed case for a new API against the reader.**
+BzReader::new(...).read_to_end on a cleared Vec also writes directly.
+Its public error type is io::Error and successful earlier blocks can be
+visible after an error. Treat it as a performance comparator. The
+prototypes own the result and return the exact typed Error without
+exposing partial bytes.
+
+[Two independent 12 MiB windows](results/distinct.txt) from another
+dump, 122.4 and 119.7 MB outputs, alternated with starting order reversed
+on odd pairs. Eight pairs per layout. [Transfer rows](results/transfer.csv)
+and [scores](results/transfer.txt).
+
+| Arm | Layout | Later [95%] | Four calls [95%] | Later / reader [95%] |
+|---|---|---|---|---|
+| S | D | 0.722 [0.608, 0.861] | 0.785 [0.690, 0.901] | 0.965 [0.780, 1.138] |
+| S | J | 0.810 [0.709, 0.917] | 0.856 [0.770, 0.958] | 0.986 [0.833, 1.161] |
+| F | D | 0.739 [0.623, 0.855] | 0.796 [0.682, 0.909] | 0.987 [0.929, 1.041] |
+| F | J | 0.832 [0.724, 0.950] | 0.848 [0.769, 0.936] | 1.012 [0.894, 1.164] |
+
+Both later and batch clear the speed criterion there. The D gains were
+larger than forecast. The reader advantage remains unresolved. Under
+[mixed ownership histories](results/mix.txt), same-size reordered x1
+members give S later 0.818/0.708, whereas half, full, r20, random,
+reversed full and half give 1.033/0.755. The sequence pays to shrink
+and regrow, and three pairs leave wide intervals. This is not a general
+22% benefit for arbitrarily changing files.
+
+## Worker and ratio guards
+
+These [parallel trials](results/parallel.txt) use decode_parallel as
+their control, including parallel(1), which is **not** the profiled
+single caller. Five pairs, three calls, fixed requested CPU affinity.
+The release uses helper threads within that affinity. S reuses storage
+on calls 2–3 and copies in the caller, removing the fresh assembly's
+copiers. Timing here includes that schedule change.
+
+| Requested | Later D [95%] | Later J [95%] | Three calls D / J |
+|---:|---|---|---|
+| 1 | 0.748 [0.663, 0.860] | 0.831 [0.765, 0.932] | 0.886 / 0.882 |
+| 2 | 0.624 [0.392, 0.920] | 0.675 [0.535, 0.852] | 0.749 / 0.732 |
+| 3 | 0.583 [0.389, 0.875] | 0.901 [0.720, 1.087] | 0.683 / 1.007 |
+| 4 | 0.697 [0.529, 0.961] | 0.736 [0.582, 0.926] | 0.801 / 0.788 |
+
+Larger gains than predicted on this VM do not justify parallel adoption.
+[High requests](results/high.txt) bypass the trial after dropping the
+spent allocation. At 10 requests later D/J is 0.762/1.333, at 20 it is
+1.147/0.910. The 10 J and 20 D points trigger the slowdown guard. These
+compare three pairs under four-CPU oversubscription, with different code
+layout and previous-result drop inside the fallback timer versus outside
+the baseline timer. Even charging all frees gives 1.241 for 10 J. Fault
+ratios are within 1% of unity. **No clearance for high workers.** No i9
+direct-path execution, forced dispatch, or modification to C4 or streaming.
+
+[All breadth cells and intervals](results/breadth.txt), three pairs.
+Expansion is decoded bytes divided by **inverted** bytes, not by compressed
+input. Random and Wikidata are both near unity with very different runs.
+At 0.8 every five inverted bytes give four. At 51 each yields 255.
+
+| File | Expansion | S later D / J | F later D / J |
+|---|---:|---:|---:|
+| Pinned text ×4 | 1.196 | 0.701 / 0.814 | 1.713 / 0.621 |
+| Random | 1.000 | 1.067 / 0.979 | 1.066 / 1.112 |
+| r4 | 0.800 | 0.991 / 1.321 | 0.791 / 1.480 |
+| r20 | 4.000 | 0.736 / 1.032 | 0.712 / 0.629 |
+| r255 | 51.000 | 0.719 / 0.762 | 0.760 / 0.786 |
+| 48 MiB single byte | 51.000 | 0.257 / 0.234 | 0.298 / 0.311 |
+
+Random D and r4 J fail S's later slowdown screen. F also flags text D
+and both random layouts. Parallel breadth has losses including random
+4 J (1.457). The tables preserve cold and batch losses too. Such noisy
+three-pair estimates flag risk, not reliable attribution of each loss.
+The [census](results/census.log) gives r4 7,864,320 runs with no literals.
+A separate size plan can be expensive there, motivating the bounded
+[second composition](NEXT.md).
+
+## Low-memory and integrity checks
+
+[Limit results](results/limit.csv) with [stderr](results/limit.err)
+and [additional arena controls](results/positive.csv) with
+[stderr](results/positive.err) are exit and exactness checks only.
+At 272 MiB address space both single-caller sequences passed in both
+layouts for baseline, S and F. Under 640 MiB with two requests the
+baseline failed both sequences in both layouts, S failed repeated x1
+but passed half/full/half. At four under 768 MiB both failed both
+sequences in both layouts. At ten under 1536 MiB both passed. The
+release can require a 379,357,856-byte epoch reservation even for x1.
+With two glibc arenas and 768 MiB both parallel counts passed. For
+wiki/text/r255/wiki at 288 MiB sequential, release failed both layouts
+and both variants passed. The four-request 768 MiB sequence passed.
+These are specific environments and cases, not a general OOM guarantee.
+
+[Byte and error checks](results/verify.txt) compare output slices to
+independently decompressed bytes, including with a spent Vec one byte
+too short. There were 158 structured/truncation cases and 4,096 seeded
+bit mutations (3,871 errors and 225 successes). Each mutation compares
+S and F to the reference path in the same binary, including the full
+typed error, block and bit. Every 127th also compares the parallel
+result. See verify.rs for the precise coverage. In contrast, paid
+timings check every result's length and hash across processes with the
+unmodified release. Timing hashes are not a substitute for byte equality.
