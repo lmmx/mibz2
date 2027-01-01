@@ -7,4 +7,4 @@ expires = "2027-01-01T12:22:37+00:00"
 owned_paths = ["research/cost-map/", "docs/scripts/performance_model.py", "docs/scripts/test_performance_model.py"]
 mechanisms = ["cost-model"]
 base = "f08bbb9ce5a356815563b69ca782af39efb44417"
-released = false
+released = true
