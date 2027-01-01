@@ -1,0 +1,50 @@
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -686,10 +686,22 @@
+     let cooperative = s.inverse.wants_checkpoints();
+     #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
+     if queue_ranks(b, k, s) {
+-        // (the walk's bytes go to `ll`, as `invert_runs`' do below)
+-        let mut ll = std::mem::take(&mut s.ll);
++        // R parks the ranked walk in the existing fallback lane. Neither
++        // lane holds live data between blocks. Even a refused constructor
++        // must give back precisely the lane we took.
++        let mut ll = if MODE == 1 {
++            std::mem::take(&mut s.rle)
++        } else {
++            std::mem::take(&mut s.ll)
++        };
+         match invert_queued(s, k, MODE == 2, &mut |_| std::mem::take(&mut ll)) {
+             Some((rows, settled)) => {
++                if MODE == 1 {
++                    s.rle = rows;
++                    #[cfg(any(test, feature = "trace"))]
++                    s.record_allocation(trace::OutputRoute::Cells, s.rle.len(), b.max_len, k);
++                    return append_checked::<MODE>(&s.rle, b.crc, k, out, &mut s.rle_runs);
++                }
+                 s.ll = rows;
+                 #[cfg(any(test, feature = "trace"))]
+                 s.record_allocation(trace::OutputRoute::Cells, s.ll.len(), b.max_len, k);
+@@ -706,6 +718,7 @@
+                 }
+                 return append_checked::<MODE>(&s.ll, b.crc, k, out, &mut s.rle_runs);
+             }
++            None if MODE == 1 => s.rle = ll,
+             None => s.ll = ll,
+         }
+     }
+@@ -1383,8 +1396,12 @@
+     // At most 900,000 input bytes per block. A run consumes five and
+     // emits at most 259. Include the AVX2 entry reservation even if the
+     // block contracts. Only price an exact length near the end.
+-    if MODE != 0 && out.capacity() - out.len() < (x.len() / 5 * 259 + x.len() % 5).max(x.len() + 64)
+-    {
++    let bound = (x.len() / 5 * 259 + x.len() % 5).max(x.len() + 64);
++    if MODE != 0 && out.capacity() - out.len() < bound {
++        // Reserve capacity only. Failure of the speculation is harmless.
++        if MODE == 1 && out.len() <= (1 << 30) - bound && out.try_reserve_exact(bound).is_ok() {
++            return finish(x, stored, k, out);
++        }
+         let n = rle::plan(x, runs, k)?;
+         make_room(out, n.max(x.len() + 64));
+     }

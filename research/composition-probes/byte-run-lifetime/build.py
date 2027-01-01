@@ -34,10 +34,12 @@ pub fn instrument(data: &[u8], mut out: Vec<u8>) -> Result<Vec<u8>, Error> {
         if (here/'meter.lock').exists(): shutil.copy(here/'meter.lock',work/'Cargo.lock')
         else: sp.run(['cargo','metadata','--offline','--format-version','1'],env=env,cwd=work,stdout=sp.DEVNULL,check=True)
     elif arm!='base':
-        sp.run(['git','apply',here/(arm+'.patch')],cwd=work,check=True)
-        assert arm=="reuse"
+        assert arm in ('reuse','R')
+        sp.run(['git','apply',here/'reuse.patch'],cwd=work,check=True)
+        if arm=='R':
+            sp.run(['git','apply',here/'R.patch'],cwd=work,check=True)
     shutil.copy(here/('diagnose.rs' if arm=='meter' else 'run.rs'),work/'examples/measure.rs')
-    if arm=='reuse':
+    if arm in ('reuse','R'):
         driver=work/'examples/measure.rs'
         driver.write_text(replace(driver.read_text(),'// RESEARCH','"S" | "F" => mibz2::decode_recycling(src, workers, old, mode == "F"),'))
     sp.run(['cargo','build','--release','--locked','--example','measure'],cwd=work,env=env,check=True)

@@ -46,7 +46,7 @@ if __name__=='__main__':
         print(Path(fn).name)
         print('input w layout limit contrast n first later 95% sum 95% incl_free process faults system rss MiB_A MiB_B')
         for key,arms in load(fn).items():
-            for a,b in [('reader','base'),('S','base'),('F','base'),('F','S'),('S','reader'),('F','reader')]:
+            for a,b in [('reader','base'),('S','base'),('F','base'),('F','S'),('S','reader'),('F','reader'),('R','base'),('R','S'),('R','reader')]:
                 if {a,b}<=arms.keys():print(*key,*compare(arms,a,b))
             if key[0]=='wiki' and key[1]=='0' and key[3]=='0':
                 for m,v in sorted(arms.items()):
