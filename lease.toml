@@ -1,0 +1,10 @@
+id = "critical-path-model"
+holder = "claude-code"
+instance = "268687df65c20bea"
+session = "26ab535a308a"
+claimed_at = "2027-01-01T11:02:30+00:00"
+expires = "2027-01-01T23:02:30+00:00"
+owned_paths = ["research/explorations/critical-path-model"]
+mechanisms = ["performance-model-critical-path"]
+base = "39a11b98042d3ae7a04a8189e5523b0fd43dc839"
+released = false
