@@ -17,7 +17,7 @@ failure prefix and observed parity ledger, executable and loop hashes,
 every archived family digest and the repeats across both layouts.
 It recalculates the finite checks, aggregate prices, footprint,
 round-by-round estimates, confidence intervals, order splits and
-post-decision sensitivities. [schedule_check.py](schedule_check.py)
+post-decision sensitivities, including the free-balancing limits. [schedule_check.py](schedule_check.py)
 simulates all schedules from the [numeric inputs](data/service.tsv.gz)
 using a separate event list. The archive omits the original compressed
 and decompressed corpora, raw letter columns, large generated query

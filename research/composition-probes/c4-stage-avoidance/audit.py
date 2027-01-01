@@ -116,7 +116,7 @@ def generated(temp, full):
         ("model", "finite", ""),
         ("price", "price", "counts.tsv prices.tsv"),
         ("ratios", "ratios", "rounds.tsv ratios.tsv orders.tsv shares.tsv"),
-        ("headroom", "headroom", "headroom.tsv checks.tsv"),
+        ("headroom", "headroom", "headroom.tsv checks.tsv balance.tsv"),
         ("capacity", "capacity", "footprint.tsv"),
     ]
     if full:

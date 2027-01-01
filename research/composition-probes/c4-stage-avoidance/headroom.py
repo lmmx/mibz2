@@ -6,9 +6,49 @@ import sys
 from pathlib import Path
 from statistics import median
 
-from price import ALL, FREQ, LONG_MS, REQUIRED, C, save, user
+from price import ALL, BASE, CAL, FRACTION, FREQ, LONG_MS, OUT, REQUIRED, TARGET, C, W, save, user
 from ratios import interval
 from record import WIKI, D, read
+
+
+def balance(out):
+    """Bound exposure if every admission and tail delay could be removed for free."""
+    ratios = {
+        (r["layout"], r["basis"]): float(r["delta_ms"])
+        for r in read(D / "shares.tsv")
+        if r["share"] == "0.25"
+    }
+    caps = []
+    for r in read(D / "replay.tsv"):
+        if r["form"] != "cap19" or r["late"] != "0":
+            continue
+        idle = float(r["old_window"]) + float(r["old_tail"])
+        u = BASE - CAL["cpu_ms"] / W
+        assert abs(idle + float(r["residual"]) - u) < 1e-7
+        cases = {"as_priced": 0.0}
+        if r["price"] == "favourable":
+            cases.update({basis: ratios[r["layout"], basis] for basis in ("low", "center", "high")})
+        for basis, debit in cases.items():
+            gross = float(r["gross_ms"]) - debit
+            gain = (gross / W + idle) * FRACTION
+            caps.append(
+                dict(
+                    phase=r["phase"],
+                    layout=r["layout"],
+                    shape=r["shape"],
+                    compatible=r["compatible"],
+                    price=r["price"],
+                    basis=basis,
+                    free_idle_ms=idle,
+                    debit_ms=debit,
+                    saving_ms=gross,
+                    adjusted_gain_limit=gain,
+                    adjusted_GBs_limit=OUT / 1e6 / (BASE - gain),
+                    reach=int(BASE - gain <= TARGET),
+                )
+            )
+    assert len(caps) == 60
+    save(out / "balance.tsv", caps)
 
 
 def run(out):
@@ -107,6 +147,7 @@ def run(out):
                         print(
                             f"{layout} {point} q=.25 implies H ceiling at 4 cyc {h + (start - REQUIRED) * FREQ / 4:.0f}. At share limit effective matched cost {C * (good - REQUIRED) / (walk * (x - 1)):.4f} cy/visit."
                         )
+    balance(out)
     save(out / "checks.tsv", checks)
     save(out / "headroom.tsv", table)
     for row in table:

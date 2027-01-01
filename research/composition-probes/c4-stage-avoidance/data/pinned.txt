@@ -10,5 +10,5 @@ All 2592 headers and trace digests agree by position, layout and copy.
 Checked 20688 numeric baseline jobs and every field of 192 forecasts with an independent event list.
 Pinned release and all observed sources reproduced, including unchanged unsafe lines.
 Verified 93 earlier result strings, 36 output digests, 2592 headers, and exported 12 x 1724 calibrated jobs.
-18 derived files reproduced. Numerical gzip inputs compared after decompression.
+19 derived files reproduced. Numerical gzip inputs compared after decompression.
 PASS including pinned sources

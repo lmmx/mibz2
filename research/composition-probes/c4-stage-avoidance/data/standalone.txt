@@ -8,5 +8,5 @@ wikidata 232 blocks 368010 families 4880961 crossings verified in archived recor
 wikidata-h06 136 blocks 403617 families 6296086 crossings verified in archived records
 All 2592 headers and trace digests agree by position, layout and copy.
 Checked 20688 numeric baseline jobs and every field of 192 forecasts with an independent event list.
-14 derived files reproduced. Numerical gzip inputs compared after decompression.
+15 derived files reproduced. Numerical gzip inputs compared after decompression.
 PASS standalone

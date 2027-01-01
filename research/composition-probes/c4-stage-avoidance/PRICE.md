@@ -199,3 +199,29 @@ bytes. Spending the entire favourable margin there requires 28.61
 bytes per cycle, before computing any of those addresses. This counts
 logical traffic and makes no DRAM assumption. No compact constructor
 was built or sought.
+
+
+## Can free balancing close the remainder?
+
+One last [arithmetic check](data/balance.tsv) gives away every old
+admission delay and every old tail. This is an upper limit within the
+fixed-service replay, computed after the VM verdict. For any paired
+schedule, the raw wall gain is the core saving divided by ten plus old
+idle time minus new idle time. New idle time cannot be negative. Set
+it to zero, leave the original unassigned wall residual alone and
+multiply the resulting gain by 0.8359. The old idle contribution is
+0.620–3.640 ms across the nine compatible baselines. Early and late
+length claims have the same work and hence the same limit.
+
+| Assumptions | Maximum adjusted GB/s across D | Across J | Compatible limits reaching 10 |
+| --- | ---: | ---: | ---: |
+| Planning price, no VM debit | 9.633 | 9.689 | 0/9 |
+| Favourable price, no VM debit | 10.380 | 10.445 | 9/9 |
+| Favourable, q = ¼, central M/F | 9.976 | 9.954 | 0/9 |
+| Favourable, q = ¼, lower M/F endpoint | 10.094 | 10.027 | 3/9 |
+
+Each VM sensitivity uses D with D weights and J with J weights.
+The 3/9 row is a reason to avoid an absolute impossibility claim.
+It requires the lower lookup penalties, favourable prices everywhere
+else and the removal of all modeled idle time. The bound does not
+supply any of these mechanisms.
