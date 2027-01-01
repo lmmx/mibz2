@@ -22,6 +22,9 @@ Usage examples:
 from __future__ import annotations
 
 import argparse
+import bz2
+import hashlib
+import tempfile
 import csv
 import json
 import subprocess
@@ -2095,9 +2098,9 @@ def cmd_boundaries(build: str) -> None:
     print("Lent-reader boundaries include hashing every delivered byte; 1-thread rows use the nearest mode.")
 
 
-def build_config(ref: str) -> dict[str, Any] | None:
+def build_config(ref: str, root: Path = ROOT) -> dict[str, Any] | None:
     """What Cargo.toml at `ref` says the default build compiles: features, dependencies, profiles."""
-    r = subprocess.run(["git", "show", f"{ref}:Cargo.toml"], cwd=HERE.parents[1], capture_output=True, text=True)
+    r = subprocess.run(["git", "show", f"{ref}:Cargo.toml"], cwd=root, capture_output=True, text=True)
     if r.returncode != 0:
         return None
     doc = tomllib.loads(r.stdout)
@@ -2111,14 +2114,22 @@ def build_config(ref: str) -> dict[str, Any] | None:
     return {
         "default features": sorted(enabled),
         "dependencies": doc.get("dependencies", {}),
+        "build dependencies": doc.get("build-dependencies", {}),
+        "target": doc.get("target", {}),
+        "workspace": doc.get("workspace", {}),
+        "package build": doc.get("package", {}).get("build"),
         "profiles": doc.get("profile", {}),
     }
 
 
-def provenance_report(ref: str = "HEAD") -> list[dict[str, Any]]:
+def provenance_report(ref: str = "HEAD", root: Path = ROOT) -> list[dict[str, Any]]:
     """Whether each registered price still applies to `ref`: same files and build since `valid_at`."""
-    doc = json.loads((HERE / "price-provenance.json").read_text())
-    root = HERE.parents[1]
+    doc = json.loads((root / "research/cost-map/price-provenance.json").read_text())
+    dirty = None
+    if ref == "HEAD":
+        dirty = subprocess.run(["git", "status", "--porcelain", "--untracked-files=all", "--",
+                                "src", "Cargo.toml", "Cargo.lock", "rust-toolchain.toml", ".cargo", "build.rs"],
+                               cwd=root, capture_output=True, text=True)
     out = []
     for e in doc["entries"]:
         r = subprocess.run(
@@ -2131,13 +2142,16 @@ def provenance_report(ref: str = "HEAD") -> list[dict[str, Any]]:
             state, changed = "UNKNOWN", [f"commit missing; git fetch origin {e['valid_at']}"]
         else:
             changed = r.stdout.split()
-            then, now = build_config(e["valid_at"]), build_config(ref)
+            then, now = build_config(e["valid_at"], root), build_config(ref, root)
             if then is not None and now is not None:
                 changed += [f"Cargo.toml {k}" for k in then if then[k] != now[k]]
                 state = "INVALIDATED" if changed else "applies"
             else:
                 state = "UNKNOWN"
                 changed.append("build configuration unavailable")
+        if dirty and (dirty.returncode or dirty.stdout):
+            state = "UNKNOWN" if dirty.returncode else "INVALIDATED"
+            changed.append("cannot check working tree" if dirty.returncode else "dirty source/build inputs")
         out.append({**e, "state": state, "changed": changed})
     return out
 
@@ -2321,6 +2335,57 @@ def cmd_catalogue(args: argparse.Namespace) -> None:
         )
 
 
+def count_input(path: Path) -> tuple[str, int, str]:
+    """Read every stream to its trailer before accepting any work rows. Never time this."""
+    import release_account as current
+
+    with path.open("rb") as f:
+        sha = hashlib.file_digest(f, "sha256").hexdigest()
+    size = path.stat().st_size
+    decoded = 0
+    with bz2.open(path, "rb") as stream:
+        while chunk := stream.read(1 << 20):
+            decoded += len(chunk)
+    with tempfile.TemporaryDirectory() as temp:
+        counter = Path(temp) / "counts"
+        subprocess.run(["rustc", "+1.99.1", "-O", HERE / "recalibration/counts.rs", "-o", counter],
+                       check=True)
+        text = subprocess.check_output([counter, path], text=True)
+    with path.open("rb") as f:
+        if hashlib.file_digest(f, "sha256").hexdigest() != sha:
+            raise ValueError("compressed input changed during counting")
+    if current.input_work(text, size)[0]["out"] != decoded:
+        raise ValueError("output size differs from independent decode")
+    return text, size, sha
+
+
+def migration_report(account, rows):
+    """Attach operation-specific evidence without inventing a price for the counted operation."""
+    import release_account as current
+
+    result = current.audit(account, rows)
+    for key, row in result.items():
+        for mode, cell in row["cells"].items():
+            work = account.census["files"][cell["file"]][mode]
+            if key.startswith("long_visit"):
+                cell["tag_counts"] = dict(sealed=work["built"]["sealed_long"],
+                                          after_edit=work["edited"].get("after_long"))
+            elif key.startswith("wiring"):
+                cell["edge_counts"] = {k: work["built"][k] for k in ("bands", "retained")}
+            elif key.startswith("rle1,"):
+                cell["segmented"] = work["segmented"]
+            elif key.startswith("pass1,"):
+                cell["built_strips"] = work["built"]["thick"]
+            elif key.startswith("first_touch"):
+                cell["fault_count"] = None
+                cell["kernel_cpu_ms_inclusive"] = sum(s["kernel_ms"] for s in account.cal["modes"][mode]["stages"].values())
+            elif key.startswith("output release"):
+                cell["releases_in_window"] = 0
+            elif key.startswith("tail"):
+                cell["independent_tail_ms"] = None
+    return result
+
+
 def cmd_account(args: argparse.Namespace) -> None:
     """Use only the reviewed release account. Reject historical knobs without an equivalent."""
     import release_account as current
@@ -2334,7 +2399,7 @@ def cmd_account(args: argparse.Namespace) -> None:
         return
     if args.cmd == "audit":
         rows = provenance_report()
-        print(json.dumps(dict(identity=account.identity, legacy=rows, migration=current.audit(account, rows),
+        print(json.dumps(dict(identity=account.identity, legacy=rows, migration=migration_report(account, rows),
                               untimed_operations=account.census, replay=account.replay()), indent=2))
         return
     if args.cmd == "prices":
@@ -2347,8 +2412,13 @@ def cmd_account(args: argparse.Namespace) -> None:
                                 "steady_state_zero") if getattr(args, k)]
     if unsupported or args.band_ns is not None or args.pre_mtf_gate != "sym_open_and_takes_runs":
         raise ValueError(f"unpriced options {unsupported}, band or gate override. Select an explicit historical --release for replay")
-    extra_counts = gate = None
-    if args.work_tsv or args.compressed_bytes is not None:
+    extra_counts = gate = input_sha = None
+    if args.bz2:
+        if args.input or args.work_tsv or args.compressed_bytes is not None:
+            raise ValueError("--bz2 is a standalone input")
+        text, size, input_sha = count_input(Path(args.bz2))
+        extra_counts, gate = current.input_work(text, size)
+    elif args.work_tsv or args.compressed_bytes is not None:
         if args.input or not args.work_tsv or not args.compressed_bytes or args.compressed_bytes < 1:
             raise ValueError("supply --work-tsv and --compressed-bytes together, without --input")
         extra_counts, gate = current.input_work(Path(args.work_tsv).read_text(), args.compressed_bytes)
@@ -2358,7 +2428,7 @@ def cmd_account(args: argparse.Namespace) -> None:
         if mode not in current.ROUTES:
             raise ValueError(f"no measured {mode} route. Choose {current.ROUTES} or an explicit historical --release")
         prices = account.cal["modes"][mode]
-        file = args.work_tsv or args.input or prices["file"]
+        file = args.bz2 or args.work_tsv or args.input or prices["file"]
         if extra_counts:
             counts = extra_counts
         elif file in ("c01", "c06"):
@@ -2383,6 +2453,7 @@ def cmd_account(args: argparse.Namespace) -> None:
         results.append(dict(identity=account.identity, idea=args.name, file=file, mode=mode, baseline=before,
                             predicted=after, delta={"wall_ms": after["wall_ms"] - before["wall_ms"]},
                             coverage=account.coverage(mode, None if extra_counts else file, gate),
+                            input_sha256=input_sha, external_counts_unverified=bool(args.work_tsv),
                             calibration_fit=file == prices["file"] and not extra_counts,
                             frozen_test=account.forecast(mode, counts) if not extra_counts and file in ("c01", "c06") else None,
                             scope="Fixed parallelism and route mix. Sensitivity only. No marginal cache, tail or fault price.",
@@ -2391,6 +2462,8 @@ def cmd_account(args: argparse.Namespace) -> None:
         print(json.dumps(results if len(results) > 1 else results[0], indent=2))
     else:
         print(f"{current.TAG} default i9-10900K. {results[0]['scope']}")
+        if args.work_tsv:
+            print("External TSV. The planner cannot verify its completeness or source. Use --bz2 for a checked input.")
         for r in results:
             print(f"{r['mode']} {r['file']}: {r['baseline']['wall_ms']:.3f} -> {r['predicted']['wall_ms']:.3f} ms")
             if r["coverage"]["missing_price"]:
@@ -2443,6 +2516,7 @@ def main() -> None:
     pp = sub.add_parser("predict", help="Predict full-decode time, GB/s, and break-even for an idea")
     pp.add_argument("--name", default=None)
     pp.add_argument("--input", choices=["x1", "x4", "c02", "c05", "c01", "c06"])
+    pp.add_argument("--bz2", help="Count and check a new Wikidata .bz2 with the pinned Rust counter")
     pp.add_argument("--work-tsv", help="New Wikidata file, from recalibration/counts.rs")
     pp.add_argument("--compressed-bytes", type=int, help="Size in bytes of the corresponding compressed file")
     pp.add_argument("--mode", choices=[*current.ROUTES, "1t", "1t_fused", "10t_stream", "10t_direct", "10t_par_fused"], default="1t")
@@ -2485,10 +2559,10 @@ def main() -> None:
     if args.cmd in ("audit", "screen") or (args.cmd in ("prices", "predict") and args.release in (None, current.VERSION)):
         try:
             cmd_account(args)
-        except (ValueError, KeyError, OSError, subprocess.CalledProcessError) as exc:
+        except (ValueError, KeyError, EOFError, OSError, subprocess.CalledProcessError) as exc:
             ap.error(f"no applicable price: {exc}")
         return
-    if args.cmd == "predict" and (args.input or args.work_tsv or args.compressed_bytes is not None or args.mode in current.ROUTES):
+    if args.cmd == "predict" and (args.input or args.bz2 or args.work_tsv or args.compressed_bytes is not None or args.mode in current.ROUTES):
         ap.error("current input and route names are unavailable for historical replay")
     release = getattr(args, "release", None) or HISTORICAL_RELEASE
     if args.cmd == "prices" and release != HISTORICAL_RELEASE:

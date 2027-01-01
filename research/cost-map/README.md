@@ -16,15 +16,19 @@ python3 plan.py screen
 python3 plan.py predict --all-modes --input c02
 python3 plan.py predict --mode whole --price-delta spelling=-10% --json
 python3 plan.py predict --mode memory --delta m=-10% --verbose
+python3 plan.py predict --mode whole --bz2 wikidata.bz2
+# For repeated analyses, retain the TSV only if the counter succeeds.
 rustc +1.99.1 -O recalibration/counts.rs -o /tmp/mibz2-counts
-/tmp/mibz2-counts wikidata.bz2 > /tmp/work.tsv
+/tmp/mibz2-counts wikidata.bz2 > /tmp/work.tsv && \
 python3 plan.py predict --mode one --work-tsv /tmp/work.tsv --compressed-bytes "$(wc -c < wikidata.bz2)"
 ```
 
 `--delta` changes a proxy count wherever charged. `--price-delta` scales a
 stage's user time. The kernel component stays per output byte. Neither switch
 predicts changes in routing or parallelism. New files require full CRC-checked
-counts and a similar workload. The Python entry point is
+counts and a similar workload. Prefer `--bz2` for a new input. It verifies
+the decoded length with Python bz2 and rejects a failing Rust counter.
+`--work-tsv` accepts externally supplied counts without proof of completion. The Python entry point is
 `release_account.Account().predict(route, counts)`. A changed source or
 calibration requires review and a new pin. Publishing a new
 [recalibration](recalibration/README.md) does not opt it into the planner.

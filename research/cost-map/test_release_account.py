@@ -1,8 +1,9 @@
 """v0.5.42 planner, prediction freeze and probe tests. No access to a PMU."""
+import bz2
 import gzip
 import json
-import tempfile
 import math
+import tempfile
 import subprocess
 import sys
 import unittest
@@ -11,6 +12,7 @@ from unittest.mock import patch
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE / "demand")]
+import plan
 import release_account as current
 import study
 import readback
@@ -86,6 +88,27 @@ class AccountTests(unittest.TestCase):
                 current.input_work(bad, 20000)
         with self.assertRaises(ValueError):
             current.input_work(raw, 10)
+
+    def test_native_counts_do_not_become_prices(self):
+        registry = json.loads((HERE / "price-provenance.json").read_text())["entries"]
+        migration = plan.migration_report(self.a, registry)
+        wiring = migration["wiring band_ns"]["cells"]
+        self.assertNotEqual(wiring["whole"]["edge_counts"]["bands"], wiring["stream"]["edge_counts"]["bands"])
+        self.assertEqual(migration["long_visit ns (10 threads)"]["cells"]["whole"]["tag_counts"],
+                         {"sealed": 6832532, "after_edit": 6832204})
+        self.assertIsNone(migration["first_touch per page"]["cells"]["whole"]["fault_count"])
+        self.assertFalse(any(e["legacy_price_used"] for e in migration.values()))
+
+    def test_damaged_input_refused_before_pricing(self):
+        with tempfile.TemporaryDirectory() as root:
+            p = Path(root) / "bad.bz2"
+            data = bz2.compress(b"checked stream" * 4000)
+            broken = bytearray(data)
+            broken[10] ^= 1
+            for case in (broken, data + data[:30]):
+                p.write_bytes(case)
+                with self.assertRaises((OSError, EOFError)):
+                    plan.count_input(p)
 
     def test_fixed_mix_is_conditional(self):
         for mode, row in current.screen(self.a).items():

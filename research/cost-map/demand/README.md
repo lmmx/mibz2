@@ -7,6 +7,12 @@ how much a different path mix costs at ten threads. For optimisation the largest
 pool of time is spelling into fresh output. No new i9 result, decoder change,
 queue entry or qualification is part of this checkpoint.
 
+[Price crosswalk](#crosswalk-of-the-17-historical-prices) ·
+[Operation counts](#what-the-release-actually-did) ·
+[Forecast errors](#error-uncertainty-and-the-new-freeze) ·
+[Targets](#cost-ranked-targets) ·
+[Workstation handoff](#physical-measurement-and-handoff)
+
 ## What the planner actually computes
 
 `python3 research/cost-map/plan.py audit` joins the register, source changes,
@@ -151,6 +157,11 @@ Eight of eight fast. Equal-weight signed bias −9.02%, mean absolute error
 9.02%, worst 20.59%. Output-only mean absolute error 39.70%. Two files across
 four APIs are two file draws. The contrast between one and whole suggests
 examining worker imbalance and first touch alongside the fallback path.
+For example, at unchanged 9.64-way occupancy the c02 whole error is
+equivalent to 150.02 missing CPU ms. At unchanged CPU demand the observed
+wall would imply 7.65 effective processors. The same two scenarios for c05
+give 29.38 CPU ms or 9.18 processors. Those are alternatives for sizing the
+measurement, not additive costs or measured occupancy on the December files.
 
 [Forecasts](frozen.json) were committed in 84fd85777 before new timing.
 The original account and the output-byte null are unchanged. A challenger
@@ -176,7 +187,11 @@ that absorbs c02's special fallback mix could overshoot both new chunks.
 ## Off-i9 checks and what they suggest
 
 The Xeon VM ran the archived default decoder with CRC and decoded hash
-checks. The matched inversion driver compares bytes with independent
+checks. The four APIs rejected a flipped bit at offset 10 in x1 (block CRC)
+and x1 truncated to 30 bytes. The counting tool also failed both inputs.
+Use `plan.py predict --mode whole --bz2 FILE` to check counter exit status,
+compressed hash stability and independently decoded length before pricing.
+An external TSV cannot attest that its producing command succeeded. The matched inversion driver compares bytes with independent
 Segmented inversion before the repeated sweeps. The optional
 [Callgrind check](simulation.json) subtracts a one-sweep run from two sweeps,
 so setup and parity decodes cancel. One additional sweep of the 24 blocks
@@ -262,3 +277,144 @@ and respect at least the scanner's Huffman service on stream.
 This optimistic fixed-work scenario ignores issue limits, unavoidable misses,
 dependencies and changes to critical paths. Algorithms can change work and
 frequency. It is neither an achievable bound nor a prediction interval.
+
+## Physical measurement and handoff
+
+**Pending independent review. No run has been requested.** Keep the
+workstation free for #4233 and all existing jobs. No queue row, ready tag,
+merge, rerun or independent change of workstation settings is implied.
+Use the branch tip for the planner and exporter. The hardware recipe has
+its own earlier, immutable pin below. Later CLI and documentation changes
+do not enter the measurement or scoring code.
+Review the recipe pin, especially the Intel event map, classifier,
+input hashes and loss rules. Do not switch the active workstation checkout.
+
+### Review and reproduce off the i9
+
+In a separate clean clone with the usual repository benchmark dependencies
+(Linux x86-64 AVX2, Git, just, rustup with 1.99.1, Python 3.11+, lbzip2,
+libbz2 and binutils), use the exact recipe commit. A normal clone includes
+the historical commits needed by `plan.py audit`. The recipe fetches the tag
+and pinned bench-data object if absent.
+
+```sh
+git fetch --no-tags origin refs/heads/research/planner-0542-calibration
+git worktree add --detach ../mibz2-demand-0542 766c34591ba710efcf0b0843d853ba3711b5320b
+cd ../mibz2-demand-0542
+just validate-bench-planner-demand-i9
+```
+
+For optional reproduction set `MIBZ2_DEMAND_WORK` to the **absolute**
+work directory printed by that dry run, in this checkout. The last two
+commands also need Valgrind with Callgrind. The census builds another
+archive and checks the decoded bytes. Only counts are comparable across
+these differently instrumented builds. Direct placement and scheduling
+may vary, and temporary paths can change binary hashes.
+
+```sh
+python3 -B research/cost-map/plan.py audit
+python3 -B research/cost-map/operation_counts.py
+python3 -B research/cost-map/demand/simulate.py
+python3 -B research/cost-map/simulate_routes.py
+```
+
+### One physical attempt, once reviewed, green and clear of #4233
+
+Use the normal [workstation procedure](../../../frontier/OPERATIONS.md#workstation-recipes-one-tarball-back)
+at the same approved pin. For a maintainer submission from that dedicated
+worktree the command is
+
+```sh
+just submit bench-planner-demand-i9
+```
+
+If the workstation uses Podman housing, use the normal reviewed queue or
+`submit-when-ready` path at that pin. Do not override the housing choice.
+Never run the bare benchmark followed by submit. That would run it twice.
+This diagnostic belongs on the physical i9-10900K with all 20 logical CPUs
+available, SMT on, no other workload, and working perf with DWARF and raw
+event access. The runner checks the CPU, topology and preflight groups
+without changing permissions or affinity of the calling shell. It uses
+`taskset` only for the isolated comparator processes, allowing one logical
+CPU per physical core in their mask. Public APIs run with original affinity.
+Release inputs come from the tag via Git archive. The compiler, input hashes,
+script hashes and binaries are recorded. These binaries may differ from the
+December driver byte for byte. No feature flag, decoder patch, timing price
+or JCC32 extrapolation enters the probe build.
+
+Allow for preparation separately, then a hard 1,800 s limit for the study.
+The runner checks preflight event availability and ≥99% running time in
+each group. It saves the frozen forecast and monotonic receipt before
+timing, then collects six alternating rounds of unsampled walls, four calls
+per one cell and six per parallel cell. Every output length and hash must
+match. It then records six rounds × fourteen cells × four user-only passes
+at 3,000 Hz with 512-byte DWARF stacks and CLOCK_MONOTONIC. Periods are
+assigned to the exact call windows by executable mapping and symbolised
+instruction address. The per-pass loss and unmapped-cycle limits are each
+1%. No requirement to expose kernel symbols. This new study cannot replace
+the original user/kernel split or certify an absolute physical price.
+
+| Pass | Events in addition to cycles:u | Interpretation |
+|---|---|---|
+| lines | instructions, ref-cycles, r0151, r1ff1 | Retired instructions, frequency control, L1D replacements and L2 lines in. 64 B per line, aggregate GB/s equivalents |
+| pressure | r2724, r3824 | L2_RQSTS.ALL_DEMAND_MISS and PF_MISS. Do not sum overlapping masks |
+| requests | r4f2e, r412e | LONGEST_LAT_CACHE.REFERENCE and MISS. Reference rate per wall ns across workers, and per sampled active cycle |
+| stall | r50005a3, r60006a3 | CYCLE_ACTIVITY.STALLS_L2_MISS and STALLS_L3_MISS with CMASK 5 and 6. Stalled execution with an outstanding demand-load miss |
+
+Intel [perfmon SKL client](https://github.com/intel/perfmon/blob/main/SKL/events/skylake_core.json),
+GenuineIntel-6-A5 mapping, V59, event file blob
+ae95ceeb47ac00d4398cfbc8c6e09a017207c550. LLC references include speculative
+and some prefetch requests and RFOs, omit some traffic and carry SKL057.
+A line-equivalent rate is neither DRAM bandwidth nor the fabric's exact
+request count. Sampling can skid, frequency change, and multiplexing during
+collection is not ruled out by preflight. Check the raw per-pass cycle
+denominators and compare the controls before attributing a change.
+
+### Separate traversal and lazy response
+
+The [older joint curve](../../explorations/model-calibration/README.md)
+failed even at similar modelled loads (73–95 requests in flight for ten
+walkers versus 88 for ten lazy workers). Do not transfer its fitted latency
+or inferred overlap fraction. Here a response is a table indexed by
+**kernel, phase and worker count**. At 1, 6, 8 and 10 workers each thread
+inverts the same 24 outright-admitted blocks 16 times after warmup, starting
+at different offsets. One sweep has 21,599,601 rows, 1,408,399 records,
+2,310,769 thin rows and 1,283,825 lazy letters. Working sets are private
+except for read-only inputs. This varies pressure at fixed per-worker work,
+not fixed total bytes. LazyCells is an explicit comparator. It is not the
+default OpenCells fallback.
+
+Keep `chase_or_walk` per m separate from `lazy_induction` per lazy letter.
+Compare both per block. For each phase and width report instructions, line
+fills, references divided by the full concurrent window, and L2/L3 miss
+stall cycles per active cycle. Exposed cycles per reference are a same-round
+ratio of per-call periods from different passes. Never add overlapping stall
+events, infer service latency, pool the phases or add these cycles to a
+measured CPU price. Zero samples leave a metric missing. The phase rate is
+its contribution to the whole window, not its peak instantaneous request rate.
+A pattern worth following is a rising controlled wall ratio and stall cycles
+per block at stable instruction demand, after inspecting core/reference
+cycles. Frequency, shared input, scheduler noise and cache capacity also
+change with width. A whole-inversion wall alone cannot localise causality.
+
+### Check the receipt
+
+Preserve failures and incomplete attempts. If upload alone fails, use
+`just submit-bundle <tarball>` on the retained bundle. Verify the receipt's
+SHA-256 and unpack that exact evidence commit in a scratch directory.
+At the reviewed recipe pin run
+
+```sh
+python3 -B research/cost-map/demand/readback.py /absolute/path/to/unpacked/run-YYYYMMDDTHHMMSSZ
+```
+
+The verifier checks pin, build and input identities, the pre-timing receipt,
+all windows and grid sizes, thread and address period totals, profiles,
+paired perturbations and scores. The bundle contains reduced samples and
+address maps, not perf.data. The verifier cannot establish physical origin
+on its own. Inspect console, hardware, preflight, omissions and matching
+binary hashes in the workstation receipt. `profiles.json` reports medians
+and round spans, `perturbations.json` paired ratios and intervals,
+`scores.json` the original, challenger and byte-null errors. Treat absent or
+insufficient cells as unresolved. Apply [RULE.md](RULE.md) without re-fitting.
+Report new evidence separately. No automatic publication or price promotion.

@@ -141,6 +141,7 @@ SOURCE_INPUT_PATHS = [
     "research/cost-map/demand/frozen.json",
     "research/cost-map/demand/census.json",
     "research/cost-map/operation_counts.py",
+    "research/cost-map/plan.py",
     "research/cost-map/recalibration/model.py",
     "research/cost-map/recalibration/plan.json",
     "research/cost-map/recalibration/stages.py",
@@ -1191,11 +1192,11 @@ def evaluate_price_provenance(root: Path, ref: str, ref_commit: str) -> dict[str
 
     prov_doc = json.loads((root / "research/cost-map/price-provenance.json").read_text(encoding="utf-8"))
 
-    raw_rows = cost_plan.provenance_report(ref)
+    raw_rows = cost_plan.provenance_report(ref, root)
     migration = {}
     try:
         account = release_account.Account(ref, root)
-        migration = release_account.audit(account, raw_rows)
+        migration = cost_plan.migration_report(account, raw_rows)
         pricing = {"status": "measured_aggregate", **account.identity, "reported_errors": account.replay(),
                    "untimed_operations": account.census,
                    "fixed_mix_slot_scenario": release_account.screen(account),
@@ -1258,6 +1259,15 @@ def build_missing_coverage(
     gaps: list[dict[str, Any]] = []
     unusable = prov["effective_counts"]["invalidated"] + prov["effective_counts"]["unknown"]
     if prov.get("predictive_account", {}).get("status") == "measured_aggregate":
+        gaps.append({
+            "id": "large_fallback_unpriced",
+            "scope": f"v{current_version} default, Wikidata c02",
+            "missing_item": "Large fallback inversion, repeated front work and parallel join cost",
+            "status": "unpriced",
+            "reason": "The untimed census found 9,899,663 large Segmented rows on c02 and none on x1 or x4. "
+                      "A fallback cost per total output byte extrapolates outside calibration.",
+            "source": "research/cost-map/demand/census.json",
+        })
         gaps.append({
             "id": "marginal_operations_unpriced",
             "scope": f"v{current_version} default i9-10900K",
@@ -1947,6 +1957,10 @@ def build_readout(root: Path = ROOT, ref: str = "HEAD") -> dict[str, Any]:
         rc, changed = _git(root, "diff", "--name-only", target["commit"], ref, "--",
                            "src", "Cargo.toml", "Cargo.lock", "rust-toolchain.toml", ".cargo", "build.rs")
         applicable = rc == 0 and not changed
+        if ref == "HEAD":
+            rc, dirty = _git(root, "status", "--porcelain", "--untracked-files=all", "--",
+                             "src", "Cargo.toml", "Cargo.lock", "rust-toolchain.toml", ".cargo", "build.rs")
+            applicable = applicable and rc == 0 and not dirty
         if current_version == "0.5.42":
             applicable = prov["predictive_account"]["status"] == "measured_aggregate"
         releases["current_measured"] = applicable
@@ -2078,6 +2092,8 @@ RELEASE_STAGES = {
     "crc": "Checksum",
     "other_overhead": "Everything else in the decoder",
     "libc": "C library, caller unknown",
+    "driver": "Reader consumption in driver",
+    "unmapped": "Unmapped samples",
 }
 RELEASE_ROUTES = {
     "one": "decode, 1 thread",
@@ -2150,10 +2166,16 @@ def build_releases(root: Path, current_version: str) -> dict[str, Any]:
         cal, val = docs.get("calibration"), docs.get("validation")
         if (cal is None) != (val is None):
             raise ValueError(f"{folder}: a calibration is published with its validation or not at all")
-        if cal and (cal["reference"]["verdict"] != "AGREES" and not cal["provisional"]):
-            raise ValueError(f"{folder}: unchecked stage split")
+        if cal:
+            run = cal["run"]
+            if (run.get("target_commit") != docs["ledger"]["commit"]
+                    or run.get("target") != folder.name
+                    or "i9-10900K" not in run["machine"]["cpu"]):
+                raise ValueError(f"{folder}: measurement belongs to a different build or machine")
+            if cal["reference"]["verdict"] != "AGREES" and not cal["provisional"]:
+                raise ValueError(f"{folder}: unchecked stage split")
         for doc in docs.values():
-            if doc.get("release", folder.name) != folder.name or doc.get("commit", docs["ledger"]["commit"]) != docs["ledger"]["commit"]:
+            if doc.get("release") != folder.name or doc.get("commit") != docs["ledger"]["commit"]:
                 raise ValueError(f"{folder}: inconsistent release identity")
         plan = json.loads(plan_file.read_text(encoding="utf-8"))
         item: dict[str, Any] = {
@@ -2192,6 +2214,22 @@ def build_releases(root: Path, current_version: str) -> dict[str, Any]:
     }
 
 
+def render_predictive_summary(account: dict[str, Any]) -> list[str]:
+    if account["status"] != "measured_aggregate":
+        return ["No reviewed predictive account matches this checkout. Older measurements remain historical.", ""]
+    replay = account["reported_errors"]
+    return [
+        f"The {account['release']} planner uses measured stage averages on the default i9 build. "
+        f"It underestimated time in {replay['fast']} of {replay['n']} original cells. "
+        "The separate c01 and c06 predictions are frozen and unscored.",
+        "",
+        "Large fallback inversion has no matching calibration example. Stage averages cannot price "
+        "a marginal band, LONG copy, page fault or change in cache pressure. The earlier ideal-parts "
+        "oracle and 0.5.33 floors are historical.",
+        "",
+    ]
+
+
 def render_release_summary(releases: dict[str, Any]) -> list[str]:
     """The newest measured release, for readers without JavaScript."""
     item = next((i for i in releases["items"] if i["version"] == releases["default"]), None)
@@ -2216,8 +2254,8 @@ def render_release_summary(releases: dict[str, Any]) -> list[str]:
     h = item["held_out"]
     lines += [
         "",
-        f"Two files from another Wikidata dump were predicted before they were timed. The mean absolute error was **{h['mean_abs_error_pct']:.1f}%** and the worst {h['worst_abs_error_pct']:.1f}%; "
-        f"assuming the same speed for every file gives {h['by_bytes_mean_abs_error_pct']:.1f}%. "
+        f"Two files from another Wikidata dump were predicted before they were timed. The mean absolute error was **{h['mean_abs_error_pct']:.1f}%** and the worst {h['worst_abs_error_pct']:.1f}%. "
+        f"Assuming the same speed for every file gives {h['by_bytes_mean_abs_error_pct']:.1f}%. "
         f"Signed bias was {h['bias_pct']:+.1f}% (prediction minus observation). Same machine, day and release.",
         "",
     ]
@@ -2249,6 +2287,7 @@ def render_markdown_summary(data: dict[str, Any]) -> str:
         f"{prov['summary_counts']['effective_on_target']['unknown']} could not be checked; the v0.5.24 ideal-parts oracle receipt is `{prov['oracle_receipt']['live_state']}`.",
         "",
         *render_release_summary(data["releases"]),
+        *render_predictive_summary(prov["predictive_account"]),
         "### A. Forecast accuracy (five matched historical i9 CPU-ratio cells)",
         "",
         f"Archived worked example from `step5-comparison.tsv` (not a claim about v{proj['current_version']}): "
