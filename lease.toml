@@ -1,0 +1,13 @@
+id = "decoder-composition--output-extent-admission"
+holder = "claude-code"
+instance = "0e371b272fdef41b"
+session = "4e81241d2de0"
+claimed_at = "2027-01-01T13:24:52+00:00"
+expires = "2027-01-01T17:24:52+00:00"
+owned_paths = ["research/composition-probes/output-extent-admission/"]
+mechanisms = ["fresh-output-page-constructor"]
+programmes = ["decoder-composition"]
+question = "Do 2 MiB output pages, each zeroed by one worker and admitted only when free 2 MiB blocks cover the reservation, with no reactive guard, shorten fresh decode_parallel at 0.5.42 without loss on fragmented memory?"
+checkpoint = "claude/project-thread-9s9hvs"
+base = "ba2d6e67ab9f362c52b5d8911000ed281efe24a3"
+released = false
