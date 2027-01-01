@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-safe-runs-i9/20270101T190336Z-9ef35679f15a",
+ "ended_at": "2027-01-01T20:01:07Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-safe-runs-i9-20270101T195222Z.log",
+ "outcome": "passed",
+ "pin": "9ef35679f15a8d3fa713fa2bc0d9cb0b274b556c",
+ "recipe": "bench-safe-runs-i9",
+ "schema": 1,
+ "started_at": "2027-01-01T19:03:36Z"
+}
