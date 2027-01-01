@@ -14,7 +14,7 @@ ROOT = HERE.parents[3]
 COMPILER = "rustc 1.99.1 (58cf8f9c3 2026-10-13)"
 JCC32 = "-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp"
 STOCK = "d7bb847493d5968cefe5a9c166fd4d39fd197601"
-CAND = "2f93974fd338cd1ff60a967132773b1a942d9b25"
+CAND = "60924a9ac31c74c12fc6066cee0ce6deff162884"
 
 SOURCES = {
     "stock": STOCK,
@@ -31,6 +31,7 @@ INPUTS = {
     "text": (ROOT / "research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2", "fc777964fd9417b8"),
     "runs": (ROOT / "research/composition-probes/a6b-aos6fp-ship-i9/corpora/runs.bz2", "2327458fba6bc7db"),
     "pattern": (ROOT / "research/composition-probes/a6b-aos6fp-ship-i9/corpora/pattern.bz2", "ef99ff17b498f7af"),
+    "pattern-gen": (HERE / "pattern-gen.bz2", "7a63ce698ad422c9"),
     "records": (ROOT / "research/pooled-division/corpora/records.bz2", "077c6c54f38afda7"),
     "random": (ROOT / "research/pooled-division/corpora/random.bz2", "bb2c86aa2b3fdab2"),
     "onebyte": (ROOT / "research/composition-probes/middle-workers-open/onebyte.bz2", "1aa4610b00f53f56"),
@@ -88,16 +89,14 @@ def build(name: str, cache: Path) -> None:
             check=True,
         )
         shutil.copy2(target / "release/examples/ab", home / "ab")
-    if verify_hashes(home / "ab", cache):
-        stamp.write_text(stamped())
+    stamp.write_text(stamped())
 
 
-def verify_hashes(ab_bin: Path, cache: Path) -> bool:
-    ok = True
+def verify_hashes(ab_bin: Path, cache: Path) -> None:
+    """Every input that is here decodes to its registered output; score.py checks every timed run."""
     for name, (path, want_hash) in INPUTS.items():
         p = joined(cache) if path is None else path
         if p is None or not p.is_file():
-            ok = False
             continue
         out = subprocess.check_output([str(ab_bin), "child", "mibz2", "10", str(p)], text=True)
         rec = json.loads(out.strip().splitlines()[-1])
@@ -105,9 +104,9 @@ def verify_hashes(ab_bin: Path, cache: Path) -> bool:
             sys.exit(f"arms.py: {ab_bin} failed on {name}: {rec['err']}")
         if want_hash is not None and rec.get("hash") != want_hash:
             sys.exit(f"arms.py: {ab_bin} hash mismatch on {name}: {rec.get('hash')} != {want_hash}")
-    return ok
 
 
 if __name__ == "__main__":
-    build(sys.argv[1], Path(sys.argv[2]))
-    joined(Path(sys.argv[2]))
+    name, cache = sys.argv[1], Path(sys.argv[2])
+    build(name, cache)
+    verify_hashes(cache / name / "ab", cache)

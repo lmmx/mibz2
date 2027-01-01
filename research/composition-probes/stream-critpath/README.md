@@ -36,6 +36,36 @@ Instead of reviving StreamPool v1/v2, this branch eliminates the serial Huffman 
 - **C4 fresh whole-output (`src/placed/contiguous.rs`):** `0` lines changed.
 - **CPU identity:** `tests/cpu_identity.rs` passes 4/4.
 
+## Memory bounds
+
+Every buffer the reader holds is bounded by a constant, a constant per worker, or one block's output. None grows with the input's length. `C` is the worker count with the caller (10 on the i9) and a block's output is at most 46 MiB (ordinary blocks: about 900 KB).
+
+| held | bound | from |
+|---|---|---|
+| decoded blocks not yet read | 12 MiB, or `C + 2` blocks if they are larger, plus one block in flight on each thread | `READY_BYTE_CAP`, `floor`, `can_claim_locked` |
+| spare output buffers | 16 MiB in all, `C + 2` buffers, none over 4 MiB | `free_out_bytes_cap`, `free_out_cap`, `MAX_POOLED_CAP` |
+| compressed segments not yet passed | no voluntary pull at 16 MiB or more; a segment is at most 64 MiB, reached only by a block that long | `HELD_HARD_CAP`, `MAX_SEGMENT` |
+| spare segments | 6, none over 5 MiB | `MAX_FREE_IN`, `recycle_seg_locked` |
+| `queues` and `syms` on the shelves | `C` of each, 1.36 MiB and at most 2 MiB apiece | `Shelf` |
+| candidates | 65,536 a segment | `MAX_SEGMENT_CANDIDATES` |
+| per-thread decode state | one `WorkerDec` a thread | `worker_loop`, `caller_dec` |
+
+The published reader has the same first and last rows. The i9 verdict checks the sum: see *The i9 verdict*.
+
+## Waiting for input
+
+The reader asks its source for 512 KiB before it returns its first byte, and for 1 to 4 MiB at a time after that, unless the input ends. 0.5.42 asks for 128 KiB, then for 64 KiB to 1 MiB. Throughput from a file is unaffected. A source that trickles, such as a slow network connection, is read in larger steps, so each block is returned later than before.
+
+## The i9 verdict
+
+`i9/score.py` states the rule in full and `bench/cooperative/bench-stream-critpath-i9.json` registers it. Three things changed on 1 January 2027, before any i9 sample and before the recipe was queued. The forecast did not change.
+
+1. **Peak RSS decides.** The first scorer printed peak RSS and never used it: its comment called growth above 1.10x a LOSS, and the code had no such test. It now applies `PERFORMANCE-POLICY.md` section 2 rule 4 at every file and both thread counts, with the release preflight's constants. On StreamPool v2's archived i9 samples (evidence `9312b0cc325d`) the memory rule alone returns LOSS: 1.25x on Wikidata, 1.39x on x4 and 1.11x on `text`, against a 3.1% gain.
+2. **The generated `pattern` file is timed.** The checked-in `pattern.bz2` is 4.9 MB and six blocks. `pattern-gen.bz2` is the 39.2 MB file of `ab gen DIR 8`, 44 blocks, on which the VM comparison in `RESULTS.md` read 1.097x [0.930, 1.293] and peak RSS 1.26x; a second VM read 0.86x to 0.89x and about 1.3x (section 6). It is judged as the other secondary files are.
+3. **Missing samples are refused.** The first scorer skipped a file with an absent arm and skipped `text`'s last byte if it was not recorded, so it could PASS on part of the grid. It now requires the whole registered grid, the registered output hashes and every field it judges.
+
+The candidate is `60924a9ac`, which is `2f93974fd` with rustfmt applied. `RESULTS.md` section 6 records the check that the two build the same code.
+
 ## Files in This Probe
 
 - `FORECAST.md` — Critical-path analysis, algorithm comparison, and frozen forecast committed (`03c2cb050`) prior to any `src/` edits.
@@ -43,3 +73,4 @@ Instead of reviving StreamPool v1/v2, this branch eliminates the serial Huffman 
 - `wikidata_blocks.tsv` — Exact per-block census of all 431 blocks in `wikidata.bz2`.
 - `run_paired_ab.py` — Reproducible matched-layout (`D` + `JCC32`) interleaved paired A/B runner with exact hash parity check.
 - `RESULTS.md` — Measured matched-layout `D` + `J` paired A/B results, machine-code parity check, forecast reconciliation, and proportionality assessment.
+- `i9/` — the registered i9 comparison: `arms.py` builds the four pinned binaries, `child.sh` runs an arm, `score.py` is the frozen verdict, `validate.py` tests it, and `pattern-gen.bz2` is the generated input.
