@@ -1,0 +1,14 @@
+id = "decoder-composition--stream-critpath"
+holder = "claude-code"
+instance = "d3bc03a3d2ccac43"
+session = "5081e0a4a4ac"
+claimed_at = "2027-01-01T09:11:20+00:00"
+expires = "2027-01-01T21:11:20+00:00"
+owned_paths = ["research/composition-probes/stream-critpath/"]
+mechanisms = ["chunk-indexed-composed-stream"]
+programmes = ["decoder-composition"]
+question = "On the i9 does the self-feeding chunk-indexed composed streaming decoder make ordinary BzReader::parallel Read faster on Wikidata x1 and x4 without a breadth loss or disproportionate peak RSS?"
+draws_on = ["789df35883f76b891ecc1f179cb4a647d06a1e1b:research/composition-probes/stream-critpath"]
+checkpoint = "research/stream-critpath"
+base = "f08bbb9ce5a356815563b69ca782af39efb44417"
+released = false
