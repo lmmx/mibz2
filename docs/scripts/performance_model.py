@@ -2158,8 +2158,8 @@ def _release_routes(plan: dict[str, Any], docs: dict[str, dict[str, Any]]) -> di
 SCHEDULING = "research/explorations/critical-path-model"
 SCHEDULING_UNCOVERED = [
     {"cost": "Starting and ending a call", "state": "Fitted to two files as 4 to 6 ms a call. What it is made of is unknown."},
-    {"cost": "A block the fast kernel refuses", "state": "Its extra processor time is 0.8 ms on one thread and 3.8 to 9.8 ms at ten, fitted to two files' 30 such blocks. Why it grows is unknown."},
-    {"cost": "Threads slowing each other down", "state": "Taken as a straight line from one thread to ten. Measured with copies of one decode, two cost no more than one and ten cost 1.59 times."},
+    {"cost": "A block the fast kernel refuses", "state": "Its extra processor time is 0.8 ms on one thread and 3.8 to 9.8 ms at ten, fitted to two files' 30 such blocks. They are rare: none in 9,849 full blocks sampled across a whole dump."},
+    {"cost": "Threads slowing each other down", "state": "Taken as a straight line from one thread to ten, which is wrong. The same work takes the same processor time in streaming and in memory with about 5 processors busy, and 17% to 22% more with 9.5."},
     {"cost": "The calling thread of the in-memory reader", "state": "Everything waits for it. At ten threads a caller that hashes every byte spends 86 of 109 ms hashing, and the model has no price for what a caller does with the bytes."},
     {"cost": "Text from another source", "state": "Processor time carries over between files of one Wikidata dump, to within 1.6% on average at ten threads. A file from another dump missed by up to 8.8% in memory, and other text by far more."},
     {"cost": "Memory shared between a slow block and its neighbours", "state": "Not in the model."},

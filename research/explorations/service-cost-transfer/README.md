@@ -22,7 +22,8 @@ they miss by 2.5% and 3.3%. All four failures have x4, the only file from anothe
 
 **A refused block gets dearer with company.** Its extra processor time (`b`) is 0.8 ms in one-thread `decode`. At ten threads it is 3.8 ms in streaming and 9.7 to 9.8 ms in the other two. That is two files' evidence, c00's 19 such blocks and
 c02's 11, and it is a fitted number. Why is not shown. c02's own fallback stage is only part of it: between two threads and ten in memory it grows by 22 ms, and wiring, spelling, the driver and the walk by 28 to 47 ms each. But c05, which has no refused block,
-has most of that growth too.
+has most of that growth too. Such blocks are rare: [288 windows across a whole dump](../../composition-probes/difficult-block-fallback/README.md) held none in 9,849 full blocks (at most 0.03%), and these cluster at the
+start of the dump, where c00 to c03 come from. This matters for predicting those files, and not for the decoder's speed.
 
 **c02's missing 15.6 ms is mostly work.** At ten threads in `decode_parallel` it takes 26% longer than the published rule says: 20.9% more processor time, and 4.3% from fewer processors busy. Streaming on files with no refused block is the other way about: 9% to 10% longer, nearly all of it
 from fewer processors busy.
@@ -32,7 +33,21 @@ from fewer processors busy.
 **The price audit's rule** ([RULE.md](../../cost-map/demand/RULE.md)) gives its own answer on c01 and c06: the transfer account missed by 5.4% on average and the plain one by 4.6%, so the transfer account earns no follow-up.
 
 **What follows.** Processor time on December Wikidata at ten threads can be priced from other files of the dump, to about 2%. It is not a price for other corpora, and text8 misses by up to 79%. As registered, the next price has to be per path or
-per block, and no scheduling rule is changed to hide this. The first thing to price is why a refused block costs ten times more beside nine busy threads.
+per block, and no scheduling rule is changed to hide this. The refused blocks are not worth a mechanism.
+
+**Noticed afterwards: the work costs more as more processors are busy, and not because of the contract.** Streaming and the in-memory reader take the same processor time when they keep the same number busy, and part only where the in-memory reader keeps more. It was not
+in the plan, and is not judged:
+
+| processor time, ms (processors busy) | x4 | c04 | c05 | c06 |
+|---|---:|---:|---:|---:|
+| streaming, 4 threads | 835 (4.8) | 541 (4.8) | 551 (4.8) | 531 (4.8) |
+| in memory, 4 threads | 835 (4.8) | 544 (4.8) | 549 (4.8) | 533 (4.8) |
+| streaming, 10 threads | 856 (6.2) | 545 (5.8) | 555 (5.8) | 538 (5.7) |
+| in memory, 10 threads | 979 (9.5) | 663 (9.5) | 671 (9.5) | 651 (9.4) |
+
+So the in-memory reader's dearer wiring and spelling at ten threads, 14% to 22% more work in all, goes with 9.5 busy processors against about 6. Finished output waiting in the shared cache was another guess. The [wait-reasons](../wait-reasons/README.md) run bounds it:
+with hashing many finished blocks wait and without it almost none do, and 0.5.42's decoding of x4 costs 0.8% [-0.3, 1.9] more. Clock speed, memory bandwidth and the shared cache are not told apart here. The next revision should price a stage by the processors busy, and test that on a contract it was
+not fitted to.
 
 ## The successor, as registered
 

@@ -12,7 +12,9 @@ A block the open kernel refuses costs 0.8 ms of extra processor time on one thre
 
 **What changed:** the result is in `research/explorations/service-cost-transfer/`, the page's list of costs the model does not price well says it, and the queue row is retired.
 
-**What's next:** a price per path or per block, and why a refused block costs ten times more beside nine busy threads. That is also where there may be real work to remove.
+Noticed afterwards, and not judged: at 4 threads streaming and the in-memory reader take the same processor time (x4 835 ms both) with 4.8 processors busy. At ten the in-memory reader takes 14% to 22% more with 9.5 busy against about 6.
+
+**What's next:** price a stage by the number of processors busy, and test that on a contract it was not fitted to. Refused blocks are not worth a mechanism: none in 9,849 full blocks sampled across a dump (`difficult-block-fallback`).
 
 **Caveats:** one machine and release. The refused-block price is fitted to two files. Only one file is from another corpus.
 
