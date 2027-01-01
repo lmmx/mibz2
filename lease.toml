@@ -1,0 +1,10 @@
+id = "wait-reasons"
+holder = "claude-code"
+instance = "268687df65c20bea"
+session = "84397d801938"
+claimed_at = "2027-01-01T17:09:23+00:00"
+expires = "2027-01-01T23:09:23+00:00"
+owned_paths = ["research/explorations/wait-reasons"]
+mechanisms = ["in-memory-pool-wait-reasons"]
+base = "382b6d858ecd293d0fa365f6ba4caa609cee14db"
+released = false
