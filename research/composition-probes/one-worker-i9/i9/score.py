@@ -1,22 +1,23 @@
-"""Frozen verdict of bench-high-expansion-i9: wall time and peak RSS of two decoding calls.
+"""Frozen verdict of bench-one-worker-i9: wall time and peak RSS of decode_parallel.
 
-`score.py EVIDENCE_DIR PIN` reads one final cooperative attempt: six paired arms at 1 and 10
-threads over eight files, 60 rounds in 5 balanced 12-round cycles (df = 4). It judges
-`decode_parallel` in both code layouts (`whole`) and `BzReader::parallel` through `Read` in the
-default layout (`stream`), against 0.5.42.
+`score.py EVIDENCE_DIR PIN` reads one final cooperative attempt: four paired arms (0.5.42 and the
+candidate, each in both code layouts) at 1 and 10 threads over ten files, 48 rounds in 6 balanced
+8-round cycles (df = 5).
 
 LOSS (PERFORMANCE-POLICY.md section 2) is any of:
-- a wikidata cell slower beyond noise;
-- a text loss, in either call, outside the envelope of bench/primary_tradeoff.py;
-- another file slower beyond noise by more than 5%;
-- peak RSS that grows by more than 10% in any cell.
+- wikidata slower beyond noise, pooled or in either layout;
+- a text loss outside the envelope of bench/primary_tradeoff.py, pooled or in either layout;
+- another file slower beyond noise, pooled, by more than 10%, or by more than 5% unless wikidata is
+  faster beyond noise at the same worker count by at least twice as much;
+- peak RSS that grows by more than 64 MiB, or by more than 10% without a wikidata cell at least
+  5% faster beyond noise.
 
 PASS needs no LOSS and both mechanisms working where they are meant to:
-- one worker: wikidata@1T whole at most 0.95, its pooled 95% interval below 1, and below 1 in
-  each layout;
-- expansion: onebyte and runs, stream, at 1 and 10 threads, each with its interval below 1.
-STOP otherwise. A secondary loss from 1.5% to 5% beyond noise is a note. Growth is the larger of
-the ratios of the two arms' medians and of their maxima.
+- one worker: wikidata@1T at most 0.95, with its pooled 95% interval below 1 and each layout
+  below 1;
+- one block: text-one-block@10T with its pooled 95% interval below 1.
+STOP otherwise. Any other secondary loss above 1.5% beyond noise, and RSS growth above 10%, is a
+note. Growth is the larger of the medians' and of the maxima's.
 """
 
 import json
@@ -30,37 +31,33 @@ sys.path.insert(0, str(ROOT / "bench"))
 import coop_measure as measure
 import cooperative as coop
 import primary_tradeoff
-from release_preflight import RSS_FREE_MAX
+from release_preflight import RSS_FREE_MAX, RSS_TRADEOFF_MAX_MB, RSS_TRADEOFF_MIN_WALL_GAIN
 
-PLAN = ROOT / "bench/cooperative/bench-high-expansion-i9.json"
+PLAN = ROOT / "bench/cooperative/bench-one-worker-i9.json"
 OUTPUT = {
     "wikidata": "a8830caee5c511a6",
     "text": "fc777964fd9417b8",
-    "text-256k": "1d2b3885706da3af",
+    "text-one-block": "1d2b3885706da3af",
+    "text-two-blocks": "2361269f2972e082",
     "runs": "2327458fba6bc7db",
     "onebyte": "1aa4610b00f53f56",
+    "pattern": "ef99ff17b498f7af",
     "pattern-gen": "7a63ce698ad422c9",
     "records": "077c6c54f38afda7",
     "random": "bb2c86aa2b3fdab2",
 }
-LAYOUTS = {"whole": "DJ", "stream": "D"}
-ARMS = (
-    "stock-whole-D",
-    "cand-whole-D",
-    "stock-whole-J",
-    "cand-whole-J",
-    "stock-stream-D",
-    "cand-stream-D",
-)
+LAYOUTS = {"whole": "DJ"}
+ARMS = ("stock-whole-D", "cand-whole-D", "stock-whole-J", "cand-whole-J")
 THREADS = (1, 10)
-CYCLE = 12  # rounds in which each of the six arms takes every position forward and reversed
-CYCLES = 5
-T95 = 2.776445  # Student's t, 97.5%, 4 degrees of freedom
+CYCLE = 8  # rounds in which each of the four arms takes every position forward and reversed
+CYCLES = 6
+T95 = 2.570582  # Student's t, 97.5%, 5 degrees of freedom
 ONE_WORKER = ("wikidata", 1, "whole")
 ONE_WORKER_MAX = 0.95
-EXPANSION = [(s, t, "stream") for s in ("onebyte", "runs") for t in THREADS]
+ONE_BLOCK = ("text-one-block", 10, "whole")
 SMALL = 1.015
 MOST = 1.05
+NEVER = 1.10
 
 
 def interval(logs):
@@ -107,16 +104,18 @@ def compare(cells, stem, threads, way):
 
 
 def memory(cells, stem, threads, way):
-    """Peak RSS growth: the worse of the medians' and the maxima's ratios, and the medians in MiB."""
+    """Peak RSS growth, as a ratio and in MiB: the worse of the medians' and of the maxima's."""
 
     def rss(kind, f):
         arms = (f"{kind}-{way}-{x}" for x in LAYOUTS[way])
         return f(s["rss_kb"] for a in arms for s in cells[stem, threads, a]) / 1024.0
 
+    pairs = [(rss("stock", f), rss("cand", f)) for f in (median, max)]
     return {
-        "ratio": max(rss("cand", f) / rss("stock", f) for f in (median, max)),
-        "stock_mib": rss("stock", median),
-        "cand_mib": rss("cand", median),
+        "ratio": max(c / s for s, c in pairs),
+        "growth_mib": max(c - s for s, c in pairs),
+        "stock_mib": pairs[0][0],
+        "cand_mib": pairs[0][1],
     }
 
 
@@ -131,31 +130,43 @@ def score(plan, batches):
     mem = {k: memory(cells, *k) for k in keys}
 
     losses, notes = [], []
-    for way in LAYOUTS:
+    for view in ("pooled", "D", "J"):
         primary = [
-            dict(zip(("corpus", "threads", "point", "lo", "hi"), (s, t, *c["pooled"])))
-            for (s, t, w), c in wall.items()
-            if w == way and s in ("wikidata", "text")
+            dict(zip(("corpus", "threads", "point", "lo", "hi"), (s, t, *c[view])))
+            for (s, t, _), c in wall.items()
+            if s in ("wikidata", "text")
         ]
         status, lines = primary_tradeoff.assess(primary)
-        (losses if status == "owner" else notes).extend(f"{way}: {x}" for x in lines)
-    for (s, t, w), c in wall.items():
+        (losses if status == "owner" else notes).extend(f"{view}: {x}" for x in lines)
+    for (s, t, _), c in wall.items():
         ratio, low, _ = c["pooled"]
-        if s in ("wikidata", "text") or low <= 1:
-            continue
-        if ratio > SMALL:
-            (losses if ratio > MOST else notes).append(f"{s}@{t}T {w} wall {ratio:.4f}")
-    for (s, t, w), m in mem.items():
-        if m["ratio"] > RSS_FREE_MAX:
-            losses.append(f"{s}@{t}T {w} peak RSS {m['ratio']:.3f}x")
+        if s not in ("wikidata", "text") and low > 1 and ratio > SMALL:
+            gain = wall["wikidata", t, "whole"]["pooled"]
+            bought = gain[2] < 1 and 1 - gain[0] >= 2 * (ratio - 1)
+            lost = ratio > NEVER or (ratio > MOST and not bought)
+            (losses if lost else notes).append(f"{s}@{t}T wall {ratio:.4f}")
+    substantial = any(
+        c["pooled"][2] < 1 and 1 - c["pooled"][0] >= RSS_TRADEOFF_MIN_WALL_GAIN
+        for (s, _, _), c in wall.items()
+        if s == "wikidata"
+    )
+    for (s, t, _), m in mem.items():
+        what = f"{s}@{t}T peak RSS {m['ratio']:.3f}x ({m['growth_mib']:+.1f} MiB)"
+        if m["growth_mib"] > RSS_TRADEOFF_MAX_MB or (m["ratio"] > RSS_FREE_MAX and not substantial):
+            losses.append(what)
+        elif m["ratio"] > RSS_FREE_MAX:
+            notes.append(what)
 
     one = wall[ONE_WORKER]
     missing = []
-    if not (one["pooled"][0] <= ONE_WORKER_MAX and one["pooled"][2] < 1) or max(
-        one["D"][0], one["J"][0]
-    ) >= 1:
-        missing.append("wikidata@1T whole")
-    missing += [f"{s}@{t}T {w}" for s, t, w in EXPANSION if wall[s, t, w]["pooled"][2] >= 1]
+    if (
+        one["pooled"][0] > ONE_WORKER_MAX
+        or one["pooled"][2] >= 1
+        or max(one["D"][0], one["J"][0]) >= 1
+    ):
+        missing.append("wikidata@1T")
+    if wall[ONE_BLOCK]["pooled"][2] >= 1:
+        missing.append("text-one-block@10T")
 
     def medians(field, scale):
         return {

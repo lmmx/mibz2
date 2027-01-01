@@ -1,19 +1,11 @@
 claim: high-expansion-short-streams
 by: claude-code
 outcome: partial
-evidence: research/composition-probes/high-expansion-i9/README.md; research/composition-probes/high-expansion-short-streams/
+evidence: research/composition-probes/one-worker-i9/README.md; research/composition-probes/high-expansion-short-streams/; docs/journal/2027-01-01-performance-research/successors.md
 
-The branch research/high-expansion-short-streams (79728a336b) survives review and is the candidate of
-bench-high-expansion-i9. It has no i9 result yet.
-
-A block that expands to more than twice its inverted size, and to at least 256 KiB, has its CRC
-computed from its runs before any byte is delivered, and is then expanded into the caller's buffer.
-`decode_parallel` at one worker calls `decode`.
-
-- **Same output.** 13,629 comparisons with 0.5.42, 11,506 of them ending in an error, gave no difference.
-- **Miri gap closed.** The branch did not run its new paths under Miri. Two tests now do, with and without
-  AVX2 and PCLMULQDQ. The workflow's `miri_` filter picks them up.
-- **VM timings disagree on small text.** `decode_parallel` at one worker on one small block was 0.747 on the
-  branch and 1.072 [1.017, 1.131] in review. It is a guard in the i9 run.
-
-The branch's own summary is kept as pushed, in `DELTA-as-pushed.md` beside its evidence.
+**What was asked:** review research/high-expansion-short-streams (79728a336b), keep its safe dispatch gains and hold its new unsafe code.
+**What I found:** the branch joined two separable changes. Decoding on the calling thread needs no new unsafe. The run CRC and deferred expansion do, as written. Its single-block test also slowed small inputs of several blocks by 9 to 15%.
+**What changed:** `decode_parallel` calls `decode` at one worker and for a short input of one block, found by counting block markers. bench-one-worker-i9 is registered, not queued.
+**What's next:** independent review, then one i9 run. The held half has a safe design to test: an integer-multiply run CRC takes 22.5 ns a run on the VM, where the bit loop takes 89.6.
+**Caveats:** VM timings. `random` at one worker is 1.038 [1.031, 1.046] there. The reviewed unsafe form stays at 6c064c53e9 and is not adopted.
+**Incidents:** none

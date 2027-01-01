@@ -1,4 +1,4 @@
-"""Dry validation of bench-high-expansion-i9, without a clock.
+"""Dry validation of bench-one-worker-i9, without a clock.
 
 Checks the pinned files, the plan and the frozen scorer on synthetic grids. With `--dry`, also the four binaries built from the pinned
 commits, `ab validate run` on a batch, and a real decode of every input by every arm.
@@ -46,40 +46,45 @@ def cases(plan):
     """Each clause of the rule, on a grid either side of it."""
 
     def run(want, cells=(), noise=0.0):
-        """`cells`: {(stem, threads, way, layout or None): (ratio, MiB)} over the forecast gains."""
+        """`cells`: {(stem, threads, layout or None): (ratio, MiB)} over the forecast gains."""
         cells = dict(cells)
+        gains = {("wikidata", 1): 0.57, ("text-one-block", 10): 0.6}
 
-        def change(s, t, w, x):
-            gains = {score.ONE_WORKER: 0.57, **dict.fromkeys(score.EXPANSION, 0.5)}
-            return cells.get((s, t, w, x), cells.get((s, t, w, None), (gains.get((s, t, w), 1), 0)))
+        def change(s, t, _, x):
+            return cells.get((s, t, x), cells.get((s, t, None), (gains.get((s, t), 1.0), 0)))
 
         got = score.score(plan, grid(plan, change, noise))
         assert got["verdict"] == want, (want, cells, got["losses"], got["gains_missing"])
         return got
 
+    one, block = ("wikidata", 1, None), ("text-one-block", 10, None)
     assert not run("PASS")["notes"]
-    for cell in [score.ONE_WORKER, *score.EXPANSION]:
-        assert len(run("STOP", {(*cell, None): (1.0, 0)})["gains_missing"]) == 1
-    run("STOP", {(*score.ONE_WORKER, None): (0.96, 0)})
-    run("PASS", {(*score.ONE_WORKER, None): (0.94, 0)})
-    for x in "DJ":
-        run("STOP", {(*score.ONE_WORKER, x): (1.01, 0)})
+    for cell in (one, block):
+        assert len(run("STOP", {cell: (1.0, 0)})["gains_missing"]) == 1
+    run("STOP", {one: (0.96, 0)})
+    run("PASS", {one: (0.94, 0)})
     run("STOP", noise=0.8)
     for s in score.OUTPUT:
         for t in score.THREADS:
-            for w in score.LAYOUTS:
-                at = (s, t, w, None)
+            at = (s, t, None)
+            if t == 1 and s not in ("wikidata", "text"):  # wikidata@1T buys up to 10%
+                assert run("PASS", {at: (1.09, 0)})["notes"]
+                run("LOSS", {at: (1.09, 0), one: (0.9, 0)})
+                run("LOSS", {at: (1.11, 0)})
+            else:
                 run("LOSS", {at: (1.06, 0)})
-                run("LOSS", {at: (0.5, 5)})
-                run("PASS", {at: (0.5, 3)})
-                if s == "wikidata":
-                    run("LOSS", {at: (1.01, 0)})
-                elif (s, t, w) not in score.EXPANSION:
-                    # the whole-output call has the Wikidata gain that buys a text loss; the
-                    # stream has none
-                    noted = s != "text" or w == "whole"
-                    assert not noted or run("PASS", {at: (1.04, 0)})["notes"]
-                    noted or run("LOSS", {at: (1.01, 0)})
+            run("LOSS", {at: (0.5, 65)})
+            assert run("PASS", {at: (0.5, 5)})["notes"]
+            run("LOSS", {at: (0.99, 5), one: (0.97, 5 if at == one else 0)})
+            if s == "wikidata":
+                run("LOSS", {at: (1.01, 0)})
+                for x in "DJ":  # a loss in one layout that the other hides
+                    run("LOSS", {at: (0.5, 0), (s, t, x): (1.01, 0)})
+            elif at != block:
+                assert run("PASS", {at: (1.04, 0)})["notes"]
+            if s == "text":
+                for x in "DJ":
+                    run("LOSS", {at: (0.9, 0), (s, t, x): (1.06, 0)})
 
     whole = grid(plan, lambda s, t, w, x: (0.5, 0.0))
     tampered = [("hash", "0" * 16), ("wall", None), ("wall", 0.0), ("wall", float("nan"))]
@@ -119,7 +124,7 @@ def main(dry):
     cases(plan)
     if dry:
         score.measure.prepare_batch(plan)
-        run = [m["ab"], "validate", "run", "target/high-expansion-dry.jsonl"]
+        run = [m["ab"], "validate", "run", "target/one-worker-dry.jsonl"]
         run += ["--arms", ",".join(m["arms"]), "--threads", ",".join(map(str, m["threads"]))]
         run += ["--round-start", "0", "--rounds", str(plan["rounds_per_batch"])]
         subprocess.run([*run, *m["args"], *m["files"]], check=True, cwd=score.ROOT)
@@ -136,7 +141,7 @@ def main(dry):
                     rec = json.loads(out.splitlines()[-1])
                     assert rec["hash"] == score.OUTPUT[stem] and not rec["err"], (arm, t, f, rec)
     digest = score.coop.registration_digest(plan)
-    print("bench-high-expansion-i9:", digest, "dry run OK" if dry else "smoke OK")
+    print("bench-one-worker-i9:", digest, "dry run OK" if dry else "smoke OK")
 
 
 if __name__ == "__main__":

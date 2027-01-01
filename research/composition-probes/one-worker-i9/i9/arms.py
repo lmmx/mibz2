@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build pinned baseline/candidate ab binaries in D and JCC32 layouts for bench-high-expansion-i9."""
+"""Build pinned baseline/candidate ab binaries in D and JCC32 layouts for bench-one-worker-i9."""
 
 import hashlib
 import json
@@ -15,7 +15,7 @@ ROOT = HERE.parents[3]
 COMPILER = "rustc 1.99.1 (58cf8f9c3 2026-10-13)"
 JCC32 = "-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp"
 STOCK = "f08bbb9ce5a356815563b69ca782af39efb44417"
-CAND = "6c064c53e9acb8b02f593a27d616263d410666b3"
+CAND = "ca49f7d997d2cba6ec602e4e6a3834ed95b7afca"
 
 SOURCES = {
     "stock": STOCK,
@@ -44,8 +44,13 @@ INPUTS = {
         ROOT / "research/composition-probes/a6b-aos6fp-ship-i9/corpora/runs.bz2",
         "2327458fba6bc7db",
     ),
+    "pattern": (
+        ROOT / "research/composition-probes/a6b-aos6fp-ship-i9/corpora/pattern.bz2",
+        "ef99ff17b498f7af",
+    ),
     "pattern-gen": (HERE / "pattern-gen.bz2", "7a63ce698ad422c9"),
-    "text-256k": (HERE / "text-256k.bz2", "1d2b3885706da3af"),
+    "text-one-block": (HERE / "text-one-block.bz2", "1d2b3885706da3af"),
+    "text-two-blocks": (HERE / "text-two-blocks.bz2", "2361269f2972e082"),
     "records": (ROOT / "research/pooled-division/corpora/records.bz2", "077c6c54f38afda7"),
     "random": (ROOT / "research/pooled-division/corpora/random.bz2", "bb2c86aa2b3fdab2"),
     "onebyte": (
@@ -124,14 +129,30 @@ def verify_hashes(ab_bin: Path) -> None:
     for name, (path, want) in INPUTS.items():
         if not path.is_file():
             continue
-        for arm in ("mibz2-whole", "mibz2"):
-            out = subprocess.check_output([str(ab_bin), "child", arm, "10", str(path)], text=True)
-            rec = json.loads(out.strip().splitlines()[-1])
+        for threads in ("1", "10"):
+            cmd = [str(ab_bin), "child", "mibz2-whole", threads, str(path)]
+            rec = json.loads(subprocess.check_output(cmd, text=True).strip().splitlines()[-1])
             if rec.get("err") or rec.get("hash") != want:
-                sys.exit(f"arms.py: {ab_bin} {arm} on {name}: {rec.get('err')} {rec.get('hash')}")
+                sys.exit(f"arms.py: {ab_bin} on {name}: {rec.get('err')} {rec.get('hash')}")
+
+
+def verify_kernels(ab_bin: Path) -> None:
+    """Both sources compiled the same vector kernels: the instruction counts of ../machine-code.tsv.
+
+    The candidate changes no kernel, so a count off by more than 2% means that an arm lost a
+    target feature (PERFORMANCE-POLICY.md section 1, machine-code parity).
+    """
+    code = subprocess.check_output(["objdump", "-d", "--no-show-raw-insn", str(ab_bin)], text=True)
+    for line in (HERE.parent / "machine-code.tsv").read_text().splitlines()[1:]:
+        what, want = line.split("\t")[0], int(line.split("\t")[1])
+        got = code.count(what)
+        print(f"{ab_bin}: {what} {got}, expected {want}", file=sys.stderr)
+        if abs(got - want) > 0.02 * want:
+            sys.exit(f"arms.py: {ab_bin} has {got} of {what}, expected {want}")
 
 
 if __name__ == "__main__":
     name, cache = sys.argv[1], Path(sys.argv[2])
     build(name, cache)
+    verify_kernels(cache / name / "ab")
     verify_hashes(cache / name / "ab")
