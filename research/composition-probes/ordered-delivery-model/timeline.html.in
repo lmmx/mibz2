@@ -1,0 +1,73 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<title>Ordered delivery | Schedule inspection</title>
+<style>
+body{margin:28px auto;padding:0 22px;max-width:1400px;background:#faf9f5;color:#19354b;font:16px/1.5 system-ui}
+h1,h2{line-height:1.1;margin:16px 0 10px}h2{font-size:18px}main{overflow-x:auto;background:white;border:1px solid #ccd6da}
+header{position:sticky;top:0;background:#faf9f5;padding:10px 0;z-index:1}
+output{font-variant-numeric:tabular-nums}svg{display:block;font:12px system-ui}rect:hover{stroke:#000;stroke-width:1}
+small{font-size:14px}label{margin-right:18px}input{vertical-align:middle}
+</style>
+<h1>Which work delays the last byte?</h1>
+<div id="summary"></div>
+<header>
+<label>Zoom <input type="range" min="1" max="14" value="1" id="zoom"></label>
+<label><input type="checkbox" id="critical"> Highlight the final dependency chain</label>
+<small>Blue line = outstanding blocks · Orange = ready blocks · Axis in ms, fixed costs excluded.</small>
+<div><output id="details">Move the pointer over either schedule for block times.</output></div>
+</header>
+<main id="chart"></main>
+<p>Both schedules are simulations. A worker bar includes any modeled runnable delay.
+Blank space indicates no assigned service. The final chain records which event enabled each start.
+It can change when work moves between blocks.</p>
+<script>
+const d=MODEL_DATA;
+const byId=id=>document.getElementById(id);
+const ms=n=>n.toFixed(3)+" ms";
+byId("summary").textContent="Source "+d.source+" · "+d.change+" · "+ms(d.baseline.wall)+" → "+ms(d.alternative.wall)+
+" including "+ms(d.fixed)+" fixed · "+(100*(1-d.ratio)).toFixed(2)+"% time saved";
+const schedules=[d.baseline,d.alternative];
+const end=Math.max(...schedules.map(s=>s.wall))-d.fixed;
+const topQ=Math.max(...schedules.map(s=>s.peak.window));
+function draw(){
+ const width=Math.max(820,byId("chart").clientWidth)*Number(byId("zoom").value);
+ const x=t=>104+(width-130)*t/end;
+ const text=(h,y,a)=>'<text x="'+h+'" y="'+y+'" fill="#244258">'+a+'</text>';
+ let html="";
+ schedules.forEach((s,index)=>{
+   const w=1+Math.max(...s.events.map(b=>b.worker)), height=196+w*24;
+   let g=text(12,23,(index?"Alternative":"Baseline")+" · last blocking index "+s.gate+" · peak ready "+(s.peak.bytes/1048576).toFixed(2)+" MiB");
+   for(let i=0;i<=10*byId("zoom").value;i++){
+     const t=i*end/(10*byId("zoom").value);
+     g+='<path stroke="#e1e7ea" d="M'+x(t)+' 48V'+(height-10)+'"/>'+text(x(t)-10,43,t.toFixed(1));
+   }
+   const chain=new Set(s.chain.map(([role,i])=>role+i));
+   const steps=[];
+   g+=text(12,65,"Scanner")+text(12,89+w*24,"Reader");
+   for(let k=0;k<w;k++)g+=text(12,89+k*24,"Worker "+k);
+   s.events.forEach((b,i)=>{
+     for(const [r,a,z,l,c] of [["scan",b.scan,b.issue,0,"#1c7a77"],["work",b.start,b.ready,1+b.worker,"#315d96"],["call",b.take,b.end,w+1,"#c3592b"]]){
+       const fade=byId("critical").checked&&!chain.has(r+i);
+       g+='<rect data-i="'+i+'" data-s="'+index+'" x="'+x(a)+'" y="'+(51+l*24)+'" width="'+Math.max(.3,x(z)-x(a))+'" height="18" fill="'+c+'" opacity="'+(fade ? .15 : 1)+'"/>';
+     }
+     steps.push([b.issue,1,0],[b.ready,0,1],[b.take,-1,-1]);
+   });
+   steps.sort((a,b)=>a[0]-b[0]);
+   g+=text(12,height-58,topQ+" blocks")+text(12,height-13,"0");
+   for(const q of [1,2]){
+     let val=0,line="M104 "+(height-14);
+     for(const step of steps){val+=step[q];line+="H"+x(step[0])+"V"+(height-14-56*val/topQ)}
+     g+='<path fill="none" stroke="'+(q==1?"#315d96":"#c3592b")+'" d="'+line+'"/>';
+   }
+   html+='<svg width="'+width+'" height="'+height+'">'+g+'</svg>';
+ });
+ byId("chart").innerHTML=html;
+}
+byId("chart").onmouseover=e=>{
+ const {i,s}=e.target.dataset;
+ if(i===undefined)return;
+ const b=schedules[s].events[i];
+ byId("details").textContent="Block "+i+" · issued "+ms(b.issue)+" · worker "+b.worker+" started "+ms(b.start)+
+ " · ready "+ms(b.ready)+" · taken "+ms(b.take)+" · held "+ms(b.take-b.ready)+" · delivered "+ms(b.end);
+};
+byId("zoom").oninput=draw;byId("critical").onchange=draw;window.onresize=draw;draw();
+</script></html>
