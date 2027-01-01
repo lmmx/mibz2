@@ -1,0 +1,41 @@
+{
+ "at": "2027-01-01T04:12:18Z",
+ "commit": "8af3a5b54fd00b8fdd9aff78f00b545a20c34e2b",
+ "components": {
+  "bench": "d9e2f0466da4e694e98129aa6519461c4e041e9dba90dc385dcad1110c6b2656",
+  "build": {
+   "Cargo.lock": "09a94f160cd9892fe68225b6ff36bb4ca5210f23",
+   "Cargo.toml": "32bd2953a3a3618af8e5de731c18102e1f93fc52",
+   "benches": "a22d2879f0cfe3f20918740caca569929a016947",
+   "build.rs": "absent",
+   "examples": "495b2175f4b2637a331023afa5e735ef23d96297",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7",
+   "src": "89a1343d5fd9f65875773a36bc8d396b9a900472",
+   "tests": "bac95e69b6b3eab37b4e1d006b8659a85970353d"
+  },
+  "definition": "94c0c783930940bb41a4a7028165389e4c39eb4c6ae85f35ac77c4ad343fae24",
+  "entry": "e534acae70a076b6ee4da69f3b91e8d6b8250d11b5127f23dfa8577673949834",
+  "listed": {
+   "frontier/tools": "fe4015fd5172fb3f516c0a4aabbcc16fd3b938ae1cc036638c0e989760dc7271"
+  },
+  "paths": {},
+  "plan": "absent",
+  "preamble": "b121309913a49dc4f4bc85a93a97ae0dd268e62493064aed8d01f3781e40dc7a",
+  "queue_rows": "f39ae47afbd4ed6e5ec3cfe007aca29af405f39e0ddf936b0a9f8ba4673908d3",
+  "shared": {
+   ".github/workflows/ab-recipe-validation.yml": "f67df270ed8727d4b770df0734b7c709553edac6",
+   "Cargo.lock": "09a94f160cd9892fe68225b6ff36bb4ca5210f23",
+   "Cargo.toml": "32bd2953a3a3618af8e5de731c18102e1f93fc52",
+   "bench/ab_recipe_ci.py": "0edd737e5a8bb76fb0b427737dd98ea7efc63707",
+   "examples/ab.rs": "8b5d0f3f6a7b851877de545658799cf84bfb97cb",
+   "frontier/tools/experiment_lifecycle.py": "fab9a8ce231b235e899cedf3b3032c8429b08f42",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7"
+  },
+  "version": 1
+ },
+ "full": false,
+ "key": "b4d847d760530e92c3897bc03129f32552d9ad5225a7eb7c33eff426d180e014",
+ "recipe": "bench-release-decode-parallel-x4",
+ "run_id": "53085962444",
+ "run_url": "https://github.com/lmmx/mibz2/actions/runs/53085962444"
+}
