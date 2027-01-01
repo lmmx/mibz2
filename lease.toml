@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Can a read into a buffer with exactly the decoded capacity complete without reallocating it, in safe code, with the same bytes and errors?"
 checkpoint = "claude/project-thread-psjxad"
 base = "6fbadaedd1c4b17846cd9767c0a2215b58637613"
-released = false
+released = true
