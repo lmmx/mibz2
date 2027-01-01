@@ -1,5 +1,5 @@
 """Check the intended AVX2 wire, C4 direct and deferred paths and carryless CRC."""
-import csv
+
 import hashlib
 import re
 import subprocess
@@ -10,10 +10,22 @@ from pathlib import Path
 from collect import binary, sha
 
 # The shared function families from the C4 physical gate plus induction, direct tape and CRC.
-HOT = ("joined::dense", "joined::fast", "joined::head", "joined::lanes", "joined::fused",
-       "eliminate_narrow_bm8_avx2", "wire_fwd_edges", "edited_length", "run_out_u16_const_bits",
-       "BackDirect", "spell_inline_long_avx2", "try_direct_crc", "spell_direct_crc",
-       "clmul_update")
+HOT = (
+    "joined::dense",
+    "joined::fast",
+    "joined::head",
+    "joined::lanes",
+    "joined::fused",
+    "eliminate_narrow_bm8_avx2",
+    "wire_fwd_edges",
+    "edited_length",
+    "run_out_u16_const_bits",
+    "BackDirect",
+    "spell_inline_long_avx2",
+    "try_direct_crc",
+    "spell_direct_crc",
+    "clmul_update",
+)
 
 
 def inventory(exe):
@@ -33,29 +45,45 @@ def inventory(exe):
     for name in HOT:
         lines = groups[name]
         body = "\n".join(lines)
-        yield (name, len(lines), body.count("%ymm"), body.count("pclmul"),
-               sum("nop" in x for x in lines), hashlib.sha256(body.encode()).hexdigest())
+        yield (
+            name,
+            len(lines),
+            body.count("%ymm"),
+            body.count("pclmul"),
+            sum("nop" in x for x in lines),
+            hashlib.sha256(body.encode()).hexdigest(),
+        )
 
 
 def main(work):
-    print("build", "layout", "sha256", "family", "instructions", "ymm_operands", "clmul",
-          "nops", "normalized_sha256", sep="\t")
+    print(
+        "build",
+        "layout",
+        "sha256",
+        "family",
+        "instructions",
+        "ymm_operands",
+        "clmul",
+        "nops",
+        "normalized_sha256",
+        sep="\t",
+    )
     for layout in "DJ":
         rows = {}
         for variant in ("stock", "diagnostic"):
-            exe = binary(work,variant,layout)
+            exe = binary(work, variant, layout)
             digest = sha(exe)
             rows[variant] = {}
-            for name,n,ymm,mul,pad,code in inventory(exe):
-                print(variant,layout,digest,name,n,ymm,mul,pad,code,sep="\t",flush=True)
-                rows[variant][name] = (n>0,ymm>0,mul>0)
+            for name, n, ymm, mul, pad, code in inventory(exe):
+                print(variant, layout, digest, name, n, ymm, mul, pad, code, sep="\t", flush=True)
+                rows[variant][name] = (n > 0, ymm > 0, mul > 0)
         for name in HOT:
-            a,b = rows["stock"][name], rows["diagnostic"][name]
-            assert a[0] and a == b, (layout,name,a,b)
-        for name in ("spell_inline_long_avx2","wire_fwd_edges","eliminate_narrow_bm8_avx2"):
+            a, b = rows["stock"][name], rows["diagnostic"][name]
+            assert a[0] and a == b, (layout, name, a, b)
+        for name in ("spell_inline_long_avx2", "wire_fwd_edges", "eliminate_narrow_bm8_avx2"):
             assert rows["stock"][name][1]
         assert rows["stock"]["clmul_update"][2]
 
 
-if __name__=="__main__":
+if __name__ == "__main__":
     main(Path(sys.argv[1]))

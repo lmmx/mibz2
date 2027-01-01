@@ -1,4 +1,5 @@
 """One child per call. All phases use the same executable for a given build."""
+
 import argparse
 import csv
 import gzip
@@ -13,8 +14,10 @@ P = Path(__file__).resolve().parent
 TARGET = "wikidata-x4"
 CASES = [r.split("\t") for r in (P / "data/inputs.tsv").read_text().splitlines()]
 SIZES = {r[0]: int(r[2]) for r in CASES}
-FIELDS = ("phase layout file workers round seq build extra prep mode exact ns minor major uticks "
-          "sticks rss_kb size fallback hash total_user_us total_sys_us process_ns throttled_us steal_ticks trace").split()
+FIELDS = (
+    "phase layout file workers round seq build extra prep mode exact ns minor major uticks "
+    "sticks rss_kb size fallback hash total_user_us total_sys_us process_ns throttled_us steal_ticks trace"
+).split()
 # Williams design balances every ordered transition across a four-round period.
 ORDER = [[0, 1, 3, 2], [1, 2, 0, 3], [2, 3, 1, 0], [3, 0, 2, 1]]
 
@@ -24,8 +27,11 @@ def binary(work, variant, layout):
 
 
 def us():
-    return int(dict(x.split() for x in Path("/sys/fs/cgroup/cpu.stat").read_text().splitlines())
-               ["throttled_usec"])
+    return int(
+        dict(x.split() for x in Path("/sys/fs/cgroup/cpu.stat").read_text().splitlines())[
+            "throttled_usec"
+        ]
+    )
 
 
 def steal():
@@ -55,14 +61,14 @@ def schedule(phase):
     elif phase == "dose":
         for i in range(12):
             for layout in layouts(i):
-                for a in ([0, 1] if (i + (layout == "J")) % 2 == 0 else [1, 0]):
+                for a in [0, 1] if (i + (layout == "J")) % 2 == 0 else [1, 0]:
                     yield layout, TARGET, 4, i, "dose", a, "direct", i == 0
     elif phase == "guards":
         for i in range(8):
             for name in SIZES:
                 if name == TARGET:
                     continue
-                for w in ([4, 10] if name == "wikidata" else [4]):
+                for w in [4, 10] if name == "wikidata" else [4]:
                     for layout in layouts(i):
                         yield layout, name, w, i, "stock", 0, "direct", i == 0
     elif phase == "checks":
@@ -120,9 +126,26 @@ def run(args, phase, index, job, hashes):
         (args.output / path).write_bytes(gzip.compress(child.stderr, compresslevel=4, mtime=0))
     else:
         assert not child.stderr
-    return [phase, layout, name, w, i, index, variant, a & 1, a >> 1, mode, int(exact),
-            *fields, round((end.ru_utime-start.ru_utime)*1e6), round((end.ru_stime-start.ru_stime)*1e6),
-            elapsed, throttle, stolen, path]
+    return [
+        phase,
+        layout,
+        name,
+        w,
+        i,
+        index,
+        variant,
+        a & 1,
+        a >> 1,
+        mode,
+        int(exact),
+        *fields,
+        round((end.ru_utime - start.ru_utime) * 1e6),
+        round((end.ru_stime - start.ru_stime) * 1e6),
+        elapsed,
+        throttle,
+        stolen,
+        path,
+    ]
 
 
 def main():
@@ -130,7 +153,9 @@ def main():
     ap.add_argument("work", type=Path)
     ap.add_argument("inputs", type=Path)
     ap.add_argument("output", type=Path)
-    ap.add_argument("phases", nargs="+", choices=["main", "over", "guards", "checks", "verify", "dose"])
+    ap.add_argument(
+        "phases", nargs="+", choices=["main", "over", "guards", "checks", "verify", "dose"]
+    )
     args = ap.parse_args()
     (args.output / "traces").mkdir(exist_ok=True, parents=True)
     hashes = {}
@@ -148,8 +173,15 @@ def main():
                 assert len(row) == len(FIELDS)
                 table.writerow(row)
                 if not index % 10 or index + 1 == len(jobs):
-                    print(time.strftime("%T", time.gmtime()), phase, index+1, len(jobs),
-                          " ".join(str(x) for x in job), row[11], flush=True)
+                    print(
+                        time.strftime("%T", time.gmtime()),
+                        phase,
+                        index + 1,
+                        len(jobs),
+                        " ".join(str(x) for x in job),
+                        row[11],
+                        flush=True,
+                    )
 
 
 if __name__ == "__main__":
