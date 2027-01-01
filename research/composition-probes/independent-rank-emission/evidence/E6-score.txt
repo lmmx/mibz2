@@ -1,0 +1,9 @@
+wiki blocks=233 steps=2286440 joins=1647746 cold=169337 logical=32908218 hot_gift=958924 cold_gift=164659 logical_saved=19518038 moved_saved=93155136 left=454130 right=669453 shared=79155 adjacent=18761
+coverage hot=64.8619% cold=97.2375%
+copies=4 GB/s=25 CPU_ms_net=14.1634 sensitivity_wall_ms=1.1189 to 1.4163
+copies=4 GB/s=75 CPU_ms_net=4.2268 sensitivity_wall_ms=0.3339 to 0.4227
+h06 blocks=136 steps=1773737 joins=1094007 cold=71533 logical=15569369 hot_gift=624413 cold_gift=70226 logical_saved=8689598 moved_saved=51473600 left=268697 right=425942 shared=65849 adjacent=7053
+coverage hot=61.0688% cold=98.1729%
+copies=1 GB/s=25 CPU_ms_net=1.9257 sensitivity_wall_ms=0.1521 to 0.1926
+copies=1 GB/s=75 CPU_ms_net=0.5531 sensitivity_wall_ms=0.0437 to 0.0553
+gate True
