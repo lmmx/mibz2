@@ -1,0 +1,29 @@
+History (api_ms) and 0.5.42 physical calibration, separately
+10 104.1725 8.052
+20 103.614 8.0954
+Wall 103.972735 CPU 1002.0134084939119 slack 3.7713941506088133 target 83.8800784
+Gross core ms needed for target 240.3715 for 5% 62.1921
+Hypothetical single removals. Core ms, adjusted wall ms, fractions required for target and 5%
+joined + Huffman                  150.37  12.57   1.599   0.414
+unfused rank + pass1               38.70   3.24   6.211   1.607
+induction                         118.11   9.87   2.035   0.527
+wire                               97.29   8.13   2.471   0.639
+construction excluding joint      254.10  21.24   0.946   0.245
+chase user                        138.73  11.60   1.733   0.448
+spell user                        167.57  14.01   1.434   0.371
+RLE1 + CRC                         47.94   4.01   5.014   1.297
+output kernel proxy               210.66  17.61   1.141   0.295
+magic scan                         13.84   1.16  17.366   4.493
+LONG reference core ms 61.9571
+Packet scenario, fraction removed, core ms, wall ms naive, adjusted, GB/s, cycles/original source left for 5%, 10%, 10GB/s
+roots fixed 0.58956 144.05591 14.40559 12.04163 9.12423 3.91925 0.94179 -4.61113
+roots scale 0.58956 180.58317 18.05832 15.09495 9.43769 5.668 2.69054 -2.86238
+free fixed 0.67388 164.6591 16.46591 13.76385 9.29843 4.90563 1.92817 -3.62475
+free scale 0.67388 206.41058 20.64106 17.25386 9.67264 6.90449 3.92703 -1.62589
+Earlier stream service gift ×4, same absolute gross savings before and after attenuation
+12.166 10.1696
+Per-source cycles at current price / 5% saving
+induction 5.654 2.977
+wire 4.658 2.977
+chase user 6.642 2.977
+spell user 8.023 2.977
