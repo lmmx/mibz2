@@ -1,0 +1,86 @@
+# What wider admission costs
+
+The primary evidence for the location of the i9 knee is the archived stock
+scaling sweep (archive.py, archive.txt, original runs and meta under
+bench/competitors/2026-12-31-stream-*-0.5.42). Its 19.6 MB periodic stream
+is a third size. At 2 / 4 / 6 / 10 threads it gets 1.333 / 1.410 / 1.390 /
+1.315 GB/s. Median process CPU grows from 28.3 to 73.7 ms, peak RSS from
+24.38 to 51.41 MiB. In contrast Wikidata rises from 1.767 to 5.370 GB/s on
+224 to 234 ms CPU. Text still gains from four to ten threads (0.684 to 0.802).
+This is a change in the whole production plan, not a fixed-kernel experiment.
+
+## Isolated block sweep
+
+Raw vm/sweep.jsonl contains both orders over 1, 2, 3, 4, 6, 9 decoder
+owners. Each row's blocks are [owner, job, start ns, end ns, compressed
+span hint in bits, Segmented table rows, decoded bytes]. See sweep.py
+and vm/sweep.txt for all 60 cells and p90. The table below gives the
+two-run means for widths 2 / 4 / 9. Decimal GB/s and MB, binary MiB.
+
+| shape | output GB/s | mean ms/block | private MiB | logical MB per sweep cell |
+|---|---|---|---|---:|
+| 44 periodic | .234 / .198 / .086 | 7.46 / 16.87 / 83.22 | 12.17 / 24.21 / 53.67 | 431.2 |
+| six periodic, repeated six times | .228 / .160 / .058 | 6.60 / 19.52 / 126.37 | 12.14 / 24.03 / 52.69 | 323.4 |
+| level 1, period five | .156 / .198 / .107 | .59 / 1.20 / 5.14 | 1.60 / 3.18 / 7.05 | 50.6 |
+| first Wikidata window | .216 / .333 / .239 | 7.63 / 5.01 / 13.75 | 3.99 / 5.67 / 10.97 | 59.4 |
+| periodic / window / periodic | .218 / .325 / .230 | 1.63 / 2.76 / 8.62 | 4.47 / 8.36 / 17.16 | 110.0 |
+| text | .061 / .068 / .030 | 30.72 / 52.31 / 211.15 | 14.96 / 28.69 / 49.38 | 76.9 |
+| records | .035 / .025 / .029 | 43.38 / 117.03 / 211.74 | 13.59 / 28.42 / 58.14 | 132.0 |
+| random | .027 / .028 / .026 | 48.89 / 89.95 / 191.82 | 13.50 / 26.45 / 58.42 | 110.0 |
+
+The measured span contains decode_candidate including its output allocation
+and CRC. Mean active service equals summed spans divided by wall, including
+descheduling. On 44 blocks it is 1.95 / 3.76 / 8.05 for those widths.
+Input and jobs are prepared, workers started, then a barrier releases them.
+One consumer copies every output through a 64 KiB buffer in completion order.
+The probe does not measure ordered streaming, input, startup or end-to-end
+performance. Each job has a block CRC check. The reader comparison separately
+checks whole-output hashes and lengths.
+
+Private scratch is the change in live requested heap bytes when all workers
+drop their WorkerDec at a barrier after the last delivery. The threads
+remain alive. This excludes stacks, allocator slack, transient peaks, input,
+consumer, free output and shared shelf. For the 44 blocks, add 1.72 / 2.58 /
+4.72 MiB of cached symbol and queue buffers and 2.74 / 4.56 / 9.12 MiB in
+the output pool. A fixed owner bound avoids spreading the retained tables
+across every thread. It cannot force scratch from earlier wide jobs to vanish.
+
+The traffic ledger counts one u32 table write and one walk read per measured
+fallback row plus output production, consumer read and copy write. It excludes
+Open internals, extra visits, RLE staging, allocation, headers, cache line
+effects and hashing. This is algorithmic volume, **not measured DRAM**.
+For 44 blocks it stays at 313.6 MB of links and 117.6 MB of delivery. The
+logical rate falls 2.58 / 2.18 / 0.95 GB/s. In the first Wikidata window
+only 0.007 MB of links were counted. The historical pool-concurrency-sweep
+findings on actual i9 IMC counters go from 0.800 GB at 3.05 active decoders
+to 2.685 GB at 7.10, with waiting and different supplied stages confounding
+the comparison. Do not transfer those bytes to this reader.
+
+The VM exposes five CPUs, four CPU equivalents of quota, and no CPU/IMC
+PMU. Six and nine are oversubscribed. Compiler jobs were paused during
+the sweep. The early one-call instrumentation check under build load is
+in vm/probe-smoke.txt, outside the sweep. This small diagnostic cannot rank
+close widths. Four is the pre-data compromise from the table budget and
+i9 scaling. Two is faster here on the full-size periodic blocks but loses
+on smaller periodic blocks and mixed shapes. The cutoff selects all 44
+and all six spans, all 24 smaller ones, no text, records or random spans,
+and none of the 15 short fragments in the 37-block first Wikidata window.
+The mixed 85-job input groups 50 spans at whole-file indexing. A streaming
+seam can split such groups. Repeating one-block files in the kernel probe
+creates artificial concurrency, whereas the public path has just one block.
+
+## Correctness checks
+
+The seven composed tests include error and prefix parity, dense false
+markers, late source failure, blocking Drop and mixed short/long runs.
+All passed. The wider native unit subset passed 28, ignored the optional
+x4 test and failed the_policy_here. Its unchanged topology assertion at
+d7bb84749 assumes the affinity count cannot exceed Rust's quota-adjusted
+parallelism. Here that is 5 versus 4. It passed with taskset -c 0-3.
+See vm/native-plan.txt and vm/four-cpus.txt. No assertion was removed.
+Unit builds used CARGO_PROFILE_TEST_OPT_LEVEL=0, CARGO_PROFILE_TEST_DEBUG=0,
+CARGO_PROFILE_TEST_CODEGEN_UNITS=64 and cargo test --locked --offline --lib
+stream_composed::tests. The same binary ran read::tests:: and
+parallel::plan_tests:: with two test threads. cargo fmt --all -- --check,
+cargo check --offline --locked --lib --no-default-features and cargo clippy
+--offline --locked --lib -- -D warnings passed.

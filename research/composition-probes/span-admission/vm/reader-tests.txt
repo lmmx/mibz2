@@ -1,0 +1,32 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.15
+   Compiling libm v0.2.16
+   Compiling cc v1.10.0
+   Compiling syn v3.0.9
+   Compiling thiserror v2.0.21
+   Compiling pkg-config v0.3.34
+   Compiling bzip2-sys v0.1.13+1.0.8
+   Compiling thiserror-impl v2.0.21
+   Compiling libc v0.2.191
+   Compiling fearless_simd v1.2.0
+   Compiling bytemuck v1.25.2
+   Compiling bzip2 v0.4.4
+   Compiling pbz2-core v0.2.0
+   Compiling pbz2 v0.2.0
+   Compiling mibz2 v0.5.42 (/workspace/mibz2)
+    Finished `test` profile [unoptimized] target(s) in 16m 25s
+     Running unittests src/lib.rs (target/debug/deps/mibz2-6b61cb03feb41fa6)
+
+running 7 tests
+test stream_composed::tests::dense_false_magic_overflow_exact ... ok
+test stream_composed::tests::io_error_preserves_prefix_and_surfaces_io_kind ... ok
+test stream_composed::tests::error_parity_malformed_and_truncated ... ok
+test stream_composed::tests::sustained_short_spans_bound_spawn_and_keep_error_order ... ok
+test stream_composed::tests::early_drop_with_blocking_reader_does_not_hang ... ok
+test stream_composed::tests::mixed_levels_empty_streams_and_odd_chunks ... ok
+test stream_composed::tests::short_run_limits_owners_and_window_then_reopens ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 417 filtered out; finished in 16.27s
