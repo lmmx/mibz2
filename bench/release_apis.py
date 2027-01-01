@@ -28,6 +28,9 @@ docs/journal/2026-12-21-release-0535-apis-registration.md) adds one condition an
 else: each named arm's Wikidata x4 paired wall ratio must lie wholly below 1 (upper 95% bound
 < 1). A valid run that otherwise passes but lacks a required gain is a FAIL, never a VOID, and
 names the arm (`gain_failures`).
+
+`--only` (0.5.43, docs/journal/2027-01-01-release-0543-inmem-registration.md) judges the named
+arms alone, for a run that times only them. Each is judged by the same rule.
 """
 
 from __future__ import annotations
@@ -113,8 +116,11 @@ def _medians(rows: list[dict], arm: str, corpus: str, threads: int) -> dict | No
 
 
 def judge(rows: list[dict], *, threads: int, rounds: int, unreadable: list[int],
-          require_gain: tuple[str, ...] = ()) -> dict:
+          require_gain: tuple[str, ...] = (), only: tuple[str, ...] = ()) -> dict:
     problems: list[str] = [f"unreadable line {i}" for i in unreadable]
+    judged = tuple((label, arm) for label, arm in APIS if not only or arm in only)
+    problems += [f"--only names no registered API arm: {x}" for x in only
+                 if x not in {arm for _, arm in APIS}]
     # byte parity over every run of every arm and build, per corpus
     sigs: dict[str, set] = {}
     for r in rows:
@@ -130,7 +136,7 @@ def judge(rows: list[dict], *, threads: int, rounds: int, unreadable: list[int],
             problems.append(f"missing required corpus {corpus}")
 
     apis = []
-    for label, arm in APIS:
+    for label, arm in judged:
         mine = [r for r in rows if _base_of(str(r.get("arm"))) == arm]
         bases = sorted({r["arm"] for r in mine if r["arm"] != arm})
         entry = {"api": label, "arm": arm, "base_arm": bases[0] if len(bases) == 1 else None}
@@ -162,7 +168,7 @@ def judge(rows: list[dict], *, threads: int, rounds: int, unreadable: list[int],
         entry["cells"] = cells
         apis.append(entry)
 
-    known = {arm for _, arm in APIS}
+    known = {arm for _, arm in judged}
     for arm in require_gain:
         if arm not in known:
             problems.append(f"--require-gain names no registered API arm: {arm}")
@@ -231,10 +237,12 @@ def main(argv: list[str] | None = None) -> int:
     j.add_argument("--json", type=Path)
     j.add_argument("--require-gain", default="",
                    help="comma-separated API arms whose Wikidata x4 wall must be a gain beyond noise")
+    j.add_argument("--only", default="", help="comma-separated API arms to judge (default: all)")
     a = ap.parse_args(argv)
     rows, bad = _rows(a.runs)
     need = tuple(x for x in a.require_gain.split(",") if x)
-    res = judge(rows, threads=a.threads, rounds=a.rounds, unreadable=bad, require_gain=need)
+    only = tuple(x for x in a.only.split(",") if x)
+    res = judge(rows, threads=a.threads, rounds=a.rounds, unreadable=bad, require_gain=need, only=only)
     if a.json:
         a.json.write_text(json.dumps(res, indent=1, sort_keys=True, default=str) + "\n", encoding="utf-8")
     print(report(res))

@@ -2159,7 +2159,7 @@ SCHEDULING = "research/explorations/critical-path-model"
 SCHEDULING_UNCOVERED = [
     {"cost": "Starting and ending a call", "state": "Fitted to two files as 4 to 6 ms a call. What it is made of is unknown."},
     {"cost": "A block the fast kernel refuses", "state": "Its extra processor time is 0.8 ms on one thread and 3.8 to 9.8 ms at ten, fitted to two files' 30 such blocks. They are rare: none in 9,849 full blocks sampled across a whole dump."},
-    {"cost": "Threads slowing each other down", "state": "Taken as a straight line from one thread to ten, which is wrong. The in-memory reader takes 20% to 27% more processor time at ten threads than at two for the same blocks. The cause is not known."},
+    {"cost": "Threads slowing each other down", "state": "Taken as a straight line from one thread to ten, which is wrong. The in-memory reader takes 16% to 22% more processor time on ten cores than on five. About 85% of that appears on five cores too when a separate decode runs on the others, and none when they only spin, so the cost is in the shared cache or memory. Which of the two is not known."},
     {"cost": "The calling thread of the in-memory reader", "state": "Everything waits for it. At ten threads a caller that hashes every byte spends 86 of 109 ms hashing, and the model has no price for what a caller does with the bytes."},
     {"cost": "Text from another source", "state": "Processor time carries over between files of one Wikidata dump, to within 1.6% on average at ten threads. A file from another dump missed by up to 8.8% in memory, and other text by far more."},
     {"cost": "Memory shared between a slow block and its neighbours", "state": "Not in the model."},
