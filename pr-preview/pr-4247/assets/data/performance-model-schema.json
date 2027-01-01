@@ -1,0 +1,212 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lmmx.github.io/mibz2/assets/data/performance-model-schema.json",
+  "title": "Portable Performance Model Readout (perf-model-readout/v1)",
+  "description": "Minimal project-neutral readout schema for scope-separated model accuracy, resource counts, priced predictions, measured outcomes, validation class, and automated provenance/invalidation status.",
+  "type": "object",
+  "required": [
+    "schema",
+    "project",
+    "scopes",
+    "model_revisions",
+    "evaluations",
+    "resource_counts",
+    "projections",
+    "machine_observations",
+    "provenance",
+    "source_lineage"
+  ],
+  "properties": {
+    "schema": {
+      "const": "perf-model-readout/v1"
+    },
+    "releases": {
+      "type": "object",
+      "description": "Per-release calibrations, newest first. default is the newest release that was measured and whose stage split was checked; null when there is none. A release that was only counted has status not_measured and carries no time or price.",
+      "required": ["current_version", "current_measured", "default", "items"],
+      "properties": {
+        "current_version": { "type": "string" },
+        "current_measured": { "type": "boolean" },
+        "default": { "type": ["string", "null"] },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["version", "commit", "status", "source", "routes"],
+            "properties": {
+              "version": { "type": "string" },
+              "commit": { "type": "string" },
+              "status": { "enum": ["measured", "provisional", "not_measured"] },
+              "source": { "type": "string" },
+              "routes": { "type": "object" }
+            }
+          }
+        }
+      }
+    },
+    "project": {
+      "type": "object",
+      "required": ["name", "repo", "subject", "current_version", "current_commit", "inputs_digest"],
+      "properties": {
+        "name": { "type": "string" },
+        "repo": { "type": "string" },
+        "subject": { "type": "string" },
+        "current_version": { "type": "string" },
+        "current_ref": { "type": "string" },
+        "current_commit": { "type": "string" },
+        "inputs_digest": { "type": "string", "description": "Deterministic SHA-256 digest of pinned input artifacts." }
+      }
+    },
+    "scopes": {
+      "type": "object",
+      "description": "Named, non-overlapping evaluation and observation scopes. Data from distinct scopes must never be silently averaged or merged.",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["id", "label", "machine", "corpus", "route"],
+        "properties": {
+          "id": { "type": "string" },
+          "label": { "type": "string" },
+          "machine": { "type": "string" },
+          "corpus": { "type": "string" },
+          "route": { "type": "string" },
+          "workers": { "type": ["string", "integer", "null"] },
+          "threads": { "type": ["string", "integer", "null"] },
+          "build": { "type": ["string", "null"] },
+          "placement": { "type": ["string", "null"] },
+          "timing_boundary": { "type": ["string", "null"] },
+          "decoder_version": { "type": ["string", "null"] },
+          "decoder_commit": { "type": ["string", "null"] },
+          "trace_identity": { "type": ["string", "null"] },
+          "measurement_identity": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "model_revisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "date", "family", "validation_class", "scope_id"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "date": { "type": "string" },
+          "family": { "type": "string" },
+          "commit": { "type": ["string", "null"] },
+          "validation_class": {
+            "type": "string",
+            "enum": [
+              "frozen_prediction",
+              "held_out_evaluation",
+              "retrospective_replay",
+              "post_hoc_variant",
+              "calibration_fit",
+              "oracle_characterisation",
+              "measured_reference"
+            ]
+          },
+          "scope_id": { "type": "string" },
+          "summary": { "type": "string" },
+          "source_files": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "evaluations": {
+      "type": "array",
+      "description": "Scope-bound accuracy readouts. Ratio-change evaluations report MAE in percentage points (pp); absolute-time evaluations report MAE/RMSE in time units (us or ms). Never combined into one leaderboard.",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "scope_id", "metric_kind", "unit", "validation_class", "source"],
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "scope_id": { "type": "string" },
+          "metric_kind": {
+            "type": "string",
+            "enum": ["ratio_change", "absolute_time", "rank_order", "count_check", "oracle_contrast"]
+          },
+          "unit": { "type": "string" },
+          "validation_class": { "type": "string" },
+          "source": { "type": "string" },
+          "cells": { "type": "array", "items": { "type": "object" } },
+          "summary": { "type": "object" }
+        }
+      }
+    },
+    "resource_counts": {
+      "type": "object",
+      "description": "Machine-independent and hardware resource counts (e.g. footprints, cache misses, Lean/algorithmic work counts, Cachegrind counters)."
+    },
+    "projections": {
+      "type": "object",
+      "description": "Named static/combined cost projections (core issue time, memory replay, miss penalty, dependency span, overlap) kept strictly separate from observed timings."
+    },
+    "machine_observations": {
+      "type": "object",
+      "description": "Measured PMU top-down slot distributions and per-station accounting residuals, with explicit separation of slot categories, accounting residuals, and projected stalls."
+    },
+    "provenance": {
+      "type": "object",
+      "required": ["target_version", "target_commit", "price_entries", "missing_coverage", "historical_snapshots"],
+      "properties": {
+        "target_ref": { "type": "string" },
+        "target_version": { "type": "string" },
+        "target_commit": { "type": "string" },
+        "target_fingerprint": { "type": ["string", "null"] },
+        "summary_counts": { "type": "object" },
+        "price_entries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["price", "registered_status", "live_state", "effective_status", "measured_at", "valid_at", "source"],
+            "properties": {
+              "price": { "type": "string" },
+              "stages": { "type": "array", "items": { "type": "string" } },
+              "registered_status": { "type": "string", "enum": ["current", "stale", "provisional"] },
+              "live_state": { "type": "string", "enum": ["applies", "INVALIDATED", "UNKNOWN"] },
+              "effective_status": { "type": "string", "enum": ["current", "stale", "provisional", "invalidated", "unknown"] },
+              "measured_at": { "type": "string" },
+              "valid_at": { "type": "string" },
+              "changed": { "type": "array", "items": { "type": "string" } },
+              "source": { "type": "string" },
+              "note": { "type": ["string", "null"] }
+            }
+          }
+        },
+        "oracle_receipt": { "type": "object" },
+        "missing_coverage": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "scope", "missing_item", "status", "reason"],
+            "properties": {
+              "id": { "type": "string" },
+              "scope": { "type": "string" },
+              "missing_item": { "type": "string" },
+              "status": { "type": "string", "enum": ["missing", "unpriced", "unmeasured", "unnamed_residual"] },
+              "reason": { "type": "string" },
+              "source": { "type": ["string", "null"] }
+            }
+          }
+        },
+        "historical_snapshots": { "type": "array", "items": { "type": "object" } }
+      }
+    },
+    "source_lineage": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["section", "field", "source_path", "command"],
+        "properties": {
+          "section": { "type": "string" },
+          "field": { "type": "string" },
+          "source_path": { "type": "string" },
+          "command": { "type": "string" }
+        }
+      }
+    },
+    "extensions": {
+      "type": "object",
+      "description": "Optional project-specific fields (e.g. oracle contrasts, stage floors, workload ledgers, simulated cache counters or scheduling terms)."
+    }
+  }
+}
