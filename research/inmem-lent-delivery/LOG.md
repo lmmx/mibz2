@@ -1,0 +1,24 @@
+# Research Log: `inmem-lent-delivery`
+
+- **Started:** `2027-01-01T10:40:32Z`
+- **Base commit:** `f08bbb9ce5a356815563b69ca782af39efb44417` (`origin/master`; `src/` and `Cargo.toml` match tag `v0.5.42`)
+- **Branch:** `research/inmem-lent-delivery`
+- **Scope:** In-memory `Read` and lent-buffer APIs (`BzReader::parallel_in_memory` via `Read::read` / `BufRead::fill_buf`, `pooled::par_fused::decode_into`). Explicitly excludes C4 fresh whole output (`decode_parallel`) and `#4233` ordinary streaming (`StreamDecoder`). No other research branches touched. No i9 queue edits before independent review.
+- **Timebox:** 60-min assessment checkpoint (`~11:40Z`), 90-min hard stop (`~12:10Z`).
+- **Environment:** Linux KVM VM, Intel(R) Xeon(R) CPU @ 2.00GHz, 4 vCPUs (0-3), 15 GiB RAM, `rustc 1.99.1`, `bzip2`, `valgrind` (no `lbzip2`, no `perf`).
+- **Author/committer:** `Louis Maddox <louismmx@gmail.com>` (no AI attribution).
+
+## Timeline
+
+- `2027-01-01T10:40:32Z` — Branch created from `f08bbb9ce5a356815563b69ca782af39efb44417`. Fetching `windows/` and `prefix/` from `origin/bench-data`; building `examples/windows` and `examples/cut`.
+- `2027-01-01T10:42Z` — Built `model.py` anchored to published `v0.5.42` i9-10900K telemetry (`calibration.json`, `release-in-memory/cells.json`, `gap.md`). Found `memory` (`par_fused`) pays `+127.46 ms` avoidable front-end user CPU vs `whole` (`placed::contiguous`) and `51.40 ms` in `recal_driver`'s `step_by(64)` (`IPC = 0.117`, `96.5%` BE-bound DRAM vs `14.37 ms`, `IPC = 0.504` L3 in `stream`).
+- `2027-01-01T10:43Z` — Installed `lbzip2`; built reproducible gitignored corpora (`wikidata.bz2` 431 blocks, `wikidata-x4.bz2` 1,724 blocks SHA-256 `0b820d14299af637`, `wikidata-distinct.bz2` 3,532 blocks, matched slices, small repeated/distinct, breadth & adversarial including `onebyte.bz2`).
+- `2027-01-01T10:47Z` — Initial baseline D/J (`baseline.jsonl`, 598 rows); measured Counterexample 1 (`ring-placed` `711.62 ms` vs `par-fused-end` `387.92 ms` on `wikidata-x4` J). Fixed `data.to_vec()` timing bug in `probe/src/main.rs` via `Arc<[u8]>` outside timer and added `OUT_LEN` arg for `cachegrind-dw`.
+- `2027-01-01T10:50Z` — Clean `Arc<[u8]>` baseline + baseline Cachegrind (`wd-dist-8b`, `wd-rep-8b`, 2 MiB & 16 MiB LL) confirming `direct-warm` saves −15.4% to −22.6% `Ir` and −15.2% to −18.3% `Bcm` vs `stock par_fused`.
+- `2027-01-01T10:52Z` — Implemented safe-Rust mechanism across `src/open.rs` (`run_ranks_with_words` / `invert_ranks_with_words`) and `src/pooled/par_fused.rs` (`#![forbid(unsafe_code)]`, `joined::Front`, shared LIFO `Shelf`, single-generation scan+decode workers, fused `recycle_and_take`, lock-free `small_blocks`, counted wakeups).
+- `2027-01-01T11:04Z` — First D/J compare caught guardrail regressions on `runs` (+6–8%), `pattern` (+16–25%), `onebyte` (+7%) caused by `Front::new` running on first block even when `< joined::FULL` (8 KiB). Fixed unconditionally (`until.saturating_sub(bit) < joined::FULL`), removed unused `candidates()`, added early exit for idle workers (`id >= cands.len()`), made `pool_hits >= 1` deterministic in `false_magics_and_runt_blocks_preserve_exactness_and_pooling`.
+- `2027-01-01T11:10Z` — Controlled `(WINDOW_PER_CORE, READY_BYTE_CAP, floor)` sweep (`cap_sweep.json`, Counterexample 4): `(4, 32 MiB, cores + 4)` won decisively (`341.68 / 360.36 / 87.45 / 55.15 ms`); tighter caps regressed +9% to +50% on 4-core VM at flat RSS. Kept `(4, 32 MiB, cores + 4)`.
+- `2027-01-01T11:16Z` — Final Cachegrind + paired D/J verification (`compare.jsonl`, 1,096 rows): `wd-dist-8b` 16 MiB LL `Ir` −19.6% (`112.03M → 90.12M`, beats `direct-warm`), `Bcm` −15.0%, `DLmw` −32.5% (`230.9k → 155.8k`, −35.8% vs `direct-warm`). `wikidata-x4` 4T D/J `lent-hash` 0.8265 / 0.8703, `lent-end` 0.8564 / 0.8015, `read4m-hash` 0.8599 / 0.8107, RSS flat (`91.5 → 91.6 MiB`). `wd-dist-1724b` D/J 0.7771 / 0.7804 (CPU −21.6%, RSS `240.8 → 240.8 MiB`). Zero guardrail corpus regresses >3% in both layouts.
+- `2027-01-01T11:34Z` — Verification gates: all `pooled::par_fused`, `read::in_memory`, `placed::contiguous`, `settled_ranks`, `whole::b5`, `runs`, `rle`, `trace` unit tests passed (`cargo test --release` timed out only on unrelated exhaustive `bwt::tests::room_walk_crafted_permutations`). All integration tests (`cargo test --release --tests`), `--no-default-features --features out-scratch-flat,par-fused` (10/10), `kernel-hits`, and `pooled-division` checks passed. Fixed 1 `clippy::manual_flatten` in `finish_stripe` via `.flatten()`.
+- `2027-01-01T11:35Z` — `cargo fmt`, `cargo clippy --all-targets -- -D warnings`, `cargo fmt --check`, and `unsafe` diff audit (zero new `unsafe`) all passed cleanly.
+- `2027-01-01T11:36Z` — **60-minute assessment: ADVANCE TO INDEPENDENT REVIEW.** Removed temporary `probe/target-*` dirs, committed, and pushed `research/inmem-lent-delivery`. `bench/workstation-queue.txt` untouched; no i9 time requested.

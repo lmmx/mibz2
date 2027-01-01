@@ -883,6 +883,55 @@ impl Kernel {
         Some((out, None))
     }
 
+    /// Safe `front-ranks` variant of `run_ranks` taking an explicit `words` scratch slice
+    /// (`WORDS = (1 << 19) + 32`), keeping `queues` immutable and leaving `b.syms` untouched
+    /// if the constructor declines.
+    #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+    #[allow(clippy::too_many_arguments)]
+    fn run_ranks_with_words(
+        &mut self,
+        r: &crate::runs::ranks::Ranks,
+        queues: &[u8],
+        words: &mut [u8],
+        rle_runs: &mut Vec<crate::rle::Run>,
+        k: Kernels,
+        settle: bool,
+        take: &mut dyn FnMut(usize) -> Vec<u8>,
+    ) -> Option<(Vec<u8>, Option<u32>)> {
+        let n = r.n;
+        self.rle_meta.reset();
+        let ns = self.seat_strips(r)?;
+        let (mut stats, mut mark, mut bits) = self.construct_ranks(r, ns, queues, words, k.avx2)?;
+        let mut out = take(n);
+        out.resize(n + INLINE, 0);
+        if settle {
+            match self.tour.try_walk_settle(
+                &mut self.edges[..stats.retained],
+                self.predecessor.is_none() && self.extra.is_empty(),
+                mark,
+                bits,
+                &self.inline16,
+                &self.lens,
+                &self.spelling,
+                n,
+                &mut out,
+                rle_runs,
+                k,
+            ) {
+                out_tail_tour::SettleOutcome::Finished(crc) => return Some((out, Some(crc))),
+                out_tail_tour::SettleOutcome::NotApplied => {}
+                out_tail_tour::SettleOutcome::RetryFromRuns => {
+                    self.seat_strips(r).expect("seated once");
+                    (stats, mark, bits) = self
+                        .construct_ranks(r, ns, queues, words, k.avx2)
+                        .expect("built once from the same queues");
+                }
+            }
+        }
+        self.walk(n, stats.retained, mark, bits, &mut out);
+        Some((out, None))
+    }
+
     /// Research only (`ideal-construction`, `fused-interval-cut`): `construct_capped` with the
     /// kept set restricted to the rows `[lo, hi)` (`Pass::take_in`), on the generic first pass
     /// and with no cap; everything after the first pass is the shipped construction
@@ -3844,6 +3893,34 @@ impl OpenCellsOf<false> {
     /// The links' storage, for a caller that lends it by the block
     pub(crate) fn links(&mut self) -> &mut Vec<u32> {
         &mut self.open.edges
+    }
+
+    /// Safe `front-ranks` direct-settle entry point using an explicit `words` scratch slice
+    /// so `queues` remains read-only and caller symbols stay intact on constructor refusal.
+    #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn invert_ranks_with_words(
+        &mut self,
+        r: &crate::runs::ranks::Ranks,
+        queues: &[u8],
+        words: &mut [u8],
+        rle_runs: &mut Vec<crate::rle::Run>,
+        k: Kernels,
+        settle: bool,
+        take: &mut dyn FnMut(usize) -> Vec<u8>,
+    ) -> Option<(Vec<u8>, Option<u32>)> {
+        let done = self
+            .open
+            .run_ranks_with_words(r, queues, words, rle_runs, k, settle, take)?;
+        #[cfg(any(test, feature = "trace"))]
+        {
+            self.took = true;
+        }
+        #[cfg(test)]
+        {
+            self.opened += 1;
+        }
+        Some(done)
     }
 }
 
