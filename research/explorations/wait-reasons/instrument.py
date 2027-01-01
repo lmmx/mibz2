@@ -8,26 +8,31 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 WORK_WAIT = "            st = self.work_cv.wait(st).unwrap_or_else(|e| e.into_inner());\n"
-WHY = """            let why = if st.next.saturating_sub(st.base) >= self.window { "wait: window" } else { "wait: unread bytes" };
-            let span = crate::waits::open(why);
+WHY = """            let why = match (st.next.saturating_sub(st.base) >= self.window, st.results.get(st.base).is_some_and(|r| r.is_some())) {
+                (true, false) => "limit: window, front block unfinished",
+                (true, true) => "limit: window, front block unread",
+                (false, false) => "limit: unread bytes, front block unfinished",
+                (false, true) => "limit: unread bytes, front block unread",
+            };
+            let span = crate::waits::wait(why);
 """
 FRONT_WAIT = "            st = self.front_cv.wait(st).unwrap_or_else(|e| e.into_inner());\n"
 LOCK = "        self.state.lock().unwrap_or_else(|e| e.into_inner())\n"
 LOCKED = """        if let Ok(st) = self.state.try_lock() {
             return st;
         }
-        let _span = crate::waits::open("wait: lock");
+        let _span = crate::waits::wait("wait: lock");
 """ + LOCK
 BOTH = [
     (WORK_WAIT, WHY + WORK_WAIT + "            drop(span);\n", 1),
-    (FRONT_WAIT, '            let span = crate::waits::open("wait: next block");\n' + FRONT_WAIT + "            drop(span);\n", 1),
+    (FRONT_WAIT, '            let span = crate::waits::wait("wait: next block");\n' + FRONT_WAIT + "            drop(span);\n", 1),
     (LOCK, LOCKED, 1),
     ("WINDOW_PER_CORE * cores", "crate::waits::window() * cores", 1),
+    (", k: Kernels) {\n        ", ", k: Kernels) {\n        crate::waits::here();\n        ", 1),
     ("    let res = catch_unwind(", "    let _span = crate::waits::open(\"decode\");\n    let res = catch_unwind(", 1),
 ]
-CALLER = [("pool.try_claim_work()", "crate::waits::caller_decodes().then(|| pool.try_claim_work()).flatten()", 1)]
 CANDIDATE = [("            st = self.scan_cv.wait(st).unwrap_or_else(|e| e.into_inner());\n",
-              '            let span = crate::waits::open("wait: search");\n            st = self.scan_cv.wait(st).unwrap_or_else(|e| e.into_inner());\n            drop(span);\n', 1)]
+              '            let span = crate::waits::wait("wait: search");\n            st = self.scan_cv.wait(st).unwrap_or_else(|e| e.into_inner());\n            drop(span);\n', 1)]
 
 
 def edited(text: str, edits: list[tuple[str, str, int]]) -> str:
@@ -42,7 +47,7 @@ def main(tree: Path) -> None:
     pool = tree / "src/pooled/par_fused.rs"
     text = pool.read_text()
     head, lent = text.split("impl<D: AsRef<[u8]> + Clone + Send + Sync + 'static> Lent<D> {")
-    text = edited(head, BOTH + (CANDIDATE if "scan_cv" in head else [])) + "impl<D: AsRef<[u8]> + Clone + Send + Sync + 'static> Lent<D> {" + edited(lent, CALLER)
+    text = edited(head, BOTH + (CANDIDATE if "scan_cv" in head else [])) + "impl<D: AsRef<[u8]> + Clone + Send + Sync + 'static> Lent<D> {" + lent
     uses = text.count("READY_BYTE_CAP") - 1
     text = text.replace("READY_BYTE_CAP", "crate::waits::cap()").replace("const crate::waits::cap(): usize = 32 << 20;\n", "").replace("const WINDOW_PER_CORE: usize = 4;\n", "")
     if uses not in (1, 2):

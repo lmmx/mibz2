@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The wait-reasons run (README.md): two instrumented builds, seven levers, two files, with and without hashing."""
+"""The wait-reasons run (README.md): two instrumented builds, six levers, two files, with and without hashing."""
 import argparse
 import datetime
 import json

@@ -105,6 +105,10 @@ fn main() {
         }
         let mut threads = Vec::new();
         for (id, mut spans) in by {
+            // (a worker that did nothing at all still has the instant it began)
+            if spans.len() > 1 {
+                spans.retain(|s| s.kind != "here");
+            }
             spans.sort_by_key(|s| (s.from_ns, std::cmp::Reverse(s.to_ns)));
             let mut kinds: BTreeMap<&str, (u32, i64, i64)> = BTreeMap::new();
             let mut open: Vec<Span> = Vec::new();
@@ -125,6 +129,7 @@ fn main() {
                 k.2 += cpu;
                 open.push(*s);
             }
+            kinds.remove("here"); // (it has no length)
             let first = spans[0].from_ns;
             let last = spans.iter().map(|s| s.to_ns).max().unwrap();
             assert!(t0 <= first && last <= t1, "a span outside its call");

@@ -1,6 +1,6 @@
 //! Measurement only (research/explorations/wait-reasons): what each thread of the in-memory pool was doing, as spans.
 //! A wait is recorded with the reason its own condition gave when it began. `instrument.py` adds this to a tree.
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
 use std::sync::atomic::{AtomicU32, AtomicUsize, Ordering};
 use std::sync::{Mutex, OnceLock};
 use std::time::Instant;
@@ -15,6 +15,17 @@ pub struct Span {
 }
 
 static SPANS: Mutex<Vec<Span>> = Mutex::new(Vec::new());
+
+/// A thread keeps its own spans, so that closing one takes no lock. They join the others when the thread ends, or at `take`.
+struct Kept(Vec<Span>);
+
+impl Drop for Kept {
+    fn drop(&mut self) {
+        SPANS.lock().unwrap().append(&mut self.0);
+    }
+}
+
+thread_local!(static KEPT: RefCell<Kept> = const { RefCell::new(Kept(Vec::new())) });
 static NEXT: AtomicU32 = AtomicU32::new(0);
 thread_local!(static ME: Cell<u32> = const { Cell::new(u32::MAX) });
 
@@ -52,7 +63,8 @@ fn me() -> u32 {
 pub struct Open {
     kind: &'static str,
     from_ns: u64,
-    cpu: u64,
+    /// None for a wait: it is closed under the pool's lock, and nothing reads its processor time
+    cpu: Option<u64>,
 }
 
 /// `WAITS_RECORD=0` reads no clock and keeps nothing: what the recording costs is the difference
@@ -63,9 +75,18 @@ fn recording() -> bool {
 
 pub fn open(kind: &'static str) -> Open {
     match recording() {
-        true => Open { kind, from_ns: now(), cpu: cpu() },
-        false => Open { kind, from_ns: 0, cpu: 0 },
+        true => Open { kind, from_ns: now(), cpu: Some(cpu()) },
+        false => Open { kind, from_ns: 0, cpu: None },
     }
+}
+
+pub fn wait(kind: &'static str) -> Open {
+    Open { kind, from_ns: if recording() { now() } else { 0 }, cpu: None }
+}
+
+/// A worker has begun: it is counted even if it never decodes or waits
+pub fn here() {
+    drop(wait("here"));
 }
 
 impl Drop for Open {
@@ -73,13 +94,14 @@ impl Drop for Open {
         if !recording() {
             return;
         }
-        let s = Span { thread: me(), kind: self.kind, from_ns: self.from_ns, to_ns: now(), cpu_ns: cpu() - self.cpu };
-        SPANS.lock().unwrap().push(s);
+        let s = Span { thread: me(), kind: self.kind, from_ns: self.from_ns, to_ns: now(), cpu_ns: self.cpu.map_or(0, |c| cpu() - c) };
+        KEPT.with(|k| k.borrow_mut().0.push(s));
     }
 }
 
-/// Every span since the last call
+/// Every span since the last call, of this thread and of those that have ended
 pub fn take() -> Vec<Span> {
+    KEPT.with(|k| SPANS.lock().unwrap().append(&mut k.borrow_mut().0));
     std::mem::take(&mut *SPANS.lock().unwrap())
 }
 
@@ -104,10 +126,4 @@ pub fn cap() -> usize {
         }
         v => v,
     }
-}
-
-/// Whether the calling thread decodes a block when its next one is not ready (the release's does)
-pub fn caller_decodes() -> bool {
-    static V: OnceLock<bool> = OnceLock::new();
-    *V.get_or_init(|| lever("WAITS_CALLER_DECODES", 1) == 1)
 }

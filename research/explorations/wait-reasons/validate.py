@@ -22,7 +22,7 @@ def main() -> None:
         subprocess.run(["git", "-C", str(run.ROOT), "fetch", "-q", "--no-tags", "origin", sha], check=True)
     (run.ROOT / "target").mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=run.ROOT / "target") as t:
-        work, hashes = Path(t), {}
+        work, hashes, blocks = Path(t), {}, {}
         try:
             path, facts = shared_validate.trial(work)
             for name in run.PLAN["builds"]:
@@ -34,7 +34,10 @@ def main() -> None:
                                 raise SystemExit(f"{name} {lever} {sink}: an output differs")
                             if bool(c["threads"]) != (how["env"].get("WAITS_RECORD") != "0"):
                                 raise SystemExit(f"{name} {lever} {sink}: spans for {len(c['threads'])} threads")
-                            run.score.whole(c)
+                            if c["threads"]:
+                                got = sum(x["spans"].get("decode", [0])[0] for x in c["threads"])
+                                run.score.whole(c, how["workers"], blocks.setdefault("", got))
+                                run.score.reasons(run.score.account(c))
                     print(f"{name} {lever}: the same output", flush=True)
         finally:
             for name in run.PLAN["builds"]:
