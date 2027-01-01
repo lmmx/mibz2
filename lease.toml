@@ -1,0 +1,14 @@
+id = "decoder-composition--worker-return-cost"
+holder = "codex"
+instance = "4cfee39a8070a674"
+session = "b74d7f2ef5bd"
+claimed_at = "2027-01-01T03:22:22+00:00"
+expires = "2027-01-01T07:22:22+00:00"
+owned_paths = ["research/composition-probes/worker-return-cost/"]
+mechanisms = ["retained-rank-first-return-service"]
+programmes = ["decoder-composition"]
+question = "Can a different first-return representation remove material worker service exposed on ordinary T10 Read from v0.5.42?"
+draws_on = ["ae624fb3ad73ca9dfc66682666c5d11e0cdaad57:research/composition-probes/stream-decode-footprint"]
+checkpoint = "research/worker-return-cost"
+base = "c704e5516f9b485b4f3928c1dadb29c3cc532de8"
+released = false
