@@ -1,0 +1,16 @@
+id = "planner-0542-calibration"
+title = "Price the published decoder by route and isolate missing cache and exposure prices"
+kind = "build"
+zone = "striated"
+needs = ["shell", "repo-write", "rust"]
+priority = 2
+status = "open"
+owned_paths = ["research/cost-map/", "docs/scripts/performance_model.py", "docs/scripts/test_performance_model.py"]
+mechanisms = ["cost-model"]
+needs_louis = ""
+question = "Which historical prices survive v0.5.42, and can current work counts and physical stage costs predict disjoint inputs?"
+why = "The 17 historical planner entries lapse. All eight release-account predictions were fast."
+stop_test = "Reproduce the frozen eight without fitting them. Freeze disjoint predictions before timing. No new physical price without matching source, build, machine, counter coverage and scope. Off-i9 runs check the instrument only. No queue change. Reassess by 60 minutes and hand off by 90."
+done_when = "Audit, fail-closed planner and exporter, tested probe, ranked targets and a pinned unqueued recipe ready for review."
+premises = ["research/cost-map/recalibration/README.md", "research/explorations/model-calibration/README.md"]
+links = []
