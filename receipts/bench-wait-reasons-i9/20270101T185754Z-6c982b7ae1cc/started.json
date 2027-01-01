@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-wait-reasons-i9/20270101T185754Z-6c982b7ae1cc",
+ "branch": "master",
+ "eta": "2027-01-01T19:17:54Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 1200,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-wait-reasons-i9-20270101T185743Z.log",
+ "overdue_at": "2027-01-01T19:37:54Z",
+ "overrun_factor": 2,
+ "pin": "6c982b7ae1cc56f1812a077456778a61cb184c85",
+ "recipe": "bench-wait-reasons-i9",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2027-01-01T18:57:54Z"
+}
