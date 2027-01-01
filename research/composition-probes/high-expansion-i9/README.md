@@ -20,7 +20,8 @@ The reviewer did not write the branch.
   `DeferredRle::expand_into_uninit` as initialised. Every step of that function writes `dst[d..d + m]` before it
   adds `m` to `d`, and returns `d`.
 - **Miri:** `rle::tests::miri_high_expansion_paths_match_plain` and `whole::b5::miri_deferred_blocks_cross_epochs` run the
-  new paths, with and without AVX2 and PCLMULQDQ. Both pass, and `miri.yml` now requires them.
+  new paths, with and without AVX2 and PCLMULQDQ. Both pass. `miri.yml` picks both up in its
+  plain job, and the first in its AVX2 job, by their names.
 - **Differential:** 13,629 comparisons with 0.5.42, over eleven ways of calling the library at 1, 2 and 4
   threads, gave the same bytes, and the same error after the same prefix. 11,506 of them ended in an error.
 - **Mutations:** a shifted CRC reduction, a dropped run-merging check, a threefold size threshold and a strict
