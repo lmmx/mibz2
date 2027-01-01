@@ -1,6 +1,6 @@
 # Forecast: #4233's reader with sparse blocks sent to the open kernel
 
-Written 1 January 2027, 13:15 UTC, before the combined source was built on master or timed against 0.5.42 beyond the exploratory readings in `../stream-fallback-width/RESULTS.md`, which were known. #4233's i9 result was known too. #4233's own forecast and LOSS are unchanged.
+Written 1 January 2027, 13:12 UTC, before the combined source was built on master or timed against 0.5.42 beyond the exploratory readings in `../stream-fallback-width/RESULTS.md`, which were known. #4233's i9 result was known too. #4233's own forecast and LOSS are unchanged.
 
 **Candidate.** 0.5.42 with the chunk-indexed streaming reader exactly as #4233 measured it (`3eaa17ed1`), and one change to which kernel takes a block: a block with fewer than one run record in 64 rows, at most 64 retained rows, at most 64 strips and an elimination within one step for 256 rows goes to the open kernel instead of `Segmented`. No limit on how many blocks decode at once.
 
