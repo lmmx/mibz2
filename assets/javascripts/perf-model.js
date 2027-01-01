@@ -415,12 +415,20 @@
       const headers = [{ label: "File" }, { label: "Threads", num: true }, { label: "Predicted (ms)", num: true }, { label: "90% interval", num: true }];
       if (score) headers.push({ label: "Measured (ms)", num: true }, { label: "Error", num: true });
       headers.push({ label: "By dividing processor time (ms)", num: true });
-      const sum = score && score.held_out;
+        const sum = score && score.held_out;
+      const wrong = score ? score.interventions.filter((i) => !i.agrees).length : 0;
+      const over = score ? [["bias_pct", "bias"], ["mean_abs_pct", "mean error"], ["worst_pct", "worst error"]].filter(([k]) => Math.abs(sum[k]) > score.limits[k]) : [];
+      const missed = [
+        ...over.map(([k, name]) => `its ${name} is over the limit of ${score.limits[k]}%`),
+        ...(wrong ? [`${wrong} of ${score.interventions.length} tests of cause disagreed`] : []),
+      ];
       root.appendChild(pmCard("pm-s1-title", `Replayed scheduling · ${label}`, score ? "Three more files, predicted and then timed" : "Three more files, predicted and not yet timed",
         "This model plays out which thread takes which block and when it has to wait, instead of dividing processor time by a fixed number. " +
         (score
           ? `On all routes at 2 to 20 threads its bias was ${fmtSigned(sum.bias_pct, 1, "%")}, its mean absolute error ${sum.mean_abs_pct.toFixed(1)}% and its worst ${sum.worst_pct.toFixed(1)}%. ` +
-            `${score.coverage.covered} of ${score.coverage.of} times fell inside the predicted interval. Verdict under the rule written before the run: ${score.verdict}.`
+            `${score.coverage.covered} of ${score.coverage.of} times fell inside the predicted interval. At ten threads its mean error was ${score.held_out_ten.mean_abs_pct.toFixed(1)}%, ` +
+            `where dividing processor time gave ${score.old_rule_ten.mean_abs_pct.toFixed(1)}%. Verdict under the rule written before the run: ${score.verdict}` +
+            ({ PASS: ".", PARTIAL: `. It beat the division at ten threads, but ${missed.join(" and ")}.`, FAIL: ". It did not beat the division at ten threads." }[score.verdict])
           : "The predictions were frozen before the run that will check them, so there is no error to show yet."),
         makeTable(headers, route.cells.map((c) => [
           c.file, c.threads + (c.borrowed_price ? " *" : ""), c.wall_ms.toFixed(1), fmtRange(c.interval_90),
@@ -430,7 +438,7 @@
         el("p", { class: "pm-footnote", text: "* One worker runs an older kernel, and its price comes from an earlier release's run. These rows are left out of the verdict. The division was only ever defined at ten threads. Earlier studies had timed c00, so it is also scored apart from the other two." })));
       const a = route.account;
       if (a) {
-        const why = { "no block scanned": "for a block to be scanned", window: "because it may not run further ahead", "unread output": "for output to be read", "next block": "for the next block in order", "no block left": "with no block left", finished: "after their last block, before the call ended" };
+        const why = { "no block scanned": "for a block to be scanned", window: "held back from running further ahead", "unread output": "for output to be read", "next block": "for the next block in order", "no block left": "with no block left", finished: "after their last block, before the call ended" };
         root.appendChild(pmCard("pm-s2-title", `Replayed scheduling · ${label}`, "Who works and who waits",
           `One call at ten requested threads on the calibration file, as the model replays it: ${a.wall_ms.toFixed(1)} ms, ${a.edge_ms.toFixed(1)} ms of it the unexplained start and end. Times are summed over the threads in a role. They are calculated, not measured.`,
           makeTable([{ label: "Role" }, { label: "Working (ms)", num: true }, { label: "Waiting" }],
@@ -438,6 +446,19 @@
               { scanner: "Scanner", worker: "Workers", consumer: "Calling thread" }[role], r.busy_ms.toFixed(1),
               Object.entries(r.waits).filter(([, ms]) => ms >= 0.05).map(([k, ms]) => `${ms.toFixed(1)} ms ${why[k]}`).join("; ") || "—",
             ]))));
+      }
+    }
+    if (score) {
+      const does = { "refuse-29": "Let more blocks use the fast kernel", "scan+100us": "0.1 ms more a block in the scanner", "work+200us": "0.2 ms more a block in the workers", "consume+100us": "0.1 ms more a block in the calling thread" };
+      const mine = score.interventions.filter((i) => i.contract === routeId);
+      if (mine.length) {
+        root.appendChild(pmCard("pm-s5-title", `Replayed scheduling · ${label}`, "Changing one cause at a time",
+          "One part of the decoder was slowed or changed by a known amount, and the effect on the whole call compared with the prediction.",
+          makeTable([{ label: "Change" }, { label: "File" }, { label: "Threads", num: true }, { label: "Work added (ms)", num: true }, { label: "Predicted (ms)", num: true }, { label: "Measured (ms)", num: true }, { label: "Agrees" }],
+            mine.map((i) => [does[i.id] || i.id, i.file, i.threads, i.added_ms ? i.added_ms.toFixed(1) : "—", fmtSigned(i.delta_ms, 1, ""),
+              `${fmtSigned(i.measured_ms, 1, "")} (${i.measured_interval.map((v) => fmtSigned(v, 1, "")).join(" to ")})`,
+              !i.agrees ? "No" : i.tests.seen || i.tests.not_shared ? "Yes" : "Yes, but a weak test"])),
+          el("p", { class: "pm-footnote", text: "A weak test is one that noise alone could have passed, because no effect was predicted or its interval reached zero." })));
       }
     }
     root.appendChild(pmCard("pm-s3-title", "Coverage", "Costs the model does not price well",

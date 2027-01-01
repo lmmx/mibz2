@@ -2881,7 +2881,7 @@ The format keeps four invariants explicit:
 
 ## Generated evidence summary (no-JavaScript fallback)
 
-Generated deterministically from pinned versioned artifacts against **v0.5.42** (`b5154189`, inputs digest `b977076dbe19`). **Status:** 17 of 17 registered cost-map prices (v0.5.35) are invalidated on `HEAD` and 0 could not be checked; the v0.5.24 ideal-parts oracle receipt is `stale`.
+Generated deterministically from pinned versioned artifacts against **v0.5.42** (`382b6d85`, inputs digest `0da55eea150a`). **Status:** 17 of 17 registered cost-map prices (v0.5.35) are invalidated on `HEAD` and 0 could not be checked; the v0.5.24 ideal-parts oracle receipt is `stale`.
 
 ### Latest measured release: v0.5.42
 
@@ -2898,15 +2898,17 @@ Measured 2026-12-31 on an i9-10900K, Wikidata. The same sampling of v0.5.33 agre
 
 Two files from another Wikidata dump were predicted before they were timed. The mean absolute error was **9.0%** and the worst 20.6%. Assuming the same speed for every file gives 39.7%. Signed bias was -9.0% (prediction minus observation). Same machine, day and release.
 
-A second model replays how each route shares its blocks among threads, instead of dividing processor time. Its predictions for three more files are frozen and **not yet measured**.
+A second model replays how each route shares its blocks among threads, instead of dividing processor time. On three more files at 2 to 20 threads its bias was +0.3%, its mean absolute error **4.2%** and its worst 27.4%. At ten threads its mean error was 2.2%, where dividing processor time gave 13.0%. Verdict under the rule written before the run: PARTIAL.
 
 Costs it does not price well:
 
 - Starting and ending a call: Fitted to two files as 4 to 6 ms a call. What it is made of is unknown.
-- A block the fast kernel refuses: Fitted to one file's eleven such blocks. Not measured on its own.
+- A block the fast kernel refuses: Fitted to one file's eleven such blocks. Letting 16 of c00's through gained 14 to 16 ms on two routes, where about 10 was predicted.
+- Threads slowing each other down: Taken as a straight line from one thread to ten. Measured with copies of one decode, two cost no more than one and ten cost 1.59 times.
+- The calling thread of the in-memory reader: Extra work there costs 11.5 ms where 4.6 was predicted. Unexplained.
 - Memory shared between a slow block and its neighbours: Not in the model.
 - Copying and fresh memory in decode\_parallel below ten threads: Not in the model.
-- One requested worker: Runs an older kernel, whose price is borrowed from an earlier release's run.
+- One requested worker: Runs an older kernel, whose price is borrowed from an earlier release's run. Predictions were 31% too slow on average.
 
 No reviewed predictive account matches this checkout. Older measurements remain historical.
 
