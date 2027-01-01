@@ -234,3 +234,22 @@ successfully. [Statuses](results/pressure-trace.txt). This separates
 reservation pressure from resident memory. A successful try_reserve_exact
 can still starve the next block. Neither a later shrink nor a fallible
 fallback on the initial request solves it.
+
+### Did R remove the intended writes?
+
+The [counts](results/Rcount.txt) come from a separate instrumented copy.
+On the first x1 decode, 232 resize calls extend scratch by 170,095,304
+bytes. On each recycled call the same count extends it by **904,956**
+bytes, down 99.47%. This confirms the intended change in initialized
+lengths. It does not measure DRAM traffic. R's first recycled call
+succeeds on 28 speculative reservations, then does none on the next two.
+No exact tail plans run on x1. On r4, by contrast, the shrink policy
+trims output to 31,457,280 bytes each time. R issues 25, 40, then 40
+successful speculative reservations, despite no change in output size.
+These timings overlap the library tests and are diagnostic only.
+
+The timings in R.csv ended at 11:41:16 UTC, before the count, pressure
+sweep and full pinned library check. The short directed tail tests
+during R used CPU 4 while x1 timing used CPU 2. All comparisons here
+are sensitive to shared-host noise. No timing rows were dropped
+on the basis of pair order, warmup or run speed.
