@@ -1,0 +1,30 @@
+Fri Jan  1 13:49:07 UTC 2027
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+binary: rustc
+commit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67
+commit-date: 2026-10-13
+host: x86_64-unknown-linux-gnu
+release: 1.99.1
+LLVM version: 23.1.1
+Linux 6.18.64 x86_64
+GNU objdump (GNU Binutils for Debian) 2.44
+Cpus_allowed_list:	0-4
+400000 100000
+17179869184
+tsc
+CPU(s):                                  5
+On-line CPU(s) list:                     0-4
+Model name:                              INTEL(R) XEON(R) PLATINUM 8573C
+Thread(s) per core:                      1
+Socket(s):                               1
+Hypervisor vendor:                       KVM
+L1d cache:                               144 KiB (3 instances)
+L1i cache:                               96 KiB (3 instances)
+L2 cache:                                6 MiB (3 instances)
+L3 cache:                                260 MiB (1 instance)
+Vulnerability L1tf:                      Not affected
+09f379a12106bffd93d2fdc5548658879623b2a7539a11fdf4e53f5c63558891  lookup.rs
+08019b13183bc6cd2be3c6b95ea8022839715fe02aec5fc7fbb43aac0bdcf9bb  query.rs
+6ff6cf904f42288f12d1e949c1f0c788afcfb8e562ddcc1688609a5e52c7ab43  geometry.rs
+815b40c257781fa2c035de12c6ef4cf4ae1b5e79370cdecbfedbbce0433b9c2b  diagnostic.sh
+cd383920cbcf852865d60e837f6ca4a4088bc69a8e595dd88afda16bd05a9b00  questions.sh

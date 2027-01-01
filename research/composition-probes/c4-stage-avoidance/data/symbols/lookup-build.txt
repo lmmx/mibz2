@@ -1,0 +1,16 @@
++ rustc +1.99.1 --edition 2021 -D warnings -C codegen-units=1 -C opt-level=3 -C lto=fat -C debuginfo=line-tables-only lookup.rs -o /workspace/pricelab/lookup-D
++ sha256sum /workspace/pricelab/lookup-D
+8378bdd2656829a17991e252405b3e9e3a75dd22d77df1d77441b786ebc4a206  /workspace/pricelab/lookup-D
++ objdump -d -C -Mintel /workspace/pricelab/lookup-D
++ awk '/^[[:xdigit:]]+ <lookup::sweep[^>]*>:/ { f=1 } !NF { f=0 } f'
++ sed 's/[[:space:]]*$//'
+++ grep -c '<lookup::sweep.*>:$' /workspace/cross/research/composition-probes/c4-stage-avoidance/data/loop-D.asm
++ test 0 -eq 2
++ rustc +1.99.1 --edition 2021 -D warnings -C codegen-units=1 -C opt-level=3 -C lto=fat -C debuginfo=line-tables-only -C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp lookup.rs -o /workspace/pricelab/lookup-J
++ sha256sum /workspace/pricelab/lookup-J
+8e94150bb24efc9efe5e1582fc8d2f662ceb1a52092300217486aa0bccb34f95  /workspace/pricelab/lookup-J
++ objdump -d -C -Mintel /workspace/pricelab/lookup-J
++ sed 's/[[:space:]]*$//'
++ awk '/^[[:xdigit:]]+ <lookup::sweep[^>]*>:/ { f=1 } !NF { f=0 } f'
+++ grep -c '<lookup::sweep.*>:$' /workspace/cross/research/composition-probes/c4-stage-avoidance/data/loop-J.asm
++ test 0 -eq 2

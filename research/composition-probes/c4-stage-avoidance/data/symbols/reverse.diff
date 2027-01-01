@@ -1,0 +1,5 @@
+--- diagnostic.sh
++++ first-symbols.sh
+@@ -25 +25 @@
+-    objdump -d -C -Mintel "$W/lookup-$label" | awk '/^[[:xdigit:]]+ <lookup::sweep.*>:/ { f=1 } !NF { f=0 } f' | sed 's/[[:space:]]*$//' > "$D/loop-$label.asm"
++    objdump -d -C -Mintel "$W/lookup-$label" | awk '/^[[:xdigit:]]+ <lookup::sweep[^>]*>:/ { f=1 } !NF { f=0 } f' | sed 's/[[:space:]]*$//' > "$D/loop-$label.asm"

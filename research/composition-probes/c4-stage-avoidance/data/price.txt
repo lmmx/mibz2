@@ -1,0 +1,12 @@
+corpus=wikidata-x4 m=105473568 crossings=19523844 strips=3017812 groups=1472040 steps=44853044 pairs=2124620 peak_pairs=4181 max_occ=145852 miss20=12 miss19=0 sparse_ratio=1.286177841661666 page_ratio=4.570329712805845
+corpus=wikidata m=26368392 crossings=4880961 strips=754453 groups=368010 steps=11213261 pairs=531155 peak_pairs=4181 max_occ=145852 miss20=3 miss19=0 sparse_ratio=1.286177841661666 page_ratio=4.570329712805845
+corpus=wikidata-h06 m=27896313 crossings=6296086 strips=435712 groups=403617 steps=6347922 pairs=536648 peak_pairs=4666 max_occ=141998 miss20=93 miss19=0 sparse_ratio=1.1809301442607418 page_ratio=2.896679236993373
+Required 200.926566 core ms raw / 240.371535 adjusted. Chase 6.591869 cyc/visit. LONG reserve 61.954145 ms.
+separate favourable blocks 928 pool 436.8922 replaced for 217.2480, save 219.6442, spare -104.6639 Mcy, limit H 1.6665, walk 5.7545 cyc
+separate planning blocks 928 pool 436.8922 replaced for 296.0744, save 140.8178, spare -502.7033 Mcy, limit H -3.2078, walk 3.5702 cyc
+moved favourable blocks 928 pool 436.8922 replaced for 191.7609, save 245.1313, spare 24.0348 Mcy, limit H 4.5359, walk 6.8197 cyc
+moved planning blocks 928 pool 436.8922 replaced for 266.7209, save 170.1713, spare -354.4808 Mcy, limit H 0.0968, walk 4.2310 cyc
+cap20 favourable blocks 916 pool 427.3655 replaced for 187.7861, save 239.5794, spare -4.0000 Mcy, limit H 3.9096, walk 6.5531 cyc
+cap20 planning blocks 916 pool 427.3655 replaced for 261.3508, save 166.0147, spare -375.4701 Mcy, limit H -0.4894, walk 3.9516 cyc
+cap19 favourable blocks 928 pool 436.8922 replaced for 191.7609, save 245.1313, spare 24.0348 Mcy, limit H 4.5359, walk 6.8197 cyc
+cap19 planning blocks 928 pool 436.8922 replaced for 266.7209, save 170.1713, spare -354.4808 Mcy, limit H 0.0968, walk 4.2310 cyc

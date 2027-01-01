@@ -1,0 +1,7 @@
+wikidata-x4-J 928 groups=1472040 steps=44853044 crossings=19523844 area=729717080 pairs=2124620
+wikidata-x4-D 928 groups=1472040 steps=44853044 crossings=19523844 area=729717080 pairs=2124620
+wikidata-D 232 groups=368010 steps=11213261 crossings=4880961 area=182429270 pairs=531155
+wikidata-J 232 groups=368010 steps=11213261 crossings=4880961 area=182429270 pairs=531155
+wikidata-h06-D 136 groups=403617 steps=6347922 crossings=6296086 area=94495413 pairs=536648
+wikidata-h06-J 136 groups=403617 steps=6347922 crossings=6296086 area=94495413 pairs=536648
+Full agreement across layouts and copies, checked against released geometry and reference output.
