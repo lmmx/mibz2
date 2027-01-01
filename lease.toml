@@ -1,0 +1,13 @@
+id = "decoder-composition--high-expansion-i9"
+holder = "claude-code"
+instance = "0d2392ad697a3b91"
+session = "7e9078c47949"
+claimed_at = "2027-01-01T13:14:26+00:00"
+expires = "2027-01-01T21:14:26+00:00"
+owned_paths = ["research/composition-probes/high-expansion-i9/"]
+mechanisms = ["high-expansion-i9-comparison"]
+programmes = ["decoder-composition"]
+question = "Does checking a high-expansion block's CRC from its runs and expanding it straight into the caller's buffer, with decode at one worker, clear the production policy on the i9?"
+checkpoint = "claude/project-thread-joqqcm"
+base = "ba2d6e67ab9f362c52b5d8911000ed281efe24a3"
+released = false
