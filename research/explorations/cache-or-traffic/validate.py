@@ -36,6 +36,7 @@ def main() -> None:
             print(f"threads started later are counted: {share}", flush=True)
             if share != "null" and not 0.9 < float(share) < 1.1:
                 raise SystemExit("the counters miss the decoder's threads")
+            run.cover(exe, work / "beside.log")
             for arm, how in run.PLAN["arms"].items():
                 row = run.cell(exe, {"trial": path}, arm, "trial", hashes, work / "beside.log")
                 if how["kind"] and not row["beside_alive"]:

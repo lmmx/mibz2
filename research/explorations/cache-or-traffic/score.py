@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """The frozen scoring of the cache-or-traffic run (README.md, "What the run decides"): score.py RUN_FOLDER"""
+import functools
 import json
 import random
 import statistics
@@ -9,7 +10,7 @@ from pathlib import Path
 PLAN = json.loads((Path(__file__).resolve().parent / "plan.json").read_text())
 DRAWS = 4000
 ARMS = PLAN["arms"]
-COUNTS = ("reads", "writes", "l3_hit", "l3_miss")
+COUNTS = ("reads", "writes", "l3_hit", "l3_miss", "beside_miss")
 
 
 def interval(rounds: list[int], value) -> list[float]:
@@ -29,8 +30,25 @@ def at(points: list[tuple[float, float]], x: float) -> float | None:
     return p[-1][1]
 
 
+def covers(rows: list[dict]) -> dict[int, float]:
+    """by round: what the holders' own miss count sees of what a holder too large for the cache reads from memory"""
+    got: dict = {}
+    for r in rows:
+        if r["round"] in got or any(r["probe"][n] is None for n in COUNTS) or not r["probe"]["reads"]:
+            raise SystemExit(f"VOID: round {r['round']}: the holders' miss count was checked twice, or could not be")
+        got[r["round"]] = min(1.0, 64 * r["probe"]["beside_miss"] / r["probe"]["reads"])
+    return got
+
+
 def cells(rows: list[dict]) -> tuple[dict, list[int]]:
     """each arm's processor time, shared-cache misses a call and machine traffic in GB/s, by file and round"""
+    cover = covers([r for r in rows if r["arm"] == "cover"])
+    if not cover or statistics.mean(cover.values()) < PLAN["least_cover"]:
+        raise SystemExit("VOID: the holders' miss count sees too little of what they read from memory")
+    rows = [r for r in rows if r["arm"] != "cover"]
+    if set(cover) != {r["round"] for r in rows}:
+        raise SystemExit("VOID: a round lacks the check of the holders' miss count")
+    seen = statistics.mean(cover.values())
     got: dict = {}
     for r in rows:
         k = (r["arm"], r["file"])
@@ -46,7 +64,8 @@ def cells(rows: list[dict]) -> tuple[dict, list[int]]:
         ms = sum(c["ms"] for c in r["calls"])
         got[k][r["round"]] = {
             "cpu": statistics.median(c["cpu"] for c in r["calls"]), "miss": statistics.mean(c["l3_miss"] for c in r["calls"]),
-            "traffic": sum(c["reads"] + c["writes"] for c in r["calls"]) / ms / 1e6, "probe": (r["probe"]["reads"] + r["probe"]["writes"]) / r["probe"]["ms"] / 1e6}
+            "traffic": sum(c["reads"] + c["writes"] for c in r["calls"]) / ms / 1e6, "beside": 64 * sum(c["beside_miss"] for c in r["calls"]) / ms / 1e6 / seen,
+            "probe": (r["probe"]["reads"] + r["probe"]["writes"]) / r["probe"]["ms"] / 1e6}
     rounds = sorted({r["round"] for r in rows})
     if set(got) != {(a, f) for a in ARMS for f in PLAN["files"]} or any(sorted(v) != rounds for v in got.values()):
         raise SystemExit("VOID: a round lacks a cell")
@@ -68,12 +87,30 @@ def file_score(got: dict, rounds: list[int], file: str) -> dict:
     def rise(arm, rs):
         return mean(arm, "cpu", rs) / mean("alone", "cpu", rs) - 1
 
-    def matched(kind, by, of, rs):
-        """`of` where the `kind` arms have as much of `by` as the decode gives, over what the decode gives of it"""
-        arms = ["alone", *(a for a, how in ARMS.items() if how["kind"] == kind)]
-        value = (lambda a: rise(a, rs)) if of == "rise" else lambda a: mean(a, of, rs) - mean("alone", of, rs)
-        got_ = at([(mean(a, by, rs), value(a)) for a in arms], mean("decode", by, rs))
-        return None if got_ is None or value("decode") <= 0 else got_ / value("decode")
+    def level(kind, by, value, rs):
+        """`value` of the `kind` arms where they have as much of `by` as the decode gives"""
+        return at([(mean(a, by, rs), value(a)) for a in ["alone", *(a for a, how in ARMS.items() if how["kind"] == kind)]], mean("decode", by, rs))
+
+    def added(what, rs):
+        return lambda a: mean(a, what, rs) - mean("alone", what, rs)
+
+    def parts(rs):
+        return once(tuple(rs)) or {}
+
+    @functools.cache  # (`interval` gives every quantity the same draws)
+    def once(rs):
+        """each half's share of the decode's rise as measured, what leaks into it, and the share with the leaks taken out"""
+        whole, moved, missed = rise("decode", rs), added("traffic", rs)("decode"), added("miss", rs)("decode")
+        if min(whole - 0.01, moved, missed) <= 0:
+            return None
+        hold, move = (None if x is None else x / whole for x in (level("hold", "miss", lambda a: rise(a, rs), rs), level("move", "traffic", lambda a: rise(a, rs), rs)))
+        back, took = level("hold", "miss", lambda a: mean(a, "beside", rs), rs), level("move", "traffic", added("miss", rs), rs)
+        out = {"hold": hold, "move": move, "small_hold": max(0.0, rise("hold 1", rs) / whole), "hold_refetch": None if back is None else max(0.0, back) / moved, "move_misses": None if took is None else max(0.0, took) / missed,
+               "hold_traffic_all": None if hold is None else level("hold", "miss", added("traffic", rs), rs) / moved}
+        # (the other half's share as measured, which is the larger one, so both err towards not telling the two apart)
+        out["cache"] = None if hold is None or move is None else hold - out["small_hold"] - out["hold_refetch"] * max(0.0, move)
+        out["traffic"] = None if hold is None or move is None else move - out["move_misses"] * max(0.0, hold)
+        return out
 
     def both(value):
         v = value(rounds)
@@ -89,12 +126,15 @@ def file_score(got: dict, rounds: list[int], file: str) -> dict:
         ends = interval(rounds, draw)
         return None if len(missing) > 0.025 * DRAWS else {"value": v, "interval": ends}
 
-    idle = mean("alone", "probe", rounds)
-    c = {"file": file, "arms": {a: {w: mean(a, w, rounds) for w in ("cpu", "miss", "traffic", "probe")} | {"rise": both(lambda rs: rise(a, rs))} for a in ARMS},  # noqa: B023
-         "cache": both(lambda rs: matched("hold", "miss", "rise", rs)), "traffic": both(lambda rs: matched("move", "traffic", "rise", rs)),
-         "small_hold": both(lambda rs: rise("hold 1", rs) / rise("decode", rs) if rise("decode", rs) > 0.01 else None),
-         "move_misses": both(lambda rs: matched("move", "traffic", "miss", rs)),
-         "hold_traffic": max(mean(a, "probe", rounds) for a, how in ARMS.items() if how["kind"] == "hold") - idle}
+    def sides(kind, by):
+        x = mean("decode", by, rounds)
+        arms = sorted((mean(a, by, rounds), a) for a in ["alone", *(a for a, how in ARMS.items() if how["kind"] == kind)])
+        return [max((v, a) for v, a in arms if v <= x)[1] if arms[0][0] <= x else None, min((v, a) for v, a in arms if v >= x)[1] if arms[-1][0] >= x else None]
+
+    part = {n: both(lambda rs: parts(rs).get(n)) for n in ("cache", "traffic", "hold", "move", "small_hold", "hold_refetch", "move_misses", "hold_traffic_all")}  # noqa: B023
+    before = both(lambda rs: level("hold", "miss", added("probe", rs), rs))
+    c = {"file": file, "arms": {a: {w: mean(a, w, rounds) for w in ("cpu", "miss", "traffic", "beside", "probe")} | {"rise": both(lambda rs: rise(a, rs))} for a in ARMS},  # noqa: B023
+         **part, "hold_traffic": before, "between": {"hold": sides("hold", "miss"), "move": sides("move", "traffic")}}
     return c | {"which": which(c)}
 
 
@@ -102,17 +142,19 @@ def which(c: dict) -> str:
     least, most = PLAN["bounds"]
     if c["arms"]["decode"]["rise"]["interval"][0] <= PLAN["least_rise_pct"] / 100:
         return "NOT REPRODUCED"
-    # each half stands only if its neighbour loads its own resource and not the other
-    cache = c["cache"] if c["hold_traffic"] <= PLAN["hold_traffic_gb_s"] and c["small_hold"] and c["small_hold"]["interval"][1] <= least else None
-    traffic = c["traffic"] if c["move_misses"] and c["move_misses"]["interval"][1] <= least else None
-    if cache is None or traffic is None:
-        return "NOT SEPARATED: " + " and ".join(n for n, x in (("cache", cache), ("traffic", traffic)) if x is None)
-    enough = [n for n, x in (("CACHE SPACE", cache), ("TRAFFIC", traffic)) if x["interval"][0] >= most]
+
+    def small(name, most_=least):
+        return c[name] is not None and c[name]["interval"][1] <= most_
+    # each half stands only if its neighbour loads its own resource and not much of the other
+    apart = {"cache": c["hold"] is not None and small("hold_traffic", PLAN["hold_traffic_gb_s"]) and small("small_hold") and small("hold_refetch"), "traffic": c["move"] is not None and small("move_misses")}
+    if not all(apart.values()) or c["cache"] is None or c["traffic"] is None:
+        return "NOT SEPARATED: " + (" and ".join(n for n, ok in apart.items() if not ok) or "cache and traffic")
+    enough = [n for n, k in (("CACHE SPACE", "cache"), ("TRAFFIC", "traffic")) if c[k]["interval"][0] >= most]
     if len(enough) == 2:
         return "EITHER IS ENOUGH"
     if enough:
         return enough[0]
-    return "NEITHER ALONE" if max(cache["interval"][1], traffic["interval"][1]) <= least else "NOT TOLD APART"
+    return "NEITHER ALONE" if max(c["cache"]["interval"][1], c["traffic"]["interval"][1]) <= least else "NOT TOLD APART"
 
 
 def report(s: dict) -> str:
@@ -126,9 +168,12 @@ def report(s: dict) -> str:
     for c in s["cells"]:
         t += ["", f"{c['file']}: {c['which']}"]
         for a, v in c["arms"].items():
-            t.append(f"  {a:8} {v['cpu']:7.1f} ms of processor time, {pct(v['rise'])} over alone; {v['miss'] / 1e6:6.2f} million shared-cache misses, {v['traffic']:5.1f} GB/s in all, {v['probe']:5.1f} GB/s before it starts")
-        t += [f"  of the decode's rise: {pct(c['cache'], '')} at its misses, by holding cache; {pct(c['traffic'], '')} at its traffic, by moving memory",
-              f"  checks: the holders move {c['hold_traffic']:.2f} GB/s at most; 1 MiB held gives {pct(c['small_hold'], '')} of the rise; the movers give {pct(c['move_misses'], '')} of the decode's added misses"]
+            t.append(f"  {a:8} {v['cpu']:7.1f} ms of processor time, {pct(v['rise'])} over alone; {v['miss'] / 1e6:6.2f} million shared-cache misses, {v['traffic']:5.1f} GB/s in all, {v['beside']:5.1f} of it read by the neighbour, {v['probe']:5.1f} GB/s before it starts")
+        lies = {k: " and ".join(str(x) for x in v) for k, v in c["between"].items()}
+        t += [f"  of the decode's rise, with the leaks taken out: cache space {pct(c['cache'], '')}, traffic {pct(c['traffic'], '')}",
+              f"  as measured: holding cache {pct(c['hold'], '')} at the decode's misses (between {lies['hold']}), moving memory {pct(c['move'], '')} at its traffic (between {lies['move']})",
+              f"  leaks: 1 MiB held gives {pct(c['small_hold'], '')} of the rise; the holders fetch back {pct(c['hold_refetch'], '')} of the decode's added traffic; the movers give {pct(c['move_misses'], '')} of its added misses",
+              f"  the whole machine's added traffic at the holders' match is {pct(c['hold_traffic_all'], '')} of the decode's, the measured decode's own included"]
     return "\n".join(t) + "\n"
 
 

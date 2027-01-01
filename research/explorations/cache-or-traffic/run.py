@@ -79,6 +79,22 @@ class Beside:
             self.proc.wait()
 
 
+def measured(*command) -> list[dict]:
+    env = os.environ | {"BESIDE_CPUS": ",".join(map(str, PLAN["beside_cpus"]))}
+    return [json.loads(x) for x in shared.sh("taskset", "-c", PLAN["cpus"], *command, env=env).splitlines()]
+
+
+def cover(exe: Path, log: Path) -> dict:
+    """a holder of far more than the cache has, by itself: how much of what it reads from memory its own miss count sees"""
+    with Beside([str(exe), "hold", str(len(PLAN["beside_cpus"])), str(1024 * PLAN["cover_mib"])], log):
+        probe = measured(exe, "probe", PLAN["probe_ms"])[0]
+    if PLAN.get("rehearsal"):
+        probe |= {"reads": 64_000_000, "writes": 0, "l3_hit": 0, "l3_miss": 0, "beside_miss": 900_000}
+    if any(probe[n] is None for n in score.COUNTS):
+        raise SystemExit("VOID: a counter is missing")
+    return {"arm": "cover", "probe": probe}
+
+
 def cell(exe: Path, paths: dict[str, Path], arm: str, file: str, hashes: dict, log: Path) -> dict:
     how, threads = PLAN["arms"][arm], str(len(PLAN["beside_cpus"]))
 
@@ -88,8 +104,8 @@ def cell(exe: Path, paths: dict[str, Path], arm: str, file: str, hashes: dict, l
 
     beside = {None: None, "decode": decode(1_000_000), "hold": [str(exe), "hold", threads, str(1024 * how["dose"])], "move": [str(exe), "move", threads, str(1000 * how["dose"])]}[how["kind"]]
     with Beside(beside, log) as b:
-        probe = json.loads(shared.sh("taskset", "-c", PLAN["cpus"], exe, "probe", PLAN["probe_ms"]))
-        calls = [json.loads(x) for x in shared.sh("taskset", "-c", PLAN["cpus"], *decode(PLAN["calls"])).splitlines()]
+        probe = measured(exe, "probe", PLAN["probe_ms"])[0]
+        calls = measured(*decode(PLAN["calls"]))
         row = {"arm": arm, "file": file, "probe": probe, "calls": calls, **b.report()}
     if {c["hash"] for c in calls} != {hashes.setdefault(file, calls[0]["hash"])}:
         raise SystemExit(f"VOID: {arm} {file}: an output differs")
@@ -109,7 +125,7 @@ def invent(row: dict, how: dict) -> None:
     other = 8 if how["kind"] == "decode" else 0
     for c in (row["probe"], *row["calls"]):
         own = 0 if c is row["probe"] else 6
-        c |= {"reads": int((own + move + other) * c["ms"] * 7e5), "writes": int((own + move + other) * c["ms"] * 3e5), "l3_hit": 1, "l3_miss": int(1e6 * (1 + hold / 4 + other / 4))}
+        c |= {"reads": int((own + move + other) * c["ms"] * 7e5), "writes": int((own + move + other) * c["ms"] * 3e5), "l3_hit": 1, "l3_miss": int(1e6 * (1 + hold / 4 + other / 4)), "beside_miss": int((move + other) * c["ms"] * 1e4)}
 
 
 def rehearse() -> None:
@@ -142,6 +158,7 @@ def main() -> None:
     hashes: dict = {}
     with open(a.out / "rows.jsonl", "w") as out:
         for r in range(a.rounds):
+            out.write(json.dumps({"round": r, **cover(exe, a.out / "beside.log")}) + "\n")
             at = r * 7 % len(jobs)
             for x, f in (jobs[at:] + jobs[:at])[:: 1 if r % 2 == 0 else -1]:
                 out.write(json.dumps({"round": r, **cell(exe, paths, x, f, hashes, a.out / "beside.log")}) + "\n")

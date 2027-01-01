@@ -26,5 +26,7 @@
  "least_busy": 4.2,
  "least_rise_pct": 5.0,
  "hold_traffic_gb_s": 2.0,
+ "cover_mib": 64,
+ "least_cover": 0.5,
  "bounds": [0.3333, 0.6667]
 }
