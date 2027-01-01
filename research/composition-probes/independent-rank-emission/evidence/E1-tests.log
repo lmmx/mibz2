@@ -1,0 +1,294 @@
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+binary: rustc
+commit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67
+commit-date: 2026-10-13
+host: x86_64-unknown-linux-gnu
+release: 1.99.1
+LLVM version: 23.1.1
+    Checking mibz2 v0.5.42 (SCRATCH/E1-test)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.45s
+    Checking mibz2 v0.5.42 (SCRATCH/E1-test)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.80s
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling shlex v2.0.1
+   Compiling libm v0.2.16
+   Compiling find-msvc-tools v0.1.15
+   Compiling cc v1.10.0
+   Compiling thiserror v2.0.21
+   Compiling pkg-config v0.3.34
+   Compiling syn v3.0.9
+   Compiling bzip2-sys v0.1.13+1.0.8
+   Compiling libc v0.2.191
+   Compiling fearless_simd v1.2.0
+   Compiling thiserror-impl v2.0.21
+   Compiling bytemuck v1.25.2
+   Compiling bzip2 v0.4.4
+   Compiling pbz2-core v0.2.0
+   Compiling pbz2 v0.2.0
+   Compiling mibz2 v0.5.42 (SCRATCH/E1-test)
+    Finished `test` profile [optimized] target(s) in 7m 08s
+     Running unittests src/lib.rs (target/debug/deps/mibz2-3d379ca03cc900d6)
+
+running 205 tests
+test open::allocation_tests::open_and_fallback_routes_preserve_the_table_history ... ok
+test open::allocation_tests::miri_words_lie_over_a_symbol_buffer_that_was_set ... ok
+test open::b5::miri_open_kernel_small_columns ... ok
+test open::b5::open_cells_gate_edges ... ok
+test open::b5::queues_fit_in_out_on_full_blocks ... ok
+test open::b5::open_cells_admits_on_lazy_cells_count_gates ... ok
+test open::b5::scratch_search ... ignored
+test open::b5::arbitrary_columns_through_one_kernel ... ok
+test open::b5::every_small_column_at_every_row ... ok
+test open::b5::worst_case_scratch_per_row ... ok
+test open::b5::stress_streams_decode_exactly ... ok
+test open::checks::capped_runs_and_shifted_marks ... ok
+test open::checks::dictionary_reuse_matches_each_blocks_plain_inverse ... ok
+test open::checks::emit_matches_reference ... ok
+test open::checks::full_block_reserves_spelling_once ... ok
+test open::checks::full_nonzero_tail_links_to_its_overflow_chunk ... ok
+test open::checks::long_inline_slot_keeps_both_offsets ... ok
+test open::checks::maximum_band_fields_decode_independently ... ok
+test open::checks::miri_slot8_default_a6a_parity_and_batch_straddle_mark ... ok
+test open::checks::records_injective_guards_the_slot8_pass ... ok
+test open::checks::residual_segments_on_short_cycles ... ok
+test open::checks::slot8_matches_generic_pass_across_edges ... ok
+test open::checks::strip_prefix_stops_at_dense_cap ... ok
+test open::checks::thin_and_thick_sum_to_each_symbols_prefix ... ok
+test open::checks::two_ended_emission_meets_on_odd_even_and_singleton_cycles ... ok
+test open::checks::all_port_arrows ... ok
+test open::dense::dense_band_gate_edges ... ok
+test open::dense::cap_is_exact_and_refusal_leaves_no_state ... ok
+test open::dense::refusal_is_sticky_in_the_queues ... ok
+test open::dense::route_census_matches_v0517_across_corpora ... ok
+test open::dense::within_cap_matches_construction_and_skips_first_pass ... ok
+test open::direct_spell_tests::miri_clmul_detect_rle1_boundaries ... ok
+test open::direct_spell_tests::miri_runs_reuse_resets_injective_flag ... ok
+test open::direct_spell_tests::miri_slot8_avx2_and_injective_boundaries ... ok
+test open::direct_spell_tests::miri_spell_codes_until_long_exact_even_and_odd_slices ... ok
+test open::direct_spell_tests::miri_spell_inline_long_boundaries_and_bailout ... ok
+test open::direct_spell_tests::page_settlement_seams_expansion_and_crc_parity ... ok
+test open::direct_spell_tests::placed_contiguous_direct_spell_all_arms_exact_and_malformed ... ok
+test open::direct_spell_tests::worker_kernel_stack_large_open_block_parity ... ok
+test open::endpoint::out_scratch_flat::kernels_choose_the_elimination::scalar_kernels_take_the_scalar_elimination ... ok
+test open::endpoint::out_scratch_flat::narrow_tests::atlas_elim_bm8_tight_tape_and_widths ... ok
+test open::endpoint::out_scratch_flat::narrow_tests::eliminate_narrow_matches_the_general_loop_at_block_sizes ... ok
+test open::endpoint::out_scratch_flat::narrow_tests::miri_construction_keeps_invariant_i ... ok
+test open::endpoint::out_scratch_flat::narrow_tests::miri_eliminate_narrow_matches_the_general_loop ... ok
+test open::endpoint::out_scratch_flat::narrow_tests::miri_eliminate_narrow_refuses_rows_the_lists_lack ... ok
+test open::endpoint::out_scratch_flat::narrow_tests::miri_eliminate_plain_takes_the_register_chain_kernel ... ok
+test open::endpoint::out_scratch_flat::narrow_tests::miri_narrow_sound_refuses_an_arena_outside_i ... ok
+test open::endpoint::out_scratch_flat::retained::tests::miri_positioned_links_are_sound ... ok
+test open::endpoint::out_scratch_flat::retained::tests::miri_retained_link_and_tape_bounds ... ok
+test open::endpoint::out_scratch_flat::retained::tests::positioned_stale_ids_are_refused ... ok
+test open::endpoint::out_scratch_flat::retained::tests::retained_generated_orders ... ok
+test open::endpoint::out_scratch_flat::retained::tests::retained_narrow_boundary_and_refusals ... ok
+test open::endpoint::out_scratch_flat::retained::tests::retained_stale_image_id_is_refused - should panic ... ok
+test open::endpoint::tests::bottom_coordinates_at_odd_and_even_meetings ... ok
+test open::endpoint::tests::dictionary_collisions_compare_complete_spellings ... ok
+test open::endpoint::tests::graded_word_lengths_across_saturation ... ok
+test open::endpoint::tests::popping_a_tail_relinks_only_its_side ... ok
+test open::endpoint::tests::prefix15_crosses_into_memoized_spelling ... ok
+test open::endpoint::tests::short_rules_keep_all_fifteen_high_bytes ... ok
+test open::interval_rle::scan_long_word_flags_tests::scan_long_word_flags_matches_naive_oracle ... ok
+test open::lanes::tests::invalid_edges_fall_back_and_untag ... ok
+test open::b5::wide_links_on_full_blocks ... ok
+test open::b5::queues_in_out_overflow_and_epochs ... ok
+test open::lanes::tests::long_word_slab_boundaries_and_multi_slab_words ... ok
+test open::lanes::tests::miri_forward_anchor_lanes ... ok
+test open::lanes::tests::lanes_on_periodic_and_full_blocks ... ok
+test open::lanes::tests::lanes_match_the_plain_inverse ... ok
+test open::mux::regions_live_before_their_last_read ... ignored, white-box: the poison hooks are in the stock construction, which the out-scratch-flat path does not run
+test open::mux::order_in_edges_costs_nothing_on_full_blocks ... ok
+test open::out_tail_tour::program::checks::direct_page_and_exact_tail ... ok
+test open::out_tail_tour::program::checks::disjoint_page_order_and_overflow_tile ... ok
+test open::out_tail_tour::const_bits_chase_tests::miri_const_bits_chase_matches_v2_fast ... ok
+test open::out_tail_tour::program::checks::miri_codes_in_frames_finish_like_codes_in_one_buffer ... ok
+test open::out_tail_tour::program::checks::miri_reject_a_disconnected_primary_cycle ... ok
+test open::out_tail_tour::program::checks::size_the_tape_independently_of_the_construction_area ... ok
+test open::outq::tests::miri_outq_wire_and_wire_xor ... ok
+test open::outq::tests::wire_and_wire_xor_overflow_and_epoch_boundaries ... ok
+test open::outq::tests::wire_and_wire_xor_small_and_span_boundaries ... ok
+test open::retained_e2e_tests::retained_ranks_end_to_end_matches_plain ... ok
+test open::seq_routed_tests::checked_in_text_corpus_never_touches_open_cells ... ok
+test open::seq_routed_tests::mixed_stream_routes_both_and_stays_exact_without_stale_hint ... ok
+test open::seq_routed_tests::sym_open_compact_is_sym_open ... ok
+test open::seq_routed_tests::sym_open_exact_boundaries ... ok
+test open::seq_routed_tests::takes_open_exact_boundaries ... ok
+test open::out_tail_tour::program::checks::miri_a_claimed_destination_is_spelled_over_its_own_tape ... ok
+test open::mux::regions_dead_after_their_last_read ... ok
+test open::spirals::spiral_columns_contract_exactly ... ignored, white-box: the stock construction's spiral contraction, not on the out-scratch-flat path (its outputs: out_scratch_flat_exact_on_spiral_and_arbitrary_columns)
+test open::spirals::spirals_on_arbitrary_columns ... ignored, white-box: the stock construction's spiral contraction, not on the out-scratch-flat path (its outputs: out_scratch_flat_exact_on_spiral_and_arbitrary_columns)
+test open::spirals::spirals_on_every_small_column ... ignored, white-box: the stock construction's spiral contraction, not on the out-scratch-flat path (its outputs: out_scratch_flat_exact_on_spiral_and_arbitrary_columns)
+test open::spirals::width_certificate_edge ... ok
+test open::spirals::out_scratch_flat_exact_on_spiral_and_arbitrary_columns ... ok
+test open::spirals::off_cycle_thick_strip_is_exact ... ok
+test parallel::front_tests::front_stage_checks_the_primary_index_on_both_paths ... ok
+test parallel::front_tests::front_stage_takes_the_records_where_selected ... ok
+test parallel::lazy_as_tests::new_lazy_as_differs_from_new_in_the_kernel_alone ... ok
+test open::dense::dense_band_routes_and_decodes_exactly ... ok
+test parallel::channel_source_tests::views_are_the_input ... ok
+test parallel::plan_tests::decode_parallel_takes_the_direct_route_at_the_cell_only ... ok
+test parallel::plan_tests::decode_parallel_reaches_the_deferred_interval_tour ... ok
+test parallel::plan_tests::discovery_fails_closed_quota ... ok
+test parallel::plan_tests::discovery_fails_closed_topology ... ok
+test parallel::plan_tests::discovery_reads_the_machine_whatever_the_mask ... ok
+test parallel::plan_tests::eight_lazy_workers_unpinned_on_the_i9 ... ok
+test parallel::channel_source_tests::stream_decoder_seam_and_error_parity ... ok
+test parallel::plan_tests::lazy_letters_from_their_thread_count ... ok
+test parallel::plan_tests::direct_placement_keeps_the_measured_width ... ok
+test parallel::plan_tests::here_builds_the_general_plan ... ok
+test parallel::plan_tests::off_the_cells_the_affinity_and_quota_are_not_read ... ok
+test parallel::plan_tests::deferred_interval_tour_matches_the_bypass_on_damaged_streams ... ok
+test parallel::plan_tests::miri_deferred_tour_on_a_checked_in_stream ... ok
+test parallel::plan_tests::par_fused_pool_workers_matches_promoted_scope_and_fallbacks ... ok
+test parallel::plan_tests::the_cached_machine_is_the_machine_read_afresh ... ok
+test parallel::plan_tests::open_full_count_workers_keep_explicit_plans_and_windows ... ok
+test parallel::plan_tests::the_default_is_the_plan ... ok
+test parallel::plan_tests::the_low_trims ... ok
+test parallel::plan_tests::the_four_thread_cells_from_0_5_8 ... ok
+test parallel::plan_tests::the_policy ... ok
+test parallel::plan_tests::the_policy_here ... ok
+test parallel::plan_tests::the_service_default ... ok
+test parallel::plan_tests::the_shared_trim ... ok
+test parallel::plan_tests::the_six_thread_cells_from_0_5_7 ... ok
+test parallel::plan_tests::the_ten_core_exception ... ok
+test parallel::plan_tests::the_window ... ok
+test parallel::plan_tests::wikidata_x4_programs_accepted ... ignored, needs the Wikidata x4 corpus (MIBZ2_X4_CORPUS)
+test parallel::plan_tests::pinned_or_unpinned_on_the_i9 ... ok
+test parallel::plateau_tests::a_guard_dropped_by_a_panic_or_after_cancel ... ok
+test parallel::plan_tests::the_pinned_cells_on_the_i9 ... ok
+test parallel::plateau_tests::miri_the_job_queue ... ok
+test parallel::plateau_tests::miri_the_ready_ring ... ok
+test parallel::plateau_tests::lent_blocks_recycle_within_the_window ... ok
+test parallel::plateau_tests::output_assembly_across_boundaries ... ok
+test parallel::plateau_tests::run_only_high_expansion_bounded_by_worker_cap ... ok
+test parallel::plan_tests::masters_plan_everywhere_else ... ok
+test parallel::plateau_tests::worker_cap_cancel_wakes_and_exits_cleanly ... ok
+test parallel::plateau_tests::worker_cap_parks_on_worker_cv_and_wakes_on_cancel ... ok
+test parallel::service_tests::full_count_defaults_preserve_bytes_and_first_error ... ok
+test parallel::service_tests::miri_a_parked_service_worker_wakes_on_the_pop ... ok
+test parallel::service_tests::miri_a_team_taking_a_prepared_block_wakes_the_service ... ok
+test parallel::service_tests::miri_every_retirement_returns_its_buffers ... ok
+test parallel::service_tests::miri_service_core_hub ... ok
+test parallel::service_unwind_tests::a_blocked_writer_a_racing_cancel_and_a_drop ... ok
+test parallel::service_unwind_tests::a_parked_hub_wakes_on_the_failure ... ok
+test parallel::service_unwind_tests::every_outer_point_fails_the_decode_full_blocks ... ok
+test parallel::service_unwind_tests::every_outer_point_fails_the_decode_tiny_blocks ... ok
+test parallel::service_unwind_tests::miri_outer_after_job ... ok
+test parallel::service_unwind_tests::miri_outer_after_publish ... ok
+test parallel::service_unwind_tests::miri_outer_parked ... ok
+test parallel::plateau_tests::the_ready_cap_binds_without_deadlock ... ok
+test parallel::unwind_tests::a_run_panic_retires_the_current_and_held_prior_blocks ... ok
+test parallel::unwind_tests::a_run_panic_retires_the_current_and_next_blocks ... ok
+test parallel::unwind_tests::miri_run_panic_current ... ok
+test parallel::unwind_tests::miri_run_panic_current_and_held_prior ... ok
+test parallel::unwind_tests::miri_run_panic_current_and_next ... ok
+test parallel::unwind_tests::a_run_panic_retires_the_current_block ... ok
+test parallel::unwind_tests::the_tiny_blocks ... ok
+test parallel::unwind_tests::the_default_decoder_recovers_from_a_run_panic ... ok
+test placed::contiguous::budget::pooled_budget_tests::accepted_level_transitions_and_limit_refusal ... ok
+test placed::contiguous::budget::pooled_budget_tests::codes_that_get_no_frames_give_one_answer ... ok
+test parallel::plateau_tests::tiny_blocks_by_every_route ... ok
+test placed::contiguous::budget::pooled_budget_tests::dispatched_width_is_bounded_by_useful_work_and_request ... ok
+test parallel::plateau_tests::corrupt_streams_fail_as_before ... ok
+test placed::contiguous::budget::pooled_budget_tests::frame_input_lends_queues_then_codes_unless_refused ... ok
+test placed::contiguous::budget::pooled_budget_tests::empty_dense_and_fake_magics ... ok
+test placed::contiguous::budget::pooled_budget_tests::geometry_ignores_no_bad_offset_and_charges_local_spans ... ok
+test placed::contiguous::budget::pooled_budget_tests::refuse_after_writing_a_prefix_and_on_late_checksum_damage ... ok
+test placed::contiguous::budget::tests::a_limit_below_the_output_refuses_whole ... ok
+test placed::contiguous::budget::pooled_budget_tests::any_number_of_frames_gives_one_answer ... ok
+test placed::contiguous::budget::pooled_budget_tests::deterministic_differential_damage ... ok
+test placed::contiguous::budget::tests::an_estimate_below_the_output_grows_to_the_projection ... ok
+test placed::contiguous::budget::tests::matches_production_across_widths_and_levels ... ok
+test placed::contiguous::budget::tests::refuses_or_matches_on_malformed_input ... ok
+test placed::contiguous::frames::tests::miri_a_frame_has_one_holder_and_the_latest_dead_goes_first ... ok
+test placed::contiguous::frames::tests::miri_no_request_no_storage ... ok
+test placed::contiguous::frames::tests::miri_no_slab_lends_nothing ... ok
+test placed::contiguous::budget::tests::inputs_accepted_before_keep_their_single_epoch ... ok
+test placed::contiguous::pool_tests::blocks_for_either_reader_in_every_order ... ok
+test placed::contiguous::pool_tests::an_epoch_that_ends_for_want_of_room ... ok
+test placed::contiguous::budget::tests::a_small_reservation_grows_within_one_decode ... ok
+test placed::contiguous::pool_tests::damage_in_any_block_is_refused ... ok
+test placed::contiguous::pool_tests::false_candidates_end_the_attempt ... ok
+test placed::contiguous::budget::tests::a_refused_growth_retries_down_to_the_waiting_block ... ok
+test placed::contiguous::pool_tests::fronts_are_made_beside_the_lane_and_handed_over ... ok
+test placed::contiguous::pool_tests::the_calling_thread_begins_with_tables ... ok
+test placed::contiguous::pooled_contiguous_tests::dense_magics_are_bounded_across_stripes_and_tiles ... ok
+test placed::contiguous::pool_tests::blocks_go_straight_to_their_destination_when_their_turn_has_come ... ok
+test placed::contiguous::pooled_contiguous_tests::empty_streams_and_short_destinations ... ok
+test placed::contiguous::pooled_contiguous_tests::late_corruption_after_multiple_growths_preserves_error ... ok
+test placed::contiguous::pooled_contiguous_tests::linear_finish_is_exact_around_the_short_piece_width ... ok
+test placed::contiguous::pooled_contiguous_tests::linear_finish_matches_the_ring_at_run_and_tile_boundaries ... ok
+test placed::contiguous::pooled_contiguous_tests::multiple_streams_and_routes ... ok
+test placed::contiguous::pooled_contiguous_tests::epoch_joins_keep_every_plan_and_finish_exactly_once ... ok
+test placed::contiguous::pooled_contiguous_tests::one_block_can_expand_beyond_the_inverted_row_limit ... ok
+test placed::contiguous::pooled_contiguous_tests::reservation_refusal_after_real_writes_replays_the_public_decoder ... ok
+test placed::contiguous::pooled_contiguous_tests::runs_across_tiles_and_capacity_fallback ... ok
+test placed::contiguous::pooled_contiguous_tests::speculative_candidates_cannot_escape_the_chain ... ok
+test placed::contiguous::pooled_contiguous_tests::recovery_matches_error_kind_block_and_bit ... ok
+test placed::contiguous::pooled_contiguous_tests::unaligned_item_limit_starts_with_its_first_byte ... ok
+test placed::contiguous::pool_tests::each_block_has_its_reader_and_a_worker_one_readers_tables ... ok
+test placed::tests::expand_matches_unrle ... ok
+test placed::contiguous::pooled_contiguous_tests::the_rank_front_hands_over_blocks_of_all_256_byte_values ... ok
+test placed::tests::false_candidates_stay_exact ... ok
+test placed::tests::placed_is_exact ... ok
+test placed::tests::runs_and_streams ... ok
+test placed::tests::corruption_is_productions ... ok
+test placed::contiguous::pool_tests::mixed_levels_and_tiny_blocks_at_every_worker_count ... ok
+
+test result: ok. 199 passed; 0 failed; 6 ignored; 0 measured; 212 filtered out; finished in 144.60s
+
+    Finished `test` profile [optimized] target(s) in 0.41s
+     Running unittests src/lib.rs (target/debug/deps/mibz2-3d379ca03cc900d6)
+
+running 1 test
+wikidata x4: 838800784 output bytes, 932 programs accepted
+test parallel::plan_tests::wikidata_x4_programs_accepted ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 416 filtered out; finished in 19.11s
+
+   Compiling mibz2 v0.5.42 (SCRATCH/E1-test)
+    Finished `test` profile [optimized] target(s) in 2m 17s
+     Running tests/decode.rs (target/debug/deps/decode-7f648fd680ecd2b4)
+
+running 14 tests
+test bad_header_fields ... ok
+test corrupted_tables_and_selectors ... ok
+test corrupted_symbols ... ok
+test crc_errors ... ok
+test block_ranges ... ok
+test multi_stream ... ok
+test oversized_runs ... ok
+test block_size_levels ... ok
+test randomised_blocks_refused ... ok
+test parallel_any_chunking ... ok
+test reader_stops_early ... ok
+test truncation_and_trailing_bytes ... ok
+test every_level_and_shape ... ok
+test crafted_blocks_match_libbzip2 has been running for over 60 seconds
+test crafted_blocks_match_libbzip2 ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 105.72s
+
+     Running tests/read_api.rs (target/debug/deps/read_api-7e22952b0f173374)
+
+running 7 tests
+test mid_stream_crc_error_keeps_preceding_blocks_and_is_sticky ... ok
+test empty_stream_read_to_end_and_string ... ok
+test partial_read_and_fill_buf_then_read_to_end ... ok
+test read_to_string_invalid_utf8_rolls_back_cleanly ... ok
+test multi_stream_and_prepopulated_buffers ... ok
+test truncated_stream_returns_invalid_data_and_preserves_string_prefix ... ok
+test expansive_single_block_and_multiblock_parity ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.26s
+
+     Running tests/reader_panic.rs (target/debug/deps/reader_panic-36cf56a11ba516ca)
+
+running 1 test
+test a_panicking_source ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.81s
+

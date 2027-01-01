@@ -58,6 +58,12 @@ for key, values in checks.items():
     assert len(set(values.values()))==1,key
 print("108 case/API results agree across four arm-layout combinations.")
 
+checks = (E/"E1-tests.log").read_text()
+assert "wikidata x4: 838800784 output bytes, 932 programs accepted" in checks
+assert [int(line.split()[3]) for line in checks.splitlines()
+        if line.startswith("test result: ok. ")] == [199,1,14,7,1]
+assert "FAILED" not in checks and "test result: FAILED" not in checks
+print("222 targeted test successes including the 932-program bypass comparison.")
 base = read("base-code.json")
 for a in ("base","E1","E2","E3","E4","E5","E12"):
     ab = read(a+"-code.json")

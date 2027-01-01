@@ -1,0 +1,6 @@
+cell layout pairs direct_ms recognition_ms ratio lo hi matched_fraction gate_at pass
+wiki D 8 179.899 47.487 0.26788 0.21529 0.27866 0.14743 0.10433 False
+wiki J 8 179.546 46.579 0.24501 0.20948 0.30470 0.14743 0.10433 False
+h06 D 8 172.455 50.622 0.28156 0.25723 0.37097 0.17484 0.17484 False
+h06 J 8 296.889 104.363 0.33304 0.28922 0.40722 0.17484 0.17484 False
+gate False
