@@ -328,10 +328,16 @@ fn check(
     let st = dec.shared.lock();
     for (at, r) in st.ready.iter() {
         if let Ok(v) = r {
-            assert!(
-                *v == chunks[*at as usize],
-                "{what}: block {at}'s bytes after the reset"
-            );
+            let matches = match v {
+                crate::BlockOutput::Expanded(bytes) => *bytes == chunks[*at as usize],
+                crate::BlockOutput::Deferred(d) => {
+                    let mut d = d.clone();
+                    let mut out = Vec::new();
+                    d.expand_rest_into(&mut out);
+                    out == chunks[*at as usize]
+                }
+            };
+            assert!(matches, "{what}: block {at}'s bytes after the reset");
         }
     }
     let after = st.ready.iter().filter(|(_, r)| r.is_ok()).count();
