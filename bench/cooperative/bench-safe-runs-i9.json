@@ -9,7 +9,7 @@
   },
   "question": "On the i9-10900K at 1, 4 and 10 unrestricted threads, does checking a far-expanding block's CRC from its runs, and expanding it straight into the caller's buffer, shorten the streaming reader against 0.5.42 on one-byte and random-length runs, within the production guards?",
   "decision_rule": "One attempt, no repeats, scored by i9/score.py (its docstring is the rule): 48 paired rounds in 6 balanced 8-round cycles (df=5), default (D) and JCC32 (J) layouts. LOSS: wikidata slower beyond noise, layouts pooled; a text loss outside the envelope of bench/primary_tradeoff.py, layouts pooled; another file slower beyond noise by more than 10%, or by more than 5% unless wikidata gains at least twice as much at that worker count; peak RSS growing by more than 64 MiB, or by more than 10% without a wikidata cell at least 5% faster. PASS needs no LOSS, and onebyte and runs each at most 0.80 at 1, 4 and 10 threads with every pooled 95% CI below 1 and each layout below 1. STOP otherwise. A primary loss in one layout alone is a note. PASS is not admission: no primary file is forecast to gain, so the change ships beside one that does, or by the owner's decision.",
-  "note": "Baseline f08bbb9ce has v0.5.42's src/, Cargo.toml and Cargo.lock. The candidate adds no unsafe and leaves every unsafe function as it was (README.md). Built in both layouts by git archive with the locked rustc 1.99.1; arms.py checks each binary's vector-instruction counts against machine-code.tsv. onebyte and runs are the files of the 0.5.42 competitor comparison. short63 (runs of 50 to 76 bytes) is a guard just under the limit of 64 bytes a run: an earlier candidate read all its runs, refused most of its blocks and was about 10% slower at one thread on the VM. decode_parallel's calling-thread and short-input dispatch belongs to #4244 and is not timed here. If the candidate is exactly level on wikidata and text, this rule still returns LOSS in about 14% of attempts (20,000 simulated, independent noise): six primary cells are each tested at 95%. Testing each layout as well would make it 31%, so the layouts are pooled.",
+  "note": "Baseline f08bbb9ce has v0.5.42's src/, Cargo.toml and Cargo.lock. The candidate adds no unsafe and leaves every unsafe function as it was (README.md). Built in both layouts by git archive with the locked rustc 1.99.1; arms.py checks each binary's vector-instruction counts against 0.5.42's, built on the same machine in the same layout. onebyte and runs are the files of the 0.5.42 competitor comparison. short63 (runs of 50 to 76 bytes) is a guard just under the limit of 64 bytes a run: an earlier candidate read all its runs, refused most of its blocks and was about 10% slower at one thread on the VM. decode_parallel's calling-thread and short-input dispatch belongs to #4244 and is not timed here. If the candidate is exactly level on wikidata and text, this rule still returns LOSS in about 14% of attempts (20,000 simulated, independent noise): six primary cells are each tested at 95%. Testing each layout as well would make it 31%, so the layouts are pooled.",
   "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
   "jcc32": "-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp",
   "prediction": {
@@ -56,10 +56,9 @@
     ]
   },
   "sources": {
-    "research/composition-probes/safe-deferred-runs/i9/arms.py": "2de5f18cc387c952656f65af58d0646e707fdf0240dc86e731163e29e96bdd30",
+    "research/composition-probes/safe-deferred-runs/i9/arms.py": "2d6683aac2cd27aa4bb2804e661a408f4ccadf166c7951a9ae48ed52446e463a",
     "research/composition-probes/safe-deferred-runs/i9/score.py": "f610f4701bbb829c5f843a8e1ea237f0d110a3b2549707a44b8957d90b5107f3",
-    "research/composition-probes/safe-deferred-runs/i9/validate.py": "333b3e17058931147615a9065522bbf111cec314c79279f1bd7e41bb638ee4b8",
-    "research/composition-probes/safe-deferred-runs/machine-code.tsv": "b4802b88cd6bcb1cd0f7b8e949c6c5b8de9d252c1ff7418208522cc9bcd29bb4"
+    "research/composition-probes/safe-deferred-runs/i9/validate.py": "333b3e17058931147615a9065522bbf111cec314c79279f1bd7e41bb638ee4b8"
   },
   "batches": 2,
   "rounds_per_batch": 24,

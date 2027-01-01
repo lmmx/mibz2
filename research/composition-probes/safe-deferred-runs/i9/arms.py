@@ -17,6 +17,8 @@ JCC32 = "-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-bran
 STOCK = "f08bbb9ce5a356815563b69ca782af39efb44417"
 CAND = "d1cbda5e088abf3956910d5c4940d7c7fa424125"
 
+KERNELS = ("%ymm", "vpshufb", "pclmul", "pext", "vpmovmskb", "shlx")
+
 SOURCES = {
     "stock": STOCK,
     "cand": CAND,
@@ -133,23 +135,32 @@ def verify_hashes(ab_bin: Path) -> None:
                 sys.exit(f"arms.py: {ab_bin} on {name}: {rec.get('err')} {rec.get('hash')}")
 
 
-def verify_kernels(ab_bin: Path) -> None:
-    """Both sources compiled the same vector kernels: the instruction counts of ../machine-code.tsv.
+def kernels(ab_bin: Path) -> dict[str, int]:
+    """How often each vector instruction occurs in the binary."""
+    code = subprocess.check_output(["objdump", "-d", "--no-show-raw-insn", str(ab_bin)], text=True)
+    return {what: code.count(what) for what in KERNELS}
+
+
+def verify_kernels(name: str, cache: Path) -> None:
+    """The arm has the vector kernels of 0.5.42, built here in the same layout.
 
     The candidate changes no kernel, so a count off by more than 2% means that an arm lost a
-    target feature (PERFORMANCE-POLICY.md section 1, machine-code parity).
+    target feature (PERFORMANCE-POLICY.md section 1, machine-code parity). Counts depend on the
+    machine that builds (a CI runner has 6255 of %ymm where a VM has 4973, in 0.5.42 itself), so
+    they are compared within one machine, never with a table.
     """
-    code = subprocess.check_output(["objdump", "-d", "--no-show-raw-insn", str(ab_bin)], text=True)
-    for line in (HERE.parent / "machine-code.tsv").read_text().splitlines()[1:]:
-        what, want = line.split("\t")[0], int(line.split("\t")[1])
-        got = code.count(what)
-        print(f"{ab_bin}: {what} {got}, expected {want}", file=sys.stderr)
-        if abs(got - want) > 0.02 * want:
-            sys.exit(f"arms.py: {ab_bin} has {got} of {what}, expected {want}")
+    stock = f"stock-{name.split('-')[1]}"
+    build(stock, cache)
+    wants, gots = kernels(cache / stock / "ab"), kernels(cache / name / "ab")
+    for what, want in wants.items():
+        got = gots[what]
+        print(f"{name}: {what} {got}, 0.5.42 {want}", file=sys.stderr)
+        if not want or abs(got - want) > 0.02 * want:
+            sys.exit(f"arms.py: {name} has {got} of {what}, 0.5.42 has {want}")
 
 
 if __name__ == "__main__":
     name, cache = sys.argv[1], Path(sys.argv[2])
     build(name, cache)
-    verify_kernels(cache / name / "ab")
+    verify_kernels(name, cache)
     verify_hashes(cache / name / "ab")
