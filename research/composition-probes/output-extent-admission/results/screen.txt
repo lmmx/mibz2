@@ -1,0 +1,30 @@
+exD x4.bz2 plain free 2 MiB blocks 2196.5
+  P   ms  326.8 max 1.05 free  31.5 user   1018 sys   284 flt  206323 rss  866.7 waits   0  0.0 ms fill   0.0 worst  0.00 huge    0 stall   0 adm 0/16  1.0000 [1.0000, 1.0000] 0/16
+  P2  ms  327.2 max 1.03 free  31.3 user    993 sys   303 flt  206330 rss  866.6 waits   0  0.0 ms fill   0.0 worst  0.00 huge    0 stall   0 adm 0/16  0.9972 [0.9859, 1.0086] 11/16
+  A   ms  305.7 max 0.99 free   2.0 user   1088 sys   125 flt    2486 rss  873.7 waits   0  0.0 ms fill 117.9 worst  0.99 huge  402 stall   0 adm 16/16  0.9338 [0.9183, 0.9497] 16/16
+  H   ms  311.2 max 0.99 free   2.0 user   1003 sys   227 flt    2837 rss  869.5 waits   0  0.0 ms fill   0.0 worst  0.00 huge  400 stall   0 adm 0/16  0.9453 [0.9324, 0.9583] 16/16
+exJ x4.bz2 plain free 2 MiB blocks 2232.0
+  P   ms  333.2 max 1.36 free  31.7 user    996 sys   332 flt  206332 rss  866.5 waits   0  0.0 ms fill   0.0 worst  0.00 huge    0 stall   0 adm 0/16  1.0000 [1.0000, 1.0000] 0/16
+  P2  ms  330.0 max 1.02 free  31.3 user    990 sys   323 flt  206316 rss  866.5 waits   0  0.0 ms fill   0.0 worst  0.00 huge    0 stall   0 adm 0/16  0.9797 [0.9396, 1.0215] 8/16
+  A   ms  306.1 max 0.96 free   2.0 user   1089 sys   130 flt    2424 rss  873.3 waits   0  0.0 ms fill 117.0 worst  1.04 huge  402 stall   0 adm 16/16  0.9085 [0.8667, 0.9523] 16/16
+  H   ms  312.2 max 1.08 free   2.0 user   1030 sys   204 flt    2836 rss  869.3 waits   0  0.0 ms fill   0.0 worst  0.00 huge  400 stall   0 adm 0/16  0.9333 [0.8906, 0.9782] 14/16
+exD c04.blocks.bz2 plain free 2 MiB blocks 2759.5
+  P   ms  188.0 max 1.04 free  12.2 user    629 sys   124 flt   83365 rss  370.3 waits   0  0.0 ms fill   0.0 worst  0.00 huge    0 stall   0 adm 0/16  1.0000 [1.0000, 1.0000] 0/16
+  P2  ms  188.3 max 1.03 free  12.2 user    634 sys   109 flt   83340 rss  370.2 waits   0  0.0 ms fill   0.0 worst  0.00 huge    0 stall   0 adm 0/16  0.9999 [0.9883, 1.0117] 9/16
+  A   ms  184.8 max 1.05 free   0.8 user    673 sys    52 flt    1840 rss  375.5 waits   0  0.0 ms fill  47.9 worst  0.81 huge  162 stall   0 adm 16/16  0.9823 [0.9733, 0.9915] 12/16
+  H   ms  183.4 max 1.13 free   0.8 user    658 sys    66 flt    1899 rss  371.4 waits   0  0.0 ms fill   0.0 worst  0.00 huge  160 stall   0 adm 0/16  0.9779 [0.9547, 1.0016] 14/16
+exJ c04.blocks.bz2 plain free 2 MiB blocks 2761.0
+  P   ms  186.8 max 1.04 free  12.0 user    597 sys   140 flt   83345 rss  370.3 waits   0  0.0 ms fill   0.0 worst  0.00 huge    0 stall   0 adm 0/16  1.0000 [1.0000, 1.0000] 0/16
+  P2  ms  186.5 max 1.01 free  12.3 user    628 sys   112 flt   83340 rss  370.1 waits   0  0.0 ms fill   0.0 worst  0.00 huge    0 stall   0 adm 0/16  0.9975 [0.9894, 1.0057] 10/16
+  A   ms  181.5 max 1.00 free   0.8 user    659 sys    55 flt    1810 rss  375.3 waits   0  0.0 ms fill  46.5 worst  1.00 huge  162 stall   0 adm 16/16  0.9719 [0.9635, 0.9803] 16/16
+  H   ms  181.0 max 0.99 free   0.8 user    651 sys    64 flt    1866 rss  371.2 waits   0  0.0 ms fill   0.0 worst  0.00 huge  160 stall   0 adm 0/16  0.9676 [0.9593, 0.9759] 16/16
+exD x1.bz2 plain free 2 MiB blocks 2775.0
+  P   ms   85.4 max 1.21 free   8.3 user    253 sys    89 flt   52372 rss  228.2 waits   0  0.0 ms fill   0.0 worst  0.00 huge    0 stall   0 adm 0/16  1.0000 [1.0000, 1.0000] 0/16
+  P2  ms   85.3 max 1.07 free   8.4 user    256 sys    82 flt   52429 rss  228.4 waits   0  0.0 ms fill   0.0 worst  0.00 huge    0 stall   0 adm 0/16  0.9866 [0.9562, 1.0180] 7/16
+  A   ms   80.9 max 1.01 free   0.5 user    270 sys    41 flt    1716 rss  234.7 waits   0  0.0 ms fill  29.7 worst  0.69 huge  102 stall   0 adm 16/16  0.9329 [0.9040, 0.9627] 15/16
+exD x4.bz2 frag free 2 MiB blocks 7.0
+  P   ms  418.5 max 1.19 free  23.9 user   1049 sys   344 flt  206834 rss  869.9 waits   0  0.0 ms fill   0.0 worst  0.00 huge    0 stall   0 adm 0/8  1.0000 [1.0000, 1.0000] 0/8
+  A   ms  399.3 max 1.18 free  16.4 user   1031 sys   284 flt   59320 rss  870.0 waits   0  0.0 ms fill   0.0 worst  0.00 huge    0 stall   0 adm 0/8  0.9580 [0.8498, 1.0798] 7/8
+exD x4.bz2 edge free 2 MiB blocks 656.0
+  P   ms  330.8 max 1.18 free  23.3 user   1012 sys   298 flt  206384 rss  867.0 waits   0  0.0 ms fill   0.0 worst  0.00 huge    0 stall   0 adm 0/8  1.0000 [1.0000, 1.0000] 0/8
+  A   ms  317.6 max 0.98 free   2.0 user   1088 sys   160 flt    2495 rss  873.5 waits   0  0.0 ms fill 145.3 worst  1.13 huge  402 stall   0 adm 8/8  0.9385 [0.8950, 0.9840] 8/8

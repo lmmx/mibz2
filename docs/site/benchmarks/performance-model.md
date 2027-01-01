@@ -38,8 +38,9 @@ The format keeps four invariants explicit:
   invalidated is measured again on the i9
   ([how](https://github.com/lmmx/mibz2/blob/master/research/cost-map/recalibration/README.md)). The page opens
   on the newest release measured this way. A release that has only been counted is labelled *not measured*, and
-  older figures are kept under *Earlier model records*. Those include the 17 registered prices that the
-  `plan.py` cost planner still uses, which the per-release calibration does not refresh.
+  older figures are kept under *Earlier model records*. The 17 prices registered by hand before that have all
+  lapsed. The `plan.py` cost planner now uses the release's measured stages, and refuses to price a changed decoder.
+- **Frozen is not measured:** a prediction without a measured time beside it has no error, and the page says so.
 - **Live invalidation without fabricated coverage:** price provenance checks the actual git diff
   and `Cargo.toml` build configuration against `HEAD`. Rebuilding the documentation site never
   marks invalidated prices current, and unmeasured terms stay listed in `missing_coverage` rather

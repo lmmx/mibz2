@@ -1,0 +1,47 @@
+{
+  "kind": "simulation_only",
+  "binary_sha256": "cd8f726df7422075a8f274b2dc16e20e312dff04b257e3cbf06ab3e249212a87",
+  "tool": "valgrind-3.24.0",
+  "open": {
+    "target": "chase_or_walk",
+    "simulated_delta": {
+      "Ir": 21767682,
+      "Dr": 4522173,
+      "Dw": 3664310,
+      "D1mr": 2026728,
+      "D1mw": 105180,
+      "DLmr": 635839,
+      "DLmw": 76442
+    },
+    "control": "lazy_induction",
+    "control_delta_Ir": 0,
+    "work": {
+      "blocks": 24.0,
+      "records": 1408399.0,
+      "m": 2310769.0,
+      "letters": 1283825.0,
+      "rows": 21599601.0
+    }
+  },
+  "lazy": {
+    "target": "lazy_induction",
+    "simulated_delta": {
+      "Ir": 184237105,
+      "Dr": 24287495,
+      "Dw": 16366626,
+      "D1mr": 29374,
+      "D1mw": 72,
+      "DLmr": 19638,
+      "DLmw": 72
+    },
+    "control": "chase_or_walk",
+    "control_delta_Ir": 0,
+    "work": {
+      "blocks": 24.0,
+      "records": 1408399.0,
+      "m": 2310769.0,
+      "letters": 1283825.0,
+      "rows": 21599601.0
+    }
+  }
+}

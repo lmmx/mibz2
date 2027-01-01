@@ -1,0 +1,16 @@
+id = "performance-model-held-out-page"
+title = "Land the 0.5.42 price audit and show the model's held-out error on the page"
+kind = "build"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 2
+status = "open"
+owned_paths = ["research/cost-map/", "docs/scripts/performance_model.py", "docs/scripts/test_performance_model.py", ".just/recalibrate-model-i9.just"]
+mechanisms = ["performance-model-page"]
+needs_louis = ""
+question = "Does the Performance model page show held-out error, bias, uncertainty, price provenance and uncovered costs, from receipts, without calling a lapsed price current?"
+why = "planner-0542-calibration finished its audit on a branch with no pull request and released its hold. Louis asked for the audit's result and the critical-path run's errors on the page. That claim stays done; this one lands its commits unchanged and builds the page on them."
+stop_test = "The planner and exporter must refuse a price made stale on purpose, and the frozen c01 and c06 forecasts must be as 84fd85777d5 wrote them. Its demand recipe stays unqueued. No frozen prediction changes."
+done_when = "The audit is on master, and the live page shows the critical-path run's held-out error, bias and intervals, the disposition of the 17 old prices and the uncovered costs."
+premises = ["research/cost-map/demand/README.md", "research/explorations/critical-path-model/README.md"]
+links = ["https://github.com/lmmx/mibz2/tree/research/planner-0542-calibration", "https://github.com/lmmx/mibz2/pull/4237"]
