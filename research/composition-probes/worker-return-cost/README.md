@@ -50,6 +50,14 @@ own worker count. Keep both the CPU bill and the ordered reader's clock.
 
 ## The experiment
 
+Earlier [residual-visit contraction](../residual-visit-contraction/RESULTS.md)
+priced candidate subsets and paid for compact remapping or pre-wire
+one-hop shortcuts. Here the subset follows from direction changes of
+the **induced** permutation. Unbounded paths can cross many bands.
+The bounded form pays for opaque commands by limiting the literal
+payload. [The design record](SWEEP.md) also compares raw LMS cuts,
+halving, literal layers and interval pairs.
+
 After induction, each band maps consecutive sources to strictly increasing
 targets. The difference between target and source never decreases within
 that band. Two binary searches find the down, fixed and up ranges.
