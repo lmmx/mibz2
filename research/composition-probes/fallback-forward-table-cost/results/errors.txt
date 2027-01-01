@@ -1,0 +1,1 @@
+ERROR_PARITY_OK cases=56 modes=serial,par4 lines=112 sha256=aa0677ac490b3c3e7b142292cbafe4dac9bdde6af877d520a49ef586d3c573d1

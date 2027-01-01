@@ -1,0 +1,75 @@
+   Compiling mibz2 v0.5.38 (/home/antigravity/.gemini/jetski/brain/64081ccc91d0a8d77ae8b6d6c1da2bb8/scratch/arms/cand1)
+warning: field `source` is never read
+  --> src/bwt/forward.rs:69:5
+   |
+63 | struct Piece {
+   |        ----- field in this struct
+...
+69 |     source: u8,
+   |     ^^^^^^
+   |
+   = note: `Piece` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `mibz2` (lib) generated 1 warning
+    Finished `test` profile [optimized + debuginfo] target(s) in 9.26s
+     Running tests/decode.rs (/home/antigravity/.gemini/jetski/brain/64081ccc91d0a8d77ae8b6d6c1da2bb8/scratch/arms/cand1/target/debug/deps/decode-504719bb17f68d4d)
+
+running 14 tests
+test bad_header_fields ... ok
+test corrupted_tables_and_selectors ... ok
+test corrupted_symbols ... ok
+test crc_errors ... ok
+test block_ranges ... ok
+test multi_stream ... ok
+test oversized_runs ... ok
+test block_size_levels ... ok
+test randomised_blocks_refused ... ok
+test reader_stops_early ... ok
+test parallel_any_chunking ... ok
+test truncation_and_trailing_bytes ... ok
+test every_level_and_shape ... ok
+test crafted_blocks_match_libbzip2 ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 19.55s
+
+     Running tests/in_place.rs (/home/antigravity/.gemini/jetski/brain/64081ccc91d0a8d77ae8b6d6c1da2bb8/scratch/arms/cand1/target/debug/deps/in_place-89a79100c279fd89)
+
+running 7 tests
+test errors_end_as_the_separate_buffer_path_does ... ok
+test a_scratch_reused_after_an_error_decodes_exactly ... ok
+test a_kernel_that_falls_back_changes_nothing ... ok
+test a_scratch_reused_across_levels_and_short_blocks ... ok
+test the_parallel_decoder_in_place ... ok
+test segmented_in_place_equals_segmented_into_its_own_buffer ... ok
+test every_sample_decodes_exactly_in_place ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.22s
+
+     Running tests/lazy_workers.rs (/home/antigravity/.gemini/jetski/brain/64081ccc91d0a8d77ae8b6d6c1da2bb8/scratch/arms/cand1/target/debug/deps/lazy_workers-6c7370f44b33a13f)
+
+running 1 test
+test both_kernels_one_output_at_every_thread_count ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.42s
+
+     Running tests/read_api.rs (/home/antigravity/.gemini/jetski/brain/64081ccc91d0a8d77ae8b6d6c1da2bb8/scratch/arms/cand1/target/debug/deps/read_api-d11021e4dfbd9f5d)
+
+running 7 tests
+test mid_stream_crc_error_keeps_preceding_blocks_and_is_sticky ... ok
+test empty_stream_read_to_end_and_string ... ok
+test read_to_string_invalid_utf8_rolls_back_cleanly ... ok
+test partial_read_and_fill_buf_then_read_to_end ... ok
+test multi_stream_and_prepopulated_buffers ... ok
+test truncated_stream_returns_invalid_data_and_preserves_string_prefix ... ok
+test expansive_single_block_and_multiblock_parity ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+
+     Running tests/reader_panic.rs (/home/antigravity/.gemini/jetski/brain/64081ccc91d0a8d77ae8b6d6c1da2bb8/scratch/arms/cand1/target/debug/deps/reader_panic-a0d342a5e92601a6)
+
+running 1 test
+test a_panicking_source ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.16s
+

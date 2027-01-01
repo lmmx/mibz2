@@ -1,0 +1,14 @@
+=== base (stock a60552acc, 9 rounds, median ms) ===
+text-fresh    blocks=50  th_hits= 0  F= 44.55ms  C+E=150.01ms  F+C+E=193.95ms
+enwiki-fresh  blocks=50  th_hits= 0  F= 38.29ms  C+E=129.44ms  F+C+E=168.64ms
+pattern       blocks=12  th_hits= 0  F=  0.11ms  C+E= 24.88ms  F+C+E= 25.00ms
+
+=== cand1 (front-hist-strip-shared, 9 rounds, median ms) ===
+text-fresh    blocks=50  th_hits=50  F= 53.01ms  C+E=123.83ms  F+C+E=177.54ms
+enwiki-fresh  blocks=50  th_hits=50  F= 47.17ms  C+E=117.25ms  F+C+E=161.00ms
+pattern       blocks=12  th_hits=12  F=  0.20ms  C+E= 17.20ms  F+C+E= 17.40ms
+
+=== cand2 (strip-shared-no-front, 9 rounds, median ms) ===
+text-fresh    blocks=50  th_hits= 0  F= 44.63ms  C+E=149.18ms  F+C+E=194.08ms
+enwiki-fresh  blocks=50  th_hits= 0  F= 39.97ms  C+E=143.02ms  F+C+E=183.00ms
+pattern       blocks=12  th_hits= 0  F=  0.11ms  C+E= 20.42ms  F+C+E= 20.53ms
