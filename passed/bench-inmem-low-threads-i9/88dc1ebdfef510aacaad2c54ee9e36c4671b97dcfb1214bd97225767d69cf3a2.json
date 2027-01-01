@@ -1,0 +1,46 @@
+{
+ "at": "2027-01-01T18:41:19Z",
+ "commit": "3cdd79ec3841d6a39e3aba74bb92c7c3b8523daf",
+ "components": {
+  "bench": "34206db9169b3f9e62e887bc1f363d22440c7f52a3232a4b10e3fdccb49c5b53",
+  "build": {
+   "Cargo.lock": "09a94f160cd9892fe68225b6ff36bb4ca5210f23",
+   "Cargo.toml": "32bd2953a3a3618af8e5de731c18102e1f93fc52",
+   "benches": "a22d2879f0cfe3f20918740caca569929a016947",
+   "build.rs": "absent",
+   "examples": "495b2175f4b2637a331023afa5e735ef23d96297",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7",
+   "src": "e691df4d4ca11d9f6ad5729998897b6594462f7b",
+   "tests": "d241be5430defb29d15753ca238f8a9b4632c14b"
+  },
+  "definition": "606c9c9f1c5e1a0642a7f50657d7c23e82a4a4ae59ffe45043b5c4cbc7e765c9",
+  "entry": "1e222b5270fca8fc9f577a7cba1c00d868f45544e109dbc693fbb216b6fe8ca1",
+  "listed": {
+   "frontier/tools": "fe4015fd5172fb3f516c0a4aabbcc16fd3b938ae1cc036638c0e989760dc7271"
+  },
+  "paths": {
+   "research/composition-probes/a6b-aos6fp-ship-i9/corpora": "97730a390473362943c1c1c2f7167816e2b960af",
+   "research/composition-probes/inmem-low-threads": "a026775d6c0165dc52d553334e1cab7a717dd63b",
+   "research/composition-probes/middle-workers-open/onebyte.bz2": "edb040ef1ce370c9963f14fcc2750c6c4e541235",
+   "research/pooled-division/corpora": "6039680a6bfea312b859b63d31c6cc2a6beb6b9e"
+  },
+  "plan": "3766633e35132b967936ea0c75f9648264baebe5",
+  "preamble": "683e7dbc88354574cf8e598d22d87d9c021ee14f969063c58aeac986c117671d",
+  "queue_rows": "7addf8838111d2b7cbb4303c89a9573ea924cca6b27fcfcba38106806bcca790",
+  "shared": {
+   ".github/workflows/ab-recipe-validation.yml": "f67df270ed8727d4b770df0734b7c709553edac6",
+   "Cargo.lock": "09a94f160cd9892fe68225b6ff36bb4ca5210f23",
+   "Cargo.toml": "32bd2953a3a3618af8e5de731c18102e1f93fc52",
+   "bench/ab_recipe_ci.py": "0edd737e5a8bb76fb0b427737dd98ea7efc63707",
+   "examples/ab.rs": "8b5d0f3f6a7b851877de545658799cf84bfb97cb",
+   "frontier/tools/experiment_lifecycle.py": "fab9a8ce231b235e899cedf3b3032c8429b08f42",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7"
+  },
+  "version": 1
+ },
+ "full": false,
+ "key": "88dc1ebdfef510aacaad2c54ee9e36c4671b97dcfb1214bd97225767d69cf3a2",
+ "recipe": "bench-inmem-low-threads-i9",
+ "run_id": "53176185345",
+ "run_url": "https://github.com/lmmx/mibz2/actions/runs/53176185345"
+}
