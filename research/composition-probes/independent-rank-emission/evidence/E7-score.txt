@@ -1,0 +1,11 @@
+wiki joins=1647746 cold=169337 atomic=348292 whole_hot=827623 whole_cold=52871 hit_hot=984716 hit_cold=76791 bytes=149397056 logical=16051442 atomic_hits=305632 sampled=904 candidates=153798404
+hot=66.6065% cold=45.3480%
+issue_CPU_ms=6.0625
+GB/s=25 traffic_CPU_ms=22.9748 sensitivity_wall_ms=1.8150 to 2.2975
+GB/s=75 traffic_CPU_ms=7.0391 sensitivity_wall_ms=0.5561 to 0.7039
+h06 joins=1094007 cold=71533 atomic=238425 whole_hot=692142 whole_cold=31219 hit_hot=783298 hit_cold=41903 bytes=110871744 logical=9858238 atomic_hits=213364 sampled=594 candidates=100300287
+hot=76.6081% cold=58.5786%
+issue_CPU_ms=1.1395
+GB/s=25 traffic_CPU_ms=4.3284 sensitivity_wall_ms=0.3419 to 0.4328
+GB/s=75 traffic_CPU_ms=1.3718 sensitivity_wall_ms=0.1084 to 0.1372
+gate False
