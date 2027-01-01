@@ -1,0 +1,6 @@
+11:29:01 dose 1 48 D wikidata-x4 4 0 dose 0 direct True 6301894291
+11:29:40 dose 11 48 J wikidata-x4 4 2 dose 1 direct False 2729956455
+11:30:14 dose 21 48 J wikidata-x4 4 5 dose 0 direct False 2962306168
+11:30:48 dose 31 48 D wikidata-x4 4 7 dose 1 direct False 2683765366
+11:31:18 dose 41 48 D wikidata-x4 4 10 dose 0 direct False 1474029227
+11:31:44 dose 48 48 D wikidata-x4 4 11 dose 0 direct False 3231702233

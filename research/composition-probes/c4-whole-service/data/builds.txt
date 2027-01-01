@@ -1,0 +1,205 @@
+== check ==
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.15
+   Compiling libm v0.2.16
+   Compiling syn v3.0.9
+   Compiling cc v1.10.0
+   Compiling thiserror v2.0.21
+   Compiling pkg-config v0.3.34
+   Compiling bzip2-sys v0.1.13+1.0.8
+   Compiling thiserror-impl v2.0.21
+   Compiling libc v0.2.191
+    Checking fearless_simd v1.2.0
+    Checking bytemuck v1.25.2
+    Checking bzip2 v0.4.4
+    Checking mibz2 v0.5.42 (/workspace/lab/diagnostic)
+    Checking pbz2-core v0.2.0
+    Checking pbz2 v0.2.0
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 57.66s
+== stock-D ==
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.15
+   Compiling libm v0.2.16
+   Compiling cc v1.10.0
+   Compiling syn v3.0.9
+   Compiling pkg-config v0.3.34
+   Compiling thiserror v2.0.21
+   Compiling thiserror-impl v2.0.21
+   Compiling bzip2-sys v0.1.13+1.0.8
+   Compiling libc v0.2.191
+   Compiling fearless_simd v1.2.0
+   Compiling bytemuck v1.25.2
+   Compiling bzip2 v0.4.4
+   Compiling mibz2 v0.5.42 (/workspace/lab/stock)
+   Compiling pbz2-core v0.2.0
+   Compiling pbz2 v0.2.0
+    Finished `release` profile [optimized + debuginfo] target(s) in 5m 21s
+dc3452a7c3edc5f0bb350edaf71c2064ca0673249942ea13df6fd0945bf88a0c  /workspace/lab/stock-D/release/examples/c4probe
+== stock-J ==
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling libm v0.2.16
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.15
+   Compiling cc v1.10.0
+   Compiling syn v3.0.9
+   Compiling pkg-config v0.3.34
+   Compiling thiserror v2.0.21
+   Compiling bzip2-sys v0.1.13+1.0.8
+   Compiling thiserror-impl v2.0.21
+   Compiling libc v0.2.191
+   Compiling fearless_simd v1.2.0
+   Compiling bytemuck v1.25.2
+   Compiling bzip2 v0.4.4
+   Compiling mibz2 v0.5.42 (/workspace/lab/stock)
+   Compiling pbz2-core v0.2.0
+   Compiling pbz2 v0.2.0
+    Finished `release` profile [optimized + debuginfo] target(s) in 5m 25s
+fb19d2fbda78c98c8614461e319fd32ba63dc4cf573127bfb47941db8c37dfa9  /workspace/lab/stock-J/release/examples/c4probe
+== diagnostic-D ==
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling find-msvc-tools v0.1.15
+   Compiling libm v0.2.16
+   Compiling shlex v2.0.1
+   Compiling cc v1.10.0
+   Compiling syn v3.0.9
+   Compiling pkg-config v0.3.34
+   Compiling thiserror v2.0.21
+   Compiling bzip2-sys v0.1.13+1.0.8
+   Compiling thiserror-impl v2.0.21
+   Compiling libc v0.2.191
+   Compiling fearless_simd v1.2.0
+   Compiling bytemuck v1.25.2
+   Compiling bzip2 v0.4.4
+   Compiling mibz2 v0.5.42 (/workspace/lab/diagnostic)
+   Compiling pbz2-core v0.2.0
+   Compiling pbz2 v0.2.0
+    Finished `release` profile [optimized + debuginfo] target(s) in 4m 26s
+80c08d43c729848bcde2ecb66fe8b62b0f47e5531bf5bb10c161edf66a04f7cf  /workspace/lab/diagnostic-D/release/examples/c4probe
+== diagnostic-J ==
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling libm v0.2.16
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.15
+   Compiling syn v3.0.9
+   Compiling cc v1.10.0
+   Compiling thiserror v2.0.21
+   Compiling pkg-config v0.3.34
+   Compiling bzip2-sys v0.1.13+1.0.8
+   Compiling thiserror-impl v2.0.21
+   Compiling libc v0.2.191
+   Compiling fearless_simd v1.2.0
+   Compiling bytemuck v1.25.2
+   Compiling bzip2 v0.4.4
+   Compiling mibz2 v0.5.42 (/workspace/lab/diagnostic)
+   Compiling pbz2-core v0.2.0
+   Compiling pbz2 v0.2.0
+    Finished `release` profile [optimized + debuginfo] target(s) in 4m 40s
+0ad8f0a2a8f79e8bba25c2baa20fab25cdaa5a29e26c00a08b38bd0b5dd6fce6  /workspace/lab/diagnostic-J/release/examples/c4probe
+== census-D ==
+    Blocking waiting for file lock on package cache
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.15
+   Compiling libm v0.2.16
+   Compiling syn v3.0.9
+   Compiling cc v1.10.0
+   Compiling thiserror v2.0.21
+   Compiling pkg-config v0.3.34
+   Compiling thiserror-impl v2.0.21
+   Compiling bzip2-sys v0.1.13+1.0.8
+   Compiling libc v0.2.191
+   Compiling fearless_simd v1.2.0
+   Compiling bytemuck v1.25.2
+   Compiling bzip2 v0.4.4
+   Compiling mibz2 v0.5.42 (/workspace/lab/census)
+   Compiling pbz2-core v0.2.0
+   Compiling pbz2 v0.2.0
+    Finished `release` profile [optimized + debuginfo] target(s) in 6m 57s
+9cadf2d28bc89badf4c3af28143f070c5a6953c2714517172c85414223257f28  /workspace/lab/census-D/release/examples/c4probe
+== census-J ==
+    Blocking waiting for file lock on package cache
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.15
+   Compiling libm v0.2.16
+   Compiling cc v1.10.0
+   Compiling syn v3.0.9
+   Compiling thiserror v2.0.21
+   Compiling pkg-config v0.3.34
+   Compiling thiserror-impl v2.0.21
+   Compiling bzip2-sys v0.1.13+1.0.8
+   Compiling libc v0.2.191
+   Compiling fearless_simd v1.2.0
+   Compiling bytemuck v1.25.2
+   Compiling bzip2 v0.4.4
+   Compiling mibz2 v0.5.42 (/workspace/lab/census)
+   Compiling pbz2-core v0.2.0
+   Compiling pbz2 v0.2.0
+    Finished `release` profile [optimized + debuginfo] target(s) in 7m 17s
+1160f33e704c45c8f1d3c70b612ee4ec7e1c70f4187d035d6c185d3cf790e15f  /workspace/lab/census-J/release/examples/c4probe
+== dose-D ==
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling libm v0.2.16
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.15
+   Compiling cc v1.10.0
+   Compiling syn v3.0.9
+   Compiling thiserror v2.0.21
+   Compiling pkg-config v0.3.34
+   Compiling thiserror-impl v2.0.21
+   Compiling bzip2-sys v0.1.13+1.0.8
+   Compiling libc v0.2.191
+   Compiling fearless_simd v1.2.0
+   Compiling bytemuck v1.25.2
+   Compiling bzip2 v0.4.4
+   Compiling mibz2 v0.5.42 (/workspace/lab/dose)
+   Compiling pbz2-core v0.2.0
+   Compiling pbz2 v0.2.0
+    Finished `release` profile [optimized + debuginfo] target(s) in 10m 16s
+acfa32cc38d2718a9216a49215f7576c08b0c8a14e12aa7dbaadc9c4f12d3b29  /workspace/lab/dose-D/release/examples/c4probe
+== dose-J ==
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling shlex v2.0.1
+   Compiling libm v0.2.16
+   Compiling find-msvc-tools v0.1.15
+   Compiling syn v3.0.9
+   Compiling cc v1.10.0
+   Compiling thiserror v2.0.21
+   Compiling pkg-config v0.3.34
+   Compiling bzip2-sys v0.1.13+1.0.8
+   Compiling thiserror-impl v2.0.21
+   Compiling libc v0.2.191
+   Compiling fearless_simd v1.2.0
+   Compiling bytemuck v1.25.2
+   Compiling bzip2 v0.4.4
+   Compiling mibz2 v0.5.42 (/workspace/lab/dose)
+   Compiling pbz2-core v0.2.0
+   Compiling pbz2 v0.2.0
+    Finished `release` profile [optimized + debuginfo] target(s) in 9m 52s
+35150536e4ea0982a4f948835466d89c5879058c4cc42023085613be2d4664c5  /workspace/lab/dose-J/release/examples/c4probe
