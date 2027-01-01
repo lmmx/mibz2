@@ -1,0 +1,483 @@
+0	one	0	Error { kind: Empty, block: None, bit: Some(0) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+0	whole	0	Error { kind: Empty, block: None, bit: Some(0) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+0	direct	0	Error { kind: Empty, block: None, bit: Some(0) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+0	seq	0	Err(Custom { kind: InvalidData, error: Error { kind: Empty, block: None, bit: Some(0) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+0	stream	0	Err(Custom { kind: InvalidData, error: Error { kind: Empty, block: None, bit: Some(0) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+0	memory	0	Err(Custom { kind: InvalidData, error: Error { kind: Empty, block: None, bit: Some(0) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+0	range	0	Err(Error { kind: Empty, block: None, bit: Some(0) })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+1	one	0	Error { kind: NotBz2, block: None, bit: Some(0) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+1	whole	0	Error { kind: NotBz2, block: None, bit: Some(0) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+1	direct	0	Error { kind: NotBz2, block: None, bit: Some(0) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+1	seq	0	Err(Custom { kind: InvalidData, error: Error { kind: NotBz2, block: None, bit: Some(0) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+1	stream	0	Err(Custom { kind: InvalidData, error: Error { kind: NotBz2, block: None, bit: Some(0) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+1	memory	0	Err(Custom { kind: InvalidData, error: Error { kind: NotBz2, block: None, bit: Some(0) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+1	range	0	Err(Error { kind: NotBz2, block: None, bit: Some(0) })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+2	one	0	Error { kind: Truncated, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+2	whole	0	Error { kind: Truncated, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+2	direct	0	Error { kind: Truncated, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+2	seq	0	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+2	stream	0	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+2	memory	0	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+2	range	0	Err(Error { kind: Truncated, block: Some(0), bit: Some(32) })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+3	one	0	Error { kind: Truncated, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+3	whole	0	Error { kind: Truncated, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+3	direct	0	Error { kind: Truncated, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+3	seq	0	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+3	stream	0	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+3	memory	0	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+3	range	0	Err(Error { kind: Truncated, block: Some(0), bit: Some(32) })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+4	one	0	Error { kind: TrailingData, block: None, bit: Some(87440) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+4	whole	0	Error { kind: TrailingData, block: None, bit: Some(87440) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+4	direct	0	Error { kind: TrailingData, block: None, bit: Some(87440) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+4	seq	443295	Err(Custom { kind: InvalidData, error: Error { kind: TrailingData, block: None, bit: Some(87440) } })	b079d7efe3ab183c95110583b163fd7c777a9f31515c39023d786a61eea59036
+4	stream	443295	Err(Custom { kind: InvalidData, error: Error { kind: TrailingData, block: None, bit: Some(87440) } })	b079d7efe3ab183c95110583b163fd7c777a9f31515c39023d786a61eea59036
+4	memory	443295	Err(Custom { kind: InvalidData, error: Error { kind: TrailingData, block: None, bit: Some(87440) } })	b079d7efe3ab183c95110583b163fd7c777a9f31515c39023d786a61eea59036
+4	range	443295	Err(Error { kind: TrailingData, block: None, bit: Some(87440) })	b079d7efe3ab183c95110583b163fd7c777a9f31515c39023d786a61eea59036
+5	one	0	Error { kind: Truncated, block: Some(6), bit: Some(94808) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+5	whole	0	Error { kind: Truncated, block: Some(6), bit: Some(94808) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+5	direct	0	Error { kind: Truncated, block: Some(6), bit: Some(94808) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+5	seq	1271295	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(6), bit: Some(94808) } })	087fe3a14db14a879e4d7b6485f59e3f2d9ef8bcd5217217af0d9e81cb4000fb
+5	stream	1271295	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(6), bit: Some(94808) } })	087fe3a14db14a879e4d7b6485f59e3f2d9ef8bcd5217217af0d9e81cb4000fb
+5	memory	1271295	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(6), bit: Some(94808) } })	087fe3a14db14a879e4d7b6485f59e3f2d9ef8bcd5217217af0d9e81cb4000fb
+5	range	1271295	Err(Error { kind: Truncated, block: Some(6), bit: Some(94808) })	087fe3a14db14a879e4d7b6485f59e3f2d9ef8bcd5217217af0d9e81cb4000fb
+6	one	0	Error { kind: NotBz2, block: None, bit: Some(0) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+6	whole	0	Error { kind: NotBz2, block: None, bit: Some(0) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+6	direct	0	Error { kind: NotBz2, block: None, bit: Some(0) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+6	seq	0	Err(Custom { kind: InvalidData, error: Error { kind: NotBz2, block: None, bit: Some(0) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+6	stream	0	Err(Custom { kind: InvalidData, error: Error { kind: NotBz2, block: None, bit: Some(0) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+6	memory	0	Err(Custom { kind: InvalidData, error: Error { kind: NotBz2, block: None, bit: Some(0) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+6	range	0	Err(Error { kind: NotBz2, block: None, bit: Some(0) })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+7	one	0	Error { kind: Truncated, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+7	whole	0	Error { kind: Truncated, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+7	direct	0	Error { kind: Truncated, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+7	seq	0	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+7	stream	0	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+7	memory	0	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+7	range	0	Err(Error { kind: Truncated, block: Some(0), bit: Some(32) })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+8	one	0	Error { kind: Truncated, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+8	whole	0	Error { kind: Truncated, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+8	direct	0	Error { kind: Truncated, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+8	seq	0	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+8	stream	0	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+8	memory	0	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+8	range	0	Err(Error { kind: Truncated, block: Some(0), bit: Some(32) })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9	one	0	Error { kind: Truncated, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9	whole	0	Error { kind: Truncated, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9	direct	0	Error { kind: Truncated, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9	seq	0	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9	stream	0	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9	memory	0	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9	range	0	Err(Error { kind: Truncated, block: Some(0), bit: Some(32) })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+10	one	0	Error { kind: Truncated, block: Some(1), bit: Some(19188) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+10	whole	0	Error { kind: Truncated, block: Some(1), bit: Some(19188) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+10	direct	0	Error { kind: Truncated, block: Some(1), bit: Some(19188) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+10	seq	99981	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(1), bit: Some(19188) } })	f4b60b04c66ad380099468c395bd2f0c232250183b9ce359048e5ba54d3f7f2b
+10	stream	99981	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(1), bit: Some(19188) } })	f4b60b04c66ad380099468c395bd2f0c232250183b9ce359048e5ba54d3f7f2b
+10	memory	99981	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(1), bit: Some(19188) } })	f4b60b04c66ad380099468c395bd2f0c232250183b9ce359048e5ba54d3f7f2b
+10	range	99981	Err(Error { kind: Truncated, block: Some(1), bit: Some(19188) })	f4b60b04c66ad380099468c395bd2f0c232250183b9ce359048e5ba54d3f7f2b
+11	one	0	Error { kind: Truncated, block: Some(5), bit: Some(87360) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+11	whole	0	Error { kind: Truncated, block: Some(5), bit: Some(87360) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+11	direct	0	Error { kind: Truncated, block: Some(5), bit: Some(87360) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+11	seq	443295	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(5), bit: Some(87360) } })	b079d7efe3ab183c95110583b163fd7c777a9f31515c39023d786a61eea59036
+11	stream	443295	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(5), bit: Some(87360) } })	b079d7efe3ab183c95110583b163fd7c777a9f31515c39023d786a61eea59036
+11	memory	443295	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(5), bit: Some(87360) } })	b079d7efe3ab183c95110583b163fd7c777a9f31515c39023d786a61eea59036
+11	range	443295	Err(Error { kind: Truncated, block: Some(5), bit: Some(87360) })	b079d7efe3ab183c95110583b163fd7c777a9f31515c39023d786a61eea59036
+12	one	0	Error { kind: Truncated, block: Some(5), bit: Some(87360) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+12	whole	0	Error { kind: Truncated, block: Some(5), bit: Some(87360) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+12	direct	0	Error { kind: Truncated, block: Some(5), bit: Some(87360) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+12	seq	443295	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(5), bit: Some(87360) } })	b079d7efe3ab183c95110583b163fd7c777a9f31515c39023d786a61eea59036
+12	stream	443295	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(5), bit: Some(87360) } })	b079d7efe3ab183c95110583b163fd7c777a9f31515c39023d786a61eea59036
+12	memory	443295	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(5), bit: Some(87360) } })	b079d7efe3ab183c95110583b163fd7c777a9f31515c39023d786a61eea59036
+12	range	443295	Err(Error { kind: Truncated, block: Some(5), bit: Some(87360) })	b079d7efe3ab183c95110583b163fd7c777a9f31515c39023d786a61eea59036
+13	one	0	Error { kind: NotBz2, block: None, bit: Some(0) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+13	whole	0	Error { kind: NotBz2, block: None, bit: Some(0) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+13	direct	0	Error { kind: NotBz2, block: None, bit: Some(0) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+13	seq	0	Err(Custom { kind: InvalidData, error: Error { kind: NotBz2, block: None, bit: Some(0) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+13	stream	0	Err(Custom { kind: InvalidData, error: Error { kind: NotBz2, block: None, bit: Some(0) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+13	memory	0	Err(Custom { kind: InvalidData, error: Error { kind: NotBz2, block: None, bit: Some(0) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+13	range	0	Err(Error { kind: NotBz2, block: None, bit: Some(0) })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+14	one	0	Error { kind: NotBz2, block: None, bit: Some(0) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+14	whole	0	Error { kind: NotBz2, block: None, bit: Some(0) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+14	direct	0	Error { kind: NotBz2, block: None, bit: Some(0) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+14	seq	0	Err(Custom { kind: InvalidData, error: Error { kind: NotBz2, block: None, bit: Some(0) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+14	stream	0	Err(Custom { kind: InvalidData, error: Error { kind: NotBz2, block: None, bit: Some(0) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+14	memory	0	Err(Custom { kind: InvalidData, error: Error { kind: NotBz2, block: None, bit: Some(0) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+14	range	0	Err(Error { kind: NotBz2, block: None, bit: Some(0) })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+15	one	0	Error { kind: BadBlockMagic, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+15	whole	0	Error { kind: BadBlockMagic, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+15	direct	0	Error { kind: BadBlockMagic, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+15	seq	0	Err(Custom { kind: InvalidData, error: Error { kind: BadBlockMagic, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+15	stream	0	Err(Custom { kind: InvalidData, error: Error { kind: BadBlockMagic, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+15	memory	0	Err(Custom { kind: InvalidData, error: Error { kind: BadBlockMagic, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+15	range	0	Err(Error { kind: BadBlockMagic, block: Some(0), bit: Some(32) })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+16	one	0	Error { kind: BlockCrc { stored: 444845011, computed: 981715923 }, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+16	whole	0	Error { kind: BlockCrc { stored: 444845011, computed: 981715923 }, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+16	direct	0	Error { kind: BlockCrc { stored: 444845011, computed: 981715923 }, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+16	seq	0	Err(Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 444845011, computed: 981715923 }, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+16	stream	0	Err(Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 444845011, computed: 981715923 }, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+16	memory	0	Err(Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 444845011, computed: 981715923 }, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+16	range	0	Err(Error { kind: BlockCrc { stored: 444845011, computed: 981715923 }, block: Some(0), bit: Some(32) })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+17	one	0	Error { kind: BlockCrc { stored: 981715955, computed: 981715923 }, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+17	whole	0	Error { kind: BlockCrc { stored: 981715955, computed: 981715923 }, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+17	direct	0	Error { kind: BlockCrc { stored: 981715955, computed: 981715923 }, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+17	seq	0	Err(Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 981715955, computed: 981715923 }, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+17	stream	0	Err(Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 981715955, computed: 981715923 }, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+17	memory	0	Err(Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 981715955, computed: 981715923 }, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+17	range	0	Err(Error { kind: BlockCrc { stored: 981715955, computed: 981715923 }, block: Some(0), bit: Some(32) })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+18	one	0	Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+18	whole	0	Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+18	direct	0	Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+18	seq	0	Err(Custom { kind: InvalidData, error: Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+18	stream	0	Err(Custom { kind: InvalidData, error: Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+18	memory	0	Err(Custom { kind: InvalidData, error: Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+18	range	0	Err(Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+19	one	0	Error { kind: BlockCrc { stored: 981715923, computed: 784146370 }, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+19	whole	0	Error { kind: BlockCrc { stored: 981715923, computed: 784146370 }, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+19	direct	0	Error { kind: BlockCrc { stored: 981715923, computed: 784146370 }, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+19	seq	0	Err(Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 981715923, computed: 784146370 }, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+19	stream	0	Err(Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 981715923, computed: 784146370 }, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+19	memory	0	Err(Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 981715923, computed: 784146370 }, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+19	range	0	Err(Error { kind: BlockCrc { stored: 981715923, computed: 784146370 }, block: Some(0), bit: Some(32) })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+20	one	0	Error { kind: BlockCrc { stored: 981715923, computed: 3207465855 }, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+20	whole	0	Error { kind: BlockCrc { stored: 981715923, computed: 3207465855 }, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+20	direct	0	Error { kind: BlockCrc { stored: 981715923, computed: 3207465855 }, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+20	seq	0	Err(Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 981715923, computed: 3207465855 }, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+20	stream	0	Err(Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 981715923, computed: 3207465855 }, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+20	memory	0	Err(Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 981715923, computed: 3207465855 }, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+20	range	0	Err(Error { kind: BlockCrc { stored: 981715923, computed: 3207465855 }, block: Some(0), bit: Some(32) })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+21	one	0	Error { kind: BadSelector, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+21	whole	0	Error { kind: BadSelector, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+21	direct	0	Error { kind: BadSelector, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+21	seq	0	Err(Custom { kind: InvalidData, error: Error { kind: BadSelector, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+21	stream	0	Err(Custom { kind: InvalidData, error: Error { kind: BadSelector, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+21	memory	0	Err(Custom { kind: InvalidData, error: Error { kind: BadSelector, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+21	range	0	Err(Error { kind: BadSelector, block: Some(0), bit: Some(32) })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+22	one	0	Error { kind: BadSelector, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+22	whole	0	Error { kind: BadSelector, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+22	direct	0	Error { kind: BadSelector, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+22	seq	0	Err(Custom { kind: InvalidData, error: Error { kind: BadSelector, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+22	stream	0	Err(Custom { kind: InvalidData, error: Error { kind: BadSelector, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+22	memory	0	Err(Custom { kind: InvalidData, error: Error { kind: BadSelector, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+22	range	0	Err(Error { kind: BadSelector, block: Some(0), bit: Some(32) })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+23	one	0	Error { kind: BlockCrc { stored: 2753652907, computed: 2138841230 }, block: Some(2), bit: Some(38430) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+23	whole	0	Error { kind: BlockCrc { stored: 2753652907, computed: 2138841230 }, block: Some(2), bit: Some(38430) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+23	direct	0	Error { kind: BlockCrc { stored: 2753652907, computed: 2138841230 }, block: Some(2), bit: Some(38430) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+23	seq	199962	Err(Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 2753652907, computed: 2138841230 }, block: Some(2), bit: Some(38430) } })	102778a9a85502e7c3b38ce2f21c7c8786eec1d79cf340b7a5c9bee4bca9374d
+23	stream	199962	Err(Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 2753652907, computed: 2138841230 }, block: Some(2), bit: Some(38430) } })	102778a9a85502e7c3b38ce2f21c7c8786eec1d79cf340b7a5c9bee4bca9374d
+23	memory	199962	Err(Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 2753652907, computed: 2138841230 }, block: Some(2), bit: Some(38430) } })	102778a9a85502e7c3b38ce2f21c7c8786eec1d79cf340b7a5c9bee4bca9374d
+23	range	199962	Err(Error { kind: BlockCrc { stored: 2753652907, computed: 2138841230 }, block: Some(0), bit: Some(38430) })	102778a9a85502e7c3b38ce2f21c7c8786eec1d79cf340b7a5c9bee4bca9374d
+24	one	0	Error { kind: BadBlockMagic, block: Some(5), bit: Some(87360) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+24	whole	0	Error { kind: BadBlockMagic, block: Some(5), bit: Some(87360) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+24	direct	0	Error { kind: BadBlockMagic, block: Some(5), bit: Some(87360) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+24	seq	443295	Err(Custom { kind: InvalidData, error: Error { kind: BadBlockMagic, block: Some(5), bit: Some(87360) } })	b079d7efe3ab183c95110583b163fd7c777a9f31515c39023d786a61eea59036
+24	stream	443295	Err(Custom { kind: InvalidData, error: Error { kind: BadBlockMagic, block: Some(5), bit: Some(87360) } })	b079d7efe3ab183c95110583b163fd7c777a9f31515c39023d786a61eea59036
+24	memory	443295	Err(Custom { kind: InvalidData, error: Error { kind: BadBlockMagic, block: Some(5), bit: Some(87360) } })	b079d7efe3ab183c95110583b163fd7c777a9f31515c39023d786a61eea59036
+24	range	443295	Err(Error { kind: BadBlockMagic, block: Some(5), bit: Some(87360) })	b079d7efe3ab183c95110583b163fd7c777a9f31515c39023d786a61eea59036
+25	one	0	Error { kind: StreamCrc { stored: 3826058423, computed: 3826058391 }, block: Some(5), bit: Some(87360) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+25	whole	0	Error { kind: StreamCrc { stored: 3826058423, computed: 3826058391 }, block: Some(5), bit: Some(87360) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+25	direct	0	Error { kind: StreamCrc { stored: 3826058423, computed: 3826058391 }, block: Some(5), bit: Some(87360) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+25	seq	443295	Err(Custom { kind: InvalidData, error: Error { kind: StreamCrc { stored: 3826058423, computed: 3826058391 }, block: Some(5), bit: Some(87360) } })	b079d7efe3ab183c95110583b163fd7c777a9f31515c39023d786a61eea59036
+25	stream	443295	Err(Custom { kind: InvalidData, error: Error { kind: StreamCrc { stored: 3826058423, computed: 3826058391 }, block: Some(5), bit: Some(87360) } })	b079d7efe3ab183c95110583b163fd7c777a9f31515c39023d786a61eea59036
+25	memory	443295	Err(Custom { kind: InvalidData, error: Error { kind: StreamCrc { stored: 3826058423, computed: 3826058391 }, block: Some(5), bit: Some(87360) } })	b079d7efe3ab183c95110583b163fd7c777a9f31515c39023d786a61eea59036
+25	range	443295	Err(Error { kind: StreamCrc { stored: 3826058423, computed: 3826058391 }, block: Some(5), bit: Some(87360) })	b079d7efe3ab183c95110583b163fd7c777a9f31515c39023d786a61eea59036
+26	one	0	Error { kind: BlockCrc { stored: 998493139, computed: 981715923 }, block: Some(5), bit: Some(87472) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+26	whole	0	Error { kind: BlockCrc { stored: 998493139, computed: 981715923 }, block: Some(5), bit: Some(87472) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+26	direct	0	Error { kind: BlockCrc { stored: 998493139, computed: 981715923 }, block: Some(5), bit: Some(87472) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+26	seq	443295	Err(Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 998493139, computed: 981715923 }, block: Some(5), bit: Some(87472) } })	b079d7efe3ab183c95110583b163fd7c777a9f31515c39023d786a61eea59036
+26	stream	443295	Err(Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 998493139, computed: 981715923 }, block: Some(5), bit: Some(87472) } })	b079d7efe3ab183c95110583b163fd7c777a9f31515c39023d786a61eea59036
+26	memory	443295	Err(Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 998493139, computed: 981715923 }, block: Some(5), bit: Some(87472) } })	b079d7efe3ab183c95110583b163fd7c777a9f31515c39023d786a61eea59036
+26	range	443295	Err(Error { kind: BlockCrc { stored: 998493139, computed: 981715923 }, block: Some(0), bit: Some(87472) })	b079d7efe3ab183c95110583b163fd7c777a9f31515c39023d786a61eea59036
+27	one	0	Error { kind: NotBz2, block: None, bit: Some(0) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+27	whole	0	Error { kind: NotBz2, block: None, bit: Some(0) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+27	direct	0	Error { kind: NotBz2, block: None, bit: Some(0) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+27	seq	0	Err(Custom { kind: InvalidData, error: Error { kind: NotBz2, block: None, bit: Some(0) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+27	stream	0	Err(Custom { kind: InvalidData, error: Error { kind: NotBz2, block: None, bit: Some(0) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+27	memory	0	Err(Custom { kind: InvalidData, error: Error { kind: NotBz2, block: None, bit: Some(0) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+27	range	0	Err(Error { kind: NotBz2, block: None, bit: Some(0) })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+28	one	0	Error { kind: Truncated, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+28	whole	0	Error { kind: Truncated, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+28	direct	0	Error { kind: Truncated, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+28	seq	0	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+28	stream	0	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+28	memory	0	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+28	range	0	Err(Error { kind: Truncated, block: Some(0), bit: Some(32) })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+29	one	0	Error { kind: Truncated, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+29	whole	0	Error { kind: Truncated, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+29	direct	0	Error { kind: Truncated, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+29	seq	0	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+29	stream	0	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+29	memory	0	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+29	range	0	Err(Error { kind: Truncated, block: Some(0), bit: Some(32) })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+30	one	0	Error { kind: Truncated, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+30	whole	0	Error { kind: Truncated, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+30	direct	0	Error { kind: Truncated, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+30	seq	0	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+30	stream	0	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+30	memory	0	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+30	range	0	Err(Error { kind: Truncated, block: Some(0), bit: Some(32) })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+31	one	0	Error { kind: Truncated, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+31	whole	0	Error { kind: Truncated, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+31	direct	0	Error { kind: Truncated, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+31	seq	0	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+31	stream	0	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+31	memory	0	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+31	range	0	Err(Error { kind: Truncated, block: Some(0), bit: Some(32) })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+32	one	0	Error { kind: Truncated, block: Some(1), bit: Some(7363) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+32	whole	0	Error { kind: Truncated, block: Some(1), bit: Some(7363) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+32	direct	0	Error { kind: Truncated, block: Some(1), bit: Some(7363) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+32	seq	828000	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(1), bit: Some(7363) } })	14af335d36c603fd86ee64fe09d5cca0d0c92be956fdede83a8c4d2b796f2c0e
+32	stream	828000	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(1), bit: Some(7363) } })	14af335d36c603fd86ee64fe09d5cca0d0c92be956fdede83a8c4d2b796f2c0e
+32	memory	828000	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(1), bit: Some(7363) } })	14af335d36c603fd86ee64fe09d5cca0d0c92be956fdede83a8c4d2b796f2c0e
+32	range	828000	Err(Error { kind: Truncated, block: Some(1), bit: Some(7363) })	14af335d36c603fd86ee64fe09d5cca0d0c92be956fdede83a8c4d2b796f2c0e
+33	one	0	Error { kind: Truncated, block: Some(1), bit: Some(7363) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+33	whole	0	Error { kind: Truncated, block: Some(1), bit: Some(7363) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+33	direct	0	Error { kind: Truncated, block: Some(1), bit: Some(7363) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+33	seq	828000	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(1), bit: Some(7363) } })	14af335d36c603fd86ee64fe09d5cca0d0c92be956fdede83a8c4d2b796f2c0e
+33	stream	828000	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(1), bit: Some(7363) } })	14af335d36c603fd86ee64fe09d5cca0d0c92be956fdede83a8c4d2b796f2c0e
+33	memory	828000	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(1), bit: Some(7363) } })	14af335d36c603fd86ee64fe09d5cca0d0c92be956fdede83a8c4d2b796f2c0e
+33	range	828000	Err(Error { kind: Truncated, block: Some(1), bit: Some(7363) })	14af335d36c603fd86ee64fe09d5cca0d0c92be956fdede83a8c4d2b796f2c0e
+34	one	0	Error { kind: NotBz2, block: None, bit: Some(0) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+34	whole	0	Error { kind: NotBz2, block: None, bit: Some(0) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+34	direct	0	Error { kind: NotBz2, block: None, bit: Some(0) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+34	seq	0	Err(Custom { kind: InvalidData, error: Error { kind: NotBz2, block: None, bit: Some(0) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+34	stream	0	Err(Custom { kind: InvalidData, error: Error { kind: NotBz2, block: None, bit: Some(0) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+34	memory	0	Err(Custom { kind: InvalidData, error: Error { kind: NotBz2, block: None, bit: Some(0) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+34	range	0	Err(Error { kind: NotBz2, block: None, bit: Some(0) })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+35	one	0	Error { kind: NotBz2, block: None, bit: Some(0) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+35	whole	0	Error { kind: NotBz2, block: None, bit: Some(0) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+35	direct	0	Error { kind: NotBz2, block: None, bit: Some(0) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+35	seq	0	Err(Custom { kind: InvalidData, error: Error { kind: NotBz2, block: None, bit: Some(0) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+35	stream	0	Err(Custom { kind: InvalidData, error: Error { kind: NotBz2, block: None, bit: Some(0) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+35	memory	0	Err(Custom { kind: InvalidData, error: Error { kind: NotBz2, block: None, bit: Some(0) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+35	range	0	Err(Error { kind: NotBz2, block: None, bit: Some(0) })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+36	one	0	Error { kind: BadBlockMagic, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+36	whole	0	Error { kind: BadBlockMagic, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+36	direct	0	Error { kind: BadBlockMagic, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+36	seq	0	Err(Custom { kind: InvalidData, error: Error { kind: BadBlockMagic, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+36	stream	0	Err(Custom { kind: InvalidData, error: Error { kind: BadBlockMagic, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+36	memory	0	Err(Custom { kind: InvalidData, error: Error { kind: BadBlockMagic, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+36	range	0	Err(Error { kind: BadBlockMagic, block: Some(0), bit: Some(32) })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+37	one	0	Error { kind: BlockCrc { stored: 1925330972, computed: 1388460060 }, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+37	whole	0	Error { kind: BlockCrc { stored: 1925330972, computed: 1388460060 }, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+37	direct	0	Error { kind: BlockCrc { stored: 1925330972, computed: 1388460060 }, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+37	seq	0	Err(Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 1925330972, computed: 1388460060 }, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+37	stream	0	Err(Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 1925330972, computed: 1388460060 }, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+37	memory	0	Err(Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 1925330972, computed: 1388460060 }, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+37	range	0	Err(Error { kind: BlockCrc { stored: 1925330972, computed: 1388460060 }, block: Some(0), bit: Some(32) })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+38	one	0	Error { kind: BlockCrc { stored: 1388460092, computed: 1388460060 }, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+38	whole	0	Error { kind: BlockCrc { stored: 1388460092, computed: 1388460060 }, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+38	direct	0	Error { kind: BlockCrc { stored: 1388460092, computed: 1388460060 }, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+38	seq	0	Err(Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 1388460092, computed: 1388460060 }, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+38	stream	0	Err(Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 1388460092, computed: 1388460060 }, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+38	memory	0	Err(Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 1388460092, computed: 1388460060 }, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+38	range	0	Err(Error { kind: BlockCrc { stored: 1388460092, computed: 1388460060 }, block: Some(0), bit: Some(32) })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+39	one	0	Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+39	whole	0	Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+39	direct	0	Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+39	seq	0	Err(Custom { kind: InvalidData, error: Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+39	stream	0	Err(Custom { kind: InvalidData, error: Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+39	memory	0	Err(Custom { kind: InvalidData, error: Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+39	range	0	Err(Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+40	one	0	Error { kind: BlockCrc { stored: 1388460060, computed: 258344147 }, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+40	whole	0	Error { kind: BlockCrc { stored: 1388460060, computed: 258344147 }, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+40	direct	0	Error { kind: BlockCrc { stored: 1388460060, computed: 258344147 }, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+40	seq	0	Err(Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 1388460060, computed: 258344147 }, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+40	stream	0	Err(Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 1388460060, computed: 258344147 }, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+40	memory	0	Err(Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 1388460060, computed: 258344147 }, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+40	range	0	Err(Error { kind: BlockCrc { stored: 1388460060, computed: 258344147 }, block: Some(0), bit: Some(32) })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+41	one	0	Error { kind: BlockCrc { stored: 1388460060, computed: 1783068654 }, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+41	whole	0	Error { kind: BlockCrc { stored: 1388460060, computed: 1783068654 }, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+41	direct	0	Error { kind: BlockCrc { stored: 1388460060, computed: 1783068654 }, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+41	seq	0	Err(Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 1388460060, computed: 1783068654 }, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+41	stream	0	Err(Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 1388460060, computed: 1783068654 }, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+41	memory	0	Err(Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 1388460060, computed: 1783068654 }, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+41	range	0	Err(Error { kind: BlockCrc { stored: 1388460060, computed: 1783068654 }, block: Some(0), bit: Some(32) })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+42	one	0	Error { kind: BadGroups, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+42	whole	0	Error { kind: BadGroups, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+42	direct	0	Error { kind: BadGroups, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+42	seq	0	Err(Custom { kind: InvalidData, error: Error { kind: BadGroups, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+42	stream	0	Err(Custom { kind: InvalidData, error: Error { kind: BadGroups, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+42	memory	0	Err(Custom { kind: InvalidData, error: Error { kind: BadGroups, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+42	range	0	Err(Error { kind: BadGroups, block: Some(0), bit: Some(32) })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+43	one	0	Error { kind: BadGroups, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+43	whole	0	Error { kind: BadGroups, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+43	direct	0	Error { kind: BadGroups, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+43	seq	0	Err(Custom { kind: InvalidData, error: Error { kind: BadGroups, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+43	stream	0	Err(Custom { kind: InvalidData, error: Error { kind: BadGroups, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+43	memory	0	Err(Custom { kind: InvalidData, error: Error { kind: BadGroups, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+43	range	0	Err(Error { kind: BadGroups, block: Some(0), bit: Some(32) })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+44	one	0	Error { kind: BlockCrc { stored: 1388460060, computed: 12978115 }, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+44	whole	0	Error { kind: BlockCrc { stored: 1388460060, computed: 12978115 }, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+44	direct	0	Error { kind: BlockCrc { stored: 1388460060, computed: 12978115 }, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+44	seq	0	Err(Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 1388460060, computed: 12978115 }, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+44	stream	0	Err(Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 1388460060, computed: 12978115 }, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+44	memory	0	Err(Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 1388460060, computed: 12978115 }, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+44	range	0	Err(Error { kind: BlockCrc { stored: 1388460060, computed: 12978115 }, block: Some(0), bit: Some(32) })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+45	one	0	Error { kind: BadBlockMagic, block: Some(1), bit: Some(7363) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+45	whole	0	Error { kind: BadBlockMagic, block: Some(1), bit: Some(7363) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+45	direct	0	Error { kind: BadBlockMagic, block: Some(1), bit: Some(7363) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+45	seq	828000	Err(Custom { kind: InvalidData, error: Error { kind: BadBlockMagic, block: Some(1), bit: Some(7363) } })	14af335d36c603fd86ee64fe09d5cca0d0c92be956fdede83a8c4d2b796f2c0e
+45	stream	828000	Err(Custom { kind: InvalidData, error: Error { kind: BadBlockMagic, block: Some(1), bit: Some(7363) } })	14af335d36c603fd86ee64fe09d5cca0d0c92be956fdede83a8c4d2b796f2c0e
+45	memory	828000	Err(Custom { kind: InvalidData, error: Error { kind: BadBlockMagic, block: Some(1), bit: Some(7363) } })	14af335d36c603fd86ee64fe09d5cca0d0c92be956fdede83a8c4d2b796f2c0e
+45	range	828000	Err(Error { kind: BadBlockMagic, block: Some(1), bit: Some(7363) })	14af335d36c603fd86ee64fe09d5cca0d0c92be956fdede83a8c4d2b796f2c0e
+46	one	0	Error { kind: StreamCrc { stored: 1388460061, computed: 1388460060 }, block: Some(1), bit: Some(7363) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+46	whole	0	Error { kind: StreamCrc { stored: 1388460061, computed: 1388460060 }, block: Some(1), bit: Some(7363) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+46	direct	0	Error { kind: StreamCrc { stored: 1388460061, computed: 1388460060 }, block: Some(1), bit: Some(7363) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+46	seq	828000	Err(Custom { kind: InvalidData, error: Error { kind: StreamCrc { stored: 1388460061, computed: 1388460060 }, block: Some(1), bit: Some(7363) } })	14af335d36c603fd86ee64fe09d5cca0d0c92be956fdede83a8c4d2b796f2c0e
+46	stream	828000	Err(Custom { kind: InvalidData, error: Error { kind: StreamCrc { stored: 1388460061, computed: 1388460060 }, block: Some(1), bit: Some(7363) } })	14af335d36c603fd86ee64fe09d5cca0d0c92be956fdede83a8c4d2b796f2c0e
+46	memory	828000	Err(Custom { kind: InvalidData, error: Error { kind: StreamCrc { stored: 1388460061, computed: 1388460060 }, block: Some(1), bit: Some(7363) } })	14af335d36c603fd86ee64fe09d5cca0d0c92be956fdede83a8c4d2b796f2c0e
+46	range	828000	Err(Error { kind: StreamCrc { stored: 1388460061, computed: 1388460060 }, block: Some(1), bit: Some(7363) })	14af335d36c603fd86ee64fe09d5cca0d0c92be956fdede83a8c4d2b796f2c0e
+47	one	0	Error { kind: BlockCrc { stored: 1405237276, computed: 1388460060 }, block: Some(5), bit: Some(87472) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+47	whole	0	Error { kind: BlockCrc { stored: 1405237276, computed: 1388460060 }, block: Some(5), bit: Some(87472) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+47	direct	0	Error { kind: BlockCrc { stored: 1405237276, computed: 1388460060 }, block: Some(5), bit: Some(87472) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+47	seq	443295	Err(Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 1405237276, computed: 1388460060 }, block: Some(5), bit: Some(87472) } })	b079d7efe3ab183c95110583b163fd7c777a9f31515c39023d786a61eea59036
+47	stream	443295	Err(Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 1405237276, computed: 1388460060 }, block: Some(5), bit: Some(87472) } })	b079d7efe3ab183c95110583b163fd7c777a9f31515c39023d786a61eea59036
+47	memory	443295	Err(Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 1405237276, computed: 1388460060 }, block: Some(5), bit: Some(87472) } })	b079d7efe3ab183c95110583b163fd7c777a9f31515c39023d786a61eea59036
+47	range	443295	Err(Error { kind: BlockCrc { stored: 1405237276, computed: 1388460060 }, block: Some(0), bit: Some(87472) })	b079d7efe3ab183c95110583b163fd7c777a9f31515c39023d786a61eea59036
+48	one	0	Error { kind: NotBz2, block: None, bit: Some(0) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+48	whole	0	Error { kind: NotBz2, block: None, bit: Some(0) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+48	direct	0	Error { kind: NotBz2, block: None, bit: Some(0) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+48	seq	0	Err(Custom { kind: InvalidData, error: Error { kind: NotBz2, block: None, bit: Some(0) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+48	stream	0	Err(Custom { kind: InvalidData, error: Error { kind: NotBz2, block: None, bit: Some(0) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+48	memory	0	Err(Custom { kind: InvalidData, error: Error { kind: NotBz2, block: None, bit: Some(0) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+48	range	0	Err(Error { kind: NotBz2, block: None, bit: Some(0) })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+49	one	0	Error { kind: Truncated, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+49	whole	0	Error { kind: Truncated, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+49	direct	0	Error { kind: Truncated, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+49	seq	0	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+49	stream	0	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+49	memory	0	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+49	range	0	Err(Error { kind: Truncated, block: Some(0), bit: Some(32) })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+50	one	0	Error { kind: Truncated, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+50	whole	0	Error { kind: Truncated, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+50	direct	0	Error { kind: Truncated, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+50	seq	0	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+50	stream	0	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+50	memory	0	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+50	range	0	Err(Error { kind: Truncated, block: Some(0), bit: Some(32) })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+51	one	0	Error { kind: Truncated, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+51	whole	0	Error { kind: Truncated, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+51	direct	0	Error { kind: Truncated, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+51	seq	0	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+51	stream	0	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+51	memory	0	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+51	range	0	Err(Error { kind: Truncated, block: Some(0), bit: Some(32) })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+52	one	0	Error { kind: Truncated, block: Some(1), bit: Some(336) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+52	whole	0	Error { kind: Truncated, block: Some(1), bit: Some(336) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+52	direct	0	Error { kind: Truncated, block: Some(1), bit: Some(336) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+52	seq	13	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(1), bit: Some(336) } })	43a4636da6c62de6456902bc20a28515cefe59a9faff100c47e5c5f63d4d1ae8
+52	stream	13	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(1), bit: Some(336) } })	43a4636da6c62de6456902bc20a28515cefe59a9faff100c47e5c5f63d4d1ae8
+52	memory	13	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(1), bit: Some(336) } })	43a4636da6c62de6456902bc20a28515cefe59a9faff100c47e5c5f63d4d1ae8
+52	range	13	Err(Error { kind: Truncated, block: Some(1), bit: Some(336) })	43a4636da6c62de6456902bc20a28515cefe59a9faff100c47e5c5f63d4d1ae8
+53	one	0	Error { kind: Truncated, block: Some(2), bit: Some(333168) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+53	whole	0	Error { kind: Truncated, block: Some(2), bit: Some(333168) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+53	direct	0	Error { kind: Truncated, block: Some(2), bit: Some(333168) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+53	seq	900013	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(2), bit: Some(333168) } })	190e63427791e5741450451eb4c2c57da57feaed9cd364bebdc9fae9ce2d110d
+53	stream	900013	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(2), bit: Some(333168) } })	190e63427791e5741450451eb4c2c57da57feaed9cd364bebdc9fae9ce2d110d
+53	memory	900013	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(2), bit: Some(333168) } })	190e63427791e5741450451eb4c2c57da57feaed9cd364bebdc9fae9ce2d110d
+53	range	900013	Err(Error { kind: Truncated, block: Some(2), bit: Some(333168) })	190e63427791e5741450451eb4c2c57da57feaed9cd364bebdc9fae9ce2d110d
+54	one	0	Error { kind: Truncated, block: Some(2), bit: Some(333168) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+54	whole	0	Error { kind: Truncated, block: Some(2), bit: Some(333168) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+54	direct	0	Error { kind: Truncated, block: Some(2), bit: Some(333168) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+54	seq	900013	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(2), bit: Some(333168) } })	190e63427791e5741450451eb4c2c57da57feaed9cd364bebdc9fae9ce2d110d
+54	stream	900013	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(2), bit: Some(333168) } })	190e63427791e5741450451eb4c2c57da57feaed9cd364bebdc9fae9ce2d110d
+54	memory	900013	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(2), bit: Some(333168) } })	190e63427791e5741450451eb4c2c57da57feaed9cd364bebdc9fae9ce2d110d
+54	range	900013	Err(Error { kind: Truncated, block: Some(2), bit: Some(333168) })	190e63427791e5741450451eb4c2c57da57feaed9cd364bebdc9fae9ce2d110d
+55	one	0	Error { kind: NotBz2, block: None, bit: Some(0) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+55	whole	0	Error { kind: NotBz2, block: None, bit: Some(0) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+55	direct	0	Error { kind: NotBz2, block: None, bit: Some(0) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+55	seq	0	Err(Custom { kind: InvalidData, error: Error { kind: NotBz2, block: None, bit: Some(0) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+55	stream	0	Err(Custom { kind: InvalidData, error: Error { kind: NotBz2, block: None, bit: Some(0) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+55	memory	0	Err(Custom { kind: InvalidData, error: Error { kind: NotBz2, block: None, bit: Some(0) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+55	range	0	Err(Error { kind: NotBz2, block: None, bit: Some(0) })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+56	one	0	Error { kind: NotBz2, block: None, bit: Some(0) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+56	whole	0	Error { kind: NotBz2, block: None, bit: Some(0) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+56	direct	0	Error { kind: NotBz2, block: None, bit: Some(0) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+56	seq	0	Err(Custom { kind: InvalidData, error: Error { kind: NotBz2, block: None, bit: Some(0) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+56	stream	0	Err(Custom { kind: InvalidData, error: Error { kind: NotBz2, block: None, bit: Some(0) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+56	memory	0	Err(Custom { kind: InvalidData, error: Error { kind: NotBz2, block: None, bit: Some(0) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+56	range	0	Err(Error { kind: NotBz2, block: None, bit: Some(0) })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+57	one	0	Error { kind: BadBlockMagic, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+57	whole	0	Error { kind: BadBlockMagic, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+57	direct	0	Error { kind: BadBlockMagic, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+57	seq	0	Err(Custom { kind: InvalidData, error: Error { kind: BadBlockMagic, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+57	stream	0	Err(Custom { kind: InvalidData, error: Error { kind: BadBlockMagic, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+57	memory	0	Err(Custom { kind: InvalidData, error: Error { kind: BadBlockMagic, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+57	range	0	Err(Error { kind: BadBlockMagic, block: Some(0), bit: Some(32) })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+58	one	0	Error { kind: BlockCrc { stored: 3591669956, computed: 4128540868 }, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+58	whole	0	Error { kind: BlockCrc { stored: 3591669956, computed: 4128540868 }, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+58	direct	0	Error { kind: BlockCrc { stored: 3591669956, computed: 4128540868 }, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+58	seq	0	Err(Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 3591669956, computed: 4128540868 }, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+58	stream	0	Err(Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 3591669956, computed: 4128540868 }, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+58	memory	0	Err(Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 3591669956, computed: 4128540868 }, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+58	range	0	Err(Error { kind: BlockCrc { stored: 3591669956, computed: 4128540868 }, block: Some(0), bit: Some(32) })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+59	one	0	Error { kind: BlockCrc { stored: 4128540900, computed: 4128540868 }, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+59	whole	0	Error { kind: BlockCrc { stored: 4128540900, computed: 4128540868 }, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+59	direct	0	Error { kind: BlockCrc { stored: 4128540900, computed: 4128540868 }, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+59	seq	0	Err(Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 4128540900, computed: 4128540868 }, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+59	stream	0	Err(Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 4128540900, computed: 4128540868 }, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+59	memory	0	Err(Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 4128540900, computed: 4128540868 }, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+59	range	0	Err(Error { kind: BlockCrc { stored: 4128540900, computed: 4128540868 }, block: Some(0), bit: Some(32) })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+60	one	0	Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+60	whole	0	Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+60	direct	0	Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+60	seq	0	Err(Custom { kind: InvalidData, error: Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+60	stream	0	Err(Custom { kind: InvalidData, error: Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+60	memory	0	Err(Custom { kind: InvalidData, error: Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+60	range	0	Err(Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+61	one	0	Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+61	whole	0	Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+61	direct	0	Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+61	seq	0	Err(Custom { kind: InvalidData, error: Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+61	stream	0	Err(Custom { kind: InvalidData, error: Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+61	memory	0	Err(Custom { kind: InvalidData, error: Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+61	range	0	Err(Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+62	one	0	Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+62	whole	0	Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+62	direct	0	Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+62	seq	0	Err(Custom { kind: InvalidData, error: Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+62	stream	0	Err(Custom { kind: InvalidData, error: Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+62	memory	0	Err(Custom { kind: InvalidData, error: Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+62	range	0	Err(Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+63	one	0	Error { kind: BadGroups, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+63	whole	0	Error { kind: BadGroups, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+63	direct	0	Error { kind: BadGroups, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+63	seq	0	Err(Custom { kind: InvalidData, error: Error { kind: BadGroups, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+63	stream	0	Err(Custom { kind: InvalidData, error: Error { kind: BadGroups, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+63	memory	0	Err(Custom { kind: InvalidData, error: Error { kind: BadGroups, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+63	range	0	Err(Error { kind: BadGroups, block: Some(0), bit: Some(32) })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+64	one	0	Error { kind: BadGroups, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+64	whole	0	Error { kind: BadGroups, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+64	direct	0	Error { kind: BadGroups, block: Some(0), bit: Some(32) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+64	seq	0	Err(Custom { kind: InvalidData, error: Error { kind: BadGroups, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+64	stream	0	Err(Custom { kind: InvalidData, error: Error { kind: BadGroups, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+64	memory	0	Err(Custom { kind: InvalidData, error: Error { kind: BadGroups, block: Some(0), bit: Some(32) } })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+64	range	0	Err(Error { kind: BadGroups, block: Some(0), bit: Some(32) })	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+65	one	0	Error { kind: BlockCrc { stored: 3567409756, computed: 8943253 }, block: Some(1), bit: Some(336) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+65	whole	0	Error { kind: BlockCrc { stored: 3567409756, computed: 8943253 }, block: Some(1), bit: Some(336) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+65	direct	0	Error { kind: BlockCrc { stored: 3567409756, computed: 8943253 }, block: Some(1), bit: Some(336) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+65	seq	13	Err(Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 3567409756, computed: 8943253 }, block: Some(1), bit: Some(336) } })	43a4636da6c62de6456902bc20a28515cefe59a9faff100c47e5c5f63d4d1ae8
+65	stream	13	Err(Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 3567409756, computed: 8943253 }, block: Some(1), bit: Some(336) } })	43a4636da6c62de6456902bc20a28515cefe59a9faff100c47e5c5f63d4d1ae8
+65	memory	13	Err(Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 3567409756, computed: 8943253 }, block: Some(1), bit: Some(336) } })	43a4636da6c62de6456902bc20a28515cefe59a9faff100c47e5c5f63d4d1ae8
+65	range	13	Err(Error { kind: BlockCrc { stored: 3567409756, computed: 8943253 }, block: Some(0), bit: Some(336) })	43a4636da6c62de6456902bc20a28515cefe59a9faff100c47e5c5f63d4d1ae8
+66	one	0	Error { kind: Truncated, block: Some(2), bit: Some(333168) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+66	whole	0	Error { kind: Truncated, block: Some(2), bit: Some(333168) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+66	direct	0	Error { kind: Truncated, block: Some(2), bit: Some(333168) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+66	seq	900013	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(2), bit: Some(333168) } })	190e63427791e5741450451eb4c2c57da57feaed9cd364bebdc9fae9ce2d110d
+66	stream	900013	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(2), bit: Some(333168) } })	190e63427791e5741450451eb4c2c57da57feaed9cd364bebdc9fae9ce2d110d
+66	memory	900013	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(2), bit: Some(333168) } })	190e63427791e5741450451eb4c2c57da57feaed9cd364bebdc9fae9ce2d110d
+66	range	900013	Err(Error { kind: Truncated, block: Some(2), bit: Some(333168) })	190e63427791e5741450451eb4c2c57da57feaed9cd364bebdc9fae9ce2d110d
+67	one	0	Error { kind: Truncated, block: Some(2), bit: Some(333168) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+67	whole	0	Error { kind: Truncated, block: Some(2), bit: Some(333168) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+67	direct	0	Error { kind: Truncated, block: Some(2), bit: Some(333168) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+67	seq	900013	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(2), bit: Some(333168) } })	190e63427791e5741450451eb4c2c57da57feaed9cd364bebdc9fae9ce2d110d
+67	stream	900013	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(2), bit: Some(333168) } })	190e63427791e5741450451eb4c2c57da57feaed9cd364bebdc9fae9ce2d110d
+67	memory	900013	Err(Custom { kind: InvalidData, error: Error { kind: Truncated, block: Some(2), bit: Some(333168) } })	190e63427791e5741450451eb4c2c57da57feaed9cd364bebdc9fae9ce2d110d
+67	range	900013	Err(Error { kind: Truncated, block: Some(2), bit: Some(333168) })	190e63427791e5741450451eb4c2c57da57feaed9cd364bebdc9fae9ce2d110d
+68	one	0	Error { kind: BlockCrc { stored: 4145318084, computed: 4128540868 }, block: Some(5), bit: Some(87472) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+68	whole	0	Error { kind: BlockCrc { stored: 4145318084, computed: 4128540868 }, block: Some(5), bit: Some(87472) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+68	direct	0	Error { kind: BlockCrc { stored: 4145318084, computed: 4128540868 }, block: Some(5), bit: Some(87472) }	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+68	seq	443295	Err(Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 4145318084, computed: 4128540868 }, block: Some(5), bit: Some(87472) } })	b079d7efe3ab183c95110583b163fd7c777a9f31515c39023d786a61eea59036
+68	stream	443295	Err(Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 4145318084, computed: 4128540868 }, block: Some(5), bit: Some(87472) } })	b079d7efe3ab183c95110583b163fd7c777a9f31515c39023d786a61eea59036
+68	memory	443295	Err(Custom { kind: InvalidData, error: Error { kind: BlockCrc { stored: 4145318084, computed: 4128540868 }, block: Some(5), bit: Some(87472) } })	b079d7efe3ab183c95110583b163fd7c777a9f31515c39023d786a61eea59036
+68	range	443295	Err(Error { kind: BlockCrc { stored: 4145318084, computed: 4128540868 }, block: Some(0), bit: Some(87472) })	b079d7efe3ab183c95110583b163fd7c777a9f31515c39023d786a61eea59036

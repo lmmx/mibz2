@@ -20,5 +20,6 @@ case $3 in
      flags+=(-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp) ;;
   *) exit 1 ;;
 esac
+if [[ ${CLOCKS:-0} = 1 ]]; then python3 "$here/clocks.py"; fi
 cargo rustc --locked --offline --release --lib --crate-type rlib
 rustc --edition=2021 "${flags[@]}" --cfg recal_machine --extern mibz2=target/release/libmibz2.rlib research/cost-map/recalibration/driver.rs -o driver
