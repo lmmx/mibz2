@@ -69,6 +69,7 @@ import ".just/recalibrate-model-i9.just"
 import ".just/critical-path-i9.just"
 import ".just/service-cost-i9.just"
 import ".just/wait-reasons-i9.just"
+import ".just/busy-neighbours-i9.just"
 
 default: clippy
 

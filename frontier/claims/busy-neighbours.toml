@@ -1,0 +1,16 @@
+id = "busy-neighbours"
+title = "Is ten-thread in-memory work dearer because of busy neighbours or because of the path?"
+kind = "run"
+zone = "striated"
+needs = ["shell", "repo-write", "rust"]
+priority = 2
+status = "open"
+owned_paths = ["research/explorations/busy-neighbours"]
+mechanisms = ["performance-model-busy-neighbours"]
+needs_louis = ""
+question = "Does a four-thread in-memory decode pay the ten-thread rise in processor time when an unrelated decode keeps the other cores busy?"
+why = "In 0.5.42 the in-memory reader takes 17% to 22% more processor time at ten threads than at four for the same blocks. Streaming, which keeps about 6 processors busy and not 9.5, takes 2% more. The number busy and the path change together, so neither can be named as the cause."
+stop_test = "The neighbour's share of the rise is between one third and two thirds, or the files disagree: report both and do not retry. Reassess at 60 and 90 minutes of work. One reviewed i9 run."
+done_when = "The rise is divided between busy neighbours and the path on two files, and the result is published."
+premises = ["research/explorations/service-cost-transfer/README.md"]
+links = ["https://github.com/lmmx/mibz2/pull/4264"]

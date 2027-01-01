@@ -1,0 +1,27 @@
+{
+ "about": "Whether the in-memory reader's dearer work at ten threads comes from busy neighbours or from its own ten-thread path (README.md).",
+ "release": "v0.5.42",
+ "commit": "139e39d32f452fc86df4fcc0b93f2b9b2301da32",
+ "rounds": 8,
+ "calls": {"4": 4, "10": 6},
+ "files": ["x4", "c04"],
+ "arms": {
+  "four": {"threads": 4, "cpus": "0-4", "beside": null},
+  "four, idle cores open": {"threads": 4, "cpus": null, "beside": null},
+  "four beside spinning": {"threads": 4, "cpus": "0-4", "beside": "spin"},
+  "four beside a decode": {"threads": 4, "cpus": "0-4", "beside": "decode"},
+  "ten": {"threads": 10, "cpus": "0-9", "beside": null},
+  "ten, unpinned": {"threads": 10, "cpus": null, "beside": null}
+ },
+ "beside_cpus": [5, 6, 7, 8, 9],
+ "beside_busy": {"spin": 5.0, "decode": 4.8},
+ "cells": {
+  "memory": ["four", "four, idle cores open", "four beside spinning", "four beside a decode", "ten", "ten, unpinned"],
+  "stream": ["four", "four beside a decode", "ten"],
+  "whole": ["four", "four beside a decode", "ten"]
+ },
+ "judged": "memory",
+ "least_rise_pct": 5.0,
+ "same_pct": 3.0,
+ "bounds": [0.3333, 0.6667]
+}
