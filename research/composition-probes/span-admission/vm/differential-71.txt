@@ -1,0 +1,5 @@
+  io-fail differs: want 0 bytes "BrokenPipe boom"; got 199981 bytes "BrokenPipe boom"
+  io-fail differs: want 0 bytes "BrokenPipe boom"; got 0 bytes "InvalidData bz2 data error: the block's primary index is out of range (block 0, at bit 32 = byte 4)"
+  io-fail differs: want 0 bytes "BrokenPipe boom"; got 3113899 bytes "BrokenPipe boom"
+  io-fail differs: want 0 bytes "BrokenPipe boom"; got 0 bytes "InvalidData bz2 data error: block CRC mismatch (stored 0xd3340639, computed 0xd93a0a9b) (block 0, at bit 32 = byte 4)"
+seed 71: 55 cases, 55 on the new reader, 39 with errors, 5 early drops, 4 source failures that differ

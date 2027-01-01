@@ -84,3 +84,26 @@ stream_composed::tests. The same binary ran read::tests:: and
 parallel::plan_tests:: with two test threads. cargo fmt --all -- --check,
 cargo check --offline --locked --lib --no-default-features and cargo clippy
 --offline --locked --lib -- -D warnings passed.
+
+The release library was also linked to boundaries.sh and check.sh.
+The focused check made 126 comparisons to BzReader::new, 96 malformed,
+all matching the bytes up to failure, error kind and diagnostic. It asserts
+the composed path was selected and exercises one, three, four, five, six,
+seven, twelve and seventeen short streams, damage at the beginning, middle
+and end, truncation, and inserts long random blocks on either side. The
+differential driver interleaves read, fill_buf/consume and read_to_end.
+Seeds 71 (120 s), 72 and 73 (75 s each, same command with the first two
+arguments replaced) ran 118 cases, all selecting the new route. Ten dropped
+early. Of the other 108, 98 matched exactly and ten had a failing source.
+The latter ten discrepancies are shown individually in vm/differential-*.txt.
+Six returned more bytes before BrokenPipe and four reported earlier data
+corruption instead. The comparator accepts prefix-compatible differences
+only when the source has an injected failure. No mismatch occurred with a
+working source. The source-error caveat from #4233 remains, so this is not
+a claim of identical failure timing or precedence. There were no hangs.
+
+As a further check on selection, the 431-line block inventory in #4233
+(wikidata_blocks.tsv, excluding the header) has 197 compressed lengths
+below 4096 bits and no more than two consecutive. This bound uses actual
+block lengths. A longer span hint can only break such runs on the validated
+index. A speculative false marker would still be subject to ordered repair.
