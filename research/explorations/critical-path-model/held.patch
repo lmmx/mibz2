@@ -1,0 +1,128 @@
+diff --git a/src/held.rs b/src/held.rs
+new file mode 100644
+index 00000000000..866a5bfbcf8
+--- /dev/null
++++ b/src/held.rs
+@@ -0,0 +1,36 @@
++//! Measurement only (research/explorations/critical-path-model): work added to one role a full
++//! block at a time, and the rows a block may keep on the open route, each from the environment.
++//! With nothing set every addition is a test of a loaded zero and the limit is the release's.
++use std::sync::OnceLock;
++use std::time::{Duration, Instant};
++
++pub(crate) struct Held {
++    pub(crate) scan: Duration,
++    pub(crate) work: Duration,
++    /// percent of a block's rows (the release's is 27)
++    pub(crate) limit: u64,
++}
++
++pub(crate) fn held() -> &'static Held {
++    static H: OnceLock<Held> = OnceLock::new();
++    H.get_or_init(|| {
++        let n = |k: &str, or: u64| {
++            std::env::var(k).map_or(or, |v| v.parse().expect("a whole number"))
++        };
++        Held {
++            scan: Duration::from_micros(n("HELD_SCAN_US", 0)),
++            work: Duration::from_micros(n("HELD_WORK_US", 0)),
++            limit: n("HELD_LIMIT", 27),
++        }
++    })
++}
++
++/// Busy for `d`, on the core: no sleep, no lock
++pub(crate) fn spin(d: Duration) {
++    if !d.is_zero() {
++        let t = Instant::now();
++        while t.elapsed() < d {
++            std::hint::spin_loop();
++        }
++    }
++}
+diff --git a/src/lib.rs b/src/lib.rs
+index ddb379583ab..cb618b07fa8 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -108,6 +108,7 @@ pub mod crc;
+ #[cfg(feature = "dose")]
+ #[doc(hidden)]
+ pub mod dose;
++mod held;
+ mod huff;
+ // the direct placement's front end for full blocks: its own lookup loop, and the dense literal front
+ mod joined;
+diff --git a/src/open.rs b/src/open.rs
+index 3a217af54db..eef0a588eed 100644
+--- a/src/open.rs
++++ b/src/open.rs
+@@ -2401,7 +2401,7 @@ impl Cap {
+     /// Structural cap for `0.10 <= r/n < 0.21` (`m <= min(256_000, 0.27 * n)`)
+     pub(crate) fn dense(n: usize) -> Cap {
+         Cap {
+-            m: DENSE_M.min((n as u64 * DENSE_M_RATIO.0 / DENSE_M_RATIO.1) as u32),
++            m: DENSE_M.min((n as u64 * crate::held::held().limit / DENSE_M_RATIO.1) as u32),
+             strips: DENSE_STRIPS,
+         }
+     }
+diff --git a/src/parallel.rs b/src/parallel.rs
+index 5e442e77dad..cadf8e3c97e 100644
+--- a/src/parallel.rs
++++ b/src/parallel.rs
+@@ -1644,6 +1644,9 @@ fn scanner(shared: &Shared, rx: Receiver<Vec<u8>>, jobs: impl JobSink) {
+                         crate::scan_oracle::record_compact(index, &symbols);
+                     }
+                 }
++                if symbols.syms.byte_len() >= 4096 {
++                    crate::held::spin(crate::held::held().scan);
++                }
+                 let mut st = shared.lock();
+                 let place = st.issued;
+                 st.issued += 1;
+@@ -1779,6 +1782,9 @@ fn worker<I: super::bwt::InverseBwt>(shared: &Shared, jobs: &Jobs, k: Kernels) {
+                 feature = "ideal-rle1",
+             ))]
+             let _ideal_block = crate::ideal::enter_block(place);
++            if symbols.syms.byte_len() >= 4096 {
++                crate::held::spin(crate::held::held().work);
++            }
+             super::decode_owned(&mut symbols, k, &mut scratch, |n, syms| {
+                 let mut st = shared.lock();
+                 if syms.bytes.capacity() > 0 && st.free_syms.len() < slots {
+diff --git a/src/placed/contiguous.rs b/src/placed/contiguous.rs
+index 2bc2e7e9979..f4d00e8594c 100644
+--- a/src/placed/contiguous.rs
++++ b/src/placed/contiguous.rs
+@@ -163,7 +163,7 @@ fn frames_for(workers: usize, blocks: usize, joined_able: bool) -> usize {
+     } else {
+         (900_000 + 16) / frames::BYTES + 257
+     };
+-    let codes = 900_000 * 27 / 100 / (frames::BYTES / 2) + 98;
++    let codes = 900_000 * crate::held::held().limit as usize / 100 / (frames::BYTES / 2) + 98;
+     workers * queues + blocks.min(workers * (WINDOW_PER_WORKER + 1)) * codes
+ }
+ 
+@@ -560,6 +560,9 @@ impl<'f> Decoder<'f> {
+             prog.reset();
+         }
+         let ptr = b.orig_ptr;
++        if b.syms.byte_len() >= 4096 {
++            crate::held::spin(crate::held::held().work);
++        }
+         buf.settled_crc = None;
+         let len = if self.scratch.inverse.reads_runs() && runs::takes_runs_compact(&b) {
+             #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+diff --git a/src/pooled/par_fused.rs b/src/pooled/par_fused.rs
+index 9ead4b055a2..12f9c7bb321 100644
+--- a/src/pooled/par_fused.rs
++++ b/src/pooled/par_fused.rs
+@@ -177,6 +177,9 @@ fn decode_candidate(
+             }
+         };
+         let crc = b.crc;
++        if b.syms.byte_len() >= 4096 {
++            crate::held::spin(crate::held::held().work);
++        }
+         let bytes = decode_owned(&mut b, k, &mut dec.scratch, |n, s| {
+             dec.syms = s;
+             take_buf(n)
