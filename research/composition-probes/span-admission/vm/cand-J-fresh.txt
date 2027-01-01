@@ -1,0 +1,28 @@
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+binary: rustc
+commit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67
+commit-date: 2026-10-13
+host: x86_64-unknown-linux-gnu
+release: 1.99.1
+LLVM version: 23.1.1
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling libm v0.2.16
+   Compiling find-msvc-tools v0.1.15
+   Compiling shlex v2.0.1
+   Compiling cc v1.10.0
+   Compiling syn v3.0.9
+   Compiling thiserror v2.0.21
+   Compiling pkg-config v0.3.34
+   Compiling bzip2-sys v0.1.13+1.0.8
+   Compiling thiserror-impl v2.0.21
+   Compiling libc v0.2.191
+   Compiling fearless_simd v1.2.0
+   Compiling bytemuck v1.25.2
+   Compiling pbz2-core v0.2.0
+   Compiling bzip2 v0.4.4
+   Compiling pbz2 v0.2.0
+   Compiling mibz2 v0.5.42 (/workspace/cand-J)
+    Finished `release` profile [optimized + debuginfo] target(s) in 28m 48s
+a74f6a1c676822d6dbf4be379b622fadbec6861c0fd134181be2e905b8e02c3a  target/release/examples/ab
