@@ -1,14 +1,14 @@
-id = "decoder-composition--independent-rank-emission"
+id = "decoder-composition--c4-stage-avoidance"
 holder = "codex"
-instance = "f6fd4636a5dd11bb"
-session = "d7dfa2405a65"
-claimed_at = "2027-01-01T13:25:25+00:00"
-expires = "2027-01-01T19:25:25+00:00"
-owned_paths = ["research/composition-probes/independent-rank-emission/"]
-mechanisms = ["paid-rank-to-destination"]
+instance = "dba8b5bc542a85b3"
+session = "17deff24a574"
+claimed_at = "2027-01-01T13:26:46+00:00"
+expires = "2027-01-01T17:26:46+00:00"
+owned_paths = ["research/composition-probes/c4-stage-avoidance/"]
+mechanisms = ["c4-thin-lf-thick-span-boundary-relay"]
 programmes = ["decoder-composition"]
-question = "On the independent fresh whole-output route of published 0.5.42, can reducing paid rank construction, wiring and the transfer from visits to spelled bytes save >=5% in both layouts? Test distinct safe bounded overlays incrementally, including interactions. Local VM only. No stream or in-memory redesign, admission rescue, high expansion, queue, default, or release changes."
-draws_on = ["research/cost-map/calibrations/v0.5.42@ba2d6e67ab9f362c52b5d8911000ed281efe24a3", "880a799eabb4301ed24dc615050657704afd1b06:research/composition-probes/c4-whole-service", "c9f3707c75ccc55017c6129a4b6663a81e8e3559:research/composition-probes/induction-wiring-0542"]
-checkpoint = "research/independent-rank-emission-0542"
+question = "Can a mixed LF traversal that uses raw occurrence links at thin rows and maximal affine thick excursions at the crossing rows avoid the retained-rank graph and per-literal expansion on 0.5.42 fresh whole output? Count the distinct work, price both halves with the C4 archive against 240.37 core ms, and require a prospective paid route before decoder code. No return-packet builder, cross-block reuse, streaming or hardware."
+draws_on = ["880a799eabb4301ed24dc615050657704afd1b06:research/composition-probes/c4-whole-service", "docs/journal/2026-12-23-schur-strip-complement.md@ba2d6e67ab9f362c52b5d8911000ed281efe24a3", "research/composition-probes/deferred-lf-origin@ba2d6e67ab9f362c52b5d8911000ed281efe24a3"]
+checkpoint = "research/c4-stage-avoidance"
 base = "ba2d6e67ab9f362c52b5d8911000ed281efe24a3"
 released = false
