@@ -54,6 +54,8 @@ A 4-CPU cloud VM (Xeon, 2.8 GHz, L3 shared with other tenants). No i9 run. Candi
 - `text` at 4 threads uses 4 to 6 MiB more, 12% and 18%, as with #4233. Wikidata uses 4.5 to 5 MiB less on this VM; on the i9 #4233 used more than 0.5.42.
 - The VM has 4 processors. The 10-thread result is the i9's to give.
 
+**Many short streams.** Added after the forecast, because a limit on concurrent blocks, tried in #4245, was reported slower on such a file. 34,740 joined level-9 streams of 600 bytes of text each, D layout, 12 pairs: 1.014 [0.938, 1.095] at 1 thread, 0.964 [0.922, 1.009] at 2 and 0.366 [0.341, 0.394] at 4, where peak RSS is 15.7 to 14.6 MiB (`vm/joined-t*.jsonl`). The i9 run does not judge this file.
+
 ## 2. Shapes that could go wrong
 
 On 929 constructed blocks (repeated words, alternations, Fibonacci words, near-repeats), least of eight readings against the same source without the route: the 667 blocks inside the row and strip limits took 459 ms against 1,435. No block stayed slower beyond noise once repeated. One read 1.48x, but the step budget refuses it (4,466 steps against 3,511), and the difference was the first touch of `Segmented`'s table: repeated six times in one file, the two builds are equal after the first block. Those per-block readings were not kept; `../stream-fallback-width/samples/` has the earlier ones.
