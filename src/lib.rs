@@ -665,153 +665,6 @@ pub(crate) fn decode_routed_block_compact(
     decode_block_compact(b, k, s, out)
 }
 
-/// Result of decoding one block for the sequential streaming reader (`Seq`).
-pub(crate) enum SeqBlock {
-    /// Block bytes appended to `out`.
-    Appended,
-    /// High-expansion block left compact with `RunUnfinished` and `BlockCrc` verified.
-    /// `from_rle` records whether the buffer came from `s.rle` (else `s.ll`) so it returns there.
-    Deferred(rle::DeferredRle, bool),
-}
-
-/// Like [`decode_routed_block_compact`], keeping high-expansion blocks compact (`DeferredRle`)
-/// for direct streaming expansion into caller buffers.
-pub(crate) fn decode_routed_block_compact_or_defer(
-    b: &block::CompactSymbols,
-    k: Kernels,
-    s: &mut Scratch<open::SeqRouted>,
-    out: &mut Vec<u8>,
-) -> Result<SeqBlock, ErrorKind> {
-    use bwt::InverseBwt;
-    s.inverse.route_block_compact(b);
-    let cooperative = s.inverse.wants_checkpoints();
-    #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
-    if queue_ranks(b, k, s) {
-        let mut ll = std::mem::take(&mut s.ll);
-        match invert_queued(s, k, false, &mut |_| std::mem::take(&mut ll)) {
-            Some((rows, _)) => {
-                s.ll = rows;
-                #[cfg(any(test, feature = "trace"))]
-                s.record_allocation(trace::OutputRoute::Cells, s.ll.len(), b.max_len, k);
-                return finish_or_defer_buf(&mut s.ll, &mut s.rle_runs, b.crc, k, out, false);
-            }
-            None => s.ll = ll,
-        }
-    }
-    if s.inverse.reads_runs() && runs::takes_runs_compact(b) {
-        let n = runs::front_compact(b, &mut s.runs, k)?;
-        if b.orig_ptr as usize >= n {
-            return Err(ErrorKind::BadOrigPtr);
-        }
-        #[cfg(feature = "trace")]
-        trace::mark_sized(
-            trace::Kind::InvertStart,
-            trace::NONE,
-            n as u64,
-            trace::UNREAD,
-        );
-        let done = s.inverse.invert_runs(&s.runs, n, b.orig_ptr, &mut s.ll, k);
-        #[cfg(feature = "trace")]
-        trace::mark(trace::Kind::InvertEnd, trace::NONE);
-        if done {
-            #[cfg(any(test, feature = "trace"))]
-            s.record_allocation(
-                if s.inverse.took_cells() {
-                    trace::OutputRoute::Cells
-                } else {
-                    trace::OutputRoute::Runs
-                },
-                n,
-                b.max_len,
-                k,
-            );
-            return finish_or_defer_buf(&mut s.ll, &mut s.rle_runs, b.crc, k, out, false);
-        }
-        debug_assert!(false, "the run records don't tile the block");
-    }
-    let n = if cooperative {
-        mtf::mtf_checkpoints_compact(b, &mut s.ll, &mut s.counts, &mut s.checkpoints, k)?
-    } else {
-        mtf::mtf_compact(b, &mut s.ll, &mut s.counts, k)?
-    };
-    if b.orig_ptr as usize >= n {
-        return Err(ErrorKind::BadOrigPtr);
-    }
-    #[cfg(feature = "trace")]
-    trace::mark_sized(
-        trace::Kind::InvertStart,
-        trace::NONE,
-        n as u64,
-        trace::UNREAD,
-    );
-    let in_place = !cooperative && s.inverse.invert_in_place(&mut s.ll, &s.counts, b.orig_ptr);
-    if cooperative {
-        let cps = &s.checkpoints;
-        s.inverse
-            .invert_checkpointed(&s.ll, &s.counts, cps, b.orig_ptr, &mut s.rle);
-    } else if !in_place {
-        s.inverse.invert(&s.ll, &s.counts, b.orig_ptr, &mut s.rle);
-    }
-    #[cfg(feature = "trace")]
-    trace::mark(trace::Kind::InvertEnd, trace::NONE);
-    #[cfg(any(test, feature = "trace"))]
-    s.record_allocation(
-        if in_place {
-            trace::OutputRoute::ColumnInPlace
-        } else {
-            trace::OutputRoute::ColumnSeparate
-        },
-        n,
-        b.max_len,
-        k,
-    );
-    #[cfg(not(any(test, feature = "trace")))]
-    let _ = n;
-    if in_place {
-        finish_or_defer_buf(&mut s.ll, &mut s.rle_runs, b.crc, k, out, false)
-    } else {
-        finish_or_defer_buf(&mut s.rle, &mut s.rle_runs, b.crc, k, out, true)
-    }
-}
-
-fn finish_or_defer_buf(
-    buf: &mut Vec<u8>,
-    rle_runs: &mut Vec<rle::Run>,
-    stored: u32,
-    k: Kernels,
-    out: &mut Vec<u8>,
-    from_rle: bool,
-) -> Result<SeqBlock, ErrorKind> {
-    let start = out.len();
-    let limit = rle::high_exp_limit(buf.len());
-    match rle::unrle_bounded(buf, out, k, limit) {
-        Ok(true) => {
-            let computed = crc::crc32(&out[start..], k);
-            if computed != stored {
-                out.truncate(start);
-                return Err(ErrorKind::BlockCrc { stored, computed });
-            }
-            Ok(SeqBlock::Appended)
-        }
-        Ok(false) => {
-            let (expanded_len, computed) = rle::plan_and_crc(buf, rle_runs, k)?;
-            if computed != stored {
-                return Err(ErrorKind::BlockCrc { stored, computed });
-            }
-            let rle_buf = std::mem::take(buf);
-            let runs = std::mem::take(rle_runs);
-            Ok(SeqBlock::Deferred(
-                rle::DeferredRle::new(rle_buf, runs, expanded_len),
-                from_rle,
-            ))
-        }
-        Err(kind) => {
-            out.truncate(start);
-            Err(kind)
-        }
-    }
-}
-
 /// Internal compact-symbol twin of [`decode_block`], used by calling-thread entry points
 /// (`decode`, `decode_with`, `decode_blocks`, sequential `BzReader`).
 pub(crate) fn decode_block_compact<I: bwt::InverseBwt>(
@@ -1050,70 +903,18 @@ fn decode_folded<I: bwt::InverseBwt, T: FnOnce(usize, block::SymBuf) -> Vec<u8>>
 /// instead. The symbols have been handed back by then. `runs::front_compact`'s records tile the
 /// block by construction (its rows are their sum, and each byte's count its records' sum),
 /// so no input reaches it.
-/// Output of a worker decoding one block: either already expanded bytes, or a CRC-verified
-/// high-expansion block kept compact until consumed (`DeferredRle`).
-#[cfg_attr(test, derive(Clone, Debug, PartialEq, Eq))]
-pub(crate) enum BlockOutput {
-    Expanded(Vec<u8>),
-    Deferred(rle::DeferredRle),
-}
-
-impl BlockOutput {
-    #[cfg(feature = "trace")]
-    #[inline]
-    pub(crate) fn len(&self) -> usize {
-        match self {
-            BlockOutput::Expanded(v) => v.len(),
-            BlockOutput::Deferred(d) => d.remaining(),
-        }
-    }
-
-    #[cfg(feature = "trace")]
-    #[inline]
-    pub(crate) fn capacity(&self) -> usize {
-        match self {
-            BlockOutput::Expanded(v) => v.capacity(),
-            BlockOutput::Deferred(d) => d.mem_bytes(),
-        }
-    }
-
-    #[inline]
-    pub(crate) fn mem_bytes(&self) -> usize {
-        match self {
-            BlockOutput::Expanded(v) => v.len(),
-            BlockOutput::Deferred(d) => d.mem_bytes(),
-        }
-    }
-}
-
 pub(crate) fn decode_owned<I: bwt::InverseBwt>(
     b: &mut block::CompactSymbols,
     k: Kernels,
     s: &mut Scratch<I>,
     take: impl FnOnce(usize, block::SymBuf) -> Vec<u8>,
 ) -> Result<Vec<u8>, ErrorKind> {
-    match decode_owned_output(b, k, s, take)? {
-        BlockOutput::Expanded(v) => Ok(v),
-        BlockOutput::Deferred(mut d) => {
-            let mut out = Vec::new();
-            d.expand_rest_into(&mut out);
-            Ok(out)
-        }
-    }
-}
-
-pub(crate) fn decode_owned_output<I: bwt::InverseBwt>(
-    b: &mut block::CompactSymbols,
-    k: Kernels,
-    s: &mut Scratch<I>,
-    take: impl FnOnce(usize, block::SymBuf) -> Vec<u8>,
-) -> Result<BlockOutput, ErrorKind> {
     #[cfg(feature = "mtf-fold")]
     let take = {
         let mut take = Some(take);
         if s.inverse.folds() && runs::fold::wants_compact(b) && runs::takes_runs_compact(b) {
             if let Some(res) = decode_folded(b, k, s, &mut take) {
-                return res.map(BlockOutput::Expanded);
+                return res;
             }
         }
         take.expect("not taken: the fold handed nothing over")
@@ -1131,9 +932,9 @@ pub(crate) fn decode_owned_output<I: bwt::InverseBwt>(
             if let Some((mut out, settled)) = done {
                 #[cfg(any(test, feature = "trace"))]
                 let ll_before = s.ll.as_ptr();
-                let rle_res = match settled {
-                    Some(c) => Ok(rle::InPlaceRle::Done(c)),
-                    None => rle::unrle_in_place_or_defer(&mut out, &mut s.rle_runs, &mut s.ll, k),
+                let computed = match settled {
+                    Some(crc) => Ok(crc),
+                    None => rle::unrle_in_place(&mut out, &mut s.rle_runs, &mut s.ll, k),
                 };
                 #[cfg(any(test, feature = "trace"))]
                 {
@@ -1142,34 +943,14 @@ pub(crate) fn decode_owned_output<I: bwt::InverseBwt>(
                     let route = trace::OutputRoute::Cells;
                     s.record_owned(route, rows, b.max_len, k, Some(&out), staged);
                 }
-                return match rle_res? {
-                    rle::InPlaceRle::Done(computed) => {
-                        if computed != crc {
-                            return Err(ErrorKind::BlockCrc {
-                                stored: crc,
-                                computed,
-                            });
-                        }
-                        Ok(BlockOutput::Expanded(out))
-                    }
-                    rle::InPlaceRle::Deferred {
-                        expanded_len,
-                        crc: computed,
-                    } => {
-                        if computed != crc {
-                            return Err(ErrorKind::BlockCrc {
-                                stored: crc,
-                                computed,
-                            });
-                        }
-                        let runs = std::mem::take(&mut s.rle_runs);
-                        Ok(BlockOutput::Deferred(rle::DeferredRle::new(
-                            out,
-                            runs,
-                            expanded_len,
-                        )))
-                    }
-                };
+                let computed = computed?;
+                if computed != crc {
+                    return Err(ErrorKind::BlockCrc {
+                        stored: crc,
+                        computed,
+                    });
+                }
+                return Ok(out);
             }
         }
         take.expect("declined before a buffer was taken")
@@ -1208,7 +989,7 @@ pub(crate) fn decode_owned_output<I: bwt::InverseBwt>(
                             computed,
                         });
                     }
-                    return Ok(BlockOutput::Expanded(out));
+                    return Ok(out);
                 }
                 bwt::RunsInvertResult::Inverted => {
                     #[cfg(feature = "trace")]
@@ -1220,7 +1001,7 @@ pub(crate) fn decode_owned_output<I: bwt::InverseBwt>(
                             computed,
                         });
                     }
-                    return Ok(BlockOutput::Expanded(out));
+                    return Ok(out);
                 }
                 bwt::RunsInvertResult::NotHandled => {
                     // Rare fallback (tiny <8 KiB block, short cycle, >2n RLE1, or terminal quartet):
@@ -1241,7 +1022,7 @@ pub(crate) fn decode_owned_output<I: bwt::InverseBwt>(
                             computed,
                         });
                     }
-                    return Ok(BlockOutput::Expanded(out));
+                    return Ok(out);
                 }
             }
         }
@@ -1354,7 +1135,7 @@ pub(crate) fn decode_owned_output<I: bwt::InverseBwt>(
                     computed,
                 });
             }
-            return Ok(BlockOutput::Expanded(out));
+            return Ok(out);
         }
         #[cfg(feature = "ideal-rle1")]
         if ideal::rle1::mode() == ideal::Mode::Replay {
@@ -1369,10 +1150,10 @@ pub(crate) fn decode_owned_output<I: bwt::InverseBwt>(
                         };
                         s.record_owned(route, n, b.max_len, k, Some(&out), false);
                     }
-                    return Ok(BlockOutput::Expanded(out));
+                    return Ok(out);
                 }
                 match ideal::rle1::summary_in_place(idx, &mut out, &mut s.ll, crc, k) {
-                    Some(Ok(())) => return Ok(BlockOutput::Expanded(out)),
+                    Some(Ok(())) => return Ok(out),
                     Some(Err(e)) => return Err(e),
                     None => {}
                 }
@@ -1382,11 +1163,7 @@ pub(crate) fn decode_owned_output<I: bwt::InverseBwt>(
         ideal::rle1::count_executed();
         #[cfg(any(test, feature = "trace"))]
         let ll_before = s.ll.as_ptr();
-        #[cfg(not(feature = "ideal-rle1"))]
-        let rle_res = rle::unrle_in_place_or_defer(&mut out, &mut s.rle_runs, &mut s.ll, k);
-        #[cfg(feature = "ideal-rle1")]
-        let rle_res =
-            rle::unrle_in_place(&mut out, &mut s.rle_runs, &mut s.ll, k).map(rle::InPlaceRle::Done);
+        let computed = rle::unrle_in_place(&mut out, &mut s.rle_runs, &mut s.ll, k);
         // (the footprint ledger's sample, after the RLE1, so that it sees the buffers the
         // block leaves: its own, and `ll` if its inverted bytes were staged there)
         #[cfg(any(test, feature = "trace"))]
@@ -1399,41 +1176,21 @@ pub(crate) fn decode_owned_output<I: bwt::InverseBwt>(
             let staged = s.ll.as_ptr() != ll_before;
             s.record_owned(route, n, b.max_len, k, Some(&out), staged);
         }
-        return match rle_res? {
-            rle::InPlaceRle::Done(computed) => {
-                if computed != crc {
-                    return Err(ErrorKind::BlockCrc {
-                        stored: crc,
-                        computed,
-                    });
-                }
-                #[cfg(feature = "ideal-rle1")]
-                if ideal::rle1::mode() == ideal::Mode::Record {
-                    if let Some(idx) = ideal::current_block() {
-                        ideal::rle1::record(idx, &out);
-                        ideal::rle1::record_summary(idx, &s.rle_runs, computed);
-                    }
-                }
-                Ok(BlockOutput::Expanded(out))
+        let computed = computed?;
+        if computed != crc {
+            return Err(ErrorKind::BlockCrc {
+                stored: crc,
+                computed,
+            });
+        }
+        #[cfg(feature = "ideal-rle1")]
+        if ideal::rle1::mode() == ideal::Mode::Record {
+            if let Some(idx) = ideal::current_block() {
+                ideal::rle1::record(idx, &out);
+                ideal::rle1::record_summary(idx, &s.rle_runs, computed);
             }
-            rle::InPlaceRle::Deferred {
-                expanded_len,
-                crc: computed,
-            } => {
-                if computed != crc {
-                    return Err(ErrorKind::BlockCrc {
-                        stored: crc,
-                        computed,
-                    });
-                }
-                let runs = std::mem::take(&mut s.rle_runs);
-                Ok(BlockOutput::Deferred(rle::DeferredRle::new(
-                    out,
-                    runs,
-                    expanded_len,
-                )))
-            }
-        };
+        }
+        return Ok(out);
     }
     let cooperative = s.inverse.wants_checkpoints();
     let n = {
@@ -1470,7 +1227,8 @@ pub(crate) fn decode_owned_output<I: bwt::InverseBwt>(
     }
     let mut out = take(n, std::mem::take(&mut b.syms));
     out.clear();
-    column_owned_output(s, n, orig_ptr, crc, b.max_len, k, out)
+    column(s, n, orig_ptr, crc, b.max_len, k, &mut out)?;
+    Ok(out)
 }
 
 /// Where `decode_inverted` left a block's inverted bytes (RLE1 not yet undone)
@@ -1582,94 +1340,6 @@ fn column<I: bwt::InverseBwt>(
     finish(inverted, crc, k, out)
 }
 
-/// Column route for `decode_owned_output`: returns `BlockOutput::Deferred` when a block is
-/// high-expansion (zero large intermediate allocation, algebraic CRC checked before delivery).
-fn column_owned_output<I: bwt::InverseBwt>(
-    s: &mut Scratch<I>,
-    n: usize,
-    orig_ptr: u32,
-    stored: u32,
-    _block_bound: usize,
-    k: Kernels,
-    mut out: Vec<u8>,
-) -> Result<BlockOutput, ErrorKind> {
-    let cooperative = s.inverse.wants_checkpoints();
-    #[cfg(feature = "trace")]
-    trace::mark_sized(
-        trace::Kind::InvertStart,
-        trace::NONE,
-        n as u64,
-        trace::UNREAD,
-    );
-    let in_place = !cooperative && s.inverse.invert_in_place(&mut s.ll, &s.counts, orig_ptr);
-    if cooperative {
-        let cps = &s.checkpoints;
-        s.inverse
-            .invert_checkpointed(&s.ll, &s.counts, cps, orig_ptr, &mut s.rle);
-    } else if !in_place {
-        s.inverse.invert(&s.ll, &s.counts, orig_ptr, &mut s.rle);
-    }
-    #[cfg(feature = "trace")]
-    trace::mark(trace::Kind::InvertEnd, trace::NONE);
-    #[cfg(any(test, feature = "trace"))]
-    s.record_allocation(
-        if in_place {
-            trace::OutputRoute::ColumnInPlace
-        } else {
-            trace::OutputRoute::ColumnSeparate
-        },
-        n,
-        _block_bound,
-        k,
-    );
-    #[cfg(not(any(test, feature = "trace")))]
-    let _ = n;
-    let inverted_len = if in_place { s.ll.len() } else { s.rle.len() };
-    let limit = rle::high_exp_limit(inverted_len);
-    let fits = {
-        let inverted: &[u8] = if in_place { &s.ll } else { &s.rle };
-        rle::unrle_bounded(inverted, &mut out, k, limit)?
-    };
-    if fits {
-        let computed = crc::crc32(&out, k);
-        if computed != stored {
-            return Err(ErrorKind::BlockCrc { stored, computed });
-        }
-        return Ok(BlockOutput::Expanded(out));
-    }
-    out.clear();
-    let src_buf = if in_place {
-        std::mem::replace(&mut s.ll, out)
-    } else {
-        std::mem::replace(&mut s.rle, out)
-    };
-    let (expanded_len, computed) = match rle::plan_and_crc(&src_buf, &mut s.rle_runs, k) {
-        Ok(pair) => pair,
-        Err(e) => {
-            if in_place {
-                s.ll = src_buf;
-            } else {
-                s.rle = src_buf;
-            }
-            return Err(e);
-        }
-    };
-    if computed != stored {
-        if in_place {
-            s.ll = src_buf;
-        } else {
-            s.rle = src_buf;
-        }
-        return Err(ErrorKind::BlockCrc { stored, computed });
-    }
-    let runs = std::mem::take(&mut s.rle_runs);
-    Ok(BlockOutput::Deferred(rle::DeferredRle::new(
-        src_buf,
-        runs,
-        expanded_len,
-    )))
-}
-
 /// RLE1 undone into `out` and the block's CRC checked against `stored` (`decode_block`'s
 /// last steps): the CRC, or the error with `out` as it was
 fn finish(inverted: &[u8], stored: u32, k: Kernels, out: &mut Vec<u8>) -> Result<u32, ErrorKind> {
@@ -1687,53 +1357,24 @@ fn finish(inverted: &[u8], stored: u32, k: Kernels, out: &mut Vec<u8>) -> Result
     #[cfg(feature = "ideal-rle1")]
     ideal::rle1::count_executed();
     let start = out.len();
-    #[cfg(not(feature = "ideal-rle1"))]
-    {
-        let limit = rle::high_exp_limit(inverted.len());
-        match rle::unrle_bounded(inverted, out, k, limit) {
-            Ok(true) => {
-                let computed = crc::crc32(&out[start..], k);
-                if computed != stored {
-                    out.truncate(start);
-                    return Err(ErrorKind::BlockCrc { stored, computed });
-                }
-                Ok(computed)
-            }
-            Ok(false) => {
-                let mut runs = Vec::new();
-                let (expanded_len, computed) = rle::plan_and_crc(inverted, &mut runs, k)?;
-                if computed != stored {
-                    return Err(ErrorKind::BlockCrc { stored, computed });
-                }
-                rle::expand_all_into(inverted, &runs, out, expanded_len);
-                Ok(computed)
-            }
-            Err(kind) => {
-                out.truncate(start);
-                Err(kind)
-            }
-        }
+    if let Err(kind) = rle::unrle(inverted, out, k) {
+        out.truncate(start);
+        return Err(kind);
+    }
+    let computed = crc::crc32(&out[start..], k);
+    if computed != stored {
+        out.truncate(start);
+        return Err(ErrorKind::BlockCrc { stored, computed });
     }
     #[cfg(feature = "ideal-rle1")]
-    {
-        if let Err(kind) = rle::unrle(inverted, out, k) {
-            out.truncate(start);
-            return Err(kind);
+    if ideal::rle1::mode() == ideal::Mode::Record {
+        if let Some(idx) = ideal::current_block() {
+            ideal::rle1::record(idx, &out[start..]);
+            let runs = ideal::rle1::find_runs_for_record(inverted)?;
+            ideal::rle1::record_summary(idx, &runs, computed);
         }
-        let computed = crc::crc32(&out[start..], k);
-        if computed != stored {
-            out.truncate(start);
-            return Err(ErrorKind::BlockCrc { stored, computed });
-        }
-        if ideal::rle1::mode() == ideal::Mode::Record {
-            if let Some(idx) = ideal::current_block() {
-                ideal::rle1::record(idx, &out[start..]);
-                let runs = ideal::rle1::find_runs_for_record(inverted)?;
-                ideal::rle1::record_summary(idx, &runs, computed);
-            }
-        }
-        Ok(computed)
     }
+    Ok(computed)
 }
 
 /// A whole .bz2 (its streams one after another) decoded on this thread, every block's and
@@ -1767,68 +1408,33 @@ pub fn decode(data: &[u8]) -> Result<Vec<u8>, Error> {
     }
 }
 
-/// Fast path for compact single-block streams (independent of file name or source):
-/// returns `Some(res)` iff `data` is a single-block stream whose end marker and combined
-/// CRC match EOF, decoding it on the calling thread with zero worker/scanner/copier threads.
-/// Returns `None` for multi-block streams or any error so the caller keeps exact parity.
-fn decode_single_block_if_exact(data: &[u8]) -> Option<Result<Vec<u8>, Error>> {
-    let mut sc = stream::Scanner::new(stream::SliceSource(data));
-    let stream::CompactEvent::Block {
-        index,
-        bit,
-        end,
-        symbols,
-        ..
-    } = sc.next_compact(block::SymBuf::default()).ok()?
-    else {
-        return None;
-    };
-    let total_bits = (data.len() as u64).saturating_mul(8);
-    if total_bits < end.saturating_add(80) || total_bits > end.saturating_add(87) {
-        return None;
+/// The longest input [`is_short_single_block`] scans
+const SHORT_INPUT: usize = 128 << 10;
+
+/// Whether `data` is at most [`SHORT_INPUT`] long and holds at most one block marker, at any bit:
+/// there is then at most one block, and nothing for a second thread to decode. A false marker
+/// only sends the input to the threads, which decode the same bytes.
+fn is_short_single_block(data: &[u8]) -> bool {
+    if data.len() > SHORT_INPUT {
+        return false;
     }
-    if !matches!(
-        sc.next_compact(block::SymBuf::default()),
-        Ok(stream::CompactEvent::Done)
-    ) {
-        return None;
-    }
-    let k = Kernels::detect();
-    let mut s = Scratch::<open::SeqRouted>::default();
-    let mut out = Vec::new();
-    Some(
-        decode_routed_block_compact(&symbols, k, &mut s, &mut out)
-            .map(|_| out)
-            .map_err(|kind| Error {
-                kind,
-                block: Some(index),
-                bit: Some(bit),
-            }),
-    )
+    let mut at = Vec::new();
+    pooled::find_blocks(data, 0, pooled::last_probe(data.len()), &mut at);
+    at.len() <= 1
 }
 
 /// A whole .bz2 decoded on `threads` threads (at least 1), in order, spent as
 /// `StreamDecoder::new` plans them. The output is assembled on the calling thread while a
-/// helper thread first-touches it ahead of the copies (`whole`)
+/// helper thread first-touches it ahead of the copies (`whole`). One thread, or a short input
+/// of a single block, is decoded on the calling thread, as [`decode`] does
 pub fn decode_parallel(data: &[u8], threads: usize) -> Result<Vec<u8>, Error> {
-    if !parallel::is_forced() {
-        if threads <= 1 {
-            return decode(data);
-        }
-        if data.len() <= (128 << 10) {
-            if let Some(res) = decode_single_block_if_exact(data) {
-                return res;
-            }
-        }
+    if !parallel::is_forced() && (threads <= 1 || is_short_single_block(data)) {
+        return decode(data);
     }
     if let Some((out, _)) = decode_parallel_direct(data, threads) {
         return Ok(out);
     }
-    decode_parallel_shaped(
-        data,
-        threads,
-        whole::Shape::for_input_threads(data.len(), threads),
-    )
+    decode_parallel_shaped(data, threads, whole::Shape::for_input(data.len()))
 }
 
 /// Where the general dispatch admits the whole-block routes (`parallel::whole_output_workers`:
@@ -1868,8 +1474,8 @@ pub(crate) fn decode_parallel_shaped(
             }
             dec.close();
         });
-        // each block copied or expanded directly into `out`, its buffer given back for the next
-        let res = whole::assemble_output(shape, |spent| dec.read_block_output(spent).transpose());
+        // each block copied in as it comes, whole, its buffer given back for the next
+        let res = whole::assemble(shape, |spent| dec.read_block(spent).transpose());
         dec.cancel();
         res
     })

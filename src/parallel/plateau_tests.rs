@@ -456,10 +456,7 @@ fn miri_the_ready_ring() {
                 let v: Res = if x.below(5) == 0 {
                     Err(Error::new(ErrorKind::BadOrigPtr))
                 } else {
-                    Ok(crate::BlockOutput::Expanded(vec![
-                        step as u8;
-                        x.below(9) as usize
-                    ]))
+                    Ok(vec![step as u8; x.below(9) as usize])
                 };
                 r.insert(place, v.clone());
                 m.insert(place, v);
@@ -701,11 +698,7 @@ fn worker_cap_parks_on_worker_cv_and_wakes_on_cancel() {
     let shared = Arc::new(Shared::new(32, Some(cap)));
     {
         let mut st = shared.lock();
-        shared.insert_locked(
-            &mut st,
-            0,
-            Ok(crate::BlockOutput::Expanded(vec![0u8; 2 << 20])),
-        );
+        shared.insert_locked(&mut st, 0, Ok(vec![0u8; 2 << 20]));
     }
     let s2 = shared.clone();
     let handle = std::thread::spawn(move || s2.wait_worker_cap(6, cap));
