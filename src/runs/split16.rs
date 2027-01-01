@@ -202,7 +202,8 @@ pub(crate) fn try_front_split16_compact(
             return Ok(None);
         };
         let sr = &r.split;
-        if sr.m == 0 || sr.m > cap.m || sr.ns > cap.strips {
+        // (a block below the density floor needs its step budget checked, which reads the records)
+        if cap == crate::open::Cap::SPARSE || sr.m == 0 || sr.m > cap.m || sr.ns > cap.strips {
             return Ok(None);
         }
         Ok(Some(n))

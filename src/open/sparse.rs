@@ -328,8 +328,14 @@ mod tests {
             if let Some(steps) = steps(recs, n as u32, p, u32::MAX) {
                 let got = k.run::<true, true>(recs, n, p, LIMIT, &mut out);
                 assert_eq!(out, want);
+                // (the redesigned elimination may write out both short operands of a join)
+                let most = if cfg!(feature = "a6b-endpoint-redesign") {
+                    3
+                } else {
+                    1
+                };
                 assert!(
-                    got.rules <= steps as usize,
+                    got.rules <= most * steps as usize,
                     "{} rules, {steps} steps",
                     got.rules
                 );

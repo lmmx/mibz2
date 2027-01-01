@@ -1670,8 +1670,12 @@ mod fold_tests {
                     let n = shipped.unwrap();
                     let mut want = Vec::new();
                     assert!(ship.invert_runs(&r, n, b.orig_ptr, &mut want, k));
+                    // (below one record in 64 rows only the shipped path counts the steps)
+                    let sparse = !F
+                        && OpenCellsOf::<F>::cap(r.records().len(), n, b.orig_ptr)
+                            == Some(crate::open::Cap::SPARSE);
                     assert!(
-                        ship.opened == 0,
+                        ship.opened == 0 || sparse,
                         "{what}, {k:?}: the shipped path opened it"
                     );
                 }

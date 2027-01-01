@@ -2739,8 +2739,9 @@ impl<const FORCED: bool> OpenCellsOf<FORCED> {
     /// two fragments of the one holding the marked row). They bound what a block past its
     /// bound can take before the front refuses it. Once `n` and the record count are known,
     /// `cap` decides as on the shipped path: a block it refuses, or one past a dense cap, is
-    /// `NotOpen`, exactly the blocks the shipped path gives to `LazyCells` (and, unforced, a
-    /// block refused by its literals alone, `runs::fold::refused`, before its runs are sent).
+    /// `NotOpen`: the blocks the shipped path gives to its fallback (and, unforced, a block
+    /// refused by its literals alone, `runs::fold::refused`, before its runs are sent), and every
+    /// block below one record in 64 rows, whose step budget only the shipped path can check.
     pub(crate) fn fold(
         &mut self,
         b: &mut crate::block::CompactSymbols,
@@ -2790,7 +2791,8 @@ impl<const FORCED: bool> OpenCellsOf<FORCED> {
         let Some(cap) = Self::cap(records, n, p) else {
             return Outcome::NotOpen;
         };
-        if f.m > cap.m || ns > cap.strips {
+        // (a block below the density floor needs its step budget checked, which reads the records)
+        if cap == Cap::SPARSE || f.m > cap.m || ns > cap.strips {
             return Outcome::NotOpen;
         }
         admitted(n, std::mem::take(&mut b.syms));
