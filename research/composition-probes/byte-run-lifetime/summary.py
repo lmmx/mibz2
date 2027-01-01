@@ -16,7 +16,7 @@ print('file blocks inverted runs filled literals output RLEratio copy_ms plan_ms
 for name,(blocks,size,runs,filled,literals,post) in zip(ops,counts,strict=True):
     assert size-runs*5==literals and filled+literals==post
     print(name,blocks,size,runs,filled,literals,post,round(post/size,5),*[round(st.mean(ops[name][k]),3) for k in ('copy','plan','edited','bare','fills')])
-for name in ['primary','parallel','high','breadth','mix','transfer','R']:
+for name in ['primary','parallel','high','breadth','one','mix','transfer','R']:
     path=data/(name+'.csv')
     if not path.exists():continue
     print(name,'input workers arm later_D later_J batch_D batch_J')

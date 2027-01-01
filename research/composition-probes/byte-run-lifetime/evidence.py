@@ -4,9 +4,9 @@ from collections import defaultdict,Counter
 import csv,sys
 data=Path(sys.argv[1])
 checks={}
-for suite,cells in [('primary',96),('parallel',80),('high',24),('breadth',360),('mix',72),('transfer',64),('limit',36),('positive',26),('R',172),('Rlimit',8),('Rarena',4)]:
+for suite,cells in [('primary',96),('parallel',80),('high',24),('breadth',360),('one',72),('mix',72),('transfer',64),('limit',36),('positive',26),('R',172),('Rlimit',8),('Rarena',4)]:
     p=data/(suite+'.csv')
-    if not p.exists(): continue
+    assert p.exists(),p
     records=defaultdict(list)
     with p.open() as f:
         for r in csv.DictReader(f):
@@ -20,6 +20,10 @@ for suite,cells in [('primary',96),('parallel',80),('high',24),('breadth',360),(
     assert len(records)==cells,(suite,len(records),cells)
     failed=Counter()
     for (seq,w,l,i,m),rows in records.items():
+        assert all(r['rc']==rows[0]['rc'] for r in rows)
+        assert len({(r['minor'],r['rss_KiB'],r['process_ns']) for r in rows})==1
+        assert (seq,w,l,i,'base') in records
+        assert (seq,w,'J' if l=='D' else 'D',i,m) in records
         rc=int(rows[0]['rc'])
         if rc:
             assert suite in ('limit','positive','Rlimit','Rarena')

@@ -84,6 +84,8 @@ bash check.sh "$work" "$work/out"
 bash all.sh "$work" "$work/out"
 python3 positive.py "$work" "$work/out/positive.csv" limit
 python3 transfer.py "$work" "$work/out/transfer.csv" primary
+python3 one.py "$work" "$work/out/one.csv" breadth
+python3 score.py "$work/out/one.csv"
 python3 score.py "$work/out/positive.csv" "$work/out/transfer.csv"
 ```
 
@@ -93,6 +95,7 @@ Fetch origin/evidence and retrieve its original content-addressed blob.
 ```bash
 git cat-file blob 45ccd7dd910e7f9cc02172b65e4e8a78338a0f7c > "$work/i9.tgz"
 python3 account.py "$work/i9.tgz"
+python3 by_call.py "$work/i9.tgz"
 ```
 
 The clock bundle is checked by full SHA-256. The measurement overlay
@@ -138,3 +141,27 @@ and exact tail planning. Reservation bytes are requested bounds from
 current length, not growth or committed memory. The run always starts
 with an empty Vec. All shell commands write to an external scratch
 directory. Use a fresh one to avoid collisions with saved evidence.
+
+### Capacity and test controls
+
+[Directed predictions](TAIL.md) cover a scalar tail and speculative
+allocation pressure. Run the following **after** rescue.sh. Under an
+address-space cap some child processes are expected to abort. The
+checks use fresh executables linked to each release rlib plus a small
+Rust driver. J here refers to the library build. These are functional
+checks, with no timed measurements. The follow-up allowance in
+[tail.patch](tail.patch) applies on either S/F or R. TD applies the
+allowance to reuseD, RTD to RD. See fix.sh for archive reconstruction.
+
+```bash
+python3 tail.py "$work" baseD reuseD RD > "$work/out/tail.txt"
+python3 tail.py "$work" baseJ reuseJ RJ > "$work/out/tail-J.txt"
+python3 pressure.py "$work" baseD reuseD RD baseJ reuseJ RJ > "$work/out/pressure.txt"
+bash fix.sh "$work" "$work/out"
+python3 pressure.py "$work" TD RTD > "$work/out/pressure-fixed.txt"
+```
+
+The unpinned library run in results/lib.txt used
+`(cd "$work/reuseD" && cargo test --locked --release --lib)`.
+The pinned version in check.sh uses `taskset -c 1-4`. The latter
+matches the CPU quota on this machine. Neither modifies the test.
