@@ -1,0 +1,132 @@
+{
+  "schema": 2,
+  "purpose": "comparative-development",
+  "investigation": "decoder-composition--safe-deferred-runs",
+  "investigation_budget_seconds": 3600,
+  "roles": {
+    "baseline": "f08bbb9ce5a356815563b69ca782af39efb44417",
+    "candidate": "d6ba184ef5cbb043ccc85a546a07d02dbb57c7bb"
+  },
+  "question": "On the i9-10900K at 1, 4 and 10 unrestricted threads, does checking a far-expanding block's CRC from its runs, and expanding it straight into the caller's buffer, shorten the streaming reader against 0.5.42 on one-byte and random-length runs, within the production guards?",
+  "decision_rule": "One attempt, no repeats, scored by i9/score.py (its docstring is the rule): 48 paired rounds in 6 balanced 8-round cycles (df=5), default (D) and JCC32 (J) layouts. LOSS: wikidata slower beyond noise, pooled or in a layout; a text loss outside the envelope of bench/primary_tradeoff.py, pooled or in a layout; another file slower beyond noise by more than 10%, or by more than 5% unless wikidata gains at least twice as much at that worker count; peak RSS growing by more than 64 MiB, or by more than 10% without a wikidata cell at least 5% faster. PASS needs no LOSS, and onebyte and runs each at most 0.80 at 1, 4 and 10 threads with every pooled 95% CI below 1 and each layout below 1. STOP otherwise. PASS is not admission: no primary file is forecast to gain, so the change ships beside one that does, or by the owner's decision.",
+  "note": "Baseline f08bbb9ce has v0.5.42's src/, Cargo.toml and Cargo.lock. The candidate adds no unsafe and leaves every unsafe function as it was (README.md). Built in both layouts by git archive with the locked rustc 1.99.1; arms.py checks each binary's vector-instruction counts against machine-code.tsv. short40 (runs of 20 to 60 bytes) is a guard: the rule must send it the old way. decode_parallel's calling-thread and short-input dispatch belongs to #4244 and is not timed here.",
+  "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "jcc32": "-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp",
+  "prediction": {
+    "basis": "Frozen before any i9 sample of the candidate. VM ratios of the streaming reader at 1 and 4 threads: onebyte 0.369 and 0.385, runs 0.600 to 0.688 and 0.599 to 0.624, runs4k 0.515 and 0.668, short40 0.994 and 0.999, wikidata 1.003 [0.996, 1.011] over 40 rounds at 1.",
+    "onebyte@1T cand/stock": [
+      0.3,
+      0.6
+    ],
+    "onebyte@4T cand/stock": [
+      0.3,
+      0.6
+    ],
+    "onebyte@10T cand/stock": [
+      0.3,
+      0.6
+    ],
+    "runs@1T cand/stock": [
+      0.5,
+      0.78
+    ],
+    "runs@4T cand/stock": [
+      0.5,
+      0.78
+    ],
+    "runs@10T cand/stock": [
+      0.5,
+      0.78
+    ],
+    "wikidata@1T cand/stock": [
+      0.985,
+      1.015
+    ],
+    "wikidata@4T cand/stock": [
+      0.985,
+      1.015
+    ],
+    "wikidata@10T cand/stock": [
+      0.985,
+      1.015
+    ],
+    "short40@1T cand/stock": [
+      0.97,
+      1.03
+    ]
+  },
+  "sources": {
+    "research/composition-probes/safe-deferred-runs/i9/arms.py": "0e06309e264f96c724dd525718ff6cd15976dd749243066bcd3b3293df5ad0a0",
+    "research/composition-probes/safe-deferred-runs/i9/score.py": "874e15d70cb2bc3472bbc37c2aaa86d3de7e600610499febafc1be0c2abf2eb0",
+    "research/composition-probes/safe-deferred-runs/i9/validate.py": "40d7210d002b1eab9367678227830e786340907ee232db017548dbbfc9785881",
+    "research/composition-probes/safe-deferred-runs/machine-code.tsv": "b4802b88cd6bcb1cd0f7b8e949c6c5b8de9d252c1ff7418208522cc9bcd29bb4"
+  },
+  "batches": 2,
+  "rounds_per_batch": 24,
+  "warmups": 1,
+  "batch_seconds": 1500,
+  "budget_seconds": 3000,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": [
+      "cargo",
+      "build",
+      "--release",
+      "--example",
+      "ab",
+      "--locked"
+    ],
+    "arms": [
+      "stock-stream-D@research/composition-probes/safe-deferred-runs/i9/child.sh",
+      "cand-stream-D@research/composition-probes/safe-deferred-runs/i9/child.sh",
+      "stock-stream-J@research/composition-probes/safe-deferred-runs/i9/child.sh",
+      "cand-stream-J@research/composition-probes/safe-deferred-runs/i9/child.sh"
+    ],
+    "threads": [
+      1,
+      4,
+      10
+    ],
+    "files": {
+      "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2": "ef63d4698aefd577c00dd38396ddfcf7673e4f96835c69aafb953d785ae6d3ed",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/pattern.bz2": "bc2b45e48ffe998c4bd21a1a1aa653e27a96f7db55fafe26a8296d14da4acfd3",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/runs.bz2": "24141e111ba46d81122e4186124595690944c27ee40f31cc7c4aca52efd451ec",
+      "research/composition-probes/middle-workers-open/onebyte.bz2": "fe83f12dd7b68f263d44f27080c7c21168eaca3ef9c5f54a73a061b262068bb8",
+      "research/composition-probes/safe-deferred-runs/i9/pattern-gen.bz2": "322d3789804a350f26b9c1f02b5f861fa04773dbd7f2b30f7b59b78ef9a5b7d1",
+      "research/pooled-division/corpora/records.bz2": "616e54bd727b056d7ff6fedb2a13c9eb411f2c512cca52ac4a419c131b135c2b",
+      "research/pooled-division/corpora/random.bz2": "69a37c69ea1a77c38127de16424fd6e779b42e264dd964a011141d1505695198",
+      "research/composition-probes/safe-deferred-runs/i9/runs4k.bz2": "a0f1db69118eded9296ec6341b067e3ba39033f5902e175e24081b8be68edf28",
+      "research/composition-probes/safe-deferred-runs/i9/short40.bz2": "a06803b8356f1e2da0d4f58a7b59001ad860d567c1e74f842b47a119c39039db"
+    },
+    "args": [
+      "--settle",
+      "0",
+      "--unpinned",
+      "--prespin-ms",
+      "100",
+      "--sysfs-state"
+    ],
+    "settle": {
+      "seconds": 60,
+      "interval": 1
+    },
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    },
+    "builds": {
+      "research/composition-probes/safe-deferred-runs/i9/child.sh": "ee4d3e1c59c75bd5a6bb25348bb8f467019d9755ef68ae8841891627f7c130c2"
+    }
+  }
+}
