@@ -1,0 +1,19 @@
+       end   208791323  791.824% per visit
+    nstrip      754453    2.861% per visit
+     bands      612870    2.324% per visit
+     words      396794    1.505% per visit
+     nlong     8365799   31.727% per visit
+   literal    21482609   81.471% per visit
+    edited       11445    0.043% per visit
+ longvisit     1699100    6.444% per visit
+      any1    19031125   72.174% 221.07 CPU-ms 22.11 ideal-ms
+      any2     9983757   37.863% 115.97 CPU-ms 11.60 ideal-ms
+      any4     6529129   24.761% 75.84 CPU-ms 7.58 ideal-ms
+      any8     3979092   15.090% 46.22 CPU-ms 4.62 ideal-ms
+     any16      280009    1.062%  3.25 CPU-ms 0.33 ideal-ms
+    prior1     9273845   35.170% 107.73 CPU-ms 10.77 ideal-ms
+    prior2     4675487   17.731% 54.31 CPU-ms 5.43 ideal-ms
+    prior4     3067905   11.635% 35.64 CPU-ms 3.56 ideal-ms
+    prior8     1882185    7.138% 21.86 CPU-ms 2.19 ideal-ms
+   prior16      125796    0.477%  1.46 CPU-ms 0.15 ideal-ms
+gate True
