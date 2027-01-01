@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-busy-neighbours-i9/20270101T212225Z-90b2a6248335",
+ "bundle": "busy-neighbours/run-20270101T212230Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "4c79785997e4be04cfbe6253f78cd712f114a06f",
+ "head": "",
+ "outcome": "NEIGHBOURS",
+ "repo": "lmmx/mibz2",
+ "run": "busy-neighbours/run-20270101T212230Z",
+ "schema": 1,
+ "sha256": "bc922acc7e84946df58dda89dc2ab30887430521df64cfe1ce00d146ce0dcdfd",
+ "size": 12491
+}
