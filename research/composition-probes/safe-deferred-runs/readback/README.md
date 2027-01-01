@@ -27,6 +27,11 @@ smaller files of the same kinds (VM, in the parent README).
 
 **Instructions, VM.** Callgrind on Wikidata at one thread: 2,788,376,004 against 2,788,091,426 for 0.5.42, +0.010%.
 
+**The 1% on random and records.** CI's benchmark at 44585486 (10 rounds, Xeon 6975P-C, base efe9632f) shows it too: `random` +1.8% at 1 thread, `records` +0.8% and
++1.8% at 1 and 2, and `text` +1.2% at 1, which was level on the i9. Callgrind at one thread gives 826,092,738 instructions against 826,080,976 on `random`, 1,111,302,942 against
+1,111,288,387 on `records` and 399,023,346 against 398,921,729 on `text` (+0.001%, +0.001%, +0.025%), and the eight heaviest source files execute equal counts. So it is not
+added work. Where the compiler places the unchanged loops is the likely cause, which has not been tested.
+
 **Against other decoders.** In the 0.5.42 competitor comparison, on the same files and the same kind of processor, pbz2 was ahead of mibz2 on these two files up to 10 threads.
 Its medians there were 8.7, 9.4 and 9.5 ms on one byte and 6.4, 6.1 and 6.7 ms on runs, at 1, 4 and 10 threads. The candidate's medians here are 4.0, 5.6 to 5.7 and 5.8 to 5.9 ms,
 and 4.3 to 4.4, 6.1 to 6.2 and 6.2 ms. Those are two separate runs with different harnesses, so this suggests the one-byte deficit is gone and the
