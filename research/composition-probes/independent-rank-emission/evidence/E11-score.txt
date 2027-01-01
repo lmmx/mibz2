@@ -1,0 +1,5 @@
+wiki m=26368392 bands=612870 forward=5745400 backward=758914 new=618373 eligible_f=4775872 eligible_b=542243 eligible_u=5224616 matched_f=3887421 matched_b=493216 matched_u=4013049 bytes=208791323
+incoming=2.87812% matched=1.87048% additional=125628 free_inverse_CPU_ms=-1.2680 inverse=11.2505 charged_net=-12.5185
+h06 m=27896313 bands=622241 forward=6936959 backward=435582 new=387718 eligible_f=6019015 eligible_b=320076 eligible_u=6303107 matched_f=4877510 matched_b=306626 matched_u=4968295 bytes=122399905
+incoming=1.56143% matched=1.09916% additional=90785 free_inverse_CPU_ms=-0.7703 inverse=2.9756 charged_net=-3.7459
+gate False
