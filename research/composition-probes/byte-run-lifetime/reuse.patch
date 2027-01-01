@@ -1,0 +1,240 @@
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -637,7 +637,7 @@
+     if b.orig_ptr as usize >= n {
+         return Err(ErrorKind::BadOrigPtr);
+     }
+-    column(s, n, b.orig_ptr, b.crc, b.max_len, k, out)
++    column::<_, 0>(s, n, b.orig_ptr, b.crc, b.max_len, k, out)
+ }
+ 
+ #[cfg(test)]
+@@ -673,17 +673,38 @@
+     s: &mut Scratch<I>,
+     out: &mut Vec<u8>,
+ ) -> Result<u32, ErrorKind> {
++    compact_into::<_, 0>(b, k, s, out)
++}
++
++// 0: shipped. 1: returned storage. 2: returned storage + hot settlement.
++fn compact_into<I: bwt::InverseBwt, const MODE: u8>(
++    b: &block::CompactSymbols,
++    k: Kernels,
++    s: &mut Scratch<I>,
++    out: &mut Vec<u8>,
++) -> Result<u32, ErrorKind> {
+     let cooperative = s.inverse.wants_checkpoints();
+     #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
+     if queue_ranks(b, k, s) {
+         // (the walk's bytes go to `ll`, as `invert_runs`' do below)
+         let mut ll = std::mem::take(&mut s.ll);
+-        match invert_queued(s, k, false, &mut |_| std::mem::take(&mut ll)) {
+-            Some((rows, _)) => {
++        match invert_queued(s, k, MODE == 2, &mut |_| std::mem::take(&mut ll)) {
++            Some((rows, settled)) => {
+                 s.ll = rows;
+                 #[cfg(any(test, feature = "trace"))]
+                 s.record_allocation(trace::OutputRoute::Cells, s.ll.len(), b.max_len, k);
+-                return finish(&s.ll, b.crc, k, out);
++                if let Some(computed) = settled {
++                    if computed != b.crc {
++                        return Err(ErrorKind::BlockCrc {
++                            stored: b.crc,
++                            computed,
++                        });
++                    }
++                    make_room(out, s.ll.len());
++                    out.extend_from_slice(&s.ll);
++                    return Ok(computed);
++                }
++                return append_checked::<MODE>(&s.ll, b.crc, k, out, &mut s.rle_runs);
+             }
+             None => s.ll = ll,
+         }
+@@ -715,7 +736,7 @@
+                 b.max_len,
+                 k,
+             );
+-            return finish(&s.ll, b.crc, k, out);
++            return append_checked::<MODE>(&s.ll, b.crc, k, out, &mut s.rle_runs);
+         }
+         debug_assert!(false, "the run records don't tile the block");
+     }
+@@ -727,7 +748,7 @@
+     if b.orig_ptr as usize >= n {
+         return Err(ErrorKind::BadOrigPtr);
+     }
+-    column(s, n, b.orig_ptr, b.crc, b.max_len, k, out)
++    column::<_, MODE>(s, n, b.orig_ptr, b.crc, b.max_len, k, out)
+ }
+ 
+ /// `settled-ranks`: the block's retained ranks queued in the scratch by the front itself, with no
+@@ -1227,7 +1248,7 @@
+     }
+     let mut out = take(n, std::mem::take(&mut b.syms));
+     out.clear();
+-    column(s, n, orig_ptr, crc, b.max_len, k, &mut out)?;
++    column::<_, 0>(s, n, orig_ptr, crc, b.max_len, k, &mut out)?;
+     Ok(out)
+ }
+ 
+@@ -1295,7 +1316,7 @@
+ 
+ /// `decode_block`'s column route after the move-to-front (`n` rows in `ll`): the inverse,
+ /// in place where the kernel can, then RLE1 and the CRC (`finish`), appended to `out`
+-fn column<I: bwt::InverseBwt>(
++fn column<I: bwt::InverseBwt, const MODE: u8>(
+     s: &mut Scratch<I>,
+     n: usize,
+     orig_ptr: u32,
+@@ -1337,7 +1358,37 @@
+     #[cfg(not(any(test, feature = "trace")))]
+     let _ = n;
+     let inverted: &[u8] = if in_place { &s.ll } else { &s.rle };
+-    finish(inverted, crc, k, out)
++    append_checked::<MODE>(inverted, crc, k, out, &mut s.rle_runs)
++}
++
++// A previous result can leave an arbitrary capacity. Do not double it for
++// one extra byte. Ask for modest headroom, then just what this block needs.
++fn make_room(out: &mut Vec<u8>, need: usize) {
++    let spare = out.capacity() - out.len();
++    if spare < need {
++        let step = (out.capacity() / 8).clamp(64 << 10, 8 << 20);
++        if out.try_reserve_exact(need.max(spare + step)).is_err() {
++            out.reserve_exact(need);
++        }
++    }
++}
++
++fn append_checked<const MODE: u8>(
++    x: &[u8],
++    stored: u32,
++    k: Kernels,
++    out: &mut Vec<u8>,
++    runs: &mut Vec<rle::Run>,
++) -> Result<u32, ErrorKind> {
++    // At most 900,000 input bytes per block. A run consumes five and
++    // emits at most 259. Include the AVX2 entry reservation even if the
++    // block contracts. Only price an exact length near the end.
++    if MODE != 0 && out.capacity() - out.len() < (x.len() / 5 * 259 + x.len() % 5).max(x.len() + 64)
++    {
++        let n = rle::plan(x, runs, k)?;
++        make_room(out, n.max(x.len() + 64));
++    }
++    finish(x, stored, k, out)
+ }
+ 
+ /// RLE1 undone into `out` and the block's CRC checked against `stored` (`decode_block`'s
+@@ -1408,6 +1459,69 @@
+     }
+ }
+ 
++/// Consume an explicitly spent output, with no persistent cache.
++/// Zero requests the calling-thread decode. A positive count requests
++/// decode_parallel. On all errors the private partial output is dropped.
++pub fn decode_recycling(
++    data: &[u8],
++    workers: usize,
++    spent: Vec<u8>,
++    fused: bool,
++) -> Result<Vec<u8>, Error> {
++    if spent.capacity() == 0 || spent.capacity() > (1 << 30) || workers > 4 {
++        drop(spent);
++        return if workers == 0 {
++            decode(data)
++        } else {
++            decode_parallel(data, workers)
++        };
++    }
++    let mut out = if workers > 0 {
++        // Whole-output direct placement requires eight or more workers.
++        shaped_into(
++            data,
++            workers,
++            whole::Shape::for_input(data.len()),
++            Some(spent),
++        )?
++    } else if fused {
++        recycled::<2>(data, spent)?
++    } else {
++        recycled::<1>(data, spent)?
++    };
++    if out.capacity() > out.len().saturating_mul(2).max(1 << 20) {
++        out.shrink_to_fit();
++    }
++    Ok(out)
++}
++
++fn recycled<const MODE: u8>(data: &[u8], mut out: Vec<u8>) -> Result<Vec<u8>, Error> {
++    let k = Kernels::detect();
++    let mut sc = stream::Scanner::new(stream::SliceSource(data));
++    out.clear();
++    let mut s = Scratch::<open::SeqRouted>::default();
++    let mut syms = block::SymBuf::default();
++    loop {
++        match sc.next_compact(syms)? {
++            stream::CompactEvent::Block {
++                index,
++                bit,
++                symbols,
++                ..
++            } => {
++                s.inverse.route_block_compact(&symbols);
++                compact_into::<_, MODE>(&symbols, k, &mut s, &mut out).map_err(|kind| Error {
++                    kind,
++                    block: Some(index),
++                    bit: Some(bit),
++                })?;
++                syms = symbols.syms;
++            }
++            stream::CompactEvent::Done => return Ok(out),
++        }
++    }
++}
++
+ /// A whole .bz2 decoded on `threads` threads (at least 1), in order, spent as
+ /// `StreamDecoder::new` plans them. The output is assembled on the calling thread while a
+ /// helper thread first-touches it ahead of the copies (`whole`)
+@@ -1437,6 +1551,15 @@
+     threads: usize,
+     shape: whole::Shape,
+ ) -> Result<Vec<u8>, Error> {
++    shaped_into(data, threads, shape, None)
++}
++
++fn shaped_into(
++    data: &[u8],
++    threads: usize,
++    shape: whole::Shape,
++    spent: Option<Vec<u8>>,
++) -> Result<Vec<u8>, Error> {
+     let dec = StreamDecoder::new(
+         threads,
+         parallel::SLOTS_PER_THREAD * threads.max(1),
+@@ -1456,7 +1579,24 @@
+             dec.close();
+         });
+         // each block copied in as it comes, whole, its buffer given back for the next
+-        let res = whole::assemble(shape, |spent| dec.read_block(spent).transpose());
++        let res = if let Some(mut out) = spent {
++            // Same input producer, block order, error and cancellation.
++            out.clear();
++            let mut returned = Vec::new();
++            loop {
++                match dec.read_block(returned) {
++                    Ok(Some(block)) => {
++                        make_room(&mut out, block.len());
++                        out.extend_from_slice(&block);
++                        returned = block;
++                    }
++                    Ok(None) => break Ok(out),
++                    Err(e) => break Err(e),
++                }
++            }
++        } else {
++            whole::assemble(shape, |spent| dec.read_block(spent).transpose())
++        };
+         dec.cancel();
+         res
+     })

@@ -35,7 +35,11 @@ pub fn instrument(data: &[u8], mut out: Vec<u8>) -> Result<Vec<u8>, Error> {
         else: sp.run(['cargo','metadata','--offline','--format-version','1'],env=env,cwd=work,stdout=sp.DEVNULL,check=True)
     elif arm!='base':
         sp.run(['git','apply',here/(arm+'.patch')],cwd=work,check=True)
+        assert arm=="reuse"
     shutil.copy(here/('diagnose.rs' if arm=='meter' else 'run.rs'),work/'examples/measure.rs')
+    if arm=='reuse':
+        driver=work/'examples/measure.rs'
+        driver.write_text(replace(driver.read_text(),'// RESEARCH','"S" | "F" => mibz2::decode_recycling(src, workers, old, mode == "F"),'))
     sp.run(['cargo','build','--release','--locked','--example','measure'],cwd=work,env=env,check=True)
     shutil.copy(work/'target/release/examples/measure',root/(arm+layout+'.bin'))
 if __name__=='__main__':
