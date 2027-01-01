@@ -7,4 +7,4 @@ expires = "2027-01-01T23:32:30+00:00"
 owned_paths = ["research/explorations/service-cost-transfer"]
 mechanisms = ["performance-model-service-transfer"]
 base = "6fbadaedd1c4b17846cd9767c0a2215b58637613"
-released = false
+released = true
