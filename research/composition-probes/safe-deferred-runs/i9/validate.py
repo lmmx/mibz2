@@ -81,11 +81,9 @@ def cases(plan):
             assert run("PASS", {at: (0.5, 5), wikidata: (0.9, 5 if at == wikidata else 0)})["notes"]
             if s == "wikidata":
                 run("LOSS", {at: (1.01, 0)})
-            for x in "DJ":  # a loss in one layout that the other hides
-                if s == "wikidata":
-                    run("LOSS", {at: (0.5, 0), (s, t, x): (1.01, 0)})
-                if s == "text":
-                    run("LOSS", {at: (0.9, 0), (s, t, x): (1.06, 0)})
+            if s in ("wikidata", "text"):
+                for x in "DJ":  # a loss in one layout that the other hides is told, not judged
+                    assert run("PASS", {at: (0.9, 0), (s, t, x): (1.06, 0)})["notes"]
 
     whole = grid(plan, lambda s, t, w, x: (0.5, 0.0))
     tampered = [("hash", "0" * 16), ("wall", None), ("wall", 0.0), ("wall", float("nan"))]

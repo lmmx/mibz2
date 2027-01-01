@@ -75,4 +75,6 @@ such as #4244's dispatch if that passes, or by the owner's decision.
 ## The run
 
 `bench-safe-runs-i9`: one attempt, 48 paired rounds, ten files at 1, 4 and 10 threads, streaming. The rule is the docstring of `i9/score.py`.
-It is registered, not queued, and waits for an independent review.
+It waits for an independent review.
+Its queue row is on this branch so that CI validates the recipe; nothing runs until the row is on master and the commit is signalled.
+Even an exactly level change would get LOSS in about 14% of attempts, because six primary cells are each tested at 95%.

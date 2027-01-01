@@ -5,16 +5,17 @@ candidate, each in both code layouts) at 1, 4 and 10 threads over ten files, 48 
 balanced 8-round cycles (df = 5).
 
 LOSS (PERFORMANCE-POLICY.md section 2) is any of:
-- wikidata slower beyond noise, pooled or in either layout;
-- a text loss outside the envelope of bench/primary_tradeoff.py, pooled or in either layout;
+- wikidata slower beyond noise, the two layouts pooled;
+- a text loss outside the envelope of bench/primary_tradeoff.py, the two layouts pooled;
 - another file slower beyond noise, pooled, by more than 10%, or by more than 5% unless wikidata is
   faster beyond noise at the same worker count by at least twice as much;
 - peak RSS that grows by more than 64 MiB, or by more than 10% without a wikidata cell at least
   5% faster beyond noise.
 
 PASS needs no LOSS, and onebyte and runs each at most 0.80 at 1, 4 and 10 threads, with every
-pooled 95% interval below 1 and each layout below 1. STOP otherwise. Any other secondary loss above
-1.5% beyond noise, and RSS growth above 10%, is a note. Growth is the larger of the medians' and of
+pooled 95% interval below 1 and each layout below 1. STOP otherwise. A primary loss in one layout
+that the pooled interval does not show is a note, and so is any other secondary loss above 1.5% beyond
+noise, and RSS growth above 10%. Growth is the larger of the medians' and of
 the maxima's.
 
 PASS is not admission. No primary file is forecast to gain, and section 2 rule 1 asks for one: the
@@ -137,7 +138,8 @@ def score(plan, batches):
             if s in ("wikidata", "text")
         ]
         status, lines = primary_tradeoff.assess(primary)
-        (losses if status == "owner" else notes).extend(f"{view}: {x}" for x in lines)
+        lost = status == "owner" and view == "pooled"
+        (losses if lost else notes).extend(f"{view}: {x}" for x in lines)
     for (s, t, _), c in wall.items():
         ratio, low, _ = c["pooled"]
         if s not in ("wikidata", "text") and low > 1 and ratio > SMALL:
