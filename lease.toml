@@ -11,4 +11,4 @@ question = "On the i9 does the self-feeding chunk-indexed composed streaming dec
 draws_on = ["789df35883f76b891ecc1f179cb4a647d06a1e1b:research/composition-probes/stream-critpath"]
 checkpoint = "research/stream-critpath"
 base = "f08bbb9ce5a356815563b69ca782af39efb44417"
-released = false
+released = true
