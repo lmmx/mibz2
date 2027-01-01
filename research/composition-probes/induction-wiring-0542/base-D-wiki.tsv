@@ -1,0 +1,1803 @@
+group	Ir	Bc	Bcm	Bi	Bim
+induction	303616465	40906312	2347839	151473	8
+induction/INtB5_4ElimNtB5_4WideE5powerB9_	984	41	2	0	0
+induction/NtB5_7Project6gather	254186	0	0	0	0
+induction/NtB5_7Project7inverse	1	0	0	0	0
+induction/NtB9_6Kernel29induced_out_scratch_flat_withNtB7_6NarrowEBb_	578127	0	0	0	0
+induction/after	1747752	378416	99813	0	0
+induction/arena_words	4	0	0	0	0
+induction/assign_bottom	2703036	600737	1388	0	0
+induction/before	4696	768	36	0	0
+induction/begin_inline_reset	270994	20334	680	0	0
+induction/bytes	213732	106866	4	0	0
+induction/construct_capped	5	1	0	0	0
+induction/construct_ranks	464	0	0	0	0
+induction/copy_avx2_no_memmove	6360596	938779	134994	0	0
+induction/create	9320	233	228	0	0
+induction/eliminate_narrow_bm8_avx2	161259381	24405241	1640361	0	0
+induction/eliminate_plain	2330	466	2	0	0
+induction/flat_atom	755021	0	0	0	0
+induction/gather	2821395	399029	25121	232	3
+induction/get	2455782	613946	1085	0	0
+induction/half	16056591	0	0	0	0
+induction/induced_out_scratch_flat_with	58311009	7615094	435921	151241	5
+induction/induced_position_edges	3480	232	20	0	0
+induction/induced_rank_edges	21	1	0	0	0
+induction/inverse	811570	125038	3698	0	0
+induction/len	16494	0	0	0	0
+induction/long_hash	1923588	0	0	0	0
+induction/next	3789144	300613	86	0	0
+induction/nodes_most	1	0	0	0	0
+induction/position_nodes	6552510	0	0	0	0
+induction/prev	900546	300147	57	0	0
+induction/put_cold_bm8	13377625	1693370	264	0	0
+induction/record	59197	11253	1995	0	0
+induction/row	2694959	809972	1166	0	0
+induction/row_mut	3018568	1509032	14	0	0
+induction/seat_strips	232	0	0	0	0
+induction/set_bottom	300777	105	0	0	0
+induction/set_width	932	0	0	0	0
+induction/short_array	1048004	262001	220	0	0
+induction/source	57547	0	0	0	0
+induction/wide	9	0	0	0	0
+induction/width	7629633	600399	227	0	0
+induction/word	7076490	0	0	0	0
+induction/y	6238	0	0	0	0
+induction/{closure#0}	543494	214198	457	0	0
+wiring	178285379	20352053	1661751	465	3
+wiring/cursor_init	375126	81761	2157	0	0
+wiring/cursor_refill	2014132	208583	21782	0	0
+wiring/cursor_refillKj3f0_Kj400_ShEB6_	82638	0	0	0	0
+wiring/fill_fwd_4	37755	0	0	0	0
+wiring/fill_fwd_8	8579622	0	0	0	0
+wiring/fill_fwd_overlap_branchless	4614707	1369697	87736	0	0
+wiring/project_gaps	121712599	14665152	891575	464	2
+wiring/rank_nodes_from_edges	72829	10247	393	1	1
+wiring/wire	12344	1072	184	0	0
+wiring/wire_band_avx2	20336365	2197226	548966	0	0
+wiring/wire_fwd_edges	10946	699	170	0	0
+wiring/wire_fwd_edgesKj3f0_Kj400_ShEB4_	120	5	0	0	0
+wiring/wire_fwd_edges_aa	45480	8208	457	0	0
+wiring/wire_fwd_edges_aaKj3f0_Kj400_ShEB4_	2826	0	0	0	0
+wiring/wire_fwd_edges_plain_avx2	9042185	910062	28710	0	0
+wiring/wire_fwd_edges_plain_avx2Kj3f0_Kj400_ShEB4_	831384	0	0	0	0
+wiring/wire_fwd_slow	5179766	250640	43706	0	0
+wiring/wire_with	5331967	648109	35860	0	0
+wiring/write_up_to_4	2588	592	55	0	0
+address	stage	function	instruction	Ir	Bc	Bcm	Bi	Bim
+0x62447	wiring	wire_fwd_edges_plain_avx2	cmp    rbx,0x101	20178	0	0	0	0
+0x6244e	wiring	wire_fwd_edges_plain_avx2	mov    eax,0x100	20178	0	0	0	0
+0x62453	wiring	wire_fwd_edges_plain_avx2	cmovae rax,rbx	20178	0	0	0	0
+0x62457	wiring	wire_fwd_edges_plain_avx2	nop    WORD PTR [rax+rax*1+0x0]	20178	0	0	0	0
+0x62460	wiring	wire_fwd_edges_plain_avx2	cmp    rax,rbx	59624	0	0	0	0
+0x62463	wiring	wire_fwd_edges_plain_avx2	je     629ac	59624	59624	502	0	0
+0x62469	wiring	wire_fwd_edges_plain_avx2Kj3f0_Kj400_ShEB4_	mov    r13,rbx	59392	0	0	0	0
+0x6246c	wiring	wire_fwd_edges_plain_avx2Kj3f0_Kj400_ShEB4_	mov    rsi,r9	59392	0	0	0	0
+0x6246f	wiring	wire_fwd_edges_plain_avx2	cmp    rbx,0xff	59392	0	0	0	0
+0x62476	wiring	wire_fwd_edges_plain_avx2	je     6247d	59392	59392	234	0	0
+0x62478	wiring	wire_fwd_edges_plain_avx2	mov    rsi,QWORD PTR [rdi+r13*8+0x8]	59160	0	0	0	0
+0x6247d	wiring	wire_fwd_edges_plain_avx2	mov    r10,QWORD PTR [rdi+r13*8]	59392	0	0	0	0
+0x62481	wiring	wire_fwd_edges_plain_avx2	cmp    rsi,r9	59392	0	0	0	0
+0x62484	wiring	wire_fwd_edges_plain_avx2	ja     629c1	59392	59392	242	0	0
+0x6248a	wiring	wire_fwd_edges_plain_avx2	cmp    rsi,r10	59392	0	0	0	0
+0x6248d	wiring	wire_fwd_edges_plain_avx2	jb     629c1	59392	59392	921	0	0
+0x62493	wiring	wire_fwd_edges_plain_avx2	lea    rbx,[r13+0x1]	59392	0	0	0	0
+0x62497	wiring	wire_fwd_edges_plain_avx2	cmp    rsi,r10	59392	0	0	0	0
+0x6249a	wiring	wire_fwd_edges_plain_avx2	je     62460	59392	59392	4637	0	0
+0x6249c	wiring	wire_fwd_edges_plain_avx2	mov    ebp,DWORD PTR [rcx+r13*4]	19946	0	0	0	0
+0x624a0	wiring	cursor_init	test   r11,r11	19946	0	0	0	0
+0x624a3	wiring	cursor_init	mov    QWORD PTR [rsp+0x58],rcx	19946	0	0	0	0
+0x624a8	wiring	cursor_init	mov    DWORD PTR [rsp+0x4],r15d	19946	0	0	0	0
+0x624ad	wiring	cursor_init	mov    QWORD PTR [rsp+0x50],r11	19946	0	0	0	0
+0x624b2	wiring	cursor_init	je     624fc	19946	19946	32	0	0
+0x624b4	wiring	cursor_init	mov    rax,QWORD PTR [rsp+0x38]	19865	0	0	0	0
+0x624b9	wiring	wire_fwd_edges_plain_avx2	mov    edx,DWORD PTR [rax+r13*4]	19865	0	0	0	0
+0x624bd	wiring	cursor_init	cmp    ebp,0xffffffff	19865	0	0	0	0
+0x624c0	wiring	cursor_init	je     6250d	19865	19865	24	0	0
+0x624c2	wiring	cursor_init	xor    edi,edi	19865	0	0	0	0
+0x624c4	wiring	cursor_init	test   edx,edx	19865	0	0	0	0
+0x624c6	wiring	cursor_init	jne    62540	19865	19865	1622	0	0
+0x62540	wiring	cursor_init	cmp    edx,0x3f0	19946	0	0	0	0
+0x62546	wiring	cursor_init	mov    r8d,0x3f0	19946	0	0	0	0
+0x6254c	wiring	cursor_init	cmovb  r8d,edx	19946	0	0	0	0
+0x62550	wiring	cursor_init	cmp    ebp,r15d	19946	0	0	0	0
+0x62553	wiring	cursor_init	mov    QWORD PTR [rsp+0x10],r8	19946	0	0	0	0
+0x62558	wiring	cursor_init	jae    6257b	19946	19946	0	0	0
+0x6255a	wiring	wire_fwd_edges_plain_avx2	mov    rax,rbp	19946	0	0	0	0
+0x62570	wiring	cursor_init	lea    r11,[r8+r8*1]	19946	0	0	0	0
+0x6259c	wiring	wire_fwd_edges_plain_avx2Kj3f0_Kj400_ShEB4_	mov    r12,QWORD PTR [rsp+0x60]	19946	0	0	0	0
+0x625a1	wiring	wire_fwd_edges_plain_avx2Kj3f0_Kj400_ShEB4_	lea    r15,[r12+r10*8]	19946	0	0	0	0
+0x625a5	wiring	wire_fwd_edges_plain_avx2Kj3f0_Kj400_ShEB4_	vmovd  xmm0,ebp	19946	0	0	0	0
+0x625a9	wiring	wire_fwd_edges_plain_avx2Kj3f0_Kj400_ShEB4_	vpinsrd xmm0,xmm0,r8d,0x1	19946	0	0	0	0
+0x625af	wiring	wire_fwd_edges_plain_avx2Kj3f0_Kj400_ShEB4_	vpinsrd xmm0,xmm0,edi,0x2	19946	0	0	0	0
+0x625b5	wiring	wire_fwd_edges_plain_avx2	lea    rcx,[r12+rsi*8]	19946	0	0	0	0
+0x625b9	wiring	wire_fwd_edges_plain_avx2	mov    QWORD PTR [rsp+0x70],rcx	19946	0	0	0	0
+0x625be	wiring	wire_fwd_edges_plain_avx2	vpinsrd xmm0,xmm0,edx,0x3	19946	0	0	0	0
+0x625c4	wiring	wire_fwd_edges_plain_avx2	mov    rdx,r11	19946	0	0	0	0
+0x625c7	wiring	wire_with	jmp    6263f	19946	0	0	0	0
+0x625d0	wiring	wire_band_avx2	vpmovzxwd ymm2,XMMWORD PTR [rax]	335564	0	0	0	0
+0x625d5	wiring	wire_band_avx2	vpmovzxwd ymm3,XMMWORD PTR [rax+0x10]	335564	0	0	0	0
+0x625db	wiring	wire_band_avx2	vpor   ymm2,ymm1,ymm2	335564	0	0	0	0
+0x625df	wiring	wire_band_avx2	mov    rax,rbp	335564	0	0	0	0
+0x625e2	wiring	wire_band_avx2	sub    rax,0x8	335564	0	0	0	0
+0x625e6	wiring	wire_band_avx2	mov    ecx,0x8	335564	0	0	0	0
+0x625eb	wiring	wire_band_avx2	cmovae rbp,rcx	335564	0	0	0	0
+0x625ef	wiring	wire_band_avx2	vpor   ymm1,ymm1,ymm3	335564	0	0	0	0
+0x625f3	wiring	wire_band_avx2	mov    ecx,0x0	335564	0	0	0	0
+0x625f8	wiring	wire_band_avx2	cmovae rcx,rax	335564	0	0	0	0
+0x625fc	wiring	wire_band_avx2	shl    ebp,0x5	335564	0	0	0	0
+0x625ff	wiring	wire_band_avx2	lea    rax,[rip+0xfffffffffffb261a]        # 14c20	335564	0	0	0	0
+0x62606	wiring	wire_band_avx2	vmovdqa ymm3,YMMWORD PTR [rbp+rax*1+0x0]	335564	0	0	0	0
+0x6260c	wiring	wire_band_avx2	shl    rcx,0x5	335564	0	0	0	0
+0x62610	wiring	wire_band_avx2	vmovdqa ymm4,YMMWORD PTR [rcx+rax*1]	335564	0	0	0	0
+0x62615	wiring	wire_band_avx2	mov    rax,QWORD PTR [rsp+0x110]	335564	0	0	0	0
+0x6261d	wiring	wire_band_avx2	vpmaskmovd YMMWORD PTR [rax+rdi*4],ymm3,ymm2	335564	0	0	0	0
+0x62623	wiring	wire_band_avx2	vpmaskmovd YMMWORD PTR [rax+rdi*4+0x20],ymm4,ymm1	335564	0	0	0	0
+0x6262a	wiring	wire_fwd_edges_plain_avx2	add    r15,0x8	612870	0	0	0	0
+0x6262e	wiring	wire_fwd_edges_plain_avx2	mov    rax,r8	612870	0	0	0	0
+0x62631	wiring	wire_fwd_edges_plain_avx2	mov    r11,rdx	612870	0	0	0	0
+0x62634	wiring	wire_fwd_edges_plain_avx2	cmp    r15,QWORD PTR [rsp+0x70]	612870	0	0	0	0
+0x62639	wiring	wire_fwd_edges_plain_avx2	je     62990	612870	612870	22174	0	0
+0x6263f	wiring	wire_fwd_edges_plain_avx2Kj3f0_Kj400_ShEB4_	mov    esi,r14d	612870	0	0	0	0
+0x62642	wiring	wire_fwd_edges_plain_avx2	mov    r10,QWORD PTR [r15]	612870	0	0	0	0
+0x62645	wiring	wire_fwd_edges_plain_avx2	mov    r14d,r10d	612870	0	0	0	0
+0x6264f	wiring	wire_fwd_edges_plain_avx2	mov    ebp,r14d	612870	0	0	0	0
+0x62652	wiring	wire_fwd_edges_plain_avx2	sub    ebp,esi	612870	0	0	0	0
+0x62654	wiring	wire_fwd_edges_plain_avx2	mov    rdi,r10	612870	0	0	0	0
+0x62657	wiring	wire_fwd_edges_plain_avx2	shr    r10,0x28	612870	0	0	0	0
+0x6265f	wiring	wire_fwd_edges_plain_avx2	shl    r10d,cl	612870	0	0	0	0
+0x6266c	wiring	wire_with	lea    rcx,[rbp*2+0x0]	612870	0	0	0	0
+0x62674	wiring	wire_with	sub    rdx,rcx	612870	0	0	0	0
+0x62677	wiring	wire_with	jb     628dc	612870	612870	35860	0	0
+0x6267d	wiring	wire_with	lea    r8,[rax+rcx*1]	577631	0	0	0	0
+0x62681	wiring	wire_with	vpextrd r12d,xmm0,0x2	577631	0	0	0	0
+0x62687	wiring	wire_with	shl    r12d,0x10	577631	0	0	0	0
+0x6268b	wiring	wire_with	or     r10d,r12d	577631	0	0	0	0
+0x6268e	wiring	wire_band_avx2	vmovd  xmm2,r10d	577631	0	0	0	0
+0x62693	wiring	wire_band_avx2	vpbroadcastd ymm1,xmm2	577631	0	0	0	0
+0x62698	wiring	wire_fwd_edges_plain_avx2	cmp    ebp,0x11	577631	0	0	0	0
+0x6269b	wiring	wire_band_avx2	jae    62700	577631	577631	243878	0	0
+0x6269d	wiring	wire_band_avx2	cmp    r11,0x20	345398	0	0	0	0
+0x626a1	wiring	wire_band_avx2	jb     626b5	345398	345398	10609	0	0
+0x626a3	wiring	wire_band_avx2	lea    r12,[rdi+0x10]	335571	0	0	0	0
+0x626a7	wiring	wire_band_avx2	cmp    r12,QWORD PTR [rsp+0x118]	335571	0	0	0	0
+0x626af	wiring	wire_band_avx2	jbe    625d0	335571	335571	1027	0	0
+0x62700	wiring	wire_band_avx2	lea    rsi,[rdi+rbp*1]	232233	0	0	0	0
+0x62704	wiring	wire_band_avx2	cmp    rsi,QWORD PTR [rsp+0x118]	232233	0	0	0	0
+0x6270c	wiring	wire_band_avx2	ja     629d6	232233	232233	9	0	0
+0x62712	wiring	wire_band_avx2	mov    rcx,QWORD PTR [rsp+0x110]	232233	0	0	0	0
+0x6271a	wiring	wire_band_avx2	lea    rcx,[rcx+rdi*4]	232233	0	0	0	0
+0x6271e	wiring	wire_band_avx2	lea    r10,[rbp-0x11]	232233	0	0	0	0
+0x62722	wiring	wire_band_avx2	mov    r11,r10	232233	0	0	0	0
+0x62725	wiring	wire_band_avx2	shr    r11,0x4	232233	0	0	0	0
+0x62729	wiring	wire_band_avx2	je     62794	232233	232233	107939	0	0
+0x6272b	wiring	wire_band_avx2	inc    r11	117580	0	0	0	0
+0x6272e	wiring	wire_band_avx2	and    r11,0xfffffffffffffffe	117580	0	0	0	0
+0x62732	wiring	wire_band_avx2	mov    rsi,QWORD PTR [rsp+0x68]	117580	0	0	0	0
+0x62737	wiring	wire_band_avx2	lea    rdi,[rsi+rdi*4]	117580	0	0	0	0
+0x6273b	wiring	wire_band_avx2	xor    esi,esi	117580	0	0	0	0
+0x6273d	wiring	wire_band_avx2	nop    DWORD PTR [rax]	117580	0	0	0	0
+0x62740	wiring	wire_band_avx2	vpmovzxwd ymm2,XMMWORD PTR [rax+rsi*2]	329020	0	0	0	0
+0x62746	wiring	wire_band_avx2	vpmovzxwd ymm3,XMMWORD PTR [rax+rsi*2+0x10]	329020	0	0	0	0
+0x6274d	wiring	wire_band_avx2	vpor   ymm2,ymm1,ymm2	329020	0	0	0	0
+0x62751	wiring	wire_band_avx2	vpor   ymm3,ymm1,ymm3	329020	0	0	0	0
+0x62755	wiring	wire_band_avx2	vmovdqu YMMWORD PTR [rdi+rsi*4-0x60],ymm2	329020	0	0	0	0
+0x6275b	wiring	wire_band_avx2	vmovdqu YMMWORD PTR [rdi+rsi*4-0x40],ymm3	329020	0	0	0	0
+0x62761	wiring	wire_band_avx2	vpmovzxwd ymm2,XMMWORD PTR [rax+rsi*2+0x20]	329020	0	0	0	0
+0x62768	wiring	wire_band_avx2	vpmovzxwd ymm3,XMMWORD PTR [rax+rsi*2+0x30]	329020	0	0	0	0
+0x6276f	wiring	wire_band_avx2	vpor   ymm2,ymm1,ymm2	329020	0	0	0	0
+0x62773	wiring	wire_band_avx2	vpor   ymm3,ymm1,ymm3	329020	0	0	0	0
+0x62777	wiring	wire_band_avx2	vmovdqu YMMWORD PTR [rdi+rsi*4-0x20],ymm2	329020	0	0	0	0
+0x6277d	wiring	wire_band_avx2	vmovdqu YMMWORD PTR [rdi+rsi*4],ymm3	329020	0	0	0	0
+0x62782	wiring	wire_band_avx2	add    rsi,0x20	329020	0	0	0	0
+0x62786	wiring	wire_band_avx2	add    r11,0xfffffffffffffffe	329020	0	0	0	0
+0x6278a	wiring	wire_band_avx2	jne    62740	329020	329020	125814	0	0
+0x6278c	wiring	wire_band_avx2	test   r10b,0x10	117580	0	0	0	0
+0x62790	wiring	wire_band_avx2	je     62796	117580	117580	53250	0	0
+0x62792	wiring	wire_band_avx2	jmp    627b6	70292	0	0	0	0
+0x62794	wiring	wire_band_avx2	xor    esi,esi	114653	0	0	0	0
+0x62796	wiring	wire_band_avx2	vpmovzxwd ymm2,XMMWORD PTR [rax+rsi*2]	161941	0	0	0	0
+0x6279c	wiring	wire_band_avx2	vpmovzxwd ymm3,XMMWORD PTR [rax+rsi*2+0x10]	161941	0	0	0	0
+0x627a3	wiring	wire_band_avx2	vpor   ymm2,ymm1,ymm2	161941	0	0	0	0
+0x627a7	wiring	wire_band_avx2	vpor   ymm3,ymm1,ymm3	161941	0	0	0	0
+0x627ab	wiring	wire_band_avx2	vmovdqu YMMWORD PTR [rcx+rsi*4],ymm2	161941	0	0	0	0
+0x627b0	wiring	wire_band_avx2	vmovdqu YMMWORD PTR [rcx+rsi*4+0x20],ymm3	161941	0	0	0	0
+0x627b6	wiring	wire_band_avx2	vpmovzxwd ymm2,XMMWORD PTR [rax+rbp*2-0x20]	232233	0	0	0	0
+0x627bd	wiring	wire_band_avx2	vpmovzxwd ymm3,XMMWORD PTR [rax+rbp*2-0x10]	232233	0	0	0	0
+0x627c4	wiring	wire_band_avx2	vpor   ymm2,ymm1,ymm2	232233	0	0	0	0
+0x627c8	wiring	wire_band_avx2	vpor   ymm1,ymm1,ymm3	232233	0	0	0	0
+0x627cc	wiring	wire_band_avx2	vmovdqu YMMWORD PTR [rcx+rbp*4-0x40],ymm2	232233	0	0	0	0
+0x627d2	wiring	wire_band_avx2	vmovdqu YMMWORD PTR [rcx+rbp*4-0x20],ymm1	234179	0	0	0	0
+0x627d8	wiring	wire_band_avx2	jmp    6262a	234179	0	0	0	0
+0x628dc	wiring	wire_with	mov    r8,QWORD PTR [rsp+0x30]	35239	0	0	0	0
+0x628e1	wiring	wire_with	mov    rcx,QWORD PTR [rsp+0x40]	35239	0	0	0	0
+0x628e6	wiring	wire_with	mov    rdx,QWORD PTR [rsp+0x18]	35239	0	0	0	0
+0x628eb	wiring	wire_with	mov    QWORD PTR [rsp+0x8],r9	35239	0	0	0	0
+0x628f0	wiring	wire_with	mov    QWORD PTR [rsp+0xa0],rax	35239	0	0	0	0
+0x628f8	wiring	wire_with	mov    QWORD PTR [rsp+0xa8],r11	35239	0	0	0	0
+0x62900	wiring	wire_with	mov    rax,QWORD PTR [rsp+0x10]	35239	0	0	0	0
+0x62905	wiring	wire_with	mov    QWORD PTR [rsp+0xb0],rax	35239	0	0	0	0
+0x6290d	wiring	wire_with	vmovdqu XMMWORD PTR [rsp+0xb8],xmm0	35239	0	0	0	0
+0x62916	wiring	wire_with	lea    rsi,[rdi+rbp*1]	35239	0	0	0	0
+0x6291a	wiring	wire_with	cmp    rsi,QWORD PTR [rsp+0x118]	35239	0	0	0	0
+0x62922	wiring	wire_with	ja     62a9b	35239	35239	0	0	0
+0x62928	wiring	wire_with	mov    rax,QWORD PTR [rsp+0x110]	35239	0	0	0	0
+0x62930	wiring	wire_with	lea    rax,[rax+rdi*4]	35239	0	0	0	0
+0x62934	wiring	wire_with	lea    rdi,[rsp+0x78]	35239	0	0	0	0
+0x62939	wiring	wire_with	mov    rsi,r8	35239	0	0	0	0
+0x6293c	wiring	wire_with	mov    r8d,DWORD PTR [rsp+0x4]	35239	0	0	0	0
+0x62941	wiring	wire_with	mov    r9,r13	35239	0	0	0	0
+0x62944	wiring	wire_with	push   r10	35239	0	0	0	0
+0x62946	wiring	wire_with	push   rbp	35239	0	0	0	0
+0x62947	wiring	wire_with	push   rax	35239	0	0	0	0
+0x62948	wiring	wire_with	lea    rax,[rsp+0xb8]	35239	0	0	0	0
+0x62950	wiring	wire_with	push   rax	35239	0	0	0	0
+0x62951	wiring	wire_with	vzeroupper	35239	0	0	0	0
+0x62954	wiring	wire_with	call   62ac0	35239	0	0	0	0
+0x62959	wiring	wire_with	add    rsp,0x20	35239	0	0	0	0
+0x6295d	wiring	wire_with	mov    r8,QWORD PTR [rsp+0x78]	35239	0	0	0	0
+0x62962	wiring	wire_with	mov    rdx,QWORD PTR [rsp+0x80]	35239	0	0	0	0
+0x6296a	wiring	wire_with	mov    rax,QWORD PTR [rsp+0x88]	35239	0	0	0	0
+0x62972	wiring	wire_with	mov    QWORD PTR [rsp+0x10],rax	35239	0	0	0	0
+0x62977	wiring	wire_with	vmovdqu xmm0,XMMWORD PTR [rsp+0x90]	35239	0	0	0	0
+0x62980	wiring	wire_with	mov    r9,QWORD PTR [rsp+0x8]	35239	0	0	0	0
+0x62985	wiring	wire_with	jmp    6262a	35239	0	0	0	0
+0x62990	wiring	wire_fwd_edges_plain_avx2	mov    rcx,QWORD PTR [rsp+0x58]	19946	0	0	0	0
+0x62995	wiring	wire_fwd_edges_plain_avx2	mov    rdi,QWORD PTR [rsp+0x100]	19946	0	0	0	0
+0x6299d	wiring	wire_fwd_edges_plain_avx2	mov    r15d,DWORD PTR [rsp+0x4]	19946	0	0	0	0
+0x629a2	wiring	wire_fwd_edges_plain_avx2	mov    r11,QWORD PTR [rsp+0x50]	19946	0	0	0	0
+0x629a7	wiring	wire_fwd_edges_plain_avx2	jmp    62447	19946	0	0	0	0
+0x62ac0	wiring	wire_fwd_slow	push   rbp	35396	0	0	0	0
+0x62ac1	wiring	wire_fwd_slow	push   r15	35396	0	0	0	0
+0x62ac3	wiring	wire_fwd_slow	push   r14	35396	0	0	0	0
+0x62ac5	wiring	wire_fwd_slow	push   r13	35396	0	0	0	0
+0x62ac7	wiring	wire_fwd_slow	push   r12	35396	0	0	0	0
+0x62ac9	wiring	wire_fwd_slow	push   rbx	35396	0	0	0	0
+0x62aca	wiring	wire_fwd_slow	sub    rsp,0x28	35396	0	0	0	0
+0x62ace	wiring	wire_fwd_slow	mov    QWORD PTR [rsp+0x18],r9	35396	0	0	0	0
+0x62ad3	wiring	wire_fwd_slow	mov    DWORD PTR [rsp+0x4],r8d	35396	0	0	0	0
+0x62ad8	wiring	wire_fwd_slow	mov    QWORD PTR [rsp+0x20],rcx	35396	0	0	0	0
+0x62add	wiring	wire_fwd_slow	mov    rcx,rdi	35396	0	0	0	0
+0x62ae0	wiring	wire_fwd_slow	mov    r14,QWORD PTR [rsp+0x70]	35396	0	0	0	0
+0x62ae5	wiring	wire_fwd_slow	mov    rdi,QWORD PTR [rsp+0x60]	35396	0	0	0	0
+0x62aea	wiring	wire_fwd_slow	test   r14,r14	35396	0	0	0	0
+0x62aed	wiring	wire_fwd_slow	je     62d18	35396	35396	82	0	0
+0x62af3	wiring	wire_fwd_slow	mov    r8d,DWORD PTR [rsp+0x78]	35396	0	0	0	0
+0x62af8	wiring	wire_fwd_slow	mov    r12,QWORD PTR [rsp+0x68]	35396	0	0	0	0
+0x62afd	wiring	wire_fwd_slow	mov    r11,QWORD PTR [rdi+0x8]	35396	0	0	0	0
+0x62b01	wiring	wire_fwd_slow	pxor   xmm2,xmm2	35396	0	0	0	0
+0x62b05	wiring	wire_fwd_slow	jmp    62b50	35396	0	0	0	0
+0x62b2d	wiring	wire_fwd_slow	movq   xmm0,QWORD PTR [rbp+r13*2-0x8]	64663	0	0	0	0
+0x62b34	wiring	fill_fwd_overlap_branchless	punpcklwd xmm0,xmm2	64663	0	0	0	0
+0x62b38	wiring	fill_fwd_overlap_branchless	por    xmm0,xmm1	64663	0	0	0	0
+0x62b3c	wiring	fill_fwd_overlap_branchless	movdqu XMMWORD PTR [r12+r13*4-0x10],xmm0	64663	0	0	0	0
+0x62b43	wiring	wire_fwd_slow	lea    r12,[r12+r13*4]	71748	0	0	0	0
+0x62b47	wiring	wire_fwd_slow	sub    r14,r13	71748	0	0	0	0
+0x62b4a	wiring	wire_fwd_slow	je     62d18	71748	71748	35547	0	0
+0x62b50	wiring	wire_fwd_slow	test   r11,r11	71748	0	0	0	0
+0x62b53	wiring	wire_fwd_slow	je     62c9b	71748	71748	8072	0	0
+0x62b59	wiring	wire_fwd_slow	mov    r10,r11	71748	0	0	0	0
+0x62b5c	wiring	wire_fwd_slow	shr    r10,1	71748	0	0	0	0
+0x62b5f	wiring	wire_fwd_slow	cmp    r10,r14	71748	0	0	0	0
+0x62b62	wiring	wire_fwd_slow	mov    r13,r14	71748	0	0	0	0
+0x62b65	wiring	wire_fwd_slow	cmovb  r13,r10	71748	0	0	0	0
+0x62b69	wiring	wire_fwd_slow	lea    rax,[r13*2+0x0]	71748	0	0	0	0
+0x62b71	wiring	wire_fwd_slow	sub    r11,rax	71748	0	0	0	0
+0x62b74	wiring	wire_fwd_slow	jb     62d3d	71748	71748	5	0	0
+0x62b7a	wiring	wire_fwd_slow	mov    rbp,QWORD PTR [rdi]	71748	0	0	0	0
+0x62b7d	wiring	wire_fwd_slow	lea    r9,[rax+rbp*1]	71748	0	0	0	0
+0x62b81	wiring	wire_fwd_slow	mov    QWORD PTR [rdi],r9	71748	0	0	0	0
+0x62b84	wiring	wire_fwd_slow	mov    QWORD PTR [rdi+0x8],r11	71748	0	0	0	0
+0x62b88	wiring	wire_fwd_slow	mov    r15d,DWORD PTR [rdi+0x20]	71748	0	0	0	0
+0x62b8c	wiring	wire_fwd_slow	shl    r15d,0x10	71748	0	0	0	0
+0x62b90	wiring	wire_fwd_slow	or     r15d,r8d	71748	0	0	0	0
+0x62b93	wiring	fill_fwd_overlap_branchless	cmp    r13,0x7	71748	0	0	0	0
+0x62b97	wiring	fill_fwd_overlap_branchless	jbe    62c20	71748	71748	14141	0	0
+0x62b9d	wiring	fill_fwd_overlap_branchless	mov    rax,r13	58515	0	0	0	0
+0x62ba0	wiring	fill_fwd_overlap_branchless	add    rax,0xfffffffffffffff8	58515	0	0	0	0
+0x62ba4	wiring	fill_fwd_overlap_branchless	je     62bf4	58515	58515	1387	0	0
+0x62ba6	wiring	fill_fwd_overlap_branchless	movd   xmm0,r15d	57223	0	0	0	0
+0x62bab	wiring	fill_fwd_overlap_branchless	pshufd xmm0,xmm0,0x0	57223	0	0	0	0
+0x62bb0	wiring	fill_fwd_overlap_branchless	xor    r10d,r10d	57223	0	0	0	0
+0x62bb3	wiring	fill_fwd_overlap_branchless	data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]	57223	0	0	0	0
+0x62bc0	wiring	wire_fwd_slow	movq   xmm1,QWORD PTR [rbp+r10*2+0x0]	1172446	0	0	0	0
+0x62bc7	wiring	fill_fwd_8	punpcklwd xmm1,xmm2	1172446	0	0	0	0
+0x62bcb	wiring	fill_fwd_8	por    xmm1,xmm0	1172446	0	0	0	0
+0x62bcf	wiring	fill_fwd_8	movdqu XMMWORD PTR [r12+r10*4],xmm1	1172446	0	0	0	0
+0x62bd5	wiring	fill_fwd_8	movq   xmm1,QWORD PTR [rbp+r10*2+0x8]	1172446	0	0	0	0
+0x62bdc	wiring	fill_fwd_8	punpcklwd xmm1,xmm2	1172446	0	0	0	0
+0x62be0	wiring	fill_fwd_8	por    xmm1,xmm0	1172446	0	0	0	0
+0x62be4	wiring	fill_fwd_8	movdqu XMMWORD PTR [r12+r10*4+0x10],xmm1	1172446	0	0	0	0
+0x62beb	wiring	fill_fwd_overlap_branchless	add    r10,0x8	1172446	0	0	0	0
+0x62bef	wiring	fill_fwd_overlap_branchless	cmp    r10,rax	1172446	0	0	0	0
+0x62bf2	wiring	fill_fwd_overlap_branchless	jb     62bc0	1172446	1172446	63108	0	0
+0x62bf4	wiring	wire_fwd_slow	movq   xmm0,QWORD PTR [rbp+r13*2-0x10]	58515	0	0	0	0
+0x62bfb	wiring	fill_fwd_8	punpcklwd xmm0,xmm2	58515	0	0	0	0
+0x62bff	wiring	fill_fwd_8	movd   xmm1,r15d	58515	0	0	0	0
+0x62c04	wiring	fill_fwd_8	pshufd xmm1,xmm1,0x0	58515	0	0	0	0
+0x62c09	wiring	fill_fwd_8	por    xmm0,xmm1	58515	0	0	0	0
+0x62c0d	wiring	fill_fwd_8	movdqu XMMWORD PTR [r12+r13*4-0x20],xmm0	58515	0	0	0	0
+0x62c14	wiring	fill_fwd_8	jmp    62b2d	58515	0	0	0	0
+0x62c20	wiring	fill_fwd_overlap_branchless	cmp    r13,0x3	13233	0	0	0	0
+0x62c24	wiring	fill_fwd_overlap_branchless	ja     62b10	13233	13233	6380	0	0
+0x62c9b	wiring	wire_fwd_slow	mov    eax,DWORD PTR [rdi+0x18]	41319	0	0	0	0
+0x62c9e	wiring	wire_fwd_slow	mov    r10d,DWORD PTR [rdi+0x1c]	41319	0	0	0	0
+0x62ca2	wiring	wire_fwd_slow	mov    r11d,DWORD PTR [rdi+0x20]	41319	0	0	0	0
+0x62ca6	wiring	wire_fwd_slow	mov    r15d,DWORD PTR [rdi+0x24]	41319	0	0	0	0
+0x62caa	wiring	wire_fwd_slow	sub    rsp,0x8	41319	0	0	0	0
+0x62cae	wiring	wire_fwd_slow	mov    ebp,r8d	41319	0	0	0	0
+0x62cb1	wiring	wire_fwd_slow	mov    rbx,rcx	41319	0	0	0	0
+0x62cb4	wiring	wire_fwd_slow	mov    QWORD PTR [rsp+0x18],rsi	41319	0	0	0	0
+0x62cb9	wiring	wire_fwd_slow	mov    rsi,QWORD PTR [rsp+0x18]	41319	0	0	0	0
+0x62cbe	wiring	wire_fwd_slow	mov    QWORD PTR [rsp+0x10],rdx	41319	0	0	0	0
+0x62cc3	wiring	wire_fwd_slow	mov    rdx,QWORD PTR [rsp+0x10]	41319	0	0	0	0
+0x62cc8	wiring	wire_fwd_slow	mov    rcx,QWORD PTR [rsp+0x28]	41319	0	0	0	0
+0x62ccd	wiring	wire_fwd_slow	mov    r8d,DWORD PTR [rsp+0xc]	41319	0	0	0	0
+0x62cd2	wiring	wire_fwd_slow	mov    r9,QWORD PTR [rsp+0x20]	41319	0	0	0	0
+0x62cd7	wiring	wire_fwd_slow	push   r15	41319	0	0	0	0
+0x62cd9	wiring	wire_fwd_slow	push   r11	41319	0	0	0	0
+0x62cdb	wiring	wire_fwd_slow	push   r10	41319	0	0	0	0
+0x62cdd	wiring	wire_fwd_slow	mov    r10,QWORD PTR [rsp+0x80]	41319	0	0	0	0
+0x62ce5	wiring	wire_fwd_slow	push   QWORD PTR [r10+0x10]	41319	0	0	0	0
+0x62ce9	wiring	wire_fwd_slow	push   rax	41319	0	0	0	0
+0x62cea	wiring	wire_fwd_slow	call   62d90	41319	0	0	0	0
+0x62cef	wiring	wire_fwd_slow	pxor   xmm2,xmm2	41319	0	0	0	0
+0x62cf3	wiring	wire_fwd_slow	mov    rdi,QWORD PTR [rsp+0x90]	41319	0	0	0	0
+0x62cfb	wiring	wire_fwd_slow	mov    rsi,QWORD PTR [rsp+0x40]	41319	0	0	0	0
+0x62d00	wiring	wire_fwd_slow	mov    rdx,QWORD PTR [rsp+0x38]	41319	0	0	0	0
+0x62d05	wiring	wire_fwd_slow	mov    rcx,rbx	41319	0	0	0	0
+0x62d08	wiring	wire_fwd_slow	mov    r8d,ebp	41319	0	0	0	0
+0x62d0b	wiring	wire_fwd_slow	add    rsp,0x30	41319	0	0	0	0
+0x62d0f	wiring	wire_fwd_slow	mov    r11,QWORD PTR [rdi+0x8]	41319	0	0	0	0
+0x62d13	wiring	wire_fwd_slow	jmp    62b59	41319	0	0	0	0
+0x62d18	wiring	wire_fwd_slow	mov    rax,QWORD PTR [rdi+0x20]	35396	0	0	0	0
+0x62d1c	wiring	wire_fwd_slow	mov    QWORD PTR [rcx+0x20],rax	35396	0	0	0	0
+0x62d20	wiring	wire_fwd_slow	movups xmm0,XMMWORD PTR [rdi]	35396	0	0	0	0
+0x62d23	wiring	wire_fwd_slow	movups xmm1,XMMWORD PTR [rdi+0x10]	35396	0	0	0	0
+0x62d27	wiring	wire_fwd_slow	movups XMMWORD PTR [rcx+0x10],xmm1	35396	0	0	0	0
+0x62d2b	wiring	wire_fwd_slow	movups XMMWORD PTR [rcx],xmm0	35396	0	0	0	0
+0x62d2e	wiring	wire_fwd_slow	add    rsp,0x28	35396	0	0	0	0
+0x62d32	wiring	wire_fwd_slow	pop    rbx	35396	0	0	0	0
+0x62d33	wiring	wire_fwd_slow	pop    r12	35396	0	0	0	0
+0x62d35	wiring	wire_fwd_slow	pop    r13	35396	0	0	0	0
+0x62d37	wiring	wire_fwd_slow	pop    r14	35396	0	0	0	0
+0x62d39	wiring	wire_fwd_slow	pop    r15	35396	0	0	0	0
+0x62d3b	wiring	wire_fwd_slow	pop    rbp	35396	0	0	0	0
+0x62d3c	wiring	wire_fwd_slow	ret	35396	0	0	0	0
+0x62d90	wiring	cursor_refill	push   r15	41319	0	0	0	0
+0x62d92	wiring	cursor_refill	push   r14	41319	0	0	0	0
+0x62d94	wiring	cursor_refill	push   r12	41319	0	0	0	0
+0x62d96	wiring	cursor_refill	push   rbx	41319	0	0	0	0
+0x62d97	wiring	cursor_refill	push   rax	41319	0	0	0	0
+0x62d98	wiring	cursor_refill	mov    ebx,DWORD PTR [rsp+0x50]	41319	0	0	0	0
+0x62d9c	wiring	cursor_refill	mov    r10d,DWORD PTR [rsp+0x48]	41319	0	0	0	0
+0x62da1	wiring	cursor_refill	mov    r11d,DWORD PTR [rsp+0x40]	41319	0	0	0	0
+0x62da6	wiring	cursor_refill	cmp    r11d,ebx	41319	0	0	0	0
+0x62da9	wiring	cursor_refill	jne    62e0a	41319	41319	13915	0	0
+0x62dab	wiring	cursor_refill	mov    rax,QWORD PTR [rcx+0x40]	21044	0	0	0	0
+0x62daf	wiring	cursor_refill	cmp    r9,0xff	21044	0	0	0	0
+0x62db6	wiring	cursor_refill	ja     62def	21044	21044	234	0	0
+0x62db8	wiring	cursor_refill	shl    r9,0x2	21044	0	0	0	0
+0x62dbc	wiring	cursor_refill	add    r9,QWORD PTR [rcx+0x38]	21044	0	0	0	0
+0x62dc0	wiring	cursor_refill	jmp    62dd5	21044	0	0	0	0
+0x62dd0	wiring	cursor_refill	cmp    r11d,ebx	21648	0	0	0	0
+0x62dd3	wiring	cursor_refill	jne    62e0a	21648	21648	1148	0	0
+0x62dd5	wiring	cursor_refill	inc    r10d	21648	0	0	0	0
+0x62dd8	wiring	cursor_refill	mov    ebx,0xffffffff	21648	0	0	0	0
+0x62ddd	wiring	cursor_refill	cmp    rax,r10	21648	0	0	0	0
+0x62de0	wiring	cursor_refill	jbe    62dd0	21648	21648	3953	0	0
+0x62e0a	wiring	cursor_refillKj3f0_Kj400_ShEB6_	mov    r14,QWORD PTR [rsp+0x38]	41319	0	0	0	0
+0x62e0f	wiring	cursor_refillKj3f0_Kj400_ShEB6_	mov    r9d,DWORD PTR [rsp+0x30]	41319	0	0	0	0
+0x62e14	wiring	cursor_refill	cmp    r14,0x3f0	41319	0	0	0	0
+0x62e1b	wiring	cursor_refill	jne    62e38	41319	41319	1911	0	0
+0x62e1d	wiring	cursor_refill	mov    eax,r9d	20286	0	0	0	0
+0x62e20	wiring	cursor_refill	mov    r9,QWORD PTR [rcx+0x10]	20286	0	0	0	0
+0x62e24	wiring	cursor_refill	cmp    r9,rax	20286	0	0	0	0
+0x62e27	wiring	cursor_refill	jbe    62f13	20286	20286	1	0	0
+0x62e2d	wiring	cursor_refill	mov    r9,QWORD PTR [rcx+0x8]	20286	0	0	0	0
+0x62e31	wiring	cursor_refill	mov    r9d,DWORD PTR [r9+rax*4]	20286	0	0	0	0
+0x62e35	wiring	cursor_refill	xor    r14d,r14d	20286	0	0	0	0
+0x62e38	wiring	cursor_refill	mov    r15d,0x3f0	41319	0	0	0	0
+0x62e3e	wiring	cursor_refill	sub    r15,r14	41319	0	0	0	0
+0x62e41	wiring	cursor_refill	mov    eax,ebx	41319	0	0	0	0
+0x62e43	wiring	cursor_refill	sub    eax,r11d	41319	0	0	0	0
+0x62e46	wiring	cursor_refill	cmp    rax,r15	41319	0	0	0	0
+0x62e49	wiring	cursor_refill	cmovb  r15,rax	41319	0	0	0	0
+0x62e4d	wiring	cursor_refill	mov    eax,r9d	41319	0	0	0	0
+0x62e50	wiring	cursor_refill	sub    eax,r8d	41319	0	0	0	0
+0x62e53	wiring	cursor_refill	jae    62e7a	41319	41319	620	0	0
+0x62e55	wiring	cursor_refill	lea    r12,[r15+r15*1]	41319	0	0	0	0
+0x62e59	wiring	cursor_refill	mov    eax,r9d	41319	0	0	0	0
+0x62e78	wiring	cursor_refill	jmp    62e9b	41319	0	0	0	0
+0x62e9b	wiring	cursor_refill	add    r14,r15	41319	0	0	0	0
+0x62e9e	wiring	cursor_refill	add    r11d,r15d	41319	0	0	0	0
+0x62ea1	wiring	cursor_refill	mov    QWORD PTR [rdi],rsi	41319	0	0	0	0
+0x62ea4	wiring	cursor_refill	mov    QWORD PTR [rdi+0x8],r12	41319	0	0	0	0
+0x62ea8	wiring	cursor_refill	mov    DWORD PTR [rdi+0x18],r9d	41319	0	0	0	0
+0x62eac	wiring	cursor_refill	mov    QWORD PTR [rdi+0x10],r14	41319	0	0	0	0
+0x62eb0	wiring	cursor_refill	mov    DWORD PTR [rdi+0x1c],r11d	41319	0	0	0	0
+0x62eb4	wiring	cursor_refill	mov    DWORD PTR [rdi+0x20],r10d	41319	0	0	0	0
+0x62eb8	wiring	cursor_refill	mov    DWORD PTR [rdi+0x24],ebx	41319	0	0	0	0
+0x62ebb	wiring	cursor_refill	add    rsp,0x8	41319	0	0	0	0
+0x62ebf	wiring	cursor_refill	pop    rbx	41319	0	0	0	0
+0x62ec0	wiring	cursor_refill	pop    r12	41319	0	0	0	0
+0x62ec2	wiring	cursor_refill	pop    r14	41319	0	0	0	0
+0x62ec4	wiring	cursor_refill	pop    r15	41319	0	0	0	0
+0x62ec6	wiring	cursor_refill	ret	41319	0	0	0	0
+0x9ad40	wiring	project_gaps	mov    edx,DWORD PTR [r8+rax*4]	14848	0	0	0	0
+0x9ad44	induction	induced_out_scratch_flat_with	add    edx,ecx	14848	0	0	0	0
+0x9adc0	wiring	project_gaps	mov    edx,DWORD PTR [rsp+rax*4+0x578]	14848	0	0	0	0
+0x9adc7	induction	induced_out_scratch_flat_with	add    edx,ecx	14848	0	0	0	0
+0x9af30	wiring	project_gaps	lea    rdi,[r14+r14*2]	754453	0	0	0	0
+0x9af34	wiring	project_gaps	mov    r11,QWORD PTR [rsp+0xe8]	754453	0	0	0	0
+0x9af3c	wiring	project_gaps	mov    r8d,DWORD PTR [r11+rdi*4]	754453	0	0	0	0
+0x9af40	wiring	project_gaps	mov    r12d,r8d	754453	0	0	0	0
+0x9af43	wiring	project_gaps	mov    DWORD PTR [rsp+0x28],r9d	754453	0	0	0	0
+0x9af48	wiring	project_gaps	sub    r12d,r9d	754453	0	0	0	0
+0x9af4b	wiring	project_gaps	jb     9fb42	754453	754453	1	0	0
+0x9af51	wiring	project_gaps	mov    r10d,DWORD PTR [r11+rdi*4+0x8]	754453	0	0	0	0
+0x9af56	wiring	project_gaps	mov    r9d,r10d	754453	0	0	0	0
+0x9af59	wiring	project_gaps	shr    r9d,0x8	754453	0	0	0	0
+0x9af5d	wiring	project_gaps	mov    ebx,r9d	754453	0	0	0	0
+0x9af60	wiring	project_gaps	add    ebx,r8d	754453	0	0	0	0
+0x9af63	wiring	project_gaps	jb     9fb42	754453	754453	1	0	0
+0x9af69	wiring	project_gaps	cmp    ebx,r15d	754453	0	0	0	0
+0x9af6c	wiring	project_gaps	ja     9fb42	754453	754453	228	0	0
+0x9af72	induction	position_nodes	mov    r13,r14	754453	0	0	0	0
+0x9af75	induction	position_nodes	mov    edi,DWORD PTR [r11+rdi*4+0x4]	754453	0	0	0	0
+0x9af7a	induction	position_nodes	mov    DWORD PTR [rsp+0x18],edi	754453	0	0	0	0
+0x9af7e	induction	position_nodes	movzx  r10d,r10b	754453	0	0	0	0
+0x9af82	wiring	project_gaps	add    edx,r12d	754453	0	0	0	0
+0x9af85	wiring	project_gaps	mov    DWORD PTR [rsp+0xfc],edx	754453	0	0	0	0
+0x9af8c	wiring	project_gaps	cmp    ecx,ebx	754453	0	0	0	0
+0x9af8e	wiring	project_gaps	jae    9b035	754453	754453	18883	0	0
+0x9af94	wiring	project_gaps	cmp    rax,0x101	17238	0	0	0	0
+0x9af9a	wiring	project_gaps	mov    edi,0x100	17238	0	0	0	0
+0x9af9f	wiring	project_gaps	cmovae rdi,rax	17238	0	0	0	0
+0x9afa3	wiring	project_gaps	xor    r14d,r14d	17238	0	0	0	0
+0x9afa6	wiring	project_gaps	jmp    9afbe	17238	0	0	0	0
+0x9afb0	wiring	project_gaps	mov    esi,DWORD PTR [rsp+rax*4+0x97c]	29000	0	0	0	0
+0x9afb7	wiring	project_gaps	inc    rax	29000	0	0	0	0
+0x9afba	wiring	project_gaps	cmp    ecx,ebx	29000	0	0	0	0
+0x9afbc	wiring	project_gaps	jae    9b035	29000	29000	6577	0	0
+0x9afbe	wiring	project_gaps	cmp    rdi,rax	29000	0	0	0	0
+0x9afc1	wiring	project_gaps	je     a011c	29000	29000	21	0	0
+0x9afc7	wiring	project_gaps	cmp    r10,rax	29000	0	0	0	0
+0x9afca	wiring	project_gaps	sete   r11b	29000	0	0	0	0
+0x9afce	wiring	project_gaps	mov    ebp,r8d	29000	0	0	0	0
+0x9afd1	wiring	project_gaps	sub    ebp,ecx	29000	0	0	0	0
+0x9afd3	wiring	project_gaps	setb   r15b	29000	0	0	0	0
+0x9afd7	wiring	project_gaps	cmovb  ebp,r14d	29000	0	0	0	0
+0x9afdb	wiring	project_gaps	and    r15b,r11b	29000	0	0	0	0
+0x9afde	wiring	project_gaps	movzx  r11d,r15b	29000	0	0	0	0
+0x9afe2	wiring	project_gaps	add    r11d,DWORD PTR [rsp+rax*4+0x978]	29000	0	0	0	0
+0x9afea	wiring	project_gaps	shl    r11d,0x10	29000	0	0	0	0
+0x9afee	wiring	project_gaps	or     r11d,esi	29000	0	0	0	0
+0x9aff1	wiring	project_gaps	mov    DWORD PTR [rsp+rax*4+0x170],r11d	29000	0	0	0	0
+0x9aff9	wiring	project_gaps	mov    r11d,edx	29000	0	0	0	0
+0x9affc	wiring	project_gaps	sub    r11d,ebp	29000	0	0	0	0
+0x9afff	wiring	project_gaps	mov    r15,QWORD PTR [rsp+0x40]	29000	0	0	0	0
+0x9b004	wiring	project_gaps	mov    DWORD PTR [r15+rax*4+0x664],r11d	29000	0	0	0	0
+0x9b00c	wiring	project_gaps	cmp    rax,0xff	29000	0	0	0	0
+0x9b012	wiring	project_gaps	je     9b030	29000	29000	4	0	0
+0x9b014	wiring	project_gaps	mov    rcx,QWORD PTR [rsp+0x80]	29000	0	0	0	0
+0x9b01c	wiring	project_gaps	cmp    rax,0xfd	29000	0	0	0	0
+0x9b022	wiring	project_gaps	ja     9afb0	29000	29000	63	0	0
+0x9b024	wiring	project_gaps	mov    ecx,DWORD PTR [r15+rax*4+0x260]	29000	0	0	0	0
+0x9b02c	wiring	project_gaps	jmp    9afb0	29000	0	0	0	0
+0x9b035	wiring	project_gaps	mov    edi,DWORD PTR [rsp+0x38]	754453	0	0	0	0
+0x9b039	induction	induced_out_scratch_flat_with	add    rdi,rdi	754453	0	0	0	0
+0x9b03c	induction	row_mut	cmp    rdi,QWORD PTR [rsp+0x50]	754453	0	0	0	0
+0x9b041	induction	row_mut	jae    9fc68	754453	754453	0	0	0
+0x9b047	induction	position_nodes	mov    r14,r13	754453	0	0	0	0
+0x9b04a	induction	position_nodes	mov    r15,r13	754453	0	0	0	0
+0x9b04d	induction	position_nodes	shl    r15,0x4	754453	0	0	0	0
+0x9b051	wiring	project_gaps	mov    ebp,r14d	754453	0	0	0	0
+0x9b054	wiring	project_gaps	shl    ebp,0x10	754453	0	0	0	0
+0x9b057	wiring	project_gaps	mov    r11d,r12d	754453	0	0	0	0
+0x9b05a	wiring	project_gaps	or     r11d,ebp	754453	0	0	0	0
+0x9b05d	wiring	project_gaps	mov    r13,QWORD PTR [rsp+0x20]	754453	0	0	0	0
+0x9b062	wiring	project_gaps	mov    DWORD PTR [r13+rdi*4+0x0],r8d	754453	0	0	0	0
+0x9b067	wiring	project_gaps	mov    DWORD PTR [r13+rdi*4+0x4],r11d	754453	0	0	0	0
+0x9b06c	wiring	project_gaps	mov    r11d,DWORD PTR [rsp+r10*4+0x978]	754453	0	0	0	0
+0x9b074	wiring	project_gaps	add    ebp,0x20000	754453	0	0	0	0
+0x9b07a	wiring	project_gaps	or     ebp,r14d	754453	0	0	0	0
+0x9b07d	induction	induced_out_scratch_flat_with	lea    edi,[r10+0x80000]	754453	0	0	0	0
+0x9b084	induction	flat_atom	mov    r13,QWORD PTR [rsp+0x58]	754453	0	0	0	0
+0x9b089	wiring	project_gaps	mov    DWORD PTR [r13+r15*1+0x10],ebp	754453	0	0	0	0
+0x9b08e	wiring	project_gaps	mov    DWORD PTR [r13+r15*1+0x14],0x0	754453	0	0	0	0
+0x9b097	wiring	project_gaps	mov    DWORD PTR [r13+r15*1+0x18],r9d	754453	0	0	0	0
+0x9b09c	wiring	project_gaps	mov    DWORD PTR [r13+r15*1+0x1c],edi	754453	0	0	0	0
+0x9b0a1	induction	induced_out_scratch_flat_with	lea    rdi,[r11*4+0x0]	754453	0	0	0	0
+0x9b0a9	induction	row_mut	cmp    rdi,QWORD PTR [rsp+0xc8]	754453	0	0	0	0
+0x9b0b1	induction	row_mut	jae    9fc7d	754453	754453	2	0	0
+0x9b0b7	induction	position_nodes	inc    r14	754453	0	0	0	0
+0x9b0ba	wiring	project_gaps	shl    r10d,0x2	754453	0	0	0	0
+0x9b0be	wiring	project_gaps	mov    r13d,DWORD PTR [rsp+0x18]	754453	0	0	0	0
+0x9b0c3	wiring	project_gaps	add    r13d,DWORD PTR [rsp+r10*1+0xd78]	754453	0	0	0	0
+0x9b0cb	wiring	project_gaps	xor    ebp,ebp	754453	0	0	0	0
+0x9b0cd	wiring	project_gaps	cmp    r8d,DWORD PTR [rsp+0x28]	754453	0	0	0	0
+0x9b0d2	wiring	project_gaps	setne  bpl	754453	0	0	0	0
+0x9b0d6	wiring	project_gaps	add    DWORD PTR [rsp+0x38],ebp	754453	0	0	0	0
+0x9b0da	wiring	project_gaps	mov    r15,QWORD PTR [rsp+0x48]	754453	0	0	0	0
+0x9b0df	wiring	project_gaps	cmp    r12d,r15d	754453	0	0	0	0
+0x9b0e2	wiring	project_gaps	cmova  r15d,r12d	754453	0	0	0	0
+0x9b0e6	wiring	project_gaps	cmp    r9d,r15d	754453	0	0	0	0
+0x9b0e9	wiring	project_gaps	cmova  r15d,r9d	754453	0	0	0	0
+0x9b0ed	wiring	project_gaps	mov    QWORD PTR [rsp+0x48],r15	754453	0	0	0	0
+0x9b0f2	wiring	project_gaps	mov    r15,QWORD PTR [rsp+0x70]	754453	0	0	0	0
+0x9b0f7	wiring	project_gaps	mov    DWORD PTR [r15+rdi*4],r13d	754453	0	0	0	0
+0x9b0fb	wiring	project_gaps	mov    DWORD PTR [r15+rdi*4+0x4],r14d	754453	0	0	0	0
+0x9b100	wiring	project_gaps	mov    DWORD PTR [r15+rdi*4+0x8],r8d	754453	0	0	0	0
+0x9b105	wiring	project_gaps	mov    DWORD PTR [r15+rdi*4+0xc],r9d	754453	0	0	0	0
+0x9b10a	wiring	project_gaps	inc    r11d	754453	0	0	0	0
+0x9b10d	wiring	project_gaps	mov    DWORD PTR [rsp+r10*1+0x978],r11d	754453	0	0	0	0
+0x9b115	wiring	project_gaps	mov    r9d,ebx	754453	0	0	0	0
+0x9b118	wiring	project_gaps	cmp    r14,QWORD PTR [rsp+0x68]	754453	0	0	0	0
+0x9b11d	wiring	project_gaps	mov    r11,QWORD PTR [rsp+0x40]	754453	0	0	0	0
+0x9b122	wiring	project_gaps	mov    r15,QWORD PTR [rsp+0x80]	754453	0	0	0	0
+0x9b12a	wiring	project_gaps	jne    9af30	754453	754453	554	0	0
+0x9b7e0	wiring	project_gaps	mov    esi,DWORD PTR [rsp+rax*4+0x97c]	30160	0	0	0	0
+0x9b7e7	wiring	project_gaps	inc    rax	30160	0	0	0	0
+0x9b7ea	wiring	project_gaps	cmp    ecx,DWORD PTR [rsp+0x50]	30160	0	0	0	0
+0x9b7ee	wiring	project_gaps	jae    9b847	30160	30160	0	0	0
+0x9b7f0	wiring	project_gaps	cmp    rdi,rax	30392	0	0	0	0
+0x9b7f3	wiring	project_gaps	je     a040a	30392	30392	146	0	0
+0x9b7f9	wiring	project_gaps	mov    r9d,DWORD PTR [rsp+rax*4+0x978]	30392	0	0	0	0
+0x9b801	wiring	project_gaps	shl    r9d,0x10	30392	0	0	0	0
+0x9b805	wiring	project_gaps	or     r9d,esi	30392	0	0	0	0
+0x9b808	wiring	project_gaps	mov    DWORD PTR [rsp+rax*4+0x170],r9d	30392	0	0	0	0
+0x9b810	wiring	project_gaps	mov    esi,r15d	30392	0	0	0	0
+0x9b813	wiring	project_gaps	sub    esi,ecx	30392	0	0	0	0
+0x9b815	wiring	project_gaps	cmovb  esi,r8d	30392	0	0	0	0
+0x9b819	wiring	project_gaps	mov    ecx,edx	30392	0	0	0	0
+0x9b81b	wiring	project_gaps	sub    ecx,esi	30392	0	0	0	0
+0x9b81d	wiring	project_gaps	mov    DWORD PTR [r11+rax*4+0x664],ecx	30392	0	0	0	0
+0x9b825	wiring	project_gaps	cmp    rax,0xff	30392	0	0	0	0
+0x9b82b	wiring	project_gaps	mov    r9,QWORD PTR [rsp+0x10]	30392	0	0	0	0
+0x9b830	wiring	project_gaps	je     9b847	30392	30392	4	0	0
+0x9b832	wiring	project_gaps	mov    ecx,r15d	30160	0	0	0	0
+0x9b835	wiring	project_gaps	cmp    rax,0xfd	30160	0	0	0	0
+0x9b83b	wiring	project_gaps	ja     9b7e0	30160	30160	232	0	0
+0x9b83d	wiring	project_gaps	mov    ecx,DWORD PTR [r11+rax*4+0x260]	29928	0	0	0	0
+0x9b845	wiring	project_gaps	jmp    9b7e0	29928	0	0	0	0
+0x9b9b0	wiring	project_gaps	mov    ecx,DWORD PTR [rsi]	754453	0	0	0	0
+0x9b9b2	wiring	project_gaps	cmp    ecx,r11d	754453	0	0	0	0
+0x9b9b5	wiring	project_gaps	jb     9fbf3	754453	754453	0	0	0
+0x9b9bb	wiring	project_gaps	cmp    ecx,DWORD PTR [rsp+0xd0]	754453	0	0	0	0
+0x9b9c2	wiring	project_gaps	ja     9fbf3	754453	754453	138	0	0
+0x9b9c8	wiring	project_gaps	mov    rdi,QWORD PTR [rsp+0x68]	754453	0	0	0	0
+0x9b9cd	wiring	project_gaps	lea    r10d,[rcx+rdi*1]	754453	0	0	0	0
+0x9b9d1	wiring	project_gaps	mov    QWORD PTR [rsp+0x108],rcx	754453	0	0	0	0
+0x9b9d9	wiring	project_gaps	mov    edx,ecx	754453	0	0	0	0
+0x9b9db	wiring	project_gaps	sub    edx,r11d	754453	0	0	0	0
+0x9b9de	wiring	project_gaps	mov    DWORD PTR [rsp+0x38],r10d	754453	0	0	0	0
+0x9b9e3	wiring	project_gaps	jbe    9bcc0	754453	754453	242486	0	0
+0x9b9e9	wiring	project_gaps	mov    QWORD PTR [rsp+0xe0],rsi	502835	0	0	0	0
+0x9b9f1	wiring	project_gaps	mov    rsi,QWORD PTR [rsp+0x48]	502835	0	0	0	0
+0x9b9f6	wiring	project_gaps	cmp    edx,esi	502835	0	0	0	0
+0x9b9f8	wiring	project_gaps	cmova  esi,edx	502835	0	0	0	0
+0x9b9fb	wiring	project_gaps	mov    QWORD PTR [rsp+0x48],rsi	502835	0	0	0	0
+0x9ba00	wiring	project_gaps	add    r11d,edi	502835	0	0	0	0
+0x9ba03	wiring	project_gaps	cmp    ebx,r10d	502835	0	0	0	0
+0x9ba06	wiring	project_gaps	jb     9ba25	502835	502835	155358	0	0
+0x9ba08	wiring	project_gaps	jmp    9bc37	368942	0	0	0	0
+0x9ba25	wiring	project_gaps	cmp    r9d,r11d	248888	0	0	0	0
+0x9ba28	wiring	project_gaps	jne    9ba90	248888	248888	62669	0	0
+0x9ba2a	wiring	project_gaps	mov    r10d,ebx	63065	0	0	0	0
+0x9ba2d	wiring	project_gaps	sub    r10d,r9d	63065	0	0	0	0
+0x9ba30	wiring	project_gaps	mov    ecx,DWORD PTR [rsp+0x28]	63065	0	0	0	0
+0x9ba34	wiring	project_gaps	add    ecx,r10d	63065	0	0	0	0
+0x9ba37	wiring	project_gaps	mov    rdi,QWORD PTR [rsp+0x18]	63065	0	0	0	0
+0x9ba3c	wiring	project_gaps	lea    rdx,[rdi+0x1]	63065	0	0	0	0
+0x9ba40	wiring	project_gaps	cmp    rdx,rax	63065	0	0	0	0
+0x9ba43	wiring	project_gaps	mov    DWORD PTR [rsp+0x28],ecx	63065	0	0	0	0
+0x9ba47	wiring	project_gaps	jne    9bb70	63065	63065	17119	0	0
+0x9ba4d	wiring	project_gaps	lea    rsi,[rdi+0x2]	43814	0	0	0	0
+0x9ba51	wiring	project_gaps	mov    r9,QWORD PTR [rsp+0x10]	43814	0	0	0	0
+0x9ba56	wiring	project_gaps	cmp    rsi,r9	43814	0	0	0	0
+0x9ba59	wiring	project_gaps	mov    r11,QWORD PTR [rsp+0x40]	43814	0	0	0	0
+0x9ba5e	wiring	project_gaps	jae    a01cd	43814	43814	0	0	0
+0x9ba64	wiring	project_gaps	add    r10d,DWORD PTR [rbp+rdi*4+0x8]	43814	0	0	0	0
+0x9ba69	wiring	project_gaps	cmp    r10d,0x8000	43814	0	0	0	0
+0x9ba70	wiring	project_gaps	ja     9cf29	43814	43814	4	0	0
+0x9ba76	wiring	project_gaps	mov    DWORD PTR [rbp+rdi*4+0x8],r10d	43814	0	0	0	0
+0x9ba7b	wiring	project_gaps	mov    r11d,ebx	43814	0	0	0	0
+0x9ba7e	wiring	project_gaps	xor    r15d,r15d	43814	0	0	0	0
+0x9ba81	wiring	project_gaps	cmp    r8d,r12d	43814	0	0	0	0
+0x9ba84	wiring	project_gaps	jae    9ba10	43814	43814	0	0	0
+0x9ba86	wiring	project_gaps	jmp    9bbf8	43814	0	0	0	0
+0x9ba90	wiring	project_gaps	mov    rcx,r8	185823	0	0	0	0
+0x9ba93	wiring	project_gaps	mov    r8d,r15d	185823	0	0	0	0
+0x9ba96	wiring	project_gaps	lea    esi,[r15+0x1]	185823	0	0	0	0
+0x9ba9a	wiring	project_gaps	cmp    QWORD PTR [rsp+0x30],r8	185823	0	0	0	0
+0x9ba9f	wiring	project_gaps	mov    edx,0x0	185823	0	0	0	0
+0x9baa4	wiring	project_gaps	cmove  esi,edx	185823	0	0	0	0
+0x9baa7	wiring	project_gaps	inc    r14d	185823	0	0	0	0
+0x9baaa	wiring	project_gaps	lea    rbp,[r14*4+0x4]	185823	0	0	0	0
+0x9bab2	wiring	project_gaps	lea    rdi,[r14*4+0x0]	185823	0	0	0	0
+0x9baba	wiring	project_gaps	mov    rdx,QWORD PTR [rsp+0x10]	185823	0	0	0	0
+0x9babf	wiring	project_gaps	cmp    rbp,rdx	185823	0	0	0	0
+0x9bac2	wiring	project_gaps	ja     9fb6c	185823	185823	1	0	0
+0x9bac8	induction	position_nodes	mov    r10d,r12d	185823	0	0	0	0
+0x9bacb	induction	position_nodes	shl    r8,0x2	185823	0	0	0	0
+0x9bacf	wiring	project_gaps	mov    r12d,esi	185823	0	0	0	0
+0x9bad2	wiring	project_gaps	shl    r12d,0x10	185823	0	0	0	0
+0x9bad6	wiring	project_gaps	or     r12d,r15d	185823	0	0	0	0
+0x9bad9	wiring	project_gaps	sub    ebx,r9d	185823	0	0	0	0
+0x9badc	wiring	project_gaps	mov    rbp,QWORD PTR [rsp+0x58]	185823	0	0	0	0
+0x9bae1	wiring	project_gaps	mov    DWORD PTR [rbp+rdi*4+0x0],r12d	185823	0	0	0	0
+0x9bae6	wiring	project_gaps	mov    DWORD PTR [rbp+rdi*4+0x4],0x0	185823	0	0	0	0
+0x9baee	wiring	project_gaps	mov    DWORD PTR [rbp+rdi*4+0x8],ebx	185823	0	0	0	0
+0x9baf2	wiring	project_gaps	mov    DWORD PTR [rbp+rdi*4+0xc],0x0	185823	0	0	0	0
+0x9bafa	wiring	project_gaps	cmp    r8,rdx	185823	0	0	0	0
+0x9bafd	wiring	project_gaps	mov    r9,rdx	185823	0	0	0	0
+0x9bb00	wiring	project_gaps	jae    a021d	185823	185823	0	0	0
+0x9bb06	wiring	project_gaps	mov    WORD PTR [rbp+r8*4+0x2],r14w	185823	0	0	0	0
+0x9bb0c	wiring	project_gaps	mov    esi,esi	185823	0	0	0	0
+0x9bb0e	wiring	project_gaps	shl    rsi,0x2	185823	0	0	0	0
+0x9bb12	wiring	project_gaps	cmp    rsi,r9	185823	0	0	0	0
+0x9bb15	wiring	project_gaps	jae    a01cd	185823	185823	29	0	0
+0x9bb1b	wiring	project_gaps	mov    r8d,DWORD PTR [rbp+rsi*4+0x0]	185823	0	0	0	0
+0x9bb20	wiring	project_gaps	xor    r8d,r14d	185823	0	0	0	0
+0x9bb23	wiring	project_gaps	xor    r8d,r15d	185823	0	0	0	0
+0x9bb26	wiring	project_gaps	mov    DWORD PTR [rbp+rsi*4+0x0],r8d	185823	0	0	0	0
+0x9bb2b	wiring	project_gaps	cmp    rax,r9	185823	0	0	0	0
+0x9bb2e	wiring	project_gaps	jae    a01df	185823	185823	0	0	0
+0x9bb34	wiring	project_gaps	mov    r12d,r10d	185823	0	0	0	0
+0x9bb37	wiring	project_gaps	mov    esi,r14d	185823	0	0	0	0
+0x9bb3a	wiring	project_gaps	shl    esi,0x10	185823	0	0	0	0
+0x9bb3d	wiring	project_gaps	or     r13d,esi	185823	0	0	0	0
+0x9bb40	wiring	project_gaps	mov    DWORD PTR [rbp+rax*4+0x0],r13d	185823	0	0	0	0
+0x9bb45	wiring	project_gaps	shr    rax,0x2	185823	0	0	0	0
+0x9bb49	wiring	project_gaps	inc    rdi	185823	0	0	0	0
+0x9bb4c	wiring	project_gaps	mov    r13d,eax	185823	0	0	0	0
+0x9bb4f	wiring	project_gaps	mov    rax,rdi	185823	0	0	0	0
+0x9bb52	wiring	project_gaps	mov    r8,rcx	185823	0	0	0	0
+0x9bb55	wiring	project_gaps	xor    r15d,r15d	185823	0	0	0	0
+0x9bb58	wiring	project_gaps	cmp    r8d,r12d	185823	0	0	0	0
+0x9bb5b	wiring	project_gaps	jae    9ba10	185823	185823	68	0	0
+0x9bb61	wiring	project_gaps	jmp    9bbf8	185790	0	0	0	0
+0x9bb70	wiring	project_gaps	inc    r14d	19251	0	0	0	0
+0x9bb73	wiring	project_gaps	lea    rsi,[r14*4+0x4]	19251	0	0	0	0
+0x9bb7b	wiring	project_gaps	lea    rdx,[r14*4+0x0]	19251	0	0	0	0
+0x9bb83	wiring	project_gaps	mov    r9,QWORD PTR [rsp+0x10]	19251	0	0	0	0
+0x9bb88	wiring	project_gaps	cmp    rsi,r9	19251	0	0	0	0
+0x9bb8b	wiring	project_gaps	ja     9fbe1	19251	19251	2	0	0
+0x9bb91	wiring	project_gaps	mov    QWORD PTR [rbp+rdx*4+0x0],0x0	19251	0	0	0	0
+0x9bb9a	wiring	project_gaps	mov    DWORD PTR [rbp+rdx*4+0x8],r10d	19251	0	0	0	0
+0x9bb9f	wiring	project_gaps	mov    DWORD PTR [rbp+rdx*4+0xc],0x0	19251	0	0	0	0
+0x9bba7	wiring	project_gaps	cmp    rdi,r9	19251	0	0	0	0
+0x9bbaa	wiring	project_gaps	jae    a028a	19251	19251	54	0	0
+0x9bbb0	wiring	project_gaps	mov    esi,r14d	19251	0	0	0	0
+0x9bbb3	wiring	project_gaps	shl    esi,0x10	19251	0	0	0	0
+0x9bbb6	wiring	project_gaps	mov    ecx,DWORD PTR [rsp+0x20]	19251	0	0	0	0
+0x9bbba	wiring	project_gaps	or     ecx,esi	19251	0	0	0	0
+0x9bbbc	wiring	project_gaps	mov    DWORD PTR [rbp+rdi*4+0x0],ecx	19251	0	0	0	0
+0x9bbc0	wiring	project_gaps	cmp    rax,r9	19251	0	0	0	0
+0x9bbc3	wiring	project_gaps	jae    a01df	19251	19251	0	0	0
+0x9bbc9	wiring	project_gaps	shr    rdi,0x2	19251	0	0	0	0
+0x9bbcd	wiring	project_gaps	or     r13d,esi	19251	0	0	0	0
+0x9bbd0	wiring	project_gaps	mov    DWORD PTR [rbp+rax*4+0x0],r13d	19251	0	0	0	0
+0x9bbd5	wiring	project_gaps	shr    rax,0x2	19251	0	0	0	0
+0x9bbd9	wiring	project_gaps	mov    r13d,eax	19251	0	0	0	0
+0x9bbdc	wiring	project_gaps	lea    rax,[rdx+0x1]	19251	0	0	0	0
+0x9bbe0	wiring	project_gaps	mov    r11d,ebx	19251	0	0	0	0
+0x9bbe3	wiring	project_gaps	mov    DWORD PTR [rsp+0x20],edi	19251	0	0	0	0
+0x9bbe7	wiring	project_gaps	mov    QWORD PTR [rsp+0x18],rdx	19251	0	0	0	0
+0x9bbec	wiring	project_gaps	xor    r15d,r15d	19251	0	0	0	0
+0x9bbef	wiring	project_gaps	cmp    r8d,r12d	19251	0	0	0	0
+0x9bbf2	wiring	project_gaps	jae    9ba10	19251	19251	1	0	0
+0x9bbf8	wiring	project_gaps	mov    edx,r8d	248855	0	0	0	0
+0x9bbfb	induction	induced_out_scratch_flat_with	lea    rsi,[rdx*2+0x2]	248855	0	0	0	0
+0x9bc03	induction	row	add    rdx,rdx	248855	0	0	0	0
+0x9bc06	induction	row	cmp    rsi,r9	248855	0	0	0	0
+0x9bc09	induction	row	mov    r10d,DWORD PTR [rsp+0x38]	248855	0	0	0	0
+0x9bc0e	induction	row	ja     9fb5a	248855	248855	877	0	0
+0x9bc14	wiring	project_gaps	mov    ebx,DWORD PTR [rbp+rdx*4+0x0]	248855	0	0	0	0
+0x9bc18	wiring	project_gaps	mov    r15d,DWORD PTR [rbp+rdx*4+0x4]	248855	0	0	0	0
+0x9bc1d	wiring	project_gaps	inc    r8d	248855	0	0	0	0
+0x9bc20	wiring	project_gaps	movzx  edx,r15w	248855	0	0	0	0
+0x9bc24	wiring	project_gaps	mov    r9d,ebx	248855	0	0	0	0
+0x9bc27	wiring	project_gaps	sub    r9d,edx	248855	0	0	0	0
+0x9bc2a	wiring	project_gaps	shr    r15d,0x10	248855	0	0	0	0
+0x9bc2e	wiring	project_gaps	cmp    ebx,r10d	248855	0	0	0	0
+0x9bc31	wiring	project_gaps	jb     9ba25	248855	248855	49587	0	0
+0x9bc37	wiring	project_gaps	cmp    r10d,ebx	502835	0	0	0	0
+0x9bc3a	wiring	project_gaps	jae    9bce0	502835	502835	145315	0	0
+0x9bc40	wiring	project_gaps	mov    QWORD PTR [rsp+0xd8],r8	209441	0	0	0	0
+0x9bc48	wiring	project_gaps	cmp    r9d,r11d	209441	0	0	0	0
+0x9bc4b	wiring	project_gaps	jne    9bd50	209441	209441	30049	0	0
+0x9bc51	wiring	project_gaps	mov    r8d,r10d	25945	0	0	0	0
+0x9bc54	wiring	project_gaps	sub    r8d,r11d	25945	0	0	0	0
+0x9bc57	wiring	project_gaps	mov    r11d,DWORD PTR [rsp+0x28]	25945	0	0	0	0
+0x9bc5c	wiring	project_gaps	add    r11d,r8d	25945	0	0	0	0
+0x9bc5f	wiring	project_gaps	mov    rcx,QWORD PTR [rsp+0x18]	25945	0	0	0	0
+0x9bc64	wiring	project_gaps	lea    rdx,[rcx+0x1]	25945	0	0	0	0
+0x9bc68	wiring	project_gaps	cmp    rdx,rax	25945	0	0	0	0
+0x9bc6b	wiring	project_gaps	mov    DWORD PTR [rsp+0x28],r11d	25945	0	0	0	0
+0x9bc70	wiring	project_gaps	jne    9bf24	25945	25945	5141	0	0
+0x9bc76	wiring	project_gaps	lea    rsi,[rcx+0x2]	18233	0	0	0	0
+0x9bc7a	wiring	project_gaps	mov    r9,QWORD PTR [rsp+0x10]	18233	0	0	0	0
+0x9bc7f	wiring	project_gaps	cmp    rsi,r9	18233	0	0	0	0
+0x9bc82	wiring	project_gaps	mov    r11,QWORD PTR [rsp+0x40]	18233	0	0	0	0
+0x9bc87	wiring	project_gaps	jae    a01cd	18233	18233	454	0	0
+0x9bc8d	wiring	project_gaps	add    r8d,DWORD PTR [rbp+rcx*4+0x8]	18233	0	0	0	0
+0x9bc92	wiring	project_gaps	cmp    r8d,0x8000	18233	0	0	0	0
+0x9bc99	wiring	project_gaps	ja     9cf29	18233	18233	0	0	0
+0x9bc9f	wiring	project_gaps	mov    DWORD PTR [rbp+rcx*4+0x8],r8d	18233	0	0	0	0
+0x9bca4	wiring	project_gaps	mov    r9d,DWORD PTR [rsp+0x38]	18233	0	0	0	0
+0x9bca9	wiring	project_gaps	mov    rdi,QWORD PTR [rsp+0x60]	18233	0	0	0	0
+0x9bcae	wiring	project_gaps	mov    r8,QWORD PTR [rsp+0xd8]	18233	0	0	0	0
+0x9bcb6	wiring	project_gaps	jmp    9c1a8	18233	0	0	0	0
+0x9bcc0	wiring	project_gaps	mov    rdi,QWORD PTR [rsp+0x60]	251618	0	0	0	0
+0x9bcc5	wiring	project_gaps	mov    ecx,DWORD PTR [rsp+0x78]	251618	0	0	0	0
+0x9bcc9	wiring	project_gaps	mov    r10,rsi	251618	0	0	0	0
+0x9bccc	wiring	project_gaps	mov    esi,DWORD PTR [rsi+0x4]	251618	0	0	0	0
+0x9bccf	wiring	project_gaps	test   rsi,rsi	251618	0	0	0	0
+0x9bcd2	wiring	project_gaps	jne    9c1c3	251618	251618	153	0	0
+0x9bce0	wiring	project_gaps	mov    edx,r9d	293394	0	0	0	0
+0x9bce3	wiring	project_gaps	sub    edx,r11d	293394	0	0	0	0
+0x9bce6	wiring	project_gaps	jne    9bde8	293394	293394	81436	0	0
+0x9bcec	wiring	project_gaps	mov    ebx,r10d	207437	0	0	0	0
+0x9bcef	wiring	project_gaps	sub    ebx,r11d	207437	0	0	0	0
+0x9bcf2	wiring	project_gaps	mov    rdi,QWORD PTR [rsp+0x18]	207437	0	0	0	0
+0x9bcf7	wiring	project_gaps	lea    rdx,[rdi+0x1]	207437	0	0	0	0
+0x9bcfb	wiring	project_gaps	cmp    rdx,rax	207437	0	0	0	0
+0x9bcfe	wiring	project_gaps	jne    9bfc0	207437	207437	41698	0	0
+0x9bd04	wiring	project_gaps	lea    rsi,[rdi+0x2]	153656	0	0	0	0
+0x9bd08	wiring	project_gaps	mov    r9,QWORD PTR [rsp+0x10]	153656	0	0	0	0
+0x9bd0d	wiring	project_gaps	cmp    rsi,r9	153656	0	0	0	0
+0x9bd10	wiring	project_gaps	mov    r11,QWORD PTR [rsp+0x40]	153656	0	0	0	0
+0x9bd15	wiring	project_gaps	jae    a01cd	153656	153656	10	0	0
+0x9bd1b	wiring	project_gaps	mov    edx,DWORD PTR [rbp+rdi*4+0x8]	153656	0	0	0	0
+0x9bd1f	wiring	project_gaps	add    edx,ebx	153656	0	0	0	0
+0x9bd21	wiring	project_gaps	cmp    edx,0x8000	153656	0	0	0	0
+0x9bd27	wiring	project_gaps	ja     9cf29	153656	153656	455	0	0
+0x9bd2d	wiring	project_gaps	mov    DWORD PTR [rbp+rdi*4+0x8],edx	153656	0	0	0	0
+0x9bd31	wiring	project_gaps	mov    ecx,DWORD PTR [rsp+0x20]	153656	0	0	0	0
+0x9bd35	wiring	project_gaps	mov    r11d,ecx	153656	0	0	0	0
+0x9bd38	wiring	project_gaps	mov    rdx,rdi	153656	0	0	0	0
+0x9bd3b	wiring	project_gaps	add    DWORD PTR [rsp+0x28],ebx	153656	0	0	0	0
+0x9bd3f	wiring	project_gaps	xor    r15d,r15d	153656	0	0	0	0
+0x9bd42	wiring	project_gaps	cmp    r8d,r12d	153656	0	0	0	0
+0x9bd45	wiring	project_gaps	jb     9c041	153656	153656	54	0	0
+0x9bd50	wiring	project_gaps	inc    r14d	183496	0	0	0	0
+0x9bd53	wiring	project_gaps	lea    rsi,[r14*4+0x4]	183496	0	0	0	0
+0x9bd5b	wiring	project_gaps	lea    rdx,[r14*4+0x0]	183496	0	0	0	0
+0x9bd63	wiring	project_gaps	mov    r8,QWORD PTR [rsp+0x10]	183496	0	0	0	0
+0x9bd68	wiring	project_gaps	cmp    rsi,r8	183496	0	0	0	0
+0x9bd6b	wiring	project_gaps	ja     9fe4a	183496	183496	63	0	0
+0x9bd71	wiring	project_gaps	mov    esi,r10d	183496	0	0	0	0
+0x9bd74	wiring	project_gaps	sub    esi,r11d	183496	0	0	0	0
+0x9bd77	wiring	project_gaps	mov    QWORD PTR [rbp+rdx*4+0x0],0x0	183496	0	0	0	0
+0x9bd80	wiring	project_gaps	mov    DWORD PTR [rbp+rdx*4+0x8],esi	183496	0	0	0	0
+0x9bd84	wiring	project_gaps	mov    DWORD PTR [rbp+rdx*4+0xc],0x0	183496	0	0	0	0
+0x9bd8c	wiring	project_gaps	mov    r10,QWORD PTR [rsp+0x18]	183496	0	0	0	0
+0x9bd91	wiring	project_gaps	cmp    r10,r8	183496	0	0	0	0
+0x9bd94	wiring	project_gaps	jae    a051b	183496	183496	19	0	0
+0x9bd9a	wiring	project_gaps	mov    esi,r14d	183496	0	0	0	0
+0x9bd9d	wiring	project_gaps	shl    esi,0x10	183496	0	0	0	0
+0x9bda0	wiring	project_gaps	mov    ecx,DWORD PTR [rsp+0x20]	183496	0	0	0	0
+0x9bda4	wiring	project_gaps	or     ecx,esi	183496	0	0	0	0
+0x9bda6	wiring	project_gaps	mov    DWORD PTR [rbp+r10*4+0x0],ecx	183496	0	0	0	0
+0x9bdab	wiring	project_gaps	mov    rdi,QWORD PTR [rsp+0x60]	183496	0	0	0	0
+0x9bdb0	wiring	project_gaps	cmp    rdi,r8	183496	0	0	0	0
+0x9bdb3	wiring	project_gaps	mov    ecx,DWORD PTR [rsp+0x78]	183496	0	0	0	0
+0x9bdb7	wiring	project_gaps	jae    a052d	183496	183496	38	0	0
+0x9bdbd	wiring	project_gaps	shr    r10,0x2	183496	0	0	0	0
+0x9bdc1	wiring	project_gaps	or     esi,ecx	183496	0	0	0	0
+0x9bdc3	wiring	project_gaps	mov    DWORD PTR [rbp+rdi*4+0x0],esi	183496	0	0	0	0
+0x9bdc7	wiring	project_gaps	shr    rdi,0x2	183496	0	0	0	0
+0x9bdcb	wiring	project_gaps	mov    ecx,edi	183496	0	0	0	0
+0x9bdcd	wiring	project_gaps	lea    rdi,[rdx+0x1]	183496	0	0	0	0
+0x9bdd1	wiring	project_gaps	mov    DWORD PTR [rsp+0x20],r10d	183496	0	0	0	0
+0x9bdd6	wiring	project_gaps	mov    QWORD PTR [rsp+0x18],rdx	183496	0	0	0	0
+0x9bddb	wiring	project_gaps	mov    r8,QWORD PTR [rsp+0xd8]	183496	0	0	0	0
+0x9bde3	wiring	project_gaps	jmp    9c1ac	183496	0	0	0	0
+0x9bde8	wiring	project_gaps	mov    QWORD PTR [rsp+0xd8],r8	85957	0	0	0	0
+0x9bdf0	wiring	project_gaps	jae    9c08d	85957	85957	27837	0	0
+0x9bdf6	wiring	project_gaps	mov    r8d,r15d	26091	0	0	0	0
+0x9bdf9	wiring	project_gaps	lea    edi,[r15+0x1]	26091	0	0	0	0
+0x9bdfd	wiring	project_gaps	cmp    QWORD PTR [rsp+0x30],r8	26091	0	0	0	0
+0x9be02	wiring	project_gaps	mov    ecx,0x0	26091	0	0	0	0
+0x9be07	wiring	project_gaps	cmove  edi,ecx	26091	0	0	0	0
+0x9be0a	wiring	project_gaps	lea    ecx,[r14+0x1]	26091	0	0	0	0
+0x9be0e	wiring	project_gaps	lea    rsi,[rcx*4+0x4]	26091	0	0	0	0
+0x9be16	wiring	project_gaps	mov    QWORD PTR [rsp+0x158],rcx	26091	0	0	0	0
+0x9be1e	wiring	project_gaps	lea    rbx,[rcx*4+0x0]	26091	0	0	0	0
+0x9be26	wiring	project_gaps	mov    rdx,QWORD PTR [rsp+0x10]	26091	0	0	0	0
+0x9be2b	wiring	project_gaps	cmp    rsi,rdx	26091	0	0	0	0
+0x9be2e	wiring	project_gaps	ja     9fffe	26091	26091	0	0	0
+0x9be34	wiring	project_gaps	shl    r8,0x2	26091	0	0	0	0
+0x9be38	wiring	project_gaps	mov    esi,edi	26091	0	0	0	0
+0x9be3a	wiring	project_gaps	shl    esi,0x10	26091	0	0	0	0
+0x9be3d	wiring	project_gaps	or     esi,r15d	26091	0	0	0	0
+0x9be40	wiring	project_gaps	mov    ecx,r11d	26091	0	0	0	0
+0x9be43	wiring	project_gaps	sub    ecx,r9d	26091	0	0	0	0
+0x9be46	wiring	project_gaps	mov    DWORD PTR [rbp+rbx*4+0x0],esi	26091	0	0	0	0
+0x9be4a	wiring	project_gaps	mov    DWORD PTR [rbp+rbx*4+0x4],0x0	26091	0	0	0	0
+0x9be52	wiring	project_gaps	mov    DWORD PTR [rbp+rbx*4+0x8],ecx	26091	0	0	0	0
+0x9be56	wiring	project_gaps	mov    DWORD PTR [rbp+rbx*4+0xc],0x0	26091	0	0	0	0
+0x9be5e	wiring	project_gaps	cmp    r8,rdx	26091	0	0	0	0
+0x9be61	wiring	project_gaps	mov    r9,rdx	26091	0	0	0	0
+0x9be64	wiring	project_gaps	jae    a021d	26091	26091	2	0	0
+0x9be6a	wiring	project_gaps	mov    rcx,rbx	26091	0	0	0	0
+0x9be6d	wiring	project_gaps	mov    rbx,QWORD PTR [rsp+0x158]	26091	0	0	0	0
+0x9be75	wiring	project_gaps	mov    WORD PTR [rbp+r8*4+0x2],bx	26091	0	0	0	0
+0x9be7b	wiring	project_gaps	mov    esi,edi	26091	0	0	0	0
+0x9be7d	wiring	project_gaps	shl    rsi,0x2	26091	0	0	0	0
+0x9be81	wiring	project_gaps	cmp    rsi,r9	26091	0	0	0	0
+0x9be84	wiring	project_gaps	jae    a01cd	26091	26091	4	0	0
+0x9be8a	wiring	project_gaps	xor    r15d,DWORD PTR [rbp+rsi*4+0x0]	26091	0	0	0	0
+0x9be8f	wiring	project_gaps	xor    r15d,ebx	26091	0	0	0	0
+0x9be92	wiring	project_gaps	mov    DWORD PTR [rbp+rsi*4+0x0],r15d	26091	0	0	0	0
+0x9be97	wiring	project_gaps	cmp    rax,r9	26091	0	0	0	0
+0x9be9a	wiring	project_gaps	mov    r8,QWORD PTR [rsp+0xd8]	26091	0	0	0	0
+0x9bea2	wiring	project_gaps	jae    a01df	26091	26091	0	0	0
+0x9bea8	wiring	project_gaps	mov    edx,ebx	26091	0	0	0	0
+0x9beaa	wiring	project_gaps	shl    edx,0x10	26091	0	0	0	0
+0x9bead	wiring	project_gaps	or     edx,r13d	26091	0	0	0	0
+0x9beb0	wiring	project_gaps	mov    DWORD PTR [rbp+rax*4+0x0],edx	26091	0	0	0	0
+0x9beb4	wiring	project_gaps	add    r14d,0x2	26091	0	0	0	0
+0x9beb8	wiring	project_gaps	lea    rsi,[r14*4+0x4]	26091	0	0	0	0
+0x9bec0	wiring	project_gaps	lea    rdx,[r14*4+0x0]	26091	0	0	0	0
+0x9bec8	wiring	project_gaps	cmp    rsi,r9	26091	0	0	0	0
+0x9becb	wiring	project_gaps	mov    rdi,QWORD PTR [rsp+0x18]	26091	0	0	0	0
+0x9bed0	wiring	project_gaps	ja     9fbe1	26091	26091	62	0	0
+0x9bed6	induction	position_nodes	mov    r13,rbx	26091	0	0	0	0
+0x9bed9	induction	position_nodes	mov    ebx,r10d	26091	0	0	0	0
+0x9bedc	induction	position_nodes	sub    ebx,r11d	26091	0	0	0	0
+0x9bedf	wiring	project_gaps	mov    QWORD PTR [rbp+rdx*4+0x0],0x0	26091	0	0	0	0
+0x9bee8	wiring	project_gaps	mov    DWORD PTR [rbp+rdx*4+0x8],ebx	26091	0	0	0	0
+0x9beec	wiring	project_gaps	mov    DWORD PTR [rbp+rdx*4+0xc],0x0	26091	0	0	0	0
+0x9bef4	wiring	project_gaps	cmp    rdi,r9	26091	0	0	0	0
+0x9bef7	wiring	project_gaps	jae    a028a	26091	26091	6	0	0
+0x9befd	wiring	project_gaps	mov    r15,rcx	26091	0	0	0	0
+0x9bf00	wiring	project_gaps	shr    rax,0x2	26091	0	0	0	0
+0x9bf04	wiring	project_gaps	mov    esi,r14d	26091	0	0	0	0
+0x9bf07	wiring	project_gaps	shl    esi,0x10	26091	0	0	0	0
+0x9bf0a	wiring	project_gaps	mov    ecx,DWORD PTR [rsp+0x20]	26091	0	0	0	0
+0x9bf0e	wiring	project_gaps	or     ecx,esi	26091	0	0	0	0
+0x9bf10	wiring	project_gaps	mov    DWORD PTR [rbp+rdi*4+0x0],ecx	26091	0	0	0	0
+0x9bf14	wiring	project_gaps	shr    rdi,0x2	26091	0	0	0	0
+0x9bf18	wiring	project_gaps	or     esi,eax	26091	0	0	0	0
+0x9bf1a	wiring	project_gaps	mov    DWORD PTR [rbp+r15*4+0x4],esi	26091	0	0	0	0
+0x9bf1f	wiring	project_gaps	jmp    9c02a	26091	0	0	0	0
+0x9bfc0	wiring	project_gaps	inc    r14d	53781	0	0	0	0
+0x9bfc3	wiring	project_gaps	lea    rsi,[r14*4+0x4]	53781	0	0	0	0
+0x9bfcb	wiring	project_gaps	lea    rdx,[r14*4+0x0]	53781	0	0	0	0
+0x9bfd3	wiring	project_gaps	mov    r9,QWORD PTR [rsp+0x10]	53781	0	0	0	0
+0x9bfd8	wiring	project_gaps	cmp    rsi,r9	53781	0	0	0	0
+0x9bfdb	wiring	project_gaps	ja     9fbe1	53781	53781	450	0	0
+0x9bfe1	wiring	project_gaps	mov    QWORD PTR [rbp+rdx*4+0x0],0x0	53781	0	0	0	0
+0x9bfea	wiring	project_gaps	mov    DWORD PTR [rbp+rdx*4+0x8],ebx	53781	0	0	0	0
+0x9bfee	wiring	project_gaps	mov    DWORD PTR [rbp+rdx*4+0xc],0x0	53781	0	0	0	0
+0x9bff6	wiring	project_gaps	cmp    rdi,r9	53781	0	0	0	0
+0x9bff9	wiring	project_gaps	jae    a028a	53781	53781	0	0	0
+0x9bfff	wiring	project_gaps	mov    esi,r14d	53781	0	0	0	0
+0x9c002	wiring	project_gaps	shl    esi,0x10	53781	0	0	0	0
+0x9c005	wiring	project_gaps	mov    ecx,DWORD PTR [rsp+0x20]	53781	0	0	0	0
+0x9c009	wiring	project_gaps	or     ecx,esi	53781	0	0	0	0
+0x9c00b	wiring	project_gaps	mov    DWORD PTR [rbp+rdi*4+0x0],ecx	53781	0	0	0	0
+0x9c00f	wiring	project_gaps	cmp    rax,r9	53781	0	0	0	0
+0x9c012	wiring	project_gaps	jae    a01df	53781	53781	41	0	0
+0x9c018	wiring	project_gaps	shr    rdi,0x2	53781	0	0	0	0
+0x9c01c	wiring	project_gaps	or     esi,r13d	53781	0	0	0	0
+0x9c01f	wiring	project_gaps	mov    DWORD PTR [rbp+rax*4+0x0],esi	53781	0	0	0	0
+0x9c023	wiring	project_gaps	shr    rax,0x2	53781	0	0	0	0
+0x9c027	wiring	project_gaps	mov    r13d,eax	53781	0	0	0	0
+0x9c02a	wiring	project_gaps	lea    rax,[rdx+0x1]	79872	0	0	0	0
+0x9c02e	wiring	project_gaps	mov    r11d,edi	79872	0	0	0	0
+0x9c031	wiring	project_gaps	add    DWORD PTR [rsp+0x28],ebx	79872	0	0	0	0
+0x9c035	wiring	project_gaps	xor    r15d,r15d	79872	0	0	0	0
+0x9c038	wiring	project_gaps	cmp    r8d,r12d	79872	0	0	0	0
+0x9c03b	wiring	project_gaps	jae    9c192	79872	79872	0	0	0
+0x9c041	wiring	project_gaps	mov    r10,r8	293394	0	0	0	0
+0x9c044	wiring	project_gaps	mov    r8d,r10d	293394	0	0	0	0
+0x9c047	induction	induced_out_scratch_flat_with	lea    rsi,[r8*2+0x2]	293394	0	0	0	0
+0x9c04f	induction	row	add    r8,r8	293394	0	0	0	0
+0x9c052	induction	row	cmp    rsi,r9	293394	0	0	0	0
+0x9c055	induction	row	ja     9fcdb	293394	293394	3	0	0
+0x9c05b	wiring	project_gaps	mov    ebx,DWORD PTR [rbp+r8*4+0x0]	293394	0	0	0	0
+0x9c060	wiring	project_gaps	mov    r15d,DWORD PTR [rbp+r8*4+0x4]	293394	0	0	0	0
+0x9c065	wiring	project_gaps	inc    r10d	293394	0	0	0	0
+0x9c068	wiring	project_gaps	movzx  ecx,r15w	293394	0	0	0	0
+0x9c06c	wiring	project_gaps	mov    r9d,ebx	293394	0	0	0	0
+0x9c06f	wiring	project_gaps	sub    r9d,ecx	293394	0	0	0	0
+0x9c072	wiring	project_gaps	shr    r15d,0x10	293394	0	0	0	0
+0x9c076	wiring	project_gaps	mov    DWORD PTR [rsp+0x20],r11d	293394	0	0	0	0
+0x9c07b	wiring	project_gaps	mov    QWORD PTR [rsp+0x18],rdx	293394	0	0	0	0
+0x9c080	wiring	project_gaps	mov    rdi,QWORD PTR [rsp+0x60]	293394	0	0	0	0
+0x9c085	wiring	project_gaps	mov    r8,r10	293394	0	0	0	0
+0x9c088	wiring	project_gaps	jmp    9c1a8	293394	0	0	0	0
+0x9c08d	wiring	project_gaps	lea    r11d,[r14+0x1]	59866	0	0	0	0
+0x9c091	wiring	project_gaps	lea    rsi,[r11*4+0x4]	59866	0	0	0	0
+0x9c099	wiring	project_gaps	lea    r8,[r11*4+0x0]	59866	0	0	0	0
+0x9c0a1	wiring	project_gaps	mov    rbp,QWORD PTR [rsp+0x10]	59866	0	0	0	0
+0x9c0a6	wiring	project_gaps	cmp    rsi,rbp	59866	0	0	0	0
+0x9c0a9	wiring	project_gaps	ja     9ffec	59866	59866	0	0	0
+0x9c0af	induction	position_nodes	mov    r10,QWORD PTR [rsp+0x58]	59866	0	0	0	0
+0x9c0b4	wiring	project_gaps	mov    QWORD PTR [r10+r8*4],0x0	59866	0	0	0	0
+0x9c0bc	wiring	project_gaps	mov    DWORD PTR [r10+r8*4+0x8],edx	59866	0	0	0	0
+0x9c0c1	wiring	project_gaps	mov    DWORD PTR [r10+r8*4+0xc],0x0	59866	0	0	0	0
+0x9c0ca	wiring	project_gaps	mov    rcx,QWORD PTR [rsp+0x18]	59866	0	0	0	0
+0x9c0cf	wiring	project_gaps	cmp    rcx,rbp	59866	0	0	0	0
+0x9c0d2	wiring	project_gaps	jae    a05a6	59866	59866	0	0	0
+0x9c0d8	wiring	project_gaps	mov    edx,r11d	59866	0	0	0	0
+0x9c0db	wiring	project_gaps	shl    edx,0x10	59866	0	0	0	0
+0x9c0de	wiring	project_gaps	mov    esi,DWORD PTR [rsp+0x20]	59866	0	0	0	0
+0x9c0e2	wiring	project_gaps	or     esi,edx	59866	0	0	0	0
+0x9c0e4	wiring	project_gaps	mov    DWORD PTR [r10+rcx*4],esi	59866	0	0	0	0
+0x9c0e8	wiring	project_gaps	mov    rdi,QWORD PTR [rsp+0x60]	59866	0	0	0	0
+0x9c0ed	wiring	project_gaps	cmp    rdi,rbp	59866	0	0	0	0
+0x9c0f0	wiring	project_gaps	jae    a05b8	59866	59866	194	0	0
+0x9c0f6	wiring	project_gaps	or     edx,DWORD PTR [rsp+0x78]	59866	0	0	0	0
+0x9c0fa	wiring	project_gaps	mov    DWORD PTR [r10+rdi*4],edx	59866	0	0	0	0
+0x9c0fe	wiring	project_gaps	add    r14d,0x2	59866	0	0	0	0
+0x9c102	wiring	project_gaps	lea    rsi,[r14*4+0x4]	59866	0	0	0	0
+0x9c10a	wiring	project_gaps	lea    rdx,[r14*4+0x0]	59866	0	0	0	0
+0x9c112	wiring	project_gaps	cmp    rsi,rbp	59866	0	0	0	0
+0x9c115	wiring	project_gaps	ja     a000d	59866	59866	0	0	0
+0x9c11b	wiring	project_gaps	shr    rcx,0x2	59866	0	0	0	0
+0x9c11f	wiring	project_gaps	sub    ebx,r9d	59866	0	0	0	0
+0x9c122	wiring	project_gaps	mov    QWORD PTR [r10+rdx*4],0x0	59866	0	0	0	0
+0x9c12a	wiring	project_gaps	mov    DWORD PTR [r10+rdx*4+0x8],ebx	59866	0	0	0	0
+0x9c12f	wiring	project_gaps	mov    DWORD PTR [r10+rdx*4+0xc],0x0	59866	0	0	0	0
+0x9c138	wiring	project_gaps	mov    esi,r14d	59866	0	0	0	0
+0x9c13b	wiring	project_gaps	shl    esi,0x10	59866	0	0	0	0
+0x9c13e	wiring	project_gaps	or     ecx,esi	59866	0	0	0	0
+0x9c140	wiring	project_gaps	mov    DWORD PTR [r10+r8*4],ecx	59866	0	0	0	0
+0x9c144	wiring	project_gaps	cmp    rax,rbp	59866	0	0	0	0
+0x9c147	wiring	project_gaps	mov    r9,rbp	59866	0	0	0	0
+0x9c14a	wiring	project_gaps	jae    a01df	59866	59866	1	0	0
+0x9c150	wiring	project_gaps	mov    rcx,QWORD PTR [rsp+0x60]	59866	0	0	0	0
+0x9c155	wiring	project_gaps	shr    rcx,0x2	59866	0	0	0	0
+0x9c159	wiring	project_gaps	inc    r8	59866	0	0	0	0
+0x9c15c	wiring	project_gaps	or     esi,r13d	59866	0	0	0	0
+0x9c15f	wiring	project_gaps	mov    DWORD PTR [r10+rax*4],esi	59866	0	0	0	0
+0x9c163	wiring	project_gaps	shr    rax,0x2	59866	0	0	0	0
+0x9c167	wiring	project_gaps	mov    r13d,eax	59866	0	0	0	0
+0x9c16a	wiring	project_gaps	lea    rax,[rdx+0x1]	59866	0	0	0	0
+0x9c16e	wiring	project_gaps	mov    DWORD PTR [rsp+0x78],ecx	59866	0	0	0	0
+0x9c172	wiring	project_gaps	mov    QWORD PTR [rsp+0x60],r8	59866	0	0	0	0
+0x9c177	wiring	project_gaps	mov    rbp,r10	59866	0	0	0	0
+0x9c17a	wiring	project_gaps	mov    r8,QWORD PTR [rsp+0xd8]	59866	0	0	0	0
+0x9c182	wiring	project_gaps	add    DWORD PTR [rsp+0x28],ebx	59866	0	0	0	0
+0x9c186	wiring	project_gaps	xor    r15d,r15d	59866	0	0	0	0
+0x9c189	wiring	project_gaps	cmp    r8d,r12d	59866	0	0	0	0
+0x9c18c	wiring	project_gaps	jb     9c041	59866	59866	2	0	0
+0x9c1a8	wiring	project_gaps	mov    ecx,DWORD PTR [rsp+0x78]	311627	0	0	0	0
+0x9c1ac	wiring	project_gaps	mov    rsi,QWORD PTR [rsp+0xe0]	502835	0	0	0	0
+0x9c1b4	wiring	project_gaps	mov    r10,rsi	502835	0	0	0	0
+0x9c1b7	wiring	project_gaps	mov    esi,DWORD PTR [rsi+0x4]	502835	0	0	0	0
+0x9c1ba	wiring	project_gaps	test   rsi,rsi	502835	0	0	0	0
+0x9c1bd	wiring	project_gaps	je     9fc0b	502835	502835	10	0	0
+0x9c1c3	wiring	project_gaps	cmp    QWORD PTR [rsp+0x30],rsi	754453	0	0	0	0
+0x9c1c8	wiring	project_gaps	jb     9fc0b	754453	754453	198	0	0
+0x9c1ce	wiring	project_gaps	cmp    rdi,QWORD PTR [rsp+0x10]	754453	0	0	0	0
+0x9c1d3	wiring	project_gaps	jae    a0370	754453	754453	34	0	0
+0x9c1d9	wiring	project_gaps	mov    edx,esi	754453	0	0	0	0
+0x9c1db	wiring	project_gaps	shl    edx,0x10	754453	0	0	0	0
+0x9c1de	wiring	project_gaps	or     edx,ecx	754453	0	0	0	0
+0x9c1e0	wiring	project_gaps	mov    DWORD PTR [rbp+rdi*4+0x0],edx	754453	0	0	0	0
+0x9c1e4	wiring	project_gaps	mov    ecx,DWORD PTR [rsp+0x38]	754453	0	0	0	0
+0x9c1e8	wiring	project_gaps	mov    DWORD PTR [r10+0x4],ecx	754453	0	0	0	0
+0x9c1ec	wiring	project_gaps	mov    rcx,QWORD PTR [rsp+0x68]	754453	0	0	0	0
+0x9c1f1	wiring	project_gaps	add    ecx,DWORD PTR [r10+0xc]	754453	0	0	0	0
+0x9c1f5	wiring	project_gaps	mov    QWORD PTR [rsp+0x68],rcx	754453	0	0	0	0
+0x9c1fa	wiring	project_gaps	lea    rdx,[r10+0x10]	754453	0	0	0	0
+0x9c1fe	wiring	project_gaps	mov    r10,QWORD PTR [rsp+0xf0]	754453	0	0	0	0
+0x9c206	wiring	project_gaps	add    r10,0xfffffffffffffffc	754453	0	0	0	0
+0x9c20a	wiring	project_gaps	shr    rdi,0x2	754453	0	0	0	0
+0x9c20e	wiring	project_gaps	mov    DWORD PTR [rsp+0x78],edi	754453	0	0	0	0
+0x9c212	wiring	project_gaps	lea    rsi,[rsi*4+0x1]	754453	0	0	0	0
+0x9c21a	wiring	project_gaps	mov    QWORD PTR [rsp+0x60],rsi	754453	0	0	0	0
+0x9c21f	wiring	project_gaps	mov    rcx,QWORD PTR [rsp+0x108]	754453	0	0	0	0
+0x9c227	wiring	project_gaps	mov    r11d,ecx	754453	0	0	0	0
+0x9c22a	wiring	project_gaps	mov    rsi,rdx	754453	0	0	0	0
+0x9c22d	wiring	project_gaps	mov    QWORD PTR [rsp+0xf0],r10	754453	0	0	0	0
+0x9c235	wiring	project_gaps	test   r10,r10	754453	0	0	0	0
+0x9c238	wiring	project_gaps	jne    9b9b0	754453	754453	1547	0	0
+0x9daf0	induction	prev	movzx  r11d,cx	300252	0	0	0	0
+0x9daf4	induction	induced_out_scratch_flat_with	cmp    edi,r11d	300252	0	0	0	0
+0x9daf7	induction	assign_bottom	je     9dc3c	300252	300252	461	0	0
+0x9dafd	induction	induced_out_scratch_flat_with	shl    edi,0x2	300147	0	0	0	0
+0x9db00	induction	next	lea    rax,[rdi+0x1]	300147	0	0	0	0
+0x9db04	induction	next	cmp    rax,rsi	300147	0	0	0	0
+0x9db07	induction	next	jae    a02ea	300147	300147	86	0	0
+0x9db0d	induction	induced_out_scratch_flat_with	lea    ecx,[r11*4+0x1]	300147	0	0	0	0
+0x9db15	induction	prev	cmp    rsi,rcx	300147	0	0	0	0
+0x9db18	induction	prev	jbe    a02f9	300147	300147	57	0	0
+0x9db1e	induction	induced_out_scratch_flat_with	or     rdi,0x2	300147	0	0	0	0
+0x9db22	induction	width	cmp    rdi,rsi	300147	0	0	0	0
+0x9db25	induction	width	jae    a02cf	300147	300147	226	0	0
+0x9db2b	induction	assign_bottom	lea    r8d,[r11*4+0x0]	300147	0	0	0	0
+0x9db33	induction	induced_out_scratch_flat_with	mov    r14d,r8d	300147	0	0	0	0
+0x9db36	induction	width	lea    r8,[r14+0x2]	300147	0	0	0	0
+0x9db3a	induction	width	cmp    r8,rsi	300147	0	0	0	0
+0x9db3d	induction	width	jae    a02db	300147	300147	0	0	0
+0x9db43	induction	assign_bottom	mov    ebx,DWORD PTR [r9+rdi*4]	300147	0	0	0	0
+0x9db47	induction	assign_bottom	movzx  edi,WORD PTR [r9+rax*4+0x2]	300147	0	0	0	0
+0x9db4d	induction	assign_bottom	movzx  ecx,WORD PTR [r9+rcx*4]	300147	0	0	0	0
+0x9db52	induction	assign_bottom	sub    edx,DWORD PTR [r9+r8*4]	300147	0	0	0	0
+0x9db56	induction	assign_bottom	add    ebx,r10d	300147	0	0	0	0
+0x9db59	induction	induced_out_scratch_flat_with	mov    DWORD PTR [r9+rax*4],r10d	300147	0	0	0	0
+0x9db5d	induction	induced_out_scratch_flat_with	mov    DWORD PTR [r9+r14*4+0x4],edx	300147	0	0	0	0
+0x9db62	induction	set_bottom	mov    r10d,ebx	300147	0	0	0	0
+0x9db65	induction	assign_bottom	cmp    edi,r11d	300147	0	0	0	0
+0x9db68	induction	assign_bottom	jne    9daf0	300147	300147	809	0	0
+0x9ec10	induction	induced_out_scratch_flat_with	inc    rdx	59648	0	0	0	0
+0x9ec13	induction	induced_out_scratch_flat_with	cmp    rdx,0x100	59648	0	0	0	0
+0x9ec1a	induction	induced_out_scratch_flat_with	je     9f7a1	59648	59648	640	0	0
+0x9ec20	induction	induced_out_scratch_flat_with	mov    QWORD PTR [rsp+rdx*8+0x1178],rbx	59648	0	0	0	0
+0x9ec28	induction	induced_out_scratch_flat_with	mov    rax,QWORD PTR [rsp+0x140]	59648	0	0	0	0
+0x9ec30	induction	induced_out_scratch_flat_with	mov    r12d,DWORD PTR [rax+rdx*4]	59648	0	0	0	0
+0x9ec34	induction	induced_out_scratch_flat_with	add    r12d,r9d	59648	0	0	0	0
+0x9ec37	induction	induced_out_scratch_flat_with	cmp    r9d,r12d	59648	0	0	0	0
+0x9ec3a	induction	induced_out_scratch_flat_with	jae    9ec10	59648	59648	5251	0	0
+0x9ec3c	induction	induced_out_scratch_flat_with	mov    QWORD PTR [rsp+0x50],rdx	20024	0	0	0	0
+0x9ec41	induction	induced_out_scratch_flat_with	mov    DWORD PTR [rsp+0x70],r12d	20024	0	0	0	0
+0x9ec46	induction	induced_out_scratch_flat_with	jmp    9ec5a	20024	0	0	0	0
+0x9ec50	induction	induced_out_scratch_flat_with	mov    r12d,DWORD PTR [rsp+0x70]	613942	0	0	0	0
+0x9ec55	induction	induced_out_scratch_flat_with	cmp    r9d,r12d	613942	0	0	0	0
+0x9ec58	induction	induced_out_scratch_flat_with	jae    9ec10	613942	613942	7070	0	0
+0x9ec5a	induction	induced_out_scratch_flat_with	lea    ebx,[r10*4+0x0]	613942	0	0	0	0
+0x9ec62	induction	induced_out_scratch_flat_with	lea    rax,[rbx+0x2]	613942	0	0	0	0
+0x9ec66	induction	induced_out_scratch_flat_with	cmp    rax,r15	613942	0	0	0	0
+0x9ec69	induction	induced_out_scratch_flat_with	jae    a00b8	613942	613942	72	0	0
+0x9ec6f	induction	induced_out_scratch_flat_with	lea    rdi,[rbx+0x3]	613942	0	0	0	0
+0x9ec73	induction	induced_out_scratch_flat_with	cmp    rdi,r15	613942	0	0	0	0
+0x9ec76	induction	induced_out_scratch_flat_with	jae    a00a9	613942	613942	138	0	0
+0x9ec7c	induction	induced_out_scratch_flat_with	mov    esi,DWORD PTR [r14+rax*4]	613942	0	0	0	0
+0x9ec80	induction	induced_out_scratch_flat_with	mov    eax,r12d	613942	0	0	0	0
+0x9ec83	induction	induced_out_scratch_flat_with	sub    eax,r9d	613942	0	0	0	0
+0x9ec86	induction	induced_out_scratch_flat_with	mov    ebp,esi	613942	0	0	0	0
+0x9ec88	induction	induced_out_scratch_flat_with	sub    ebp,ecx	613942	0	0	0	0
+0x9ec8a	induction	induced_out_scratch_flat_with	cmp    ebp,eax	613942	0	0	0	0
+0x9ec8c	induction	induced_out_scratch_flat_with	cmovae ebp,eax	613942	0	0	0	0
+0x9ec8f	induction	induced_out_scratch_flat_with	test   ebp,ebp	613942	0	0	0	0
+0x9ec91	induction	induced_out_scratch_flat_with	je     9f824	613942	613942	1980	0	0
+0x9ec97	induction	induced_out_scratch_flat_with	mov    DWORD PTR [rsp+0x80],esi	613942	0	0	0	0
+0x9ec9e	induction	induced_out_scratch_flat_with	mov    eax,DWORD PTR [r14+rdi*4]	613942	0	0	0	0
+0x9eca2	induction	induced_out_scratch_flat_with	mov    edi,DWORD PTR [r14+rbx*4+0x4]	613942	0	0	0	0
+0x9eca7	induction	induced_out_scratch_flat_with	add    edi,ecx	613942	0	0	0	0
+0x9eca9	induction	induced_out_scratch_flat_with	mov    esi,eax	613942	0	0	0	0
+0x9ecab	induction	get	and    esi,0x7ffff	613942	0	0	0	0
+0x9ecb1	induction	get	shr    eax,0x13	613942	0	0	0	0
+0x9ecb4	induction	get	cmp    eax,0x1fff	613942	0	0	0	0
+0x9ecb9	induction	get	jne    9ecdd	613942	613942	1083	0	0
+0x9ecdd	induction	induced_out_scratch_flat_with	mov    QWORD PTR [rsp+0x48],rbx	613942	0	0	0	0
+0x9ece2	induction	induced_out_scratch_flat_with	mov    DWORD PTR [rsp+0x10],ecx	613942	0	0	0	0
+0x9ece6	induction	induced_out_scratch_flat_with	mov    ebx,eax	613942	0	0	0	0
+0x9ece8	induction	induced_out_scratch_flat_with	test   r13b,r13b	613942	0	0	0	0
+0x9eceb	induction	induced_out_scratch_flat_with	je     9ecfe	613942	613942	11	0	0
+0x9eced	induction	induced_out_scratch_flat_with	mov    eax,ebp	613942	0	0	0	0
+0x9ecef	induction	induced_out_scratch_flat_with	lea    rcx,[rbx+0x1]	613942	0	0	0	0
+0x9ecf3	induction	induced_out_scratch_flat_with	imul   rcx,rax	613942	0	0	0	0
+0x9ecf7	induction	induced_out_scratch_flat_with	add    QWORD PTR [r11+0x658],rcx	613942	0	0	0	0
+0x9ecfe	induction	induced_out_scratch_flat_with	mov    r12d,edx	613942	0	0	0	0
+0x9ed01	induction	induced_out_scratch_flat_with	test   rbx,rbx	613942	0	0	0	0
+0x9ed04	induction	induced_out_scratch_flat_with	je     9f460	613942	613942	265095	0	0
+0x9ed0a	induction	induced_out_scratch_flat_with	cmp    ebx,0x10	368867	0	0	0	0
+0x9ed0d	induction	induced_out_scratch_flat_with	jae    9ef60	368867	368867	89590	0	0
+0x9ed13	induction	induced_out_scratch_flat_with	lea    rax,[rsi+0x10]	262001	0	0	0	0
+0x9ed17	induction	short_array	cmp    rax,QWORD PTR [rsp+0x38]	262001	0	0	0	0
+0x9ed1c	induction	short_array	ja     9f868	262001	262001	220	0	0
+0x9ed22	induction	induced_out_scratch_flat_with	mov    rax,QWORD PTR [rsp+0x28]	262001	0	0	0	0
+0x9ed27	induction	short_array	movups xmm0,XMMWORD PTR [rax+rsi*1]	262001	0	0	0	0
+0x9ed2b	induction	short_array	movaps XMMWORD PTR [rsp+0x120],xmm0	262001	0	0	0	0
+0x9ed33	induction	induced_out_scratch_flat_with	mov    BYTE PTR [rsp+rbx*1+0x120],dl	262001	0	0	0	0
+0x9ed3a	induction	induced_out_scratch_flat_with	mov    r12d,DWORD PTR [r11+0x130]	262001	0	0	0	0
+0x9ed41	induction	induced_out_scratch_flat_with	test   r8b,r8b	262001	0	0	0	0
+0x9ed44	induction	induced_out_scratch_flat_with	je     9eef0	262001	262001	7	0	0
+0x9eef0	induction	induced_out_scratch_flat_with	mov    r14,QWORD PTR [r11+0x118]	262001	0	0	0	0
+0x9eef7	induction	induced_out_scratch_flat_with	cmp    r14,QWORD PTR [r11+0x108]	262001	0	0	0	0
+0x9eefe	induction	induced_out_scratch_flat_with	je     9f506	262001	262001	12	0	0
+0x9ef04	induction	induced_out_scratch_flat_with	mov    rax,QWORD PTR [r11+0x110]	262001	0	0	0	0
+0x9ef0b	induction	induced_out_scratch_flat_with	mov    rcx,r14	262001	0	0	0	0
+0x9ef0e	induction	induced_out_scratch_flat_with	shl    rcx,0x4	262001	0	0	0	0
+0x9ef12	induction	induced_out_scratch_flat_with	movdqa xmm0,XMMWORD PTR [rsp+0x120]	262001	0	0	0	0
+0x9ef1b	induction	induced_out_scratch_flat_with	movdqu XMMWORD PTR [rax+rcx*1],xmm0	262001	0	0	0	0
+0x9ef20	induction	induced_out_scratch_flat_with	inc    r14	262001	0	0	0	0
+0x9ef23	induction	induced_out_scratch_flat_with	mov    QWORD PTR [r11+0x118],r14	262001	0	0	0	0
+0x9ef2a	induction	induced_out_scratch_flat_with	mov    r14,QWORD PTR [r11+0x130]	262001	0	0	0	0
+0x9ef31	induction	induced_out_scratch_flat_with	cmp    r14,QWORD PTR [r11+0x120]	262001	0	0	0	0
+0x9ef38	induction	induced_out_scratch_flat_with	je     9f544	262001	262001	21	0	0
+0x9ef3e	induction	induced_out_scratch_flat_with	inc    bl	262001	0	0	0	0
+0x9ef40	induction	induced_out_scratch_flat_with	mov    rax,QWORD PTR [r11+0x128]	262001	0	0	0	0
+0x9ef47	induction	induced_out_scratch_flat_with	mov    BYTE PTR [rax+r14*1],bl	262001	0	0	0	0
+0x9ef4b	induction	induced_out_scratch_flat_with	inc    r14	262001	0	0	0	0
+0x9ef4e	induction	induced_out_scratch_flat_with	mov    QWORD PTR [r11+0x130],r14	262001	0	0	0	0
+0x9ef55	induction	induced_out_scratch_flat_with	mov    r14,QWORD PTR [rsp+0x68]	262001	0	0	0	0
+0x9ef5a	induction	induced_out_scratch_flat_with	jmp    9f460	262001	0	0	0	0
+0x9ef60	induction	induced_out_scratch_flat_with	lea    rax,[rbx+rsi*1]	106866	0	0	0	0
+0x9ef64	induction	bytes	cmp    rax,QWORD PTR [rsp+0x38]	106866	0	0	0	0
+0x9ef69	induction	bytes	ja     9f851	106866	106866	4	0	0
+0x9ef6f	induction	NtB9_6Kernel29induced_out_scratch_flat_withNtB7_6NarrowEBb_	mov    DWORD PTR [rsp+0x58],edi	106866	0	0	0	0
+0x9ef73	induction	NtB9_6Kernel29induced_out_scratch_flat_withNtB7_6NarrowEBb_	mov    QWORD PTR [rsp+0x18],r10	106866	0	0	0	0
+0x9ef78	induction	NtB9_6Kernel29induced_out_scratch_flat_withNtB7_6NarrowEBb_	mov    QWORD PTR [rsp+0x30],r9	106866	0	0	0	0
+0x9ef7d	induction	NtB9_6Kernel29induced_out_scratch_flat_withNtB7_6NarrowEBb_	mov    r12,QWORD PTR [r11+0xb8]	106866	0	0	0	0
+0x9ef84	induction	induced_out_scratch_flat_with	mov    rax,QWORD PTR [r11+0xa8]	106866	0	0	0	0
+0x9ef8b	induction	induced_out_scratch_flat_with	sub    rax,r12	106866	0	0	0	0
+0x9ef8e	induction	induced_out_scratch_flat_with	mov    r15,r12	106866	0	0	0	0
+0x9ef91	induction	induced_out_scratch_flat_with	cmp    rax,rbx	106866	0	0	0	0
+0x9ef94	induction	induced_out_scratch_flat_with	jb     9f747	106866	106866	1	0	0
+0x9ef9a	induction	induced_out_scratch_flat_with	add    rsi,QWORD PTR [rsp+0x28]	106866	0	0	0	0
+0x9ef9f	induction	induced_out_scratch_flat_with	mov    rdi,QWORD PTR [r11+0xb0]	106866	0	0	0	0
+0x9efa6	induction	induced_out_scratch_flat_with	add    rdi,r15	106866	0	0	0	0
+0x9efa9	induction	induced_out_scratch_flat_with	mov    rdx,rbx	106866	0	0	0	0
+0x9efac	induction	induced_out_scratch_flat_with	call   QWORD PTR [rip+0xc2c16]        # 161bc8	106866	0	0	106866	1
+0x9efb2	induction	induced_out_scratch_flat_with	mov    r11,QWORD PTR [rsp+0x40]	106866	0	0	0	0
+0x9efb7	induction	induced_out_scratch_flat_with	add    r15,rbx	106866	0	0	0	0
+0x9efba	induction	induced_out_scratch_flat_with	mov    QWORD PTR [r11+0xb8],r15	106866	0	0	0	0
+0x9efc1	induction	induced_out_scratch_flat_with	cmp    r15,QWORD PTR [r11+0xa8]	106866	0	0	0	0
+0x9efc8	induction	induced_out_scratch_flat_with	je     9f582	106866	106866	266	0	0
+0x9efce	induction	induced_out_scratch_flat_with	mov    rax,QWORD PTR [r11+0xb0]	106866	0	0	0	0
+0x9efd5	induction	induced_out_scratch_flat_with	mov    rdx,QWORD PTR [rsp+0x50]	106866	0	0	0	0
+0x9efda	induction	induced_out_scratch_flat_with	mov    BYTE PTR [rax+r15*1],dl	106866	0	0	0	0
+0x9efde	induction	induced_out_scratch_flat_with	inc    r15	106866	0	0	0	0
+0x9efe1	induction	induced_out_scratch_flat_with	mov    QWORD PTR [r11+0xb8],r15	106866	0	0	0	0
+0x9efe8	induction	induced_out_scratch_flat_with	cmp    BYTE PTR [rsp+0xd0],0x0	106866	0	0	0	0
+0x9eff0	induction	induced_out_scratch_flat_with	je     9f0ab	106866	106866	864	0	0
+0x9f0ab	induction	induced_out_scratch_flat_with	mov    r14,r15	106866	0	0	0	0
+0x9f0ae	induction	induced_out_scratch_flat_with	sub    r14,r12	106866	0	0	0	0
+0x9f0b1	induction	induced_out_scratch_flat_with	movzx  r8d,BYTE PTR [rsp+0x20]	106866	0	0	0	0
+0x9f0b7	induction	induced_out_scratch_flat_with	mov    r9,QWORD PTR [rsp+0x30]	106866	0	0	0	0
+0x9f0bc	induction	induced_out_scratch_flat_with	mov    r10,QWORD PTR [rsp+0x18]	106866	0	0	0	0
+0x9f0c1	induction	induced_out_scratch_flat_with	jb     9fb7b	106866	106866	0	0	0
+0x9f0c7	induction	NtB9_6Kernel29induced_out_scratch_flat_withNtB7_6NarrowEBb_	cmp    r14,0x7	106866	0	0	0	0
+0x9f0cb	induction	{closure#0}	jbe    9f87f	106866	106866	1	0	0
+0x9f0d1	induction	induced_out_scratch_flat_with	mov    rax,r14	106866	0	0	0	0
+0x9f0d4	induction	long_hash	shr    rax,1	106866	0	0	0	0
+0x9f0d7	induction	induced_out_scratch_flat_with	lea    rsi,[rax+0x4]	106866	0	0	0	0
+0x9f0db	induction	{closure#0}	cmp    rsi,r14	106866	0	0	0	0
+0x9f0de	induction	{closure#0}	ja     9f895	106866	106866	274	0	0
+0x9f0e4	induction	induced_out_scratch_flat_with	mov    rdi,QWORD PTR [r11+0xb0]	106866	0	0	0	0
+0x9f0eb	induction	induced_out_scratch_flat_with	mov    QWORD PTR [rsp+0xf0],r12	106866	0	0	0	0
+0x9f0f3	induction	induced_out_scratch_flat_with	lea    rbx,[rdi+r12*1]	106866	0	0	0	0
+0x9f0f7	induction	{closure#0}	mov    rcx,QWORD PTR [rdi+r15*1-0x8]	106866	0	0	0	0
+0x9f0fc	induction	{closure#0}	mov    rdx,QWORD PTR [rbx]	106866	0	0	0	0
+0x9f0ff	induction	long_hash	movabs rsi,0xbf58476d1ce4e5b9	106866	0	0	0	0
+0x9f109	induction	long_hash	imul   rdx,rsi	106866	0	0	0	0
+0x9f10d	induction	long_hash	rol    rcx,0x1d	106866	0	0	0	0
+0x9f111	induction	long_hash	movabs rsi,0x94d049bb133111eb	106866	0	0	0	0
+0x9f11b	induction	long_hash	imul   rcx,rsi	106866	0	0	0	0
+0x9f11f	induction	long_hash	mov    rax,QWORD PTR [rbx+rax*1-0x4]	106866	0	0	0	0
+0x9f124	induction	long_hash	movabs rsi,0xd6e8feb86659fd93	106866	0	0	0	0
+0x9f12e	induction	long_hash	imul   rax,rsi	106866	0	0	0	0
+0x9f132	induction	long_hash	mov    rsi,r14	106866	0	0	0	0
+0x9f135	induction	long_hash	movabs r12,0x9e3779b97f4a7c15	106866	0	0	0	0
+0x9f13f	induction	long_hash	imul   rsi,r12	106866	0	0	0	0
+0x9f143	induction	long_hash	xor    rsi,rdx	106866	0	0	0	0
+0x9f146	induction	long_hash	xor    rsi,rcx	106866	0	0	0	0
+0x9f149	induction	long_hash	xor    rsi,rax	106866	0	0	0	0
+0x9f14c	induction	long_hash	mov    r13,rsi	106866	0	0	0	0
+0x9f14f	induction	long_hash	shr    r13,0x1e	106866	0	0	0	0
+0x9f153	induction	long_hash	xor    r13d,esi	106866	0	0	0	0
+0x9f156	induction	induced_out_scratch_flat_with	and    r13d,0x3ff	106866	0	0	0	0
+0x9f15d	induction	induced_out_scratch_flat_with	cmp    r13,QWORD PTR [rsp+0xc8]	106866	0	0	0	0
+0x9f165	induction	induced_out_scratch_flat_with	jae    a0241	106866	106866	259	0	0
+0x9f16b	induction	induced_out_scratch_flat_with	mov    rax,QWORD PTR [rsp+0x108]	106866	0	0	0	0
+0x9f173	induction	induced_out_scratch_flat_with	mov    eax,DWORD PTR [rax+r13*4]	106866	0	0	0	0
+0x9f177	induction	induced_out_scratch_flat_with	movzx  r12d,ax	106866	0	0	0	0
+0x9f17b	induction	induced_out_scratch_flat_with	cmp    BYTE PTR [rsp+0xf],0x0	106866	0	0	0	0
+0x9f180	induction	induced_out_scratch_flat_with	mov    DWORD PTR [rsp+0x60],eax	106866	0	0	0	0
+0x9f184	induction	induced_out_scratch_flat_with	cmove  r12d,eax	106866	0	0	0	0
+0x9f188	induction	induced_out_scratch_flat_with	test   r12d,r12d	106866	0	0	0	0
+0x9f18b	induction	induced_out_scratch_flat_with	mov    rdx,QWORD PTR [rsp+0x50]	106866	0	0	0	0
+0x9f190	induction	induced_out_scratch_flat_with	je     9f22d	106866	106866	38367	0	0
+0x9f196	induction	induced_out_scratch_flat_with	mov    rsi,QWORD PTR [r11+0x130]	51522	0	0	0	0
+0x9f19d	induction	induced_out_scratch_flat_with	cmp    rsi,r12	51522	0	0	0	0
+0x9f1a0	induction	induced_out_scratch_flat_with	jbe    a027b	51522	51522	0	0	0
+0x9f1a6	induction	induced_out_scratch_flat_with	mov    rax,QWORD PTR [r11+0x128]	51522	0	0	0	0
+0x9f1ad	induction	induced_out_scratch_flat_with	cmp    BYTE PTR [rax+r12*1],0xff	51522	0	0	0	0
+0x9f1b2	induction	induced_out_scratch_flat_with	jne    9f22d	51522	51522	1	0	0
+0x9f1b4	induction	induced_out_scratch_flat_with	mov    rsi,QWORD PTR [r11+0x118]	51522	0	0	0	0
+0x9f1bb	induction	induced_out_scratch_flat_with	cmp    rsi,r12	51522	0	0	0	0
+0x9f1be	induction	induced_out_scratch_flat_with	jbe    a03c8	51522	51522	6	0	0
+0x9f1c4	induction	induced_out_scratch_flat_with	mov    rcx,QWORD PTR [r11+0x110]	51522	0	0	0	0
+0x9f1cb	induction	induced_out_scratch_flat_with	mov    rdx,r12	51522	0	0	0	0
+0x9f1ce	induction	induced_out_scratch_flat_with	shl    rdx,0x4	51522	0	0	0	0
+0x9f1d2	induction	induced_out_scratch_flat_with	mov    eax,DWORD PTR [rcx+rdx*1]	51522	0	0	0	0
+0x9f1d5	induction	induced_out_scratch_flat_with	mov    esi,DWORD PTR [rcx+rdx*1+0x4]	51522	0	0	0	0
+0x9f1d9	induction	induced_out_scratch_flat_with	cmp    r15,rsi	51522	0	0	0	0
+0x9f1dc	induction	induced_out_scratch_flat_with	setb   cl	51522	0	0	0	0
+0x9f1df	induction	induced_out_scratch_flat_with	cmp    esi,eax	51522	0	0	0	0
+0x9f1e1	induction	induced_out_scratch_flat_with	jb     9f780	51522	51522	6	0	0
+0x9f1e7	induction	induced_out_scratch_flat_with	test   cl,cl	51522	0	0	0	0
+0x9f1e9	induction	induced_out_scratch_flat_with	mov    rdx,QWORD PTR [rsp+0x50]	51522	0	0	0	0
+0x9f1ee	induction	induced_out_scratch_flat_with	jne    9f78f	51522	51522	0	0	0
+0x9f1f4	induction	induced_out_scratch_flat_with	sub    rsi,rax	51522	0	0	0	0
+0x9f1f7	induction	induced_out_scratch_flat_with	cmp    rsi,r14	51522	0	0	0	0
+0x9f1fa	induction	induced_out_scratch_flat_with	jne    9f22d	51522	51522	8967	0	0
+0x9f1fc	induction	induced_out_scratch_flat_with	add    rdi,rax	43676	0	0	0	0
+0x9f1ff	induction	induced_out_scratch_flat_with	mov    rsi,rbx	43676	0	0	0	0
+0x9f202	induction	induced_out_scratch_flat_with	mov    rdx,r14	43676	0	0	0	0
+0x9f205	induction	induced_out_scratch_flat_with	call   QWORD PTR [rip+0xc29fd]        # 161c08	43676	0	0	43676	1
+0x9f20b	induction	induced_out_scratch_flat_with	mov    rdx,QWORD PTR [rsp+0x50]	43676	0	0	0	0
+0x9f210	induction	induced_out_scratch_flat_with	mov    r10,QWORD PTR [rsp+0x18]	43676	0	0	0	0
+0x9f215	induction	induced_out_scratch_flat_with	mov    r9,QWORD PTR [rsp+0x30]	43676	0	0	0	0
+0x9f21a	induction	induced_out_scratch_flat_with	movzx  r8d,BYTE PTR [rsp+0x20]	43676	0	0	0	0
+0x9f220	induction	induced_out_scratch_flat_with	mov    r11,QWORD PTR [rsp+0x40]	43676	0	0	0	0
+0x9f225	induction	induced_out_scratch_flat_with	test   eax,eax	43676	0	0	0	0
+0x9f227	induction	induced_out_scratch_flat_with	je     9f62e	43676	43676	1047	0	0
+0x9f22d	induction	induced_out_scratch_flat_with	test   r8b,r8b	64316	0	0	0	0
+0x9f230	induction	induced_out_scratch_flat_with	je     9f2f7	64316	64316	180	0	0
+0x9f2f7	induction	induced_out_scratch_flat_with	mov    DWORD PTR [rsp+0x60],0x0	63962	0	0	0	0
+0x9f2ff	induction	induced_out_scratch_flat_with	mov    r12d,DWORD PTR [r11+0x130]	64316	0	0	0	0
+0x9f306	induction	induced_out_scratch_flat_with	mov    rbx,QWORD PTR [r11+0x118]	64316	0	0	0	0
+0x9f30d	induction	induced_out_scratch_flat_with	cmp    rbx,QWORD PTR [r11+0x108]	64316	0	0	0	0
+0x9f314	induction	induced_out_scratch_flat_with	mov    r14,QWORD PTR [rsp+0x68]	64316	0	0	0	0
+0x9f319	induction	induced_out_scratch_flat_with	mov    edi,DWORD PTR [rsp+0x58]	64316	0	0	0	0
+0x9f31d	induction	induced_out_scratch_flat_with	je     9f5ce	64316	64316	33	0	0
+0x9f323	induction	induced_out_scratch_flat_with	mov    rax,QWORD PTR [r11+0x110]	64316	0	0	0	0
+0x9f32a	induction	induced_out_scratch_flat_with	mov    rcx,rbx	64316	0	0	0	0
+0x9f32d	induction	induced_out_scratch_flat_with	shl    rcx,0x4	64316	0	0	0	0
+0x9f331	induction	induced_out_scratch_flat_with	mov    rsi,QWORD PTR [rsp+0xf0]	64316	0	0	0	0
+0x9f339	induction	induced_out_scratch_flat_with	mov    DWORD PTR [rax+rcx*1],esi	64316	0	0	0	0
+0x9f33c	induction	induced_out_scratch_flat_with	mov    DWORD PTR [rax+rcx*1+0x4],r15d	64316	0	0	0	0
+0x9f341	induction	induced_out_scratch_flat_with	mov    QWORD PTR [rax+rcx*1+0x8],0x0	64316	0	0	0	0
+0x9f34a	induction	induced_out_scratch_flat_with	inc    rbx	64316	0	0	0	0
+0x9f34d	induction	induced_out_scratch_flat_with	mov    QWORD PTR [r11+0x118],rbx	64316	0	0	0	0
+0x9f354	induction	induced_out_scratch_flat_with	mov    rbx,QWORD PTR [r11+0x130]	64316	0	0	0	0
+0x9f35b	induction	induced_out_scratch_flat_with	cmp    rbx,QWORD PTR [r11+0x120]	64316	0	0	0	0
+0x9f362	induction	induced_out_scratch_flat_with	je     9f5fe	64316	64316	37	0	0
+0x9f368	induction	induced_out_scratch_flat_with	mov    rax,QWORD PTR [r11+0x128]	64316	0	0	0	0
+0x9f36f	induction	induced_out_scratch_flat_with	mov    BYTE PTR [rax+rbx*1],0xff	64316	0	0	0	0
+0x9f373	induction	induced_out_scratch_flat_with	inc    rbx	64316	0	0	0	0
+0x9f376	induction	induced_out_scratch_flat_with	mov    QWORD PTR [r11+0x130],rbx	64316	0	0	0	0
+0x9f37d	induction	induced_out_scratch_flat_with	cmp    BYTE PTR [rsp+0xf],0x0	64316	0	0	0	0
+0x9f382	induction	induced_out_scratch_flat_with	mov    r15,QWORD PTR [rsp+0x78]	64316	0	0	0	0
+0x9f387	induction	induced_out_scratch_flat_with	mov    esi,DWORD PTR [rsp+0x60]	64316	0	0	0	0
+0x9f38b	induction	induced_out_scratch_flat_with	je     9f3bc	64316	64316	23	0	0
+0x9f38d	induction	induced_out_scratch_flat_with	cmp    r12d,0x10000	64316	0	0	0	0
+0x9f394	induction	induced_out_scratch_flat_with	jae    9f3c8	64316	64316	124	0	0
+0x9f396	induction	induced_out_scratch_flat_with	movzx  eax,sil	64316	0	0	0	0
+0x9f39a	induction	induced_out_scratch_flat_with	shl    eax,0x10	64316	0	0	0	0
+0x9f39d	induction	induced_out_scratch_flat_with	or     eax,r12d	64316	0	0	0	0
+0x9f3a0	induction	induced_out_scratch_flat_with	mov    rcx,QWORD PTR [rsp+0x108]	64316	0	0	0	0
+0x9f3a8	induction	induced_out_scratch_flat_with	mov    DWORD PTR [rcx+r13*4],eax	64316	0	0	0	0
+0x9f3ac	induction	induced_out_scratch_flat_with	movzx  r13d,BYTE PTR [rsp+0xf]	64316	0	0	0	0
+0x9f3b2	induction	induced_out_scratch_flat_with	test   r8b,r8b	64316	0	0	0	0
+0x9f3b5	induction	induced_out_scratch_flat_with	jne    9f3d7	64316	64316	14	0	0
+0x9f3b7	induction	induced_out_scratch_flat_with	jmp    9f460	63962	0	0	0	0
+0x9f460	induction	induced_out_scratch_flat_with	mov    rbx,QWORD PTR [r11+0xa0]	613942	0	0	0	0
+0x9f467	induction	induced_out_scratch_flat_with	cmp    rbx,QWORD PTR [r11+0x90]	613942	0	0	0	0
+0x9f46e	induction	induced_out_scratch_flat_with	je     9f4c7	613942	613942	73	0	0
+0x9f470	induction	induced_out_scratch_flat_with	add    r9d,ebp	613942	0	0	0	0
+0x9f473	induction	induced_out_scratch_flat_with	mov    eax,edi	613942	0	0	0	0
+0x9f475	induction	induced_out_scratch_flat_with	shl    rax,0x14	613942	0	0	0	0
+0x9f479	induction	induced_out_scratch_flat_with	shl    r12,0x28	613942	0	0	0	0
+0x9f47d	induction	induced_out_scratch_flat_with	or     r12,rax	613942	0	0	0	0
+0x9f480	induction	induced_out_scratch_flat_with	or     r12,r9	613942	0	0	0	0
+0x9f483	induction	induced_out_scratch_flat_with	mov    rax,QWORD PTR [r11+0x98]	613942	0	0	0	0
+0x9f48a	induction	induced_out_scratch_flat_with	mov    QWORD PTR [rax+rbx*8],r12	613942	0	0	0	0
+0x9f48e	induction	induced_out_scratch_flat_with	inc    rbx	613942	0	0	0	0
+0x9f491	induction	induced_out_scratch_flat_with	mov    QWORD PTR [r11+0xa0],rbx	613942	0	0	0	0
+0x9f498	induction	induced_out_scratch_flat_with	mov    ecx,DWORD PTR [rsp+0x10]	613942	0	0	0	0
+0x9f49c	induction	induced_out_scratch_flat_with	add    ecx,ebp	613942	0	0	0	0
+0x9f49e	induction	induced_out_scratch_flat_with	cmp    ecx,DWORD PTR [rsp+0x80]	613942	0	0	0	0
+0x9f4a5	induction	induced_out_scratch_flat_with	jne    9ec50	613942	613942	15183	0	0
+0x9f4ab	induction	induced_out_scratch_flat_with	mov    rax,QWORD PTR [rsp+0x48]	600399	0	0	0	0
+0x9f4b0	induction	induced_out_scratch_flat_with	mov    r10d,DWORD PTR [r14+rax*4]	600399	0	0	0	0
+0x9f4b4	induction	next	shr    r10d,0x10	600399	0	0	0	0
+0x9f4b8	induction	induced_out_scratch_flat_with	mov    DWORD PTR [rsp+0x170],r10d	600399	0	0	0	0
+0x9f4c0	induction	induced_out_scratch_flat_with	xor    ecx,ecx	600399	0	0	0	0
+0x9f4c2	induction	induced_out_scratch_flat_with	jmp    9ec50	600399	0	0	0	0
+0x9f62e	induction	NtB9_6Kernel29induced_out_scratch_flat_withNtB7_6NarrowEBb_	mov    rax,QWORD PTR [rsp+0xf0]	42550	0	0	0	0
+0x9f636	induction	induced_out_scratch_flat_with	mov    QWORD PTR [r11+0xb8],rax	42550	0	0	0	0
+0x9f63d	induction	induced_out_scratch_flat_with	mov    esi,DWORD PTR [rsp+0x60]	42550	0	0	0	0
+0x9f641	induction	induced_out_scratch_flat_with	shr    esi,0x10	42550	0	0	0	0
+0x9f644	induction	induced_out_scratch_flat_with	movzx  r13d,BYTE PTR [rsp+0xf]	42550	0	0	0	0
+0x9f64a	induction	induced_out_scratch_flat_with	mov    r15,QWORD PTR [rsp+0x78]	42550	0	0	0	0
+0x9f64f	induction	induced_out_scratch_flat_with	mov    r14,QWORD PTR [rsp+0x68]	42550	0	0	0	0
+0x9f654	induction	induced_out_scratch_flat_with	mov    edi,DWORD PTR [rsp+0x58]	42550	0	0	0	0
+0x9f658	induction	induced_out_scratch_flat_with	test   r8b,r8b	42550	0	0	0	0
+0x9f65b	induction	induced_out_scratch_flat_with	jne    9f3d7	42550	42550	95	0	0
+0x9f661	induction	induced_out_scratch_flat_with	jmp    9f460	42036	0	0	0	0
+0xaae00	induction	begin_inline_reset	mov    rdi,r9	11883	0	0	0	0
+0xaae03	induction	begin_inline_reset	movups XMMWORD PTR [rcx+r9*1],xmm0	11883	0	0	0	0
+0xaae08	induction	begin_inline_reset	movups XMMWORD PTR [rcx+r9*1+0x10],xmm0	11883	0	0	0	0
+0xaae0e	induction	begin_inline_reset	movups XMMWORD PTR [rcx+r9*1+0x20],xmm0	11883	0	0	0	0
+0xaae14	induction	begin_inline_reset	movups XMMWORD PTR [rcx+r9*1+0x30],xmm0	11883	0	0	0	0
+0xaae1a	induction	begin_inline_reset	movups XMMWORD PTR [rcx+r9*1+0x40],xmm0	11883	0	0	0	0
+0xaae20	induction	begin_inline_reset	add    r9,0x50	11883	0	0	0	0
+0xaae24	induction	begin_inline_reset	cmp    r9,0xff0	11883	0	0	0	0
+0xaae2b	induction	begin_inline_reset	jne    aae00	11883	11883	291	0	0
+0xabae0	induction	gather	mov    r15,QWORD PTR [rsp+0x50]	59188	0	0	0	0
+0xabae5	induction	gather	add    r15,0x4	59188	0	0	0	0
+0xabae9	induction	gather	inc    QWORD PTR [rsp+0x8]	59188	0	0	0	0
+0xabaee	induction	gather	cmp    r15,0x400	59188	0	0	0	0
+0xabaf5	induction	gather	mov    rbx,QWORD PTR [rsp+0x48]	59188	0	0	0	0
+0xabafa	induction	gather	je     abe93	59188	59188	243	0	0
+0xabb00	induction	NtB5_7Project6gather	mov    QWORD PTR [rsp+0x50],r15	59189	0	0	0	0
+0xabb05	induction	NtB5_7Project6gather	mov    eax,DWORD PTR [rbx+r15*1]	59189	0	0	0	0
+0xabb09	induction	gather	movzx  r13d,ax	59189	0	0	0	0
+0xabb0d	induction	gather	shr    eax,0x10	59189	0	0	0	0
+0xabb10	induction	gather	cmp    r13d,eax	59189	0	0	0	0
+0xabb13	induction	gather	je     abae0	59189	59189	4044	0	0
+0xabc50	induction	gather	add    r13,0x4	25915	0	0	0	0
+0xabc54	induction	gather	add    r15,0xc	25915	0	0	0	0
+0xabc58	induction	gather	cmp    r15,r14	25915	0	0	0	0
+0xabc5b	induction	gather	je     abcf0	25915	25915	5903	0	0
+0xabc61	induction	gather	mov    rdx,QWORD PTR [r12+0x8]	25915	0	0	0	0
+0xabc66	induction	row	lea    rax,[r13+0x3]	25915	0	0	0	0
+0xabc6a	induction	row	cmp    rax,rdx	25915	0	0	0	0
+0xabc6d	induction	row	jae    abe98	25915	25915	6	0	0
+0xabc73	induction	source	mov    rdx,QWORD PTR [r12]	25915	0	0	0	0
+0xabc77	induction	source	mov    esi,DWORD PTR [rdx+r13*4+0x8]	25915	0	0	0	0
+0xabc7c	induction	gather	cmp    esi,ebp	25915	0	0	0	0
+0xabc7e	induction	gather	mov    ecx,ebp	25915	0	0	0	0
+0xabc80	induction	gather	cmova  ecx,esi	25915	0	0	0	0
+0xabc83	induction	gather	mov    eax,DWORD PTR [rdx+r13*4+0xc]	25915	0	0	0	0
+0xabc88	induction	gather	add    eax,esi	25915	0	0	0	0
+0xabc8a	induction	gather	cmp    eax,ebx	25915	0	0	0	0
+0xabc8c	induction	gather	jb     abc90	25915	25915	87	0	0
+0xabc90	induction	gather	mov    edi,ecx	25915	0	0	0	0
+0xabc92	induction	gather	sub    edi,esi	25915	0	0	0	0
+0xabc94	induction	gather	add    edi,DWORD PTR [rdx+r13*4+0x4]	25915	0	0	0	0
+0xabc99	induction	gather	mov    DWORD PTR [r15],ecx	25915	0	0	0	0
+0xabc9c	induction	gather	mov    DWORD PTR [r15+0x4],eax	25915	0	0	0	0
+0xabca0	induction	gather	mov    DWORD PTR [r15+0x8],edi	25915	0	0	0	0
+0xabca4	induction	gather	mov    edx,DWORD PTR [rsp+0x4]	25915	0	0	0	0
+0xabca8	induction	gather	mov    esi,edx	25915	0	0	0	0
+0xabcaa	induction	gather	cmp    edx,ecx	25915	0	0	0	0
+0xabcac	induction	gather	ja     abcc0	25915	25915	3474	0	0
+0xabcae	induction	NtB5_7Project6gather	mov    esi,ecx	12561	0	0	0	0
+0xabcb0	induction	NtB5_7Project6gather	mov    ecx,DWORD PTR [rsp]	12561	0	0	0	0
+0xabcb3	induction	NtB5_7Project6gather	mov    edx,ecx	12561	0	0	0	0
+0xabcb5	induction	gather	cmp    ecx,eax	12561	0	0	0	0
+0xabcb7	induction	gather	jae    abcc9	12561	12561	1630	0	0
+0xabcb9	induction	gather	sub    edx,esi	11111	0	0	0	0
+0xabcbb	induction	gather	jbe    abc50	11111	11111	33	0	0
+0xabcc0	induction	gather	mov    ecx,DWORD PTR [rsp]	13354	0	0	0	0
+0xabcc3	induction	gather	mov    edx,ecx	13354	0	0	0	0
+0xabcc5	induction	gather	cmp    ecx,eax	13354	0	0	0	0
+0xabcc7	induction	gather	jb     abcb9	13354	13354	0	0	0
+0xabcc9	induction	NtB5_7Project6gather	mov    edx,eax	14804	0	0	0	0
+0xabccb	induction	gather	sub    edx,esi	14804	0	0	0	0
+0xabccd	induction	gather	jbe    abc50	14804	14804	65	0	0
+0xabd00	induction	NtB5_7Project6gather	mov    QWORD PTR [rsp+0x58],rsi	33765	0	0	0	0
+0xabd05	induction	gather	lea    rax,[rsi+rsi*2]	33765	0	0	0	0
+0xabd09	induction	gather	mov    r13d,DWORD PTR [rsp+rax*4+0x68]	33765	0	0	0	0
+0xabd0e	induction	gather	mov    esi,DWORD PTR [rsp+rax*4+0x6c]	33765	0	0	0	0
+0xabd12	induction	gather	mov    QWORD PTR [rsp+0x60],rdx	33765	0	0	0	0
+0xabd17	induction	gather	lea    rdx,[rdx+rdx*2]	33765	0	0	0	0
+0xabd1b	induction	gather	mov    ecx,DWORD PTR [rsp+rdx*4+0x68]	33765	0	0	0	0
+0xabd1f	induction	gather	mov    edi,DWORD PTR [rsp+rdx*4+0x6c]	33765	0	0	0	0
+0xabd23	induction	gather	mov    edx,DWORD PTR [rsp+rdx*4+0x70]	33765	0	0	0	0
+0xabd27	induction	gather	sub    edi,ecx	33765	0	0	0	0
+0xabd29	induction	gather	add    edi,edx	33765	0	0	0	0
+0xabd2b	induction	gather	cmp    edx,r13d	33765	0	0	0	0
+0xabd2e	induction	gather	mov    r15d,r13d	33765	0	0	0	0
+0xabd31	induction	gather	cmova  r15d,edx	33765	0	0	0	0
+0xabd35	induction	gather	cmp    edi,esi	33765	0	0	0	0
+0xabd37	induction	gather	mov    DWORD PTR [rsp+0x34],esi	33765	0	0	0	0
+0xabd3b	induction	gather	mov    r12d,esi	33765	0	0	0	0
+0xabd3e	induction	gather	mov    DWORD PTR [rsp+0x30],edi	33765	0	0	0	0
+0xabd42	induction	gather	cmovb  r12d,edi	33765	0	0	0	0
+0xabd46	induction	gather	sub    r12d,r15d	33765	0	0	0	0
+0xabd49	induction	gather	jbe    abe40	33765	33765	1385	0	0
+0xabe40	induction	gather	mov    ecx,DWORD PTR [rsp+0x34]	33764	0	0	0	0
+0xabe44	induction	gather	mov    edx,DWORD PTR [rsp+0x30]	33764	0	0	0	0
+0xabe48	induction	gather	cmp    edx,ecx	33764	0	0	0	0
+0xabe4a	induction	gather	mov    rsi,QWORD PTR [rsp+0x58]	33764	0	0	0	0
+0xabe4f	induction	gather	sbb    rsi,0xffffffffffffffff	33764	0	0	0	0
+0xabe53	induction	gather	xor    eax,eax	33764	0	0	0	0
+0xabe55	induction	gather	cmp    edx,ecx	33764	0	0	0	0
+0xabe57	induction	gather	setbe  cl	33764	0	0	0	0
+0xabe5a	induction	gather	cmp    rsi,r14	33764	0	0	0	0
+0xabe5d	induction	gather	mov    rdx,QWORD PTR [rsp+0x60]	33764	0	0	0	0
+0xabe62	induction	gather	jae    abae0	33764	33764	2852	0	0
+0xabe68	induction	gather	mov    al,cl	30985	0	0	0	0
+0xabe6a	induction	gather	add    rdx,rax	30985	0	0	0	0
+0xabe6d	induction	gather	cmp    rdx,r14	30985	0	0	0	0
+0xabe70	induction	gather	jb     abd00	30985	30985	3024	0	0
+0xad07b	induction	eliminate_narrow_bm8_avx2	cmp    ebp,r15d	2286440	0	0	0	0
+0xad07e	induction	eliminate_narrow_bm8_avx2	mov    eax,r15d	2286440	0	0	0	0
+0xad081	induction	eliminate_narrow_bm8_avx2	cmovb  eax,ebp	2286440	0	0	0	0
+0xad084	induction	eliminate_narrow_bm8_avx2	lea    ecx,[rax-0x1]	2286440	0	0	0	0
+0xad087	induction	eliminate_narrow_bm8_avx2	cmp    ecx,r12d	2286440	0	0	0	0
+0xad08a	induction	eliminate_narrow_bm8_avx2	jae    ad3d2	2286440	2286440	836	0	0
+0xad090	induction	eliminate_narrow_bm8_avx2	inc    r11	2286440	0	0	0	0
+0xad093	induction	eliminate_narrow_bm8_avx2	mov    rcx,r11	2286440	0	0	0	0
+0xad096	induction	eliminate_narrow_bm8_avx2	cs nop WORD PTR [rax+rax*1+0x0]	2286440	0	0	0	0
+0xad0a0	induction	eliminate_narrow_bm8_avx2	mov    r11,rcx	2286440	0	0	0	0
+0xad0a3	induction	eliminate_narrow_bm8_avx2	sub    r12d,eax	2286440	0	0	0	0
+0xad0a6	induction	eliminate_narrow_bm8_avx2	cmp    ebx,r14d	2286440	0	0	0	0
+0xad0a9	induction	eliminate_narrow_bm8_avx2	jne    ad130	2286440	2286440	594	0	0
+0xad130	induction	eliminate_narrow_bm8_avx2	cmp    DWORD PTR [rsp+0x8],0x0	2286440	0	0	0	0
+0xad135	induction	eliminate_narrow_bm8_avx2	mov    QWORD PTR [rsp+0x20],r11	2286440	0	0	0	0
+0xad13a	induction	eliminate_narrow_bm8_avx2	mov    QWORD PTR [rsp+0x18],rdx	2286440	0	0	0	0
+0xad13f	induction	eliminate_narrow_bm8_avx2	mov    QWORD PTR [rsp+0x10],rsi	2286440	0	0	0	0
+0xad144	induction	eliminate_narrow_bm8_avx2	je     ad1e1	2286440	2286440	294782	0	0
+0xad14a	induction	eliminate_narrow_bm8_avx2	mov    r10d,DWORD PTR [rsp+0xc]	1941878	0	0	0	0
+0xad14f	induction	eliminate_narrow_bm8_avx2	test   r10d,r10d	1941878	0	0	0	0
+0xad152	induction	eliminate_narrow_bm8_avx2	je     ad1e9	1941878	1941878	318785	0	0
+0xad158	induction	eliminate_narrow_bm8_avx2	cmp    r10d,0x107ffff	1647746	0	0	0	0
+0xad15f	induction	eliminate_narrow_bm8_avx2	mov    rcx,QWORD PTR [rsp+0x40]	1647746	0	0	0	0
+0xad164	induction	eliminate_narrow_bm8_avx2	mov    r9d,DWORD PTR [rsp+0x8]	1647746	0	0	0	0
+0xad169	induction	eliminate_narrow_bm8_avx2	ja     ad39f	1647746	1647746	48173	0	0
+0xad16f	induction	eliminate_narrow_bm8_avx2	cmp    r9d,0x107ffff	1553262	0	0	0	0
+0xad176	induction	eliminate_narrow_bm8_avx2	ja     ad39f	1553262	1553262	44260	0	0
+0xad17c	induction	eliminate_narrow_bm8_avx2	mov    eax,r9d	1478409	0	0	0	0
+0xad17f	induction	eliminate_narrow_bm8_avx2	shr    eax,0x13	1478409	0	0	0	0
+0xad182	induction	eliminate_narrow_bm8_avx2	mov    esi,r10d	1478409	0	0	0	0
+0xad185	induction	eliminate_narrow_bm8_avx2	shr    esi,0x13	1478409	0	0	0	0
+0xad188	induction	eliminate_narrow_bm8_avx2	lea    r11,[r8+rax*1]	1478409	0	0	0	0
+0xad18c	induction	eliminate_narrow_bm8_avx2	add    r11,rsi	1478409	0	0	0	0
+0xad18f	induction	eliminate_narrow_bm8_avx2	mov    QWORD PTR [rsp+0x28],r11	1478409	0	0	0	0
+0xad194	induction	eliminate_narrow_bm8_avx2	cmp    r11,rcx	1478409	0	0	0	0
+0xad197	induction	eliminate_narrow_bm8_avx2	ja     ad39f	1478409	1478409	194	0	0
+0xad19d	induction	eliminate_narrow_bm8_avx2	mov    r11d,r9d	1478409	0	0	0	0
+0xad1a0	induction	eliminate_narrow_bm8_avx2	and    r11d,0x7ffff	1478409	0	0	0	0
+0xad1a7	induction	eliminate_narrow_bm8_avx2	and    r10d,0x7ffff	1478409	0	0	0	0
+0xad1ae	induction	eliminate_narrow_bm8_avx2	mov    rcx,QWORD PTR [rsp+0x10]	1478409	0	0	0	0
+0xad1b3	induction	eliminate_narrow_bm8_avx2	vmovups ymm0,YMMWORD PTR [rcx+r11*1]	1478409	0	0	0	0
+0xad1b9	induction	eliminate_narrow_bm8_avx2	vmovups ymm1,YMMWORD PTR [rcx+r10*1]	1478409	0	0	0	0
+0xad1bf	induction	eliminate_narrow_bm8_avx2	vmovups YMMWORD PTR [rcx+r8*1],ymm0	1478409	0	0	0	0
+0xad1c5	induction	eliminate_narrow_bm8_avx2	lea    rdx,[r8+rax*1]	1478409	0	0	0	0
+0xad1c9	induction	eliminate_narrow_bm8_avx2	vmovups YMMWORD PTR [rcx+rdx*1],ymm1	1478409	0	0	0	0
+0xad1ce	induction	eliminate_narrow_bm8_avx2	add    eax,esi	1478409	0	0	0	0
+0xad1d0	induction	eliminate_narrow_bm8_avx2	shl    eax,0x13	1478409	0	0	0	0
+0xad1d3	induction	eliminate_narrow_bm8_avx2	mov    esi,r8d	1478409	0	0	0	0
+0xad1d6	induction	eliminate_narrow_bm8_avx2	or     esi,eax	1478409	0	0	0	0
+0xad1d8	induction	eliminate_narrow_bm8_avx2	xor    eax,eax	1478409	0	0	0	0
+0xad1da	induction	eliminate_narrow_bm8_avx2	mov    r8,QWORD PTR [rsp+0x28]	1478409	0	0	0	0
+0xad1df	induction	eliminate_narrow_bm8_avx2	jmp    ad1ef	1478409	0	0	0	0
+0xad1e1	induction	eliminate_narrow_bm8_avx2	xor    eax,eax	344562	0	0	0	0
+0xad1e3	induction	eliminate_narrow_bm8_avx2	mov    esi,DWORD PTR [rsp+0xc]	344562	0	0	0	0
+0xad1e7	induction	eliminate_narrow_bm8_avx2	jmp    ad1ef	344562	0	0	0	0
+0xad1e9	induction	eliminate_narrow_bm8_avx2	xor    eax,eax	294132	0	0	0	0
+0xad1eb	induction	eliminate_narrow_bm8_avx2	mov    esi,DWORD PTR [rsp+0x8]	294132	0	0	0	0
+0xad1ef	induction	eliminate_narrow_bm8_avx2	mov    r11d,r15d	2286440	0	0	0	0
+0xad1f2	induction	eliminate_narrow_bm8_avx2	mov    r9d,ebx	2286440	0	0	0	0
+0xad1f5	induction	eliminate_narrow_bm8_avx2	mov    r10d,r14d	2286440	0	0	0	0
+0xad1f8	induction	eliminate_narrow_bm8_avx2	sub    r11d,ebp	2286440	0	0	0	0
+0xad1fb	induction	eliminate_narrow_bm8_avx2	jae    ad26e	2286440	2286440	390385	0	0
+0xad1fd	induction	half	shl    r9,0x4	509205	0	0	0	0
+0xad201	induction	eliminate_narrow_bm8_avx2	movzx  edx,WORD PTR [r13+r9*1+0x0]	509205	0	0	0	0
+0xad207	induction	half	mov    r11d,edx	509205	0	0	0	0
+0xad20a	induction	half	shl    r11d,0x4	509205	0	0	0	0
+0xad20e	induction	eliminate_narrow_bm8_avx2	mov    WORD PTR [r13+r11*1+0x2],0x0	509205	0	0	0	0
+0xad216	induction	half	shl    r10,0x4	509205	0	0	0	0
+0xad21a	induction	eliminate_narrow_bm8_avx2	movzx  r11d,WORD PTR [r13+r10*1+0x2]	509205	0	0	0	0
+0xad220	induction	half	mov    ecx,r11d	509205	0	0	0	0
+0xad223	induction	half	shl    ecx,0x4	509205	0	0	0	0
+0xad226	induction	eliminate_narrow_bm8_avx2	sub    ebp,r15d	509205	0	0	0	0
+0xad229	induction	eliminate_narrow_bm8_avx2	mov    WORD PTR [r13+r9*1+0x0],r14w	509205	0	0	0	0
+0xad22f	induction	eliminate_narrow_bm8_avx2	mov    WORD PTR [r13+r9*1+0x2],r11w	509205	0	0	0	0
+0xad235	induction	eliminate_narrow_bm8_avx2	mov    WORD PTR [r13+r10*1+0x2],bx	509205	0	0	0	0
+0xad23b	induction	eliminate_narrow_bm8_avx2	mov    WORD PTR [r13+rcx*1+0x0],bx	509205	0	0	0	0
+0xad241	induction	eliminate_narrow_bm8_avx2	mov    DWORD PTR [r13+r9*1+0x8],r15d	509205	0	0	0	0
+0xad246	induction	eliminate_narrow_bm8_avx2	mov    DWORD PTR [r13+r9*1+0xc],esi	509205	0	0	0	0
+0xad24b	induction	next	test   r11d,r11d	509205	0	0	0	0
+0xad24e	induction	eliminate_narrow_bm8_avx2	je     ad371	509205	509205	37	0	0
+0xad254	induction	width	mov    ecx,edx	509196	0	0	0	0
+0xad256	induction	width	shl    ecx,0x4	509196	0	0	0	0
+0xad259	induction	eliminate_narrow_bm8_avx2	mov    r15d,DWORD PTR [r13+rcx*1+0x8]	509196	0	0	0	0
+0xad25e	induction	eliminate_narrow_bm8_avx2	mov    ecx,DWORD PTR [r13+rcx*1+0xc]	509196	0	0	0	0
+0xad263	induction	word	mov    DWORD PTR [rsp+0x8],ecx	509196	0	0	0	0
+0xad267	induction	word	mov    ebx,edx	509196	0	0	0	0
+0xad269	induction	word	jmp    ad375	509196	0	0	0	0
+0xad26e	induction	eliminate_narrow_bm8_avx2	jbe    ad2e0	1777235	1777235	537622	0	0
+0xad270	induction	half	shl    r10,0x4	997918	0	0	0	0
+0xad274	induction	eliminate_narrow_bm8_avx2	movzx  r15d,WORD PTR [r13+r10*1+0x4]	997918	0	0	0	0
+0xad27a	induction	half	mov    ecx,r15d	997918	0	0	0	0
+0xad27d	induction	half	shl    ecx,0x4	997918	0	0	0	0
+0xad280	induction	eliminate_narrow_bm8_avx2	mov    WORD PTR [r13+rcx*1+0x6],0x0	997918	0	0	0	0
+0xad288	induction	half	shl    r9,0x4	997918	0	0	0	0
+0xad28c	induction	eliminate_narrow_bm8_avx2	movzx  ecx,WORD PTR [r13+r9*1+0x6]	997918	0	0	0	0
+0xad292	induction	half	mov    edx,ecx	997918	0	0	0	0
+0xad294	induction	half	shl    edx,0x4	997918	0	0	0	0
+0xad297	induction	eliminate_narrow_bm8_avx2	mov    WORD PTR [r13+r10*1+0x4],bx	997918	0	0	0	0
+0xad29d	induction	eliminate_narrow_bm8_avx2	mov    WORD PTR [r13+r10*1+0x6],cx	997918	0	0	0	0
+0xad2a3	induction	eliminate_narrow_bm8_avx2	mov    WORD PTR [r13+r9*1+0x6],r14w	997918	0	0	0	0
+0xad2a9	induction	eliminate_narrow_bm8_avx2	mov    WORD PTR [r13+rdx*1+0x4],r14w	997918	0	0	0	0
+0xad2af	induction	eliminate_narrow_bm8_avx2	mov    DWORD PTR [r13+r10*1+0x8],ebp	997918	0	0	0	0
+0xad2b4	induction	eliminate_narrow_bm8_avx2	mov    DWORD PTR [r13+r10*1+0xc],esi	997918	0	0	0	0
+0xad2b9	induction	next	test   ecx,ecx	997918	0	0	0	0
+0xad2bb	induction	eliminate_narrow_bm8_avx2	je     ad396	997918	997918	8	0	0
+0xad2c1	induction	width	mov    ecx,r15d	997918	0	0	0	0
+0xad2c4	induction	width	shl    ecx,0x4	997918	0	0	0	0
+0xad2c7	induction	eliminate_narrow_bm8_avx2	mov    ebp,DWORD PTR [r13+rcx*1+0x8]	997918	0	0	0	0
+0xad2cc	induction	eliminate_narrow_bm8_avx2	mov    ecx,DWORD PTR [r13+rcx*1+0xc]	997918	0	0	0	0
+0xad2d1	induction	word	mov    DWORD PTR [rsp+0xc],ecx	997918	0	0	0	0
+0xad2d5	induction	word	mov    r14,r15	997918	0	0	0	0
+0xad2d8	induction	word	mov    r15d,r11d	997918	0	0	0	0
+0xad2db	induction	word	jmp    ad375	997918	0	0	0	0
+0xad2e0	induction	half	shl    r9,0x4	779317	0	0	0	0
+0xad2e4	induction	eliminate_narrow_bm8_avx2	movzx  r11d,WORD PTR [r13+r9*1+0x0]	779317	0	0	0	0
+0xad2ea	induction	half	mov    ecx,r11d	779317	0	0	0	0
+0xad2ed	induction	half	shl    ecx,0x4	779317	0	0	0	0
+0xad2f0	induction	eliminate_narrow_bm8_avx2	mov    WORD PTR [r13+rcx*1+0x2],0x0	779317	0	0	0	0
+0xad2f8	induction	half	shl    r10,0x4	779317	0	0	0	0
+0xad2fc	induction	eliminate_narrow_bm8_avx2	movzx  ecx,WORD PTR [r13+r10*1+0x0]	779317	0	0	0	0
+0xad302	induction	eliminate_narrow_bm8_avx2	movzx  edx,WORD PTR [r13+r10*1+0x2]	779317	0	0	0	0
+0xad308	induction	eliminate_narrow_bm8_avx2	mov    WORD PTR [r13+r9*1+0x0],cx	779317	0	0	0	0
+0xad30e	induction	eliminate_narrow_bm8_avx2	mov    WORD PTR [r13+r9*1+0x2],dx	779317	0	0	0	0
+0xad314	induction	half	shl    ecx,0x4	779317	0	0	0	0
+0xad317	induction	eliminate_narrow_bm8_avx2	mov    WORD PTR [r13+rcx*1+0x2],bx	779317	0	0	0	0
+0xad31d	induction	half	mov    ecx,edx	779317	0	0	0	0
+0xad31f	induction	half	shl    ecx,0x4	779317	0	0	0	0
+0xad322	induction	eliminate_narrow_bm8_avx2	mov    WORD PTR [r13+rcx*1+0x0],bx	779317	0	0	0	0
+0xad328	induction	eliminate_narrow_bm8_avx2	movzx  r14d,WORD PTR [r13+r10*1+0x4]	779317	0	0	0	0
+0xad32e	induction	half	mov    ecx,r14d	779317	0	0	0	0
+0xad331	induction	half	shl    ecx,0x4	779317	0	0	0	0
+0xad334	induction	eliminate_narrow_bm8_avx2	mov    WORD PTR [r13+rcx*1+0x6],0x0	779317	0	0	0	0
+0xad33c	induction	eliminate_narrow_bm8_avx2	mov    DWORD PTR [r13+r9*1+0x8],r15d	779317	0	0	0	0
+0xad341	induction	eliminate_narrow_bm8_avx2	mov    DWORD PTR [r13+r9*1+0xc],esi	779317	0	0	0	0
+0xad346	induction	next	test   edx,edx	779317	0	0	0	0
+0xad348	induction	eliminate_narrow_bm8_avx2	je     ad35d	779317	779317	1903	0	0
+0xad34a	induction	width	mov    ecx,r11d	777447	0	0	0	0
+0xad34d	induction	width	shl    ecx,0x4	777447	0	0	0	0
+0xad350	induction	eliminate_narrow_bm8_avx2	mov    r15d,DWORD PTR [r13+rcx*1+0x8]	777447	0	0	0	0
+0xad355	induction	eliminate_narrow_bm8_avx2	mov    esi,DWORD PTR [r13+rcx*1+0xc]	777447	0	0	0	0
+0xad35a	induction	word	mov    ebx,r11d	777447	0	0	0	0
+0xad35d	induction	width	mov    ecx,r14d	779317	0	0	0	0
+0xad360	induction	width	shl    ecx,0x4	779317	0	0	0	0
+0xad363	induction	eliminate_narrow_bm8_avx2	mov    ebp,DWORD PTR [r13+rcx*1+0x8]	779317	0	0	0	0
+0xad368	induction	eliminate_narrow_bm8_avx2	mov    ecx,DWORD PTR [r13+rcx*1+0xc]	779317	0	0	0	0
+0xad36d	induction	word	mov    DWORD PTR [rsp+0xc],ecx	779317	0	0	0	0
+0xad371	induction	eliminate_narrow_bm8_avx2	mov    DWORD PTR [rsp+0x8],esi	779326	0	0	0	0
+0xad375	induction	eliminate_narrow_bm8_avx2	mov    r11,QWORD PTR [rsp+0x20]	2286440	0	0	0	0
+0xad37a	induction	eliminate_narrow_bm8_avx2	mov    r10b,0x1	2286440	0	0	0	0
+0xad37d	induction	eliminate_narrow_bm8_avx2	mov    rdx,QWORD PTR [rsp+0x18]	2286440	0	0	0	0
+0xad382	induction	eliminate_narrow_bm8_avx2	mov    rsi,QWORD PTR [rsp+0x10]	2286440	0	0	0	0
+0xad387	induction	eliminate_narrow_bm8_avx2	test   r12d,r12d	2286440	0	0	0	0
+0xad38a	induction	eliminate_narrow_bm8_avx2	je     ad3d7	2286440	2286440	1120	0	0
+0xad38c	induction	eliminate_narrow_bm8_avx2	test   al,al	2286207	0	0	0	0
+0xad38e	induction	eliminate_narrow_bm8_avx2	je     ad07b	2286207	2286207	1596	0	0
+0xad39f	induction	eliminate_narrow_bm8_avx2	mov    DWORD PTR [rsp],r10d	169337	0	0	0	0
+0xad3a3	induction	eliminate_narrow_bm8_avx2	mov    QWORD PTR [rsp+0x28],rdi	169337	0	0	0	0
+0xad3a8	induction	eliminate_narrow_bm8_avx2	lea    rdi,[rsp+0x48]	169337	0	0	0	0
+0xad3ad	induction	eliminate_narrow_bm8_avx2	mov    rsi,QWORD PTR [rsp+0x10]	169337	0	0	0	0
+0xad3b2	induction	eliminate_narrow_bm8_avx2	vzeroupper	169337	0	0	0	0
+0xad3b5	induction	eliminate_narrow_bm8_avx2	call   ad480	169337	0	0	0	0
+0xad3ba	induction	eliminate_narrow_bm8_avx2	mov    rdi,QWORD PTR [rsp+0x28]	169337	0	0	0	0
+0xad3bf	induction	eliminate_narrow_bm8_avx2	mov    esi,DWORD PTR [rsp+0x50]	169337	0	0	0	0
+0xad3c3	induction	eliminate_narrow_bm8_avx2	mov    r8,QWORD PTR [rsp+0x48]	169337	0	0	0	0
+0xad3c8	induction	eliminate_narrow_bm8_avx2	movzx  eax,BYTE PTR [rsp+0x54]	169337	0	0	0	0
+0xad3cd	induction	eliminate_narrow_bm8_avx2	jmp    ad1ef	169337	0	0	0	0
+0xad480	induction	put_cold_bm8	push   rbp	169337	0	0	0	0
+0xad481	induction	put_cold_bm8	push   r15	169337	0	0	0	0
+0xad483	induction	put_cold_bm8	push   r14	169337	0	0	0	0
+0xad485	induction	put_cold_bm8	push   r13	169337	0	0	0	0
+0xad487	induction	put_cold_bm8	push   r12	169337	0	0	0	0
+0xad489	induction	put_cold_bm8	push   rbx	169337	0	0	0	0
+0xad48a	induction	put_cold_bm8	sub    rsp,0x18	169337	0	0	0	0
+0xad48e	induction	put_cold_bm8	mov    eax,DWORD PTR [rsp+0x50]	169337	0	0	0	0
+0xad492	induction	put_cold_bm8	mov    r10d,r9d	169337	0	0	0	0
+0xad495	induction	put_cold_bm8	shr    r10d,0x13	169337	0	0	0	0
+0xad499	induction	put_cold_bm8	mov    r12d,r9d	169337	0	0	0	0
+0xad49c	induction	put_cold_bm8	and    r12d,0x7ffff	169337	0	0	0	0
+0xad4a3	induction	put_cold_bm8	cmp    r10d,0x1fff	169337	0	0	0	0
+0xad4aa	induction	put_cold_bm8	jne    ad4c4	169337	169337	8	0	0
+0xad4c4	induction	put_cold_bm8	mov    r11d,eax	169337	0	0	0	0
+0xad4c7	induction	put_cold_bm8	shr    r11d,0x13	169337	0	0	0	0
+0xad4cb	induction	put_cold_bm8	mov    r14d,eax	169337	0	0	0	0
+0xad4ce	induction	put_cold_bm8	and    r14d,0x7ffff	169337	0	0	0	0
+0xad4d5	induction	put_cold_bm8	cmp    r11d,0x1fff	169337	0	0	0	0
+0xad4dc	induction	put_cold_bm8	jne    ad4f6	169337	169337	101	0	0
+0xad4f6	induction	put_cold_bm8	mov    r15d,r10d	169337	0	0	0	0
+0xad4f9	induction	put_cold_bm8	mov    ebx,r11d	169337	0	0	0	0
+0xad4fc	induction	put_cold_bm8	lea    r10,[rbx+r15*1]	169337	0	0	0	0
+0xad500	induction	put_cold_bm8	mov    rax,r8	169337	0	0	0	0
+0xad503	induction	put_cold_bm8	sub    rax,0xfffffffffffffffc	169337	0	0	0	0
+0xad507	induction	put_cold_bm8	setb   r11b	169337	0	0	0	0
+0xad50b	induction	put_cold_bm8	cmp    r10,0x1fff	169337	0	0	0	0
+0xad512	induction	put_cold_bm8	setb   bpl	169337	0	0	0	0
+0xad516	induction	put_cold_bm8	cmovb  rax,r8	169337	0	0	0	0
+0xad51a	induction	put_cold_bm8	or     bpl,r11b	169337	0	0	0	0
+0xad51d	induction	put_cold_bm8	je     ad52c	169337	169337	0	0	0
+0xad51f	induction	put_cold_bm8	mov    r13,rax	169337	0	0	0	0
+0xad522	induction	put_cold_bm8	add    r13,r10	169337	0	0	0	0
+0xad525	induction	put_cold_bm8	jb     ad52c	169337	169337	0	0	0
+0xad527	induction	put_cold_bm8	cmp    r13,rcx	169337	0	0	0	0
+0xad52a	induction	put_cold_bm8	jbe    ad54c	169337	169337	1	0	0
+0xad53a	induction	put_cold_bm8	add    rsp,0x18	169337	0	0	0	0
+0xad53e	induction	put_cold_bm8	pop    rbx	169337	0	0	0	0
+0xad53f	induction	put_cold_bm8	pop    r12	169337	0	0	0	0
+0xad541	induction	put_cold_bm8	pop    r13	169337	0	0	0	0
+0xad543	induction	put_cold_bm8	pop    r14	169337	0	0	0	0
+0xad545	induction	put_cold_bm8	pop    r15	169337	0	0	0	0
+0xad547	induction	put_cold_bm8	pop    rbp	169337	0	0	0	0
+0xad548	induction	put_cold_bm8	vzeroupper	169337	0	0	0	0
+0xad54b	induction	put_cold_bm8	ret	169337	0	0	0	0
+0xad54c	induction	put_cold_bm8	cmp    rcx,r12	169337	0	0	0	0
+0xad54f	induction	put_cold_bm8	setb   r11b	169337	0	0	0	0
+0xad553	induction	put_cold_bm8	cmp    rcx,r14	169337	0	0	0	0
+0xad556	induction	put_cold_bm8	setb   bpl	169337	0	0	0	0
+0xad55a	induction	put_cold_bm8	or     bpl,r11b	169337	0	0	0	0
+0xad55d	induction	put_cold_bm8	lea    r11,[r15+r12*1]	169337	0	0	0	0
+0xad561	induction	put_cold_bm8	cmp    r11,rax	169337	0	0	0	0
+0xad564	induction	put_cold_bm8	seta   r11b	169337	0	0	0	0
+0xad568	induction	put_cold_bm8	test   bpl,bpl	169337	0	0	0	0
+0xad56b	induction	put_cold_bm8	jne    ad7af	169337	169337	0	0	0
+0xad571	induction	put_cold_bm8	test   r11b,r11b	169337	0	0	0	0
+0xad574	induction	put_cold_bm8	jne    ad7bb	169337	169337	0	0	0
+0xad57a	induction	put_cold_bm8	lea    r11,[rbx+r14*1]	169337	0	0	0	0
+0xad57e	induction	put_cold_bm8	cmp    r11,rax	169337	0	0	0	0
+0xad581	induction	put_cold_bm8	ja     ad7bb	169337	169337	2	0	0
+0xad587	induction	put_cold_bm8	cmp    rax,0x7ffff	169337	0	0	0	0
+0xad58d	induction	put_cold_bm8	ja     ad7bb	169337	169337	148	0	0
+0xad593	induction	put_cold_bm8	cmp    r10,0x1fff	169337	0	0	0	0
+0xad59a	induction	put_cold_bm8	jb     ad5a0	169337	169337	4	0	0
+0xad5a0	induction	put_cold_bm8	lea    rcx,[rsi+rax*1]	169337	0	0	0	0
+0xad5a4	induction	put_cold_bm8	lea    rdx,[rsi+r12*1]	169337	0	0	0	0
+0xad5a8	induction	put_cold_bm8	cmp    r15d,0x21	169337	0	0	0	0
+0xad5ac	induction	copy_avx2_no_memmove	jae    ad5ee	169337	169337	16049	0	0
+0xad5ae	induction	copy_avx2_no_memmove	vmovups ymm0,YMMWORD PTR [rdx]	51082	0	0	0	0
+0xad5b2	induction	copy_avx2_no_memmove	vmovups YMMWORD PTR [rcx],ymm0	51082	0	0	0	0
+0xad5b6	induction	put_cold_bm8	add    rcx,r15	51082	0	0	0	0
+0xad5b9	induction	put_cold_bm8	lea    rdx,[rsi+r14*1]	51082	0	0	0	0
+0xad5bd	induction	put_cold_bm8	cmp    ebx,0x21	51082	0	0	0	0
+0xad5c0	induction	copy_avx2_no_memmove	jb     ad776	51082	51082	0	0	0
+0xad5c6	induction	copy_avx2_no_memmove	lea    r9,[rbx-0x20]	94484	0	0	0	0
+0xad5ca	induction	copy_avx2_no_memmove	mov    r12,r9	94484	0	0	0	0
+0xad5cd	induction	copy_avx2_no_memmove	shr    r12,0x5	94484	0	0	0	0
+0xad5d1	induction	copy_avx2_no_memmove	inc    r12	94484	0	0	0	0
+0xad5d4	induction	copy_avx2_no_memmove	mov    r8d,r12d	94484	0	0	0	0
+0xad5d7	induction	copy_avx2_no_memmove	and    r8d,0x3	94484	0	0	0	0
+0xad5db	induction	copy_avx2_no_memmove	cmp    r9,0x60	94484	0	0	0	0
+0xad5df	induction	copy_avx2_no_memmove	jae    ad625	94484	94484	10850	0	0
+0xad5e1	induction	copy_avx2_no_memmove	mov    esi,0x20	77065	0	0	0	0
+0xad5e6	induction	copy_avx2_no_memmove	xor    r9d,r9d	77065	0	0	0	0
+0xad5e9	induction	copy_avx2_no_memmove	jmp    ad6a0	77065	0	0	0	0
+0xad5ee	induction	put_cold_bm8	mov    QWORD PTR [rsp+0x10],r13	118255	0	0	0	0
+0xad5f3	induction	copy_avx2_no_memmove	lea    r9,[r15-0x20]	118255	0	0	0	0
+0xad5f7	induction	copy_avx2_no_memmove	mov    r13,r9	118255	0	0	0	0
+0xad5fa	induction	copy_avx2_no_memmove	shr    r13,0x5	118255	0	0	0	0
+0xad5fe	induction	copy_avx2_no_memmove	inc    r13	118255	0	0	0	0
+0xad601	induction	copy_avx2_no_memmove	mov    r8d,r13d	118255	0	0	0	0
+0xad604	induction	copy_avx2_no_memmove	and    r8d,0x3	118255	0	0	0	0
+0xad608	induction	copy_avx2_no_memmove	cmp    r9,0x60	118255	0	0	0	0
+0xad60c	induction	copy_avx2_no_memmove	jae    ad6c9	118255	118255	12079	0	0
+0xad612	induction	copy_avx2_no_memmove	mov    r9d,0x20	95995	0	0	0	0
+0xad618	induction	copy_avx2_no_memmove	xor    r12d,r12d	95995	0	0	0	0
+0xad61b	induction	copy_avx2_no_memmove	mov    r13,QWORD PTR [rsp+0x10]	95995	0	0	0	0
+0xad620	induction	copy_avx2_no_memmove	jmp    ad740	95995	0	0	0	0
+0xad625	induction	copy_avx2_no_memmove	and    r12,0xfffffffffffffffc	17419	0	0	0	0
+0xad629	induction	copy_avx2_no_memmove	add    r15,rax	17419	0	0	0	0
+0xad62c	induction	copy_avx2_no_memmove	add    r15,rsi	17419	0	0	0	0
+0xad62f	induction	copy_avx2_no_memmove	add    r15,0x60	17419	0	0	0	0
+0xad633	induction	copy_avx2_no_memmove	lea    r11,[r14+rsi*1]	17419	0	0	0	0
+0xad637	induction	copy_avx2_no_memmove	add    r11,0x60	17419	0	0	0	0
+0xad63b	induction	copy_avx2_no_memmove	xor    r9d,r9d	17419	0	0	0	0
+0xad63e	induction	copy_avx2_no_memmove	xchg   ax,ax	17419	0	0	0	0
+0xad640	induction	copy_avx2_no_memmove	mov    rsi,r9	22489	0	0	0	0
+0xad643	induction	copy_avx2_no_memmove	vmovups ymm0,YMMWORD PTR [r11+r9*1-0x60]	22489	0	0	0	0
+0xad64a	induction	copy_avx2_no_memmove	vmovups YMMWORD PTR [r15+r9*1-0x60],ymm0	22489	0	0	0	0
+0xad651	induction	copy_avx2_no_memmove	vmovups ymm0,YMMWORD PTR [r11+r9*1-0x40]	22489	0	0	0	0
+0xad658	induction	copy_avx2_no_memmove	vmovups YMMWORD PTR [r15+r9*1-0x40],ymm0	22489	0	0	0	0
+0xad65f	induction	copy_avx2_no_memmove	vmovups ymm0,YMMWORD PTR [r11+r9*1-0x20]	22489	0	0	0	0
+0xad666	induction	copy_avx2_no_memmove	vmovups YMMWORD PTR [r15+r9*1-0x20],ymm0	22489	0	0	0	0
+0xad66d	induction	copy_avx2_no_memmove	vmovups ymm0,YMMWORD PTR [r11+r9*1]	22489	0	0	0	0
+0xad673	induction	copy_avx2_no_memmove	vmovups YMMWORD PTR [r15+r9*1],ymm0	22489	0	0	0	0
+0xad679	induction	copy_avx2_no_memmove	add    r9,0x80	22489	0	0	0	0
+0xad680	induction	copy_avx2_no_memmove	add    r12,0xfffffffffffffffc	22489	0	0	0	0
+0xad684	induction	copy_avx2_no_memmove	jne    ad640	22489	22489	3139	0	0
+0xad686	induction	copy_avx2_no_memmove	test   r8,r8	17419	0	0	0	0
+0xad689	induction	copy_avx2_no_memmove	je     ad6b8	17419	17419	4328	0	0
+0xad68b	induction	copy_avx2_no_memmove	add    rsi,0xa0	11047	0	0	0	0
+0xad692	induction	copy_avx2_no_memmove	data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]	11047	0	0	0	0
+0xad6a0	induction	copy_avx2_no_memmove	vmovups ymm0,YMMWORD PTR [rdx+r9*1]	133212	0	0	0	0
+0xad6a6	induction	copy_avx2_no_memmove	vmovups YMMWORD PTR [rcx+r9*1],ymm0	133212	0	0	0	0
+0xad6ac	induction	copy_avx2_no_memmove	mov    r9,rsi	133212	0	0	0	0
+0xad6af	induction	copy_avx2_no_memmove	add    rsi,0x20	133212	0	0	0	0
+0xad6b3	induction	copy_avx2_no_memmove	dec    r8	133212	0	0	0	0
+0xad6b6	induction	copy_avx2_no_memmove	jne    ad6a0	133212	133212	29104	0	0
+0xad6b8	induction	copy_avx2_no_memmove	vmovups ymm0,YMMWORD PTR [rdx+rbx*1-0x20]	94484	0	0	0	0
+0xad6be	induction	copy_avx2_no_memmove	vmovups YMMWORD PTR [rcx+rbx*1-0x20],ymm0	94484	0	0	0	0
+0xad6c4	induction	copy_avx2_no_memmove	jmp    ad77e	94484	0	0	0	0
+0xad6c9	induction	copy_avx2_no_memmove	and    r13,0xfffffffffffffffc	22260	0	0	0	0
+0xad6cd	induction	copy_avx2_no_memmove	lea    rbp,[rax+rsi*1]	22260	0	0	0	0
+0xad6d1	induction	copy_avx2_no_memmove	add    rbp,0x60	22260	0	0	0	0
+0xad6d5	induction	copy_avx2_no_memmove	lea    r11,[r12+rsi*1]	22260	0	0	0	0
+0xad6d9	induction	copy_avx2_no_memmove	add    r11,0x60	22260	0	0	0	0
+0xad6dd	induction	copy_avx2_no_memmove	xor    r12d,r12d	22260	0	0	0	0
+0xad6e0	induction	copy_avx2_no_memmove	mov    r9,r12	28043	0	0	0	0
+0xad6e3	induction	copy_avx2_no_memmove	vmovups ymm0,YMMWORD PTR [r11+r12*1-0x60]	28043	0	0	0	0
+0xad6ea	induction	copy_avx2_no_memmove	vmovups YMMWORD PTR [rbp+r12*1-0x60],ymm0	28043	0	0	0	0
+0xad6f1	induction	copy_avx2_no_memmove	vmovups ymm0,YMMWORD PTR [r11+r12*1-0x40]	28043	0	0	0	0
+0xad6f8	induction	copy_avx2_no_memmove	vmovups YMMWORD PTR [rbp+r12*1-0x40],ymm0	28043	0	0	0	0
+0xad6ff	induction	copy_avx2_no_memmove	vmovups ymm0,YMMWORD PTR [r11+r12*1-0x20]	28043	0	0	0	0
+0xad706	induction	copy_avx2_no_memmove	vmovups YMMWORD PTR [rbp+r12*1-0x20],ymm0	28043	0	0	0	0
+0xad70d	induction	copy_avx2_no_memmove	vmovups ymm0,YMMWORD PTR [r11+r12*1]	28043	0	0	0	0
+0xad713	induction	copy_avx2_no_memmove	vmovups YMMWORD PTR [rbp+r12*1+0x0],ymm0	28043	0	0	0	0
+0xad71a	induction	copy_avx2_no_memmove	add    r12,0x80	28043	0	0	0	0
+0xad721	induction	copy_avx2_no_memmove	add    r13,0xfffffffffffffffc	28043	0	0	0	0
+0xad725	induction	copy_avx2_no_memmove	jne    ad6e0	28043	28043	4315	0	0
+0xad727	induction	copy_avx2_no_memmove	test   r8,r8	22260	0	0	0	0
+0xad72a	induction	copy_avx2_no_memmove	mov    r13,QWORD PTR [rsp+0x10]	22260	0	0	0	0
+0xad72f	induction	copy_avx2_no_memmove	je     ad758	22260	22260	3892	0	0
+0xad731	induction	copy_avx2_no_memmove	add    r9,0xa0	14405	0	0	0	0
+0xad738	induction	copy_avx2_no_memmove	nop    DWORD PTR [rax+rax*1+0x0]	14405	0	0	0	0
+0xad740	induction	copy_avx2_no_memmove	vmovups ymm0,YMMWORD PTR [rdx+r12*1]	163943	0	0	0	0
+0xad746	induction	copy_avx2_no_memmove	vmovups YMMWORD PTR [rcx+r12*1],ymm0	163943	0	0	0	0
+0xad74c	induction	copy_avx2_no_memmove	mov    r12,r9	163943	0	0	0	0
+0xad74f	induction	copy_avx2_no_memmove	add    r9,0x20	163943	0	0	0	0
+0xad753	induction	copy_avx2_no_memmove	dec    r8	163943	0	0	0	0
+0xad756	induction	copy_avx2_no_memmove	jne    ad740	163943	163943	29849	0	0
+0xad758	induction	copy_avx2_no_memmove	vmovups ymm0,YMMWORD PTR [rdx+r15*1-0x20]	118255	0	0	0	0
+0xad75f	induction	copy_avx2_no_memmove	vmovups YMMWORD PTR [rcx+r15*1-0x20],ymm0	118255	0	0	0	0
+0xad766	induction	put_cold_bm8	add    rcx,r15	118255	0	0	0	0
+0xad769	induction	put_cold_bm8	lea    rdx,[rsi+r14*1]	118255	0	0	0	0
+0xad76d	induction	copy_avx2_no_memmove	cmp    ebx,0x21	118255	0	0	0	0
+0xad770	induction	copy_avx2_no_memmove	jae    ad5c6	118255	118255	21389	0	0
+0xad776	induction	copy_avx2_no_memmove	vmovups ymm0,YMMWORD PTR [rdx]	74853	0	0	0	0
+0xad77a	induction	copy_avx2_no_memmove	vmovups YMMWORD PTR [rcx],ymm0	74853	0	0	0	0
+0xad77e	induction	put_cold_bm8	cmp    r10,0x1fff	169337	0	0	0	0
+0xad785	induction	put_cold_bm8	mov    ecx,0x1fff	169337	0	0	0	0
+0xad78a	induction	put_cold_bm8	cmovb  rcx,r10	169337	0	0	0	0
+0xad78e	induction	put_cold_bm8	shl    ecx,0x13	169337	0	0	0	0
+0xad791	induction	put_cold_bm8	or     eax,ecx	169337	0	0	0	0
+0xad793	induction	put_cold_bm8	mov    DWORD PTR [rdi+0x8],eax	169337	0	0	0	0
+0xad796	induction	put_cold_bm8	mov    QWORD PTR [rdi],r13	169337	0	0	0	0
+0xad799	induction	put_cold_bm8	mov    BYTE PTR [rdi+0xc],0x0	169337	0	0	0	0
+0xad79d	induction	put_cold_bm8	jmp    ad53a	169337	0	0	0	0
+0xadba0	induction	inverse	inc    r9	15040	0	0	0	0
+0xadba3	induction	inverse	mov    QWORD PTR [rdi+0x20],r9	15040	0	0	0	0
+0xadba7	induction	inverse	test   r15,r15	15040	0	0	0	0
+0xadbaa	induction	inverse	mov    QWORD PTR [rsp+0x48],r9	15040	0	0	0	0
+0xadbaf	induction	inverse	je     adc80	15040	15040	21	0	0
+0xadbb5	induction	after	xor    r9d,r9d	15040	0	0	0	0
+0xadbb8	induction	after	cmp    rbx,0x8	15040	0	0	0	0
+0xadbbc	induction	after	jb     adc10	15040	15040	27	0	0
+0xadbbe	induction	after	mov    r11,r15	15040	0	0	0	0
+0xadbc1	induction	after	jmp    adbd9	15040	0	0	0	0
+0xadbd0	induction	after	sub    r11,r14	181688	0	0	0	0
+0xadbd3	induction	after	cmp    r11,0x1	181688	0	0	0	0
+0xadbd7	induction	after	jbe    adc10	181688	181688	15843	0	0
+0xadbd9	induction	after	mov    r14,r11	181688	0	0	0	0
+0xadbdc	induction	after	shr    r14,1	181688	0	0	0	0
+0xadbdf	induction	after	lea    r15,[r9+r14*1]	181688	0	0	0	0
+0xadbe3	induction	inverse	lea    r10,[r15*4+0x0]	181688	0	0	0	0
+0xadbeb	induction	row	lea    r13,[r15*4+0x3]	181688	0	0	0	0
+0xadbf3	induction	row	cmp    r13,rbx	181688	0	0	0	0
+0xadbf6	induction	row	jae    aded2	181688	181688	23	0	0
+0xadbfc	induction	after	cmp    DWORD PTR [r12+r10*4+0x4],esi	181688	0	0	0	0
+0xadc01	induction	after	ja     adbd0	181688	181688	83943	0	0
+0xadc03	induction	after	mov    r9,r15	86964	0	0	0	0
+0xadc06	induction	after	jmp    adbd0	86964	0	0	0	0
+0xadc10	induction	inverse	lea    r10,[r9*4+0x0]	15040	0	0	0	0
+0xadc18	induction	row	lea    r11,[r9*4+0x3]	15040	0	0	0	0
+0xadc20	induction	row	cmp    r11,rbx	15040	0	0	0	0
+0xadc23	induction	row	jae    aded2	15040	15040	93	0	0
+0xadc29	induction	after	xor    r11d,r11d	15040	0	0	0	0
+0xadc2c	induction	after	cmp    DWORD PTR [r12+r10*4+0x4],esi	15040	0	0	0	0
+0xadc31	induction	after	setbe  r11b	15040	0	0	0	0
+0xadc35	induction	inverse	add    r9,r11	15040	0	0	0	0
+0xadc38	induction	inverse	je     adca0	15040	15040	119	0	0
+0xadc3a	induction	inverse	lea    r10,[r9*4+0x0]	14997	0	0	0	0
+0xadc42	induction	row	lea    r11,[r9*4-0x1]	14997	0	0	0	0
+0xadc4a	induction	row	cmp    r11,rbx	14997	0	0	0	0
+0xadc4d	induction	row	mov    r15,QWORD PTR [rsp+0x10]	14997	0	0	0	0
+0xadc52	induction	row	jae    adefe	14997	14997	1	0	0
+0xadc58	induction	inverse	mov    r14d,DWORD PTR [r12+r10*4-0x4]	14997	0	0	0	0
+0xadc5d	induction	inverse	mov    r13d,esi	14997	0	0	0	0
+0xadc60	induction	inverse	sub    r13d,DWORD PTR [r12+r10*4-0xc]	14997	0	0	0	0
+0xadc65	induction	inverse	sub    r14d,r13d	14997	0	0	0	0
+0xadc68	induction	inverse	jbe    adc83	14997	14997	1075	0	0
+0xadc6a	induction	inverse	cmp    r14d,edx	14081	0	0	0	0
+0xadc6d	induction	inverse	cmovae r14d,edx	14081	0	0	0	0
+0xadc71	induction	inverse	add    r13d,DWORD PTR [r12+r10*4-0x8]	14081	0	0	0	0
+0xadc76	induction	inverse	mov    r9b,0x1	14081	0	0	0	0
+0xadc79	induction	inverse	jmp    adcf4	14081	0	0	0	0
+0xadcf4	induction	inverse	test   r14d,r14d	15040	0	0	0	0
+0xadcf7	induction	inverse	je     adeba	15040	15040	17	0	0
+0xadcfd	induction	inverse	sub    edx,r14d	15040	0	0	0	0
+0xadd00	induction	inverse	jbe    add2c	15040	15040	783	0	0
+0xadd2c	induction	inverse	test   r9b,r9b	15040	0	0	0	0
+0xadd2f	induction	inverse	mov    rdx,QWORD PTR [rsp+0x8]	15040	0	0	0	0
+0xadd34	induction	inverse	je     add50	15040	15040	23	0	0
+0xadd36	induction	inverse	test   r8d,r8d	14081	0	0	0	0
+0xadd39	induction	inverse	jne    ade4a	14081	14081	495	0	0
+0xadd3f	induction	inverse	inc    eax	12591	0	0	0	0
+0xadd41	induction	inverse	jmp    ade72	12591	0	0	0	0
+0xade72	induction	inverse	mov    esi,r13d	13267	0	0	0	0
+0xade75	induction	inverse	mov    edx,r14d	13267	0	0	0	0
+0xade78	induction	inverse	mov    r9,QWORD PTR [rsp+0x48]	13267	0	0	0	0
+0xade7d	induction	inverse	cmp    r9,0x400	13267	0	0	0	0
+0xade84	induction	inverse	jne    adba0	13267	13267	552	0	0
