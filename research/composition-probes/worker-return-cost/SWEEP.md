@@ -66,3 +66,13 @@ FIFO at physical aggregate service by scaling per-block median CPU shapes
 from the VM, charging the final block, caller and residual. Use x1 to
 normalize, check x4, vary scanner service, task dispersion and reader cost.
 These conditional projections cannot establish a physical speedup.
+
+### Preflight correction, before any oracle calls
+
+219218abd compiled a path returning raw output for stock late unrle.
+Code inspection found that it would bypass the spent-walk retry asserted
+by settled_ranks_build_again_after_a_spent_walk. Keep the original graph
+and destination pristine, call the existing PageSettlement::complete on
+a private raw vector, use only successful results, and fall back to the
+entire original walk otherwise. This pays full raw staging, the ordinary
+quartet/CRC check and an output copy. Use this revision for all calls.

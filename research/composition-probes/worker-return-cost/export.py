@@ -64,9 +64,17 @@ if __name__ == "__main__":
                "crate::open::sweep::PLACE.set(Some(place));")
         inject(src/"open.rs", "fn run_ranks", "let mut out = take(n);", """
         if settle {
-            if let Some(raw) = sweep::oracle(self, stats.retained, mark as usize, bits, n) {
-                out.clear();
-                out.extend_from_slice(&raw);
-                return Some((out, None));
+            if let Some(mut raw) = sweep::oracle(self, stats.retained, mark as usize, bits, n) {
+                if let Some(crc) = out_tail_tour::settle_oracle(&mut raw, n, rle_runs, k) {
+                    out.clear();
+                    out.extend_from_slice(&raw);
+                    return Some((out, Some(crc)));
+                }
             }
         }""", after=True)
+        with (src/"open/out_tail_tour.rs").open("a") as f:
+            f.write("""
+pub(super) fn settle_oracle(out: &mut Vec<u8>, n: usize, runs: &mut Vec<Run>, k: Kernels) -> Option<u32> {
+    PageSettlement::<true>::new(k, runs).complete(out, n, n)
+}
+""")

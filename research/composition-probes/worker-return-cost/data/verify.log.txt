@@ -1,0 +1,14 @@
+/tmp/check/control-D/release/examples/reader 1a13598f6b87347ba6390961aee0490922deb674cc8a7b4a735cada6adc018ba
+/tmp/check/sweep-D/release/examples/reader 27dff39b427e6f1686db68344b6bb2980206ac1296e0070e3f0bdd5d0dd1408e
+/tmp/check/control-J/release/examples/reader 456d4e4a629e95741fd3ae218bc4cb589653374cff5d8e7dfa290a2096b69149
+/tmp/check/sweep-J/release/examples/reader 1d2928d902cc09ce79dbd62c61af7a14b878dd2e960946f87b751d9d9dea4368
+verified wikidata
+verified wikidata-x4
+verified wikidata-h06
+verified text
+verified runs
+verified pattern
+verified records
+verified random
+verified onebyte
+79 cases, 54 errors, four executables
