@@ -105,6 +105,14 @@ and Segmented block and row totals partition every measured cell. No Cells
 admission or XOR construction occurred in this census. Scheduling can change
 the direct-output count.
 
+A [second build and count](repeat.json) reproduced every construction,
+fallback and edit total. Direct-to-destination blocks changed from 145 to
+169 of 932 on x4, 44 to 56 of 350 on c02 and 76 to 60 of 387 on c05.
+The instrumentation can perturb scheduling. Treat placement as a per-run
+observation. Do not put a deterministic direct fraction into the model.
+The matched Callgrind sweep deltas repeated exactly despite a different
+binary digest. The receipt lists every changed JSON field and both hashes.
+
 | Input and route | Open blocks | Retained rows | Actual thick strips | Bands | Sealed LONG tags | After edit | T-vector rows at n ≥ 65,536 |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | x1 one | 233 | 26,567,581 | 755,021 | 827,858 | 1,708,133 | — | 0 |
@@ -158,8 +166,9 @@ Eight of eight fast. Equal-weight signed bias −9.02%, mean absolute error
 four APIs are two file draws. The contrast between one and whole suggests
 examining worker imbalance and first touch alongside the fallback path.
 For example, at unchanged 9.64-way occupancy the c02 whole error is
-equivalent to 150.02 missing CPU ms. At unchanged CPU demand the observed
-wall would imply 7.65 effective processors. The same two scenarios for c05
+equivalent to 150.02 [143.10, 151.46] missing CPU ms. At unchanged CPU
+demand the observed wall would imply 7.65 [7.64, 7.73] effective processors.
+Both ranges vary only the observed wall across its original interval. The same two scenarios for c05
 give 29.38 CPU ms or 9.18 processors. Those are alternatives for sizing the
 measurement, not additive costs or measured occupancy on the December files.
 
@@ -260,7 +269,9 @@ Leave streaming qualification and any other queued work independent.
 
 The 10 GB/s x4 budget is 83.88 ms against 103.97 ms for whole. At observed
 parallelism the gap costs about 194 CPU ms. Even the full user cost of any
-one stage is smaller. `screen` uses each stage's measured CPU time times its
+one stage is smaller. Together the top five represent 658.60 user CPU ms.
+A 10% cut across all five at fixed mix would save 6.83 wall ms, leaving
+about 13.26 ms to find. `screen` uses each stage's measured CPU time times its
 retiring-slot fraction, i.e. the service time at full retirement occupancy
 with the same number of retired slots and clock. Kernel work is already
 included in the top-down samples. Leave unresolved, libc, driver, overhead
