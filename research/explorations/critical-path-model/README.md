@@ -37,6 +37,19 @@ in-memory workers came out too slow, and it may be why refused blocks gain more 
 
 **Next:** measure how processor time a stage carries over between files and worker counts (`service-cost-transfer`), before any change to the scheduling rules.
 
+## #4233's forecast, after the event
+
+A hindcast (`hindcast_4233.py`): the walls were known, nothing is fitted to them and no frozen prediction changes. #4233 forecast 26.5 to 29.5 ms on Wikidata
+with 215 to 228 ms of processor time. It measured 33.9 and 259 ([readback](../../composition-probes/stream-critpath/readback/README.md)).
+
+- **On that forecast's own terms, the miss is mostly work.** The wall was 21% over: 17% more processor time, and 7.65 cores busy where the forecast implied 7.91. Work is 82% of the miss.
+- **The replay does not rescue it.** #4233 schedules blocks as the in-memory reader does. Given its measured processor time on x4, with its own limits, the replay says 100 ms
+  where 122.7 was measured. If the caller's copying and hashing are charged to the caller alone it says 108 to 136, which looks like an explanation and is not one:
+  the lent arm copies nothing, and took 125.0 ms where the replay says 94 to 98.
+- **So about 22% to 25% of the lent arm's wall is waiting, or work in the wrong place, that the replay lacks.** One known difference is that the qualification hashes every byte
+  on the calling thread and the model's own timed calls do not. On 0.5.38's lent in-memory reader that costs [10 ms of 108](../../composition-probes/inmem-lifecycle-consolidation/results/gap.md),
+  less than half of this; timing a process's first call rather than a later one costs nothing there. The replay should not be used to forecast a qualification's wall until that difference is measured.
+
 ## What the bias was
 
 Found in evidence already held, with the published stage prices and nothing refitted:

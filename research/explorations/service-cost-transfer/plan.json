@@ -1,0 +1,20 @@
+{
+ "about": "The service-cost run (README.md). Known files may be fitted to; held-out files are timed only after predictions.json is written. text8 is eight copies of the benchmark's text, whose blocks all leave the priced path: reported, never in the verdict.",
+ "release": "v0.5.42",
+ "commit": "139e39d32f452fc86df4fcc0b93f2b9b2301da32",
+ "rounds": {"time": 5, "stages": 3},
+ "calls": {"1": 2, "2": 3, "4": 4, "10": 6, "20": 6},
+ "contracts": ["stream", "memory", "whole"],
+ "threads": [1, 2, 4, 10, 20],
+ "known": ["x4", "c00", "c02", "c03", "c04", "c05"],
+ "held_out": ["c01", "c06", "c07"],
+ "apart": ["text8"],
+ "stages": {"hz": 4000, "passes": ["clock", "core"], "cells": [["whole", 10], ["memory", 10], ["stream", 10], ["memory", 2]], "files": ["x4", "c02", "c05"]},
+ "limits": {"mean_abs_pct": 3.0, "worst_pct": 6.0},
+ "drift_pct": 2.0,
+ "text": {"sha256": "dfdb0c7c4c1fc17ec6f317c4be87aba1cfbc9aa3fc25a6ef81779f56e13b034c", "copies": 8},
+ "files": {
+  "c07": {"chunk": "prefix/wikidata-20261214/c07.bin", "sha256": "4c9a583a46d444cba4863f01dcf06827298c60642269f24091cf87c1aa2a3927", "out": 322200000},
+  "text8": {"sha256": "7f026a3c658551e0c49cbe227f0722800e21eb6ac16b639ee2b70809211483eb", "out": 127002912}
+ }
+}
