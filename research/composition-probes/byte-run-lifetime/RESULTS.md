@@ -178,3 +178,33 @@ expansion plus the remaining input fits too. The scalar-only path starts
 at zero and the NEON tail is shorter. No kernel changes. The patch
 addresses this cause of growth only. It can request more space even
 for an exactly fitting result.
+
+## Separate R trial
+
+[R prices](NEXT.md) preceded [the patch](R.patch). Same S switch on
+a distinct build, [all rows](results/R.csv) and [scores](results/R.txt).
+Eight fresh pairs per layout on x1. Three pairs per extra input.
+This trial re-runs controls. Never pool these with the original screen.
+
+| Layout | First | Later vs decode [95%] | Four calls [95%] | Later R/S [95%] | Later R/reader [95%] |
+|---|---:|---|---|---|---|
+| D | 1.072 | 0.698 [0.574, 0.838] | 0.774 [0.656, 0.913] | 0.998 [0.850, 1.185] | 1.035 [0.920, 1.171] |
+| J | 1.102 | 0.922 [0.745, 1.134] | 0.983 [0.849, 1.142] | 1.078 [0.867, 1.294] | 1.142 [1.031, 1.271] |
+
+**R fails later, batch and reader criteria.** J misses the 0.96–1.03
+R/S forecast. In this separate repeat S/base itself is 0.700 and
+0.855 later, with J upper 1.003. Memory effects reproduce more closely
+than speed ratios. R has 28% as many process minor faults as release
+in both layouts. Median peak RSS is 219.7 vs 218.6 MiB. Reserved capacity
+after reuse increases from 230,402,048 to 255,420,196 bytes on x1.
+Smaller RSS differences conceal real address-space costs.
+
+The predicted r4 gain over S changes sign across layouts (0.905 and
+1.092). R/base on J flags text 1.118, r4 1.349 and r20 1.307. No
+slowdown flags on D. See the complete cells for wide intervals.
+The [verification](results/verify-R.txt) includes the two independent
+dump windows, the same 158 structured and truncation cases and 4,096
+mutations. R passed all the [272 MiB](results/Rlimit.csv) and
+[288 MiB](results/Rarena.csv) trials. The release failed in both
+288 MiB controls again. Those successes do not test all later scratch
+allocations under a speculative reservation.
