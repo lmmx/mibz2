@@ -1,0 +1,25 @@
+wall 103.97 ms, 1002.0 core ms; 5% of wall needs 62.2 core ms
+if it were free                                                    core ms wall ms  share  GB/s
+rank front and pass 1, user                                           38.7   3.24   3.1%  8.33
+induction, user                                                      118.1   9.87   9.5%  8.91
+wiring, user                                                          97.3   8.13   7.8%  8.75
+  literal bands only, by rows (81.6%)                                 79.4   6.64   6.4%  8.62
+chase, user                                                          138.7  11.60  11.2%  9.08
+spelling, user                                                       167.6  14.01  13.5%  9.32
+CRC and RLE1, user                                                    47.9   4.01   3.9%  8.39
+kernel time in chase and spelling                                    210.7  17.61  16.9%  9.71
+
+204785 output pages: 1029 ns of that kernel time a page
+2 MiB pages: zeroing stays, the trap does not; spelling may find the zeroed lines gone from L2/L3
+  zeroing at 6 GB/s a core, 0 ns more a 64-byte line later            70.9   5.92   5.7%  8.55
+  zeroing at 6 GB/s a core, 3 ns more a 64-byte line later            31.5   2.64   2.5%  8.28
+  zeroing at 6 GB/s a core, 6 ns more a 64-byte line later            -7.8  -0.65  -0.6%  8.02
+  zeroing at 8 GB/s a core, 0 ns more a 64-byte line later           105.8   8.84   8.5%  8.82
+  zeroing at 8 GB/s a core, 3 ns more a 64-byte line later            66.5   5.56   5.3%  8.52
+  zeroing at 8 GB/s a core, 6 ns more a 64-byte line later            27.2   2.27   2.2%  8.25
+  zeroing at 12 GB/s a core, 0 ns more a 64-byte line later          140.8  11.77  11.3%  9.10
+  zeroing at 12 GB/s a core, 3 ns more a 64-byte line later          101.4   8.48   8.2%  8.78
+  zeroing at 12 GB/s a core, 6 ns more a 64-byte line later           62.1   5.19   5.0%  8.49
+  zeroing at 20 GB/s a core, 0 ns more a 64-byte line later          168.7  14.10  13.6%  9.33
+  zeroing at 20 GB/s a core, 3 ns more a 64-byte line later          129.4  10.82  10.4%  9.00
+  zeroing at 20 GB/s a core, 6 ns more a 64-byte line later           90.1   7.53   7.2%  8.70
