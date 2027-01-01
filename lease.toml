@@ -1,0 +1,13 @@
+id = "decoder-composition--inmem-lent-delivery"
+holder = "claude-code"
+instance = "3b61994449939cc4"
+session = "decd4b9c8a49"
+claimed_at = "2027-01-01T12:51:17+00:00"
+expires = "2027-01-01T18:51:17+00:00"
+owned_paths = ["research/composition-probes/inmem-lent-delivery/"]
+mechanisms = ["par-fused-joined-front"]
+programmes = ["decoder-composition"]
+question = "Do the in-memory pool's joined front end and single worker generation, repaired, cut public lent-reader wall time on the i9 within memory and breadth guards?"
+checkpoint = "claude/project-thread-2lliob"
+base = "5b03ed96acd79f3eb50d9d05d9e1272ac6e4de6a"
+released = false
