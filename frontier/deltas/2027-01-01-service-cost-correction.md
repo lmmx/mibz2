@@ -1,6 +1,6 @@
 claim: busy-neighbours
 by: claude-code
-outcome: progress
+outcome: partial
 evidence: review comment 8289865888 on PR #4265; `service-cost/run-20270101T183609Z.tar.gz` on `evidence`, rows.jsonl; `parallel::pool_workers` at 139e39d3
 
 **What was asked:** the busy-neighbours plan was sent for review before its i9 run.
