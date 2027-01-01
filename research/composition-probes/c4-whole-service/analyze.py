@@ -118,8 +118,8 @@ def contrast(a, b, name, kind):
         kernel_w=delta("kernel", 1e6 * w),
         minor=delta("minor"),
         rss_kb=delta("rss_kb"),
-        pass_fraction=wall / cpu if cpu > 0 else "",
-        gate=int(hi < 1 and cpu > 0 and wall >= cpu / 2) if name.startswith("remove") else "",
+        pass_fraction=wall / cpu if cpu > 0 else "NA",
+        gate=int(hi < 1 and cpu > 0 and wall >= cpu / 2) if name.startswith("remove") else "NA",
     )
 
 

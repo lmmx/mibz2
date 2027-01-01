@@ -1,0 +1,13 @@
+stock tree 878129cedef0003c34fadfe8dcb192537879f1b4f1be62d983b7c7ae183b9e67 files 251 changed examples/c4probe.rs unsafe lines unchanged
+stock D dc3452a7c3edc5f0bb350edaf71c2064ca0673249942ea13df6fd0945bf88a0c
+stock J fb19d2fbda78c98c8614461e319fd32ba63dc4cf573127bfb47941db8c37dfa9
+diagnostic tree 016f40bafca4709ae30ac4561ddf92bf0fa710229c2dff1d2135d9a218e1912c files 252 changed examples/c4probe.rs,src/exposure.rs,src/joined/front.rs,src/lib.rs,src/open/out_tail_tour/program.rs,src/open/out_tail_tour.rs,src/open.rs,src/placed/contiguous/budget.rs,src/placed/contiguous.rs unsafe lines unchanged
+diagnostic D 80c08d43c729848bcde2ecb66fe8b62b0f47e5531bf5bb10c161edf66a04f7cf
+diagnostic J 0ad8f0a2a8f79e8bba25c2baa20fab25cdaa5a29e26c00a08b38bd0b5dd6fce6
+census tree b5c2a6d183eb6a71334e296e62428e74dcbbcfb5fad013602370f56fc40233e5 files 252 changed examples/c4probe.rs,src/open/census.rs,src/open.rs,src/placed/contiguous.rs unsafe lines unchanged
+census D 9cadf2d28bc89badf4c3af28143f070c5a6953c2714517172c85414223257f28
+census J 1160f33e704c45c8f1d3c70b612ee4ec7e1c70f4187d035d6c185d3cf790e15f
+dose tree 35ad11038d2ddb248915b5260afb407e4e191208e9b5dba7ceb5a0ee6afd0b1e files 252 changed examples/c4probe.rs,src/exposure.rs,src/joined/front.rs,src/lib.rs,src/open/out_tail_tour/program.rs,src/open/out_tail_tour.rs,src/open.rs,src/placed/contiguous/budget.rs,src/placed/contiguous.rs unsafe lines unchanged
+dose D acfa32cc38d2718a9216a49215f7576c08b0c8a14e12aa7dbaadc9c4f12d3b29
+dose J 35150536e4ea0982a4f948835466d89c5879058c4cc42023085613be2d4664c5
+Exact sources under 139e39d32f452fc86df4fcc0b93f2b9b2301da32 with the same required vector and CRC families

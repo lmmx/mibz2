@@ -111,6 +111,8 @@ def allocate(b, g, shape):
         weights = series(k)
         if k == "front":
             weights = [x["front"] if x["rank_path"] else x["plan"] for x in b]
+        if shape == "joined" and k in ("front", "rank"):
+            weights = [x["front"] + x["rank"] if x["rank_path"] else x["plan"] for x in b]
         if shape == "structural":
             weights = m if k != "front" else size
         factors[k] = split(COST[k], weights)
@@ -124,7 +126,7 @@ def allocate(b, g, shape):
     factors["fallback"] = split(
         COST["fallback"], [x["size"] if not x["rank_path"] else 0 for x in b]
     )
-    factors["rest"] = split(COST["rest"], series("total") if shape == "vm" else size)
+    factors["rest"] = split(COST["rest"], series("total") if shape != "structural" else size)
     savings = [get(i, "m") - get(i, "roots") for i in range(n)]
     factors["old"] = split(GIFT, savings)
     factors["save"] = [s / m[i] if m[i] else 0 for i, s in enumerate(savings)]
@@ -206,7 +208,7 @@ def forecasts(g):
     for phase in ("main", "over"):
         for l in "DJ":
             b = blocks(phase, l)
-            for shape in ("vm", "structural"):
+            for shape in ("vm", "structural", "joined"):
                 z = allocate(b, g, shape)
                 base = run([task(x, "base") for x in z], W)
                 assert isclose(base.work + S["magic_scan"]["cpu_ms"], CPU, rel_tol=1e-12)
@@ -242,6 +244,8 @@ def forecasts(g):
                         peak=calc.peak,
                         last=calc.last,
                         baseline_residual=WALL - base.wall,
+                        after_scan=WALL - base.wall - S["magic_scan"]["cpu_ms"] / W,
+                        compatible=int(WALL - base.wall >= S["magic_scan"]["cpu_ms"] / W),
                     )
 
 
@@ -266,10 +270,26 @@ def main():
     print(
         "savings ranges across W4/W10 VM-derived weights and alternative shape, calibrated to physical W10"
     )
+    for r in table:
+        if r["case"] == "base":
+            print(
+                "baseline test",
+                r["phase"],
+                r["layout"],
+                r["shape"],
+                "residual after minimum scan",
+                round(r["after_scan"], 4),
+                "compatible",
+                r["compatible"],
+            )
+    print(
+        "Summary ranges use compatible baselines only. forecast.tsv also keeps incompatible ones."
+    )
     print("case cycles gross core_ms, naive/10, replay min:max, adjusted min:max, GB/s min:max")
     for case, j in [(s, 0) for s in SCENARIOS] + [("pack", k) for k in range(1, 9)]:
         rs = [r for r in table if r["case"] == case and r["cycles"] == j]
-        assert len(rs) == 8
+        assert len(rs) == 12
+        rs = [r for r in rs if r["compatible"]]
         x = rs[0]
 
         def span(k):
