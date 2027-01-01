@@ -71,6 +71,7 @@ import ".just/critical-path-i9.just"
 import ".just/service-cost-i9.just"
 import ".just/wait-reasons-i9.just"
 import ".just/busy-neighbours-i9.just"
+import ".just/cache-or-traffic-i9.just"
 
 default: clippy
 
