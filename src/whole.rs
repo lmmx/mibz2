@@ -57,10 +57,19 @@ impl Shape {
     /// copier); at most 16 MiB of blocks shared with the copiers (the order of the decoder's
     /// own 12 MiB `READY_BYTES`, and inside the i9's 20 MiB L3); and [`copiers`] copiers
     pub(crate) fn for_input(input_len: usize) -> Self {
+        Self::for_input_threads(input_len, usize::MAX)
+    }
+
+    pub(crate) fn for_input_threads(input_len: usize, threads: usize) -> Self {
+        let avail = std::thread::available_parallelism().map_or(1, |n| n.get());
         Shape {
             first: input_len.saturating_mul(4).max(1 << 20),
             piece: 1 << 20,
-            copiers: copiers(std::thread::available_parallelism().map_or(1, |n| n.get())),
+            copiers: if threads <= 1 {
+                0
+            } else {
+                copiers(avail).min(threads)
+            },
             inflight: 16 << 20,
         }
     }
@@ -97,10 +106,25 @@ fn place(piece: Piece<'_>) -> Option<Vec<u8>> {
     Arc::into_inner(b)
 }
 
+/// The block crossing an epoch's end
+enum Carry {
+    Expanded(Arc<Vec<u8>>, usize),
+    Deferred(crate::rle::DeferredRle),
+}
+
+impl Carry {
+    fn remaining(&self) -> usize {
+        match self {
+            Carry::Expanded(b, at) => b.len().saturating_sub(*at),
+            Carry::Deferred(d) => d.remaining(),
+        }
+    }
+}
+
 /// The assembly's state across epochs
 struct Asm {
-    /// the block crossing an epoch's end, and how much of it is written
-    carry: Option<(Arc<Vec<u8>>, usize)>,
+    /// the block crossing an epoch's end
+    carry: Option<Carry>,
     /// buffers whose blocks are written, to give back to the decoder
     free: Vec<Vec<u8>>,
     /// bytes of the blocks not yet given back (carried, or shared with copiers)
@@ -119,9 +143,22 @@ impl Asm {
 /// The blocks, in order, as `next(spent)` yields them (`spent` is a block this returned
 /// before, given back for reuse, or an empty `Vec`), assembled into one `Vec`. `None` ends the
 /// output; an error ends it and is returned, with no bytes.
+#[cfg(test)]
 pub(crate) fn assemble(
     shape: Shape,
     mut next: impl FnMut(Vec<u8>) -> Option<Result<Vec<u8>, Error>>,
+) -> Result<Vec<u8>, Error> {
+    assemble_output(shape, |spent| {
+        next(spent).map(|r| r.map(crate::BlockOutput::Expanded))
+    })
+}
+
+/// Like [`assemble`], accepting [`crate::BlockOutput`] so CRC-verified high-expansion blocks
+/// expand straight into the output's spare capacity with exact-size reservation and no
+/// intermediate 10-46 MiB allocation.
+pub(crate) fn assemble_output(
+    shape: Shape,
+    mut next: impl FnMut(Vec<u8>) -> Option<Result<crate::BlockOutput, Error>>,
 ) -> Result<Vec<u8>, Error> {
     let mut out: Vec<u8> = Vec::new();
     let mut a = Asm {
@@ -132,10 +169,14 @@ pub(crate) fn assemble(
     };
     loop {
         // (an epoch ends full, len == capacity, or at the end of the output)
-        let want = if out.capacity() == 0 {
+        let base_want = if out.capacity() == 0 {
             shape.first.max(1)
         } else {
             out.capacity()
+        };
+        let want = match &a.carry {
+            Some(c) => base_want.max(c.remaining()),
+            None => base_want,
         };
         out.reserve(want);
         let len = out.len();
@@ -145,11 +186,12 @@ pub(crate) fn assemble(
         // allocation, has been written: it carves destinations from the start of that spare
         // capacity in order with no gap (`split_at_mut` of the unwritten rest), adding each
         // carved length to `n` (`n` is the length of the carved prefix); each carved
-        // destination is written in full, by the reader (`place` inline, or the head of a
-        // block crossing the epoch's end) or by a copier (`place`), and every copier has been
-        // joined by `fill_epoch`'s scope before it returns, so no write is outstanding and no
-        // borrow of the spare capacity remains. So `n <= capacity - len`, and the elements
-        // `len..len + n` are initialised.
+        // destination is written in full, by the reader (`place` inline, `expand_into_uninit`
+        // for a deferred high-expansion block, or the head of a block crossing the epoch's
+        // end) or by a copier (`place`), and every copier has been joined by `fill_epoch`'s
+        // scope before it returns, so no write is outstanding and no borrow of the spare
+        // capacity remains. So `n <= capacity - len`, and the elements `len..len + n` are
+        // initialised.
         unsafe { out.set_len(len + n) };
         if let Some(r) = a.end.take() {
             r?;
@@ -167,7 +209,7 @@ pub(crate) fn assemble(
 /// epoch is full.
 fn fill_epoch(
     spare: &mut [MaybeUninit<u8>],
-    next: &mut dyn FnMut(Vec<u8>) -> Option<Result<Vec<u8>, Error>>,
+    next: &mut dyn FnMut(Vec<u8>) -> Option<Result<crate::BlockOutput, Error>>,
     a: &mut Asm,
     shape: Shape,
 ) -> usize {
@@ -200,7 +242,7 @@ fn fill_epoch(
                     a.back(b);
                 }
             }
-            let (b, mut at) = match a.carry.take() {
+            let item = match a.carry.take() {
                 Some(c) => c,
                 None => {
                     // bounded sharing: wait for a copier while too much is held
@@ -220,44 +262,62 @@ fn fill_epoch(
                             a.end = Some(Err(e));
                             break 'epoch;
                         }
-                        Some(Ok(b)) => {
+                        Some(Ok(crate::BlockOutput::Expanded(b))) => {
                             a.held += b.len();
-                            (Arc::new(b), 0)
+                            Carry::Expanded(Arc::new(b), 0)
                         }
+                        Some(Ok(crate::BlockOutput::Deferred(d))) => Carry::Deferred(d),
                     }
                 }
             };
-            while at < b.len() {
-                if rest.is_empty() {
-                    // the epoch is full: the rest of the block is carried
-                    a.carry = Some((b, at));
-                    break 'epoch;
-                }
-                let k = piece.min(b.len() - at).min(rest.len());
-                let (dst, r) = std::mem::take(&mut rest).split_at_mut(k);
-                rest = r;
-                carved += k;
-                let p = (Arc::clone(&b), at, dst);
-                at += k;
-                if shape.copiers == 0 {
-                    if let Some(v) = place(p) {
-                        a.back(v);
+            match item {
+                Carry::Deferred(mut d) => {
+                    while !d.is_finished() {
+                        if rest.is_empty() {
+                            a.carry = Some(Carry::Deferred(d));
+                            break 'epoch;
+                        }
+                        let k = d.expand_into_uninit(rest);
+                        let (_, r) = std::mem::take(&mut rest).split_at_mut(k);
+                        rest = r;
+                        carved += k;
                     }
-                } else {
-                    outstanding += 1;
-                    if let Err(e) = tx.send(p) {
-                        // (unreachable while the scope runs, the receiver being alive; kept so
-                        // that no piece could go unwritten)
-                        outstanding -= 1;
-                        if let Some(v) = place(e.0) {
-                            a.back(v);
+                    a.free.push(d.into_rle());
+                }
+                Carry::Expanded(b, mut at) => {
+                    while at < b.len() {
+                        if rest.is_empty() {
+                            // the epoch is full: the rest of the block is carried
+                            a.carry = Some(Carry::Expanded(b, at));
+                            break 'epoch;
+                        }
+                        let k = piece.min(b.len() - at).min(rest.len());
+                        let (dst, r) = std::mem::take(&mut rest).split_at_mut(k);
+                        rest = r;
+                        carved += k;
+                        let p = (Arc::clone(&b), at, dst);
+                        at += k;
+                        if shape.copiers == 0 {
+                            if let Some(v) = place(p) {
+                                a.back(v);
+                            }
+                        } else {
+                            outstanding += 1;
+                            if let Err(e) = tx.send(p) {
+                                // (unreachable while the scope runs, the receiver being alive; kept so
+                                // that no piece could go unwritten)
+                                outstanding -= 1;
+                                if let Some(v) = place(e.0) {
+                                    a.back(v);
+                                }
+                            }
                         }
                     }
+                    // the reader's own share, the last one if every piece is already written
+                    if let Some(v) = Arc::into_inner(b) {
+                        a.back(v);
+                    }
                 }
-            }
-            // the reader's own share, the last one if every piece is already written
-            if let Some(v) = Arc::into_inner(b) {
-                a.back(v);
             }
         }
         drop(tx); // the copiers end once the pieces queued are written

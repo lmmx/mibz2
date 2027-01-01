@@ -562,6 +562,173 @@ unsafe fn clmul_update_clean_rle1_v6_avx2(state: u32, data: &[u8]) -> CleanRle1R
     CleanRle1Result::Clean(update(s, &data[done..]))
 }
 
+/// Multiplies two degree-<32 polynomials in GF(2)[x] modulo `x^32 + POLY` (branchless, safe).
+#[inline]
+const fn gf2_mul_mod_p(mut a: u32, mut b: u32) -> u32 {
+    let mut res = 0u32;
+    let mut i = 0;
+    while i < 32 {
+        let mask = 0u32.wrapping_sub(b & 1);
+        res ^= a & mask;
+        let carry = 0u32.wrapping_sub(a >> 31);
+        a = (a << 1) ^ (POLY & carry);
+        b >>= 1;
+        i += 1;
+    }
+    res
+}
+
+/// Precomputed GF(2) run-CRC tables (4.4 KiB total, L1-resident):
+/// - `lo`: `(x^(8*L) mod P, sum_{j=0..L-1} x^(8*j) mod P)` for `L = 0..256`
+/// - `hi`: same for `L = 256 * k`, `k = 0..256`
+/// - `pow2`: same for `L = 2^(16 + bit)`, `bit = 0..48`
+struct RunCrcTables {
+    lo_p: [u32; 256],
+    lo_u: [u32; 256],
+    hi_p: [u32; 256],
+    hi_u: [u32; 256],
+    pow2_p: [u32; 48],
+    pow2_u: [u32; 48],
+}
+
+const fn run_crc_tables() -> RunCrcTables {
+    const X8: u32 = 1 << 8;
+    let mut lo_p = [0u32; 256];
+    let mut lo_u = [0u32; 256];
+    let mut p = 1u32;
+    let mut u = 0u32;
+    let mut i = 0;
+    while i < 256 {
+        lo_p[i] = p;
+        lo_u[i] = u;
+        u = gf2_mul_mod_p(u, X8) ^ 1;
+        p = gf2_mul_mod_p(p, X8);
+        i += 1;
+    }
+    let step_p = p;
+    let step_u = u;
+
+    let mut hi_p = [0u32; 256];
+    let mut hi_u = [0u32; 256];
+    p = 1;
+    u = 0;
+    i = 0;
+    while i < 256 {
+        hi_p[i] = p;
+        hi_u[i] = u;
+        u = gf2_mul_mod_p(u, step_p) ^ step_u;
+        p = gf2_mul_mod_p(p, step_p);
+        i += 1;
+    }
+
+    let mut pow2_p = [0u32; 48];
+    let mut pow2_u = [0u32; 48];
+    i = 0;
+    while i < 48 {
+        pow2_p[i] = p;
+        pow2_u[i] = u;
+        u = gf2_mul_mod_p(u, p ^ 1);
+        p = gf2_mul_mod_p(p, p);
+        i += 1;
+    }
+
+    RunCrcTables {
+        lo_p,
+        lo_u,
+        hi_p,
+        hi_u,
+        pow2_p,
+        pow2_u,
+    }
+}
+
+static RUN_CRC: RunCrcTables = run_crc_tables();
+
+#[inline]
+fn apply_repeat_scalar(s: u32, t0: u32, p: u32, u: u32) -> u32 {
+    gf2_mul_mod_p(s, p) ^ gf2_mul_mod_p(t0, u)
+}
+
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "pclmulqdq,sse4.1")]
+#[inline]
+unsafe fn apply_repeat_clmul(s: u32, t0: u32, p: u32, u: u32) -> u32 {
+    use std::arch::x86_64::*;
+    let va = _mm_set_epi64x(t0 as i64, s as i64);
+    let vb = _mm_set_epi64x(u as i64, p as i64);
+    let p_lo = _mm_clmulepi64_si128(va, vb, 0x00);
+    let p_hi = _mm_clmulepi64_si128(va, vb, 0x11);
+    let prod = _mm_cvtsi128_si64(_mm_xor_si128(p_lo, p_hi)) as u64;
+    let hi = (prod >> 32) as u32;
+    (prod as u32)
+        ^ TABLES[3][(hi >> 24) as usize]
+        ^ TABLES[2][((hi >> 16) & 0xff) as usize]
+        ^ TABLES[1][((hi >> 8) & 0xff) as usize]
+        ^ TABLES[0][(hi & 0xff) as usize]
+}
+
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "pclmulqdq,sse4.1")]
+unsafe fn update_repeat_clmul(mut s: u32, byte: u8, len: usize) -> u32 {
+    let t0 = TABLES[0][byte as usize];
+    let lo = len & 0xff;
+    if lo != 0 {
+        s = apply_repeat_clmul(s, t0, RUN_CRC.lo_p[lo], RUN_CRC.lo_u[lo]);
+    }
+    let hi = (len >> 8) & 0xff;
+    if hi != 0 {
+        s = apply_repeat_clmul(s, t0, RUN_CRC.hi_p[hi], RUN_CRC.hi_u[hi]);
+    }
+    let mut rem = (len as u64) >> 16;
+    while rem != 0 {
+        let bit = rem.trailing_zeros() as usize;
+        s = apply_repeat_clmul(s, t0, RUN_CRC.pow2_p[bit], RUN_CRC.pow2_u[bit]);
+        rem &= rem - 1;
+    }
+    s
+}
+
+/// Advances the CRC-32/BZIP2 register `s` (without initial or final xor) by `len`
+/// copies of `byte`, in O(1) for `len < 65536` and O(popcount(len >> 16)) above.
+///
+/// Algebraic identity in GF(2)[x] mod `(x^32 + POLY)`:
+/// `s' = s * x^(8*len) + (byte * x^32) * sum_{j=0..len-1} x^(8*j)`.
+#[inline]
+pub(crate) fn update_repeat(mut s: u32, byte: u8, len: usize) -> u32 {
+    let t0 = TABLES[0][byte as usize];
+    let lo = len & 0xff;
+    if lo != 0 {
+        s = apply_repeat_scalar(s, t0, RUN_CRC.lo_p[lo], RUN_CRC.lo_u[lo]);
+    }
+    let hi = (len >> 8) & 0xff;
+    if hi != 0 {
+        s = apply_repeat_scalar(s, t0, RUN_CRC.hi_p[hi], RUN_CRC.hi_u[hi]);
+    }
+    let mut rem = (len as u64) >> 16;
+    while rem != 0 {
+        let bit = rem.trailing_zeros() as usize;
+        s = apply_repeat_scalar(s, t0, RUN_CRC.pow2_p[bit], RUN_CRC.pow2_u[bit]);
+        rem &= rem - 1;
+    }
+    s
+}
+
+/// Like [`update_repeat`], dispatching to PCLMULQDQ on x86_64 when `k.clmul` is set.
+#[inline]
+pub(crate) fn update_repeat_with(s: u32, byte: u8, len: usize, k: Kernels) -> u32 {
+    #[cfg(target_arch = "x86_64")]
+    {
+        if k.clmul {
+            // SAFETY: `k.clmul` is set only when PCLMULQDQ and SSE4.1 were detected
+            // (a `Kernels` invariant); `update_repeat_clmul` uses pure register intrinsics
+            // and bounds-checked static table lookups.
+            return unsafe { update_repeat_clmul(s, byte, len) };
+        }
+    }
+    let _ = k;
+    update_repeat(s, byte, len)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -837,6 +1004,61 @@ mod tests {
                             );
                         }
                     }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn update_repeat_matches_bytewise() {
+        let states = [0u32, !0u32, 0x1234_5678, 0xdead_beef, 0x8000_0001];
+        let kernels = [Kernels::scalar(), Kernels::detect()];
+        // Exhaustive check across all 256 byte values and lengths 0..=300 for initial state !0.
+        for b in 0..=255u8 {
+            let mut want = !0u32;
+            for len in 0..=300usize {
+                for &k in &kernels {
+                    assert_eq!(
+                        update_repeat_with(!0u32, b, len, k),
+                        want,
+                        "b={b} len={len} k={k:?}"
+                    );
+                }
+                want = (want << 8) ^ TABLES[0][((want >> 24) as u8 ^ b) as usize];
+            }
+        }
+        // Multiple initial states across radix-256, pow2, and coalesced run boundaries.
+        let lens = [
+            0usize, 1, 2, 3, 4, 5, 255, 256, 257, 258, 259, 260, 511, 512, 518, 1_000, 4_096,
+            65_535, 65_536, 65_537, 100_000, 1_000_000,
+        ];
+        for &s in &states {
+            for &b in &[0u8, 1, b'a', b'x', b'z', 0x7f, 0xff] {
+                let mut want = s;
+                let mut cur = 0usize;
+                for &len in &lens {
+                    let step = len - cur;
+                    if step >= 1024 {
+                        let chunk = vec![b; step];
+                        want = update_with(want, &chunk, Kernels::detect());
+                    } else {
+                        for _ in 0..step {
+                            want = (want << 8) ^ TABLES[0][((want >> 24) as u8 ^ b) as usize];
+                        }
+                    }
+                    cur = len;
+                    for &k in &kernels {
+                        assert_eq!(
+                            update_repeat_with(s, b, len, k),
+                            want,
+                            "s={s:#x} b={b} len={len} k={k:?}"
+                        );
+                    }
+                    assert_eq!(
+                        update_repeat(s, b, len),
+                        want,
+                        "scalar s={s:#x} b={b} len={len}"
+                    );
                 }
             }
         }
