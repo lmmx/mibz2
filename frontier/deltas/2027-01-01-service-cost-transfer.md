@@ -12,9 +12,9 @@ A block the open kernel refuses costs 0.8 ms of extra processor time on one thre
 
 **What changed:** the result is in `research/explorations/service-cost-transfer/`, the page's list of costs the model does not price well says it, and the queue row is retired.
 
-Noticed afterwards, and not judged: at 4 threads streaming and the in-memory reader take the same processor time (x4 835 ms both) with 4.8 processors busy. At ten the in-memory reader takes 14% to 22% more with 9.5 busy against about 6.
+Noticed afterwards, and not judged: the in-memory pool takes 20% (x4) and 27% (c04) more processor time at ten threads than at two. The cause is not shown.
 
-Whether that is the cause is not shown: a line through streaming's cells predicts memory at ten threads 12% to 15% too cheap.
+**Corrected 1 January 2027:** this first said that streaming and the in-memory reader take the same processor time at 4 threads. They are the same decoder there, so that showed nothing.
 
 **What's next:** change the number of busy processors on purpose, with the contract held still. Refused blocks are not worth a mechanism: none in 9,849 full blocks sampled across a dump (`difficult-block-fallback`).
 
