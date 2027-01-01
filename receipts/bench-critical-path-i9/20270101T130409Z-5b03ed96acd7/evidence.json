@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-critical-path-i9/20270101T130409Z-5b03ed96acd7",
+ "bundle": "critical-path/run-20270101T130416Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "8890e941982e634990706af5e587f77d86baf388",
+ "head": "",
+ "outcome": "v0.5.42: PARTIAL (limits False, better than the old rule True, interventions False)",
+ "repo": "lmmx/mibz2",
+ "run": "critical-path/run-20270101T130416Z",
+ "schema": 1,
+ "sha256": "687508fd31a4f4295482ae1395b010053a8f764f70a514cff4eba023fc6cfb0d",
+ "size": 49867
+}
