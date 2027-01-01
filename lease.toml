@@ -11,4 +11,4 @@ question = "Can bounded concurrent scratch for short compressed spans recover th
 draws_on = ["research/composition-probes/stream-critpath/readback@5b03ed96acd79f3eb50d9d05d9e1272ac6e4de6a"]
 checkpoint = "rescue/bounded-admission"
 base = "5b03ed96acd79f3eb50d9d05d9e1272ac6e4de6a"
-released = false
+released = true
