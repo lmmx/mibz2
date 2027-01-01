@@ -1,0 +1,7 @@
+Same decision, budget, scorer, validation and child dispatch apart from recipe name.
+Admission delta against #4233 confined to src/stream_composed.rs.
+stock D d7bb847493d5968cefe5a9c166fd4d39fd197601 5ebb7ec46e0d64cc6b943d9970cec23cce8a4c8012e005db850c3c91d61b5e18 []
+stock J d7bb847493d5968cefe5a9c166fd4d39fd197601 220efd8ac4db409233c9178ec4a8b9cf76ea5eb50b367c7f825fc890a16c93e4 ['-C', 'llvm-args=-x86-align-branch-boundary=32', '-C', 'llvm-args=-x86-align-branch=fused+jcc+jmp']
+cand D b6e1733f8505860c775bfa73a3b70f9422848e51 644b924a5b8de85bdd1e6fa1ce0a328b5e7e4a55dbf7da55c458944631174251 []
+cand J b6e1733f8505860c775bfa73a3b70f9422848e51 5ac6d29ff58d25a77ed10fb747085fc9489b26f32c1e29ae1b742c7be76c8aaa ['-C', 'llvm-args=-x86-align-branch-boundary=32', '-C', 'llvm-args=-x86-align-branch=fused+jcc+jmp']
+Matching harness SHA256 a1156144503dda6933f1b209afb53beed405865e7b5db90674d2bf40bce3a9a8

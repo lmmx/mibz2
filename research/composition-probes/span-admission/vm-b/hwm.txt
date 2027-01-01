@@ -1,0 +1,20 @@
+868 observed of 876 start row 0 (0-based)
+name T pairs median_stock median_cand max_stock max_cand (MiB)
+pattern-gen 4 24 33.03 20.86 34.09 21.08
+pattern-gen 2 24 21.35 22.27 24.44 24.5
+wikidata 4 24 30.87 25.42 32.66 27.83
+wikidata 2 24 26.03 26.06 26.8 27.02
+wikidata-x4 4 24 40.4 33.03 41.85 36.41
+wikidata-x4 2 24 35.27 35.43 36.13 36.68
+text 4 24 35.33 38.88 36.74 40.82
+text 2 24 25.55 26.43 28.84 29.32
+runs 4 20 8.23 8.36 8.67 8.64
+runs 2 20 8.18 8.2 8.62 8.65
+pattern 4 24 25.88 19.21 26.75 20.37
+pattern 2 24 19.7 19.71 20.8 20.87
+records 4 24 26.08 25.52 26.38 28.62
+records 2 24 21.3 21.46 21.67 22.2
+random 4 24 22.37 22.74 22.86 24.36
+random 2 24 20.66 20.84 21.16 21.14
+onebyte 4 24 15.92 12.91 16.17 13.09
+onebyte 2 24 15.95 16.03 16.21 16.21

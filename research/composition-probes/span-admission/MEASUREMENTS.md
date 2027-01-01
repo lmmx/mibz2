@@ -175,3 +175,59 @@ including damaged input. This checks the original reader contract with
 the same caveat as A. It does not establish identical I/O-error precedence.
 No timeout or hang. A and B differential counts differ because seeds have
 time budgets, not fixed case counts.
+
+## B, VM screen cleared with significant uncertainty
+
+All 876 lengths and hashes matched. The first eight rows are dispatch
+diagnostics, the next four are x1 warmups. The 432 remaining pairs cover
+both thread budgets and both layouts on every file in twelve balanced
+rounds. No trimming. Ratios below one favour B. Intervals are 95% on the
+mean of twelve within-round D/J averages of paired log ratios. CPU is
+total process time. Peak resident memory is the median of child peaks.
+See vm-b/paired.txt for maxima, last-byte and 2T detail, vm-b/gates.txt
+for the decision, and vm-b/provenance.txt for binary hashes and flags.
+
+| input | 4T D / J wall | pooled 4T wall [95%] | CPU | peak MiB stock → B | 2T wall |
+|---|---|---|---:|---|---:|
+| Wikidata | .853 / .876 | .864 [.752, .993] | .996 | 30.42 → 25.31 | .925 |
+| x4 | .935 / .908 | .921 [.866, .981] | 1.020 | 40.00 → 32.73 | 1.007 |
+| text | 1.196 / 1.199 | 1.197 [.982, 1.460] | 1.272 | 35.10 → 38.68 | 1.037 |
+| runs | .768 / .819 | .793 [.558, 1.127] | 1.009 | 12.00 → 12.00* | .997 |
+| six periodic | .935 / 1.021 | .977 [.778, 1.227] | .783 | 25.95 → 19.25 | 1.024 |
+| 44 periodic | .965 / .769 | .861 [.741, 1.001] | .581 | 32.68 → 20.60 | .955 |
+| records | .861 / 1.310 | 1.062 [.861, 1.309] | 1.095 | 26.05 → 25.52 | .981 |
+| random | 1.285 / 1.068 | 1.172 [.905, 1.516] | 1.175 | 22.37 → 22.63 | 1.072 |
+| onebyte | .706 / .824 | .763 [.560, 1.039] | .797 | 15.68 → 12.86 | 1.277 |
+
+*Streaming SHA256 kept the launcher floor to about 12 MiB. It still
+masks runs. The supplemental observer saw 868/876 processes. All missing
+pairs were runs. For that file /proc high-water medians were 8.23 → 8.36
+MiB at 4T. All 24 long-pattern pairs were captured, 33.03 → 20.86 MiB.
+The child peak maxima for the long pattern were 33.72 → 20.95 MiB.
+
+Both primary layouts gained and the x4 result corroborates them. Relative
+to the VM forecast, x1 and long periodic point estimates were better,
+x4 and short periodic within range. Long-pattern CPU is .581 [.520, .649].
+The wall interval narrowly crosses one, so the sign of the saving is
+unresolved. The short case has a J point loss. The large change in CPU
+and scratch without a resolved periodic time loss is the reason to
+consider B. A and B were separate comparisons to stock, not paired
+against one another. They do not separate the two changes in B.
+
+The largest challenge is text. It missed the forecast in both layouts.
+Its last byte was 1.205 [.986, 1.474], CPU 1.272 [1.063, 1.522] and peak
+maximum 36.50 → 40.61 MiB. CPU increased beyond noise. Both wall and
+last-byte intervals include one. Random and records have adverse point
+estimates too. At 2T all wall intervals include one, including onebyte
+[.936, 1.742] on a path unchanged by design. Do not read these intervals
+as evidence of equivalence. The primary interval is close to one and the
+large dispersion makes the risk material. See CHECKPOINT.md. Do not
+switch estimators or repeat the comparison to resolve these cells.
+
+The native check on this quota takes the fallback. The single forced
+oversubscribed D diagnostic on the long pattern shows only main and one
+worker charged to B, versus main and nine workers for B on Wikidata.
+These are selection checks only. Four-thread machine overrides apply
+to all screen cells in both arms, never to the proposed physical run.
+There is no i9 verdict here. Independent scrutiny of the text risk,
+I/O semantics and the full comparison is still required.
