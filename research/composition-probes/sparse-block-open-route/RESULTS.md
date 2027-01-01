@@ -1,5 +1,7 @@
 # Results, 1 January 2027
 
+Sections 1 to 4 are about the first candidate, `69d30545f`, which was never queued. Section 5 is about the revised one, `477c99dea`, which is registered.
+
 A 4-CPU cloud VM (Xeon, 2.8 GHz, L3 shared with other tenants). No i9 run. Candidate `69d30545f` against 0.5.42 (`d7bb84749`).
 
 ## 1. Paired readings
@@ -58,7 +60,7 @@ A 4-CPU cloud VM (Xeon, 2.8 GHz, L3 shared with other tenants). No i9 run. Candi
 
 ## 2. Shapes that could go wrong
 
-On 929 constructed blocks (repeated words, alternations, Fibonacci words, near-repeats), least of eight readings against the same source without the route: the 667 blocks inside the row and strip limits took 459 ms against 1,435. No block stayed slower beyond noise once repeated. One read 1.48x, but the step budget refuses it (4,466 steps against 3,511), and the difference was the first touch of `Segmented`'s table: repeated six times in one file, the two builds are equal after the first block. Those per-block readings were not kept; `../stream-fallback-width/samples/` has the earlier ones.
+On 929 constructed blocks (repeated words, alternations, Fibonacci words, near-repeats), least of eight readings against the same source without the route: the 667 blocks inside the row and strip limits took 459 ms against 1,435. No block of 65,536 rows or more stayed slower beyond noise once repeated. **Corrected after review:** this was first written without the size. Blocks under about 5,000 rows were slower by a microsecond or two each, which these totals hid (section 5). One read 1.48x, but the step budget refuses it (4,466 steps against 3,511), and the difference was the first touch of `Segmented`'s table: repeated six times in one file, the two builds are equal after the first block. Those per-block readings were not kept; `../stream-fallback-width/samples/` has the earlier ones.
 
 ## 3. Output and errors
 
@@ -69,3 +71,106 @@ On 929 constructed blocks (repeated words, alternations, Fibonacci words, near-r
 ## 4. Dry validation of the i9 registration
 
 `just validate-bench-sparse-open-stream-i9`, without timing: registration `865cd8d717a817678a4d76b2cd0f9fd1b5f74ef59838e640b451a1ab1cdaadd2`. The pinned files, the plan and the scorer's synthetic cases pass, the four binaries build from the pinned commits, and every arm decodes every registered file to its registered output at 2 and 10 threads.
+
+## 5. The revised candidate, `477c99dea`
+
+The independent review of `69d30545f` found two slowdowns this record had missed, on files of many very small streams of repeated text. Reproduced here against 0.5.42, eight pairs, default layout (those samples were not kept):
+
+| file | threads | `69d30545f` | the reader alone, `11f788146` |
+|---|---|---|---|
+| 6,000 streams of 5,000 bytes | 1 | 1.598 [1.582, 1.615] | not run |
+| 20,000 streams of 600 bytes | 1 | 1.351 [1.147, 1.591] | not run |
+| 20,000 streams of 600 bytes | 4 | 1.704 [1.405, 2.066] | 2.271 [2.162, 2.385] |
+| 800 streams of 60,000 bytes | 4 | 1.298 [1.158, 1.454] | 1.018 [0.847, 1.223] |
+
+At 1 thread the cause is the open kernel's fixed cost, so the route now starts at 65,536 rows. At 4 threads the reader woke every waiting worker after each block it delivered. It now does so behind a tiny block only when half the window is free, when the ready bytes fall below their cap or when input is to be read. `FORECAST-2.md` was frozen after those readings and before the ones below.
+
+16 pairs a cell:
+
+| layout | threads | file | wall ratio | wall, ms | CPU ratio | peak RSS, MiB |
+|---|---|---|---|---|---|---|
+| D | 1 | pattern-gen | 0.141 [0.126, 0.157] | 135.8 to 19.5 | 0.155 | 14.0 to 14.0 |
+| D | 1 | pattern | 0.191 [0.183, 0.199] | 21.4 to 4.0 | 0.244 | 14.0 to 14.0 |
+| D | 1 | onebyte | 0.888 [0.857, 0.920] | 5.7 to 5.2 | 0.921 | 14.0 to 14.0 |
+| D | 1 | runs | 0.954 [0.905, 1.005] | 3.5 to 3.5 | 1.000 | 14.1 to 14.1 |
+| D | 1 | wikidata | 0.977 [0.961, 0.993] | 389.6 to 385.2 | 0.989 | 17.0 to 17.6 |
+| D | 1 | text | 1.003 [0.986, 1.020] | 50.0 to 50.8 | 1.017 | 15.9 to 16.3 |
+| D | 1 | records | 0.985 [0.967, 1.004] | 47.1 to 46.8 | 0.991 | 15.4 to 15.9 |
+| D | 1 | random | 1.005 [0.998, 1.012] | 40.5 to 40.6 | 1.005 | 14.8 to 15.3 |
+| D | 1 | joined600 | 1.006 [0.947, 1.069] | 272.8 to 274.5 | 1.005 | 14.1 to 14.1 |
+| D | 1 | tiny-abcde | 1.005 [1.000, 1.010] | 36.9 to 37.2 | 1.005 | 14.1 to 14.1 |
+| D | 1 | tiny-5k | 1.028 [0.984, 1.074] | 22.8 to 22.8 | 1.000 | 14.1 to 14.1 |
+| D | 1 | tiny-20k | 1.005 [0.995, 1.014] | 17.1 to 17.1 | 1.000 | 14.1 to 14.1 |
+| D | 1 | tiny-60k | 0.998 [0.991, 1.006] | 18.8 to 18.9 | 0.998 | 14.1 to 14.1 |
+| J | 1 | pattern-gen | 0.172 [0.160, 0.185] | 110.4 to 19.3 | 0.188 | 14.1 to 14.1 |
+| J | 1 | pattern | 0.182 [0.177, 0.186] | 22.1 to 4.0 | 0.242 | 14.1 to 14.1 |
+| J | 1 | onebyte | 0.906 [0.886, 0.927] | 5.7 to 5.2 | 0.933 | 14.1 to 14.1 |
+| J | 1 | runs | 0.993 [0.972, 1.015] | 3.6 to 3.6 | 0.981 | 14.1 to 14.1 |
+| J | 1 | wikidata | 1.017 [0.917, 1.129] | 357.8 to 353.2 | 0.987 | 17.0 to 17.6 |
+| J | 1 | text | 0.998 [0.983, 1.013] | 48.7 to 48.4 | 0.994 | 15.8 to 16.4 |
+| J | 1 | records | 1.002 [0.991, 1.013] | 45.5 to 45.4 | 0.998 | 15.4 to 15.9 |
+| J | 1 | random | 0.996 [0.986, 1.006] | 38.8 to 39.0 | 1.001 | 14.8 to 15.3 |
+| J | 1 | joined600 | 0.998 [0.993, 1.003] | 267.5 to 266.1 | 0.995 | 14.1 to 14.1 |
+| J | 1 | tiny-abcde | 1.024 [0.991, 1.059] | 35.0 to 35.4 | 1.007 | 14.1 to 14.1 |
+| J | 1 | tiny-5k | 0.990 [0.983, 0.998] | 22.0 to 21.9 | 0.992 | 14.1 to 14.1 |
+| J | 1 | tiny-20k | 0.998 [0.993, 1.003] | 16.8 to 16.8 | 0.992 | 14.1 to 14.1 |
+| J | 1 | tiny-60k | 1.001 [0.986, 1.017] | 18.6 to 18.6 | 0.998 | 14.1 to 14.1 |
+| D | 2 | pattern-gen | 0.140 [0.127, 0.154] | 81.7 to 12.9 | 0.205 | 21.1 to 15.3 |
+| D | 2 | pattern | 0.236 [0.222, 0.251] | 17.4 to 4.2 | 0.301 | 20.6 to 14.3 |
+| D | 2 | onebyte | 0.929 [0.896, 0.964] | 8.8 to 8.2 | 0.957 | 17.2 to 17.1 |
+| D | 2 | runs | 0.989 [0.953, 1.026] | 4.6 to 4.8 | 0.974 | 14.3 to 14.3 |
+| D | 2 | wikidata | 0.981 [0.899, 1.070] | 174.8 to 167.3 | 0.957 | 25.3 to 25.8 |
+| D | 2 | text | 0.976 [0.851, 1.119] | 32.4 to 32.0 | 0.979 | 25.0 to 24.9 |
+| D | 2 | records | 1.005 [0.944, 1.070] | 33.4 to 33.1 | 0.996 | 22.6 to 23.2 |
+| D | 2 | random | 0.989 [0.900, 1.088] | 28.2 to 26.6 | 0.949 | 22.0 to 22.6 |
+| D | 2 | joined600 | 0.911 [0.843, 0.985] | 325.5 to 285.7 | 0.890 | 15.7 to 16.1 |
+| D | 2 | tiny-abcde | 0.989 [0.930, 1.053] | 167.2 to 164.1 | 0.973 | 14.3 to 14.3 |
+| D | 2 | tiny-5k | 1.011 [0.964, 1.061] | 51.0 to 52.0 | 1.027 | 14.3 to 14.3 |
+| D | 2 | tiny-20k | 0.995 [0.938, 1.055] | 22.3 to 22.2 | 0.990 | 14.3 to 14.3 |
+| D | 2 | tiny-60k | 1.001 [0.922, 1.088] | 14.9 to 15.2 | 1.005 | 14.3 to 14.3 |
+| J | 2 | pattern-gen | 0.126 [0.115, 0.138] | 96.4 to 12.3 | 0.170 | 21.2 to 14.3 |
+| J | 2 | pattern | 0.226 [0.208, 0.246] | 19.2 to 4.0 | 0.265 | 20.8 to 14.1 |
+| J | 2 | onebyte | 0.976 [0.937, 1.017] | 8.8 to 8.4 | 0.953 | 17.1 to 17.2 |
+| J | 2 | runs | 1.066 [1.019, 1.115] | 4.7 to 5.0 | 1.020 | 14.3 to 14.3 |
+| J | 2 | wikidata | 0.940 [0.817, 1.081] | 160.8 to 156.7 | 0.973 | 25.4 to 26.0 |
+| J | 2 | text | 0.919 [0.822, 1.028] | 35.4 to 33.0 | 0.940 | 24.5 to 26.2 |
+| J | 2 | records | 1.008 [0.914, 1.111] | 30.9 to 31.8 | 1.018 | 22.6 to 23.3 |
+| J | 2 | random | 1.019 [0.947, 1.096] | 25.2 to 25.2 | 0.993 | 22.2 to 22.7 |
+| J | 2 | joined600 | 1.060 [0.978, 1.149] | 298.5 to 324.9 | 1.099 | 15.6 to 16.2 |
+| J | 2 | tiny-abcde | 1.005 [0.955, 1.058] | 135.1 to 135.3 | 0.994 | 14.3 to 14.3 |
+| J | 2 | tiny-5k | 0.990 [0.938, 1.045] | 43.4 to 42.5 | 0.978 | 14.3 to 14.3 |
+| J | 2 | tiny-20k | 0.961 [0.901, 1.023] | 17.2 to 16.4 | 1.000 | 14.3 to 14.3 |
+| J | 2 | tiny-60k | 0.919 [0.862, 0.980] | 14.8 to 13.4 | 0.920 | 14.3 to 14.3 |
+| D | 4 | pattern-gen | 0.179 [0.162, 0.198] | 70.8 to 13.4 | 0.193 | 29.0 to 20.2 |
+| D | 4 | pattern | 0.336 [0.310, 0.364] | 15.8 to 5.2 | 0.366 | 27.6 to 14.4 |
+| D | 4 | onebyte | 0.596 [0.550, 0.646] | 9.9 to 6.2 | 0.625 | 17.1 to 14.3 |
+| D | 4 | runs | 0.802 [0.776, 0.828] | 5.5 to 4.4 | 0.740 | 14.3 to 14.3 |
+| D | 4 | wikidata | 0.643 [0.601, 0.687] | 132.3 to 83.7 | 0.711 | 31.2 to 26.4 |
+| D | 4 | text | 0.942 [0.882, 1.007] | 31.9 to 30.1 | 1.159 | 34.2 to 40.1 |
+| D | 4 | records | 0.934 [0.849, 1.027] | 33.1 to 30.3 | 0.964 | 27.4 to 28.0 |
+| D | 4 | random | 0.982 [0.905, 1.065] | 27.3 to 25.1 | 0.985 | 23.8 to 26.2 |
+| D | 4 | joined600 | 0.360 [0.332, 0.390] | 291.1 to 112.2 | 0.540 | 15.7 to 14.3 |
+| D | 4 | tiny-abcde | 0.623 [0.592, 0.656] | 124.3 to 78.6 | 0.611 | 14.3 to 14.3 |
+| D | 4 | tiny-5k | 0.496 [0.441, 0.558] | 39.8 to 21.0 | 0.626 | 14.3 to 14.3 |
+| D | 4 | tiny-20k | 0.549 [0.516, 0.585] | 15.3 to 8.4 | 0.723 | 14.3 to 14.3 |
+| D | 4 | tiny-60k | 0.764 [0.692, 0.843] | 12.8 to 9.2 | 0.860 | 14.3 to 14.3 |
+| J | 4 | pattern-gen | 0.175 [0.160, 0.193] | 56.8 to 9.2 | 0.177 | 29.1 to 20.2 |
+| J | 4 | pattern | 0.308 [0.278, 0.342] | 15.0 to 4.3 | 0.329 | 27.7 to 14.4 |
+| J | 4 | onebyte | 0.613 [0.550, 0.683] | 9.2 to 5.8 | 0.625 | 17.1 to 14.1 |
+| J | 4 | runs | 0.818 [0.796, 0.841] | 4.9 to 4.0 | 0.773 | 14.1 to 14.1 |
+| J | 4 | wikidata | 0.742 [0.718, 0.767] | 101.8 to 76.1 | 0.839 | 31.2 to 25.6 |
+| J | 4 | text | 0.807 [0.788, 0.827] | 26.1 to 21.3 | 1.085 | 34.1 to 39.9 |
+| J | 4 | records | 0.882 [0.842, 0.923] | 24.4 to 22.4 | 1.004 | 27.4 to 27.9 |
+| J | 4 | random | 0.909 [0.869, 0.952] | 24.6 to 23.1 | 1.018 | 23.9 to 26.2 |
+| J | 4 | joined600 | 0.349 [0.320, 0.381] | 285.7 to 107.1 | 0.523 | 15.8 to 14.1 |
+| J | 4 | tiny-abcde | 0.597 [0.559, 0.638] | 136.8 to 82.3 | 0.590 | 14.1 to 14.1 |
+| J | 4 | tiny-5k | 0.537 [0.499, 0.578] | 39.4 to 22.2 | 0.639 | 14.1 to 14.1 |
+| J | 4 | tiny-20k | 0.597 [0.565, 0.630] | 15.8 to 9.4 | 0.752 | 14.1 to 14.1 |
+| J | 4 | tiny-60k | 0.843 [0.756, 0.940] | 13.5 to 11.4 | 0.985 | 14.1 to 14.1 |
+
+- The five small-stream files (`joined600`, `tiny-*`) are level at 1 and 2 threads and take 0.35 to 0.84 of the time at 4.
+- The generated pattern file takes 0.13 to 0.18, and Wikidata 0.64 and 0.74 at 4 threads. Wikidata's ratio varies between sittings on this VM, so the step from 0.77 is not evidence that the revision is faster.
+- One of the 78 cells was slower beyond its interval: `runs` at 2 threads in layout J, 1.066 [1.019, 1.115], on a file that takes 5 ms. Repeated with 150 pairs it reads 0.993 [0.983, 1.002] in J and 1.006 [0.993, 1.019] in D (`vm-2/runs-*.jsonl`), and the same build against itself 0.995 [0.981, 1.010]. It was noise.
+- `text` at 4 threads uses 5.8 to 5.9 MiB more, 17%.
+- Output and errors: `shapes_differential.py`, seed 77, 250 inputs, 178 damaged, no difference. #4233's harness, seed 32, 986 cases, no mismatch; in 116 cases where the source itself fails, the bytes before the error or the error that comes first differ, as before (`vm-2/differential-seed-32.txt`).
+- New unit tests: runs of 1 to 3,000 tiny streams between large ones at five worker counts, and each reason to wake a worker on its own.

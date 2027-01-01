@@ -5,15 +5,15 @@
   "investigation_budget_seconds": 3600,
   "roles": {
     "baseline": "d7bb847493d5968cefe5a9c166fd4d39fd197601",
-    "candidate": "69d30545fb4cb4205155ce029f1b253784f2c679"
+    "candidate": "477c99deae34dac6e885f27e39ba6ec2c4674a6d"
   },
-  "question": "On the i9-10900K at unrestricted 10 threads and at 2, does 0.5.42 with #4233's chunk-indexed streaming reader, and with blocks of fewer than one run record in 64 rows sent to the open kernel (at most 64 retained rows, 64 strips and one elimination step for 256 rows) instead of Segmented, read Wikidata faster through the ordinary public BzReader::parallel Read (ab arm mibz2) without the generated pattern file's slowdown and memory growth that made #4233 a LOSS, and without a material loss on text, runs, pattern, records, random or onebyte?",
+  "question": "On the i9-10900K at unrestricted 10 threads and at 2, does 0.5.42 with #4233's chunk-indexed streaming reader, revised to wake workers less often behind tiny blocks, and with blocks of 65,536 rows or more and fewer than one run record in 64 rows sent to the open kernel (at most 64 retained rows, 64 strips and one elimination step for 256 rows) instead of Segmented, read Wikidata faster through the ordinary public BzReader::parallel Read (ab arm mibz2) without the generated pattern file's slowdown and memory growth that made #4233 a LOSS, and without a material loss on text, runs, pattern, records, random or onebyte?",
   "decision_rule": "The rule and every limit of bench-stream-critpath-i9, unchanged. One attempt, no repeats. Scored by i9/score.py across 5 balanced 12-round cycles (60 paired rounds, df=4, t=2.776445) in default (D) and JCC32 (J) layouts and pooled at 10T and 2T. Candidate is faster if wikidata@10T ordinary Read mean < 1 in both D and J layouts and pooled 95% CI lies below 1 (with reached_8gbs recorded against 8.00 GB/s). wikidata-x4@10T must not lose beyond noise (pooled CI low > 1). text@10T last_byte_s, and at 2T the wall time of every file but the two Wikidata ones, must not lose beyond 3% (pooled CI low > 1 and ratio > 1.030 -> LOSS). wikidata@2T or wikidata-x4@2T slower beyond noise (pooled CI low > 1) is reserved to the owner by PERFORMANCE-POLICY.md section 2 rule 2: the verdict is then STOP with owner_reserved naming the cell, never PASS. Other secondary guards at 10T follow proportionality policy (<= 3% clean, 3-5% annotated when Wikidata gains >= 15%, > 5% beyond 95% CI -> LOSS; the generated 39.2 MB pattern file, pattern-gen, is one of them). Peak RSS is part of the verdict at every file and both thread counts (PERFORMANCE-POLICY.md section 2 rule 4): growth, the larger of the ratios of medians and of maxima over both layouts, is accepted up to 10%; above 10% it is accepted only if wikidata@10T is at least 5% faster beyond noise and the growth is at most 64 MiB, and otherwise it is a LOSS; and wikidata-x4's growth may exceed wikidata's by at most 32 MiB at the same thread count, or it is a LOSS. cand-lent-D and stock-inmem-D are paired delivery/control diagnostics, never substituted for the ordinary Read verdict.",
-  "note": "Baseline: published 0.5.42 (d7bb84749). Candidate: 69d30545f, which is that source with #4233's reader byte for byte as measured at 3eaa17ed1, and then the sparse-block route (src/open.rs, src/open/sparse.rs, src/runs/ranks.rs). A separate candidate with its own forecast: #4233's LOSS, its one attempt and its evidence stand, and this is not a rerun of it. Built in matched default (D) and JCC32 (J) layouts via git archive with locked rustc 1.99.1. See research/composition-probes/sparse-block-open-route/{FORECAST.md,RESULTS.md,README.md}. The prediction is FORECAST.md's, frozen before this source was built or timed.",
+  "note": "Baseline: published 0.5.42 (d7bb84749). Candidate: 477c99dea, which is that source with #4233's reader as measured at 3eaa17ed1, the sparse-block route (src/open.rs, src/open/sparse.rs, src/runs/ranks.rs), and two changes made after the first review and before any i9 sample: the route starts at 65,536 rows, and the reader no longer wakes every waiting worker after each tiny block (src/stream_composed.rs, wakes). So the reader is not #4233's byte for byte. This registration replaces the one for 69d30545f (865cd8d717a8), which was never on master, queued or run. A separate candidate from #4233: its LOSS, its one attempt and its evidence stand, and this is not a rerun of it. Built in matched default (D) and JCC32 (J) layouts via git archive with locked rustc 1.99.1. See research/composition-probes/sparse-block-open-route/{FORECAST.md,FORECAST-2.md,RESULTS.md,README.md}.",
   "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
   "jcc32": "-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp",
   "prediction": {
-    "basis": "FORECAST.md: #4233's i9 measurement for files with no sparse block, and the exploratory VM readings of the route for the two pattern files. 8 GB/s is not expected.",
+    "basis": "FORECAST-2.md, which keeps FORECAST.md's i9 ranges: #4233's i9 measurement for files with no sparse block, and VM readings of the route for the two pattern files. 8 GB/s is not expected.",
     "wikidata@10T cand/stock": [
       0.83,
       0.88
@@ -59,10 +59,10 @@
       0.8
     ],
     "pattern-gen@10T peak RSS cand/stock, at most": 1.0,
-    "falsified_by": "pattern-gen@10T above 0.60, or a file without sparse blocks more than 3% from #4233's measurement at 10T"
+    "falsified_by": "pattern-gen@10T above 0.60. A file without sparse blocks more than 3% from #4233's measurement at 10T is a missed forecast to report, not a refutation of the route."
   },
   "sources": {
-    "research/composition-probes/sparse-block-open-route/i9/arms.py": "b55a5d2fa6fefecf54b68f276e809554ff5609583aa65967eafa91310e15cc7f",
+    "research/composition-probes/sparse-block-open-route/i9/arms.py": "32f93e89b5842211c0fdf00ef562ef5a4d08a51f44d7b27a889c9f42fc345861",
     "research/composition-probes/sparse-block-open-route/i9/score.py": "dc7358a74f64e08e7c397a1157aff0fc18203423f2bf4e3acd97065188f247f1",
     "research/composition-probes/sparse-block-open-route/i9/validate.py": "fb4a10d6d781ffd575c5d35e589c4d4da6982e01ac408d85ac28bc097279724a"
   },

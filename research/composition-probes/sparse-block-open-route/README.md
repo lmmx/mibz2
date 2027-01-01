@@ -1,6 +1,6 @@
 # Sparse blocks on the open kernel, with the chunk-indexed streaming reader
 
-A candidate for the parallel streaming reader, separate from #4233. `FORECAST.md` was frozen before this source was built or timed against 0.5.42, `RESULTS.md` holds the VM readings, and `i9/` with `bench/cooperative/bench-sparse-open-stream-i9.json` is its own registration. There is no i9 result.
+A candidate for the parallel streaming reader, separate from #4233. `FORECAST.md` was frozen before this source was built or timed against 0.5.42, `RESULTS.md` holds the VM readings, and `i9/` with `bench/cooperative/bench-sparse-open-stream-i9.json` is its own registration. There is no i9 result. The registered candidate is the revised one, `477c99dea`: its forecast is `FORECAST-2.md` and its readings are section 5 of `RESULTS.md`.
 
 ## Successor entry
 
@@ -8,18 +8,20 @@ A candidate for the parallel streaming reader, separate from #4233. `FORECAST.md
 - **Remaining defect.** The open kernel refuses every block with fewer than one run record in 64 rows, because of that shape. Repeated text therefore takes the route that writes most.
 - **New mechanism, and what would refute it.** Admit such a block when it has at most 64 retained rows, at most 64 strips and an elimination within one step for 256 rows, counted beforehand on the strips' widths. It is refuted if the generated pattern file stays above 0.60 of 0.5.42's time at 10 threads, or if a file with no such block moves by more than 3% from #4233's measurement.
 - **Expected exposed gain.** At 10 threads on the i9: the generated pattern file 0.15 to 0.40 and no more memory, Wikidata 0.83 to 0.88, `text` 0.83 to 0.86. The route by itself gives Wikidata and `text` nothing; their gain is the reader's. 8 GB/s is not expected.
+- **Revision after review.** Files of many very small streams read up to 1.6x slower at 1 thread (the route) and 2.3x at 4 (the reader). The route now starts at 65,536 rows and the reader wakes workers less often behind tiny blocks. Both losses are gone on the VM.
 - **Reassessment.** Started 12:37 UTC on 1 January 2027. At 60 minutes, 13:37: continue, because the VM keeps the Wikidata gain, removes the pattern loss and finds no slower file beyond noise. Exploration ends there. What remains is review and one registered i9 attempt, and a LOSS there ends this candidate.
 
 Limits on how many blocks decode at once belong to the separate rescue of #4233. This candidate has none, so the two can be compared or combined.
 
 ## For the reviewer
 
-- The commit before the route is #4233's `src/` at `3eaa17ed1`, byte for byte. The route is the commit after it, which the registration pins: `src/open/sparse.rs`, `Cap::SPARSE` in `src/open.rs`, and a refusal in `src/runs/ranks.rs` so that the records are always there for the step count.
+- The commits to read, in order: `11f788146` is #4233's `src/` at `3eaa17ed1`, byte for byte. `69d30545f` adds the route: `src/open/sparse.rs`, `Cap::SPARSE` in `src/open.rs`, and a refusal in `src/runs/ranks.rs` so that the records are always there for the step count. `477c99dea` starts the route at 65,536 rows and changes when `src/stream_composed.rs` wakes waiting workers. The registration pins the last.
+- No wake-up is needed for progress. The caller decodes an unclaimed head block itself, a claimed one belongs to a running thread, which wakes the caller when it publishes, and `halt` wakes every thread to exit.
 - The route adds no unsafe code. Against 0.5.42 the reader moves one existing unsafe call in `src/joined/front.rs` (`self.dense.beside`) into a branch, with the same obligations. The open kernel's own unsafe code now runs on blocks it used to refuse, so its preconditions on those blocks belong in the B5 review.
 - Two behaviours come from #4233's reader, not from the route. When the source itself fails, the bytes delivered before the error, and sometimes which error comes first, differ from 0.5.42. The reader asks its source for 512 KiB before its first byte, where 0.5.42 asks for 128 KiB.
 
 ## Files
 
-- `paired.py`, `vm/`: the paired runner and every sample behind `RESULTS.md` section 1, by code layout and thread count.
+- `paired.py`, `vm/`, `vm-2/`: the paired runner and every sample behind `RESULTS.md` sections 1 and 5, by code layout and thread count.
 - `shapes_differential.py`: constructed repeats, whole and damaged, read by both builds.
 - `i9/`: arms, scorer and dry validation, from #4233's with its limits unchanged.
