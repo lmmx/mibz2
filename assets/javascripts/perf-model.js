@@ -275,7 +275,8 @@
           `${route.wall_ms.toFixed(1)} ms for ${(route.output_bytes / 1e6).toFixed(0)} MB (95% interval ${route.wall_ms_interval.map((v) => v.toFixed(1)).join("–")} ms)`),
         kpi("Processors busy", route.processors.toFixed(2), "average over the call"),
         kpi("Held-out error", `${h.mean_abs_error_pct.toFixed(1)}%`,
-          `mean absolute, all routes; ${h.worst_abs_error_pct.toFixed(1)}% at worst. By file size alone, a mean of ${h.by_bytes_mean_abs_error_pct.toFixed(1)}%`),
+          `mean absolute, all routes; ${h.worst_abs_error_pct.toFixed(1)}% at worst. Bias ${fmtSigned(h.bias_pct, 1, "%")}` +
+          `${h.bias_pct < 0 ? ", so predictions were too fast" : ""}. By file size alone, a mean of ${h.by_bytes_mean_abs_error_pct.toFixed(1)}%`),
       ]));
     }
 
@@ -385,10 +386,78 @@
         ]));
       }
     }
+    if (item.scheduling) renderScheduling(root, item.scheduling, state.route, route.label.replace(/, \d+ threads?$/, ""));
+    if (item.version === releases.current_version && timed) {
+      renderOldPrices(root, data.provenance, Object.fromEntries(Object.values(item.routes).flatMap((r) => r.stages.map((s) => [s.id, s.label]))));
+    }
     root.appendChild(el("p", {
       class: "pm-footer",
       text: `Source: ${item.source} at commit ${item.commit.slice(0, 8)}.${item.evidence ? ` Raw run: ${item.evidence}.` : ""}`,
     }));
+  }
+
+  const pmCard = (id, eyebrow, title, sub, ...body) =>
+    el("section", { class: "pm-card pm-card--full", "aria-labelledby": id }, [
+      el("div", null, [
+        el("p", { class: "pm-card__eyebrow", text: eyebrow }),
+        el("h2", { id, class: "pm-card__title", text: title }),
+      ]),
+      el("p", { class: "pm-card__sub", text: sub }),
+      ...body,
+    ]);
+  const fmtRange = (r) => `${r[0].toFixed(1)}–${r[1].toFixed(1)}`;
+
+  /* The model that replays each route's scheduling: frozen predictions, and the i9 run's times once scored */
+  function renderScheduling(root, sched, routeId, label) {
+    const route = sched.routes[routeId];
+    const score = sched.score;
+    if (route) {
+      const headers = [{ label: "File" }, { label: "Threads", num: true }, { label: "Predicted (ms)", num: true }, { label: "90% interval", num: true }];
+      if (score) headers.push({ label: "Measured (ms)", num: true }, { label: "Error", num: true });
+      headers.push({ label: "By dividing processor time (ms)", num: true });
+      const sum = score && score.held_out;
+      root.appendChild(pmCard("pm-s1-title", `Replayed scheduling · ${label}`, score ? "Three more files, predicted and then timed" : "Three more files, predicted and not yet timed",
+        "This model plays out which thread takes which block and when it has to wait, instead of dividing processor time by a fixed number. " +
+        (score
+          ? `On all routes at 2 to 20 threads its bias was ${fmtSigned(sum.bias_pct, 1, "%")}, its mean absolute error ${sum.mean_abs_pct.toFixed(1)}% and its worst ${sum.worst_pct.toFixed(1)}%. ` +
+            `${score.coverage.covered} of ${score.coverage.of} times fell inside the predicted interval. Verdict under the rule written before the run: ${score.verdict}.`
+          : "The predictions were frozen before the run that will check them, so there is no error to show yet."),
+        makeTable(headers, route.cells.map((c) => [
+          c.file, c.threads + (c.borrowed_price ? " *" : ""), c.wall_ms.toFixed(1), fmtRange(c.interval_90),
+          ...(score ? [`${c.measured_ms.toFixed(1)} (${fmtRange(c.measured_interval)})`, fmtSigned(c.error_pct, 1, "%")] : []),
+          c.divided_ms ? c.divided_ms.toFixed(1) : "—",
+        ])),
+        el("p", { class: "pm-footnote", text: "* One worker runs an older kernel, and its price comes from an earlier release's run. These rows are left out of the verdict. The division was only ever defined at ten threads. Earlier studies had timed c00, so it is also scored apart from the other two." })));
+      const a = route.account;
+      if (a) {
+        const why = { "no block scanned": "for a block to be scanned", window: "because it may not run further ahead", "unread output": "for output to be read", "next block": "for the next block in order", "no block left": "with no block left", finished: "after their last block, before the call ended" };
+        root.appendChild(pmCard("pm-s2-title", `Replayed scheduling · ${label}`, "Who works and who waits",
+          `One call at ten requested threads on the calibration file, as the model replays it: ${a.wall_ms.toFixed(1)} ms, ${a.edge_ms.toFixed(1)} ms of it the unexplained start and end. Times are summed over the threads in a role. They are calculated, not measured.`,
+          makeTable([{ label: "Role" }, { label: "Working (ms)", num: true }, { label: "Waiting" }],
+            Object.entries(a.roles).map(([role, r]) => [
+              { scanner: "Scanner", worker: "Workers", consumer: "Calling thread" }[role], r.busy_ms.toFixed(1),
+              Object.entries(r.waits).filter(([, ms]) => ms >= 0.05).map(([k, ms]) => `${ms.toFixed(1)} ms ${why[k]}`).join("; ") || "—",
+            ]))));
+      }
+    }
+    root.appendChild(pmCard("pm-s3-title", "Coverage", "Costs the model does not price well",
+      "Each of these can make a prediction wrong in a way its interval may not show.",
+      makeTable([{ label: "Cost" }, { label: "State" }], sched.uncovered.map((u) => [u.cost, u.state]))));
+  }
+
+  /* What became of the hand-registered prices at this release */
+  function renderOldPrices(root, prov, stages) {
+    const entries = prov.price_entries.filter((e) => e.migration);
+    if (!entries.length) return;
+    const now = { split: "Split between measured stages", aggregate: "Measured together", replace: "Replaced by a measured stage", retire: "Retired", unpriced: "No current price" };
+    const lapsed = entries.filter((e) => e.effective_status === "invalidated").length;
+    root.appendChild(pmCard("pm-s4-title", "Price provenance", `What became of the ${entries.length} earlier prices`,
+      `${lapsed === entries.length ? "All of them" : `${lapsed} of ${entries.length}`} have lapsed, because the code they priced has changed since. None is used in the predictions above, which take this release's own measured stages.`,
+      makeTable([{ label: "Earlier price" }, { label: "Measured at" }, { label: "Now" }, { label: "Measured stages that hold its cost" }],
+        entries.map((e) => {
+          const ids = new Set(Object.values(e.migration.cells).flatMap((c) => Object.keys(c.stages)));
+          return [e.price, e.measured_at.slice(0, 8), now[e.migration.disposition] || e.migration.disposition, [...ids].map((i) => stages[i] || i).join(", ") || "—"];
+        }))));
   }
 
   function renderReadout(root, data, state, rerender) {

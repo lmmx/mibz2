@@ -11,12 +11,13 @@ The format keeps four invariants explicit:
 - **Scope isolation:** every evaluation, projection, hardware counter table and station breakdown references a declared `scope_id` naming machine, corpus, route, workers/threads, build, placement and exact commit/trace identity. Incomparable CPU-ratio, wall-ratio, trace-count and VM timing results are never averaged into one leaderboard.
 - **Unit separation:** relative change accuracy reports MAE in percentage points (`pp`); absolute timing accuracy reports MAE and RMSE in time units (`µs` or `ms`); PMU slots stay in slot percentages (`pmu_slot_pct`); station accounting residuals stay labelled as accounting residuals.
 - **Validation class and oracle separation:** every model revision tags `frozen_prediction`, `held_out_evaluation`, `retrospective_replay`, `post_hoc_variant`, `calibration_fit`, `oracle_characterisation` or `measured_reference`. Ideal-parts oracle contrasts remain counterfactual opportunity, never predicted implementation cost or measured speedup.
-- **The latest measured release comes first:** after a release its work is counted, and what it invalidated is measured again on the i9 ([how](<https://github.com/lmmx/mibz2/blob/master/research/cost-map/recalibration/README.md>)). The page opens on the newest release measured this way. A release that has only been counted is labelled *not measured*, and older figures are kept under *Earlier model records*. Those include the 17 registered prices that the `plan.py` cost planner still uses, which the per-release calibration does not refresh.
+- **The latest measured release comes first:** after a release its work is counted, and what it invalidated is measured again on the i9 ([how](<https://github.com/lmmx/mibz2/blob/master/research/cost-map/recalibration/README.md>)). The page opens on the newest release measured this way. A release that has only been counted is labelled *not measured*, and older figures are kept under *Earlier model records*. The 17 prices registered by hand before that have all lapsed. The `plan.py` cost planner now uses the release's measured stages, and refuses to price a changed decoder.
+- **Frozen is not measured:** a prediction without a measured time beside it has no error, and the page says so.
 - **Live invalidation without fabricated coverage:** price provenance checks the actual git diff and `Cargo.toml` build configuration against `HEAD`. Rebuilding the documentation site never marks invalidated prices current, and unmeasured terms stay listed in `missing_coverage` rather than appearing as zero.
 
 ## Generated evidence summary (no-JavaScript fallback)
 
-Generated deterministically from pinned versioned artifacts against **v0.5.42** (`ba2d6e67`, inputs digest `58ab6f9837cb`). **Status:** 17 of 17 registered cost-map prices (v0.5.35) are invalidated on `HEAD` and 0 could not be checked; the v0.5.24 ideal-parts oracle receipt is `stale`.
+Generated deterministically from pinned versioned artifacts against **v0.5.42** (`7ef88ce7`, inputs digest `6b91c1df055d`). **Status:** 17 of 17 registered cost-map prices (v0.5.35) are invalidated on `HEAD` and 0 could not be checked; the v0.5.24 ideal-parts oracle receipt is `stale`.
 
 ### Latest measured release: v0.5.42
 
@@ -29,7 +30,21 @@ Measured 2026-12-31 on an i9-10900K, Wikidata. The same sampling of v0.5.33 agre
 | BzReader::parallel, 10 threads | 137.9 | 6.08 | 6.21 | Move-to-front, zero runs and ranks (20%) |
 | BzReader::parallel\_in\_memory, 10 threads | 104.2 | 8.05 | 9.47 | Move-to-front, zero runs and ranks (17%) |
 
-Two files from another Wikidata dump were predicted before they were timed. The mean absolute error was **9.0%** and the worst 20.6%; assuming the same speed for every file gives 39.7%. Same machine, day and release.
+Two files from another Wikidata dump were predicted before they were timed. The mean absolute error was **9.0%** and the worst 20.6%. Assuming the same speed for every file gives 39.7%. Signed bias was -9.0% (prediction minus observation). Same machine, day and release.
+
+A second model replays how each route shares its blocks among threads, instead of dividing processor time. Its predictions for three more files are frozen and **not yet measured**.
+
+Costs it does not price well:
+
+- Starting and ending a call: Fitted to two files as 4 to 6 ms a call. What it is made of is unknown.
+- A block the fast kernel refuses: Fitted to one file's eleven such blocks. Not measured on its own.
+- Memory shared between a slow block and its neighbours: Not in the model.
+- Copying and fresh memory in decode\_parallel below ten threads: Not in the model.
+- One requested worker: Runs an older kernel, whose price is borrowed from an earlier release's run.
+
+The v0.5.42 planner uses measured stage averages on the default i9 build. It underestimated time in 8 of 8 original cells. The separate c01 and c06 predictions are frozen and unscored.
+
+Large fallback inversion has no matching calibration example. Stage averages cannot price a marginal band, LONG copy, page fault or change in cache pressure. The earlier ideal-parts oracle and 0.5.33 floors are historical.
 
 ### A. Forecast accuracy (five matched historical i9 CPU-ratio cells)
 
