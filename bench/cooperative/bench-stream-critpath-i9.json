@@ -1,0 +1,130 @@
+{
+  "schema": 2,
+  "purpose": "comparative-development",
+  "investigation": "decoder-composition--stream-critpath",
+  "investigation_budget_seconds": 3600,
+  "roles": {
+    "baseline": "d7bb847493d5968cefe5a9c166fd4d39fd197601",
+    "candidate": "2f93974fd338cd1ff60a967132773b1a942d9b25"
+  },
+  "question": "On the i9-10900K at unrestricted 10 threads and 2 threads, does the self-feeding chunk-indexed composed streaming decoder (src/stream_composed.rs: zero dedicated scanner/feeder threads, Front::read_lazy + LIFO Shelf + OpenCells::invert_ranks_release, READY_BYTE_CAP=12 MiB with floor=total_cores+2, exact-size reserve_exact output buffers, single-pass MachineCache, 1-block sync bypass) substantially accelerate ordinary public BzReader::parallel Read (ab arm mibz2) on Wikidata x1 and x4 toward 8 GB/s while maintaining bounded RSS and breadth guardrails across text, runs, pattern, records, random, and onebyte?",
+  "decision_rule": "One attempt, no repeats. Scored by i9/score.py across 5 balanced 12-round cycles (60 paired rounds, df=4, t=2.776445) in default (D) and JCC32 (J) layouts and pooled at 10T and 2T. Candidate is faster if wikidata@10T ordinary Read mean < 1 in both D and J layouts and pooled 95% CI lies below 1 (with reached_8gbs recorded against 8.00 GB/s). wikidata-x4@10T must not lose beyond noise (pooled CI low > 1). text@10T last_byte_s and pattern@2T wall must not lose beyond 3% (pooled CI low > 1 and ratio > 1.030 -> LOSS). Other secondary guards at 10T follow proportionality policy (<= 3% clean, 3-5% annotated when Wikidata gains >= 15%, > 5% beyond 95% CI -> LOSS; peak RSS assessed proportionately under PERFORMANCE-POLICY.md section 2 rule 4). cand-lent-D and stock-inmem-D are paired delivery/control diagnostics, never substituted for the ordinary Read verdict.",
+  "note": "Exact published v0.5.42 baseline (d7bb84749, 0 diff vs v0.5.42 in src/, Cargo.toml, Cargo.lock) vs candidate (2f93974fd, net new unsafe 0, src/stream_composed.rs #![forbid(unsafe_code)], C4 src/placed/contiguous.rs untouched). Built in matched default (D) and JCC32 (J) layouts via git archive with locked rustc 1.99.1. See research/composition-probes/stream-critpath/{FORECAST.md,README.md,RESULTS.md}.",
+  "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "jcc32": "-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp",
+  "prediction": {
+    "basis": "Frozen critical-path simulation calibrated on v0.5.42 i9 hardware counters (FORECAST.md, 7c261de0e) and matched D+J 4-core VM paired A/B (RESULTS.md: wikidata 0.778x, wikidata-x4 0.792x, distinct-400 0.789x, distinct-1200 0.808x, text 0.828x / last_byte 0.820x, wikidata RSS 0.80-0.84x).",
+    "wikidata@10T cand/stock": [
+      0.68,
+      0.76
+    ],
+    "wikidata-x4@10T cand/stock": [
+      0.68,
+      0.76
+    ],
+    "text@10T wall cand/stock": [
+      0.82,
+      0.94
+    ],
+    "text@10T last_byte cand/stock": [
+      0.85,
+      1.01
+    ],
+    "records@10T cand/stock": [
+      0.84,
+      0.96
+    ],
+    "random@10T cand/stock": [
+      0.84,
+      0.96
+    ],
+    "pattern@10T cand/stock": [
+      0.85,
+      1.02
+    ],
+    "pattern@2T cand/stock": [
+      0.98,
+      1.02
+    ],
+    "runs@10T cand/stock": [
+      0.65,
+      0.85
+    ],
+    "onebyte@10T cand/stock": [
+      0.65,
+      0.85
+    ]
+  },
+  "sources": {
+    "research/composition-probes/stream-critpath/i9/arms.py": "1bd3eb3321960d9c42fc86f560f2ca9fb05d61e2730a02d77fff31d6acdda95d",
+    "research/composition-probes/stream-critpath/i9/score.py": "03a9fedbbac58f1002fae6edac063f51c10ba3a9037218c0ae06000e3e77656a",
+    "research/composition-probes/stream-critpath/i9/validate.py": "21c66772378ac35200e4bc22f5ffe6cd7e746e94fb65c45d586521d630b83dca"
+  },
+  "batches": 2,
+  "rounds_per_batch": 30,
+  "warmups": 1,
+  "batch_seconds": 1200,
+  "budget_seconds": 2400,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": [
+      "cargo",
+      "build",
+      "--release",
+      "--example",
+      "ab",
+      "--locked"
+    ],
+    "arms": [
+      "stock-D@research/composition-probes/stream-critpath/i9/child.sh",
+      "cand-D@research/composition-probes/stream-critpath/i9/child.sh",
+      "stock-J@research/composition-probes/stream-critpath/i9/child.sh",
+      "cand-J@research/composition-probes/stream-critpath/i9/child.sh",
+      "cand-lent-D@research/composition-probes/stream-critpath/i9/child.sh",
+      "stock-inmem-D@research/composition-probes/stream-critpath/i9/child.sh"
+    ],
+    "threads": [
+      2,
+      10
+    ],
+    "files": {
+      "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
+      "research/composition-probes/stream-critpath/i9/wikidata-x4.made": "41a1d5149fdff069979f4ef479fbca0b6ebbd3e30d2d682d1b85fd4d0d0d0580",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2": "ef63d4698aefd577c00dd38396ddfcf7673e4f96835c69aafb953d785ae6d3ed",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/runs.bz2": "24141e111ba46d81122e4186124595690944c27ee40f31cc7c4aca52efd451ec",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/pattern.bz2": "bc2b45e48ffe998c4bd21a1a1aa653e27a96f7db55fafe26a8296d14da4acfd3",
+      "research/pooled-division/corpora/records.bz2": "616e54bd727b056d7ff6fedb2a13c9eb411f2c512cca52ac4a419c131b135c2b",
+      "research/pooled-division/corpora/random.bz2": "69a37c69ea1a77c38127de16424fd6e779b42e264dd964a011141d1505695198",
+      "research/composition-probes/middle-workers-open/onebyte.bz2": "fe83f12dd7b68f263d44f27080c7c21168eaca3ef9c5f54a73a061b262068bb8"
+    },
+    "args": [
+      "--settle",
+      "0",
+      "--unpinned",
+      "--prespin-ms",
+      "100",
+      "--sysfs-state"
+    ],
+    "settle": {
+      "seconds": 60,
+      "interval": 1
+    },
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    },
+    "builds": {
+      "research/composition-probes/stream-critpath/i9/child.sh": "666ff07bb4ad16ea82af4a545e6cce514d9281baf8616bcdea8e6b4025642aec"
+    }
+  }
+}
