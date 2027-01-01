@@ -17,6 +17,10 @@ import replay as R
 VERDICT = json.loads((Path(__file__).resolve().parents[2] / "composition-probes/stream-critpath/readback/verdict.json").read_text())
 FORECAST = {"wall_ms": (26.5, 29.5), "cpu_ms": (215, 228)}  # wikidata, #4233's FORECAST.md section 3
 
+# The lent arm's timed call begins by reading the whole file on one thread, before any decoding (`read_s`, the median of
+# its samples in the run's evidence bundle). A page-cache copy, so its processor time is taken as its wall.
+LENT_READ_MS = 16.3
+
 
 def median(kind: str, file: str, arm: str = "cand") -> float:
     return statistics.mean(VERDICT[f"{kind}_ms_10t"][f"{file} {arm}-{layout}"] for layout in "DJ")
@@ -51,7 +55,8 @@ def main() -> None:
     copy = VERDICT["cpu_ms_10t"]["wikidata-x4 cand-D"] - VERDICT["cpu_ms_10t"]["wikidata-x4 cand-lent-D"]
     lent = [VERDICT[f"{k}_ms_10t"]["wikidata-x4 cand-lent-D"] for k in ("cpu", "wall")]
     # the caller copies and hashes; lent, it only hashes, which is taken as between none and half of the copy
-    for name, (cpu_, got_), callers in (("read", (cpu, got), (0.0, copy, 1.5 * copy)), ("lent", lent, (0.0, 0.5 * copy))):
+    decoding = [x - LENT_READ_MS for x in lent]
+    for name, (cpu_, got_), callers in (("read", (cpu, got), (0.0, copy, 1.5 * copy)), ("lent, decoding alone", decoding, (0.0, 0.5 * copy))):
         for caller in callers:
             r = wall(4, cpu_, caller)
             print(f"wikidata-x4 {name}: {cpu_:.0f} ms of processor time, {caller:3.0f} of it the caller's own: replay {r:.1f}, measured {got_:.1f} ({100 * (r / got_ - 1):+.0f}%)")

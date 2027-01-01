@@ -45,10 +45,13 @@ with 215 to 228 ms of processor time. It measured 33.9 and 259 ([readback](../..
 - **On that forecast's own terms, the miss is mostly work.** The wall was 21% over: 17% more processor time, and 7.65 cores busy where the forecast implied 7.91. Work is 82% of the miss.
 - **The replay does not rescue it.** #4233 schedules blocks as the in-memory reader does. Given its measured processor time on x4, with its own limits, the replay says 100 ms
   where 122.7 was measured. If the caller's copying and hashing are charged to the caller alone it says 108 to 136, which looks like an explanation and is not one:
-  the lent arm copies nothing, and took 125.0 ms where the replay says 94 to 98.
-- **So about 22% to 25% of the lent arm's wall is waiting, or work in the wrong place, that the replay lacks.** One known difference is that the qualification hashes every byte
-  on the calling thread and the model's own timed calls do not. On 0.5.38's lent in-memory reader that costs [10 ms of 108](../../composition-probes/inmem-lifecycle-consolidation/results/gap.md),
-  less than half of this; timing a process's first call rather than a later one costs nothing there. The replay should not be used to forecast a qualification's wall until that difference is measured.
+  the lent arm copies nothing, and its decoding took 108.8 ms where the replay says 93 to 95.
+- **So the replay is 13% to 15% too fast for the lent arm's decoding.** Hashing every byte on the calling thread, which the model's own timed calls do not do, may be most of it:
+  on 0.5.38's lent in-memory reader that costs [10 ms of 108](../../composition-probes/inmem-lifecycle-consolidation/results/gap.md). The replay should not be used to forecast a
+  qualification's wall until that is measured.
+
+**Corrected on 1 January 2027.** This section first said 22% to 25% of the lent arm's 125.0 ms was waiting or misplaced work. 16.3 ms of that wall is the benchmark reading the file on one thread before
+anything is decoded, which a model of the decoder has no business predicting. #4247's merge message says 9% to 12%; that took the read from the wall and not from the processor time.
 
 ## What the bias was
 

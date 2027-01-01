@@ -1,0 +1,16 @@
+id = "wait-reasons"
+title = "Count what the in-memory pool's idle threads wait for at ten threads"
+kind = "run"
+zone = "striated"
+needs = ["shell", "repo-write", "rust"]
+priority = 2
+status = "open"
+owned_paths = ["research/explorations/wait-reasons"]
+mechanisms = ["in-memory-pool-wait-reasons"]
+needs_louis = ""
+question = "At ten threads, which wait in the in-memory pool takes the processor time that #4243's candidate saves, and does removing that wait return it to the wall?"
+why = "On x4 through the lent reader 0.5.42 decodes in 105.5 ms with 9.36 processors busy and c72a380f in 104.8 ms with 8.39, so an 11% saving of work becomes idle time. At two threads it does not. Processor time and a wall cannot say which wait it goes to."
+stop_test = "No single wait holds more than half of the added idle time on x4 with hashing, or the named wait's lever returns less than half of its share: stop, and change no scheduling limit. Reassess at 60 and 90 minutes of work. One reviewed i9 run, no retry to change a verdict."
+done_when = "Each thread's time is accounted to its call on 0.5.42 and c72a380f with and without hashing, the scored result is published, and the in-memory thread has it."
+premises = ["research/explorations/critical-path-model/README.md"]
+links = ["https://github.com/lmmx/mibz2/pull/4243", "https://github.com/lmmx/mibz2/pull/4247"]
