@@ -110,6 +110,7 @@ elsewhere! {
                 None
             }
 
+            #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
             pub(crate) fn strip_words(_: usize) -> usize {
                 0
             }

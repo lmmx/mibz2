@@ -78,6 +78,7 @@ const MAX_FREE_IN: usize = 6;
 /// Coalesce consecutive tiny ready blocks in `Read::read` up to this threshold (`64 KiB`).
 const COALESCE_MIN: usize = 64 << 10;
 /// Minimum compressed span in bits to attempt `joined::Front`.
+#[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
 const FRONT_MIN_BITS: u64 = 4096;
 
 struct Segment {
@@ -833,6 +834,10 @@ fn decode_candidate(
             .saturating_add(MAX_SEGMENT)
             .min(data.len());
         let window = &data[..window_end];
+        #[cfg_attr(
+            not(all(feature = "settled-ranks", target_arch = "x86_64")),
+            allow(unused_variables)
+        )]
         let until_clamped = until.min((window.len() as u64).saturating_mul(8));
 
         // 1. Composed front-end path (`joined::Front::read_lazy` + `Shelf` + `invert_ranks_release`).
