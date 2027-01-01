@@ -5,8 +5,18 @@
 use super::{ErrorKind, Kernels};
 
 /// `rle` with its runs undone, appended to `out`. Err if it ends with a run's 4 bytes and
-/// no count: libbzip2 then reads a count past the block's end and refuses the block
+/// no count: libbzip2 then reads a count past the block's end and refuses the block.
+///
+/// `out` is never reallocated when its spare capacity already holds the output, so a caller's
+/// buffer of exactly the decoded size is filled where it is. The kernels ask for `n + 64` spare
+/// bytes at entry, which the last block of such a buffer need not have: it goes to
+/// `unrle_fitting`.
 pub fn unrle(rle: &[u8], out: &mut Vec<u8>, k: Kernels) -> Result<(), ErrorKind> {
+    let (n, spare) = (rle.len(), out.capacity() - out.len());
+    // (the output is at least `n - n / 5` bytes: a 5-byte run gives 4 or more, a literal 1)
+    if spare < n + 64 && spare >= n - n / 5 && unrle_fitting(rle, out, k)? {
+        return Ok(());
+    }
     #[cfg(target_arch = "x86_64")]
     {
         if k.avx2 {
@@ -25,10 +35,56 @@ pub fn unrle(rle: &[u8], out: &mut Vec<u8>, k: Kernels) -> Result<(), ErrorKind>
     unrle_scalar(rle, out, 0)
 }
 
-/// From `rle[i..]` (i at a run's start or a literal, never inside a run)
+/// `unrle` where its output fits `out`'s spare capacity, which it then fills without growing;
+/// false, with `out` untouched, where it doesn't fit
+#[cold]
+#[inline(never)]
+fn unrle_fitting(rle: &[u8], out: &mut Vec<u8>, k: Kernels) -> Result<bool, ErrorKind> {
+    if rle.len() > u32::MAX as usize {
+        // (no block is this long: `Run`'s offsets are 32 bits)
+        return Ok(false);
+    }
+    let mut runs = Vec::new();
+    if plan(rle, &mut runs, k)? > out.capacity() - out.len() {
+        return Ok(false);
+    }
+    let mut src = 0;
+    for &(j, c, extra) in &runs {
+        let j = j as usize;
+        out.extend_from_slice(&rle[src..j]);
+        out.resize(out.len() + 4 + extra as usize, c);
+        src = j + 5;
+    }
+    out.extend_from_slice(&rle[src..]);
+    Ok(true)
+}
+
+/// The length of `unrle_scalar`'s output for `rle[i..]` (a run with no count, which it
+/// refuses, taken as its 4 bytes)
+fn expanded_len(rle: &[u8], mut i: usize) -> usize {
+    let (n, mut len) = (rle.len(), 0);
+    while i < n {
+        let c = rle[i];
+        if i + 3 < n && rle[i + 1] == c && rle[i + 2] == c && rle[i + 3] == c {
+            len += 4 + rle.get(i + 4).map_or(0, |&extra| extra as usize);
+            i += 5;
+        } else {
+            len += 1;
+            i += 1;
+        }
+    }
+    len
+}
+
+/// From `rle[i..]` (i at a run's start or a literal, never inside a run). `out` grows only if
+/// the output needs it: what is left of `rle` can be longer than its output (a run of 4 takes
+/// 5 bytes), and reserving for it would double a buffer that the output exactly fills
 pub fn unrle_scalar(rle: &[u8], out: &mut Vec<u8>, mut i: usize) -> Result<(), ErrorKind> {
     let n = rle.len();
-    out.reserve(n - i.min(n));
+    let (left, spare) = (n - i.min(n), out.capacity() - out.len());
+    if spare < left && spare < expanded_len(rle, i) {
+        out.reserve(left);
+    }
     while i < n {
         let c = rle[i];
         if i + 3 < n && rle[i + 1] == c && rle[i + 2] == c && rle[i + 3] == c {
@@ -122,7 +178,7 @@ unsafe fn unrle_avx2_2load(rle: &[u8], out: &mut Vec<u8>) -> Result<(), ErrorKin
     // bytes (a 5-byte run gives 4 or more, a literal 1), so when `out_len + r - r / 5`
     // exceeds the capacity any `Vec` would reallocate: grow. Otherwise less than `$need` is
     // spare while the rest fits, so `r - r / 5 < $need <= HEAD`, `r < 480`: commit and
-    // finish in the scalar loop, which grows exactly as it always has.
+    // finish in the scalar loop, which grows only if the output needs it.
     macro_rules! room {
         ($need:expr, $at:expr) => {
             if out_cap - out_len < $need {
@@ -861,6 +917,49 @@ mod tests {
             let mut want = prefix.to_vec();
             unrle_scalar(&sample, &mut want, 0).unwrap();
             assert_eq!(got, want, "append to non-empty out {k:?}");
+        }
+    }
+
+    /// A buffer whose spare capacity holds the output is filled where it is, whatever the
+    /// room: exactly the output, and up to past the `n + 64` bytes the kernels ask for. With
+    /// one byte less it grows, and the bytes are the same.
+    #[test]
+    fn miri_fitting_output_never_reallocates() {
+        let lits = |len: usize| -> Vec<u8> { (0..len).map(|i| b'a' + (i % 7) as u8).collect() };
+        let contracting = b"####\0$$$$\0".repeat(12);
+        let cases: Vec<Vec<u8>> = vec![
+            vec![],
+            b"a".to_vec(),
+            b"aaaa\0".to_vec(),
+            contracting.clone(),
+            lits(300),
+            [lits(200), contracting.clone()].concat(),
+            // growth first, so that the tail starts with less room than it has input
+            [b"!!!!\xf6".to_vec(), lits(300), contracting.clone()].concat(),
+            [contracting, lits(200), b"!!!!\xff".to_vec()].concat(),
+        ];
+        for rle in &cases {
+            let mut want = Vec::new();
+            unrle_scalar(rle, &mut want, 0).unwrap();
+            for k in kernels() {
+                for prefix in [0, 5] {
+                    for room in [0, 1, 31, 63, 64, 95, 96, 383, 384, 480] {
+                        let size = prefix + want.len() + room;
+                        let mut out = Vec::with_capacity(size);
+                        out.resize(prefix, b'p');
+                        let (at, cap) = (out.as_ptr(), out.capacity());
+                        unrle(rle, &mut out, k).unwrap();
+                        assert_eq!(out[prefix..], want[..], "room {room} {k:?}");
+                        assert_eq!((out.as_ptr(), out.capacity()), (at, cap), "{room} {k:?}");
+                    }
+                    if !want.is_empty() {
+                        let mut out = Vec::with_capacity(prefix + want.len() - 1);
+                        out.resize(prefix, b'p');
+                        unrle(rle, &mut out, k).unwrap();
+                        assert_eq!(out[prefix..], want[..], "one short {k:?}");
+                    }
+                }
+            }
         }
     }
 

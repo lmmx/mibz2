@@ -230,3 +230,35 @@ fn expansive_single_block_and_multiblock_parity() {
         }
     }
 }
+
+/// A buffer with capacity for exactly the decoded bytes is filled where it is: no reader asks
+/// for more, whether the last block expands, keeps its length or ends by contracting. (0.5.42's
+/// sequential reader doubled such a buffer, which aborts where memory is limited.)
+#[test]
+fn exact_capacity_is_never_reallocated() {
+    let text = "a line of plain text\n".repeat(20_000).into_bytes();
+    let contracting = b"aaaabbbb".repeat(40);
+    let expands = vec![0xff; 250];
+    let bytes: Vec<u8> = (0..150_000).map(|i| (i % 251) as u8).collect();
+    let inputs = [
+        ("empty", Vec::new()),
+        ("text", text.clone()),
+        ("onebyte", vec![b'z'; 300_000]),
+        ("contracts", contracting.clone()),
+        (
+            "expands then contracts",
+            [&expands[..], &bytes, &contracting].concat(),
+        ),
+    ];
+    for (what, raw) in inputs {
+        let z = [compress(&text, 1), compress(&raw, 9)].concat();
+        let want = [&text[..], &raw].concat();
+        for (name, mut r) in readers(&z) {
+            let mut out = Vec::with_capacity(want.len());
+            let (at, cap) = (out.as_ptr(), out.capacity());
+            r.read_to_end(&mut out).unwrap();
+            assert!(out == want, "{what} {name}: bytes");
+            assert_eq!((out.as_ptr(), out.capacity()), (at, cap), "{what} {name}");
+        }
+    }
+}
