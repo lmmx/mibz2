@@ -2421,8 +2421,8 @@ pub(crate) const LIMIT: u32 = 16;
 ///   `OpenCells` so 8-worker `OpenCells` workers never allocate `Segmented`'s ~6.5–8.4 MiB/worker
 ///   scratch (`<= 1.01x` 8W RSS), while catching high-`m/n` `text` blocks (`r/n = 0.142..0.146`,
 ///   `m/n = 0.42`) and routing them straight to `Segmented`;
-/// - `r/n < 1/64` (repeated text): a few retained rows and strips and a short elimination
-///   (`Cap::SPARSE`, `sparse.rs`), else `Segmented`, whose table is four bytes a row;
+/// - `r/n < 1/64` (repeated text): from 65,536 rows, a few retained rows and strips and a short
+///   elimination (`Cap::SPARSE`, `sparse.rs`), else `Segmented`, whose table is four bytes a row;
 /// - `r/n >= 0.21`: straight to `Segmented` without running `within_cap`, dropping the dead
 ///   `[0.21, 0.28)` dense tail.
 const OPEN_OUTRIGHT: (usize, usize) = (1, 10);
@@ -2514,7 +2514,7 @@ impl<const FORCED: bool> OpenCellsOf<FORCED> {
             }
         } else if records * 64 >= n && records * OPEN_BAND.1 < n * OPEN_BAND.0 {
             Some(Cap::dense(n))
-        } else if records * 64 < n {
+        } else if records * 64 < n && n >= sparse::LEAST {
             Some(Cap::SPARSE)
         } else {
             None

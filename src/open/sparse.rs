@@ -11,8 +11,11 @@ use super::{each_run, starts, LIMIT};
 
 /// The most strips, and retained rows, of a block admitted below one record in 64 rows
 pub(super) const MOST: usize = 64;
+/// The fewest rows of such a block: below it `Segmented`'s table is within a core's own cache, and
+/// the open kernel's fixed cost of a microsecond or two is not repaid
+pub(super) const LEAST: usize = 65_536;
 /// One step for this many rows is the most a block may take: an eliminated step costs the kernel
-/// about ten of `Segmented`'s rows, so a block at the budget pays a few percent for it
+/// about ten of `Segmented`'s rows, so a block of `LEAST` rows at the budget pays a few percent
 const ROWS_PER_STEP: u32 = 256;
 /// The sentinel, the strips, and the gaps beside them on the two sides
 const NODES: usize = 1 + MOST + 2 * (MOST + 1);

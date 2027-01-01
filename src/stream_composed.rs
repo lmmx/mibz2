@@ -669,6 +669,27 @@ impl Shared {
         ahead < self.floor || st.ready_bytes < self.ready_byte_cap
     }
 
+    /// Whether to wake waiting workers after a block of `len` bytes has left the window. Behind a
+    /// run of tiny blocks they wait until half the window is free: a wake-up for each costs more
+    /// than the block. They are woken at once when the ready bytes fall below their cap or a chunk
+    /// is to be read. No block depends on a wake-up: the caller takes an unclaimed head block
+    /// itself, and a claimed one is a running thread's.
+    fn wakes(&self, st: &State, len: usize) -> bool {
+        let ahead = st.next.saturating_sub(st.first) as usize;
+        let cap = self.ready_byte_cap;
+        len >= COALESCE_MIN
+            || ahead * 2 <= self.window
+            || st.ready_bytes < cap && st.ready_bytes + len >= cap
+            || self.should_pull(st) && !self.pulling.load(Ordering::Acquire)
+    }
+
+    #[inline]
+    fn wake_after_locked(&self, st: &State, len: usize) {
+        if st.workers_waiting > 0 && self.wakes(st, len) {
+            self.work_cv.notify_all();
+        }
+    }
+
     fn claim_worker_locked(&self, st: &mut State) -> Option<Job> {
         if st.next < st.first {
             st.next = st.first;
@@ -1467,9 +1488,7 @@ impl ComposedStream {
                                         st.ready_bytes =
                                             st.ready_bytes.saturating_sub(done.bytes.len());
                                         self.shared.release_segs_locked(&mut st, done.end / 8);
-                                        if st.workers_waiting > 0 {
-                                            self.shared.work_cv.notify_all();
-                                        }
+                                        self.shared.wake_after_locked(&st, done.bytes.len());
                                         Action::Deliver(done)
                                     }
                                     Slot::Ready(None) => {
@@ -1607,9 +1626,7 @@ impl ComposedStream {
         };
         st.ready_bytes = st.ready_bytes.saturating_sub(done.bytes.len());
         self.shared.release_segs_locked(&mut st, done.end / 8);
-        if st.workers_waiting > 0 {
-            self.shared.work_cv.notify_all();
-        }
+        self.shared.wake_after_locked(&st, done.bytes.len());
         drop(st);
         self.bit = done.end;
         self.chain = ChainState::Stream {
@@ -1872,6 +1889,58 @@ mod tests {
             }
         }
         assert_eq!(got, want);
+    }
+
+    /// Each reason to wake a worker behind tiny blocks, one at a time
+    #[test]
+    fn tiny_blocks_wake_workers_only_for_work() {
+        let s = ComposedStream::new(Cursor::new(Vec::new()), 9, Kernels::detect());
+        let (w, tiny) = (&s.shared, 600);
+        let mut st = w.lock();
+        st.eof = true;
+        st.first = 1000;
+        st.next = st.first + w.window as u64 - 1;
+        assert!(!w.wakes(&st, tiny), "the window is nearly full");
+        assert!(w.wakes(&st, COALESCE_MIN), "a large block left");
+        st.ready_bytes = w.ready_byte_cap - 1;
+        assert!(w.wakes(&st, tiny), "the ready bytes fell below the cap");
+        st.ready_bytes = w.ready_byte_cap;
+        assert!(!w.wakes(&st, tiny), "they are still at it");
+        st.ready_bytes = 0;
+        st.eof = false;
+        assert!(w.should_pull(&st) && w.wakes(&st, tiny), "input is wanted");
+        w.pulling.store(true, Ordering::Release);
+        assert!(!w.wakes(&st, tiny), "another thread is reading it");
+        w.pulling.store(false, Ordering::Release);
+        st.eof = true;
+        st.next = st.first + w.window as u64 / 2;
+        assert!(w.wakes(&st, tiny), "half the window is free");
+    }
+
+    /// Workers sleep behind runs of tiny blocks and are woken by half a window or a large block
+    #[test]
+    fn runs_of_tiny_streams_between_large_ones() {
+        let tiny = compress(&b"abcde".repeat(120), "-9");
+        let large = compress(
+            &(0..200_000u32)
+                .flat_map(|i| i.wrapping_mul(0x9e37_79b9).to_le_bytes())
+                .collect::<Vec<_>>(),
+            "-2",
+        );
+        let mut data = Vec::new();
+        for run in [1, 7, 15, 16, 17, 40, 300, 2000] {
+            data.extend(tiny.repeat(run));
+            data.extend(&large);
+        }
+        data.extend(tiny.repeat(3000));
+        let want = decode_seq(&data);
+        assert!(want.1.is_ok());
+        for workers in [1, 2, 3, 7, 9] {
+            for _ in 0..4 {
+                let got = decode_composed(data.clone(), workers);
+                assert!(got.1.is_ok() && got.0 == want.0, "{workers} workers");
+            }
+        }
     }
 
     #[test]
