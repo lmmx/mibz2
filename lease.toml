@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "On v0.5.42 can safe final Vec construction or bounded ownership recycling save 10% on large decode calls after separating first writes from run expansion, copying and CRC?"
 checkpoint = "research/byte-run-lifetime"
 base = "f08bbb9ce5a356815563b69ca782af39efb44417"
-released = false
+released = true
