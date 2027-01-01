@@ -66,25 +66,25 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=04bca28bbc38">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=fcbffd7c1987">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=04bca28bbc38">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=fcbffd7c1987">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=04bca28bbc38">
+      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=fcbffd7c1987">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=04bca28bbc38">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=fcbffd7c1987">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=04bca28bbc38">
+      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=fcbffd7c1987">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=04bca28bbc38">
+      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=fcbffd7c1987">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=04bca28bbc38">
+      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=fcbffd7c1987">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/perf-model.css?v=04bca28bbc38">
+      <link rel="stylesheet" href="../../assets/stylesheets/perf-model.css?v=fcbffd7c1987">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/competitors.css?v=04bca28bbc38">
+      <link rel="stylesheet" href="../../assets/stylesheets/competitors.css?v=fcbffd7c1987">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=04bca28bbc38">
+      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=fcbffd7c1987">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -5402,7 +5402,7 @@ summaries are written in the script, from the records they cite.</p>
   than appearing as zero.</li>
 </ul>
 <h2 id="generated-evidence-summary-no-javascript-fallback">Generated evidence summary (no-JavaScript fallback)<a class="headerlink" href="#generated-evidence-summary-no-javascript-fallback" title="Permanent link">&para;</a></h2>
-<p>Generated deterministically from pinned versioned artifacts against <strong>v0.5.42</strong> (<code>04bca28b</code>, inputs digest <code>73d345641604</code>). <strong>Status:</strong> 17 of 17 registered cost-map prices (v0.5.35) are invalidated on <code>HEAD</code> and 0 could not be checked; the v0.5.24 ideal-parts oracle receipt is <code>stale</code>.</p>
+<p>Generated deterministically from pinned versioned artifacts against <strong>v0.5.42</strong> (<code>fcbffd7c</code>, inputs digest <code>43c506ff85c7</code>). <strong>Status:</strong> 17 of 17 registered cost-map prices (v0.5.35) are invalidated on <code>HEAD</code> and 0 could not be checked; the v0.5.24 ideal-parts oracle receipt is <code>stale</code>.</p>
 <h3 id="latest-measured-release-v0542">Latest measured release: v0.5.42<a class="headerlink" href="#latest-measured-release-v0542" title="Permanent link">&para;</a></h3>
 <p>v0.5.42, the current release, is <strong>not measured</strong>.</p>
 <p>Measured 2026-12-31 on an i9-10900K, Wikidata. The same sampling of v0.5.33 agreed with the counters read inside that release.</p>
@@ -5452,9 +5452,10 @@ summaries are written in the script, from the records they cite.</p>
 <p>Costs it does not price well:</p>
 <ul>
 <li>Starting and ending a call: Fitted to two files as 4 to 6 ms a call. What it is made of is unknown.</li>
-<li>A block the fast kernel refuses: Fitted to one file's eleven such blocks. Letting 16 of c00's through gained 14 to 16 ms on two routes, where about 10 was predicted.</li>
-<li>Threads slowing each other down: Taken as a straight line from one thread to ten. Measured with copies of one decode, two cost no more than one and ten cost 1.59 times.</li>
-<li>The calling thread of the in-memory reader: Extra work there costs 11.5 ms where 4.6 was predicted. Unexplained.</li>
+<li>A block the fast kernel refuses: Its extra processor time is 0.8 ms on one thread and 3.8 to 9.8 ms at ten, fitted to two files' 30 such blocks. They are rare: none in 9,849 full blocks sampled across a whole dump.</li>
+<li>Threads slowing each other down: Taken as a straight line from one thread to ten, which is wrong. The same work takes the same processor time in streaming and in memory with about 5 processors busy, and 17% to 22% more in memory with 9.5. The cause is not known.</li>
+<li>The calling thread of the in-memory reader: Everything waits for it. At ten threads a caller that hashes every byte spends 86 of 109 ms hashing, and the model has no price for what a caller does with the bytes.</li>
+<li>Text from another source: Processor time carries over between files of one Wikidata dump, to within 1.6% on average at ten threads. A file from another dump missed by up to 8.8% in memory, and other text by far more.</li>
 <li>Memory shared between a slow block and its neighbours: Not in the model.</li>
 <li>Copying and fresh memory in decode_parallel below ten threads: Not in the model.</li>
 <li>One requested worker: Runs an older kernel, whose price is borrowed from an earlier release's run. Predictions were 31% too slow on average.</li>
@@ -5866,29 +5867,29 @@ summaries are written in the script, from the records they cite.</p>
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=04bca28bbc38"></script>
+        <script src="../../assets/javascripts/bench.js?v=fcbffd7c1987"></script>
       
-        <script src="../../assets/javascripts/couriers.js?v=04bca28bbc38"></script>
+        <script src="../../assets/javascripts/couriers.js?v=fcbffd7c1987"></script>
       
-        <script src="../../assets/javascripts/film.js?v=04bca28bbc38"></script>
+        <script src="../../assets/javascripts/film.js?v=fcbffd7c1987"></script>
       
-        <script src="../../assets/javascripts/blog.js?v=04bca28bbc38"></script>
+        <script src="../../assets/javascripts/blog.js?v=fcbffd7c1987"></script>
       
-        <script src="../../assets/javascripts/announce.js?v=04bca28bbc38"></script>
+        <script src="../../assets/javascripts/announce.js?v=fcbffd7c1987"></script>
       
-        <script src="../../assets/javascripts/frontier.js?v=04bca28bbc38"></script>
+        <script src="../../assets/javascripts/frontier.js?v=fcbffd7c1987"></script>
       
-        <script src="../../assets/javascripts/observatory.js?v=04bca28bbc38"></script>
+        <script src="../../assets/javascripts/observatory.js?v=fcbffd7c1987"></script>
       
-        <script src="../../assets/javascripts/health.js?v=04bca28bbc38"></script>
+        <script src="../../assets/javascripts/health.js?v=fcbffd7c1987"></script>
       
-        <script src="../../assets/javascripts/perf-model.js?v=04bca28bbc38"></script>
+        <script src="../../assets/javascripts/perf-model.js?v=fcbffd7c1987"></script>
       
-        <script src="../../assets/javascripts/competitors.js?v=04bca28bbc38"></script>
+        <script src="../../assets/javascripts/competitors.js?v=fcbffd7c1987"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../../assets/javascripts/katex.js?v=04bca28bbc38"></script>
+        <script src="../../assets/javascripts/katex.js?v=fcbffd7c1987"></script>
       
     
   </body>
