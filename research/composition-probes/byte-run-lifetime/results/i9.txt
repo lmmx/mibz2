@@ -1,0 +1,6 @@
+clock rounds 6 sampled ms 5563.554472999999 median clean wall 228.3254565
+ms CPU 228.32322095568168
+rle1 user, kernel ms 10.680528130442376 34.91434892208973
+crc user, kernel ms 9.531422318137336 0.0
+other_overhead user, kernel ms 2.677826937603708 0.3077961997245641
+{'bytes': 11854933, 'blocks': 431, 'bits': 94838120, 'syms': 24978868, 'records': 16327418, 'n': 209706557, 'm': 26576374, 'strips': 755019, 'quads': 12029, 'out': 209700196}
