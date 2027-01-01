@@ -1,0 +1,14 @@
+id = "decoder-composition--inmem-high-concurrency-delivery"
+holder = "antigravity"
+instance = "c6e1ab54325f071f"
+session = "bc9b2f752d2b"
+claimed_at = "2027-01-01T23:04:28+00:00"
+expires = "2027-01-02T02:04:28+00:00"
+owned_paths = ["research/composition-probes/inmem-high-concurrency-delivery/"]
+mechanisms = ["inmem-frontier-proximity-delivery", "inmem-high-concurrency-joined-front"]
+programmes = ["decoder-composition"]
+question = "How can high-concurrency BzReader::parallel_in_memory (Read and lent) keep output buffers cache-resident near the consumption frontier without sacrificing worker occupancy, so a consumer reading every byte gets faster end-to-end delivery (or materially lower CPU) while preserving #4258 and all guardrails?"
+draws_on = ["frontier/deltas/2027-01-01-inmem-lent-delivery-readback.md@272decc75e261166d70fc02a908b8c4007b56795", "frontier/deltas/2027-01-01-wait-reasons.md@272decc75e261166d70fc02a908b8c4007b56795", "frontier/deltas/2027-01-01-inmem-low-threads.md@272decc75e261166d70fc02a908b8c4007b56795"]
+checkpoint = "research/inmem-high-concurrency-delivery"
+base = "272decc75e261166d70fc02a908b8c4007b56795"
+released = false
