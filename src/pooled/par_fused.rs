@@ -9,7 +9,8 @@
 //!    threads plus the calling thread cooperatively assisting whenever the ordered frontier block
 //!    is still in flight);
 //! 3. **L1-tiled fused `spell_settle`** (`decode_owned` with `OpenCells::invert_and_unrle_runs`,
-//!    avoiding separate RLE1 and CRC passes over cold buffers);
+//!    avoiding separate RLE1 and CRC passes over cold buffers), after the joined front end
+//!    (`joined::Front`) on `JOINED_ON_CORES`;
 //! 4. **`POOLED_FROM`-guarded shared LIFO recycled worker output buffers** (matching
 //!    `StreamDecoder`'s buffer-length preservation so small `< 64 KiB` blocks never shorten a hot
 //!    ~900 KiB pooled buffer and `pass1`'s `out.resize` avoids redundant zero-fills, and
@@ -34,6 +35,8 @@ use std::thread::JoinHandle;
 use crate::bits::Bits;
 use crate::block::{self, CompactItem, Item, ScanScratch, SymBuf, BLOCK_MAGIC, END_MAGIC};
 use crate::bwt::OpenCells;
+#[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+use crate::joined::{self, Front, Job};
 use crate::parallel::{StreamDecoder, SLOTS_PER_THREAD};
 use crate::pooled::{find_blocks, header_level, last_probe, read48};
 use crate::{decode_owned, Error, ErrorKind, Kernels, Scratch};
@@ -51,6 +54,14 @@ const MAX_POOLED_CAP: usize = 4 << 20;
 /// Soft cap on unread decoded bytes waiting in `results` before throttling new claims above the
 /// concurrency floor (keeps L3 footprint bounded and prevents OOM on high-expansion run bombs).
 const READY_BYTE_CAP: usize = 32 << 20;
+/// The cores (the calling thread included) on which blocks are read with the joined front end: two
+/// and three unpinned threads, and three and four pinned. It takes about a seventh of the CPU time
+/// off Wikidata at any count, and on few cores all of that reaches the wall; on ten it did not
+/// (frontier/deltas/2027-01-01-inmem-lent-delivery-readback.md).
+const JOINED_ON_CORES: std::ops::RangeInclusive<usize> = 3..=4;
+/// On that few cores, the longest input whose magics the calling thread finds alone: starting the
+/// scan's threads costs more than they save
+const SCANNED_ALONE: usize = 4 << 20;
 
 /// Diagnostic counters from one `par_fused` decode.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -78,6 +89,146 @@ struct Decoder {
     scratch: Scratch<OpenCells>,
     scan: ScanScratch,
     syms: SymBuf,
+    /// The joined front end, where this pool uses it
+    #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+    joined: Lazy,
+}
+
+/// A thread's joined front end, built at the first block that is for it: its tables cost a small
+/// input more than they save
+#[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+#[derive(Default)]
+enum Lazy {
+    #[default]
+    Off,
+    Wanted(Kernels),
+    Built(Box<Joined>),
+}
+
+#[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+impl Lazy {
+    fn build(&mut self) -> Option<&mut Joined> {
+        if let Lazy::Wanted(k) = *self {
+            *self = Front::new(k).map_or(Lazy::Off, |front| {
+                Lazy::Built(Box::new(Joined {
+                    front,
+                    ranks: Default::default(),
+                    queues: Vec::new(),
+                    words: Vec::new(),
+                }))
+            });
+        }
+        self.built()
+    }
+
+    fn built(&mut self) -> Option<&mut Joined> {
+        match self {
+            Lazy::Built(j) => Some(j),
+            _ => None,
+        }
+    }
+}
+
+/// `joined::Front`, which reads a block's Huffman codes and queues its retained ranks as it
+/// goes, with what it fills
+#[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+struct Joined {
+    front: Front,
+    ranks: crate::runs::ranks::Ranks,
+    queues: Vec<u8>,
+    words: Vec<u8>,
+}
+
+impl Decoder {
+    /// A thread's scratch; `join` where its pool is small enough for the joined front end
+    fn new(join: bool, k: Kernels) -> Self {
+        #[cfg(not(all(feature = "front-ranks", target_arch = "x86_64")))]
+        let _ = (join, k);
+        Decoder {
+            #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+            joined: if join && Front::able(k) {
+                Lazy::Wanted(k)
+            } else {
+                Lazy::Off
+            },
+            ..Decoder::default()
+        }
+    }
+
+    /// The block at `bit`, read by the joined front end. `None`, with every buffer kept, where
+    /// it is not for it or not sound before `until`: the shipped reader then decides.
+    #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+    fn read_joined(
+        &mut self,
+        data: &[u8],
+        bit: u64,
+        until: u64,
+        level: u32,
+    ) -> Option<(block::CompactSymbols, u64)> {
+        if until.saturating_sub(bit) < joined::FULL || joined::all_bytes(data, bit) {
+            return None;
+        }
+        let j = self.joined.build()?;
+        let job = Job {
+            data,
+            bit,
+            until,
+            level,
+        };
+        let to = joined::Place {
+            queues: &mut j.queues,
+            ranks: &mut j.ranks,
+        };
+        match j.front.read(job, mem::take(&mut self.syms), to) {
+            Ok(read) => Some(read),
+            Err(syms) => {
+                // (`until` may be a false magic's, inside the block)
+                self.syms = syms;
+                None
+            }
+        }
+    }
+
+    /// Invert the block that `read_joined` read from the ranks it queued. `None`, with the block
+    /// as it was, where the rank route declines it; `Some(None)` where its checksum fails.
+    #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+    fn invert_joined(
+        &mut self,
+        b: &mut block::CompactSymbols,
+        k: Kernels,
+        take_buf: &mut dyn FnMut(usize) -> Vec<u8>,
+    ) -> Option<Option<Vec<u8>>> {
+        let j = self.joined.built()?;
+        if b.max_len < 65_536 || !crate::runs::takes_runs_compact(b) {
+            return None;
+        }
+        let n = j.front.front(b, &mut j.ranks, &mut j.queues, k)?;
+        if n < 65_536 || b.orig_ptr as usize >= n {
+            return None;
+        }
+        if j.words.is_empty() {
+            j.words = vec![0; crate::placed::contiguous::WORDS];
+        }
+        let (syms, rle_runs) = (&mut self.syms, &mut self.scratch.rle_runs);
+        let (mut out, settled) = self.scratch.inverse.invert_ranks_with_words(
+            &j.ranks,
+            &j.queues,
+            &mut j.words,
+            rle_runs,
+            k,
+            true,
+            &mut |rows| {
+                // (asked only once the table stands, and nothing after that declines)
+                *syms = mem::take(&mut b.syms);
+                take_buf(rows)
+            },
+        )?;
+        let crc = match settled {
+            Some(crc) => Ok(crc),
+            None => crate::rle::unrle_in_place(&mut out, rle_runs, &mut self.scratch.ll, k),
+        };
+        Some((crc.ok() == Some(b.crc)).then_some(out))
+    }
 }
 
 /// Parallel stride-4 magic scan across `cores` threads (including the calling thread as stripe 0),
@@ -140,13 +291,38 @@ fn item_window(data: &[u8], bit: u64) -> &[u8] {
 /// output buffer (`take_buf`). Returns `None` on any decode error, overrun, or caught panic.
 fn decode_candidate(
     data: &[u8],
-    bit: u64,
+    (bit, until): (u64, u64),
     level: u32,
     k: Kernels,
     dec: &mut Decoder,
-    take_buf: impl FnOnce(usize) -> Vec<u8>,
+    mut take_buf: impl FnMut(usize) -> Vec<u8>,
 ) -> Option<Done> {
+    #[cfg(not(all(feature = "front-ranks", target_arch = "x86_64")))]
+    let _ = until;
     let res = catch_unwind(AssertUnwindSafe(|| {
+        #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+        if let Some((mut b, end)) = dec.read_joined(item_window(data, bit), bit, until, level) {
+            let crc = b.crc;
+            let bytes = match dec.invert_joined(&mut b, k, &mut take_buf) {
+                Some(bytes) => bytes,
+                None => {
+                    let bytes = decode_owned(&mut b, k, &mut dec.scratch, |n, s| {
+                        dec.syms = s;
+                        take_buf(n)
+                    });
+                    bytes.ok()
+                }
+            };
+            if dec.syms.bytes.capacity() == 0 {
+                dec.syms = mem::take(&mut b.syms);
+            }
+            return bytes.map(|bytes| Done {
+                end,
+                level,
+                bytes,
+                crc,
+            });
+        }
         let mut br = Bits::at(item_window(data, bit), bit);
         let item = block::read_item_compact_with_scratch(
             &mut br,
@@ -195,6 +371,10 @@ fn decode_candidate(
         dec.scratch = Scratch::default();
         dec.scan = ScanScratch::default();
         dec.syms = SymBuf::default();
+        #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+        {
+            dec.joined = Lazy::Off;
+        }
         None
     })
 }
@@ -221,6 +401,8 @@ struct Pool<D> {
     data: D,
     cands: Vec<u64>,
     levels: Vec<u32>,
+    /// Whether its threads read blocks with the joined front end
+    join: bool,
     window: usize,
     floor: usize,
     free_cap: usize,
@@ -236,7 +418,13 @@ impl<D: AsRef<[u8]>> Pool<D> {
     fn new(data: D, cores: usize, extra: &[u64]) -> Option<Self> {
         let cores = cores.max(1);
         let bytes = data.as_ref();
-        let mut cands = candidates(bytes, cores)?;
+        let join = JOINED_ON_CORES.contains(&cores);
+        let scan = if join && bytes.len() < SCANNED_ALONE {
+            1
+        } else {
+            cores
+        };
+        let mut cands = candidates(bytes, scan)?;
         if !extra.is_empty() {
             cands.extend_from_slice(extra);
             cands.sort_unstable();
@@ -263,6 +451,7 @@ impl<D: AsRef<[u8]>> Pool<D> {
             data,
             cands,
             levels,
+            join,
             window,
             floor,
             free_cap,
@@ -285,6 +474,12 @@ impl<D: AsRef<[u8]>> Pool<D> {
     #[inline]
     fn lock(&self) -> MutexGuard<'_, State> {
         self.state.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
+    /// Candidate `i`'s first bit, and the next one's or the input's end
+    fn span(&self, i: usize, data: &[u8]) -> (u64, u64) {
+        let end = data.len() as u64 * 8;
+        (self.cands[i], self.cands.get(i + 1).map_or(end, |&c| c))
     }
 
     #[inline]
@@ -467,12 +662,13 @@ impl<D: AsRef<[u8]>> Pool<D> {
     }
 
     fn worker_loop(&self, k: Kernels) {
-        let mut dec = Decoder::default();
+        let mut dec = Decoder::new(self.join, k);
         let data = self.data.as_ref();
         while let Some(i) = self.claim_work_blocking() {
-            let res = decode_candidate(data, self.cands[i], self.levels[i], k, &mut dec, |n| {
-                self.take_buf(n)
-            });
+            let res =
+                decode_candidate(data, self.span(i, data), self.levels[i], k, &mut dec, |n| {
+                    self.take_buf(n)
+                });
             self.publish(i, res, false);
         }
     }
@@ -680,7 +876,7 @@ fn decode_into_inner(
             }
         }
         let mut walk = Walk::default();
-        let mut dec = Decoder::default();
+        let mut dec = Decoder::new(pool_ref.join, k);
         loop {
             match walk.try_next(pool_ref) {
                 NextStep::Done(done) => {
@@ -695,7 +891,7 @@ fn decode_into_inner(
                     if let Some(j) = pool_ref.try_claim_work() {
                         let res = decode_candidate(
                             data,
-                            pool_ref.cands[j],
+                            pool_ref.span(j, data),
                             pool_ref.levels[j],
                             k,
                             &mut dec,
@@ -768,10 +964,10 @@ impl<D: AsRef<[u8]> + Clone + Send + Sync + 'static> Lent<D> {
         }
         let mut lent = Lent {
             data,
+            decoder: Decoder::new(pool.join, k),
             pool: Some(pool),
             workers: handles,
             walk: Walk::default(),
-            decoder: Decoder::default(),
             kernels: k,
             cur: None,
             delivered: 0,
@@ -824,7 +1020,7 @@ impl<D: AsRef<[u8]> + Clone + Send + Sync + 'static> Lent<D> {
                     if let Some(j) = pool.try_claim_work() {
                         let res = decode_candidate(
                             pool.data.as_ref(),
-                            pool.cands[j],
+                            pool.span(j, pool.data.as_ref()),
                             pool.levels[j],
                             k,
                             &mut self.decoder,
@@ -1064,5 +1260,97 @@ mod tests {
         assert_eq!(a, b);
         assert_eq!(ea.kind(), eb.kind());
         assert_eq!(ea.to_string(), eb.to_string());
+    }
+
+    /// 1.9 MB of pages (long open blocks), and a stretch of them with every byte value
+    #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+    fn pages() -> (Vec<u8>, Vec<u8>) {
+        let mut full = Vec::new();
+        for i in 0..35_000u32 {
+            let (id, ns, of) = (i * 7 % 99_991, i % 14, i % 521);
+            full.extend_from_slice(
+                format!("  <page><id>{id}</id><ns>{ns}</ns><title>Item_{of}</title></page>\n")
+                    .as_bytes(),
+            );
+        }
+        let mut wide = full[..200_000].to_vec();
+        wide.extend(0u8..=255);
+        (full, wide)
+    }
+
+    /// Block by block, and with bits flipped, the joined front end gives what the shipped reader
+    /// gives: where it reads and inverts, where it reads and the rank route then declines, and
+    /// where it does not read
+    #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+    #[test]
+    fn joined_blocks_match_the_shipped_reader() {
+        let k = Kernels::detect();
+        if !Front::able(k) {
+            return;
+        }
+        let (full, wide) = pages();
+        let mut mixed = make_noise(300_000);
+        mixed.iter_mut().for_each(|b| *b = b'a' + (*b & 15));
+        let (mut joined, mut shipped) = (Decoder::new(true, k), Decoder::new(false, k));
+        let (mut inverted, mut declined, mut unread) = (0, 0, 0);
+        for raw in [full, wide, make_text(900_000), mixed, make_noise(200_000)] {
+            let enc = compress(&raw, "-9");
+            for flip in 0..40usize {
+                let mut enc = enc.clone();
+                if flip > 0 {
+                    let at = flip * 7919 * 13 % enc.len();
+                    enc[at] ^= 1 << (flip % 8);
+                }
+                let pool = Pool::new(&enc[..], 1, &[]).unwrap();
+                for i in 0..pool.cands.len() {
+                    let (span, level) = (pool.span(i, &enc), pool.levels[i]);
+                    let fresh = |n| Vec::with_capacity(n + 64);
+                    let a = decode_candidate(&enc, span, level, k, &mut joined, fresh);
+                    let b = decode_candidate(&enc, span, level, k, &mut shipped, fresh);
+                    let of = |d: Option<Done>| d.map(|d| (d.end, d.level, d.crc, d.bytes));
+                    assert!(of(a) == of(b), "block {i}, flip {flip}");
+                    if flip > 0 {
+                        continue;
+                    }
+                    match joined.read_joined(&enc, span.0, span.1, level) {
+                        None => unread += 1,
+                        Some((mut b, _)) => {
+                            let had = b.syms.bytes.clone();
+                            match joined.invert_joined(&mut b, k, &mut |n| Vec::with_capacity(n)) {
+                                Some(_) => inverted += 1,
+                                None => {
+                                    assert!(b.syms.bytes == had, "a declined block is kept");
+                                    declined += 1;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        assert!(
+            inverted > 0 && declined > 0 && unread > 0,
+            "{inverted} inverted, {declined} declined, {unread} unread"
+        );
+    }
+
+    /// False magics inside a block end the joined reader's input early: the shipped one reads it
+    #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+    #[test]
+    fn joined_blocks_survive_false_magics() {
+        let (full, wide) = pages();
+        let enc = [&full, &wide, &full].map(|d| compress(d, "-9")).concat();
+        let want = [&full[..], &wide, &full].concat();
+        for step in [4099, 400_009] {
+            let extra: Vec<u64> = (64..enc.len() as u64 * 8).step_by(step).collect();
+            for t in [1, 3, 4, 5] {
+                let mut out = Vec::new();
+                let stats = decode_into_inner(&enc, t, Kernels::detect(), &extra, |b| {
+                    out.extend_from_slice(b)
+                })
+                .unwrap();
+                assert!(!stats.fallback && out == want, "threads={t} step={step}");
+            }
+        }
     }
 }
