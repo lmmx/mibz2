@@ -6,8 +6,8 @@
     "subject": "parallel bzip2 decoder",
     "current_version": "0.5.42",
     "current_ref": "HEAD",
-    "current_commit": "ad63bac8f5e1612342897dc45a592b697c188622",
-    "inputs_digest": "7b9cc7578ceb914c0d79885e01b800811ed6c66c63300e29b348226b68138890"
+    "current_commit": "22958c30c9a55bc2fb4ea4101df083fc46e982e6",
+    "inputs_digest": "af7ca3adaeb74b576d73453939d1eb6d1181e7bb6ba942bee55511a1543eb8cb"
   },
   "kpis": {
     "forecast_error_i9_cpu_ratio": {
@@ -3383,7 +3383,7 @@
             },
             {
               "cost": "Threads slowing each other down",
-              "state": "Taken as a straight line from one thread to ten, which is wrong. The same work takes the same processor time in streaming and in memory with about 5 processors busy, and 17% to 22% more in memory with 9.5. The cause is not known."
+              "state": "Taken as a straight line from one thread to ten, which is wrong. The in-memory reader takes 16% to 22% more processor time on ten cores than on five. About 85% of that appears on five cores too when a separate decode runs on the others, and none when they only spin, so the cost is in the shared cache or memory. Which of the two is not known."
             },
             {
               "cost": "The calling thread of the in-memory reader",
@@ -9278,8 +9278,8 @@
   "provenance": {
     "target_ref": "HEAD",
     "target_version": "0.5.42",
-    "target_commit": "ad63bac8f5e1612342897dc45a592b697c188622",
-    "target_fingerprint": "47a981fcd60f0f22e56d165c929b76355fe96263fd5e680f7ff2cf96911a698f",
+    "target_commit": "22958c30c9a55bc2fb4ea4101df083fc46e982e6",
+    "target_fingerprint": "381a4f61e0bb6fa95595e4b3133b07b15b16e1c914cb76b477af7450967d870a",
     "cost_map_profile_release": "0.5.35",
     "predictive_account": {
       "status": "unavailable",
@@ -9491,6 +9491,7 @@
           "src/open/out_tail_tour/program.rs",
           "src/open/out_tail_tour/program/checks.rs",
           "src/open/outq.rs",
+          "src/pooled/par_fused.rs",
           "Cargo.toml default features"
         ],
         "source": "par-fused-i9",
@@ -9666,6 +9667,7 @@
           "src/placed/contiguous/budget/pooled_budget_tests.rs",
           "src/placed/contiguous/frames.rs",
           "src/placed/contiguous/pool_tests.rs",
+          "src/pooled/par_fused.rs",
           "Cargo.toml default features"
         ],
         "source": "stage-counters-i9 (direct, 3271d52f) and par-fused-i9 (a736fc31) walls over their own stage sums",
@@ -9688,7 +9690,7 @@
     "missing_coverage": [
       {
         "id": "current_release_unpriced",
-        "scope": "v0.5.42 (ad63bac8)",
+        "scope": "v0.5.42 (22958c30)",
         "missing_item": "Marginal operation prices for v0.5.42",
         "status": "unpriced",
         "reason": "Legacy cost-map register is v0.5.35 (de62367f); 17 of 17 registered prices are INVALIDATED against HEAD and 0 could not be checked.",
@@ -9740,7 +9742,7 @@
         "id": "head_current",
         "label": "v0.5.42 (HEAD)",
         "date": "2027-01-01",
-        "commit": "ad63bac8",
+        "commit": "22958c30",
         "status": "unpriced",
         "scope": "Legacy price register against v0.5.42",
         "summary": "17/17 registered prices invalidated, 0 unverifiable; oracle receipt stale. Rebuilding documentation does not recalibrate prices.",
@@ -9832,7 +9834,7 @@
         ]
       }
     ],
-    "rebuild_notice": "Documentation rebuilds reflect archived receipts against v0.5.42 (ad63bac8); rebuilding the site never recalibrates prices or clears invalidated provenance."
+    "rebuild_notice": "Documentation rebuilds reflect archived receipts against v0.5.42 (22958c30); rebuilding the site never recalibrates prices or clears invalidated provenance."
   },
   "source_lineage": [
     {
@@ -9929,7 +9931,7 @@
       ],
       "live_state": "stale",
       "live_reason": "performance inputs changed since the matrix",
-      "current_fingerprint": "47a981fcd60f0f22e56d165c929b76355fe96263fd5e680f7ff2cf96911a698f",
+      "current_fingerprint": "381a4f61e0bb6fa95595e4b3133b07b15b16e1c914cb76b477af7450967d870a",
       "rounds": 12,
       "cell_label": "wikidata x4 (sha256 0b820d14), i9-10900K, shipped BzReader::parallel plan on the 0.5.24 default (guarded A6a V2 output stage): 10T requested unpinned -> 8 lazy workers / 32 slots; OpenCells route 932 of 1724 blocks (4-lane walk)",
       "attestations": {
