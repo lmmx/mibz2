@@ -174,3 +174,4 @@ At 1 thread the cause is the open kernel's fixed cost, so the route now starts a
 - `text` at 4 threads uses 5.8 to 5.9 MiB more, 17%.
 - Output and errors: `shapes_differential.py`, seed 77, 250 inputs, 178 damaged, no difference. #4233's harness, seed 32, 986 cases, no mismatch; in 116 cases where the source itself fails, the bytes before the error or the error that comes first differ, as before (`vm-2/differential-seed-32.txt`).
 - New unit tests: runs of 1 to 3,000 tiny streams between large ones at five worker counts, and each reason to wake a worker on its own.
+- Dry validation of the replacement registration, `92929c9fa0de24d3c210d13cce5837885d5fc26160043ee3cc65f74660bdf292`, passes as in section 4. The registration named there is withdrawn.
