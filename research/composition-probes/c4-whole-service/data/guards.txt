@@ -1,0 +1,7 @@
+Exact stock D/J at W1,2,4,10 and whole API W4,10 for 9 files
+22 stock cells 184 calls, no major faults in the timed stock series
+Pressure counts {('grow', 0): 12, ('limited', 1): 12, ('refuse', 1): 12}
+W 4 joined frame slab 13721600 other 19423232 bytes
+W 10 joined frame slab 34304000 other 48558080 bytes
+Rank logical tape bytes 210947136 largest current rank table 926400
+All primary traced calls used the same measured 962315200-byte reservation

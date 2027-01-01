@@ -248,8 +248,15 @@ of specific representations, not an impossibility claim.
   scale of joint avoidance required. It is not evidence for a method
   that can remove those operations.
 
-The attainable partial gain is the value of one less visit **if** one
-can avoid issuing it cheaply. A credible next proposal would have to
+Even the free bounded scenario leaves 97.41 gross core ms to find at
+ideal scheduling with the overlap adjustment. That is another 38.3%
+of the entire post-front construction bill or 46.2% of the output
+kernel proxy. Paying a wiring equivalent raises the remaining requirement
+to 194.69 core ms (76.6% or 92.4% respectively). A proposal combining
+construction and visit reductions must avoid double-counting the wire
+it replaces.
+
+The partial gain is conditional on avoiding visits cheaply. A credible next proposal would have to
 show where the saved service comes from and pay for every new operation
 and byte within these allowances. None of the priced designs has that
 property. The stopped constructor remains stopped.

@@ -42,6 +42,7 @@ python3 "$P/routes.py"
 python3 "$P/analyze.py"
 python3 "$P/pricing.py" > "$P/data/pricing.txt"
 python3 "$P/count.py"
+python3 "$P/guards.py" > "$P/data/guards.txt"
 python3 "$P/audit.py"
 git diff --exit-code -- "$P/data"
 ```

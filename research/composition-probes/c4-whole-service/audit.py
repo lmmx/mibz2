@@ -11,6 +11,7 @@ from tempfile import TemporaryDirectory
 from collect import SIZES
 from count import validate
 from evidence import TARGET, D, extract, read
+from guards import main as guard_audit
 from pricing import CLOCK, COST, CPU, ENDPOINT, FACTOR, GIFT, WALL, N, S, W, census
 from reduce import check
 from scheduler import tests
@@ -245,6 +246,7 @@ def main():
         phases.append("dose")
         parts.append("dose")
     coverage(phases)
+    guard_audit()
     cases(parts)
     projection()
     results(phases)
