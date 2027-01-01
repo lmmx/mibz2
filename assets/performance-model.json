@@ -6,8 +6,8 @@
     "subject": "parallel bzip2 decoder",
     "current_version": "0.5.42",
     "current_ref": "HEAD",
-    "current_commit": "90b2a62483351c408de8de4c3b2106074604db61",
-    "inputs_digest": "ccf661e2ea687ffe42cb2ea6c99d04b18e3a772b4bbdbfb1e4291d0062200518"
+    "current_commit": "c83763d5afe365fd4de2025862cad387a7c0258f",
+    "inputs_digest": "167c60ea2f9fa75cffabf8de692b54dafe6fd0562815c04fd70c005b39d7ba08"
   },
   "kpis": {
     "forecast_error_i9_cpu_ratio": {
@@ -9278,8 +9278,8 @@
   "provenance": {
     "target_ref": "HEAD",
     "target_version": "0.5.42",
-    "target_commit": "90b2a62483351c408de8de4c3b2106074604db61",
-    "target_fingerprint": "2a99c3040e4fc9142c8e23ed672fcdc8f854053dc67f769cac281faad5c02502",
+    "target_commit": "c83763d5afe365fd4de2025862cad387a7c0258f",
+    "target_fingerprint": "000a2d1df1b772987c0a872ec3ca2392353f4b38911e6c38cde0f0f6a25a8375",
     "cost_map_profile_release": "0.5.35",
     "predictive_account": {
       "status": "unavailable",
@@ -9490,6 +9490,7 @@
           "src/open/out_tail_tour/program.rs",
           "src/open/out_tail_tour/program/checks.rs",
           "src/open/outq.rs",
+          "src/pooled/par_fused.rs",
           "Cargo.toml default features"
         ],
         "source": "par-fused-i9",
@@ -9665,6 +9666,7 @@
           "src/placed/contiguous/budget/pooled_budget_tests.rs",
           "src/placed/contiguous/frames.rs",
           "src/placed/contiguous/pool_tests.rs",
+          "src/pooled/par_fused.rs",
           "Cargo.toml default features"
         ],
         "source": "stage-counters-i9 (direct, 3271d52f) and par-fused-i9 (a736fc31) walls over their own stage sums",
@@ -9687,7 +9689,7 @@
     "missing_coverage": [
       {
         "id": "current_release_unpriced",
-        "scope": "v0.5.42 (90b2a624)",
+        "scope": "v0.5.42 (c83763d5)",
         "missing_item": "Marginal operation prices for v0.5.42",
         "status": "unpriced",
         "reason": "Legacy cost-map register is v0.5.35 (de62367f); 17 of 17 registered prices are INVALIDATED against HEAD and 0 could not be checked.",
@@ -9739,7 +9741,7 @@
         "id": "head_current",
         "label": "v0.5.42 (HEAD)",
         "date": "2027-01-01",
-        "commit": "90b2a624",
+        "commit": "c83763d5",
         "status": "unpriced",
         "scope": "Legacy price register against v0.5.42",
         "summary": "17/17 registered prices invalidated, 0 unverifiable; oracle receipt stale. Rebuilding documentation does not recalibrate prices.",
@@ -9831,7 +9833,7 @@
         ]
       }
     ],
-    "rebuild_notice": "Documentation rebuilds reflect archived receipts against v0.5.42 (90b2a624); rebuilding the site never recalibrates prices or clears invalidated provenance."
+    "rebuild_notice": "Documentation rebuilds reflect archived receipts against v0.5.42 (c83763d5); rebuilding the site never recalibrates prices or clears invalidated provenance."
   },
   "source_lineage": [
     {
@@ -9928,7 +9930,7 @@
       ],
       "live_state": "stale",
       "live_reason": "performance inputs changed since the matrix",
-      "current_fingerprint": "2a99c3040e4fc9142c8e23ed672fcdc8f854053dc67f769cac281faad5c02502",
+      "current_fingerprint": "000a2d1df1b772987c0a872ec3ca2392353f4b38911e6c38cde0f0f6a25a8375",
       "rounds": 12,
       "cell_label": "wikidata x4 (sha256 0b820d14), i9-10900K, shipped BzReader::parallel plan on the 0.5.24 default (guarded A6a V2 output stage): 10T requested unpinned -> 8 lazy workers / 32 slots; OpenCells route 932 of 1724 blocks (4-lane walk)",
       "attestations": {
