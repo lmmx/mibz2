@@ -110,12 +110,31 @@ elsewhere! {
                 None
             }
 
+            pub(crate) fn strip_words(_: usize) -> usize {
+                0
+            }
+
             pub(crate) fn read(
                 &mut self,
                 _: Job<'_>,
                 _: SymBuf,
                 _: Place<'_>,
             ) -> Result<Read, SymBuf> {
+                match *self {}
+            }
+
+            #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+            pub(crate) fn read_lazy<F>(
+                &mut self,
+                _: Job<'_>,
+                _: SymBuf,
+                _: &mut crate::runs::ranks::Ranks,
+                _: &mut Option<Vec<u8>>,
+                _: F,
+            ) -> Result<Read, SymBuf>
+            where
+                F: FnMut(usize, &mut crate::runs::ranks::Ranks) -> Option<Vec<u8>>,
+            {
                 match *self {}
             }
 

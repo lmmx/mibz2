@@ -169,6 +169,7 @@ mod run_fed;
 #[cfg(all(test, feature = "settled-ranks", target_arch = "x86_64"))]
 mod settled_ranks_test;
 pub mod stream;
+mod stream_composed;
 mod whole;
 // (the `trace` feature's; compiled for the tests too, which check its footprint ledger)
 #[cfg(any(test, feature = "trace"))]
@@ -1607,3 +1608,4 @@ impl Scratch<open::SeqRouted> {
         self.inverse.open_capped()
     }
 }
+
