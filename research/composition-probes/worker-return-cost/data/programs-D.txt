@@ -1,0 +1,7 @@
+fe63ccf6a7c8432312811118ea266c128a3b92d1a1a583be0834aa30f1e1cebf  /tmp/final/sweep-D/release/deps/mibz2-e1bbe163559b441d
+
+running 1 test
+wikidata x4: 838800784 output bytes, 932 programs accepted
+test parallel::plan_tests::wikidata_x4_programs_accepted ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 417 filtered out; finished in 5.20s

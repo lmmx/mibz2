@@ -11,6 +11,7 @@ from pathlib import Path
 import bounds
 import counters
 import critical
+import distinct
 import model
 import timing
 from physical import DATA, HASHES
@@ -35,6 +36,11 @@ def check():
         assert [int(r["block"]) for r in blocks] == list(range(len(blocks)))
         for l in "DJ":
             assert len(model.data(l, c)) == len(blocks)
+    ids = model.read("distinct.tsv")
+    assert [{k: v for k, v in r.items() if k != "sha256"} for r in ids] == [
+        r for r in lengths if r["corpus"] in ("wikidata", "wikidata-h06")
+    ]
+    distinct.check(ids)
     exact = model.read("sweep-exact.tsv")
     assert len(exact) == 79 and sum(r["result"] != "ok" for r in exact) == 54
     assert hashlib.sha256((DATA / "sweep-exact.tsv").read_bytes()).hexdigest() == (
@@ -68,6 +74,9 @@ def check():
             assert obs == actual
     for layout in "DJ":
         log = (DATA / f"tests-{layout}.txt").read_text().splitlines()
+        extra = (DATA / f"programs-{layout}.txt").read_text()
+        assert "838800784 output bytes, 932 programs accepted" in extra
+        assert "test result: ok. 1 passed; 0 failed;" in extra
         results = [
             row.partition("; finished in ")[0] for row in log if row.startswith("test result:")
         ]
@@ -86,6 +95,10 @@ def check():
         )
     print("Verified sizes, graph identities, both release suites and 79 public reader cases.")
     code = {(r["layout"], r["arm"], r["symbol"]): r for r in model.read("code.tsv")}
+    for row in (DATA / "verify.log.txt").read_text().splitlines()[:4]:
+        exe, sha = row.split()
+        arm, layout = Path(exe).parents[2].name.split("-")
+        assert code[layout, arm, "scan"]["binary"] == sha
     for call in map(json.loads, (DATA / "traces/calls.jsonl").read_text().splitlines()):
         arm = "timeline" if call["traced"] else "release"
         assert code[call["layout"], arm, "scan"]["binary"] == call["binary"]

@@ -1,0 +1,26 @@
+Unique decoded blocks (x1, h06), common, unique h06 rank blocks outside x1 431 142 0 136
+Verified sizes, graph identities, both release suites and 79 public reader cases.
+Reconciled four self-count profiles and verified disassembly fingerprints.
+Physical ms per copy 33.888888888888886 176.25 {'front': 43.403554848455684, 'induction': 31.076842277098738, 'wire': 15.6637309864409, 'chase': 34.15294155684691, 'spell_settle': 46.27709848366687, 'scan': 33.888888888888886, 'caller': 16.781973522911574} residual 5.675831847490883
+20% threshold before correction 42.17011604258883 LONG ns 9.395270334314809
+sampled unoccupied fraction 0.027463817212185493
+D shape {'span': 34.745941248917894, 'producer': 33.888888888888914, 'final_gate': 429, 'late': 17.963967726006327, 'peak': 16, 'ready_bytes': 5400037} penultimate {'front': 0.20298096637090612, 'induction': 0.1548984236933531, 'wire': 0.0683874881938991, 'chase': 0.11334238321565258, 'spell_settle': 0.23080549281966314, 'scan': 0.12352558714035741, 'caller': 0.09130370024314781, 'out': 0.000397823798914446, 'other': 0.0}
+J shape {'span': 35.082934360964586, 'producer': 34.174884279274856, 'final_gate': 429, 'late': 18.300960838052983, 'peak': 17, 'ready_bytes': 5400052} penultimate {'front': 0.19529264351931935, 'induction': 0.21925136286119332, 'wire': 0.0649901024258653, 'chase': 0.1335870683431068, 'spell_settle': 0.23648414203554868, 'scan': 0.2040065524960986, 'caller': 0.06405610976599876, 'out': 0.00045150105169389324, 'other': 0.0}
+D threshold for variable visits 0.8174126878875368 best five-command bound 0.1957395601645145
+roots without discount 0.17256794276216395
+free without discount 0.19724898884288763
+J threshold for variable visits 0.8174126878875368 best five-command bound 0.1957395601645145
+roots without discount 0.17256794276216395
+free without discount 0.19724898884288763
+D wikidata observed last gates [423, 388, 388, 429, 419, 427, 409, 415, 411, 401]
+median optimistic fixed-start credit 0.7697701955255667
+D wikidata-h06 observed last gates [140, 127, 126, 133, 134, 139, 134, 141, 120, 137]
+median optimistic fixed-start credit 0.9559184231547846
+D individual shape gains (min median max) 0.46173976913507886 0.8887660990187385 2.9892508644621003
+J wikidata observed last gates [423, 417, 401, 423, 415, 429, 407, 425, 429, 401]
+median optimistic fixed-start credit 0.5699081102951027
+J wikidata-h06 observed last gates [136, 118, 140, 126, 128, 137, 136, 120, 141, 141]
+median optimistic fixed-start credit 0.9721037034183553
+J individual shape gains (min median max) 0.5374237205973031 0.9172909823208926 1.3681817994685304
+Reproduced blocks.tsv, counts.tsv, critical.tsv, exposure.tsv, footprint.tsv, native.tsv, overlap.tsv, pressure.tsv, price.tsv, service_sizes.tsv, stress.tsv, timeline.tsv
+STOP. No paid constructor or workstation request.
