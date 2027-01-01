@@ -129,19 +129,21 @@ calibrated wall. Retain all 12 rows and use the original nine whose
 unchanged schedule leaves room for at least the scan cost divided
 by ten. No selection by projected gain. The [summary](data/replay.txt)
 gives raw and adjusted changes separately. The following ranges have
-no VM lookup penalty added.
+no VM lookup penalty added. Ranges are rounded directly from the
+per-schedule data, so rounding the shorter summary again can change
+the last digit.
 
 | Form, price | Gross core ms | Raw wall gain ms | Adjusted wall gain ms | Adjusted GB/s | ≥10 |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Separate, favourable | 219.64–221.26 | 20.36–22.24 | 17.02–18.59 | 9.65–9.82 | 0/9 |
-| Moved 20+12, favourable | 239.58–241.03 | 21.83–24.17 | 18.25–20.20 | 9.79–10.01 | 4/9 |
-| Moved 19+13, favourable | 245.13–246.75 | 22.54–24.59 | 18.84–20.56 | 9.85–10.06 | 4/9 |
-| Moved 19+13, planning | 170.17–171.79 | 15.73–17.12 | 13.15–14.31 | 9.24–9.36 | 0/9 |
+| Moved 20+12, favourable | 239.58–241.03 | 21.83–24.17 | 18.25–20.20 | 9.78–10.01 | 4/9 |
+| Moved 19+13, favourable | 245.13–246.75 | 22.54–24.60 | 18.84–20.56 | 9.85–10.06 | 4/9 |
+| Moved 19+13, planning | 170.17–171.79 | 15.73–17.12 | 13.15–14.31 | 9.24–9.35 | 0/9 |
 
 A second, explicitly conditional calculation delays the length claim
 until the chase completes. It only moves time between phases. The
 favourable moved range becomes 9.79–10.10 GB/s (4/9), planning
-9.23–9.38 (0/9). It gives away any added length computation, scratch
+9.22–9.37 (0/9). It gives away any added length computation, scratch
 and reordering cost. The release can edit its original forward
 dictionary before the chase. A backward prefix can cross a count-byte
 boundary. Even a known pre-edit size n does not determine output
