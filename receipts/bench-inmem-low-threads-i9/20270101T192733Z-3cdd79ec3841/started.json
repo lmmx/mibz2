@@ -1,0 +1,30 @@
+{
+ "args": "",
+ "attempt": "bench-inmem-low-threads-i9/20270101T192733Z-3cdd79ec3841",
+ "batch_seconds": 1800,
+ "batches": 2,
+ "branch": "claude/inmem-low-threads",
+ "budget_seconds": 3600,
+ "cooperative": true,
+ "eta": "2027-01-01T20:17:33Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 3000,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "investigation": "decoder-composition--inmem-low-threads",
+ "investigation_budget_seconds": 3600,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-inmem-low-threads-i9-20270101T192721Z.log",
+ "overdue_at": "2027-01-01T21:07:33Z",
+ "overrun_factor": 2,
+ "pin": "3cdd79ec3841d6a39e3aba74bb92c7c3b8523daf",
+ "purpose": "comparative-development",
+ "recipe": "bench-inmem-low-threads-i9",
+ "registration": "884c59eece4702b4487ed90bf8bbb55b2d4fbb48a6ad4b24e99c8607dc15da6b",
+ "repo": "lmmx/mibz2",
+ "roles": {
+  "baseline": "b51541890e385a26c55fa3d588abd122cd8e0a99",
+  "candidate": "59b02717db9fc0468e6593fe649908b6a36175f0"
+ },
+ "schema": 1,
+ "started_at": "2027-01-01T19:27:33Z"
+}
