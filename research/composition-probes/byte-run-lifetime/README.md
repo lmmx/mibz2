@@ -159,6 +159,7 @@ python3 tail.py "$work" baseD reuseD RD > "$work/out/tail.txt"
 python3 tail.py "$work" baseJ reuseJ RJ > "$work/out/tail-J.txt"
 python3 tail.py "$work" readerD readerJ > "$work/out/tail-reader.txt"
 python3 pressure.py "$work" baseD reuseD RD baseJ reuseJ RJ > "$work/out/pressure.txt"
+bash trace-limit.sh "$work" "$work/out" > "$work/out/pressure-trace.txt" 2>&1
 bash fix.sh "$work" "$work/out"
 python3 pressure.py "$work" TD RTD > "$work/out/pressure-fixed.txt"
 ```

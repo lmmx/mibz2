@@ -208,3 +208,29 @@ mutations. R passed all the [272 MiB](results/Rlimit.csv) and
 [288 MiB](results/Rarena.csv) trials. The release failed in both
 288 MiB controls again. Those successes do not test all later scratch
 allocations under a speculative reservation.
+
+### Address space after successful speculation
+
+[Pressure sweep](results/pressure.txt), [generator](pressure.py),
+[driver](pressure.rs). Decode a 16,774,750-byte result from three
+members. Vary RLIMIT_AS from 48 to 72 MiB inclusive in one MiB steps.
+Each process starts with either no storage (release) or the exact
+output size. Python constructs the input and oracle. Each successful
+child checks every result byte with a 32 KiB window.
+
+| Layout | Release failures | S failures | R failures | Failing R limits in MiB |
+|---|---:|---:|---:|---|
+| D | 0/25 | 0/25 | 13/25 | 58–67 and 70–72 |
+| J | 0/25 | 0/25 | 14/25 | 58–67 and 69–72 |
+
+All unlimited controls pass. **R fails the memory rule.** It can
+succeed at a lower limit which refuses the speculation, yet fail at
+a higher one that accepts it. The [trace at 60 MiB](results/pressure-RD.log)
+shows the output mapping growing from 16,777,216 to 46,592,000 bytes.
+Then another mapping cannot grow from 3,600,384 to 7,196,672 bytes.
+The fresh mapping attempt fails too. The [release](results/pressure-baseD.log)
+and [S](results/pressure-reuseD.log) both grow that second mapping
+successfully. [Statuses](results/pressure-trace.txt). This separates
+reservation pressure from resident memory. A successful try_reserve_exact
+can still starve the next block. Neither a later shrink nor a fallible
+fallback on the initial request solves it.

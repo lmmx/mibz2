@@ -1,0 +1,8 @@
+exact 16774750 capacity 28791184
+baseD status 0
+exact 16774750 capacity 16774750
+reuseD status 0
+memory allocation of 7195264 bytes failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+trace-limit.sh: line 7: 190144 Aborted                 taskset -c 4 strace -T -e trace=mmap,munmap,mremap,brk -o "$trace" prlimit --as=62914560:62914560 -- "./$variant.pressure"
+RD status 134

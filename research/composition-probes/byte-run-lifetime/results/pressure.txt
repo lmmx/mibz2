@@ -1,0 +1,183 @@
+baseD 0 0 exact 16774750 capacity 28791184
+baseD 48 0 exact 16774750 capacity 28791184
+baseD 49 0 exact 16774750 capacity 28791184
+baseD 50 0 exact 16774750 capacity 28791184
+baseD 51 0 exact 16774750 capacity 28791184
+baseD 52 0 exact 16774750 capacity 28791184
+baseD 53 0 exact 16774750 capacity 28791184
+baseD 54 0 exact 16774750 capacity 28791184
+baseD 55 0 exact 16774750 capacity 28791184
+baseD 56 0 exact 16774750 capacity 28791184
+baseD 57 0 exact 16774750 capacity 28791184
+baseD 58 0 exact 16774750 capacity 28791184
+baseD 59 0 exact 16774750 capacity 28791184
+baseD 60 0 exact 16774750 capacity 28791184
+baseD 61 0 exact 16774750 capacity 28791184
+baseD 62 0 exact 16774750 capacity 28791184
+baseD 63 0 exact 16774750 capacity 28791184
+baseD 64 0 exact 16774750 capacity 28791184
+baseD 65 0 exact 16774750 capacity 28791184
+baseD 66 0 exact 16774750 capacity 28791184
+baseD 67 0 exact 16774750 capacity 28791184
+baseD 68 0 exact 16774750 capacity 28791184
+baseD 69 0 exact 16774750 capacity 28791184
+baseD 70 0 exact 16774750 capacity 28791184
+baseD 71 0 exact 16774750 capacity 28791184
+baseD 72 0 exact 16774750 capacity 28791184
+reuseD 0 0 exact 16774750 capacity 16774750
+reuseD 48 0 exact 16774750 capacity 16774750
+reuseD 49 0 exact 16774750 capacity 16774750
+reuseD 50 0 exact 16774750 capacity 16774750
+reuseD 51 0 exact 16774750 capacity 16774750
+reuseD 52 0 exact 16774750 capacity 16774750
+reuseD 53 0 exact 16774750 capacity 16774750
+reuseD 54 0 exact 16774750 capacity 16774750
+reuseD 55 0 exact 16774750 capacity 16774750
+reuseD 56 0 exact 16774750 capacity 16774750
+reuseD 57 0 exact 16774750 capacity 16774750
+reuseD 58 0 exact 16774750 capacity 16774750
+reuseD 59 0 exact 16774750 capacity 16774750
+reuseD 60 0 exact 16774750 capacity 16774750
+reuseD 61 0 exact 16774750 capacity 16774750
+reuseD 62 0 exact 16774750 capacity 16774750
+reuseD 63 0 exact 16774750 capacity 16774750
+reuseD 64 0 exact 16774750 capacity 16774750
+reuseD 65 0 exact 16774750 capacity 16774750
+reuseD 66 0 exact 16774750 capacity 16774750
+reuseD 67 0 exact 16774750 capacity 16774750
+reuseD 68 0 exact 16774750 capacity 16774750
+reuseD 69 0 exact 16774750 capacity 16774750
+reuseD 70 0 exact 16774750 capacity 16774750
+reuseD 71 0 exact 16774750 capacity 16774750
+reuseD 72 0 exact 16774750 capacity 16774750
+RD 0 0 exact 16774750 capacity 16774750
+RD 48 0 exact 16774750 capacity 25787696
+RD 49 0 exact 16774750 capacity 25787696
+RD 50 0 exact 16774750 capacity 25787696
+RD 51 0 exact 16774750 capacity 25787696
+RD 52 0 exact 16774750 capacity 25787696
+RD 53 0 exact 16774750 capacity 16774750
+RD 54 0 exact 16774750 capacity 16774750
+RD 55 0 exact 16774750 capacity 16774750
+RD 56 0 exact 16774750 capacity 16774750
+RD 57 0 exact 16774750 capacity 16774750
+RD 58 -6 memory allocation of 853358 bytes failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+RD 59 -6 memory allocation of 7195264 bytes failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+RD 60 -6 memory allocation of 7195264 bytes failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+RD 61 -6 memory allocation of 7195264 bytes failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+RD 62 -6 memory allocation of 7195264 bytes failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+RD 63 -6 memory allocation of 1798800 bytes failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+RD 64 -6 memory allocation of 7168 bytes failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+RD 65 -6 memory allocation of 262144 bytes failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+RD 66 -6 memory allocation of 32768 bytes failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+RD 67 -6 memory allocation of 7168 bytes failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+RD 68 0 exact 16774750 capacity 16774750
+RD 69 0 exact 16774750 capacity 16774750
+RD 70 -6 memory allocation of 14336 bytes failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+RD 71 -6 memory allocation of 131072 bytes failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+RD 72 -6 memory allocation of 131072 bytes failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+baseJ 0 0 exact 16774750 capacity 28791184
+baseJ 48 0 exact 16774750 capacity 28791184
+baseJ 49 0 exact 16774750 capacity 28791184
+baseJ 50 0 exact 16774750 capacity 28791184
+baseJ 51 0 exact 16774750 capacity 28791184
+baseJ 52 0 exact 16774750 capacity 28791184
+baseJ 53 0 exact 16774750 capacity 28791184
+baseJ 54 0 exact 16774750 capacity 28791184
+baseJ 55 0 exact 16774750 capacity 28791184
+baseJ 56 0 exact 16774750 capacity 28791184
+baseJ 57 0 exact 16774750 capacity 28791184
+baseJ 58 0 exact 16774750 capacity 28791184
+baseJ 59 0 exact 16774750 capacity 28791184
+baseJ 60 0 exact 16774750 capacity 28791184
+baseJ 61 0 exact 16774750 capacity 28791184
+baseJ 62 0 exact 16774750 capacity 28791184
+baseJ 63 0 exact 16774750 capacity 28791184
+baseJ 64 0 exact 16774750 capacity 28791184
+baseJ 65 0 exact 16774750 capacity 28791184
+baseJ 66 0 exact 16774750 capacity 28791184
+baseJ 67 0 exact 16774750 capacity 28791184
+baseJ 68 0 exact 16774750 capacity 28791184
+baseJ 69 0 exact 16774750 capacity 28791184
+baseJ 70 0 exact 16774750 capacity 28791184
+baseJ 71 0 exact 16774750 capacity 28791184
+baseJ 72 0 exact 16774750 capacity 28791184
+reuseJ 0 0 exact 16774750 capacity 16774750
+reuseJ 48 0 exact 16774750 capacity 16774750
+reuseJ 49 0 exact 16774750 capacity 16774750
+reuseJ 50 0 exact 16774750 capacity 16774750
+reuseJ 51 0 exact 16774750 capacity 16774750
+reuseJ 52 0 exact 16774750 capacity 16774750
+reuseJ 53 0 exact 16774750 capacity 16774750
+reuseJ 54 0 exact 16774750 capacity 16774750
+reuseJ 55 0 exact 16774750 capacity 16774750
+reuseJ 56 0 exact 16774750 capacity 16774750
+reuseJ 57 0 exact 16774750 capacity 16774750
+reuseJ 58 0 exact 16774750 capacity 16774750
+reuseJ 59 0 exact 16774750 capacity 16774750
+reuseJ 60 0 exact 16774750 capacity 16774750
+reuseJ 61 0 exact 16774750 capacity 16774750
+reuseJ 62 0 exact 16774750 capacity 16774750
+reuseJ 63 0 exact 16774750 capacity 16774750
+reuseJ 64 0 exact 16774750 capacity 16774750
+reuseJ 65 0 exact 16774750 capacity 16774750
+reuseJ 66 0 exact 16774750 capacity 16774750
+reuseJ 67 0 exact 16774750 capacity 16774750
+reuseJ 68 0 exact 16774750 capacity 16774750
+reuseJ 69 0 exact 16774750 capacity 16774750
+reuseJ 70 0 exact 16774750 capacity 16774750
+reuseJ 71 0 exact 16774750 capacity 16774750
+reuseJ 72 0 exact 16774750 capacity 16774750
+RJ 0 0 exact 16774750 capacity 16774750
+RJ 48 0 exact 16774750 capacity 25787696
+RJ 49 0 exact 16774750 capacity 25787696
+RJ 50 0 exact 16774750 capacity 25787696
+RJ 51 0 exact 16774750 capacity 25787696
+RJ 52 0 exact 16774750 capacity 25787696
+RJ 53 0 exact 16774750 capacity 16774750
+RJ 54 0 exact 16774750 capacity 16774750
+RJ 55 0 exact 16774750 capacity 16774750
+RJ 56 0 exact 16774750 capacity 16774750
+RJ 57 0 exact 16774750 capacity 16774750
+RJ 58 -6 memory allocation of 853358 bytes failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+RJ 59 -6 memory allocation of 7195264 bytes failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+RJ 60 -6 memory allocation of 7195264 bytes failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+RJ 61 -6 memory allocation of 7195264 bytes failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+RJ 62 -6 memory allocation of 7195264 bytes failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+RJ 63 -6 memory allocation of 1798800 bytes failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+RJ 64 -6 memory allocation of 7168 bytes failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+RJ 65 -6 memory allocation of 131072 bytes failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+RJ 66 -6 memory allocation of 32768 bytes failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+RJ 67 -6 memory allocation of 7168 bytes failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+RJ 68 0 exact 16774750 capacity 16774750
+RJ 69 -6 memory allocation of 14336 bytes failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+RJ 70 -6 memory allocation of 14336 bytes failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+RJ 71 -6 memory allocation of 131072 bytes failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+RJ 72 -6 memory allocation of 131072 bytes failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
