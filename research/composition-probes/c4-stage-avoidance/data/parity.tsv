@@ -1,0 +1,187 @@
+case	sha256	layout	mode	result	missing_cycles
+three	2ae717fb5c6942e1fc4072af5bb0dd895d3f407d650e7123a448364ec95b6b92	D	direct	OK 1800013 c0099edbf781bac7	-
+three	2ae717fb5c6942e1fc4072af5bb0dd895d3f407d650e7123a448364ec95b6b92	J	direct	OK 1800013 c0099edbf781bac7	-
+combined	5fae717cb32ce693b86bcb71b21e71e5a1e4cec4dcef143e3605bb3e49d69dd7	D	direct	ERROR Error { kind: StreamCrc { stored: 3971186559, computed: 3971186558 }, block: Some(3), bit: Some(683984) }	-
+combined	5fae717cb32ce693b86bcb71b21e71e5a1e4cec4dcef143e3605bb3e49d69dd7	J	direct	ERROR Error { kind: StreamCrc { stored: 3971186559, computed: 3971186558 }, block: Some(3), bit: Some(683984) }	-
+second-crc	5589f4e060045914667c4540a2ae86166913bddad001afc62ae1bbb97611fbcb	D	direct	ERROR Error { kind: BlockCrc { stored: 3584186972, computed: 3567409756 }, block: Some(1), bit: Some(336) }	-
+second-crc	5589f4e060045914667c4540a2ae86166913bddad001afc62ae1bbb97611fbcb	J	direct	ERROR Error { kind: BlockCrc { stored: 3584186972, computed: 3567409756 }, block: Some(1), bit: Some(336) }	-
+third-crc	b6fcd3f8d9c6913d7667b958d10aa7160e985ac6457d954dc7c03240145b3c2e	D	direct	ERROR Error { kind: BlockCrc { stored: 2644895957, computed: 2644895956 }, block: Some(2), bit: Some(333168) }	-
+third-crc	b6fcd3f8d9c6913d7667b958d10aa7160e985ac6457d954dc7c03240145b3c2e	J	direct	ERROR Error { kind: BlockCrc { stored: 2644895957, computed: 2644895956 }, block: Some(2), bit: Some(333168) }	-
+first-crc	4d5a102c5c34242d7a59f454fb6ccd75f9fa4fdbac1552cc4f01d6698768985c	D	direct	ERROR Error { kind: BlockCrc { stored: 4145318084, computed: 4128540868 }, block: Some(0), bit: Some(32) }	-
+first-crc	4d5a102c5c34242d7a59f454fb6ccd75f9fa4fdbac1552cc4f01d6698768985c	J	direct	ERROR Error { kind: BlockCrc { stored: 4145318084, computed: 4128540868 }, block: Some(0), bit: Some(32) }	-
+bad-level	a67cbba261b270d7fda712c0d07ebc17052e7e024b5576c58b78f46a03cec887	D	direct	ERROR Error { kind: NotBz2, block: None, bit: Some(0) }	-
+bad-level	a67cbba261b270d7fda712c0d07ebc17052e7e024b5576c58b78f46a03cec887	J	direct	ERROR Error { kind: NotBz2, block: None, bit: Some(0) }	-
+bad-magic	b438c138a226e213fa93a721c09cc256ea3a7b97be0ec58798f6583675011774	D	direct	ERROR Error { kind: NotBz2, block: None, bit: Some(0) }	-
+bad-magic	b438c138a226e213fa93a721c09cc256ea3a7b97be0ec58798f6583675011774	J	direct	ERROR Error { kind: NotBz2, block: None, bit: Some(0) }	-
+randomised	9379093698fd13efdf90aa5ec5a54a35797715c9ccf41aa756d5a9fc27b94673	D	direct	ERROR Error { kind: Randomised, block: Some(1), bit: Some(336) }	-
+randomised	9379093698fd13efdf90aa5ec5a54a35797715c9ccf41aa756d5a9fc27b94673	J	direct	ERROR Error { kind: Randomised, block: Some(1), bit: Some(336) }	-
+orig-ptr	d7c6fad4c25f659431943b987cfdd65d04c73d23cbf0d9b8456fc8d47d0c39c0	D	direct	ERROR Error { kind: BadOrigPtr, block: Some(1), bit: Some(336) }	-
+orig-ptr	d7c6fad4c25f659431943b987cfdd65d04c73d23cbf0d9b8456fc8d47d0c39c0	J	direct	ERROR Error { kind: BadOrigPtr, block: Some(1), bit: Some(336) }	-
+third-marker	8b7d7152a8713a01a77cde8aefab561040eafd340e0c5f825bc8b136ab8febfe	D	direct	ERROR Error { kind: BadBlockMagic, block: Some(2), bit: Some(333168) }	-
+third-marker	8b7d7152a8713a01a77cde8aefab561040eafd340e0c5f825bc8b136ab8febfe	J	direct	ERROR Error { kind: BadBlockMagic, block: Some(2), bit: Some(333168) }	-
+end-marker	ed62afb9ceec385c69e085d2f6cc3e851e31b5fa424270b731ebd55320d6568a	D	direct	ERROR Error { kind: BadBlockMagic, block: Some(3), bit: Some(683984) }	-
+end-marker	ed62afb9ceec385c69e085d2f6cc3e851e31b5fa424270b731ebd55320d6568a	J	direct	ERROR Error { kind: BadBlockMagic, block: Some(3), bit: Some(683984) }	-
+next-header	9ab675eb6a63bda023ed1eeeed5e590241c59cf2520417ede5221ec718babad9	D	direct	ERROR Error { kind: TrailingData, block: None, bit: Some(684064) }	-
+next-header	9ab675eb6a63bda023ed1eeeed5e590241c59cf2520417ede5221ec718babad9	J	direct	ERROR Error { kind: TrailingData, block: None, bit: Some(684064) }	-
+late-crc	9bfab57d875b04eae8b1ecbef606bbd9887d4863fbd76e6b05a38719b26e9dcb	D	direct	ERROR Error { kind: BlockCrc { stored: 3584186972, computed: 3567409756 }, block: Some(4), bit: Some(684400) }	-
+late-crc	9bfab57d875b04eae8b1ecbef606bbd9887d4863fbd76e6b05a38719b26e9dcb	J	direct	ERROR Error { kind: BlockCrc { stored: 3584186972, computed: 3567409756 }, block: Some(4), bit: Some(684400) }	-
+late-header	44061d6fed2bc81809729ceeb792864d9a8c2b570d178ae7dca6335935f6d1a6	D	direct	ERROR Error { kind: TrailingData, block: None, bit: Some(684064) }	-
+late-header	44061d6fed2bc81809729ceeb792864d9a8c2b570d178ae7dca6335935f6d1a6	J	direct	ERROR Error { kind: TrailingData, block: None, bit: Some(684064) }	-
+damage-then-short	e4b99349997c36b4454da5dfa7025252a2306aaa7c90871abb9aa17c0758ea2f	D	direct	ERROR Error { kind: BlockCrc { stored: 3567409757, computed: 3567409756 }, block: Some(1), bit: Some(336) }	-
+damage-then-short	e4b99349997c36b4454da5dfa7025252a2306aaa7c90871abb9aa17c0758ea2f	J	direct	ERROR Error { kind: BlockCrc { stored: 3567409757, computed: 3567409756 }, block: Some(1), bit: Some(336) }	-
+cut-0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	D	direct	ERROR Error { kind: Empty, block: None, bit: Some(0) }	-
+cut-0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	J	direct	ERROR Error { kind: Empty, block: None, bit: Some(0) }	-
+cut-1	df7e70e5021544f4834bbee64a9e3789febc4be81470df629cad6ddb03320a5c	D	direct	ERROR Error { kind: NotBz2, block: None, bit: Some(0) }	-
+cut-1	df7e70e5021544f4834bbee64a9e3789febc4be81470df629cad6ddb03320a5c	J	direct	ERROR Error { kind: NotBz2, block: None, bit: Some(0) }	-
+cut-3	52db1c0fe993c221429e6cd213de70764d05566ab4cd155092b4a82cf195b530	D	direct	ERROR Error { kind: NotBz2, block: None, bit: Some(0) }	-
+cut-3	52db1c0fe993c221429e6cd213de70764d05566ab4cd155092b4a82cf195b530	J	direct	ERROR Error { kind: NotBz2, block: None, bit: Some(0) }	-
+cut-4	dc09e7cc3468ff18ee44e9a5b0d4f479c24f720f94f5221450c597c8a39d6fe7	D	direct	ERROR Error { kind: Truncated, block: Some(0), bit: Some(32) }	-
+cut-4	dc09e7cc3468ff18ee44e9a5b0d4f479c24f720f94f5221450c597c8a39d6fe7	J	direct	ERROR Error { kind: Truncated, block: Some(0), bit: Some(32) }	-
+cut-9	90037248a194bf5e73e85de83272668da5b5c574c9edc4db22d949a92f1c8085	D	direct	ERROR Error { kind: Truncated, block: Some(0), bit: Some(32) }	-
+cut-9	90037248a194bf5e73e85de83272668da5b5c574c9edc4db22d949a92f1c8085	J	direct	ERROR Error { kind: Truncated, block: Some(0), bit: Some(32) }	-
+cut-42	aada9731844712e1c340808febae56fc7ad4c168cd17674f7a05d8d2d3abe926	D	direct	ERROR Error { kind: Truncated, block: Some(1), bit: Some(336) }	-
+cut-42	aada9731844712e1c340808febae56fc7ad4c168cd17674f7a05d8d2d3abe926	J	direct	ERROR Error { kind: Truncated, block: Some(1), bit: Some(336) }	-
+cut-52	c5392fb5dda00b8fd928bb1d592647df1c019c95990b67819c75df633ce7d63a	D	direct	ERROR Error { kind: Truncated, block: Some(1), bit: Some(336) }	-
+cut-52	c5392fb5dda00b8fd928bb1d592647df1c019c95990b67819c75df633ce7d63a	J	direct	ERROR Error { kind: Truncated, block: Some(1), bit: Some(336) }	-
+cut-112	4669ca721a671c13486d11d0109a678274d1e76aa25fd0bb7ebaa4f4e561f572	D	direct	ERROR Error { kind: Truncated, block: Some(1), bit: Some(336) }	-
+cut-112	4669ca721a671c13486d11d0109a678274d1e76aa25fd0bb7ebaa4f4e561f572	J	direct	ERROR Error { kind: Truncated, block: Some(1), bit: Some(336) }	-
+cut-41645	4848f064a03650add7943346080b339d5e288a8a5ccd7ed241e02a7cbf695aaf	D	direct	ERROR Error { kind: Truncated, block: Some(1), bit: Some(336) }	-
+cut-41645	4848f064a03650add7943346080b339d5e288a8a5ccd7ed241e02a7cbf695aaf	J	direct	ERROR Error { kind: Truncated, block: Some(1), bit: Some(336) }	-
+cut-41649	791a83d1c9a5fa3f0fbe662c1eba4d7971523061f82528d832ddee6f72338d68	D	direct	ERROR Error { kind: Truncated, block: Some(2), bit: Some(333168) }	-
+cut-41649	791a83d1c9a5fa3f0fbe662c1eba4d7971523061f82528d832ddee6f72338d68	J	direct	ERROR Error { kind: Truncated, block: Some(2), bit: Some(333168) }	-
+cut-85498	40bdf552874acd1ad391390e55d3e39f31c27a65f0a89efa5e066e00398d1906	D	direct	ERROR Error { kind: Truncated, block: Some(3), bit: Some(683984) }	-
+cut-85498	40bdf552874acd1ad391390e55d3e39f31c27a65f0a89efa5e066e00398d1906	J	direct	ERROR Error { kind: Truncated, block: Some(3), bit: Some(683984) }	-
+cut-85507	4aeaf6d345b7e27ef41c85621cd7440507d1c447bc31ae716bfdbf09fbeaa0d6	D	direct	ERROR Error { kind: Truncated, block: Some(3), bit: Some(683984) }	-
+cut-85507	4aeaf6d345b7e27ef41c85621cd7440507d1c447bc31ae716bfdbf09fbeaa0d6	J	direct	ERROR Error { kind: Truncated, block: Some(3), bit: Some(683984) }	-
+bit-2501-2	a569093f982803a7b263e46a0bcfc34cef4976d23ebed3fa55f6edd28801a855	D	direct	ERROR Error { kind: BlockCrc { stored: 3567409756, computed: 2969772773 }, block: Some(1), bit: Some(336) }	-
+bit-2501-2	a569093f982803a7b263e46a0bcfc34cef4976d23ebed3fa55f6edd28801a855	J	direct	ERROR Error { kind: BlockCrc { stored: 3567409756, computed: 2969772773 }, block: Some(1), bit: Some(336) }	-
+bit-5981-64	a3f92d7856758d8d60349823574a31e7a48b04c5b29c654c20a3d24d37f33356	D	direct	ERROR Error { kind: BlockCrc { stored: 3567409756, computed: 3726053785 }, block: Some(1), bit: Some(336) }	-
+bit-5981-64	a3f92d7856758d8d60349823574a31e7a48b04c5b29c654c20a3d24d37f33356	J	direct	ERROR Error { kind: BlockCrc { stored: 3567409756, computed: 3726053785 }, block: Some(1), bit: Some(336) }	-
+bit-12625-8	47df15da960077a847779cfa584eefeed6fd52ef513f579a22029ac3d3074f41	D	direct	ERROR Error { kind: BlockTooLong, block: Some(1), bit: Some(336) }	-
+bit-12625-8	47df15da960077a847779cfa584eefeed6fd52ef513f579a22029ac3d3074f41	J	direct	ERROR Error { kind: BlockTooLong, block: Some(1), bit: Some(336) }	-
+bit-3840-128	918f61cde659d65fc4e5911c8efb7b5e93beb52b3cb47cc38186378141ba242c	D	direct	ERROR Error { kind: BlockCrc { stored: 3567409756, computed: 541058234 }, block: Some(1), bit: Some(336) }	1/899803/899971/8x21
+bit-3840-128	918f61cde659d65fc4e5911c8efb7b5e93beb52b3cb47cc38186378141ba242c	J	direct	ERROR Error { kind: BlockCrc { stored: 3567409756, computed: 541058234 }, block: Some(1), bit: Some(336) }	1/899803/899971/8x21
+bit-40339-1	86f8f9659acaa206742a81f5a6553fbcab98bc47b5ed324ef4ddb0f2a0df75a4	D	direct	ERROR Error { kind: BlockTooLong, block: Some(1), bit: Some(336) }	-
+bit-40339-1	86f8f9659acaa206742a81f5a6553fbcab98bc47b5ed324ef4ddb0f2a0df75a4	J	direct	ERROR Error { kind: BlockTooLong, block: Some(1), bit: Some(336) }	-
+bit-31140-1	ec4b0782d3e999e107d1aff17dd86f1aceacb1262cc21c1142f25d22653f952e	D	direct	ERROR Error { kind: BlockCrc { stored: 3567409756, computed: 196490107 }, block: Some(1), bit: Some(336) }	-
+bit-31140-1	ec4b0782d3e999e107d1aff17dd86f1aceacb1262cc21c1142f25d22653f952e	J	direct	ERROR Error { kind: BlockCrc { stored: 3567409756, computed: 196490107 }, block: Some(1), bit: Some(336) }	-
+bit-9558-4	1d2083061beb18a670b40417ad2f2d68991d3f06ae4087ac09efecd8d06212cb	D	direct	ERROR Error { kind: BlockCrc { stored: 3567409756, computed: 3013688231 }, block: Some(1), bit: Some(336) }	-
+bit-9558-4	1d2083061beb18a670b40417ad2f2d68991d3f06ae4087ac09efecd8d06212cb	J	direct	ERROR Error { kind: BlockCrc { stored: 3567409756, computed: 3013688231 }, block: Some(1), bit: Some(336) }	-
+bit-39306-1	0ebce3a6b6406fe076872eb6fd217323107f0f7f7022a31b2c37d74c89c74023	D	direct	ERROR Error { kind: BlockTooLong, block: Some(1), bit: Some(336) }	-
+bit-39306-1	0ebce3a6b6406fe076872eb6fd217323107f0f7f7022a31b2c37d74c89c74023	J	direct	ERROR Error { kind: BlockTooLong, block: Some(1), bit: Some(336) }	-
+bit-36474-128	e3b82885b2cf9c87831f28d36a8970f0b4c28d8bba0bad34acc2b54f1c6deead	D	direct	ERROR Error { kind: BlockCrc { stored: 3567409756, computed: 2173551616 }, block: Some(1), bit: Some(336) }	-
+bit-36474-128	e3b82885b2cf9c87831f28d36a8970f0b4c28d8bba0bad34acc2b54f1c6deead	J	direct	ERROR Error { kind: BlockCrc { stored: 3567409756, computed: 2173551616 }, block: Some(1), bit: Some(336) }	-
+bit-104-1	22e1b5f4f45d24a10a301ae534eeed0031a7c67e6c7a360c864b16811a10dd6c	D	direct	ERROR Error { kind: BadHuffmanCode, block: Some(1), bit: Some(336) }	-
+bit-104-1	22e1b5f4f45d24a10a301ae534eeed0031a7c67e6c7a360c864b16811a10dd6c	J	direct	ERROR Error { kind: BadHuffmanCode, block: Some(1), bit: Some(336) }	-
+bit-23291-2	db844b48d528141b17bd38fc516bafd7da2de16ce4171c7678238d17792aa9ad	D	direct	ERROR Error { kind: BlockCrc { stored: 3567409756, computed: 1588380328 }, block: Some(1), bit: Some(336) }	-
+bit-23291-2	db844b48d528141b17bd38fc516bafd7da2de16ce4171c7678238d17792aa9ad	J	direct	ERROR Error { kind: BlockCrc { stored: 3567409756, computed: 1588380328 }, block: Some(1), bit: Some(336) }	-
+bit-30358-8	592075c2c093f18056d711fb0776d21091e122eb70541bf49441de0bc0f85ab7	D	direct	ERROR Error { kind: BlockCrc { stored: 3567409756, computed: 1125779510 }, block: Some(1), bit: Some(336) }	-
+bit-30358-8	592075c2c093f18056d711fb0776d21091e122eb70541bf49441de0bc0f85ab7	J	direct	ERROR Error { kind: BlockCrc { stored: 3567409756, computed: 1125779510 }, block: Some(1), bit: Some(336) }	-
+bit-316-4	35e673383f9a2a2fc03f85a5b996d292ea4d0666ac2e78aa87b359304ed07d78	D	direct	ERROR Error { kind: BadHuffmanCode, block: Some(1), bit: Some(336) }	-
+bit-316-4	35e673383f9a2a2fc03f85a5b996d292ea4d0666ac2e78aa87b359304ed07d78	J	direct	ERROR Error { kind: BadHuffmanCode, block: Some(1), bit: Some(336) }	-
+bit-21881-128	2ea9cf115dda87dd5b6cf55d90f9ea59064cfce1243d822d01610cbaad98a651	D	direct	ERROR Error { kind: BlockCrc { stored: 3567409756, computed: 1485622140 }, block: Some(1), bit: Some(336) }	-
+bit-21881-128	2ea9cf115dda87dd5b6cf55d90f9ea59064cfce1243d822d01610cbaad98a651	J	direct	ERROR Error { kind: BlockCrc { stored: 3567409756, computed: 1485622140 }, block: Some(1), bit: Some(336) }	-
+bit-2950-16	675e7a6539d7400167d4b732813ba9d69ac6f7e8c7a9e99eb1730223250e76ff	D	direct	ERROR Error { kind: BlockCrc { stored: 3567409756, computed: 4106276305 }, block: Some(1), bit: Some(336) }	-
+bit-2950-16	675e7a6539d7400167d4b732813ba9d69ac6f7e8c7a9e99eb1730223250e76ff	J	direct	ERROR Error { kind: BlockCrc { stored: 3567409756, computed: 4106276305 }, block: Some(1), bit: Some(336) }	-
+bit-7169-32	805e2b044a2e92078a0dddf0c98e11fd47a457147ff4edbbbc9e8683ddaf225f	D	direct	ERROR Error { kind: BlockCrc { stored: 3567409756, computed: 1277233864 }, block: Some(1), bit: Some(336) }	-
+bit-7169-32	805e2b044a2e92078a0dddf0c98e11fd47a457147ff4edbbbc9e8683ddaf225f	J	direct	ERROR Error { kind: BlockCrc { stored: 3567409756, computed: 1277233864 }, block: Some(1), bit: Some(336) }	-
+bit-41322-64	c807845834c6a4aee2348b6505508e807232fb1f31a87fa7b4c0dff62d39620a	D	direct	ERROR Error { kind: BlockCrc { stored: 3567409756, computed: 3242280388 }, block: Some(1), bit: Some(336) }	-
+bit-41322-64	c807845834c6a4aee2348b6505508e807232fb1f31a87fa7b4c0dff62d39620a	J	direct	ERROR Error { kind: BlockCrc { stored: 3567409756, computed: 3242280388 }, block: Some(1), bit: Some(336) }	-
+bit-24159-8	e3afe86671e3c2fc11b1e9021f1899f75be1183f5fb5a6c88c75710f5f5e1deb	D	direct	ERROR Error { kind: BlockCrc { stored: 3567409756, computed: 3433255717 }, block: Some(1), bit: Some(336) }	-
+bit-24159-8	e3afe86671e3c2fc11b1e9021f1899f75be1183f5fb5a6c88c75710f5f5e1deb	J	direct	ERROR Error { kind: BlockCrc { stored: 3567409756, computed: 3433255717 }, block: Some(1), bit: Some(336) }	-
+bit-35925-64	0719f48611b948a55d062401b449678a2690960612a3443b592af6b667791c0d	D	direct	ERROR Error { kind: BlockCrc { stored: 3567409756, computed: 421516635 }, block: Some(1), bit: Some(336) }	-
+bit-35925-64	0719f48611b948a55d062401b449678a2690960612a3443b592af6b667791c0d	J	direct	ERROR Error { kind: BlockCrc { stored: 3567409756, computed: 421516635 }, block: Some(1), bit: Some(336) }	-
+bit-22464-4	8d38417fa8f10988f0364cafe85d555eef57d2c69d9cc258379f6fa88ff80b03	D	direct	ERROR Error { kind: SelectorOverrun, block: Some(1), bit: Some(336) }	-
+bit-22464-4	8d38417fa8f10988f0364cafe85d555eef57d2c69d9cc258379f6fa88ff80b03	J	direct	ERROR Error { kind: SelectorOverrun, block: Some(1), bit: Some(336) }	-
+bit-9719-4	4a0852fa9c3e121f11042e5a0f2538e0245e97349a87b06777053b221d9e9c3e	D	direct	ERROR Error { kind: BlockTooLong, block: Some(1), bit: Some(336) }	-
+bit-9719-4	4a0852fa9c3e121f11042e5a0f2538e0245e97349a87b06777053b221d9e9c3e	J	direct	ERROR Error { kind: BlockTooLong, block: Some(1), bit: Some(336) }	-
+bit-16703-8	5486cba40a54df32aa5a46d46dab9b4b8b43ed0908af0c10dd274a9da290301f	D	direct	ERROR Error { kind: BlockCrc { stored: 3567409756, computed: 1954635442 }, block: Some(1), bit: Some(336) }	-
+bit-16703-8	5486cba40a54df32aa5a46d46dab9b4b8b43ed0908af0c10dd274a9da290301f	J	direct	ERROR Error { kind: BlockCrc { stored: 3567409756, computed: 1954635442 }, block: Some(1), bit: Some(336) }	-
+bit-1228-1	9917bcacb0399832de05a628faf4fe77bb0cecf685eeb2ce6975191fc1fc8b07	D	direct	ERROR Error { kind: BlockCrc { stored: 3567409756, computed: 3503731857 }, block: Some(1), bit: Some(336) }	-
+bit-1228-1	9917bcacb0399832de05a628faf4fe77bb0cecf685eeb2ce6975191fc1fc8b07	J	direct	ERROR Error { kind: BlockCrc { stored: 3567409756, computed: 3503731857 }, block: Some(1), bit: Some(336) }	-
+bit-11383-128	b764f107a1aa38662c05a6bee259e8b45db8449932bf91d52f1b6bd6d5dadbe6	D	direct	ERROR Error { kind: BlockCrc { stored: 3567409756, computed: 2429957461 }, block: Some(1), bit: Some(336) }	-
+bit-11383-128	b764f107a1aa38662c05a6bee259e8b45db8449932bf91d52f1b6bd6d5dadbe6	J	direct	ERROR Error { kind: BlockCrc { stored: 3567409756, computed: 2429957461 }, block: Some(1), bit: Some(336) }	-
+uniform-0	d3dda84eb03b9738d118eb2be78e246106900493c0ae07819ad60815134a8058	D	direct	OK 0 cbf29ce484222325	-
+uniform-0	d3dda84eb03b9738d118eb2be78e246106900493c0ae07819ad60815134a8058	J	direct	OK 0 cbf29ce484222325	-
+uniform-1	f8ea353d2321ffb9f2c50a971924afb6de53221ef68eaf6ccddb2aae60bc9d41	D	direct	OK 1 af63f54c86021706	-
+uniform-1	f8ea353d2321ffb9f2c50a971924afb6de53221ef68eaf6ccddb2aae60bc9d41	J	direct	OK 1 af63f54c86021706	-
+uniform-3	0c3e71d002465791823344793be9e565f2df15f5d46f54699159b2f0f7d35e22	D	direct	OK 3 e79bf54ce5893f04	-
+uniform-3	0c3e71d002465791823344793be9e565f2df15f5d46f54699159b2f0f7d35e22	J	direct	OK 3 e79bf54ce5893f04	-
+uniform-4	fd9d5e7c3b1f5301a1347ea7d1c18549a87cb8c8fc37fa7857fc3b20d78037f2	D	direct	OK 4 e79bf618cd893f03	-
+uniform-4	fd9d5e7c3b1f5301a1347ea7d1c18549a87cb8c8fc37fa7857fc3b20d78037f2	J	direct	OK 4 e79bf618cd893f03	-
+uniform-5	aee8aea102f4c1ea04e64bd6145caa3fb85f92f5156e8dfe011064fb3f7de24c	D	direct	OK 5 e79b7bc0cd893f02	-
+uniform-5	aee8aea102f4c1ea04e64bd6145caa3fb85f92f5156e8dfe011064fb3f7de24c	J	direct	OK 5 e79b7bc0cd893f02	-
+uniform-255	731185c77e6ed288ddcb497adfaadfab5f7f822c0f613bff3e00ec67c8368f42	D	direct	OK 255 7ec3c39058c04d5a	-
+uniform-255	731185c77e6ed288ddcb497adfaadfab5f7f822c0f613bff3e00ec67c8368f42	J	direct	OK 255 7ec3c39058c04d5a	-
+uniform-259	4300417237b3953c44145e8e9d61dd55f8700469d363739c65a62cca0ee1b3f6	D	direct	OK 259 e6db2b46c1038784	-
+uniform-259	4300417237b3953c44145e8e9d61dd55f8700469d363739c65a62cca0ee1b3f6	J	direct	OK 259 e6db2b46c1038784	-
+uniform-260	8ee3a297d9601154e6a836a25112148d79b80e458db0983cec4dbde654764895	D	direct	OK 260 e6db2ae799038783	-
+uniform-260	8ee3a297d9601154e6a836a25112148d79b80e458db0983cec4dbde654764895	J	direct	OK 260 e6db2ae799038783	-
+uniform-8191	964cc353502727b8dfa17a38e8969f67b31af11dfe21098aafe72a2604216310	D	direct	OK 8191 5347683a7ad82cda	-
+uniform-8191	964cc353502727b8dfa17a38e8969f67b31af11dfe21098aafe72a2604216310	J	direct	OK 8191 5347683a7ad82cda	-
+uniform-8192	2892c17ee22f02d737e4c415c213725d8e0bf297f46a8ecf97192a092a2abdc9	D	direct	OK 8192 bb47683a7ad81325	-
+uniform-8192	2892c17ee22f02d737e4c415c213725d8e0bf297f46a8ecf97192a092a2abdc9	J	direct	OK 8192 bb47683a7ad81325	-
+uniform-8193	d3b8b4cfa5e2b82a0ad60a3aaaaeeca5dbc6342c8efd627a6ef9a76064dc747e	D	direct	OK 8193 1289785ebd5f6706	-
+uniform-8193	d3b8b4cfa5e2b82a0ad60a3aaaaeeca5dbc6342c8efd627a6ef9a76064dc747e	J	direct	OK 8193 1289785ebd5f6706	-
+uniform-65536	40b9f8fcff3757db6d9f4b89acd156e68d206b61b3133f998b72033c2a1a194f	D	direct	OK 65536 4fba415f379da325	-
+uniform-65536	40b9f8fcff3757db6d9f4b89acd156e68d206b61b3133f998b72033c2a1a194f	J	direct	OK 65536 4fba415f379da325	-
+short-cycle	4952982b0f3d4d3bd7a9360c6fe5f77a929bb19eecadd554285537492832ff1c	D	direct	OK 1344000 a5b57077f97cec45	-
+short-cycle	4952982b0f3d4d3bd7a9360c6fe5f77a929bb19eecadd554285537492832ff1c	J	direct	OK 1344000 a5b57077f97cec45	-
+expansion	0f272afff3e9a3c0e718e57255536295cf858ed0638f13c501c3948d5bf0dd10	D	direct	OK 4725000 e3fe23f0311be917	-
+expansion	0f272afff3e9a3c0e718e57255536295cf858ed0638f13c501c3948d5bf0dd10	J	direct	OK 4725000 e3fe23f0311be917	-
+mixed-members	2b65b9bff618e42f65181bd0206cec1a2aa7e244064f4cbdff51c22559eb08b4	D	direct	OK 1800273 df55cea53c391a67	-
+mixed-members	2b65b9bff618e42f65181bd0206cec1a2aa7e244064f4cbdff51c22559eb08b4	J	direct	OK 1800273 df55cea53c391a67	-
+joined	895b17bab6d1a926c378007eff3486ea66e2e726ca6de25db12984ccbf785d21	D	direct	OK 3600026 bb4984a74ff2d393	-
+joined	895b17bab6d1a926c378007eff3486ea66e2e726ca6de25db12984ccbf785d21	J	direct	OK 3600026 bb4984a74ff2d393	-
+late-combined	30b903de1d82b227dd1d8d74d2e75f512162e4d3e22d05ed9902580fde5a81bc	D	direct	ERROR Error { kind: StreamCrc { stored: 1823702910, computed: 3971186558 }, block: Some(6), bit: Some(1368048) }	-
+late-combined	30b903de1d82b227dd1d8d74d2e75f512162e4d3e22d05ed9902580fde5a81bc	J	direct	ERROR Error { kind: StreamCrc { stored: 1823702910, computed: 3971186558 }, block: Some(6), bit: Some(1368048) }	-
+early-and-late	3d407c051deb8bf13f644c8db0b8f3be97a1d1e1cc5d4ad0f101fa6fafb41ccc	D	direct	ERROR Error { kind: BlockCrc { stored: 3584186972, computed: 3567409756 }, block: Some(1), bit: Some(336) }	-
+early-and-late	3d407c051deb8bf13f644c8db0b8f3be97a1d1e1cc5d4ad0f101fa6fafb41ccc	J	direct	ERROR Error { kind: BlockCrc { stored: 3584186972, computed: 3567409756 }, block: Some(1), bit: Some(336) }	-
+tail-without-header	5cf1459897087fe186588ea5193e714e080a8fb244f54deef5d3532594319b15	D	direct	ERROR Error { kind: TrailingData, block: None, bit: Some(684064) }	-
+tail-without-header	5cf1459897087fe186588ea5193e714e080a8fb244f54deef5d3532594319b15	J	direct	ERROR Error { kind: TrailingData, block: None, bit: Some(684064) }	-
+false-inside-0	a4cbf951a9d819bdb582e6d9873b01ca55ac51871dbfb74c4dd1d9bbcfb0920d	D	direct	ERROR Error { kind: RunTooLong, block: Some(1), bit: Some(336) }	-
+false-inside-0	a4cbf951a9d819bdb582e6d9873b01ca55ac51871dbfb74c4dd1d9bbcfb0920d	J	direct	ERROR Error { kind: RunTooLong, block: Some(1), bit: Some(336) }	-
+false-after-0	7aaa09d56b3a4e827032a1a4d477fc87c9a4efa022aa44297dd65fbadfbd3ef5	D	direct	ERROR Error { kind: TrailingData, block: None, bit: Some(684064) }	-
+false-after-0	7aaa09d56b3a4e827032a1a4d477fc87c9a4efa022aa44297dd65fbadfbd3ef5	J	direct	ERROR Error { kind: TrailingData, block: None, bit: Some(684064) }	-
+false-late-0	3a79cf45f68b873caa5a340c6f6a4df12e3b2a7539f9dada00af4f7dc5195145	D	direct	ERROR Error { kind: BlockTooLong, block: Some(4), bit: Some(684400) }	-
+false-late-0	3a79cf45f68b873caa5a340c6f6a4df12e3b2a7539f9dada00af4f7dc5195145	J	direct	ERROR Error { kind: BlockTooLong, block: Some(4), bit: Some(684400) }	-
+false-inside-1	a69be0131d9c50090e868ceb4f943e257beac382dc1cc661b4568d3e609718a2	D	direct	ERROR Error { kind: BlockCrc { stored: 3567409756, computed: 2226111682 }, block: Some(1), bit: Some(336) }	-
+false-inside-1	a69be0131d9c50090e868ceb4f943e257beac382dc1cc661b4568d3e609718a2	J	direct	ERROR Error { kind: BlockCrc { stored: 3567409756, computed: 2226111682 }, block: Some(1), bit: Some(336) }	-
+false-after-1	5cec23a7c2473188efff7a433a6be5eb00df11a0cd892a7cedd3d17406c23d02	D	direct	ERROR Error { kind: TrailingData, block: None, bit: Some(684064) }	-
+false-after-1	5cec23a7c2473188efff7a433a6be5eb00df11a0cd892a7cedd3d17406c23d02	J	direct	ERROR Error { kind: TrailingData, block: None, bit: Some(684064) }	-
+false-late-1	9507f49d1e3ae47f49c323f52bc337d13d61bfcbb4eb4003f673b0346f1be4d3	D	direct	ERROR Error { kind: BlockTooLong, block: Some(4), bit: Some(684400) }	-
+false-late-1	9507f49d1e3ae47f49c323f52bc337d13d61bfcbb4eb4003f673b0346f1be4d3	J	direct	ERROR Error { kind: BlockTooLong, block: Some(4), bit: Some(684400) }	-
+candidate-cap	7ca763f7410b51cfaa55570ddbed99bd79605bf5d4cdce62ecd5528b0d1a7358	D	direct	ERROR Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }	-
+candidate-cap	7ca763f7410b51cfaa55570ddbed99bd79605bf5d4cdce62ecd5528b0d1a7358	J	direct	ERROR Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }	-
+unaligned	ceb077b9a607fecec382eb4b0e1c26cbb1311d364a05752b5e9212d38d1e25c8	D	direct	OK 356000 b71124049a56177a	-
+unaligned	ceb077b9a607fecec382eb4b0e1c26cbb1311d364a05752b5e9212d38d1e25c8	J	direct	OK 356000 b71124049a56177a	-
+unaligned-cut	761508fd824454125f17f2acddb2fc5f2722e852befaa202341cb5581256ef7a	D	direct	ERROR Error { kind: Truncated, block: Some(1), bit: Some(806250) }	-
+unaligned-cut	761508fd824454125f17f2acddb2fc5f2722e852befaa202341cb5581256ef7a	J	direct	ERROR Error { kind: Truncated, block: Some(1), bit: Some(806250) }	-
+unaligned-combined	bef10ffe65d4514a5f1975342defbe4b7588d1c1cca6717df6c29e342017418e	D	direct	ERROR Error { kind: StreamCrc { stored: 440677608, computed: 440710376 }, block: Some(4), bit: Some(2872043) }	-
+unaligned-combined	bef10ffe65d4514a5f1975342defbe4b7588d1c1cca6717df6c29e342017418e	J	direct	ERROR Error { kind: StreamCrc { stored: 440677608, computed: 440710376 }, block: Some(4), bit: Some(2872043) }	-
+unaligned-mixed	a39aac47837403d458b460066d9d5187ce1c52ab03b4548998a5be221608ffa2	D	direct	OK 2156013 70cd3f938c1e2bdc	-
+unaligned-mixed	a39aac47837403d458b460066d9d5187ce1c52ab03b4548998a5be221608ffa2	J	direct	OK 2156013 70cd3f938c1e2bdc	-
+unaligned-mixed-error	85a4a87bf64a5732f8c9277e3e43316d82e12f091d7db024ee700647de99c864	D	direct	ERROR Error { kind: BlockCrc { stored: 2644895957, computed: 2644895956 }, block: Some(6), bit: Some(3205296) }	-
+unaligned-mixed-error	85a4a87bf64a5732f8c9277e3e43316d82e12f091d7db024ee700647de99c864	J	direct	ERROR Error { kind: BlockCrc { stored: 2644895957, computed: 2644895956 }, block: Some(6), bit: Some(3205296) }	-
+rle-boundary-3	39fea38b849727ca31d4a5d4f914c77c743b311a61dcecbdd027a350f65399d2	D	direct	OK 309672 025162db681c1ff0	-
+rle-boundary-3	39fea38b849727ca31d4a5d4f914c77c743b311a61dcecbdd027a350f65399d2	J	direct	OK 309672 025162db681c1ff0	-
+rle-boundary-4	01f0d5c35cd9c830104333439193ed96aab6931ed46515cd0e5d9489e0397e0c	D	direct	OK 309672 bf530b01891c1ff0	-
+rle-boundary-4	01f0d5c35cd9c830104333439193ed96aab6931ed46515cd0e5d9489e0397e0c	J	direct	OK 309672 bf530b01891c1ff0	-
+rle-boundary-5	5b9bf5c3ad1d4ca4af5c48fe6b295798a4a32eef1b93f6a551e340d69fb49a7a	D	direct	OK 309672 c4d7aeb6891c1ff0	-
+rle-boundary-5	5b9bf5c3ad1d4ca4af5c48fe6b295798a4a32eef1b93f6a551e340d69fb49a7a	J	direct	OK 309672 c4d7aeb6891c1ff0	-
+rle-boundary-253	a383ebef1e471cedfdd27e1174875cca1ff45708d897b9f8aeae9b19b5472432	D	direct	OK 309672 0c09aa484a3cfead	-
+rle-boundary-253	a383ebef1e471cedfdd27e1174875cca1ff45708d897b9f8aeae9b19b5472432	J	direct	OK 309672 0c09aa484a3cfead	-
+rle-boundary-254	bd1c3c264278826f15c59672390638f4c87433274e7900a3fbf21e0841692ab4	D	direct	OK 309672 1049c9484a3cfead	-
+rle-boundary-254	bd1c3c264278826f15c59672390638f4c87433274e7900a3fbf21e0841692ab4	J	direct	OK 309672 1049c9484a3cfead	-
+rle-boundary-255	ee24a0646f3f1c3467deaf30acce04c028c38e277d938deac34b73429b1d8812	D	direct	OK 309672 0e8ec9484a3cfead	-
+rle-boundary-255	ee24a0646f3f1c3467deaf30acce04c028c38e277d938deac34b73429b1d8812	J	direct	OK 309672 0e8ec9484a3cfead	-
+rle-boundary-256	e4e40d6e7a8de8f176bec43e6db2e2fdce92d6fb3b84d7c5f92a547b332b72c6	D	direct	OK 309672 983c1db50b092f25	-
+rle-boundary-256	e4e40d6e7a8de8f176bec43e6db2e2fdce92d6fb3b84d7c5f92a547b332b72c6	J	direct	OK 309672 983c1db50b092f25	-
+rle-boundary-257	6d198db2948eb6d454c923fe121e14f94108640e115f41ac9e3a272a7fc26098	D	direct	OK 309672 6a128621af4730d0	-
+rle-boundary-257	6d198db2948eb6d454c923fe121e14f94108640e115f41ac9e3a272a7fc26098	J	direct	OK 309672 6a128621af4730d0	-
+rle-boundary-258	c0162f819baf186bd2bc1feb8c49bd51d9d5c4b8939d5ea7dfb6446cca1339a0	D	direct	OK 309672 bb7eadc2378373d0	-
+rle-boundary-258	c0162f819baf186bd2bc1feb8c49bd51d9d5c4b8939d5ea7dfb6446cca1339a0	J	direct	OK 309672 bb7eadc2378373d0	-
+rle-boundary-259	6212fd7fbe85af7fff72c06fef9faaf18ef5c4f3d5cc0888ad6b7d4f87306b8c	D	direct	OK 309672 0f33f919d23873d0	-
+rle-boundary-259	6212fd7fbe85af7fff72c06fef9faaf18ef5c4f3d5cc0888ad6b7d4f87306b8c	J	direct	OK 309672 0f33f919d23873d0	-
+rle-boundary-260	984139e4160c20cb800b9d3ce280782f6021fce191105b454341f146ad1fdf10	D	direct	OK 309672 8e355f801d3873d0	-
+rle-boundary-260	984139e4160c20cb800b9d3ce280782f6021fce191105b454341f146ad1fdf10	J	direct	OK 309672 8e355f801d3873d0	-

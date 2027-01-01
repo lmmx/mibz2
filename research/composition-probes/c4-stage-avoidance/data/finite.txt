@@ -1,0 +1,16 @@
+2 1 {'columns': 2, 'disconnected': 0, 'marks': 2, 'relocated_marks': 0, 'sections': 2, 'short': 0, 'truncated': 0}
+2 2 {'columns': 4, 'disconnected': 6, 'marks': 16, 'relocated_marks': 2, 'sections': 12, 'short': 12, 'truncated': 0}
+2 3 {'columns': 8, 'disconnected': 32, 'marks': 96, 'relocated_marks': 20, 'sections': 56, 'short': 72, 'truncated': 16}
+2 4 {'columns': 16, 'disconnected': 144, 'marks': 512, 'relocated_marks': 136, 'sections': 240, 'short': 416, 'truncated': 96}
+2 5 {'columns': 32, 'disconnected': 596, 'marks': 2560, 'mixed_families': 4, 'relocated_marks': 784, 'sections': 992, 'short': 2080, 'truncated': 1088}
+2 6 {'columns': 64, 'disconnected': 2460, 'marks': 12288, 'mixed_families': 36, 'relocated_marks': 4128, 'sections': 4032, 'short': 10560, 'truncated': 3456}
+2 7 {'columns': 128, 'disconnected': 9908, 'marks': 57344, 'mixed_families': 230, 'relocated_marks': 20544, 'sections': 16256, 'short': 49280, 'truncated': 33024}
+2 8 {'columns': 256, 'disconnected': 39924, 'marks': 262144, 'mixed_families': 1272, 'relocated_marks': 98432, 'sections': 65280, 'short': 231424, 'truncated': 118272}
+2 9 {'columns': 512, 'disconnected': 160172, 'marks': 1179648, 'mixed_families': 6436, 'relocated_marks': 459008, 'sections': 261632, 'short': 1050624, 'truncated': 676864}
+3 1 {'columns': 3, 'disconnected': 0, 'marks': 3, 'relocated_marks': 0, 'sections': 3, 'short': 0, 'truncated': 0}
+3 2 {'columns': 9, 'disconnected': 12, 'marks': 36, 'relocated_marks': 6, 'sections': 27, 'short': 24, 'truncated': 0}
+3 3 {'columns': 27, 'disconnected': 96, 'marks': 324, 'relocated_marks': 84, 'sections': 189, 'short': 228, 'truncated': 72}
+3 4 {'columns': 81, 'disconnected': 654, 'marks': 2592, 'mixed_families': 4, 'relocated_marks': 816, 'sections': 1215, 'short': 2016, 'truncated': 576}
+3 5 {'columns': 243, 'disconnected': 4122, 'marks': 19440, 'mixed_families': 56, 'relocated_marks': 6816, 'sections': 7533, 'short': 15600, 'truncated': 9792}
+3 6 {'columns': 729, 'disconnected': 25512, 'marks': 139968, 'mixed_families': 556, 'relocated_marks': 52512, 'sections': 45927, 'short': 117696, 'truncated': 43776}
+All {'columns': 2114, 'disconnected': 243638, 'marks': 1676973, 'mixed_families': 8594, 'relocated_marks': 643288, 'sections': 403396, 'short': 1480032, 'truncated': 887032}

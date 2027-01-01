@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/workspace/cross/research/composition-probes/c4-stage-avoidance/record.py", line 171, in <module>
+    {"valid": valid, "errors": errors}[sys.argv[3]](work, inputs)
+  File "/workspace/cross/research/composition-probes/c4-stage-avoidance/record.py", line 159, in errors
+    v = launch(w, layout, z, ref, "direct", d)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/cross/research/composition-probes/c4-stage-avoidance/record.py", line 51, in launch
+    assert not proc.returncode and not proc.stderr, (cmd, proc.stderr[-1300:])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ([PosixPath('/workspace/pricelab/D/release/examples/c4probe'), PosixPath('/tmp/tmptwrvd7jq/t.bz2'), '4', 'direct'], "\nthread 'main' (480256) panicked at src/open/observe.rs:52:5:\nassertion `left == right` failed\n  left: 899803\n right: 899971\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n")

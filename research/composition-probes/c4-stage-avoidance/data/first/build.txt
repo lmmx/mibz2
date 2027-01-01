@@ -1,0 +1,54 @@
+b797af79dae0ff98d7e2dedc2dd28b0667f580d4fd9136b81a6b15400a1be489 src/open/observe.rs
+d9e0de5e5f7d355047a76294f66a5caf8c72218dbe825255ee6b37098e4db034 src/open/outq.rs
+615546b3013966271402379b97b624f2a3906f0a248ad2befd851d4f786a2637 src/open.rs
+09a091306830bcc6886a13af150d21c66b6a3011fe9bd1e21f34f5e7d8b7b842 src/placed/contiguous.rs
+a8cbdadd9bd3f44dc5f5d192207e9a02040e66f7d50c908317c549d40fd81c8b examples/c4probe.rs 880a799eabb4301ed24dc615050657704afd1b06
+Pinned release 139e39d32f452fc86df4fcc0b93f2b9b2301da32 unchanged unsafe lines
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling find-msvc-tools v0.1.15
+   Compiling libm v0.2.16
+   Compiling shlex v2.0.1
+   Compiling syn v3.0.9
+   Compiling cc v1.10.0
+   Compiling thiserror v2.0.21
+   Compiling pkg-config v0.3.34
+   Compiling bzip2-sys v0.1.13+1.0.8
+   Compiling thiserror-impl v2.0.21
+   Compiling libc v0.2.191
+   Compiling fearless_simd v1.2.0
+   Compiling bytemuck v1.25.2
+   Compiling bzip2 v0.4.4
+   Compiling mibz2 v0.5.42 (/workspace/pricelab/source)
+   Compiling pbz2-core v0.2.0
+   Compiling pbz2 v0.2.0
+    Finished `release` profile [optimized + debuginfo] target(s) in 2m 52s
+01c4e00d8f96838ec2449ce9658a29771dc9bd8f33409bd3c737602d28bd3723  /workspace/pricelab/D/release/examples/c4probe
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling shlex v2.0.1
+   Compiling libm v0.2.16
+   Compiling find-msvc-tools v0.1.15
+   Compiling cc v1.10.0
+   Compiling syn v3.0.9
+   Compiling pkg-config v0.3.34
+   Compiling thiserror v2.0.21
+   Compiling bzip2-sys v0.1.13+1.0.8
+   Compiling thiserror-impl v2.0.21
+   Compiling libc v0.2.191
+   Compiling fearless_simd v1.2.0
+   Compiling bytemuck v1.25.2
+   Compiling bzip2 v0.4.4
+   Compiling mibz2 v0.5.42 (/workspace/pricelab/source)
+   Compiling pbz2-core v0.2.0
+   Compiling pbz2 v0.2.0
+    Finished `release` profile [optimized + debuginfo] target(s) in 2m 52s
+80f39e095dd09ecc2172ba54652368de9307f8be1cb4491e04708b33c4cfab21  /workspace/pricelab/J/release/examples/c4probe

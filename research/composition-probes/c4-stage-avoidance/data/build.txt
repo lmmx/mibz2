@@ -1,0 +1,18 @@
+2e4b417a70cec741629b123f2c23cca2481e561e806a5dc32fbcf3a79981aa86 src/open/observe.rs
+d9e0de5e5f7d355047a76294f66a5caf8c72218dbe825255ee6b37098e4db034 src/open/outq.rs
+615546b3013966271402379b97b624f2a3906f0a248ad2befd851d4f786a2637 src/open.rs
+09a091306830bcc6886a13af150d21c66b6a3011fe9bd1e21f34f5e7d8b7b842 src/placed/contiguous.rs
+a8cbdadd9bd3f44dc5f5d192207e9a02040e66f7d50c908317c549d40fd81c8b examples/c4probe.rs 880a799eabb4301ed24dc615050657704afd1b06
+Pinned release 139e39d32f452fc86df4fcc0b93f2b9b2301da32 unchanged unsafe lines
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling mibz2 v0.5.42 (/workspace/pricelab/source)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1m 44s
+41a25d5acef035e8b409089ed3d727cd1676683e29003adc5bd0e598ad6c08fc  /workspace/pricelab/D/release/examples/c4probe
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling mibz2 v0.5.42 (/workspace/pricelab/source)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1m 57s
+faed44ec205d1c85714b79d4aa6d0743a6f32ef406c3116684d903727422b7b3  /workspace/pricelab/J/release/examples/c4probe

@@ -1,0 +1,16 @@
+--- observe.rs
++++ first.rs
+@@ -21 +21 @@
+-    let mut out = std::io::BufWriter::new(std::fs::File::create(&file).unwrap());
++    let mut out = std::io::BufWriter::new(std::fs::File::create(file).unwrap());
+@@ -52,6 +52 @@
+-    // A damaged column can contain a cycle entirely in the removed strips.
+-    // The sum over the retained graph need not equal the original row count.
+-    // Leave that decision to the unmodified decoder and keep a witness.
+-    if n != r.n {
+-        std::fs::write(file.with_extension("mass"), format!("{place} {n} {}", r.n)).unwrap();
+-    }
++    assert_eq!(n, r.n);
+@@ -60 +55 @@
+-        r.n,
++        n,
