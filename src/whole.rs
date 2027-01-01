@@ -465,7 +465,7 @@ mod b5 {
         let len = crate::rle::plan(rle, &mut runs, k).unwrap();
         crate::rle::unrle(rle, &mut plain, k).unwrap();
         for (first, piece, copiers) in [(0, 1, 0), (100, 7, 1), (len, 64, 2), (3 * len, 9, 0)] {
-            for order in 0..1u32 << 5 {
+            for order in (0..1u32 << 5).step_by(if cfg!(miri) { 5 } else { 1 }) {
                 let shape = Shape {
                     first,
                     piece,

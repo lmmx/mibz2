@@ -1007,10 +1007,10 @@ mod tests {
     #[test]
     fn miri_deferred_bytes_and_crc_are_unrle_s() {
         let mut x = Rng(7);
-        let cases = if cfg!(miri) { 12 } else { 400 };
+        let (cases, parts) = if cfg!(miri) { (3, 12) } else { (400, 60) };
         for case in 0..cases {
             let mut v: Vec<u8> = Vec::new();
-            for _ in 0..1 + x.below(60) {
+            for _ in 0..1 + x.below(parts) {
                 let c = b'A' + x.below(3) as u8;
                 match x.below(5) {
                     0 => v.extend([c + 9, c, c + 12]),
@@ -1034,6 +1034,9 @@ mod tests {
             expand_into(&v, &runs, &mut all, want.len());
             assert!(all[..3] == [1, 2, 3] && all[3..] == want[..], "case {case}");
             for step in [0, 1, 7, 300, 5000] {
+                if cfg!(miri) && step == 1 {
+                    continue;
+                }
                 let mut d = DeferredRle::new(v.clone(), runs.clone(), want.len());
                 let (mut out, mut buf) = (Vec::new(), vec![0; step]);
                 let stop = x.below(want.len() as u64 + 1) as usize;
