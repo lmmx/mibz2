@@ -27,4 +27,12 @@ research branch is the complete disposition. A future proposal would
 need a genuinely different general mechanism and a prospective paid
 budget that includes construction, retry, settlement, destination pages,
 memory and scheduling. Independent qualification must precede any i9
-request. There is no pending implementation or permission to run one.
+request. There is no pending implementation or request for one.
+
+## Verification after the decision
+
+The [larger W4 control](MEASUREMENTS.md#larger-w4-control) was kept
+separate as planned. All 12 pairs in each layout remain. The one-to-five
+ratio was 0.881 [0.731, 1.094] in D and 0.836 [0.735, 0.955] in J.
+Only J passes. The measured change in worker service explains most
+of the mean wall change. No implementation gate was reopened.

@@ -1,0 +1,30 @@
+main 96 traces intact 148809869 raw bytes
+over 64 traces intact 104858703 raw bytes
+checks 32 traces intact 2161337 raw bytes
+verify 18 traces intact 490643 raw bytes
+dose 48 traces intact 74255746 raw bytes
+main 120 calls 10 full comparisons
+main 96 epoch traces balanced
+over 80 calls 10 full comparisons
+over 64 epoch traces balanced
+guards 144 calls 18 full comparisons
+checks 118 calls 118 full comparisons
+checks 8 epoch traces balanced
+verify 36 calls 36 full comparisons
+dose 48 calls 4 full comparisons
+dose 48 epoch traces balanced
+exact service-checks.tsv
+exact service-dose.tsv
+exact service-main.tsv
+exact service-over.tsv
+exact blocks-main.tsv.gz
+exact blocks-over.tsv.gz
+exact pairs.tsv
+exact cells.tsv
+exact interaction.tsv
+exact stock.tsv
+exact routes.tsv
+exact forecast.tsv
+exact pricing.txt
+exact guards.txt
+Regenerated ledgers match

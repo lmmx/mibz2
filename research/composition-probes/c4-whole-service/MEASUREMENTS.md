@@ -71,6 +71,35 @@ close to the 309 and 294 ms on the wall. Neither paid-preparation series
 passes in both layouts. See the [paired ledger](data/pairs.tsv), including
 wins, differences and intervals. No candidate gate is passed by a control.
 
+## Larger W4 control
+
+The [separate follow-up](FOLLOWUP.md) charged four extra traversals
+per program in a second executable. Each of the [48 calls](data/dose.tsv)
+used fresh output. For each layout, pair one visit with five in the
+same binary over 12 balanced rounds. The comparison uses the same
+interval and pass rule as the primary series. No pooling or trimming.
+
+| Layout | One / five, 95% interval | Faster rounds | Wall saved, ms | Net worker CPU / 4, ms | Four early visits / 4, ms | Last visit / 4, ms |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| D | 0.881 [0.731, 1.094] | 9/12 | 177.0 | 198.8 | 806.7 | 141.0 |
+| J | 0.836 [0.735, 0.955] | 8/12 | 478.5 | 488.0 | 781.4 | 139.5 |
+
+Only J passes. The D series includes the 6,301.894 ms first one-visit
+call. Its process CPU ticks in the timed API include 16.04 **core
+seconds** of kernel service. Over all pairs the change in API user /
+kernel time per four workers is +494.2 / −296.0 ms in D and +519.8 /
+−32.3 ms in J, measured as five visits minus one. These tick counters
+cover the process. The worker clocks cover the parallel epoch. The
+first traversal can already pay destination costs once in either arm,
+so deleting its entire interval from a replay would be optimistic.
+
+The measured change in epoch time outside active jobs is −16.2 / −6.1
+ms. It is small beside both the scale of worker service variation and
+the paid perturbation. The difference between arms already narrows
+inside worker service. There is no reproducible two-layout W4 result,
+even for this larger perturbation. This leaves the primary finding and
+the 60-minute decision intact.
+
 ## Output pages and writes
 
 P first touches a known-length prefix of the **same** fresh reservation
