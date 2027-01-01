@@ -222,7 +222,7 @@ class TestPerformanceModelReadout(unittest.TestCase):
         self.assertEqual(reg["current"], 6)
         self.assertEqual(reg["stale"], 5)
         self.assertEqual(reg["provisional"], 6)
-        # Against HEAD (0.5.41), registered prices are invalidated (not silently current)
+        # Against HEAD, registered prices are invalidated (not silently current)
         eff = prov["summary_counts"]["effective_on_target"]
         self.assertEqual(eff["current"], 0)
         self.assertGreater(eff["invalidated"] + eff["unknown"], 0)
@@ -231,6 +231,7 @@ class TestPerformanceModelReadout(unittest.TestCase):
 
         # Evaluating provenance against 0.5.35 itself distinguishes current / stale / provisional
         p_0535 = pm.evaluate_price_provenance(ROOT, "de62367f42d7912b58bc93cbffe32e556aa2a11a", "de62367f42d7912b58bc93cbffe32e556aa2a11a")
+        self.assertEqual(p_0535["predictive_account"]["status"], "unavailable")
         if p_0535["effective_counts"]["unknown"] == 0:
             self.assertGreater(p_0535["effective_counts"]["current"], 0)
             self.assertGreater(p_0535["effective_counts"]["provisional"], 0)
@@ -238,6 +239,7 @@ class TestPerformanceModelReadout(unittest.TestCase):
 
         # Evaluating provenance against a nonexistent ref reports UNKNOWN (never current)
         p_missing = pm.evaluate_price_provenance(ROOT, "0000000000000000000000000000000000000000", "unknown")
+        self.assertEqual(p_missing["predictive_account"]["status"], "unavailable")
         self.assertEqual(p_missing["effective_counts"]["unknown"], 17)
         self.assertEqual(p_missing["effective_counts"]["current"], 0)
 

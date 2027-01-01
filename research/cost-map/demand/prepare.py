@@ -10,10 +10,11 @@ from pathlib import Path
 from freeze import HERE, HELD, freeze, measure
 from release_account import Account, COMMIT, ROOT, TAG, check_source
 
-WORK = ROOT / "target/demand-0542"
+WORK = Path(os.environ.get("MIBZ2_DEMAND_WORK", ROOT / "target/demand-0542")).resolve()
 TREE = WORK / "tree"
 BIN = TREE / "target/release/examples"
 BENCH = "21f17ee6f953542e4b5af5fb3642739f47c90245"
+DEVELOPMENT = ("c02", "c05")
 FROZEN = "f026c793a3f1761f112e7cd1c0e822200d0c21965b1711f8b6a274a9eb270c67"
 
 
@@ -53,7 +54,7 @@ def inputs():
     spec = json.loads((ROOT / "bench/wikidata.json").read_text())
     other = json.loads((ROOT / "bench/wikidata-distinct.json").read_text())
     windows = spec["windows_dir"]
-    chunks = [f"{other['chunks_dir']}/{k}.bin" for k in HELD]
+    chunks = [f"{other['chunks_dir']}/{k}.bin" for k in (*HELD, *DEVELOPMENT)]
     extract(BENCH, WORK, [windows, *chunks])
     subprocess.run([sys.executable, ROOT / "bench/wikidata.py", "build", ROOT / "bench/wikidata.json",
                     WORK / windows, BIN / "windows", WORK / "x1.bz2"], check=True)
@@ -63,22 +64,29 @@ def inputs():
         raise ValueError("counts or frozen predictions changed")
 
 
+def recipe():
+    scripts = sorted(HERE.glob("*.py")) + [
+        HERE / "run.sh", HERE / "RULE.md", HERE / "kernel.rs", HERE.parent / "release_account.py",
+        *(measure.HERE / s for s in ("attribute.py", "measure.py", "model.py", "stages.py", "driver.rs", "counts.rs")),
+        ROOT / "bench/wikidata.py", ROOT / "bench/wikidata.json", ROOT / "bench/wikidata-distinct.json"]
+    return {p.name: measure.sha256(p) for p in scripts}
+
+
 def manifest():
     account = Account()
     if measure.sha256(HERE / "frozen.json") != FROZEN:
         raise ValueError("predictions changed")
     files = json.loads((HERE / "frozen.json").read_text())["files"]
-    for key in ("x1", "x4", *HELD):
-        path = WORK / (key + (".blocks.bz2" if key in HELD else ".bz2"))
+    for key in ("x1", "x4", *HELD, *DEVELOPMENT):
+        path = WORK / (key + (".blocks.bz2" if key in (*HELD, *DEVELOPMENT) else ".bz2"))
         expected = (files if key in HELD else account.plan["files"])[key]["sha256"]
         if measure.sha256(path) != expected:
             raise ValueError(f"{key}: input changed")
     return dict(source=COMMIT, data=BENCH, predictions=FROZEN, rustc=account.identity["rustc"],
                 cargo=measure.sh("cargo", "-V", cwd=TREE).strip(), build="--release --locked default",
                 binaries={k: measure.sha256(BIN / k) for k in ("recal_driver", "kernel", "windows")},
-                scripts={p.name: measure.sha256(p) for p in sorted(HERE.glob("*.py")) + [
-                    HERE / "kernel.rs", HERE.parent / "release_account.py", measure.HERE / "attribute.py",
-                    measure.HERE / "measure.py", measure.HERE / "model.py", measure.HERE / "stages.py"]})
+                inputs={k: v["sha256"] for k, v in {**account.plan["files"], **files}.items()
+                        if k in ("x1", "x4", *HELD, *DEVELOPMENT)}, scripts=recipe())
 
 
 if __name__ == "__main__":

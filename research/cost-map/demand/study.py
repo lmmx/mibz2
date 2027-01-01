@@ -13,9 +13,9 @@ import subprocess
 import time
 from pathlib import Path
 
-from prepare import BIN, FROZEN, HERE, ROOT, TREE, WORK, manifest, measure
-from counters import Binary, HZ, PASSES, WORKERS, collect, profile
-from release_account import Account, ROUTES, residual, summary
+from prepare import DEVELOPMENT, BIN, FROZEN, HERE, ROOT, TREE, WORK, manifest, measure
+from counters import ROUTE_FILES, Binary, HZ, PASSES, WORKERS, collect, profile
+from release_account import residual, summary
 
 ROUNDS = 6
 PREDICTIONS = HERE / "frozen.json"
@@ -41,7 +41,11 @@ def check_machine(machine):
     if ("i9-10900K" not in (machine["cpu"] or "") or machine["cpus_allowed"] != 20
             or machine["smt"] != "1" or len(cores()) != 10):
         raise ValueError("requires an unmasked i9-10900K with SMT. Use --dry elsewhere")
-    if "hypervisor" in Path("/proc/cpuinfo").read_text().split("\n\n")[0]:
+    info = Path("/proc/cpuinfo").read_text().split("\n\n")[0]
+    fields = {k.strip(): v.strip() for k, v in (s.split(":", 1) for s in info.splitlines() if ":" in s)}
+    if any(fields.get(k) != v for k, v in (("vendor_id", "GenuineIntel"), ("cpu family", "6"), ("model", "165"))):
+        raise ValueError("raw events require GenuineIntel-6-A5")
+    if "hypervisor" in info:
         raise ValueError("virtual PMU is not a physical calibration")
 
 
@@ -68,6 +72,8 @@ def route(mode, key, calls):
         path = WORK / f"{key}.blocks.bz2"
     else:
         f = PLAN["files"][key]
+        if key in DEVELOPMENT:
+            path = WORK / f"{key}.blocks.bz2"
     cmd = [BIN / "recal_driver", path, mode, PLAN["modes"][mode]["threads"], calls, f["counts"]["out"]]
 
     def validate(text):
@@ -79,6 +85,11 @@ def route(mode, key, calls):
     return cmd, validate
 
 
+def kernel_work(workers, reps=16):
+    expected = dict(blocks=24, records=1408399, m=2310769, letters=1283825, rows=21599601)
+    return {k: n * workers * reps for k, n in expected.items()}
+
+
 def kernel(name, workers, dry=False):
     reps = 1 if dry else 16
     cmd = [BIN / "kernel", WORK / "x1.bz2", name, workers, reps]
@@ -88,8 +99,7 @@ def kernel(name, workers, dry=False):
     def validate(text):
         r = json.loads(text)
         work = {k: r[k] for k in ("blocks", "records", "m", "letters", "rows")}
-        expected = dict(blocks=24, records=1408399, m=2310769, letters=1283825, rows=21599601)
-        if work != {k: n * workers * reps for k, n in expected.items()}:
+        if work != kernel_work(workers, reps):
             raise ValueError("different matched blocks")
         return [(r["t0"], r["t1"], r["ms"])], work
 
@@ -97,14 +107,20 @@ def kernel(name, workers, dry=False):
 
 
 def dry_run():
-    for mode in ROUTES:
-        cmd, validate = route(mode, PLAN["modes"][mode]["calibrate"], 1)
+    for mode, key in ROUTE_FILES.values():
+        cmd, validate = route(mode, key, 1)
         validate(measure.sh(*cmd))
     for name in ("open", "lazy"):
         for n in WORKERS:
             cmd, validate = kernel(name, n, dry=True)
             validate(measure.sh(*cmd))
-    print("DRY: four route hashes and eight kernel runs checked. No physical measurement or score.")
+    print("DRY: six route/input hashes and eight kernel runs checked. No physical measurement or score.")
+
+
+def valid_windows(row, after, calls):
+    return len(row) == calls and all(
+        after < start < end and ms > 0 and math.isclose(ms, (end-start)/1e6, abs_tol=1e-6)
+        and (i == 0 or start >= row[i-1][1]) for i, (start, end, ms) in enumerate(row))
 
 
 def score(frozen, after, walls):
@@ -118,9 +134,7 @@ def score(frozen, after, walls):
     for cell in frozen["cells"]:
         mode, key = cell["mode"], cell["file"]
         rows = [grid[mode, key, i] for i in range(ROUNDS)]
-        if any(len(row) != PLAN["calls"][mode] or any(
-            not (after < start < end and 0 < ms and math.isclose(ms, (end-start)/1e6, abs_tol=1e-6))
-            for start, end, ms in row) for row in rows):
+        if any(not valid_windows(row, after, PLAN["calls"][mode]) for row in rows):
             raise ValueError("invalid window or held-out timing before freeze")
         def median(pick):
             return statistics.median(ms for row in pick for _, _, ms in row)
@@ -136,8 +150,53 @@ def score(frozen, after, walls):
     return dict(models=report, transfer_follow_up=better)
 
 
+def perturbations(rows, profiles):
+    """Matched per-worker work. Elapsed slowdown is measured without sampling."""
+    for r in rows:
+        if (r["work"] != kernel_work(int(r["cell"].split("-")[-1]))
+                or not math.isfinite(r["ms"]) or r["ms"] <= 0):
+            raise ValueError("invalid control")
+    grid = {(r["cell"], r["round"]): r["ms"] for r in rows}
+    if len(grid) != len(rows) or len(grid) != len(WORKERS) * 2 * ROUNDS:
+        raise ValueError("unbalanced perturbations")
+    result = {}
+    rng = random.Random(42)
+    for name in ("open", "lazy"):
+        for n in WORKERS:
+            key = f"{name}-{n}"
+            profile_ = profiles[key]
+            target = profile_["stages"].get(profile_["target"], {})
+            ratios = [grid[key, i]/grid[f"{name}-1", i] for i in range(ROUNDS)]
+            dist = sorted(statistics.median(rng.choices(ratios, k=ROUNDS)) for _ in range(2000))
+            # Same-round contrasts of fixed work within this kernel only.
+            # Keep partial phases missing. A slowdown does not identify its cause.
+            phase_ratios = {}
+            solo = profiles[f"{name}-1"]["target_rounds"]
+            for metric in ("instructions_per_block", "cycles_per_block", "ref_cycles_per_block",
+                           "llc_ref_per_wall_ns", "l2_demand_miss_per_block", "l2_prefetch_miss_per_block",
+                           "stall_l2_miss_per_block", "stall_l3_miss_per_block", "stall_l2_miss_cycles_per_llc_ref"):
+                series = profile_["target_rounds"]
+                if metric in series and metric in solo:
+                    values = [a/b for a,b in zip(series[metric], solo[metric], strict=True)]
+                    samples = sorted(statistics.median(rng.choices(values, k=ROUNDS)) for _ in range(2000))
+                    phase_ratios[metric] = dict(ratio=statistics.median(values),
+                                                 paired_interval=[samples[49], samples[1949]])
+            result[key] = dict(phase_ratios_to_one=phase_ratios, ms=statistics.median(grid[key, i] for i in range(ROUNDS)),
+                               elapsed_ratio_to_one=statistics.median(ratios),
+                               paired_interval=[dist[49], dist[1949]],
+                               target=profile_["target"], coverage=profile_["coverage"],
+                               phase={k: target.get(k) for k in (
+                                   "instructions_per_block", "cycles_per_block", "ref_cycles_per_block",
+                                   "l2_lines_in_line_gb_s", "l2_demand_miss_per_wall_ns",
+                                   "l2_prefetch_miss_per_wall_ns", "llc_ref_per_block", "llc_ref_per_wall_ns", "llc_miss_per_block",
+                                   "stall_l2_miss_per_block", "stall_l3_miss_per_block",
+                                   "stall_l2_miss_cycles_per_llc_ref", "stall_l3_miss_cycles_per_llc_ref")})
+    return result
+
+
 def physical(out, build, machine):
-    out.mkdir(exist_ok=False, parents=True)
+    if not out.is_dir() or {p.name for p in out.iterdir()} != {"console.log", "commit.txt", "lscpu.txt"}:
+        raise ValueError("requires a fresh attempt from run.sh")
     write(out / "run.json", dict(machine=machine, cores=cores(), manifest=build, perf=measure.sh("perf", "--version"),
                                  pin=measure.commit_of("HEAD"), hz=HZ, passes=PASSES, preflight=preflight()))
     frozen = json.loads(PREDICTIONS.read_text())
@@ -157,14 +216,19 @@ def physical(out, build, machine):
     # Compute before the PMU sweep, but only publish a complete attempt.
     scores = score(frozen, after, walls)
     binaries = {k: Binary(BIN / k, TREE) for k in ("kernel", "recal_driver")}
-    jobs = [(m, "recal_driver", *route(m, PLAN["modes"][m]["calibrate"], PLAN["calls"][m])) for m in ROUTES]
+    jobs = [(cell, "recal_driver", *route(m, key, PLAN["calls"][m]))
+            for cell, (m, key) in ROUTE_FILES.items()]
     jobs += [(f"{k}-{w}", "kernel", *kernel(k, w)) for w in WORKERS for k in ("open", "lazy")]
-    trials = []
-    with gzip.open(out / "samples.jsonl.gz", "xt") as raw:
+    trials, controls = [], []
+    with gzip.open(out / "samples.jsonl.gz", "xt") as raw, (out / "control.jsonl").open("x") as control:
         for i in range(ROUNDS):
             for cell, exe, cmd, validate in jobs if i % 2 == 0 else reversed(jobs):
+                if exe == "kernel":
+                    windows, work = validate(measure.sh(*cmd))
+                    controls.append(dict(cell=cell, round=i, ms=windows[0][2], work=work))
+                    print(json.dumps(controls[-1]), file=control, flush=True)
                 for group in PASSES:
-                    r = collect(binaries[exe], cmd, group, out / "perf.data", validate)
+                    r = collect(binaries[exe], cmd, group, WORK / "perf.data", validate)
                     r.update(cell=cell, round=i)
                     raw.write(json.dumps(r) + "\n")
                     raw.flush()
@@ -176,6 +240,7 @@ def physical(out, build, machine):
     profiles = profile(trials, ROUNDS)
     if set(profiles) != {j[0] for j in jobs}:
         raise ValueError("missing cells")
+    write(out / "perturbations.json", perturbations(controls, profiles))
     write(out / "profiles.json", profiles)
     write(out / "scores.json", scores)
     (out / "outcome.txt").write_text("RECORDED diagnostic only. Inspect coverage per cell. No price promoted.\n")
@@ -185,7 +250,7 @@ def main():
     ap = argparse.ArgumentParser()
     mode = ap.add_mutually_exclusive_group(required=True)
     mode.add_argument("--dry", action="store_true")
-    mode.add_argument("--physical", type=Path, metavar="NEW_DIRECTORY")
+    mode.add_argument("--physical", type=Path, metavar="RUN_DIRECTORY")
     args = ap.parse_args()
     machine = measure.machine()
     if not args.dry:

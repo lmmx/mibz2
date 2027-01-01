@@ -138,6 +138,10 @@ SOURCE_INPUT_PATHS = [
     "research/explorations/core-projector/oos/SCORE.md",
     "research/cost-map/price-provenance.json",
     "research/cost-map/release_account.py",
+    "research/cost-map/demand/frozen.json",
+    "research/cost-map/demand/census.json",
+    "research/cost-map/operation_counts.py",
+    "research/cost-map/recalibration/model.py",
     "research/cost-map/recalibration/plan.json",
     "research/cost-map/recalibration/stages.py",
     "research/cost-map/recalibration/driver.rs",
@@ -1192,7 +1196,10 @@ def evaluate_price_provenance(root: Path, ref: str, ref_commit: str) -> dict[str
     try:
         account = release_account.Account(ref, root)
         migration = release_account.audit(account, raw_rows)
-        pricing = {"status": "measured_aggregate", **account.identity, "reported_errors": account.replay()}
+        pricing = {"status": "measured_aggregate", **account.identity, "reported_errors": account.replay(),
+                   "untimed_operations": account.census,
+                   "fixed_mix_slot_scenario": release_account.screen(account),
+                   "frozen_unscored": account.frozen["cells"]}
     except (OSError, ValueError, subprocess.CalledProcessError) as exc:
         pricing = {"status": "unavailable", "reason": str(exc)}
     entries = []

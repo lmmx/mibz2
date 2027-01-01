@@ -1,26 +1,47 @@
-# Cost map: per-block counts times machine prices
+# Cost map and predictive planner
 
-`plan.py` prices a candidate as **counts x i9 prices**, stage by stage, under one shared model
-with deterministic per-block routing and the composition-overlap term (alpha 0.1641, #3799).
-`../lean-bwt/LeanBwt/Cost.lean` defines the counts; it holds no prices.
-Guardrail policy is unchanged: paper pricing may kill a candidate only on Wikidata
-([PERFORMANCE-POLICY.md](../../docs/team/PERFORMANCE-POLICY.md)).
+The default `plan.py predict` and `prices` use the measured **v0.5.42 default-feature
+i9-10900K stage account**. Its eight published holdouts all ran slower than
+predicted (−9.02% signed bias, 20.59% worst absolute error). See the
+[price audit, cost ranking, frozen forecasts and workstation handoff](demand/README.md)
+before interpreting a sensitivity as a wall saving. All 17 older prices are
+invalidated on this source. No candidate qualifies from this model.
 
-**After a release**, [`recalibration/`](recalibration/README.md) finds which prices, counts and stage
-timings lapsed, and measures only those again. Its results are in [`calibrations/`](calibrations/), one
-folder a release. The profiles below are the earlier, hand-assembled ones that `plan.py` still prices with.
+Run here, with a clean decoder and build inputs matching the published tag.
 
-## Release profiles: which prices apply to which decoder
+```sh
+python3 plan.py audit
+python3 plan.py prices
+python3 plan.py screen
+python3 plan.py predict --all-modes --input c02
+python3 plan.py predict --mode whole --price-delta spelling=-10% --json
+python3 plan.py predict --mode memory --delta m=-10% --verbose
+rustc +1.99.1 -O recalibration/counts.rs -o /tmp/mibz2-counts
+/tmp/mibz2-counts wikidata.bz2 > /tmp/work.tsv
+python3 plan.py predict --mode one --work-tsv /tmp/work.tsv --compressed-bytes "$(wc -c < wikidata.bz2)"
+```
 
-| profile | decoder | stage prices | use it for |
-|---|---|---|---|
-| `0.5.33` | 3271d52f | stage-counters-i9, as measured | reproducing records made before 23 December 2026 |
-| `0.5.35` | de62367f | the same, plus the corrections below | pricing a change to the shipped decoder |
+`--delta` changes a proxy count wherever charged. `--price-delta` scales a
+stage's user time. The kernel component stays per output byte. Neither switch
+predicts changes in routing or parallelism. New files require full CRC-checked
+counts and a similar workload. The Python entry point is
+`release_account.Account().predict(route, counts)`. A changed source or
+calibration requires review and a new pin. Publishing a new
+[recalibration](recalibration/README.md) does not opt it into the planner.
 
-`plan.py predict` defaults to `0.5.35` (to `0.5.33` with `--build jcc32`, which has no overlay).
-`atlas-rank` and the Python `CostPlanner()` default to `0.5.33` so committed scripts reproduce,
-and say so on stderr: **new scripts pass `release="0.5.35"` or `--release 0.5.35`**. `prices`,
-`headroom`, `validate` and `validate-corpora` are records of the historical profile.
+## Historical profiles
+
+The rest of this document describes the earlier per-block model, including its
+composition adjustment (#3799). Add `--release 0.5.35` to historical prediction
+examples unless reproducing 0.5.33. `CostPlanner()` and `atlas-rank` keep the
+0.5.33 default for reproducibility and warn. `headroom`, `validate` and
+`validate-corpora` are historical. Policy on paper pricing remains
+[Wikidata only](../../docs/team/PERFORMANCE-POLICY.md).
+
+| profile | decoder | scope |
+|---|---|---|
+| 0.5.33 | 3271d52f | historical stage counters |
+| 0.5.35 | de62367f | retrospective overlay on 0.5.33 |
 
 What `0.5.35` changes, and how well each term is known (`results/release-prices.json`, built
 from held evidence by `calibrate_release.py`):

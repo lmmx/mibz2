@@ -31,3 +31,19 @@ the corresponding conclusion. Preserve raw output, including failures.
   extrapolate a shared latency curve or use stalls as extra cycles. A profile of
   either kernel without its intended phase being observed is insufficient.
   No candidate wins from counters, Callgrind, self-fit or VM timings.
+
+**Diagnostic addendum before any physical attempt.** The untimed census found
+many more rows outside Open on development c02 than c05. Also sample whole on
+these two files, same calls and passes. Compare fallback cycles/call and the
+other stages against x4 and against each other. A missing counter stays
+missing. This exploratory comparison changes neither the forecasts nor their
+verdict. It cannot assign the parallel wall residual to one stage.
+
+Report the phase's per-round demand and its within-kernel paired ratios to
+one worker. Use the same six-round median bootstrap for those ratios and
+for the unsampled elapsed ratio. Look for increased stall cycles per block
+alongside increased elapsed time, checking instructions and reference cycles
+for work and frequency changes. These exploratory comparisons are neither
+multiplicity-adjusted nor causal estimates. The L2 demand and prefetch
+pass checks the scope of LLC references. Missing fallback coverage on whole
+c02 also makes that diagnostic insufficient.

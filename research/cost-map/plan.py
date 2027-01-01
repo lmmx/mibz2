@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
 """Cost-map performance planner for mibz2 on Intel Core i9-10900K.
 
-Screens algorithmic (count-changing) and microarchitectural (price-changing) ideas
-before implementation, anchored to physical i9-10900K measurements (#3718 stage
-counters, #3733 kernel bench, #3747 V6 in context, distillate-i9 m3, and the
-233-block Lean-verified abstract cost census).
-
-Which prices apply to which released decoder: README.md "Release profiles".
+Default prices and predictions use the v0.5.42 release account. The older
+per-block profiles are available for explicit historical replay.
 
 Usage examples:
+  python3 research/cost-map/plan.py audit
+  python3 research/cost-map/plan.py screen
+  python3 research/cost-map/plan.py predict --mode whole --input c06
   python3 research/cost-map/plan.py prices
   python3 research/cost-map/plan.py headroom
   python3 research/cost-map/plan.py validate
@@ -2329,10 +2328,14 @@ def cmd_account(args: argparse.Namespace) -> None:
     if args.build != "default":
         raise ValueError("no current calibration for this build")
     account = current.Account()
+    if args.cmd == "screen":
+        print(json.dumps(dict(identity=account.identity, scenario="100% retiring at fixed clock and mix, not a physical limit",
+                              routes=current.screen(account)), indent=2))
+        return
     if args.cmd == "audit":
         rows = provenance_report()
         print(json.dumps(dict(identity=account.identity, legacy=rows, migration=current.audit(account, rows),
-                              replay=account.replay()), indent=2))
+                              untimed_operations=account.census, replay=account.replay()), indent=2))
         return
     if args.cmd == "prices":
         if args.primitives:
@@ -2344,14 +2347,24 @@ def cmd_account(args: argparse.Namespace) -> None:
                                 "steady_state_zero") if getattr(args, k)]
     if unsupported or args.band_ns is not None or args.pre_mtf_gate != "sym_open_and_takes_runs":
         raise ValueError(f"unpriced options {unsupported}, band or gate override. Select an explicit historical --release for replay")
+    extra_counts = gate = None
+    if args.work_tsv or args.compressed_bytes is not None:
+        if args.input or not args.work_tsv or not args.compressed_bytes or args.compressed_bytes < 1:
+            raise ValueError("supply --work-tsv and --compressed-bytes together, without --input")
+        extra_counts, gate = current.input_work(Path(args.work_tsv).read_text(), args.compressed_bytes)
     modes = current.ROUTES if args.all_modes else [current.ALIASES.get(args.mode, args.mode)]
     results = []
     for mode in modes:
         if mode not in current.ROUTES:
             raise ValueError(f"no measured {mode} route. Choose {current.ROUTES} or an explicit historical --release")
         prices = account.cal["modes"][mode]
-        file = args.input or prices["file"]
-        counts = account.plan["files"][file]["counts"]
+        file = args.work_tsv or args.input or prices["file"]
+        if extra_counts:
+            counts = extra_counts
+        elif file in ("c01", "c06"):
+            counts = account.frozen["files"][file]["counts"]
+        else:
+            counts = account.plan["files"][file]["counts"]
         updated = counts.copy()
         units = {"out"} | {p["unit"] for p in prices["stages"].values()}
         for item in args.delta or []:
@@ -2369,6 +2382,9 @@ def cmd_account(args: argparse.Namespace) -> None:
         after = account.predict(mode, updated, factors)
         results.append(dict(identity=account.identity, idea=args.name, file=file, mode=mode, baseline=before,
                             predicted=after, delta={"wall_ms": after["wall_ms"] - before["wall_ms"]},
+                            coverage=account.coverage(mode, None if extra_counts else file, gate),
+                            calibration_fit=file == prices["file"] and not extra_counts,
+                            frozen_test=account.forecast(mode, counts) if not extra_counts and file in ("c01", "c06") else None,
                             scope="Fixed parallelism and route mix. Sensitivity only. No marginal cache, tail or fault price.",
                             validation={k: v for k, v in account.replay().items() if k != "cells"}))
     if args.json:
@@ -2377,6 +2393,13 @@ def cmd_account(args: argparse.Namespace) -> None:
         print(f"{current.TAG} default i9-10900K. {results[0]['scope']}")
         for r in results:
             print(f"{r['mode']} {r['file']}: {r['baseline']['wall_ms']:.3f} -> {r['predicted']['wall_ms']:.3f} ms")
+            if r["coverage"]["missing_price"]:
+                print(f"  Outside calibration: {r['coverage']['large_fallback_rows']:,} large fallback rows "
+                      f"({r['coverage']['origin']}). No measured marginal cost.")
+            if r["frozen_test"]:
+                print(f"  Frozen bias-transfer challenger, unchanged work only: {r['frozen_test']['transfer_ms']:.3f} ms")
+            if r["calibration_fit"]:
+                print("  Baseline reproduces the calibration file by construction.")
             if args.verbose:
                 for name, s in r["predicted"]["stages"].items():
                     print(f"  {name:16} {s['user_ms']:8.3f} user + {s['kernel_ms']:8.3f} kernel ms-CPU")
@@ -2392,6 +2415,7 @@ def main() -> None:
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     p_prices = sub.add_parser("prices", help="Print calibrated i9 price table with 95% CIs")
+    sub.add_parser("screen", help="Rank user CPU costs and estimate fixed-work retirement floors")
     sub.add_parser("audit", help="Release identity, migration of every legacy price and frozen residuals")
     p_prices.add_argument("--release", choices=(*RELEASES, current.VERSION))
     p_prices.add_argument("--primitives", action="store_true", help="Also print permutation-atlas primitive operation extensions")
@@ -2418,7 +2442,9 @@ def main() -> None:
 
     pp = sub.add_parser("predict", help="Predict full-decode time, GB/s, and break-even for an idea")
     pp.add_argument("--name", default=None)
-    pp.add_argument("--input", choices=["x1", "x4", "c02", "c05"])
+    pp.add_argument("--input", choices=["x1", "x4", "c02", "c05", "c01", "c06"])
+    pp.add_argument("--work-tsv", help="New Wikidata file, from recalibration/counts.rs")
+    pp.add_argument("--compressed-bytes", type=int, help="Size in bytes of the corresponding compressed file")
     pp.add_argument("--mode", choices=[*current.ROUTES, "1t", "1t_fused", "10t_stream", "10t_direct", "10t_par_fused"], default="1t")
     pp.add_argument("--corpus", default=None, help="Evaluate single corpus or 'all' via deterministic per-block router")
     pp.add_argument("--split-flatq", action="store_true", help="Enable speculative split-flatq routing in per-corpus prediction")
@@ -2456,13 +2482,13 @@ def main() -> None:
     if args.cmd == "provenance":
         cmd_provenance(args.ref)
         return
-    if args.cmd == "audit" or (args.cmd in ("prices", "predict") and args.release in (None, current.VERSION)):
+    if args.cmd in ("audit", "screen") or (args.cmd in ("prices", "predict") and args.release in (None, current.VERSION)):
         try:
             cmd_account(args)
-        except (ValueError, OSError, subprocess.CalledProcessError) as exc:
+        except (ValueError, KeyError, OSError, subprocess.CalledProcessError) as exc:
             ap.error(f"no applicable price: {exc}")
         return
-    if args.cmd == "predict" and (args.input or args.mode in current.ROUTES):
+    if args.cmd == "predict" and (args.input or args.work_tsv or args.compressed_bytes is not None or args.mode in current.ROUTES):
         ap.error("current input and route names are unavailable for historical replay")
     release = getattr(args, "release", None) or HISTORICAL_RELEASE
     if args.cmd == "prices" and release != HISTORICAL_RELEASE:
