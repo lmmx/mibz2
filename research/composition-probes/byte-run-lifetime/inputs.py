@@ -9,7 +9,7 @@ def text():
     rev='88178376434fea67bcdb08db1eecc4f73f2ed1f6'
     ids=[]
     for d in ['src','tests','examples']:
-        ids.extend(f.split()[2] for f in git('ls-tree',rev,d+'/').splitlines() if f.startswith(b'1006'))
+        ids.extend(f.split()[2] for f in git('ls-tree','--full-tree',rev,d+'/').splitlines() if f.startswith(b'1006'))
     ids.append(git('rev-parse',rev+':README.md').strip())
     blobs=sp.check_output(['git','cat-file','--batch'],input=b'\n'.join(ids)+b'\n')
     raw=bytearray()

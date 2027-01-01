@@ -1,0 +1,47 @@
+139e39d32f452fc86df4fcc0b93f2b9b2301da32
+139e39d32f452fc86df4fcc0b93f2b9b2301da32
+21f17ee6f953542e4b5af5fb3642739f47c90245
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+binary: rustc
+commit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67
+commit-date: 2026-10-13
+host: x86_64-unknown-linux-gnu
+release: 1.99.1
+LLVM version: 23.1.1
+cargo 1.99.1 (5f94df478 2026-08-27)
+Linux 6.18.64 #1 SMP Fri Nov 20 00:21:14 UTC 2026 x86_64
+4096
+glibc 2.41
+Architecture:                            x86_64
+CPU(s):                                  5
+Model name:                              AMD EPYC 9V74 80-Core Processor
+Thread(s) per core:                      1
+Hypervisor vendor:                       KVM
+L3 cache:                                32 MiB (1 instance)
+400000 100000
+17179869184
+always [madvise] never
+Cpus_allowed_list:	0-4
+Python 3.12.14
+git version 2.52.0
+baseD
+1f5e17e78933bfebadef7c81949a44f45e2cb2bb96fc1c0686d92e0047f7a387  Cargo.lock
+de9b9bbff104e6dadeba41cf34afbf56deefd861e9b54454f85ab2de8b56cbb2  src/lib.rs
+00a1566b682a548755b043ba1de2ef87e884e852d2ddbb45e6a48056710a27a6  examples/measure.rs
+baseJ
+1f5e17e78933bfebadef7c81949a44f45e2cb2bb96fc1c0686d92e0047f7a387  Cargo.lock
+de9b9bbff104e6dadeba41cf34afbf56deefd861e9b54454f85ab2de8b56cbb2  src/lib.rs
+00a1566b682a548755b043ba1de2ef87e884e852d2ddbb45e6a48056710a27a6  examples/measure.rs
+reuseD
+1f5e17e78933bfebadef7c81949a44f45e2cb2bb96fc1c0686d92e0047f7a387  Cargo.lock
+c6ba1bca2f6c7d5d50c4b37036791fa1af17c77bbef2594337467a22b187d1dd  src/lib.rs
+221144fd93f13e9b9d83fca792eb3771b236bdec9def495ab000a7df5b458878  examples/measure.rs
+reuseJ
+1f5e17e78933bfebadef7c81949a44f45e2cb2bb96fc1c0686d92e0047f7a387  Cargo.lock
+c6ba1bca2f6c7d5d50c4b37036791fa1af17c77bbef2594337467a22b187d1dd  src/lib.rs
+221144fd93f13e9b9d83fca792eb3771b236bdec9def495ab000a7df5b458878  examples/measure.rs
+d3e094dd9a6df3d21ca2b8b9cfbc77239865415f07784276ca90a05c5bf11bab  baseD.bin
+0011037c7cea3debafd84a81e26b9fc4d24eb4312d4b2ba0cacb542cfec577da  baseJ.bin
+16def394a6a9ad5b600e7b4cfddd284a5828dd1bcf3ee5973590d84c468c4271  meterD.bin
+3e6629121ee1b52001d5d09849097b0a9340bfc053da8ac2add0573d4ca6e778  reuseD.bin
+02eb595e8ea6b33af8518e22679a2a4731011548b822f087293f3cc121d3a9f9  reuseJ.bin
