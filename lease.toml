@@ -1,0 +1,14 @@
+id = "decoder-composition--span-admission"
+holder = "codex"
+instance = "5b17d5e64c625bc1"
+session = "db6d8ddf0fcd"
+claimed_at = "2027-01-01T12:58:30+00:00"
+expires = "2027-01-01T14:58:30+00:00"
+owned_paths = ["research/composition-probes/span-admission/"]
+mechanisms = ["composed-short-span-admission"]
+programmes = ["decoder-composition"]
+question = "Can bounded concurrent scratch for short compressed spans recover the long repeating-block LOSS at ordinary Read without giving back most of the primary gain or breaking any frozen guard?"
+draws_on = ["research/composition-probes/stream-critpath/readback@5b03ed96acd79f3eb50d9d05d9e1272ac6e4de6a"]
+checkpoint = "rescue/bounded-admission"
+base = "5b03ed96acd79f3eb50d9d05d9e1272ac6e4de6a"
+released = false
