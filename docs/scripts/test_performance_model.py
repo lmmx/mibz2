@@ -56,7 +56,7 @@ class TestPerformanceModelReadout(unittest.TestCase):
         ledger = {"commit": "c" * 40, "input": {"out": 2}, "modes": {m: {"exact": False, "stages": {"crc": count}} for m in pm.RELEASE_ROUTES}}
         stage = {"cpu_ms": 5.0, "cpu_ms_interval": [4.0, 6.0], "kernel_ms": 1.0, "share": 1.0, "user_ns_per_unit": 0.1, "unit": "out"}
         mode = {"file": "x1", "wall_ms": 5.0, "wall_ms_interval": [4.0, 6.0], "parallelism": 1.0, "stages": {"crc": stage}, "counters": {}}
-        run = {"started": "2027-01-01T00:00:00Z", "machine": {"cpu": "i9"}}
+        run = {"started": "2027-01-01T00:00:00Z", "machine": {"cpu": "i9-10900K"}}
         ref = {"release": "v0.5.33", "verdict": "AGREES", "points": 2.0, "modes": {}}
         cal = {"modes": {"one": mode}, "run": run, "reference": ref, "evidence": "e", "provisional": False}
         val = {"mean_abs_error_pct": 1.0, "by_bytes_mean_abs_error_pct": 9.0, "cells": [{"mode": "one", "error_pct": 0.5}, {"mode": "whole", "error_pct": -1.5}]}
@@ -68,7 +68,10 @@ class TestPerformanceModelReadout(unittest.TestCase):
             def put(tag: str, **docs: dict) -> None:
                 (store / tag).mkdir(parents=True)
                 for name, doc in docs.items():
-                    (store / tag / f"{name}.json").write_text(json.dumps(doc))
+                    document = {"commit": ledger["commit"], "release": tag, **doc}
+                    if name == "calibration":
+                        document["run"] = {"target": tag, "target_commit": ledger["commit"], **doc["run"]}
+                    (store / tag / f"{name}.json").write_text(json.dumps(document))
 
             put("v0.5.9", ledger=ledger)
             got = pm.build_releases(Path(t), "0.5.9")
@@ -87,7 +90,11 @@ class TestPerformanceModelReadout(unittest.TestCase):
             self.assertEqual(got["items"][2]["held_out"]["worst_abs_error_pct"], 1.5)
             self.assertNotIn("wall_ms", got["items"][2]["routes"]["whole"])
             self.assertIn("0.5.12, the current release, is **not measured**", "\n".join(pm.render_release_summary(got)))
-            put("v0.5.13", ledger=ledger, calibration=cal)
+            wrong = cal | {"run": run | {"machine": {"cpu": "VM"}}}
+            put("v0.5.13", ledger=ledger, calibration=wrong, validation=val)
+            with self.assertRaisesRegex(ValueError, "different build or machine"):
+                pm.build_releases(Path(t), "0.5.13")
+            (store / "v0.5.13/validation.json").unlink()
             with self.assertRaises(ValueError):
                 pm.build_releases(Path(t), "0.5.13")
 
@@ -222,7 +229,7 @@ class TestPerformanceModelReadout(unittest.TestCase):
         self.assertEqual(reg["current"], 6)
         self.assertEqual(reg["stale"], 5)
         self.assertEqual(reg["provisional"], 6)
-        # Against HEAD (0.5.41), registered prices are invalidated (not silently current)
+        # Against HEAD, registered prices are invalidated (not silently current)
         eff = prov["summary_counts"]["effective_on_target"]
         self.assertEqual(eff["current"], 0)
         self.assertGreater(eff["invalidated"] + eff["unknown"], 0)
@@ -231,6 +238,7 @@ class TestPerformanceModelReadout(unittest.TestCase):
 
         # Evaluating provenance against 0.5.35 itself distinguishes current / stale / provisional
         p_0535 = pm.evaluate_price_provenance(ROOT, "de62367f42d7912b58bc93cbffe32e556aa2a11a", "de62367f42d7912b58bc93cbffe32e556aa2a11a")
+        self.assertEqual(p_0535["predictive_account"]["status"], "unavailable")
         if p_0535["effective_counts"]["unknown"] == 0:
             self.assertGreater(p_0535["effective_counts"]["current"], 0)
             self.assertGreater(p_0535["effective_counts"]["provisional"], 0)
@@ -238,6 +246,7 @@ class TestPerformanceModelReadout(unittest.TestCase):
 
         # Evaluating provenance against a nonexistent ref reports UNKNOWN (never current)
         p_missing = pm.evaluate_price_provenance(ROOT, "0000000000000000000000000000000000000000", "unknown")
+        self.assertEqual(p_missing["predictive_account"]["status"], "unavailable")
         self.assertEqual(p_missing["effective_counts"]["unknown"], 17)
         self.assertEqual(p_missing["effective_counts"]["current"], 0)
 
@@ -245,7 +254,17 @@ class TestPerformanceModelReadout(unittest.TestCase):
         """Verify missing and unmeasured coverage items are exposed explicitly rather than zeroed."""
         gaps = self.data["provenance"]["missing_coverage"]
         gap_ids = {g["id"] for g in gaps}
-        self.assertIn("current_release_unpriced", gap_ids)
+        account = self.data["provenance"]["predictive_account"]
+        if account["status"] == "measured_aggregate":
+            self.assertIn("large_fallback_unpriced", gap_ids)
+            self.assertIn("marginal_operations_unpriced", gap_ids)
+            self.assertEqual(account["reported_errors"]["fast"], 8)
+            self.assertTrue(all(not e["migration"]["legacy_price_used"] for e in self.data["provenance"]["price_entries"]))
+        else:
+            self.assertEqual(account["status"], "unavailable")
+            self.assertIn("current_release_unpriced", gap_ids)
+            self.assertNotIn("frozen_unscored", account)
+        self.assertFalse(self.data["extensions"]["stage_floors_10gbs"]["used_by_predictive_account"])
         self.assertIn("oracle_matrix_stale", gap_ids)
         self.assertIn("wiring_i9_stage_price", gap_ids)
         self.assertIn("first_touch_unnamed_residual", gap_ids)
