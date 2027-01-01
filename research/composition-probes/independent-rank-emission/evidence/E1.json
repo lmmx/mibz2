@@ -1,0 +1,32 @@
+{
+  "series": "E1",
+  "arms": "base,E1",
+  "cells": [
+    "wiki:whole:4:12",
+    "h06:whole:4:8",
+    "x4:whole:4:1",
+    "text:whole:4:1",
+    "records:whole:4:1",
+    "random:whole:4:1",
+    "pattern:whole:4:1",
+    "onebyte:whole:4:1",
+    "runs:whole:4:1",
+    "wiki:native:4:1",
+    "wiki:one:1:1",
+    "wiki:stream:4:1",
+    "wiki:memory:4:1"
+  ],
+  "seed": 4201,
+  "bins": {
+    "base-D": "90b8372c24133ac0c732f5e337c1061e11145a709bb56cdb16f3bd3863ac6de7",
+    "base-J": "fefa3e01be8d25975949b430586b64429204d3ef93d594033f9afff579289398",
+    "E1-D": "1970f1590c7ad841924059ee352524ae0c75ffcc7c2a4f82c8d72ce31a6ebcf4",
+    "E1-J": "73d3280123ce9071148772c72646b8b7d3e10e72fd8fc2dce69eda7358356a49"
+  },
+  "cpus": [
+    0,
+    1,
+    2,
+    3
+  ]
+}

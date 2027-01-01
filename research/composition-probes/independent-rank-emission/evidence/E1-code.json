@@ -1,0 +1,344 @@
+{
+  "D": {
+    "features": [
+      "atlas-elim-bm8",
+      "atlas-magic-avx2",
+      "atlas-settle-v6",
+      "chase-wide-const-bits",
+      "default",
+      "elim-v6b",
+      "front-ranks",
+      "out-scratch-flat",
+      "par-fused",
+      "program-ranks",
+      "retained-ranks",
+      "settled-ranks",
+      "spell-inline-long",
+      "wire-branchless",
+      "worker-kernel-stack"
+    ],
+    "including_generics": {
+      "branches": 23730,
+      "crossings": 3118
+    },
+    "kernels": {
+      "<mibz2::open::endpoint::out_scratch_flat::FlatSliceElim<mibz2::open::endpoint::Narrow>>::eliminate_narrow_bm8_avx2": {
+        "address": "00000000000a9ac0",
+        "lines": 311,
+        "pclmul": 0,
+        "sha256": "52571f7bc8f5c78783b5c3c041bf653c00298ace31af4e0cf5102915be510092",
+        "xmm": 0,
+        "ymm": 4
+      },
+      "<mibz2::open::out_tail_tour::Arena>::run_out_u16_const_bits::<17, 12, &mut [&mut [u8; 2048]]>": {
+        "address": "00000000000e70c0",
+        "lines": 783,
+        "pclmul": 0,
+        "sha256": "ac286ab08e611467e72ae52a170342d0db6cdb619828ac40b7ec3c7560c521b2",
+        "xmm": 75,
+        "ymm": 0
+      },
+      "<mibz2::open::out_tail_tour::Arena>::run_out_u16_const_bits::<17, 12, mibz2::open::out_tail_tour::Back>": {
+        "address": "00000000000956c0",
+        "lines": 778,
+        "pclmul": 0,
+        "sha256": "05c420dd7a66c854359c905839e16f853076875179afe59ec0b4cae1d9147458",
+        "xmm": 75,
+        "ymm": 0
+      },
+      "<mibz2::open::out_tail_tour::Arena>::run_out_u16_const_bits::<17, 12, mibz2::open::out_tail_tour::BackDirect>": {
+        "address": "00000000000ddfc0",
+        "lines": 760,
+        "pclmul": 0,
+        "sha256": "e32a4251eb33ef23e8b5e99d8a8f8f6552e18eb94e70f889b918179061a9d132",
+        "xmm": 75,
+        "ymm": 0
+      },
+      "<mibz2::open::out_tail_tour::Arena>::run_out_u16_const_bits::<18, 12, &mut [&mut [u8; 2048]]>": {
+        "address": "00000000000e7cc0",
+        "lines": 735,
+        "pclmul": 0,
+        "sha256": "84c8296ba1df259e5b3611d6d55b3f4ab3364c48f50e3f0b42dc917e82d28c01",
+        "xmm": 75,
+        "ymm": 0
+      },
+      "<mibz2::open::out_tail_tour::Arena>::run_out_u16_const_bits::<18, 12, mibz2::open::out_tail_tour::Back>": {
+        "address": "0000000000096300",
+        "lines": 746,
+        "pclmul": 0,
+        "sha256": "f727de8bf257e05c5e567c14b1b82622913cc4492ce7df47b06442a0d89ca93a",
+        "xmm": 75,
+        "ymm": 0
+      },
+      "<mibz2::open::out_tail_tour::Arena>::run_out_u16_const_bits::<18, 12, mibz2::open::out_tail_tour::BackDirect>": {
+        "address": "00000000000dec00",
+        "lines": 744,
+        "pclmul": 0,
+        "sha256": "ba1a6421455d1116b82ef03532e76a32d29e9fd3e045a80ac20a6877ad83fc5f",
+        "xmm": 75,
+        "ymm": 0
+      },
+      "<mibz2::open::out_tail_tour::Arena>::spell_direct_crc": {
+        "address": "00000000000e8890",
+        "lines": 611,
+        "pclmul": 0,
+        "sha256": "42e6e84eb81c420730dc45e7b8a4fe316f7afa7b0e078d1982ba220c82c72bdb",
+        "xmm": 16,
+        "ymm": 0
+      },
+      "<mibz2::open::out_tail_tour::Arena>::try_direct_crc": {
+        "address": "00000000000dab80",
+        "lines": 141,
+        "pclmul": 0,
+        "sha256": "eab9d1d2d4c63f4a8ecc447f4b458379141e147f9669f81a23387099f7bca80e",
+        "xmm": 0,
+        "ymm": 0
+      },
+      "<mibz2::open::out_tail_tour::Arena>::try_queue_crc": {
+        "address": "00000000000dc480",
+        "lines": 367,
+        "pclmul": 0,
+        "sha256": "c1551f59601be01040a29d8c7430ffea2167036474a6cdf13417714567ba8db6",
+        "xmm": 0,
+        "ymm": 0
+      },
+      "<mibz2::open::out_tail_tour::Arena>::try_queue_crc::{closure#0}": {
+        "address": "00000000000dd3c0",
+        "lines": 44,
+        "pclmul": 0,
+        "sha256": "309234d87f8a90cb1c938a3939f9fb60b66e0787548658924fb3b9f7df047a92",
+        "xmm": 0,
+        "ymm": 0
+      },
+      "mibz2::crc::clmul_update": {
+        "address": "0000000000057b10",
+        "lines": 253,
+        "pclmul": 8,
+        "sha256": "d115724825afd171f67632d566fa249416e67ab97e798f75fa3cf8fb3e0637bd",
+        "xmm": 140,
+        "ymm": 0
+      },
+      "mibz2::crc::clmul_update_clean_rle1_v6_avx2": {
+        "address": "0000000000057370",
+        "lines": 258,
+        "pclmul": 28,
+        "sha256": "da6ff039f18900f745452d7db3112727d295fc5fd611470d635e32296d34da16",
+        "xmm": 237,
+        "ymm": 20
+      },
+      "mibz2::open::out_tail_tour::spell_inline_long_avx2": {
+        "address": "0000000000056180",
+        "lines": 159,
+        "pclmul": 0,
+        "sha256": "3f6eab2ddee7ab1f5243c07771d6217b87ea07d9f5b3c78f666b865a1a4644fc",
+        "xmm": 10,
+        "ymm": 8
+      },
+      "mibz2::open::out_tail_tour::spell_program_page": {
+        "address": "00000000000dcff0",
+        "lines": 266,
+        "pclmul": 0,
+        "sha256": "5b756dce99274c096e419023d50701b8c8d640ca41685763e333c1ccfa04a62b",
+        "xmm": 0,
+        "ymm": 0
+      },
+      "mibz2::open::wire_fwd_edges_plain_avx2::<1008, 1024, [&mut [u8; 2048]]>": {
+        "address": "000000000005cfc0",
+        "lines": 432,
+        "pclmul": 0,
+        "sha256": "5aea93386c7d6051db017c2a34b2d2cf64aa2f14a07ef227caee347a13aa0b12",
+        "xmm": 24,
+        "ymm": 71
+      },
+      "mibz2::open::wire_fwd_edges_plain_avx2::<1008, 1024, [u8]>": {
+        "address": "000000000005eed0",
+        "lines": 439,
+        "pclmul": 0,
+        "sha256": "c17d8cd9a95753fc58e2f45361b2d20a525949238134318d56d43b0eb61cf283",
+        "xmm": 24,
+        "ymm": 71
+      }
+    },
+    "mibz2_jcc_total": 23155,
+    "mibz2_unfused_32b_crossings": 3035,
+    "profile": 5000565567988031371,
+    "rustc": 11835527281324007204,
+    "rustflags": [],
+    "sha256": "1970f1590c7ad841924059ee352524ae0c75ffcc7c2a4f82c8d72ce31a6ebcf4",
+    "text_bytes": 1180790
+  },
+  "J": {
+    "features": [
+      "atlas-elim-bm8",
+      "atlas-magic-avx2",
+      "atlas-settle-v6",
+      "chase-wide-const-bits",
+      "default",
+      "elim-v6b",
+      "front-ranks",
+      "out-scratch-flat",
+      "par-fused",
+      "program-ranks",
+      "retained-ranks",
+      "settled-ranks",
+      "spell-inline-long",
+      "wire-branchless",
+      "worker-kernel-stack"
+    ],
+    "including_generics": {
+      "branches": 23730,
+      "crossings": 0
+    },
+    "kernels": {
+      "<mibz2::open::endpoint::out_scratch_flat::FlatSliceElim<mibz2::open::endpoint::Narrow>>::eliminate_narrow_bm8_avx2": {
+        "address": "00000000000ad460",
+        "lines": 343,
+        "pclmul": 0,
+        "sha256": "2f103d5cef8a29a1c424ab1700a0c436538efe5b67b25e05f4784cab01c41fb0",
+        "xmm": 0,
+        "ymm": 4
+      },
+      "<mibz2::open::out_tail_tour::Arena>::run_out_u16_const_bits::<17, 12, &mut [&mut [u8; 2048]]>": {
+        "address": "00000000000ec7c0",
+        "lines": 746,
+        "pclmul": 0,
+        "sha256": "7fd0b41ba5967d197d7b887ea45d67290eac0988efa68f9918216556a5626655",
+        "xmm": 75,
+        "ymm": 0
+      },
+      "<mibz2::open::out_tail_tour::Arena>::run_out_u16_const_bits::<17, 12, mibz2::open::out_tail_tour::Back>": {
+        "address": "0000000000098440",
+        "lines": 792,
+        "pclmul": 0,
+        "sha256": "280379796fbe1aae9b43a5038df00f91d3b5a353354b4326d0f0808d5ec709df",
+        "xmm": 75,
+        "ymm": 0
+      },
+      "<mibz2::open::out_tail_tour::Arena>::run_out_u16_const_bits::<17, 12, mibz2::open::out_tail_tour::BackDirect>": {
+        "address": "00000000000e3300",
+        "lines": 798,
+        "pclmul": 0,
+        "sha256": "bc163708c63ed916bfce40107843b0d9fb07658df45e1c29862f5c05df2cb4ce",
+        "xmm": 75,
+        "ymm": 0
+      },
+      "<mibz2::open::out_tail_tour::Arena>::run_out_u16_const_bits::<18, 12, &mut [&mut [u8; 2048]]>": {
+        "address": "00000000000ed3c0",
+        "lines": 746,
+        "pclmul": 0,
+        "sha256": "1092116c22bb32afbbf60922dbb19c28d1606c153db48071aa4a212e73684833",
+        "xmm": 75,
+        "ymm": 0
+      },
+      "<mibz2::open::out_tail_tour::Arena>::run_out_u16_const_bits::<18, 12, mibz2::open::out_tail_tour::Back>": {
+        "address": "00000000000990c0",
+        "lines": 760,
+        "pclmul": 0,
+        "sha256": "5d7246c591d59c6912275a08325439bb551c35f30c2aac94b454a6dbe73167a0",
+        "xmm": 75,
+        "ymm": 0
+      },
+      "<mibz2::open::out_tail_tour::Arena>::run_out_u16_const_bits::<18, 12, mibz2::open::out_tail_tour::BackDirect>": {
+        "address": "00000000000e3f80",
+        "lines": 766,
+        "pclmul": 0,
+        "sha256": "5c116cfc72f69e5b4570a99428553f88c1cee325044184aca10a263993e14512",
+        "xmm": 75,
+        "ymm": 0
+      },
+      "<mibz2::open::out_tail_tour::Arena>::spell_direct_crc": {
+        "address": "00000000000edfc0",
+        "lines": 638,
+        "pclmul": 0,
+        "sha256": "698ffdc10a59de8cd528c504150274570731c46622d6ddeaf36f69c68d77607b",
+        "xmm": 16,
+        "ymm": 0
+      },
+      "<mibz2::open::out_tail_tour::Arena>::try_direct_crc": {
+        "address": "00000000000dfde0",
+        "lines": 138,
+        "pclmul": 0,
+        "sha256": "3b5ef549638e4fc631d0cc06e07ccd183b0b725f82bc8daa6777a76a822527b4",
+        "xmm": 0,
+        "ymm": 0
+      },
+      "<mibz2::open::out_tail_tour::Arena>::try_queue_crc": {
+        "address": "00000000000e1760",
+        "lines": 395,
+        "pclmul": 0,
+        "sha256": "ee14c7d3d0ba8acbd0d46f605baad69e754347299d83e964327f6bc01fd00f26",
+        "xmm": 0,
+        "ymm": 0
+      },
+      "<mibz2::open::out_tail_tour::Arena>::try_queue_crc::{closure#0}": {
+        "address": "00000000000e26e0",
+        "lines": 56,
+        "pclmul": 0,
+        "sha256": "359761e0ba5cdbaf4631ae4e5d4e93abc3f40050a14c656d57a51f9d2ec724da",
+        "xmm": 0,
+        "ymm": 0
+      },
+      "mibz2::crc::clmul_update": {
+        "address": "0000000000058b20",
+        "lines": 269,
+        "pclmul": 8,
+        "sha256": "771a320ea6d07df0d93203bfc694744fc0326f99944a79f090c2aa3b874cefdb",
+        "xmm": 140,
+        "ymm": 0
+      },
+      "mibz2::crc::clmul_update_clean_rle1_v6_avx2": {
+        "address": "0000000000058360",
+        "lines": 259,
+        "pclmul": 28,
+        "sha256": "79caa2c193e4f072a98d5700d72ef63fa2405c6017af7ea547e13e85ae1c4749",
+        "xmm": 237,
+        "ymm": 20
+      },
+      "mibz2::open::out_tail_tour::spell_inline_long_avx2": {
+        "address": "00000000000570c0",
+        "lines": 158,
+        "pclmul": 0,
+        "sha256": "d4dd4ada20f024cdabf906b3d8e35c9154d2d5e9bcb2548d3f0ed5f11ef07934",
+        "xmm": 10,
+        "ymm": 8
+      },
+      "mibz2::open::out_tail_tour::spell_program_page": {
+        "address": "00000000000e2300",
+        "lines": 263,
+        "pclmul": 0,
+        "sha256": "af3d2209d472ff8bf814d6710888667b16d14fc58d25da66a7d9fe49306cbf56",
+        "xmm": 0,
+        "ymm": 0
+      },
+      "mibz2::open::wire_fwd_edges_plain_avx2::<1008, 1024, [&mut [u8; 2048]]>": {
+        "address": "000000000005e1e0",
+        "lines": 443,
+        "pclmul": 0,
+        "sha256": "00229fcc46f845d89f3c6cb0ae1606c3ee479e297877bcc94d8cb4e44d504101",
+        "xmm": 24,
+        "ymm": 71
+      },
+      "mibz2::open::wire_fwd_edges_plain_avx2::<1008, 1024, [u8]>": {
+        "address": "0000000000060200",
+        "lines": 472,
+        "pclmul": 0,
+        "sha256": "e94335158b039833079b650d835f75a7430f0b96c5abcefc741e1d3b717928e4",
+        "xmm": 24,
+        "ymm": 71
+      }
+    },
+    "mibz2_jcc_total": 23155,
+    "mibz2_unfused_32b_crossings": 0,
+    "profile": 5000565567988031371,
+    "rustc": 11835527281324007204,
+    "rustflags": [
+      "-C",
+      "llvm-args=-x86-align-branch-boundary=32",
+      "-C",
+      "llvm-args=-x86-align-branch=fused+jcc+jmp"
+    ],
+    "sha256": "73d3280123ce9071148772c72646b8b7d3e10e72fd8fc2dce69eda7358356a49",
+    "text_bytes": 1218854
+  },
+  "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)\nbinary: rustc\ncommit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67\ncommit-date: 2026-10-13\nhost: x86_64-unknown-linux-gnu\nrelease: 1.99.1\nLLVM version: 23.1.1\n"
+}

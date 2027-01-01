@@ -1,0 +1,27 @@
+cell mode w layout pairs contrast base_ms arm_ms ratio lo hi ticks rss u0 u1 s0 s1 rss0 rss1 faults0 faults1
+wiki whole 4 D 12 E1/base 650.638 624.272 0.92926 0.78574 1.06941 0.92468 0.99781 145.5 164.5 68 63 234276 233992 55293.5 55204
+wiki whole 4 J 12 E1/base 594.507 626.951 1.12304 0.89468 1.36787 1.09364 0.99981 141 166 64.5 75.5 234246 234284 55305.5 55303.5
+h06 whole 4 D 8 E1/base 432.165 430.449 1.04171 0.94066 1.31483 1.00941 0.99530 130 131 33 34.5 146362 145856 33130 33030.5
+h06 whole 4 J 8 E1/base 474.687 441.381 0.90876 0.82662 1.47810 0.91654 1.00729 140 132.5 37.5 32.5 145734 146576 32975.5 33164.5
+x4 whole 4 D exact 0 0
+x4 whole 4 J exact 0 0
+text whole 4 D exact 0 0
+text whole 4 J exact 0 0
+records whole 4 D exact 0 0
+records whole 4 J exact 0 0
+random whole 4 D exact 0 0
+random whole 4 J exact 0 0
+pattern whole 4 D exact 0 0
+pattern whole 4 J exact 0 0
+onebyte whole 4 D exact 0 0
+onebyte whole 4 J exact 0 0
+runs whole 4 D exact 0 0
+runs whole 4 J exact 0 0
+wiki native 4 D exact 0 0
+wiki native 4 J exact 0 0
+wiki one 1 D exact 0 0
+wiki one 1 J exact 0 0
+wiki stream 4 D exact 0 0
+wiki stream 4 J exact 0 0
+wiki memory 4 D exact 0 0
+wiki memory 4 J exact 0 0

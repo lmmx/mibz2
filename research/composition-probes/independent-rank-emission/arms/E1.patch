@@ -1,0 +1,129 @@
+--- a/src/open.rs
++++ b/src/open.rs
+@@ -4080,11 +4080,23 @@
+         else {
+             return RanksPlan::Refused;
+         };
+-        shelf.queues_done(queues_buf);
+         if out_tail_tour::Arena::can_direct_into(m, end) {
+             if let Some(dst) = claim_dst(end) {
+                 shelf.release_direct(lent);
+-                let Some(crc) = self.open.tour.try_direct_crc(
++                #[cfg(feature = "spell-inline-long")]
++                let answer = self.open.tour.try_queue_crc(
++                    &mut self.open.edges[..m],
++                    root,
++                    bits,
++                    &self.open.inline16,
++                    &self.open.lens,
++                    &self.open.spelling,
++                    dst,
++                    k,
++                    queues_buf,
++                );
++                #[cfg(not(feature = "spell-inline-long"))]
++                let answer = self.open.tour.try_direct_crc(
+                     &mut self.open.edges[..m],
+                     root,
+                     bits,
+@@ -4093,7 +4105,9 @@
+                     &self.open.spelling,
+                     dst,
+                     k,
+-                ) else {
++                );
++                shelf.queues_done(queues_buf);
++                let Some(crc) = answer else {
+                     return RanksPlan::DirectFailed;
+                 };
+                 Program::record_accepted();
+@@ -4101,6 +4115,7 @@
+                 return RanksPlan::Direct(crc);
+             }
+         }
++        shelf.queues_done(queues_buf);
+         let captured = if shelf.wired(lent, tape, Program::pages(m)) {
+             let captured = plan.tape_in(&mut self.open, m, root, bits, end, &mut tape[..]);
+             shelf.taped(lent, tape, plan.framed());
+--- a/src/open/out_tail_tour.rs
++++ b/src/open/out_tail_tour.rs
+@@ -1417,6 +1417,79 @@
+         pages < usize::from(NONE_PAGE) && pages.saturating_mul(DIRECT_PAGE_BYTES) <= end
+     }
+
++    /// The joined front has finished with these contiguous queues. Put the
++    /// same pages in their initialised prefix, away from the growing output.
++    /// The direct claim is unchanged. No further reference to the queues
++    /// survives the synchronous call, even on failure.
++    #[cfg(all(
++        feature = "front-ranks",
++        feature = "spell-inline-long",
++        target_arch = "x86_64"
++    ))]
++    #[inline(never)]
++    #[allow(clippy::too_many_arguments)]
++    pub(in crate::open) fn try_queue_crc(
++        &mut self,
++        links: &mut [u32],
++        root: u32,
++        bits: u32,
++        slots: &[[u8; INLINE]],
++        widths: &[u8],
++        long: &[u8],
++        dst: &mut [u8],
++        k: Kernels,
++        queue: &mut [u8],
++    ) -> Option<u32> {
++        let m = links.len();
++        if !Self::can_direct_into(m, queue.len()) {
++            return self.try_direct_crc(links, root, bits, slots, widths, long, dst, k);
++        }
++        if slots.len() != widths.len() {
++            return None;
++        }
++        let pages = m / DIRECT_CODES + N + 2;
++        let n = pages * DIRECT_PAGE_BYTES;
++        let stop = (u32::MAX >> bits).min(u16::MAX as u32);
++        let (path, _, heads, tails, counts) = self.chase_pages(
++            links,
++            root,
++            bits,
++            stop,
++            pages,
++            &mut BackDirect { out: queue, n },
++        )?;
++        let mut d = 0;
++        let mut at = 0;
++        let mut sum = !0u32;
++        for seg in path {
++            let mut p = heads[seg];
++            while p != NONE_PAGE {
++                let cnt = if p == tails[seg] {
++                    usize::from(counts[seg])
++                } else {
++                    DIRECT_CODES
++                };
++                let base = page_start(n, p, DIRECT_PAGE_BYTES);
++                // Only committed codes from the verified tour are consumed.
++                // The queue and destination have disjoint live borrows.
++                d += spell_program_page(
++                    &queue[base..base + cnt * 2],
++                    dst.get_mut(d..)?,
++                    slots,
++                    widths,
++                    long,
++                    k.avx2,
++                )?;
++                if d - at >= 16 << 10 {
++                    sum = crc::update_with(sum, &dst[at..d], k);
++                    at = d;
++                }
++                p = self.next_page[usize::from(p)];
++            }
++        }
++        (d == dst.len()).then(|| !crc::update_with(sum, &dst[at..d], k))
++    }
++
+     /// Direct-claim out-tail tour into an already-claimed `dst` slice (length `end` from
+     /// `Program::edit`), using 512-code (1 KiB) pages and folding CRC over L1d-resident 16 KiB
+     /// tiles on the same core.

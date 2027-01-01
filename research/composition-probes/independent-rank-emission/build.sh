@@ -21,7 +21,10 @@ case "$layout" in
     *) exit 2 ;;
 esac
 cp "$p/clock.rs" examples/rank_clock.rs
-cargo build --locked --offline --release --example rank_clock
-cp target/release/examples/rank_clock clock
+# Build only bitcode used by this driver. Avoid compiling the unrelated
+# Python cdylib and dev dependencies afresh for every pair of prototypes.
+cargo rustc --release --offline --locked --lib --crate-type rlib -- -C linker-plugin-lto
+rustc --edition=2021 -C opt-level=3 -C codegen-units=1 -C lto=fat -C debuginfo=line-tables-only \
+    ${RUSTFLAGS:-} --extern mibz2=target/release/libmibz2.rlib examples/rank_clock.rs -o clock
 objdump -dC -Mintel clock > dis
 sha256sum clock
