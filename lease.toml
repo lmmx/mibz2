@@ -7,4 +7,4 @@ expires = "2027-01-01T12:24:00+00:00"
 owned_paths = ["research/cost-map/", "docs/scripts/performance_model.py", "docs/scripts/test_performance_model.py", ".just/recalibrate-model-i9.just"]
 mechanisms = ["cost-model"]
 base = "9698ef9ccddf1c2d1628e58ddbfa5e54bb3374fc"
-released = false
+released = true
