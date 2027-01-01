@@ -1,10 +1,10 @@
 id = "planner-0542-calibration"
 holder = "codex"
 instance = "e0e4080895089267"
-session = "61814897413b"
-claimed_at = "2027-01-01T10:52:37+00:00"
-expires = "2027-01-01T12:22:37+00:00"
-owned_paths = ["research/cost-map/", "docs/scripts/performance_model.py", "docs/scripts/test_performance_model.py"]
+session = "37a031df365a"
+claimed_at = "2027-01-01T11:09:00+00:00"
+expires = "2027-01-01T12:24:00+00:00"
+owned_paths = ["research/cost-map/", "docs/scripts/performance_model.py", "docs/scripts/test_performance_model.py", ".just/recalibrate-model-i9.just"]
 mechanisms = ["cost-model"]
-base = "f08bbb9ce5a356815563b69ca782af39efb44417"
-released = true
+base = "9698ef9ccddf1c2d1628e58ddbfa5e54bb3374fc"
+released = false
