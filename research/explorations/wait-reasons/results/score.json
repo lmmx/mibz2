@@ -1,0 +1,1354 @@
+{
+ "schema": 1,
+ "verdict": "NAMED, but its lever does not give the time back: a limit on running ahead (the recording's cost is not shown to be within 2%)",
+ "cells": [
+  {
+   "file": "x4",
+   "sink": "ends",
+   "wall_ms": {
+    "stock": 96.08182500000001,
+    "candidate": 87.9126
+   },
+   "work_ms": {
+    "stock": 900.651103125,
+    "candidate": 808.209428125
+   },
+   "idle_grew_ms": 10.749231250000001,
+   "idle_grew_interval": [
+    3.638421875000003,
+    20.23339375
+   ],
+   "reasons": {
+    "a limit on running ahead": {
+     "stock_ms": 9.5259625,
+     "candidate_ms": 17.57275625,
+     "grew_ms": 8.046793749999999,
+     "share": 0.6413495026440054,
+     "share_interval": [
+      0.20169666897233748,
+      0.8587475899568409
+     ]
+    },
+    "starting and the search": {
+     "stock_ms": 21.148387500000002,
+     "candidate_ms": 19.43895,
+     "grew_ms": -1.7094375000000017,
+     "share": 0.0,
+     "share_interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "the caller's next block": {
+     "stock_ms": 0.42083125,
+     "candidate_ms": 0.332840625,
+     "grew_ms": -0.08799062500000002,
+     "share": 0.0,
+     "share_interval": [
+      0.0,
+      0.00908490158397452
+     ]
+    },
+    "the lock": {
+     "stock_ms": 0.01059375,
+     "candidate_ms": 0.022871874999999996,
+     "grew_ms": 0.012278124999999997,
+     "share": 0.000978597141519991,
+     "share_interval": [
+      0.0,
+      0.0020205676612901676
+     ]
+    },
+    "a block under way, off the processor": {
+     "stock_ms": 0.08245937499999734,
+     "candidate_ms": 0.24171562500000165,
+     "grew_ms": 0.15925625000000432,
+     "share": 0.012693119757226555,
+     "share_interval": [
+      0.0028910338761345034,
+      0.030931460323694603
+     ]
+    },
+    "between spans": {
+     "stock_ms": 1.6275781249999999,
+     "candidate_ms": 2.00024375,
+     "grew_ms": 0.3726656250000001,
+     "share": 0.029702378446852515,
+     "share_interval": [
+      0.02072684922229566,
+      0.05687966199295597
+     ]
+    },
+    "ending": {
+     "stock_ms": 27.351475,
+     "candidate_ms": 31.307140625000002,
+     "grew_ms": 3.955665625,
+     "share": 0.31527640201039564,
+     "share_interval": [
+      0.0821225521162349,
+      0.7287394075459254
+     ]
+    }
+   },
+   "parts_ms": {
+    "caller: between": {
+     "stock": 0.618521875,
+     "candidate": 0.7947031250000001
+    },
+    "caller: end": {
+     "stock": 2.07839375,
+     "candidate": 2.589225
+    },
+    "caller: start": {
+     "stock": 2.092778125,
+     "candidate": 1.56119375
+    },
+    "limit: window, front block unfinished": {
+     "stock": 0.17353125,
+     "candidate": 0.932571875
+    },
+    "limit: window, front block unread": {
+     "stock": 9.35243125,
+     "candidate": 16.640184375
+    },
+    "wait: lock": {
+     "stock": 0.01059375,
+     "candidate": 0.022871874999999996
+    },
+    "wait: next block": {
+     "stock": 0.42083125,
+     "candidate": 0.332840625
+    },
+    "wait: search": {
+     "stock": 0.0,
+     "candidate": 1.787675
+    },
+    "work": {
+     "stock": 900.651103125,
+     "candidate": 808.209428125
+    },
+    "work, off the processor": {
+     "stock": 0.08245937499999734,
+     "candidate": 0.24171562500000165
+    },
+    "worker: between": {
+     "stock": 1.00905625,
+     "candidate": 1.205540625
+    },
+    "worker: end": {
+     "stock": 25.27308125,
+     "candidate": 28.717915625
+    },
+    "worker: start": {
+     "stock": 19.055609375,
+     "candidate": 16.09008125
+    }
+   },
+   "named": null,
+   "owed_ms": null,
+   "lever_gives_it_back": false,
+   "levers": {
+    "as shipped": {
+     "wall_ms": {
+      "stock": 96.08182500000001,
+      "candidate": 87.9126
+     },
+     "gains_ms": {
+      "stock": 0.0,
+      "candidate": 0.0
+     },
+     "gains_interval": {
+      "stock": [
+       0.0,
+       0.0
+      ],
+      "candidate": [
+       0.0,
+       0.0
+      ]
+     },
+     "candidate_more_ms": 0.0,
+     "candidate_more_interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "unrecorded": {
+     "wall_ms": {
+      "stock": 96.26158125,
+      "candidate": 88.611984375
+     },
+     "gains_ms": {
+      "stock": -0.17975624999999695,
+      "candidate": -0.6993843750000082
+     },
+     "gains_interval": {
+      "stock": [
+       -2.1917875000000038,
+       1.5775937500000055
+      ],
+      "candidate": [
+       -1.8195781249999925,
+       0.6949500000000057
+      ]
+     },
+     "candidate_more_ms": -0.5196281250000112,
+     "candidate_more_interval": [
+      -2.2584781249999963,
+      1.3846468750000014
+     ]
+    },
+    "both limits x4": {
+     "wall_ms": {
+      "stock": 94.97446562500001,
+      "candidate": 86.66666875
+     },
+     "gains_ms": {
+      "stock": 1.1073593750000015,
+      "candidate": 1.2459312499999982
+     },
+     "gains_interval": {
+      "stock": [
+       0.13011874999999407,
+       2.328521875000007
+      ],
+      "candidate": [
+       -0.3958906249999927,
+       3.07845312500001
+      ]
+     },
+     "candidate_more_ms": 0.13857187499999668,
+     "candidate_more_interval": [
+      -1.8203000000000031,
+      2.3879781250000036
+     ]
+    },
+    "window x4": {
+     "wall_ms": {
+      "stock": 94.500253125,
+      "candidate": 85.34449375
+     },
+     "gains_ms": {
+      "stock": 1.5815718750000087,
+      "candidate": 2.5681062499999996
+     },
+     "gains_interval": {
+      "stock": [
+       0.3832156250000054,
+       2.798140625000002
+      ],
+      "candidate": [
+       1.2084812500000055,
+       4.172109375000005
+      ]
+     },
+     "candidate_more_ms": 0.9865343749999909,
+     "candidate_more_interval": [
+      -0.9444562499999876,
+      3.580574999999996
+     ]
+    },
+    "unread bytes x4": {
+     "wall_ms": {
+      "stock": 95.81425625,
+      "candidate": 88.468446875
+     },
+     "gains_ms": {
+      "stock": 0.26756875000000946,
+      "candidate": -0.5558468750000003
+     },
+     "gains_interval": {
+      "stock": [
+       -1.126784375000014,
+       1.772378125000003
+      ],
+      "candidate": [
+       -2.3461250000000007,
+       1.0918093749999969
+      ]
+     },
+     "candidate_more_ms": -0.8234156250000098,
+     "candidate_more_interval": [
+      -3.304906250000016,
+      1.8789531249999953
+     ]
+    },
+    "two workers": {
+     "wall_ms": {
+      "stock": 266.21506875,
+      "candidate": 221.90970000000002
+     },
+     "gains_ms": {
+      "stock": -170.13324375,
+      "candidate": -133.99710000000002
+     },
+     "gains_interval": {
+      "stock": [
+       -171.39637812499998,
+       -168.78335312499996
+      ],
+      "candidate": [
+       -135.637528125,
+       -132.502621875
+      ]
+     },
+     "candidate_more_ms": 36.136143749999974,
+     "candidate_more_interval": [
+      34.785815625,
+      37.48074062500001
+     ]
+    }
+   },
+   "limit_waits_left_ms": {
+    "as shipped": {
+     "stock": 9.5259625,
+     "candidate": 17.57275625
+    },
+    "unrecorded": {
+     "stock": null,
+     "candidate": null
+    },
+    "both limits x4": {
+     "stock": 0.0,
+     "candidate": 0.0
+    },
+    "window x4": {
+     "stock": 0.0,
+     "candidate": 0.0
+    },
+    "unread bytes x4": {
+     "stock": 7.052546875,
+     "candidate": 16.3875375
+    },
+    "two workers": {
+     "stock": 0.390075,
+     "candidate": 0.32982187500000004
+    }
+   },
+   "recording": {
+    "stock": {
+     "recording_costs_ms": -0.17975624999999695,
+     "recording_costs_interval": [
+      -2.1917875000000038,
+      1.5775937500000055
+     ]
+    },
+    "candidate": {
+     "recording_costs_ms": -0.6993843750000082,
+     "recording_costs_interval": [
+      -1.8195781249999925,
+      0.6949500000000057
+     ]
+    }
+   }
+  },
+  {
+   "file": "x4",
+   "sink": "hash",
+   "wall_ms": {
+    "stock": 109.4497375,
+    "candidate": 104.8698375
+   },
+   "work_ms": {
+    "stock": 993.048628125,
+    "candidate": 868.751859375
+   },
+   "idle_grew_ms": 78.49775625,
+   "idle_grew_interval": [
+    64.83059374999999,
+    89.06449375
+   ],
+   "reasons": {
+    "a limit on running ahead": {
+     "stock_ms": 46.63080625,
+     "candidate_ms": 121.93253125,
+     "grew_ms": 75.30172499999999,
+     "share": 0.941415569662922,
+     "share_interval": [
+      0.9197181172117432,
+      0.9607262402274219
+     ]
+    },
+    "starting and the search": {
+     "stock_ms": 20.450846875,
+     "candidate_ms": 19.00679375,
+     "grew_ms": -1.4440531250000017,
+     "share": 0.0,
+     "share_interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "the caller's next block": {
+     "stock_ms": 0.07296875,
+     "candidate_ms": 0.027015624999999998,
+     "grew_ms": -0.045953125000000004,
+     "share": 0.0,
+     "share_interval": [
+      0.0,
+      0.00024866659370102707
+     ]
+    },
+    "the lock": {
+     "stock_ms": 0.006703125,
+     "candidate_ms": 0.07032499999999998,
+     "grew_ms": 0.06362187499999998,
+     "share": 0.0007953951080954413,
+     "share_interval": [
+      0.00020633661595814427,
+      0.0018261478744375753
+     ]
+    },
+    "a block under way, off the processor": {
+     "stock_ms": -0.05877500000000274,
+     "candidate_ms": 0.23041874999999873,
+     "grew_ms": 0.28919375000000147,
+     "share": 0.0036154749296806684,
+     "share_interval": [
+      0.0027599939297504195,
+      0.004600234822927966
+     ]
+    },
+    "between spans": {
+     "stock_ms": 2.37401875,
+     "candidate_ms": 2.99295,
+     "grew_ms": 0.61893125,
+     "share": 0.00773782427030635,
+     "share_interval": [
+      0.006968288060013869,
+      0.00852731663497655
+     ]
+    },
+    "ending": {
+     "stock_ms": 31.972174999999996,
+     "candidate_ms": 35.686465625,
+     "grew_ms": 3.7142906250000016,
+     "share": 0.046435736028995714,
+     "share_interval": [
+      0.026859223115039365,
+      0.06882632903321831
+     ]
+    }
+   },
+   "parts_ms": {
+    "caller: between": {
+     "stock": 1.228853125,
+     "candidate": 1.62609375
+    },
+    "caller: end": {
+     "stock": 2.323396875,
+     "candidate": 2.5998312500000003
+    },
+    "caller: start": {
+     "stock": 2.023915625,
+     "candidate": 1.480490625
+    },
+    "limit: window, front block unfinished": {
+     "stock": 0.5962062499999999,
+     "candidate": 0.19488125
+    },
+    "limit: window, front block unread": {
+     "stock": 46.0346,
+     "candidate": 121.73765
+    },
+    "wait: lock": {
+     "stock": 0.006703125,
+     "candidate": 0.07032499999999998
+    },
+    "wait: next block": {
+     "stock": 0.07296875,
+     "candidate": 0.027015624999999998
+    },
+    "wait: search": {
+     "stock": 0.0,
+     "candidate": 1.744346875
+    },
+    "work": {
+     "stock": 993.048628125,
+     "candidate": 868.751859375
+    },
+    "work, off the processor": {
+     "stock": -0.05877500000000274,
+     "candidate": 0.23041874999999873
+    },
+    "worker: between": {
+     "stock": 1.145165625,
+     "candidate": 1.36685625
+    },
+    "worker: end": {
+     "stock": 29.648778125,
+     "candidate": 33.086634375
+    },
+    "worker: start": {
+     "stock": 18.426931250000003,
+     "candidate": 15.78195625
+    }
+   },
+   "named": "a limit on running ahead",
+   "owed_ms": 7.530172499999999,
+   "lever_gives_it_back": false,
+   "levers": {
+    "as shipped": {
+     "wall_ms": {
+      "stock": 109.4497375,
+      "candidate": 104.8698375
+     },
+     "gains_ms": {
+      "stock": 0.0,
+      "candidate": 0.0
+     },
+     "gains_interval": {
+      "stock": [
+       0.0,
+       0.0
+      ],
+      "candidate": [
+       0.0,
+       0.0
+      ]
+     },
+     "candidate_more_ms": 0.0,
+     "candidate_more_interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "unrecorded": {
+     "wall_ms": {
+      "stock": 108.067921875,
+      "candidate": 104.87686875
+     },
+     "gains_ms": {
+      "stock": 1.3818156250000015,
+      "candidate": -0.007031249999997158
+     },
+     "gains_interval": {
+      "stock": [
+       -0.6545781250000005,
+       3.243756250000004
+      ],
+      "candidate": [
+       -1.1965718749999894,
+       1.213906250000008
+      ]
+     },
+     "candidate_more_ms": -1.3888468749999987,
+     "candidate_more_interval": [
+      -4.11416874999999,
+      1.486549999999994
+     ]
+    },
+    "both limits x4": {
+     "wall_ms": {
+      "stock": 123.549778125,
+      "candidate": 123.44265
+     },
+     "gains_ms": {
+      "stock": -14.100040625000005,
+      "candidate": -18.572812499999998
+     },
+     "gains_interval": {
+      "stock": [
+       -15.526215624999992,
+       -12.175721875000008
+      ],
+      "candidate": [
+       -19.636128125,
+       -17.464590625
+      ]
+     },
+     "candidate_more_ms": -4.472771874999992,
+     "candidate_more_interval": [
+      -7.037706249999985,
+      -2.3481999999999914
+     ]
+    },
+    "window x4": {
+     "wall_ms": {
+      "stock": 122.717003125,
+      "candidate": 129.2088875
+     },
+     "gains_ms": {
+      "stock": -13.267265625000007,
+      "candidate": -24.33905
+     },
+     "gains_interval": {
+      "stock": [
+       -14.903759375000007,
+       -11.43915625000001
+      ],
+      "candidate": [
+       -26.520162499999984,
+       -22.163640625000014
+      ]
+     },
+     "candidate_more_ms": -11.071784374999993,
+     "candidate_more_interval": [
+      -14.300303125,
+      -7.819271874999998
+     ]
+    },
+    "unread bytes x4": {
+     "wall_ms": {
+      "stock": 107.00163125,
+      "candidate": 105.534684375
+     },
+     "gains_ms": {
+      "stock": 2.448106249999995,
+      "candidate": -0.664846874999995
+     },
+     "gains_interval": {
+      "stock": [
+       0.3252843749999954,
+       4.871609374999991
+      ],
+      "candidate": [
+       -1.5897562500000078,
+       0.3035124999999965
+      ]
+     },
+     "candidate_more_ms": -3.11295312499999,
+     "candidate_more_interval": [
+      -6.185446874999997,
+      -0.3733375000000052
+     ]
+    },
+    "two workers": {
+     "wall_ms": {
+      "stock": 279.3059125,
+      "candidate": 235.198175
+     },
+     "gains_ms": {
+      "stock": -169.85617499999998,
+      "candidate": -130.32833749999998
+     },
+     "gains_interval": {
+      "stock": [
+       -172.20165624999998,
+       -167.3733
+      ],
+      "candidate": [
+       -132.45531562499997,
+       -128.38788749999998
+      ]
+     },
+     "candidate_more_ms": 39.527837500000004,
+     "candidate_more_interval": [
+      36.54916562500006,
+      42.58668749999998
+     ]
+    }
+   },
+   "limit_waits_left_ms": {
+    "as shipped": {
+     "stock": 46.63080625,
+     "candidate": 121.93253125
+    },
+    "unrecorded": {
+     "stock": null,
+     "candidate": null
+    },
+    "both limits x4": {
+     "stock": 73.298084375,
+     "candidate": 190.842265625
+    },
+    "window x4": {
+     "stock": 100.52487500000001,
+     "candidate": 237.109078125
+    },
+    "unread bytes x4": {
+     "stock": 38.814653125,
+     "candidate": 131.134428125
+    },
+    "two workers": {
+     "stock": 0.28111875,
+     "candidate": 0.177759375
+    }
+   },
+   "recording": {
+    "stock": {
+     "recording_costs_ms": 1.3818156250000015,
+     "recording_costs_interval": [
+      -0.6545781250000005,
+      3.243756250000004
+     ]
+    },
+    "candidate": {
+     "recording_costs_ms": -0.007031249999997158,
+     "recording_costs_interval": [
+      -1.1965718749999894,
+      1.213906250000008
+     ]
+    }
+   }
+  },
+  {
+   "file": "c05",
+   "sink": "ends",
+   "wall_ms": {
+    "stock": 65.417596875,
+    "candidate": 59.375703125
+   },
+   "work_ms": {
+    "stock": 610.0616,
+    "candidate": 545.807159375
+   },
+   "idle_grew_ms": 3.8354937499999973,
+   "idle_grew_interval": [
+    1.7195562499999966,
+    5.950684374999997
+   ],
+   "reasons": {
+    "a limit on running ahead": {
+     "stock_ms": 0.0,
+     "candidate_ms": 0.0,
+     "grew_ms": 0.0,
+     "share": 0.0,
+     "share_interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "starting and the search": {
+     "stock_ms": 16.860809375,
+     "candidate_ms": 14.69693125,
+     "grew_ms": -2.1638781249999997,
+     "share": 0.0,
+     "share_interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "the caller's next block": {
+     "stock_ms": 0.874559375,
+     "candidate_ms": 0.7310375,
+     "grew_ms": -0.143521875,
+     "share": 0.0,
+     "share_interval": [
+      0.0,
+      0.008713074867228863
+     ]
+    },
+    "the lock": {
+     "stock_ms": 0.00023125,
+     "candidate_ms": 0.0076,
+     "grew_ms": 0.00736875,
+     "share": 0.001199556804966715,
+     "share_interval": [
+      0.0007988594586547329,
+      0.0018825402701872136
+     ]
+    },
+    "a block under way, off the processor": {
+     "stock_ms": 0.208981250000001,
+     "candidate_ms": 0.561378124999999,
+     "grew_ms": 0.35239687499999794,
+     "share": 0.057366591274673785,
+     "share_interval": [
+      0.02917609756989158,
+      0.11192819748501112
+     ]
+    },
+    "between spans": {
+     "stock_ms": 0.603565625,
+     "candidate_ms": 0.7784249999999999,
+     "grew_ms": 0.17485937499999998,
+     "share": 0.028465310017774612,
+     "share_interval": [
+      0.021881486378084493,
+      0.04164501690959981
+     ]
+    },
+    "ending": {
+     "stock_ms": 25.566171875000002,
+     "candidate_ms": 31.174440625,
+     "grew_ms": 5.608268749999999,
+     "share": 0.9129685419025848,
+     "share_interval": [
+      0.8466318254440377,
+      0.945988532556803
+     ]
+    }
+   },
+   "parts_ms": {
+    "caller: between": {
+     "stock": 0.2006125,
+     "candidate": 0.24301875
+    },
+    "caller: end": {
+     "stock": 1.84933125,
+     "candidate": 2.501190625
+    },
+    "caller: start": {
+     "stock": 1.630928125,
+     "candidate": 1.180596875
+    },
+    "wait: lock": {
+     "stock": 0.00023125,
+     "candidate": 0.0076
+    },
+    "wait: next block": {
+     "stock": 0.874559375,
+     "candidate": 0.7310375
+    },
+    "wait: search": {
+     "stock": 0.0,
+     "candidate": 1.4729718749999998
+    },
+    "work": {
+     "stock": 610.0616,
+     "candidate": 545.807159375
+    },
+    "work, off the processor": {
+     "stock": 0.208981250000001,
+     "candidate": 0.561378124999999
+    },
+    "worker: between": {
+     "stock": 0.402953125,
+     "candidate": 0.53540625
+    },
+    "worker: end": {
+     "stock": 23.716840625,
+     "candidate": 28.67325
+    },
+    "worker: start": {
+     "stock": 15.22988125,
+     "candidate": 12.0433625
+    }
+   },
+   "named": "ending",
+   "owed_ms": 0.38354937499999975,
+   "lever_gives_it_back": false,
+   "levers": {
+    "as shipped": {
+     "wall_ms": {
+      "stock": 65.417596875,
+      "candidate": 59.375703125
+     },
+     "gains_ms": {
+      "stock": 0.0,
+      "candidate": 0.0
+     },
+     "gains_interval": {
+      "stock": [
+       0.0,
+       0.0
+      ],
+      "candidate": [
+       0.0,
+       0.0
+      ]
+     },
+     "candidate_more_ms": 0.0,
+     "candidate_more_interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "unrecorded": {
+     "wall_ms": {
+      "stock": 65.60883749999999,
+      "candidate": 59.37288125
+     },
+     "gains_ms": {
+      "stock": -0.19124062499999184,
+      "candidate": 0.002821875000002194
+     },
+     "gains_interval": {
+      "stock": [
+       -0.7861406249999874,
+       0.44727187499999843
+      ],
+      "candidate": [
+       -0.43054375000000533,
+       0.4302531250000001
+      ]
+     },
+     "candidate_more_ms": 0.19406249999999403,
+     "candidate_more_interval": [
+      -0.609553125000005,
+      0.9621718749999957
+     ]
+    },
+    "both limits x4": {
+     "wall_ms": {
+      "stock": 65.644234375,
+      "candidate": 59.596903125
+     },
+     "gains_ms": {
+      "stock": -0.22663749999999538,
+      "candidate": -0.22119999999999607
+     },
+     "gains_interval": {
+      "stock": [
+       -0.9231437500000084,
+       0.27755000000000507
+      ],
+      "candidate": [
+       -0.9488531249999994,
+       0.5412031249999956
+      ]
+     },
+     "candidate_more_ms": 0.005437499999999318,
+     "candidate_more_interval": [
+      -0.786378125000013,
+      0.7089906250000055
+     ]
+    },
+    "window x4": {
+     "wall_ms": {
+      "stock": 65.5597875,
+      "candidate": 59.227146875
+     },
+     "gains_ms": {
+      "stock": -0.1421906249999978,
+      "candidate": 0.1485562499999986
+     },
+     "gains_interval": {
+      "stock": [
+       -0.5661374999999964,
+       0.3426312499999966
+      ],
+      "candidate": [
+       -0.41815000000000424,
+       0.6823656249999956
+      ]
+     },
+     "candidate_more_ms": 0.2907468749999964,
+     "candidate_more_interval": [
+      -0.3570562499999923,
+      0.9693156250000001
+     ]
+    },
+    "unread bytes x4": {
+     "wall_ms": {
+      "stock": 65.0736125,
+      "candidate": 59.65276875
+     },
+     "gains_ms": {
+      "stock": 0.3439843750000051,
+      "candidate": -0.27706562499999876
+     },
+     "gains_interval": {
+      "stock": [
+       -0.012678124999993656,
+       0.6524843750000002
+      ],
+      "candidate": [
+       -0.9008156249999999,
+       0.4114687499999974
+      ]
+     },
+     "candidate_more_ms": -0.6210500000000039,
+     "candidate_more_interval": [
+      -1.4339968750000054,
+      0.19677812500000869
+     ]
+    },
+    "two workers": {
+     "wall_ms": {
+      "stock": 175.538203125,
+      "candidate": 146.64319375
+     },
+     "gains_ms": {
+      "stock": -110.12060625,
+      "candidate": -87.267490625
+     },
+     "gains_interval": {
+      "stock": [
+       -111.28654687499998,
+       -108.61115625000001
+      ],
+      "candidate": [
+       -87.99684062500002,
+       -86.45792499999999
+      ]
+     },
+     "candidate_more_ms": 22.853115625,
+     "candidate_more_interval": [
+      20.782781250000014,
+      24.603118750000007
+     ]
+    }
+   },
+   "limit_waits_left_ms": {
+    "as shipped": {
+     "stock": 0.0,
+     "candidate": 0.0
+    },
+    "unrecorded": {
+     "stock": null,
+     "candidate": null
+    },
+    "both limits x4": {
+     "stock": 0.0,
+     "candidate": 0.0
+    },
+    "window x4": {
+     "stock": 0.0,
+     "candidate": 0.0
+    },
+    "unread bytes x4": {
+     "stock": 0.0,
+     "candidate": 0.0
+    },
+    "two workers": {
+     "stock": 0.0,
+     "candidate": 0.0
+    }
+   },
+   "recording": {
+    "stock": {
+     "recording_costs_ms": -0.19124062499999184,
+     "recording_costs_interval": [
+      -0.7861406249999874,
+      0.44727187499999843
+     ]
+    },
+    "candidate": {
+     "recording_costs_ms": 0.002821875000002194,
+     "recording_costs_interval": [
+      -0.43054375000000533,
+      0.4302531250000001
+     ]
+    }
+   }
+  },
+  {
+   "file": "c05",
+   "sink": "hash",
+   "wall_ms": {
+    "stock": 70.126375,
+    "candidate": 67.716121875
+   },
+   "work_ms": {
+    "stock": 658.2465,
+    "candidate": 604.5597875000001
+   },
+   "idle_grew_ms": 29.584078124999998,
+   "idle_grew_interval": [
+    22.649784374999996,
+    36.529206249999994
+   ],
+   "reasons": {
+    "a limit on running ahead": {
+     "stock_ms": 0.0708125,
+     "candidate_ms": 12.9342375,
+     "grew_ms": 12.863425,
+     "share": 0.4042888068474292,
+     "share_interval": [
+      0.3100745970184047,
+      0.47689796742802365
+     ]
+    },
+    "starting and the search": {
+     "stock_ms": 16.627296875,
+     "candidate_ms": 14.489046875,
+     "grew_ms": -2.1382499999999998,
+     "share": 0.0,
+     "share_interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "the caller's next block": {
+     "stock_ms": 0.106765625,
+     "candidate_ms": 0.011678125000000001,
+     "grew_ms": -0.0950875,
+     "share": 0.0,
+     "share_interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "the lock": {
+     "stock_ms": 0.000253125,
+     "candidate_ms": 0.0058375,
+     "grew_ms": 0.005584375,
+     "share": 0.00017551315499088403,
+     "share_interval": [
+      0.00013262425544223382,
+      0.00022897223926143833
+     ]
+    },
+    "a block under way, off the processor": {
+     "stock_ms": 0.11904687500000355,
+     "candidate_ms": 0.3997187500000017,
+     "grew_ms": 0.2806718749999981,
+     "share": 0.00882132849216908,
+     "share_interval": [
+      0.004143334224806813,
+      0.014587325168815175
+     ]
+    },
+    "between spans": {
+     "stock_ms": 0.78044375,
+     "candidate_ms": 1.11396875,
+     "grew_ms": 0.33352499999999996,
+     "share": 0.010482466707256334,
+     "share_interval": [
+      0.009071754381455304,
+      0.012895340796206484
+     ]
+    },
+    "ending": {
+     "stock_ms": 25.312665625,
+     "candidate_ms": 43.646875,
+     "grew_ms": 18.334209375,
+     "share": 0.5762318847981545,
+     "share_interval": [
+      0.5052709916599886,
+      0.6658543181115418
+     ]
+    }
+   },
+   "parts_ms": {
+    "caller: between": {
+     "stock": 0.356084375,
+     "candidate": 0.478753125
+    },
+    "caller: end": {
+     "stock": 1.671478125,
+     "candidate": 2.74010625
+    },
+    "caller: start": {
+     "stock": 1.6440625,
+     "candidate": 1.1247218749999999
+    },
+    "limit: window, front block unread": {
+     "stock": 0.0708125,
+     "candidate": 12.9342375
+    },
+    "wait: lock": {
+     "stock": 0.000253125,
+     "candidate": 0.0058375
+    },
+    "wait: next block": {
+     "stock": 0.106765625,
+     "candidate": 0.011678125000000001
+    },
+    "wait: search": {
+     "stock": 0.0,
+     "candidate": 1.61221875
+    },
+    "work": {
+     "stock": 658.2465,
+     "candidate": 604.5597875000001
+    },
+    "work, off the processor": {
+     "stock": 0.11904687500000355,
+     "candidate": 0.3997187500000017
+    },
+    "worker: between": {
+     "stock": 0.424359375,
+     "candidate": 0.6352156250000001
+    },
+    "worker: end": {
+     "stock": 23.6411875,
+     "candidate": 40.90676875
+    },
+    "worker: start": {
+     "stock": 14.983234375,
+     "candidate": 11.75210625
+    }
+   },
+   "named": "ending",
+   "owed_ms": 1.8334209375000001,
+   "lever_gives_it_back": false,
+   "levers": {
+    "as shipped": {
+     "wall_ms": {
+      "stock": 70.126375,
+      "candidate": 67.716121875
+     },
+     "gains_ms": {
+      "stock": 0.0,
+      "candidate": 0.0
+     },
+     "gains_interval": {
+      "stock": [
+       0.0,
+       0.0
+      ],
+      "candidate": [
+       0.0,
+       0.0
+      ]
+     },
+     "candidate_more_ms": 0.0,
+     "candidate_more_interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "unrecorded": {
+     "wall_ms": {
+      "stock": 70.240471875,
+      "candidate": 67.527003125
+     },
+     "gains_ms": {
+      "stock": -0.11409687500000132,
+      "candidate": 0.18911875000000578
+     },
+     "gains_interval": {
+      "stock": [
+       -1.2121406249999893,
+       0.7485750000000024
+      ],
+      "candidate": [
+       -0.8424531249999916,
+       1.3820468750000003
+      ]
+     },
+     "candidate_more_ms": 0.3032156250000071,
+     "candidate_more_interval": [
+      -0.780756249999996,
+      1.5006937499999964
+     ]
+    },
+    "both limits x4": {
+     "wall_ms": {
+      "stock": 70.133784375,
+      "candidate": 69.15426875
+     },
+     "gains_ms": {
+      "stock": -0.007409375000008822,
+      "candidate": -1.438146875000001
+     },
+     "gains_interval": {
+      "stock": [
+       -0.4970374999999905,
+       0.4446343749999926
+      ],
+      "candidate": [
+       -2.768762499999994,
+       -0.0038281249999982947
+      ]
+     },
+     "candidate_more_ms": -1.4307374999999922,
+     "candidate_more_interval": [
+      -2.9780999999999977,
+      0.4129968750000046
+     ]
+    },
+    "window x4": {
+     "wall_ms": {
+      "stock": 69.98001875,
+      "candidate": 68.750753125
+     },
+     "gains_ms": {
+      "stock": 0.14635624999999663,
+      "candidate": -1.0346312500000039
+     },
+     "gains_interval": {
+      "stock": [
+       -0.37201562500000307,
+       0.6432750000000169
+      ],
+      "candidate": [
+       -2.1522093750000124,
+       0.48951250000000357
+      ]
+     },
+     "candidate_more_ms": -1.1809875000000005,
+     "candidate_more_interval": [
+      -2.5852312500000068,
+      0.540300000000002
+     ]
+    },
+    "unread bytes x4": {
+     "wall_ms": {
+      "stock": 70.255890625,
+      "candidate": 67.8349375
+     },
+     "gains_ms": {
+      "stock": -0.12951562500001046,
+      "candidate": -0.11881562499999632
+     },
+     "gains_interval": {
+      "stock": [
+       -0.681049999999999,
+       0.4298468749999955
+      ],
+      "candidate": [
+       -1.0633624999999967,
+       1.0041875000000005
+      ]
+     },
+     "candidate_more_ms": 0.010700000000014143,
+     "candidate_more_interval": [
+      -1.1466281250000065,
+      1.3579218749999882
+     ]
+    },
+    "two workers": {
+     "wall_ms": {
+      "stock": 182.089565625,
+      "candidate": 152.582021875
+     },
+     "gains_ms": {
+      "stock": -111.96319062500001,
+      "candidate": -84.86590000000001
+     },
+     "gains_interval": {
+      "stock": [
+       -112.7243875,
+       -111.25201562500001
+      ],
+      "candidate": [
+       -86.56954687499999,
+       -82.87180625
+      ]
+     },
+     "candidate_more_ms": 27.097290625,
+     "candidate_more_interval": [
+      24.88326250000003,
+      29.70654999999998
+     ]
+    }
+   },
+   "limit_waits_left_ms": {
+    "as shipped": {
+     "stock": 0.0708125,
+     "candidate": 12.9342375
+    },
+    "unrecorded": {
+     "stock": null,
+     "candidate": null
+    },
+    "both limits x4": {
+     "stock": 0.0,
+     "candidate": 0.0
+    },
+    "window x4": {
+     "stock": 0.0,
+     "candidate": 8.101378125
+    },
+    "unread bytes x4": {
+     "stock": 0.0,
+     "candidate": 12.459590625
+    },
+    "two workers": {
+     "stock": 0.0,
+     "candidate": 0.0
+    }
+   },
+   "recording": {
+    "stock": {
+     "recording_costs_ms": -0.11409687500000132,
+     "recording_costs_interval": [
+      -1.2121406249999893,
+      0.7485750000000024
+     ]
+    },
+    "candidate": {
+     "recording_costs_ms": 0.18911875000000578,
+     "recording_costs_interval": [
+      -0.8424531249999916,
+      1.3820468750000003
+     ]
+    }
+   }
+  }
+ ]
+}
