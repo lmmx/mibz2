@@ -3,7 +3,36 @@
 The critical-path model ([README](../critical-path-model/README.md)) scored PARTIAL. What it has left to explain is mostly the
 time the work takes, not when the work is scheduled. So this asks the earlier question directly, and changes no scheduling rule.
 
-**Status:** designed, and rehearsed twice end to end on a VM whose times decide nothing. Nothing here has been timed on the i9.
+**Status:** ran once on the i9 on 1 January 2027, 0.5.42 at 382b6d85. Verdict: **DOES NOT TRANSFER**, in four of 13 judged cells. What follows the result is the plan as it was reviewed.
+
+## Result
+
+[report](results/report.txt), [score](results/score.json), [predictions](results/predictions.json), from `service-cost/run-20270101T183609Z.tar.gz` on `evidence` (sha256 278d4843…). Scored again from the raw rows: the same.
+
+**Within one dump it carries over. Between corpora it does not always.** The three held-out December files miss by 0.3% to 1.6% on average in 11 of the 13 cells. In the other two, `decode_parallel` at 2 and 4 threads,
+they miss by 2.5% and 3.3%. All four failures have x4, the only file from another corpus, as their worst: predicted 9% too dear in memory at 10 and 20 threads, and 7% to 9% too cheap in `decode_parallel` at 2 and 4.
+
+| | left out, mean / worst | held out, mean / worst | same speed for every file, held-out mean |
+|---|---:|---:|---:|
+| `decode`, 1 thread | 0.9% / 1.5% | 0.4% / 0.6% | 1.9% |
+| streaming, 10 threads | 1.1% / 2.2% | 0.7% / 1.0% | 6.9% |
+| in memory, 10 threads | **3.3% / 8.8%** | 1.5% / 2.4% | 10.8% |
+| whole output, 10 threads | 1.3% / 3.2% | 0.9% / 1.4% | 13.4% |
+| whole output, 4 threads | **3.5% / 8.6%** | **3.3%** / 4.0% | 5.3% |
+
+**A refused block gets dearer with company.** Its extra processor time (`b`) is 0.8 ms in one-thread `decode`. At ten threads it is 3.8 ms in streaming and 9.7 to 9.8 ms in the other two. That is two files' evidence, c00's 19 such blocks and
+c02's 11, and it is a fitted number. Why is not shown. c02's own fallback stage is only part of it: between two threads and ten in memory it grows by 22 ms, and wiring, spelling, the driver and the walk by 28 to 47 ms each. But c05, which has no refused block,
+has most of that growth too.
+
+**c02's missing 15.6 ms is mostly work.** At ten threads in `decode_parallel` it takes 26% longer than the published rule says: 20.9% more processor time, and 4.3% from fewer processors busy. Streaming on files with no refused block is the other way about: 9% to 10% longer, nearly all of it
+from fewer processors busy.
+
+**One thread in the three contracts is another kernel**, as expected, and the form misses it by 5% to 8%. In memory there x4 also drifted by 6.1% during the run.
+
+**The price audit's rule** ([RULE.md](../../cost-map/demand/RULE.md)) gives its own answer on c01 and c06: the transfer account missed by 5.4% on average and the plain one by 4.6%, so the transfer account earns no follow-up.
+
+**What follows.** Processor time on December Wikidata at ten threads can be priced from other files of the dump, to about 2%. It is not a price for other corpora, and text8 misses by up to 79%. As registered, the next price has to be per path or
+per block, and no scheduling rule is changed to hide this. The first thing to price is why a refused block costs ten times more beside nine busy threads.
 
 ## The successor, as registered
 

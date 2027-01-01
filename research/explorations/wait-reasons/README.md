@@ -2,7 +2,31 @@
 
 #4243's candidate does about 11% less work than 0.5.42 at ten threads and finishes no sooner. This counts what its threads wait for, and changes nothing that ships.
 
-**Status:** designed, and rehearsed end to end on a four-processor VM whose times decide nothing (ten threads share four processors there, and its verdict was VOID). Nothing here has been timed on the i9.
+**Status:** ran once on the i9 on 1 January 2027, at 6c982b7a. Verdict: **NAMED, but its lever does not give the time back: a limit on running ahead** (the recording's cost is not shown to be within 2%:
+it is 1.4 ms [-0.7, 3.2] of 109 in 0.5.42). What follows the result is the plan as it was reviewed.
+
+## Result
+
+[report](results/report.txt) and [score](results/score.json), from `wait-reasons/run-20270101T185800Z.tar.gz` on `evidence` (sha256 b1173455…). Scored again from the raw rows: the same, to rounding.
+
+**The calling thread is the bottleneck, and what it is doing is the benchmark's hash.** On x4 with hashing the candidate's threads idle 78 ms [65, 89] more than 0.5.42's, summed over ten. 94% [92, 96] of what grew (96% of the net) is workers
+stopped at the window, and all but 0.2 ms of that is with the front block *finished and not yet taken*. The caller spends 96.2 of its 104.9 ms hashing. 0.5.42's spends 85.5 of 109.4 hashing and 18 decoding blocks of its own. The candidate's workers
+finish sooner, so its caller decodes 3 ms and then only hashes. A thread that reads every byte of 839 MB in 96 ms cannot return it sooner than that.
+
+**When nothing reads the bytes, the saving reaches the wall at ten threads.** These cells were timed and reported as planned, and not judged:
+
+| ten threads | 0.5.42 | candidate | ratio |
+|---|---:|---:|---:|
+| x4, nothing read | 96.1 ms | 87.9 ms (9.5 GB/s) | 0.915 [0.900, 0.933] |
+| c05, nothing read | 65.4 ms | 59.4 ms | 0.908 [0.900, 0.916] |
+| x4, hashed | 109.4 ms | 104.9 ms | 0.958 [0.935, 0.979] |
+| c05, hashed | 70.1 ms | 67.7 ms | 0.966 [0.952, 0.979] |
+
+**A bigger window makes it worse.** With both limits fourfold, hashed x4 takes 14.1 ms longer in 0.5.42 and 18.6 in the candidate, and the caller's hash itself goes from 86 and 96 ms to 112 in both. More finished blocks wait, so they have probably left the 20 MB
+cache by the time they are read. That was not tested. All threads' work under the lever rose from 993 to 1,035 ms and from 869 to 911. On c05 the lever changes nothing in 0.5.42 and costs the candidate 1.4 ms.
+
+**What follows.** As registered this stops, and no scheduling limit changes. It does not change #4243's LOSS, and says nothing of the files that lost there. Two things should be known wherever a ten-thread in-memory time is read:
+the harness's hash is in that wall, and near 9 GB/s it is most of it. A successor to #4243 should be timed with a caller that does not read every byte beside one that does, with its output checked outside the clock.
 
 ## The successor, as registered
 
