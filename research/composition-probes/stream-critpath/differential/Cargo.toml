@@ -1,0 +1,14 @@
+[package]
+name="stream-critpath-differential"
+publish=false
+version="0.0.0"
+edition="2021"
+[dependencies]
+mibz2={path="../../../.."}
+bzip2="0.6.1"
+[profile.release]
+debug-assertions=true
+overflow-checks=true
+lto=false
+codegen-units=16
+[workspace]

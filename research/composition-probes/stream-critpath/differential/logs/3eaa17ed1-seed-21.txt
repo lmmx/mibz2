@@ -1,0 +1,8 @@
+  io-fail differs: want 0 bytes "BrokenPipe boom"; got 599981 bytes "BrokenPipe boom"
+  io-fail differs: want 0 bytes "BrokenPipe boom"; got 10368981 bytes "BrokenPipe boom"
+  io-fail differs: want 0 bytes "BrokenPipe boom"; got 0 bytes "InvalidData bz2 data error: not a bzip2 file (no BZh1-9 stream header) (at bit 0 = byte 0)"
+  io-fail differs: want 0 bytes "BrokenPipe boom"; got 0 bytes "InvalidData bz2 data error: stream CRC mismatch (stored 0x00800000, computed 0x00000000) (block 0, at bit 32 = byte 4)"
+  io-fail differs: want 0 bytes "BrokenPipe boom"; got 20700024 bytes "BrokenPipe boom"
+  io-fail differs: want 0 bytes "BrokenPipe boom"; got 6395869 bytes "InvalidData bz2 data error: block CRC mismatch (stored 0xce200b24, computed 0x50f27abf) (block 6, at bit 7778267 = byte 972283)"
+  io-fail differs: want 0 bytes "BrokenPipe boom"; got 4256439 bytes "BrokenPipe boom"
+seed 21: 109 cases, 109 on the new reader, 65 with errors, 9 early drops, 10 source failures that differ

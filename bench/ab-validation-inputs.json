@@ -120,6 +120,16 @@
    ],
    "builds": true
   },
+  "bench-stream-critpath-i9": {
+   "paths": [
+    "README.md",
+    "research/composition-probes/a6b-aos6fp-ship-i9/corpora",
+    "research/composition-probes/middle-workers-open/onebyte.bz2",
+    "research/composition-probes/stream-critpath",
+    "research/pooled-division/corpora"
+   ],
+   "builds": true
+  },
   "bench-strip-constructor-lb64-i9": {
    "paths": [
     "README.md",

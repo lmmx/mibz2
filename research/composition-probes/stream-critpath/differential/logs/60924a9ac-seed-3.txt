@@ -1,0 +1,8 @@
+  io-fail differs: want 0 bytes "BrokenPipe boom"; got 4999441 bytes "BrokenPipe boom"
+  io-fail differs: want 0 bytes "BrokenPipe boom"; got 14333544 bytes "BrokenPipe boom"
+  io-fail differs: want 0 bytes "BrokenPipe boom"; got 0 bytes "InvalidData bz2 data error: the block's number of Huffman tables is not 2-6 (block 0, at bit 32 = byte 4)"
+  io-fail differs: want 0 bytes "BrokenPipe boom"; got 11700020 bytes "BrokenPipe boom"
+  io-fail differs: want 0 bytes "BrokenPipe boom"; got 4256439 bytes "BrokenPipe boom"
+  io-fail differs: want 0 bytes "BrokenPipe boom"; got 25937683 bytes "BrokenPipe boom"
+  io-fail differs: want 0 bytes "BrokenPipe boom"; got 3489857 bytes "BrokenPipe boom"
+seed 3: 137 cases, 137 on the new reader, 80 with errors, 7 early drops, 13 source failures that differ

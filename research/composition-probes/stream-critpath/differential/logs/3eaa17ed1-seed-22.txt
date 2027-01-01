@@ -1,0 +1,8 @@
+  io-fail differs: want 0 bytes "BrokenPipe boom"; got 8100008 bytes "InvalidData bz2 data error: the block is longer than its stream's level allows (block 19, at bit 2978808 = byte 372351)"
+  io-fail differs: want 0 bytes "BrokenPipe boom"; got 4949576 bytes "BrokenPipe boom"
+  io-fail differs: want 0 bytes "BrokenPipe boom"; got 9900020 bytes "BrokenPipe boom"
+  io-fail differs: want 0 bytes "BrokenPipe boom"; got 18097037 bytes "InvalidData bz2 data error: block CRC mismatch (stored 0x13d9ff14, computed 0x75e6a3e8) (block 37, at bit 6433520 = byte 804190)"
+  io-fail differs: want 0 bytes "BrokenPipe boom"; got 8100020 bytes "BrokenPipe boom"
+  io-fail differs: want 0 bytes "BrokenPipe boom"; got 199981 bytes "InvalidData bz2 data error: block CRC mismatch (stored 0xf841ef5f, computed 0xc5317eca) (block 1, at bit 1450441 = byte 181305)"
+  io-fail differs: want 0 bytes "BrokenPipe boom"; got 799848 bytes "BrokenPipe boom"
+seed 22: 88 cases, 88 on the new reader, 51 with errors, 5 early drops, 8 source failures that differ

@@ -1,0 +1,8 @@
+  io-fail differs: want 0 bytes "BrokenPipe boom"; got 2283906 bytes "BrokenPipe boom"
+  io-fail differs: want 0 bytes "BrokenPipe boom"; got 5400000 bytes "BrokenPipe boom"
+  io-fail differs: want 0 bytes "BrokenPipe boom"; got 7937675 bytes "BrokenPipe boom"
+  io-fail differs: want 0 bytes "BrokenPipe boom"; got 1013947 bytes "BrokenPipe boom"
+  io-fail differs: want 0 bytes "BrokenPipe boom"; got 3113899 bytes "InvalidData bz2 data error: block CRC mismatch (stored 0x9eb0585d, computed 0x17b55e7c) (block 3, at bit 4159637 = byte 519954)"
+  io-fail differs: want 0 bytes "BrokenPipe boom"; got 297721 bytes "BrokenPipe boom"
+  io-fail differs: want 0 bytes "BrokenPipe boom"; got 0 bytes "InvalidData bz2 data error: the block's symbols outrun its selectors (block 0, at bit 32 = byte 4)"
+seed 12: 205 cases, 205 on the new reader, 130 with errors, 19 early drops, 19 source failures that differ
