@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-wait-reasons-i9/20270101T185754Z-6c982b7ae1cc",
+ "bundle": "wait-reasons/run-20270101T185800Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "33cfac5431bc0e095caf6d741f189ae54865c038",
+ "head": "",
+ "outcome": "NAMED, but its lever does not give the time back: a limit on running ahead (the recording's cost is not shown to be within 2%)",
+ "repo": "lmmx/mibz2",
+ "run": "wait-reasons/run-20270101T185800Z",
+ "schema": 1,
+ "sha256": "b11734551a450c22af42135480a79a943b6ab3850fddacc89b9df6a6c350c5af",
+ "size": 346600
+}
