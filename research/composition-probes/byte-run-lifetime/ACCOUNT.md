@@ -102,3 +102,9 @@ Hot scratch and a 210 MB linear destination are different experiments.
 The [additional census](results/census.txt) and [counts](results/census.log)
 include contraction and expansion workloads. Their capture call retains
 all pre-RLE bytes and is excluded from whole-call timing comparisons.
+
+Page-count correction to PREDICTIONS.md, leaving its prices and gates
+frozen. The byte count is 51,196.337 pages of volume, spanning 51,197
+or 51,198 pages depending on alignment. The pre-reserved VM vector incurs
+one minor fault at acquisition and 51,196 on first writes. Page volume,
+pages spanned and faults at a particular site differ.

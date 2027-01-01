@@ -40,3 +40,4 @@ note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 ['/workspace/lab/baseJ.bin', 'base', '4', '3', '/workspace/lab/data/half.bz2', '/workspace/lab/data/wiki.bz2', '/workspace/lab/data/half.bz2'] 768 -6 memory allocation of 188545184 bytes failed
 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 
+End of allocator diagnostics. Process exit codes are in limit.csv.

@@ -1,0 +1,8 @@
+c06: 142 whole blocks (bits 147976..100223872), 0 streams ended, 122400000 bytes decoded, every block CRC checked: identical in libbzip2, lbzip2, mibz2 open, mibz2 open forced, mibz2 scalar, mibz2 simd, mibz2 simd 3t, mibz2 decode_blocks
+142 blocks, 122400000 bytes, 0 windows failed
+c06.bz2 12509501 0b33ed223416946cc086ec44be91cea7acc9a8afa1aa119670ea6d884bc7ee69
+c06.raw 122400000 a9ba1a83d73c0844342c7aa369b6cd30a3b6a5f62d0f08a53f465355360b8db3
+c07: 140 whole blocks (bits 126544..99998752), 0 streams ended, 119700000 bytes decoded, every block CRC checked: identical in libbzip2, lbzip2, mibz2 open, mibz2 open forced, mibz2 scalar, mibz2 simd, mibz2 simd 3t, mibz2 decode_blocks
+140 blocks, 119700000 bytes, 0 windows failed
+c07.bz2 12484040 38cef7fb3c2bbee5a772278e5475d6391ddc49739bab68d803cb088b6858f1a0
+c07.raw 119700000 6cc79591cc2801394e5b88ccbabb2aa8406dc2185987f8d709d6acfe13688f92

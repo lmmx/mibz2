@@ -1,0 +1,111 @@
+# Output lifetime on mibz2 0.5.42
+
+Branch-only investigation `decoder-composition--byte-run-lifetime`. The
+[account](ACCOUNT.md) explains the measurements. See [PLAN.md](PLAN.md)
+and [PREDICTIONS.md](PREDICTIONS.md) for the original decisions, then
+[LIMITS.md](LIMITS.md) and [HOLDOUT.md](HOLDOUT.md) for additional tests.
+No root sources, allocator settings, release features or queue entries
+change. All timings outside the archived recalibration are EPYC VM data.
+
+## What the patch does
+
+[reuse.patch](reuse.patch) applies to the two tags' common commit. It adds
+an experimental endpoint taking the **previous Vec by value**. This is
+only useful if the caller has consumed the previous result. No ownership
+is hidden, overlapping results cannot share it, and the library retains
+nothing between calls. Empty capacity, capacity over 1 GiB or more than
+four requested workers goes straight to production after dropping the
+argument. The cap bounds incoming reuse, not the user's decoded output.
+There is no new output-size limit. There is no rollback to old *contents*.
+Both success and error consume the spent Vec. Errors expose no prefix.
+
+* Zero in the driver means the calling-thread API. In S a cleared Vec
+  goes through the usual compact scanner, routing and finish. Clearing
+  changes length without zeroing. If room could run short, size that
+  block with rle::plan. For n inverted bytes, floor(n/5) × 259 + n%5
+  bounds output, and n+64 covers the AVX2 entry reservation. The exact
+  plan, when needed, uses the existing run scratch. It can itself cost
+  another scan. Use fallible modest headroom (64 KiB to 8 MiB), then
+  reserve just the need. No doubling from an arbitrary old capacity.
+* F additionally asks the existing queued-rank walk to settle pages.
+  On a settled block compare its computed CRC with the stored one, then
+  append the verified slice. If the walk returns ordinary rows instead,
+  use the checked S finish. A declined constructor still takes the
+  release fallback. The scanner still checks combined stream CRC and
+  framing. F trades the cold scan and checksum for fused checks plus a
+  block copy. It does not eliminate the copy.
+* Positive requests target decode_parallel. Through four, if handed
+  storage, feed the same ordered StreamDecoder with the same slots and
+  input thread. Return one spent block per read and append each verified
+  block in the caller. Keep the release cancellation and join. This is
+  a separate schedule from its fresh parallel copiers and the exact
+  same trial for S and F. The production direct route requires at least
+  eight cores and no CPU quota. No C4, streaming or short-input candidate
+  is incorporated. High counts are fallback checks on this VM.
+* After reuse, shrink gross excess above max(1 MiB, twice length).
+  In-flight memory includes one caller-supplied allocation, decoder
+  scratch, bounded block queues on parallel calls and ordinary Vec
+  growth. Reallocation can temporarily require old and new storage on
+  allocators without remap. Allocation exhaustion can still abort like
+  the release. No new unsafe operations or decoder dependencies.
+
+## Reproduce on Linux x86-64 with AVX2/BMI1
+
+Use the full repository including the v0.5.22 source commit, both 0.5.42
+tags and bench-data at 21f17ee6f953542e4b5af5fb3642739f47c90245. From
+the branch root, with Rust 1.99.1, lbzip2, Python 3.11+, strace and
+taskset available, use an empty work directory outside the checkout.
+The Rust windows example comes from the release. The checkout on this
+branch has those same source bytes. The git archive builds ignore any
+uncommitted decoder edits.
+
+```bash
+export RUSTUP_TOOLCHAIN=1.99.1
+export PATH="$HOME/.cargo/bin:$PATH"
+git fetch --no-tags origin bench-data:refs/remotes/origin/bench-data
+git archive 21f17ee6f953542e4b5af5fb3642739f47c90245 windows/wikidata-20261019 | tar xf -
+cargo build --locked --release --features trace --example windows
+mkdir -p corpora
+python3 bench/wikidata.py build bench/wikidata.json windows/wikidata-20261019 target/release/examples/windows corpora/wikidata.bz2
+cd research/composition-probes/byte-run-lifetime
+work=$(mktemp -d)
+mkdir "$work/out"
+python3 inputs.py "$work/data" > "$work/out/inputs.txt"
+python3 distinct.py "$work" > "$work/out/distinct.txt" 2>&1
+python3 build.py "$work" meter D
+bash training.sh "$work" "$work/out"
+python3 train.py "$work/out/train.csv"
+python3 census.py "$work" > "$work/out/census.txt" 2> "$work/out/census.log"
+for a in base reuse; do
+  for l in D J; do python3 build.py "$work" "$a" "$l"; done
+done
+bash environment.sh "$work"
+bash check.sh "$work" "$work/out"
+bash all.sh "$work" "$work/out"
+python3 positive.py "$work" "$work/out/positive.csv" limit
+python3 transfer.py "$work" "$work/out/transfer.csv" primary
+python3 score.py "$work/out/positive.csv" "$work/out/transfer.csv"
+```
+
+The i9 figures are independently reproducible without running hardware.
+Fetch origin/evidence and retrieve its original content-addressed blob.
+
+```bash
+git cat-file blob 45ccd7dd910e7f9cc02172b65e4e8a78338a0f7c > "$work/i9.tgz"
+python3 account.py "$work/i9.tgz"
+```
+
+The clock bundle is checked by full SHA-256. The measurement overlay
+alone uses nix for safe thread rusage, with its own meter.lock. The
+untraced builds use the release lockfile and profiles. D is default,
+J adds the repository's 32-byte fused/JCC/jump alignment. The driver
+checks a hash after the timed call, then measures freeing or handing
+back ownership. Independent full-byte checks use Python bz2 outputs
+and differential typed errors. Each raw process record repeats its
+wait4 totals on every call row. Count those totals once per process.
+The first position of each pair rotates. See screen.py for the exact
+affinities. CPU IDs 1–4 must be available. This VM has five visible CPUs
+and a four-CPU quota. The library's topology test expects no more
+physical cores than available parallelism, so use four for the suite.
+Limited tests deliberately allow allocation failures and disable core
+dumps. Their ratios, especially those with one pair, are not speed tests.

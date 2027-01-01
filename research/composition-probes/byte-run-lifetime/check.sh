@@ -8,4 +8,4 @@ cd "$root/reuseD"
 export RUSTFLAGS=
 cargo build --locked --release --example verify
 target/release/examples/verify "$root/data" wiki reverse half text random r4 r20 r255 giant > "$dir/verify.txt"
-cargo test --locked --release --lib > "$dir/lib.txt"
+taskset -c 1-4 cargo test --locked --release --lib > "$dir/lib4.txt"
