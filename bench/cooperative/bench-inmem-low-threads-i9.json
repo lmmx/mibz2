@@ -1,0 +1,125 @@
+{
+  "schema": 2,
+  "purpose": "comparative-development",
+  "investigation": "decoder-composition--inmem-low-threads",
+  "investigation_budget_seconds": 3600,
+  "roles": {
+    "baseline": "b51541890e385a26c55fa3d588abd122cd8e0a99",
+    "candidate": "8efc8efeb2f0f1c9fc1c9bb249e9413063f0b40b"
+  },
+  "question": "On the i9-10900K at 2 and 3 unrestricted threads, does reading blocks with the joined front end on three and four cores only shorten BzReader::parallel_in_memory on Wikidata against the master it is built on, lent through fill_buf and copied through Read, with no file losing more than 3%, memory bounded and 10 threads unmoved?",
+  "decision_rule": "One attempt, no repeats, scored by i9/score.py (its docstring is the rule): 60 paired rounds in 5 balanced 12-round cycles (df=4), default (D) and JCC32 (J) layouts for the lent reader, D for Read. PASS needs wikidata lent below 1 in D and in J and its pooled 95% CI below 1, at 2T and at 3T. LOSS: either Wikidata file, lent or Read, slower beyond noise at 2T, 3T or 10T; any other file, lent or Read, slower beyond noise by more than 3%, or by more than 1.5% unless wikidata@2T lent is at least 5% faster beyond noise; peak RSS growing more than 64 MiB, or more than 10% without that 5% gain; peak RSS following the input's length (wikidata-x4 more than 32 MiB beyond wikidata's growth, or json-x16 more than 32 MiB). STOP otherwise. pattern lost 4.3 to 4.8% at 2T in bench-inmem-lent-delivery-i9 and records grew 12.3%, and both are scored again. A PASS qualifies the in-memory reader at 2 and 3 unpinned threads; the same pool sizes arise at 3 and 4 pinned threads, which are not timed here.",
+  "note": "Baseline b51541890 is master; its src/ differs from 0.5.42's only in src/rle.rs (#4248). Candidate 8efc8efe is its child and changes src/open.rs and src/pooled/par_fused.rs. No new unsafe. Built in both layouts by git archive with the locked rustc 1.99.1. ab's wall includes the file read and a full hash of the output on the calling thread. At 2 and 3 unrestricted threads the pool runs as many workers beside the caller. A new candidate after the LOSS of c72a380f (#4255), not a rerun of it. No priority over runs already queued.",
+  "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "jcc32": "-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp",
+  "prediction": {
+    "basis": "Frozen before any i9 sample of this candidate; README.md, Forecast. At 2T the i9 timed the same front end at 0.858 and 0.849 (c72a380f). VM with 3 and 4 cores busy: wikidata 0.856 and 0.861, x4 0.848 at 3. At 10T the candidate takes the baseline's path.",
+    "wikidata@2T lent cand/stock": [
+      0.85,
+      0.88
+    ],
+    "wikidata-x4@2T lent cand/stock": [
+      0.84,
+      0.87
+    ],
+    "wikidata@3T lent cand/stock": [
+      0.85,
+      0.9
+    ],
+    "wikidata-x4@2T Read cand/stock": [
+      0.85,
+      0.88
+    ],
+    "pattern@2T lent cand/stock": [
+      0.95,
+      1.02
+    ],
+    "random@2T lent cand/stock": [
+      0.98,
+      1.03
+    ],
+    "json-x16@2T lent cand/stock": [
+      0.97,
+      1.01
+    ],
+    "wikidata-x4@10T lent cand/stock": [
+      0.985,
+      1.015
+    ]
+  },
+  "sources": {
+    "research/composition-probes/inmem-low-threads/i9/arms.py": "a344c9aca775698d583858c9829c2cd254a552ca5b0af6a2a1c7aeb021d893a7",
+    "research/composition-probes/inmem-low-threads/i9/score.py": "79a2d116a14ae61c181d121a3992bf71d8d7c1898dc814a383989c8f7c962aac",
+    "research/composition-probes/inmem-low-threads/i9/validate.py": "d091803cf465de9c3a85e2ade5c5f9458f917efcdaebf6464b67284328b74fc8"
+  },
+  "batches": 2,
+  "rounds_per_batch": 30,
+  "warmups": 1,
+  "batch_seconds": 1500,
+  "budget_seconds": 3000,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": [
+      "cargo",
+      "build",
+      "--release",
+      "--example",
+      "ab",
+      "--locked"
+    ],
+    "arms": [
+      "stock-lent-D@research/composition-probes/inmem-low-threads/i9/child.sh",
+      "cand-lent-D@research/composition-probes/inmem-low-threads/i9/child.sh",
+      "stock-lent-J@research/composition-probes/inmem-low-threads/i9/child.sh",
+      "cand-lent-J@research/composition-probes/inmem-low-threads/i9/child.sh",
+      "stock-read-D@research/composition-probes/inmem-low-threads/i9/child.sh",
+      "cand-read-D@research/composition-probes/inmem-low-threads/i9/child.sh"
+    ],
+    "threads": [
+      2,
+      3,
+      10
+    ],
+    "files": {
+      "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
+      "research/composition-probes/inmem-low-threads/i9/wikidata-x4.made": "41a1d5149fdff069979f4ef479fbca0b6ebbd3e30d2d682d1b85fd4d0d0d0580",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2": "ef63d4698aefd577c00dd38396ddfcf7673e4f96835c69aafb953d785ae6d3ed",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/runs.bz2": "24141e111ba46d81122e4186124595690944c27ee40f31cc7c4aca52efd451ec",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/pattern.bz2": "bc2b45e48ffe998c4bd21a1a1aa653e27a96f7db55fafe26a8296d14da4acfd3",
+      "research/composition-probes/inmem-low-threads/i9/pattern-gen.bz2": "322d3789804a350f26b9c1f02b5f861fa04773dbd7f2b30f7b59b78ef9a5b7d1",
+      "research/composition-probes/inmem-low-threads/i9/json-x16.made": "c73261fe8a95591fdbf227f88f87cad783be40b3629332233d08d2e620164702",
+      "research/pooled-division/corpora/records.bz2": "616e54bd727b056d7ff6fedb2a13c9eb411f2c512cca52ac4a419c131b135c2b",
+      "research/pooled-division/corpora/random.bz2": "69a37c69ea1a77c38127de16424fd6e779b42e264dd964a011141d1505695198",
+      "research/composition-probes/middle-workers-open/onebyte.bz2": "fe83f12dd7b68f263d44f27080c7c21168eaca3ef9c5f54a73a061b262068bb8"
+    },
+    "args": [
+      "--settle",
+      "0",
+      "--unpinned",
+      "--prespin-ms",
+      "100",
+      "--sysfs-state"
+    ],
+    "settle": {
+      "seconds": 60,
+      "interval": 1
+    },
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    },
+    "builds": {
+      "research/composition-probes/inmem-low-threads/i9/child.sh": "c1f1e98d14a42b31c5a14c12c8c05670f2d769a64b9f26c368c6c4552de68a34"
+    }
+  }
+}
