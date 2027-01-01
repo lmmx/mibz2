@@ -10,6 +10,7 @@ from pathlib import Path
 
 import bounds
 import counters
+import critical
 import model
 import timing
 from physical import DATA, HASHES
@@ -65,7 +66,25 @@ def check():
             obs = {int(r["place"]): int(r["m"]) for r in pair[0]}
             actual = {int(r["block"]): int(r["m"]) for r in model.data(l, c) if r["m"]}
             assert obs == actual
-    print("Verified sizes, graph identities, both layouts and 79 public reader cases.")
+    for layout in "DJ":
+        log = (DATA / f"tests-{layout}.txt").read_text().splitlines()
+        results = [
+            row.partition("; finished in ")[0] for row in log if row.startswith("test result:")
+        ]
+        assert results == [
+            f"test result: ok. {n} passed; 0 failed; {ignored} ignored; 0 measured; 0 filtered out"
+            for n, ignored in [(411, 7), (7, 0), (1, 0)]
+        ]
+        assert all(
+            any(f"::{name} ... ok" in r for r in log)
+            for name in (
+                "extrema",
+                "every_format",
+                "settled_ranks_build_again_after_a_spent_walk",
+                "settled_ranks_walk_short_cycles",
+            )
+        )
+    print("Verified sizes, graph identities, both release suites and 79 public reader cases.")
     code = {(r["layout"], r["arm"], r["symbol"]): r for r in model.read("code.tsv")}
     for call in map(json.loads, (DATA / "traces/calls.jsonl").read_text().splitlines()):
         arm = "timeline" if call["traced"] else "release"
@@ -88,8 +107,9 @@ def check():
         timing.analyze()
         model.main()
         bounds.main()
+        critical.main()
         tables = sorted(f.name for f in out.glob("*.tsv"))
-        assert len(tables) == 10, tables
+        assert len(tables) == 12, tables
         for name in tables:
             assert (out / name).read_bytes() == (DATA / name).read_bytes(), name
         print("Reproduced", ", ".join(tables))
