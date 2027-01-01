@@ -192,14 +192,14 @@ for the decision, and vm-b/provenance.txt for binary hashes and flags.
 | Wikidata | .853 / .876 | .864 [.752, .993] | .996 | 30.42 → 25.31 | .925 |
 | x4 | .935 / .908 | .921 [.866, .981] | 1.020 | 40.00 → 32.73 | 1.007 |
 | text | 1.196 / 1.199 | 1.197 [.982, 1.460] | 1.272 | 35.10 → 38.68 | 1.037 |
-| runs | .768 / .819 | .793 [.558, 1.127] | 1.009 | 12.00 → 12.00* | .997 |
+| runs | .768 / .819 | .793 [.558, 1.127] | 1.009 | 12.00 → 12.00 | .997 |
 | six periodic | .935 / 1.021 | .977 [.778, 1.227] | .783 | 25.95 → 19.25 | 1.024 |
 | 44 periodic | .965 / .769 | .861 [.741, 1.001] | .581 | 32.68 → 20.60 | .955 |
 | records | .861 / 1.310 | 1.062 [.861, 1.309] | 1.095 | 26.05 → 25.52 | .981 |
 | random | 1.285 / 1.068 | 1.172 [.905, 1.516] | 1.175 | 22.37 → 22.63 | 1.072 |
 | onebyte | .706 / .824 | .763 [.560, 1.039] | .797 | 15.68 → 12.86 | 1.277 |
 
-*Streaming SHA256 kept the launcher floor to about 12 MiB. It still
+Streaming SHA256 kept the launcher floor to about 12 MiB. It still
 masks runs. The supplemental observer saw 868/876 processes. All missing
 pairs were runs. For that file /proc high-water medians were 8.23 → 8.36
 MiB at 4T. All 24 long-pattern pairs were captured, 33.03 → 20.86 MiB.
