@@ -1,0 +1,5 @@
+wiki visits=26368392 bands=612870 same_band=2608408 earlier=1249266 unpinned=1173178 fit=784955 deleted=784955 cascaded=26151 slots=105040 bytes=208791323 min_spare 11617
+free_same_band=9.8922% removed=2.9769% gross_CPU_ms=9.1182 charge=8.5225 net=0.5956 chase_only_net=-4.3927
+h06 visits=27896313 bands=622241 same_band=3076101 earlier=1444926 unpinned=1400937 fit=1053818 deleted=1053818 cascaded=42078 slots=118119 bytes=122399905 min_spare 11827
+free_same_band=11.0269% removed=3.7776% gross_CPU_ms=3.0603 charge=2.3385 net=0.7218 chase_only_net=-0.9524
+gate False
