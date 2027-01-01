@@ -68,6 +68,13 @@ found the same fault one band higher at the second. The limit is now 64, the rul
 
 At four threads all three are level at either limit. Runs of 64 to 72 bytes keep their gain, 0.904 and 0.823 at 1 and 4 threads over 20 rounds (`vm/g1.jsonl`).
 
+**What an ordinary block pays.** Every block is sampled. CI's benchmark of an earlier head (10 rounds, AMD EPYC) had Wikidata at one
+thread +0.3% [+0.0%, +0.6%], and the review suggested that the sample could be part of it. Timed alone on Wikidata's output in 233
+pieces of 900,000 bytes, just after each was written, 16 sampled pieces took a median of 0.34 µs. They now stop after four where those hardly grow, which takes 0.14 µs.
+That is under 0.1% of the decode in either form on this VM, so the sample does not explain all of CI's figure, which could be noise. Whole-file timing here
+cannot tell: over 60 rounds the earlier form gave 1.020 [0.989, 1.052], this one 1.015 [0.976, 1.057] and a second copy of 0.5.42 1.015 [0.981, 1.051] (`vm/h1.jsonl`).
+The registered form keeps its gains: one byte 0.377 and 0.402, runs 0.638 and 0.595, runs of 50 to 76 bytes 0.989 and 1.011, at 1 and 4 threads (`vm/h2.jsonl`).
+
 **Small files gain less.** The timings above use the files of the 0.5.42 competitor comparison (20.0 and 10.0 MB decoded). Smaller
 files of the same kinds, used by some older plans, give 0.469 and 0.465 for one byte and 0.734 and 0.812 for runs (`vm/g3.jsonl`).
 Until 1 January, 14:45 UTC, `bench-safe-runs-i9` had registered those by mistake. It now has the competitor comparison's files.
@@ -78,7 +85,7 @@ about 32 to 64 bytes are routed differently since.
 ## Checks
 
 - **Against 0.5.42:** `differential/` compares `decode`, `decode_parallel` and both readers, in three ways of reading, on valid, cut and damaged
-  files. 15,696 comparisons on the registered source, and 23,256 on its two earlier forms, gave no difference in bytes or errors.
+  files. 19,608 comparisons on the registered source, and 38,952 on its three earlier forms, gave no difference in bytes or errors.
 - **Suite:** passes in full on the registered source. There are new tests for the CRC, the expansion in every piece size, the assembly, and errors that give out no byte of the
   failing block. Composed with #4244 and #4248, the library, reader and decode tests pass, `exact_capacity_is_never_reallocated` among them.
 - **Miri** passes on the new deferred-expansion and assembly tests. Clippy passes with all features and with none.
