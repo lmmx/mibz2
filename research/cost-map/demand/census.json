@@ -1,0 +1,271 @@
+{
+  "source": "139e39d32f452fc86df4fcc0b93f2b9b2301da32",
+  "build": "instrumented release/default --cfg recal_machine",
+  "dispatch": "10-core override on parallel calls only, no timings",
+  "hook_sha256": "a1ffaa22fd5c17e85b1376bd6f4252409a4c674bc10359f4c168837fdf0466b2",
+  "files": {
+    "x1": {
+      "one": {
+        "built": {
+          "blocks": 233,
+          "rows": 209697662,
+          "retained": 26567581,
+          "thick": 755021,
+          "bands": 827858,
+          "sealed_long": 1708133,
+          "xor_blocks": 0
+        },
+        "cells": {},
+        "segmented": {
+          "blocks": 198,
+          "rows": 8895,
+          "large_rows": 0
+        },
+        "direct": {},
+        "edited": {}
+      }
+    },
+    "x4": {
+      "whole": {
+        "built": {
+          "blocks": 932,
+          "rows": 838790648,
+          "retained": 106270324,
+          "thick": 3020084,
+          "bands": 2455768,
+          "sealed_long": 6832532,
+          "xor_blocks": 0
+        },
+        "cells": {},
+        "segmented": {
+          "blocks": 792,
+          "rows": 35580,
+          "large_rows": 0
+        },
+        "direct": {
+          "blocks": 145,
+          "rows": 130491587
+        },
+        "edited": {
+          "blocks": 932,
+          "retained": 106270324,
+          "before_long": 6832532,
+          "after_long": 6832204,
+          "out": 838765216
+        }
+      },
+      "stream": {
+        "built": {
+          "blocks": 932,
+          "rows": 838790648,
+          "retained": 106270324,
+          "thick": 3020084,
+          "bands": 3311432,
+          "sealed_long": 6832532,
+          "xor_blocks": 0
+        },
+        "cells": {},
+        "segmented": {
+          "blocks": 792,
+          "rows": 35580,
+          "large_rows": 0
+        },
+        "direct": {},
+        "edited": {}
+      },
+      "memory": {
+        "built": {
+          "blocks": 932,
+          "rows": 838790648,
+          "retained": 106270324,
+          "thick": 3020084,
+          "bands": 3311432,
+          "sealed_long": 6832532,
+          "xor_blocks": 0
+        },
+        "cells": {},
+        "segmented": {
+          "blocks": 792,
+          "rows": 35580,
+          "large_rows": 0
+        },
+        "direct": {},
+        "edited": {}
+      }
+    },
+    "c02": {
+      "one": {
+        "built": {
+          "blocks": 350,
+          "rows": 314992032,
+          "retained": 73113853,
+          "thick": 1121540,
+          "bands": 1891230,
+          "sealed_long": 3502825,
+          "xor_blocks": 0
+        },
+        "cells": {},
+        "segmented": {
+          "blocks": 153,
+          "rows": 9906205,
+          "large_rows": 9899663
+        },
+        "direct": {},
+        "edited": {}
+      },
+      "whole": {
+        "built": {
+          "blocks": 350,
+          "rows": 314992032,
+          "retained": 73113853,
+          "thick": 1121540,
+          "bands": 1658104,
+          "sealed_long": 3502825,
+          "xor_blocks": 0
+        },
+        "cells": {},
+        "segmented": {
+          "blocks": 153,
+          "rows": 9906205,
+          "large_rows": 9899663
+        },
+        "direct": {
+          "blocks": 44,
+          "rows": 39599110
+        },
+        "edited": {
+          "blocks": 350,
+          "retained": 73113853,
+          "before_long": 3502825,
+          "after_long": 3502828,
+          "out": 314993525
+        }
+      },
+      "stream": {
+        "built": {
+          "blocks": 350,
+          "rows": 314992032,
+          "retained": 73113853,
+          "thick": 1121540,
+          "bands": 1891230,
+          "sealed_long": 3502825,
+          "xor_blocks": 0
+        },
+        "cells": {},
+        "segmented": {
+          "blocks": 153,
+          "rows": 9906205,
+          "large_rows": 9899663
+        },
+        "direct": {},
+        "edited": {}
+      },
+      "memory": {
+        "built": {
+          "blocks": 350,
+          "rows": 314992032,
+          "retained": 73113853,
+          "thick": 1121540,
+          "bands": 1891230,
+          "sealed_long": 3502825,
+          "xor_blocks": 0
+        },
+        "cells": {},
+        "segmented": {
+          "blocks": 153,
+          "rows": 9906205,
+          "large_rows": 9899663
+        },
+        "direct": {},
+        "edited": {}
+      }
+    },
+    "c05": {
+      "one": {
+        "built": {
+          "blocks": 387,
+          "rows": 348285434,
+          "retained": 74711684,
+          "thick": 1470927,
+          "bands": 2222599,
+          "sealed_long": 4118596,
+          "xor_blocks": 0
+        },
+        "cells": {},
+        "segmented": {
+          "blocks": 75,
+          "rows": 1745,
+          "large_rows": 0
+        },
+        "direct": {},
+        "edited": {}
+      },
+      "whole": {
+        "built": {
+          "blocks": 387,
+          "rows": 348285434,
+          "retained": 74711684,
+          "thick": 1470927,
+          "bands": 1925434,
+          "sealed_long": 4118596,
+          "xor_blocks": 0
+        },
+        "cells": {},
+        "segmented": {
+          "blocks": 75,
+          "rows": 1745,
+          "large_rows": 0
+        },
+        "direct": {
+          "blocks": 76,
+          "rows": 68399790
+        },
+        "edited": {
+          "blocks": 387,
+          "retained": 74711684,
+          "before_long": 4118596,
+          "after_long": 4118586,
+          "out": 348298255
+        }
+      },
+      "stream": {
+        "built": {
+          "blocks": 387,
+          "rows": 348285434,
+          "retained": 74711684,
+          "thick": 1470927,
+          "bands": 2222599,
+          "sealed_long": 4118596,
+          "xor_blocks": 0
+        },
+        "cells": {},
+        "segmented": {
+          "blocks": 75,
+          "rows": 1745,
+          "large_rows": 0
+        },
+        "direct": {},
+        "edited": {}
+      },
+      "memory": {
+        "built": {
+          "blocks": 387,
+          "rows": 348285434,
+          "retained": 74711684,
+          "thick": 1470927,
+          "bands": 2222599,
+          "sealed_long": 4118596,
+          "xor_blocks": 0
+        },
+        "cells": {},
+        "segmented": {
+          "blocks": 75,
+          "rows": 1745,
+          "large_rows": 0
+        },
+        "direct": {},
+        "edited": {}
+      }
+    }
+  }
+}
