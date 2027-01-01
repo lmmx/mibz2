@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-service-cost-i9/20270101T183602Z-382b6d858ecd",
+ "bundle": "service-cost/run-20270101T183609Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "9f794c8d9ce0fe92e7b951421eda9c0d6709cbd9",
+ "head": "",
+ "outcome": "v0.5.42: DOES NOT TRANSFER (memory 10, memory 20, whole 2, whole 4)",
+ "repo": "lmmx/mibz2",
+ "run": "service-cost/run-20270101T183609Z",
+ "schema": 1,
+ "sha256": "278d48430d68498a7fec8039f4061039d89632d583fcac10e085b33a69d0e1a1",
+ "size": 241734
+}
