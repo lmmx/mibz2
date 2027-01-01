@@ -27,6 +27,15 @@
    ],
    "builds": true
   },
+  "bench-inmem-lent-delivery-i9": {
+   "paths": [
+    "research/composition-probes/a6b-aos6fp-ship-i9/corpora",
+    "research/composition-probes/inmem-lent-delivery",
+    "research/composition-probes/middle-workers-open/onebyte.bz2",
+    "research/pooled-division/corpora"
+   ],
+   "builds": true
+  },
   "bench-par-fused-lowt-i9": {
    "paths": [
     "research/composition-probes/a6b-aos6fp-ship-i9/corpora",

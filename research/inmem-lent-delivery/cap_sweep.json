@@ -1,0 +1,106 @@
+[
+  {
+    "name": "win4_cap32m_f4",
+    "win": 4,
+    "cap_mb": 32,
+    "floor": "cores + 4",
+    "x4_lent": {
+      "ms": 341.68,
+      "cpu": 1325.0,
+      "rss_mb": 91.6
+    },
+    "x4_read": {
+      "ms": 360.36,
+      "cpu": 1400.0,
+      "rss_mb": 91.6
+    },
+    "x1_lent": {
+      "ms": 87.45,
+      "cpu": 340.0,
+      "rss_mb": 50.4
+    },
+    "onebyte_lent": {
+      "ms": 55.15,
+      "cpu": 60.0,
+      "rss_mb": 63.4
+    }
+  },
+  {
+    "name": "win3_cap12m_f2",
+    "win": 3,
+    "cap_mb": 12,
+    "floor": "cores + 2",
+    "x4_lent": {
+      "ms": 376.76,
+      "cpu": 1400.0,
+      "rss_mb": 91.6
+    },
+    "x4_read": {
+      "ms": 393.38,
+      "cpu": 1450.0,
+      "rss_mb": 91.6
+    },
+    "x1_lent": {
+      "ms": 88.82,
+      "cpu": 330.0,
+      "rss_mb": 52.7
+    },
+    "onebyte_lent": {
+      "ms": 58.58,
+      "cpu": 60.0,
+      "rss_mb": 63.4
+    }
+  },
+  {
+    "name": "win2_cap8m_f1",
+    "win": 2,
+    "cap_mb": 8,
+    "floor": "cores + 1",
+    "x4_lent": {
+      "ms": 503.45,
+      "cpu": 1555.0,
+      "rss_mb": 91.6
+    },
+    "x4_read": {
+      "ms": 541.16,
+      "cpu": 1650.0,
+      "rss_mb": 91.7
+    },
+    "x1_lent": {
+      "ms": 103.6,
+      "cpu": 350.0,
+      "rss_mb": 51.0
+    },
+    "onebyte_lent": {
+      "ms": 62.48,
+      "cpu": 65.0,
+      "rss_mb": 60.6
+    }
+  },
+  {
+    "name": "win2_cap4m_f0",
+    "win": 2,
+    "cap_mb": 4,
+    "floor": "cores",
+    "x4_lent": {
+      "ms": 424.3,
+      "cpu": 1360.0,
+      "rss_mb": 91.6
+    },
+    "x4_read": {
+      "ms": 480.61,
+      "cpu": 1450.0,
+      "rss_mb": 91.6
+    },
+    "x1_lent": {
+      "ms": 117.18,
+      "cpu": 370.0,
+      "rss_mb": 50.7
+    },
+    "onebyte_lent": {
+      "ms": 58.42,
+      "cpu": 65.0,
+      "rss_mb": 63.3
+    }
+  }
+]
