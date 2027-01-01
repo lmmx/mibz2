@@ -6,8 +6,8 @@
     "subject": "parallel bzip2 decoder",
     "current_version": "0.5.42",
     "current_ref": "HEAD",
-    "current_commit": "b471b15ef77c95ddd021afbcf735f221097c30cf",
-    "inputs_digest": "7cf5a200e918573660f94af1e205e5fe5958da43f3ed23f6b45459ec2aec51d8"
+    "current_commit": "1a5d8f90a54f86c4bf50e14f4fd57df1d4daace6",
+    "inputs_digest": "2fece09bca63bf3b7e2369cb56195a316e8a5e4d4225a9f8389bd98dbd9bddc7"
   },
   "kpis": {
     "forecast_error_i9_cpu_ratio": {
@@ -36,7 +36,7 @@
   },
   "releases": {
     "current_version": "0.5.42",
-    "current_measured": true,
+    "current_measured": false,
     "default": "0.5.42",
     "items": [
       {
@@ -52,6 +52,7 @@
               {
                 "id": "rle1",
                 "label": "Expanding byte runs",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.45590818141152334,
                   0.45590818141152334
@@ -79,11 +80,15 @@
                   "fe_bound_pct": 16.323047745915826,
                   "bad_spec_pct": 6.053051180010431,
                   "be_bound_pct": 40.24347540575791
-                }
+                },
+                "counter_source": "physical perf samples on x1",
+                "kernel_ns_per_output_byte": 0.16649650113865286,
+                "work_count": 209700196
               },
               {
                 "id": "rank_front",
                 "label": "Move-to-front, zero runs and ranks",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   2.869412487339783,
                   2.869412487339783
@@ -111,11 +116,15 @@
                   "fe_bound_pct": 1.987425697466454,
                   "bad_spec_pct": 14.338443583323532,
                   "be_bound_pct": 9.3601679090464
-                }
+                },
+                "counter_source": "physical perf samples on x1",
+                "kernel_ns_per_output_byte": 0.0005381902769689043,
+                "work_count": 16327418
               },
               {
                 "id": "huffman_scan",
                 "label": "Huffman codes",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   1.5766703384483245,
                   1.5766703384483245
@@ -143,11 +152,15 @@
                   "fe_bound_pct": 4.948627386888109,
                   "bad_spec_pct": 13.294101843328015,
                   "be_bound_pct": 33.5478376614615
-                }
+                },
+                "counter_source": "physical perf samples on x1",
+                "kernel_ns_per_output_byte": 4.8926388815354945e-05,
+                "work_count": 24978868
               },
               {
                 "id": "spelling",
                 "label": "Spelling the output",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   1.8653953332499509,
                   1.8653953332499509
@@ -175,11 +188,15 @@
                   "fe_bound_pct": 2.512108447162444,
                   "bad_spec_pct": 33.04429587325497,
                   "be_bound_pct": 12.747257121485555
-                }
+                },
+                "counter_source": "physical perf samples on x1",
+                "kernel_ns_per_output_byte": 0.0,
+                "work_count": 26576374
               },
               {
                 "id": "induction",
                 "label": "Induction",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   1.5739928731397084,
                   1.5739928731397084
@@ -207,11 +224,15 @@
                   "fe_bound_pct": 4.163486490311725,
                   "bad_spec_pct": 36.740364479261444,
                   "be_bound_pct": 7.802205305988802
-                }
+                },
+                "counter_source": "physical perf samples on x1",
+                "kernel_ns_per_output_byte": 0.00029355833289212963,
+                "work_count": 755019
               },
               {
                 "id": "chase_or_walk",
                 "label": "Following the text",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   1.1795254020649557,
                   1.1795254020649557
@@ -239,11 +260,15 @@
                   "fe_bound_pct": 1.5715369657992286,
                   "bad_spec_pct": 5.348297478976191,
                   "be_bound_pct": 52.385767389022455
-                }
+                },
+                "counter_source": "physical perf samples on x1",
+                "kernel_ns_per_output_byte": 0.0,
+                "work_count": 26576374
               },
               {
                 "id": "wiring",
                 "label": "Wiring the output edges",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.7524096782436961,
                   0.7524096782436961
@@ -271,11 +296,15 @@
                   "fe_bound_pct": 4.272950192259147,
                   "bad_spec_pct": 31.207987360520196,
                   "be_bound_pct": 14.469077490631927
-                }
+                },
+                "counter_source": "physical perf samples on x1",
+                "kernel_ns_per_output_byte": 0.0,
+                "work_count": 26576374
               },
               {
                 "id": "crc",
                 "label": "Checksum",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.4847797233341642,
                   0.4847797233341642
@@ -303,11 +332,15 @@
                   "fe_bound_pct": 0.6418048077422461,
                   "bad_spec_pct": 3.4029037196640433,
                   "be_bound_pct": 51.45753818289071
-                }
+                },
+                "counter_source": "physical perf samples on x1",
+                "kernel_ns_per_output_byte": 0.0,
+                "work_count": 209700196
               },
               {
                 "id": "other_overhead",
                 "label": "Everything else in the decoder",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.0033887378913084088,
                   0.0033887378913084088
@@ -335,11 +368,15 @@
                   "fe_bound_pct": 4.597862224699409,
                   "bad_spec_pct": 1.5227884488047143,
                   "be_bound_pct": 77.893644839415
-                }
+                },
+                "counter_source": "physical perf samples on x1",
+                "kernel_ns_per_output_byte": 0.0014677916644606482,
+                "work_count": 209700196
               },
               {
                 "id": "pass1",
                 "label": "First pass over the runs",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.04929568592296404,
                   0.04929568592296404
@@ -367,11 +404,15 @@
                   "fe_bound_pct": 19.03460523322444,
                   "bad_spec_pct": 5.044441064549888,
                   "be_bound_pct": 39.59572829963041
-                }
+                },
+                "counter_source": "physical perf samples on x1",
+                "kernel_ns_per_output_byte": 0.0032780680506287805,
+                "work_count": 16327418
               },
               {
                 "id": "mtf_rle2",
                 "label": "Move-to-front and zero runs",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.05314872476323294,
                   0.05314872476323294
@@ -399,11 +440,15 @@
                   "fe_bound_pct": 13.50862636970972,
                   "bad_spec_pct": 18.333688633685092,
                   "be_bound_pct": 18.41949238749542
-                }
+                },
+                "counter_source": "physical perf samples on x1",
+                "kernel_ns_per_output_byte": 4.8926388815354945e-05,
+                "work_count": 16327418
               },
               {
                 "id": "libc",
                 "label": "C library, caller unknown",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.9189202999123568,
                   0.9189202999123568
@@ -416,6 +461,7 @@
               {
                 "id": "fallback_bwt",
                 "label": "Fallback inversion",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.0011667514130506583,
                   0.0011667514130506583
@@ -443,11 +489,15 @@
                   "fe_bound_pct": 57.95277013107019,
                   "bad_spec_pct": -31.27906220465615,
                   "be_bound_pct": 38.989193813916145
-                }
+                },
+                "counter_source": "physical perf samples on x1",
+                "kernel_ns_per_output_byte": 0.0,
+                "work_count": 209700196
               },
               {
                 "id": "joined_front",
                 "label": "Huffman codes and ranks in one loop",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   9.537425515806385e-09,
                   9.537425515806385e-09
@@ -502,6 +552,7 @@
               {
                 "id": "spelling",
                 "label": "Spelling the output",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   1.8738397698016458,
                   1.874928114039531
@@ -529,11 +580,15 @@
                   "fe_bound_pct": 10.647036971920963,
                   "bad_spec_pct": 14.593237428770294,
                   "be_bound_pct": 41.67523353688695
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 0.20234785234419728,
+                "work_count": 106305496
               },
               {
                 "id": "chase_or_walk",
                 "label": "Following the text",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   1.1635384832925955,
                   1.1640836568412172
@@ -561,11 +616,15 @@
                   "fe_bound_pct": 6.027396897201194,
                   "bad_spec_pct": 4.168002398220963,
                   "be_bound_pct": 57.660938596574276
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 0.048799824519923575,
+                "work_count": 106305496
               },
               {
                 "id": "joined_front",
                 "label": "Huffman codes and ranks in one loop",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   1.7570389013847179,
                   1.7570389013847179
@@ -593,11 +652,15 @@
                   "fe_bound_pct": 3.9118263888837093,
                   "bad_spec_pct": 13.33429535122978,
                   "be_bound_pct": 32.9013277322715
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 1.6209873615653072e-05,
+                "work_count": 99915472
               },
               {
                 "id": "induction",
                 "label": "Induction",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   1.4478750034167827,
                   1.4478751798591547
@@ -625,11 +688,15 @@
                   "fe_bound_pct": 4.374862085636088,
                   "bad_spec_pct": 30.11183208935522,
                   "be_bound_pct": 18.958589608654126
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 0.0006646048182417758,
+                "work_count": 3020076
               },
               {
                 "id": "wiring",
                 "label": "Wiring the output edges",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.8597284477502348,
                   0.8597290247644785
@@ -657,11 +724,15 @@
                   "fe_bound_pct": 3.6663983124085657,
                   "bad_spec_pct": 23.107559539426102,
                   "be_bound_pct": 37.58251996319644
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 4.8629620846959216e-05,
+                "work_count": 106305496
               },
               {
                 "id": "crc",
                 "label": "Checksum",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.5001028706716135,
                   0.5001266283985734
@@ -689,11 +760,15 @@
                   "fe_bound_pct": 2.9056411695011466,
                   "bad_spec_pct": 3.958862684148099,
                   "be_bound_pct": 41.70197239108553
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 2.4314810423479608e-05,
+                "work_count": 838800784
               },
               {
                 "id": "rank_front",
                 "label": "Move-to-front, zero runs and ranks",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.503674970337176,
                   0.503674970337176
@@ -721,11 +796,15 @@
                   "fe_bound_pct": 7.195296311443915,
                   "bad_spec_pct": 6.072730325889352,
                   "be_bound_pct": 28.309943252172403
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 0.002950196998048859,
+                "work_count": 65309672
               },
               {
                 "id": "magic_scan",
                 "label": "Finding blocks",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.04438844205944376,
                   0.04438844205944376
@@ -753,11 +832,15 @@
                   "fe_bound_pct": 5.3743713119828795,
                   "bad_spec_pct": 1.3767120891960405,
                   "be_bound_pct": 78.83719251081631
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 8.104936807826535e-05,
+                "work_count": 47419732
               },
               {
                 "id": "pass1",
                 "label": "First pass over the runs",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.05956922424621863,
                   0.059570445036684655
@@ -785,11 +868,15 @@
                   "fe_bound_pct": 17.19935242964679,
                   "bad_spec_pct": 8.189247081083579,
                   "be_bound_pct": 45.50150504029632
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 0.009304467455384862,
+                "work_count": 65309672
               },
               {
                 "id": "huffman_scan",
                 "label": "Huffman codes",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.1011971300208036,
                   0.10119732553802668
@@ -817,11 +904,15 @@
                   "fe_bound_pct": 14.42805362819642,
                   "bad_spec_pct": 8.365862769327977,
                   "be_bound_pct": 46.14076594844366
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 2.4314810423479608e-05,
+                "work_count": 99915472
               },
               {
                 "id": "rle1",
                 "label": "Expanding byte runs",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.05316469995097191,
                   0.053165191128385976
@@ -849,11 +940,15 @@
                   "fe_bound_pct": 10.978344477929646,
                   "bad_spec_pct": 31.965215209490584,
                   "be_bound_pct": 33.374003366844974
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 0.0010131171009783169,
+                "work_count": 838800784
               },
               {
                 "id": "other_overhead",
                 "label": "Everything else in the decoder",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.0166286635230422,
                   0.016654285816690415
@@ -881,11 +976,15 @@
                   "fe_bound_pct": 30.676508905722915,
                   "bad_spec_pct": 3.9176480895663035,
                   "be_bound_pct": 34.301681289515436
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 0.0025287402840418792,
+                "work_count": 838800784
               },
               {
                 "id": "mtf_rle2",
                 "label": "Move-to-front and zero runs",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.029622852617648483,
                   0.029623205502392568
@@ -913,11 +1012,15 @@
                   "fe_bound_pct": 12.948261060551458,
                   "bad_spec_pct": 4.9919993136514424,
                   "be_bound_pct": 24.64555894742637
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 0.00021883329381131646,
+                "work_count": 65309672
               },
               {
                 "id": "libc",
                 "label": "C library, caller unknown",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.14095832795502014,
                   0.14169823665782363
@@ -945,11 +1048,15 @@
                   "fe_bound_pct": 31.796736302541696,
                   "bad_spec_pct": 3.8235698695360227,
                   "be_bound_pct": 38.36297515283995
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 0.001345419510099205,
+                "work_count": 838800784
               },
               {
                 "id": "fallback_bwt",
                 "label": "Fallback inversion",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.001081887400811013,
                   0.001081887400811013
@@ -977,7 +1084,30 @@
                   "fe_bound_pct": 26.952623568424634,
                   "bad_spec_pct": 17.756095451706226,
                   "be_bound_pct": 38.50432807149633
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 0.0,
+                "work_count": 838800784
+              },
+              {
+                "id": "unmapped",
+                "label": "Unmapped samples",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": null,
+                "l1_misses_per_kb": null,
+                "cpu_ms": 0.006798427348675355,
+                "cpu_ms_interval": [
+                  0.0,
+                  0.020306358314735158
+                ],
+                "kernel_ms": 0.0,
+                "share_pct": 0.0006784766841487492,
+                "ns_per_unit": 8.104936807826536e-06,
+                "unit": "output byte",
+                "counters": null,
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 0.0,
+                "work_count": 838800784
               }
             ],
             "wall_ms": 103.972735,
@@ -1024,6 +1154,7 @@
               {
                 "id": "rank_front",
                 "label": "Move-to-front, zero runs and ranks",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   2.869415739601884,
                   2.869415739601884
@@ -1051,11 +1182,15 @@
                   "fe_bound_pct": 2.0323593968132236,
                   "bad_spec_pct": 8.015388260543062,
                   "be_bound_pct": 19.479909844002755
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 0.00044203561914913216,
+                "work_count": 65309672
               },
               {
                 "id": "chase_or_walk",
                 "label": "Following the text",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   1.1845724312055483,
                   1.1845724312055483
@@ -1083,11 +1218,15 @@
                   "fe_bound_pct": 1.5543203621131232,
                   "bad_spec_pct": 4.555742026521209,
                   "be_bound_pct": 57.616400268956625
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 2.455753439717401e-05,
+                "work_count": 106305496
               },
               {
                 "id": "spelling",
                 "label": "Spelling the output",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   1.8734165417756692,
                   1.8734165417756692
@@ -1115,11 +1254,15 @@
                   "fe_bound_pct": 2.954974574232728,
                   "bad_spec_pct": 32.199843232812924,
                   "be_bound_pct": 15.978891596917238
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 1.6371689598116003e-05,
+                "work_count": 106305496
               },
               {
                 "id": "huffman_scan",
                 "label": "Huffman codes",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   1.5766921600779047,
                   1.5766922745270109
@@ -1147,11 +1290,15 @@
                   "fe_bound_pct": 4.41262580372477,
                   "bad_spec_pct": 13.793845582528,
                   "be_bound_pct": 32.65402287604893
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 0.0003192479471632621,
+                "work_count": 99915472
               },
               {
                 "id": "induction",
                 "label": "Induction",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   1.5739979756623594,
                   1.5739979756623594
@@ -1179,11 +1326,15 @@
                   "fe_bound_pct": 3.787599311025573,
                   "bad_spec_pct": 32.90875241203256,
                   "be_bound_pct": 15.150295696009037
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 0.00019646027517739208,
+                "work_count": 3020076
               },
               {
                 "id": "wiring",
                 "label": "Wiring the output edges",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.7524096782436961,
                   0.7524100597407167
@@ -1211,11 +1362,15 @@
                   "fe_bound_pct": 4.050694916667625,
                   "bad_spec_pct": 29.470897012739016,
                   "be_bound_pct": 16.712290410567704
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 1.6371689598116003e-05,
+                "work_count": 106305496
               },
               {
                 "id": "crc",
                 "label": "Checksum",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.7697805251455273,
                   0.7697805251455273
@@ -1243,11 +1398,15 @@
                   "fe_bound_pct": 3.240651939790478,
                   "bad_spec_pct": 7.054307748112191,
                   "be_bound_pct": 19.823220476140534
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 8.185844799058001e-06,
+                "work_count": 838800784
               },
               {
                 "id": "other_overhead",
                 "label": "Everything else in the decoder",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.005641387192599477,
                   0.005651101060487326
@@ -1275,11 +1434,45 @@
                   "fe_bound_pct": 25.54905811129767,
                   "bad_spec_pct": 5.490673624177048,
                   "be_bound_pct": 49.38146822196822
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 0.008185844799058003,
+                "work_count": 838800784
+              },
+              {
+                "id": "driver",
+                "label": "Reader consumption in driver",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": null,
+                "l1_misses_per_kb": null,
+                "cpu_ms": 14.3711513225735,
+                "cpu_ms_interval": [
+                  13.833443122073067,
+                  15.084282399564467
+                ],
+                "kernel_ms": 0.0,
+                "share_pct": 1.6783474732571007,
+                "ns_per_unit": 0.017132973164428397,
+                "unit": "output byte",
+                "counters": {
+                  "cycles": 65384662.86111111,
+                  "instructions": 32973077.833333332,
+                  "ipc": 0.5042937653953211,
+                  "branch_misses": 2277.472222222222,
+                  "branch_miss_pct": 0.14004276933402063,
+                  "retiring_pct": 11.970579467924289,
+                  "fe_bound_pct": 0.7481274046244627,
+                  "bad_spec_pct": -0.06773771668730853,
+                  "be_bound_pct": 87.34903084413855
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 0.0,
+                "work_count": 838800784
               },
               {
                 "id": "pass1",
                 "label": "First pass over the runs",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.050225947332924764,
                   0.05022792158000654
@@ -1307,11 +1500,15 @@
                   "fe_bound_pct": 15.10454465114604,
                   "bad_spec_pct": 2.4677205351926736,
                   "be_bound_pct": 40.395702140782035
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 0.0014898237534285562,
+                "work_count": 65309672
               },
               {
                 "id": "mtf_rle2",
                 "label": "Move-to-front and zero runs",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.053155710927423265,
                   0.05315593982563564
@@ -1339,11 +1536,15 @@
                   "fe_bound_pct": 12.022519757739158,
                   "bad_spec_pct": 17.43503327244276,
                   "be_bound_pct": 17.928457573927105
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 4.092922399529001e-05,
+                "work_count": 65309672
               },
               {
                 "id": "rle1",
                 "label": "Expanding byte runs",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.06879041257548467,
                   0.06879053656201638
@@ -1371,11 +1572,15 @@
                   "fe_bound_pct": 14.184551111720307,
                   "bad_spec_pct": 23.97083260524252,
                   "be_bound_pct": 3.924747795293543
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 0.0,
+                "work_count": 838800784
               },
               {
                 "id": "libc",
                 "label": "C library, caller unknown",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.2386789996133337,
                   0.24507327117615094
@@ -1403,11 +1608,15 @@
                   "fe_bound_pct": 36.18916377025047,
                   "bad_spec_pct": 1.7555850237229917,
                   "be_bound_pct": 31.18407547245362
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 0.0008431420143029741,
+                "work_count": 838800784
               },
               {
                 "id": "fallback_bwt",
                 "label": "Fallback inversion",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.0011032369278281458,
                   0.0011034086014874301
@@ -1435,11 +1644,15 @@
                   "fe_bound_pct": 32.20247608362843,
                   "bad_spec_pct": 25.039960780072125,
                   "be_bound_pct": 26.21154320057274
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 0.0,
+                "work_count": 838800784
               },
               {
                 "id": "magic_scan",
                 "label": "Finding blocks",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   1.5259880825290217e-07,
                   1.5259880825290217e-07
@@ -1452,6 +1665,7 @@
               {
                 "id": "joined_front",
                 "label": "Huffman codes and ranks in one loop",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   9.537425515806385e-09,
                   9.537425515806385e-09
@@ -1506,6 +1720,7 @@
               {
                 "id": "rank_front",
                 "label": "Move-to-front, zero runs and ranks",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   2.8724262422720863,
                   2.8724264759390117
@@ -1533,11 +1748,15 @@
                   "fe_bound_pct": 2.2177662963647546,
                   "bad_spec_pct": 14.542207021670784,
                   "be_bound_pct": 15.577907380403367
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 0.0035563620887079095,
+                "work_count": 65309672
               },
               {
                 "id": "spelling",
                 "label": "Spelling the output",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   1.8734165417756692,
                   1.8734165417756692
@@ -1565,11 +1784,15 @@
                   "fe_bound_pct": 2.4995592323152205,
                   "bad_spec_pct": 25.51529008924819,
                   "be_bound_pct": 34.409601850290684
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 0.00012932225777119671,
+                "work_count": 106305496
               },
               {
                 "id": "chase_or_walk",
                 "label": "Following the text",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   1.1845745437453001,
                   1.1845745437453001
@@ -1597,11 +1820,15 @@
                   "fe_bound_pct": 1.5440035957148066,
                   "bad_spec_pct": 4.32715020993035,
                   "be_bound_pct": 60.43281858151751
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 9.699169332839754e-05,
+                "work_count": 106305496
               },
               {
                 "id": "huffman_scan",
                 "label": "Huffman codes",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   1.576447038704723,
                   1.5764474631201584
@@ -1629,11 +1856,15 @@
                   "fe_bound_pct": 4.814967083391926,
                   "bad_spec_pct": 14.582079224867334,
                   "be_bound_pct": 36.32757207019395
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 0.000274809797763793,
+                "work_count": 99915472
               },
               {
                 "id": "induction",
                 "label": "Induction",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   1.5740019003129593,
                   1.5740020147620655
@@ -1661,11 +1892,15 @@
                   "fe_bound_pct": 3.631128374224736,
                   "bad_spec_pct": 29.970386954022484,
                   "be_bound_pct": 20.697323836367037
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 0.0004930411077526874,
+                "work_count": 3020076
               },
               {
                 "id": "wiring",
                 "label": "Wiring the output edges",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.7524094207332072,
                   0.7524103935506098
@@ -1693,11 +1928,45 @@
                   "fe_bound_pct": 2.9634087109522875,
                   "bad_spec_pct": 22.039310714971812,
                   "be_bound_pct": 40.44613281651494
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 7.274376999629815e-05,
+                "work_count": 106305496
+              },
+              {
+                "id": "driver",
+                "label": "Reader consumption in driver",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": null,
+                "l1_misses_per_kb": null,
+                "cpu_ms": 51.45811806638224,
+                "cpu_ms_interval": [
+                  50.71545695239135,
+                  52.104294308855685
+                ],
+                "kernel_ms": 0.05423780560356495,
+                "share_pct": 5.218180443167208,
+                "ns_per_unit": 0.06128258490132584,
+                "unit": "output byte",
+                "counters": {
+                  "cycles": 277454514.5277778,
+                  "instructions": 32480344.083333332,
+                  "ipc": 0.11706547337539001,
+                  "branch_misses": 4795.027777777777,
+                  "branch_miss_pct": 0.28947607297578754,
+                  "retiring_pct": 2.7746976520095745,
+                  "fe_bound_pct": 0.5347080513686909,
+                  "bad_spec_pct": 0.19957814641131988,
+                  "be_bound_pct": 96.49101615021041
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 6.466112888559836e-05,
+                "work_count": 838800784
               },
               {
                 "id": "crc",
                 "label": "Checksum",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.7697805251455273,
                   0.7697805251455273
@@ -1725,11 +1994,15 @@
                   "fe_bound_pct": 3.1238155179922478,
                   "bad_spec_pct": 4.906395732063563,
                   "be_bound_pct": 24.457154349752308
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 4.849584666419877e-05,
+                "work_count": 838800784
               },
               {
                 "id": "magic_scan",
                 "label": "Finding blocks",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.044379882220043326,
                   0.044392900805872396
@@ -1757,11 +2030,15 @@
                   "fe_bound_pct": 4.6295287398964575,
                   "bad_spec_pct": 0.9952937305946439,
                   "be_bound_pct": 80.09922258857212
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 4.041320555349897e-05,
+                "work_count": 47419732
               },
               {
                 "id": "pass1",
                 "label": "First pass over the runs",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.05281629302816675,
                   0.052818066989312684
@@ -1789,11 +2066,15 @@
                   "fe_bound_pct": 13.080599211484264,
                   "bad_spec_pct": 2.6787637489736076,
                   "be_bound_pct": 56.75314532719824
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 0.0061347246030211446,
+                "work_count": 65309672
               },
               {
                 "id": "other_overhead",
                 "label": "Everything else in the decoder",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.005080009558026355,
                   0.005108383398935879
@@ -1821,11 +2102,15 @@
                   "fe_bound_pct": 22.217299421666457,
                   "bad_spec_pct": 5.688149992720888,
                   "be_bound_pct": 47.292621031060136
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 0.008187715445138893,
+                "work_count": 838800784
               },
               {
                 "id": "mtf_rle2",
                 "label": "Move-to-front and zero runs",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.05316151445084963,
                   0.053161619362530305
@@ -1853,11 +2138,15 @@
                   "fe_bound_pct": 12.3403586086226,
                   "bad_spec_pct": 15.35258588639597,
                   "be_bound_pct": 18.752427328596166
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 0.00019398338665679507,
+                "work_count": 65309672
               },
               {
                 "id": "rle1",
                 "label": "Expanding byte runs",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.06879133293704695,
                   0.06879133293704695
@@ -1885,11 +2174,15 @@
                   "fe_bound_pct": 13.502224663701787,
                   "bad_spec_pct": 14.094958184542,
                   "be_bound_pct": 16.194881792577014
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 0.0,
+                "work_count": 838800784
               },
               {
                 "id": "libc",
                 "label": "C library, caller unknown",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.27969391597516674,
                   0.2877358159455416
@@ -1917,11 +2210,15 @@
                   "fe_bound_pct": 30.35262856440567,
                   "bad_spec_pct": 4.58533847608434,
                   "be_bound_pct": 38.549944062229265
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 0.001673106709914857,
+                "work_count": 838800784
               },
               {
                 "id": "fallback_bwt",
                 "label": "Fallback inversion",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.001105578365792276,
                   0.0011057834204408659
@@ -1949,11 +2246,15 @@
                   "fe_bound_pct": 56.36011496299924,
                   "bad_spec_pct": -7.670172903257299,
                   "be_bound_pct": 16.898961785761923
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 0.0,
+                "work_count": 838800784
               },
               {
                 "id": "joined_front",
                 "label": "Huffman codes and ranks in one loop",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   9.537425515806385e-09,
                   9.537425515806385e-09
@@ -2164,8 +2465,621 @@
         "held_out": {
           "validation_class": "held_out_evaluation",
           "mean_abs_error_pct": 9.017625862648133,
+          "bias_pct": -9.017625862648133,
           "worst_abs_error_pct": 20.593853434134026,
           "by_bytes_mean_abs_error_pct": 39.70218767120745
+        },
+        "scheduling": {
+          "release": "0.5.42",
+          "status": "frozen_prediction",
+          "source": "research/explorations/critical-path-model/",
+          "routes": {
+            "stream": {
+              "cells": [
+                {
+                  "file": "c00",
+                  "threads": 1,
+                  "wall_ms": 850.5184,
+                  "interval_90": [
+                    740.19,
+                    1000.759
+                  ],
+                  "divided_ms": null,
+                  "borrowed_price": true
+                },
+                {
+                  "file": "c00",
+                  "threads": 2,
+                  "wall_ms": 238.0792,
+                  "interval_90": [
+                    217.723,
+                    260.278
+                  ],
+                  "divided_ms": null,
+                  "borrowed_price": false
+                },
+                {
+                  "file": "c00",
+                  "threads": 4,
+                  "wall_ms": 129.4223,
+                  "interval_90": [
+                    119.337,
+                    143.702
+                  ],
+                  "divided_ms": null,
+                  "borrowed_price": false
+                },
+                {
+                  "file": "c00",
+                  "threads": 10,
+                  "wall_ms": 99.331,
+                  "interval_90": [
+                    93.855,
+                    111.75
+                  ],
+                  "divided_ms": 86.4847,
+                  "borrowed_price": false
+                },
+                {
+                  "file": "c00",
+                  "threads": 20,
+                  "wall_ms": 97.0906,
+                  "interval_90": [
+                    94.782,
+                    109.76
+                  ],
+                  "divided_ms": null,
+                  "borrowed_price": false
+                },
+                {
+                  "file": "c03",
+                  "threads": 1,
+                  "wall_ms": 850.5241,
+                  "interval_90": [
+                    740.19,
+                    1000.774
+                  ],
+                  "divided_ms": null,
+                  "borrowed_price": true
+                },
+                {
+                  "file": "c03",
+                  "threads": 2,
+                  "wall_ms": 208.6694,
+                  "interval_90": [
+                    197.052,
+                    219.385
+                  ],
+                  "divided_ms": null,
+                  "borrowed_price": false
+                },
+                {
+                  "file": "c03",
+                  "threads": 4,
+                  "wall_ms": 112.261,
+                  "interval_90": [
+                    108.599,
+                    116.946
+                  ],
+                  "divided_ms": null,
+                  "borrowed_price": false
+                },
+                {
+                  "file": "c03",
+                  "threads": 10,
+                  "wall_ms": 94.7334,
+                  "interval_90": [
+                    92.925,
+                    99.591
+                  ],
+                  "divided_ms": 86.7157,
+                  "borrowed_price": false
+                },
+                {
+                  "file": "c03",
+                  "threads": 20,
+                  "wall_ms": 96.5179,
+                  "interval_90": [
+                    94.66,
+                    101.82
+                  ],
+                  "divided_ms": null,
+                  "borrowed_price": false
+                },
+                {
+                  "file": "c04",
+                  "threads": 1,
+                  "wall_ms": 848.1132,
+                  "interval_90": [
+                    738.096,
+                    997.928
+                  ],
+                  "divided_ms": null,
+                  "borrowed_price": true
+                },
+                {
+                  "file": "c04",
+                  "threads": 2,
+                  "wall_ms": 205.1399,
+                  "interval_90": [
+                    194.007,
+                    216.116
+                  ],
+                  "divided_ms": null,
+                  "borrowed_price": false
+                },
+                {
+                  "file": "c04",
+                  "threads": 4,
+                  "wall_ms": 110.1348,
+                  "interval_90": [
+                    106.9,
+                    114.636
+                  ],
+                  "divided_ms": null,
+                  "borrowed_price": false
+                },
+                {
+                  "file": "c04",
+                  "threads": 10,
+                  "wall_ms": 94.5069,
+                  "interval_90": [
+                    92.256,
+                    97.779
+                  ],
+                  "divided_ms": 86.6442,
+                  "borrowed_price": false
+                },
+                {
+                  "file": "c04",
+                  "threads": 20,
+                  "wall_ms": 96.3185,
+                  "interval_90": [
+                    93.874,
+                    99.428
+                  ],
+                  "divided_ms": null,
+                  "borrowed_price": false
+                }
+              ],
+              "account": {
+                "threads": 10,
+                "file": "x4",
+                "os_threads": 8,
+                "wall_ms": 137.7075,
+                "edge_ms": 3.8443,
+                "roles": {
+                  "scanner": {
+                    "busy_ms": 133.0482,
+                    "waits": {
+                      "finished": 0.8149999999999977
+                    },
+                    "threads": 1
+                  },
+                  "worker": {
+                    "busy_ms": 708.8486,
+                    "waits": {
+                      "no block scanned": 91.9224,
+                      "no block left": 2.4081,
+                      "finished": 0.00010000000000331966
+                    },
+                    "threads": 6
+                  },
+                  "consumer": {
+                    "busy_ms": 14.3712,
+                    "waits": {
+                      "next block": 119.492,
+                      "finished": 0.0
+                    },
+                    "threads": 1
+                  }
+                }
+              }
+            },
+            "memory": {
+              "cells": [
+                {
+                  "file": "c00",
+                  "threads": 1,
+                  "wall_ms": 850.5184,
+                  "interval_90": [
+                    740.19,
+                    1000.759
+                  ],
+                  "divided_ms": null,
+                  "borrowed_price": true
+                },
+                {
+                  "file": "c00",
+                  "threads": 2,
+                  "wall_ms": 234.4617,
+                  "interval_90": [
+                    209.203,
+                    259.711
+                  ],
+                  "divided_ms": null,
+                  "borrowed_price": false
+                },
+                {
+                  "file": "c00",
+                  "threads": 4,
+                  "wall_ms": 129.4223,
+                  "interval_90": [
+                    119.337,
+                    143.702
+                  ],
+                  "divided_ms": null,
+                  "borrowed_price": false
+                },
+                {
+                  "file": "c00",
+                  "threads": 10,
+                  "wall_ms": 83.1164,
+                  "interval_90": [
+                    75.899,
+                    95.506
+                  ],
+                  "divided_ms": 64.8789,
+                  "borrowed_price": false
+                },
+                {
+                  "file": "c00",
+                  "threads": 20,
+                  "wall_ms": 83.1164,
+                  "interval_90": [
+                    75.899,
+                    95.506
+                  ],
+                  "divided_ms": null,
+                  "borrowed_price": false
+                },
+                {
+                  "file": "c03",
+                  "threads": 1,
+                  "wall_ms": 850.5241,
+                  "interval_90": [
+                    740.19,
+                    1000.774
+                  ],
+                  "divided_ms": null,
+                  "borrowed_price": true
+                },
+                {
+                  "file": "c03",
+                  "threads": 2,
+                  "wall_ms": 196.0276,
+                  "interval_90": [
+                    187.5,
+                    209.394
+                  ],
+                  "divided_ms": null,
+                  "borrowed_price": false
+                },
+                {
+                  "file": "c03",
+                  "threads": 4,
+                  "wall_ms": 112.261,
+                  "interval_90": [
+                    108.599,
+                    116.946
+                  ],
+                  "divided_ms": null,
+                  "borrowed_price": false
+                },
+                {
+                  "file": "c03",
+                  "threads": 10,
+                  "wall_ms": 71.4033,
+                  "interval_90": [
+                    67.501,
+                    79.546
+                  ],
+                  "divided_ms": 65.0471,
+                  "borrowed_price": false
+                },
+                {
+                  "file": "c03",
+                  "threads": 20,
+                  "wall_ms": 71.4033,
+                  "interval_90": [
+                    67.501,
+                    79.546
+                  ],
+                  "divided_ms": null,
+                  "borrowed_price": false
+                },
+                {
+                  "file": "c04",
+                  "threads": 1,
+                  "wall_ms": 848.1132,
+                  "interval_90": [
+                    738.096,
+                    997.928
+                  ],
+                  "divided_ms": null,
+                  "borrowed_price": true
+                },
+                {
+                  "file": "c04",
+                  "threads": 2,
+                  "wall_ms": 191.3285,
+                  "interval_90": [
+                    182.499,
+                    203.87
+                  ],
+                  "divided_ms": null,
+                  "borrowed_price": false
+                },
+                {
+                  "file": "c04",
+                  "threads": 4,
+                  "wall_ms": 110.1348,
+                  "interval_90": [
+                    106.9,
+                    114.636
+                  ],
+                  "divided_ms": null,
+                  "borrowed_price": false
+                },
+                {
+                  "file": "c04",
+                  "threads": 10,
+                  "wall_ms": 68.3337,
+                  "interval_90": [
+                    65.516,
+                    73.47
+                  ],
+                  "divided_ms": 64.9667,
+                  "borrowed_price": false
+                },
+                {
+                  "file": "c04",
+                  "threads": 20,
+                  "wall_ms": 68.3337,
+                  "interval_90": [
+                    65.516,
+                    73.47
+                  ],
+                  "divided_ms": null,
+                  "borrowed_price": false
+                }
+              ],
+              "account": {
+                "threads": 10,
+                "file": "x4",
+                "os_threads": 10,
+                "wall_ms": 105.4695,
+                "edge_ms": 5.8057,
+                "roles": {
+                  "worker": {
+                    "busy_ms": 873.51,
+                    "waits": {
+                      "window": 5.0011,
+                      "no block left": 5.3932,
+                      "finished": 0.00010000000001753051
+                    },
+                    "threads": 9
+                  },
+                  "consumer": {
+                    "busy_ms": 98.06540000000001,
+                    "waits": {
+                      "next block": 0.1462,
+                      "finished": 0.0
+                    },
+                    "threads": 1
+                  }
+                }
+              }
+            },
+            "whole": {
+              "cells": [
+                {
+                  "file": "c00",
+                  "threads": 1,
+                  "wall_ms": 850.5046,
+                  "interval_90": [
+                    740.177,
+                    1000.745
+                  ],
+                  "divided_ms": null,
+                  "borrowed_price": true
+                },
+                {
+                  "file": "c00",
+                  "threads": 2,
+                  "wall_ms": 238.0368,
+                  "interval_90": [
+                    217.697,
+                    260.22
+                  ],
+                  "divided_ms": null,
+                  "borrowed_price": false
+                },
+                {
+                  "file": "c00",
+                  "threads": 4,
+                  "wall_ms": 129.3782,
+                  "interval_90": [
+                    119.279,
+                    143.661
+                  ],
+                  "divided_ms": null,
+                  "borrowed_price": false
+                },
+                {
+                  "file": "c00",
+                  "threads": 10,
+                  "wall_ms": 79.8211,
+                  "interval_90": [
+                    71.127,
+                    91.846
+                  ],
+                  "divided_ms": 60.3732,
+                  "borrowed_price": false
+                },
+                {
+                  "file": "c00",
+                  "threads": 20,
+                  "wall_ms": 79.8211,
+                  "interval_90": [
+                    71.127,
+                    91.846
+                  ],
+                  "divided_ms": null,
+                  "borrowed_price": false
+                },
+                {
+                  "file": "c03",
+                  "threads": 1,
+                  "wall_ms": 850.5103,
+                  "interval_90": [
+                    740.176,
+                    1000.76
+                  ],
+                  "divided_ms": null,
+                  "borrowed_price": true
+                },
+                {
+                  "file": "c03",
+                  "threads": 2,
+                  "wall_ms": 208.6553,
+                  "interval_90": [
+                    197.039,
+                    219.37
+                  ],
+                  "divided_ms": null,
+                  "borrowed_price": false
+                },
+                {
+                  "file": "c03",
+                  "threads": 4,
+                  "wall_ms": 112.2462,
+                  "interval_90": [
+                    108.584,
+                    116.93
+                  ],
+                  "divided_ms": null,
+                  "borrowed_price": false
+                },
+                {
+                  "file": "c03",
+                  "threads": 10,
+                  "wall_ms": 68.5043,
+                  "interval_90": [
+                    64.804,
+                    73.083
+                  ],
+                  "divided_ms": 60.6734,
+                  "borrowed_price": false
+                },
+                {
+                  "file": "c03",
+                  "threads": 20,
+                  "wall_ms": 68.5043,
+                  "interval_90": [
+                    64.804,
+                    73.083
+                  ],
+                  "divided_ms": null,
+                  "borrowed_price": false
+                },
+                {
+                  "file": "c04",
+                  "threads": 1,
+                  "wall_ms": 848.0994,
+                  "interval_90": [
+                    738.082,
+                    997.914
+                  ],
+                  "divided_ms": null,
+                  "borrowed_price": true
+                },
+                {
+                  "file": "c04",
+                  "threads": 2,
+                  "wall_ms": 205.1258,
+                  "interval_90": [
+                    193.994,
+                    216.101
+                  ],
+                  "divided_ms": null,
+                  "borrowed_price": false
+                },
+                {
+                  "file": "c04",
+                  "threads": 4,
+                  "wall_ms": 110.1123,
+                  "interval_90": [
+                    106.878,
+                    114.612
+                  ],
+                  "divided_ms": null,
+                  "borrowed_price": false
+                },
+                {
+                  "file": "c04",
+                  "threads": 10,
+                  "wall_ms": 63.2792,
+                  "interval_90": [
+                    61.418,
+                    66.022
+                  ],
+                  "divided_ms": 60.6578,
+                  "borrowed_price": false
+                },
+                {
+                  "file": "c04",
+                  "threads": 20,
+                  "wall_ms": 63.2792,
+                  "interval_90": [
+                    61.418,
+                    66.022
+                  ],
+                  "divided_ms": null,
+                  "borrowed_price": false
+                }
+              ],
+              "account": {
+                "threads": 10,
+                "file": "x4",
+                "os_threads": 10,
+                "wall_ms": 104.592,
+                "edge_ms": 4.0896,
+                "roles": {
+                  "worker": {
+                    "busy_ms": 988.097,
+                    "waits": {
+                      "finished": 3.0860000000000127
+                    },
+                    "threads": 10
+                  }
+                }
+              }
+            }
+          },
+          "uncovered": [
+            {
+              "cost": "Starting and ending a call",
+              "state": "Fitted to two files as 4 to 6 ms a call. What it is made of is unknown."
+            },
+            {
+              "cost": "A block the fast kernel refuses",
+              "state": "Fitted to one file's eleven such blocks. Not measured on its own."
+            },
+            {
+              "cost": "Memory shared between a slow block and its neighbours",
+              "state": "Not in the model."
+            },
+            {
+              "cost": "Copying and fresh memory in decode_parallel below ten threads",
+              "state": "Not in the model."
+            },
+            {
+              "cost": "One requested worker",
+              "state": "Runs an older kernel, whose price is borrowed from an earlier release's run."
+            }
+          ],
+          "score": null
         }
       },
       {
@@ -2181,6 +3095,7 @@
               {
                 "id": "rle1",
                 "label": "Expanding byte runs",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.45590818141152334,
                   0.45590818141152334
@@ -2208,11 +3123,15 @@
                   "fe_bound_pct": 15.974273569166034,
                   "bad_spec_pct": 5.172179223636136,
                   "be_bound_pct": 41.73075639829884
-                }
+                },
+                "counter_source": "physical perf samples on x1",
+                "kernel_ns_per_output_byte": 0.1712552273360987,
+                "work_count": 209700196
               },
               {
                 "id": "rank_front",
                 "label": "Move-to-front, zero runs and ranks",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   2.869412487339783,
                   2.869412487339783
@@ -2240,11 +3159,15 @@
                   "fe_bound_pct": 1.9441542798973026,
                   "bad_spec_pct": 6.46977004120627,
                   "be_bound_pct": 16.77763967115159
-                }
+                },
+                "counter_source": "physical perf samples on x1",
+                "kernel_ns_per_output_byte": 0.000492679019954254,
+                "work_count": 16327418
               },
               {
                 "id": "huffman_scan",
                 "label": "Huffman codes",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   1.5766703384483245,
                   1.5766703384483245
@@ -2272,11 +3195,15 @@
                   "fe_bound_pct": 5.110244841386841,
                   "bad_spec_pct": 12.801992136613134,
                   "be_bound_pct": 33.998841900623674
-                }
+                },
+                "counter_source": "physical perf samples on x1",
+                "kernel_ns_per_output_byte": 4.926790199542541e-05,
+                "work_count": 24978868
               },
               {
                 "id": "spelling",
                 "label": "Spelling the output",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   1.8653942221398783,
                   1.8653942221398783
@@ -2304,11 +3231,15 @@
                   "fe_bound_pct": 2.327316972642529,
                   "bad_spec_pct": 37.39493430503297,
                   "be_bound_pct": 9.669275669802897
-                }
+                },
+                "counter_source": "physical perf samples on x1",
+                "kernel_ns_per_output_byte": 4.926790199542541e-05,
+                "work_count": 26576374
               },
               {
                 "id": "induction",
                 "label": "Induction",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   1.5739928731397084,
                   1.5739928731397084
@@ -2336,11 +3267,15 @@
                   "fe_bound_pct": 4.114224749214796,
                   "bad_spec_pct": 34.0106212760645,
                   "be_bound_pct": 11.871293726065153
-                }
+                },
+                "counter_source": "physical perf samples on x1",
+                "kernel_ns_per_output_byte": 0.0002956074119725524,
+                "work_count": 755019
               },
               {
                 "id": "chase_or_walk",
                 "label": "Following the text",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   1.1795254020649557,
                   1.1795254020649557
@@ -2368,11 +3303,15 @@
                   "fe_bound_pct": 1.664657635450538,
                   "bad_spec_pct": 3.4343122006194986,
                   "be_bound_pct": 52.26892901486061
-                }
+                },
+                "counter_source": "physical perf samples on x1",
+                "kernel_ns_per_output_byte": 0.0,
+                "work_count": 26576374
               },
               {
                 "id": "wiring",
                 "label": "Wiring the output edges",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.7524096782436961,
                   0.7524096782436961
@@ -2400,11 +3339,15 @@
                   "fe_bound_pct": 4.788479423377815,
                   "bad_spec_pct": 26.372035545682543,
                   "be_bound_pct": 15.560580585077266
-                }
+                },
+                "counter_source": "physical perf samples on x1",
+                "kernel_ns_per_output_byte": 0.0,
+                "work_count": 26576374
               },
               {
                 "id": "crc",
                 "label": "Checksum",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.4847797233341642,
                   0.4847797233341642
@@ -2432,11 +3375,15 @@
                   "fe_bound_pct": 0.6102797004834257,
                   "bad_spec_pct": 3.828578067729496,
                   "be_bound_pct": 47.81659225448735
-                }
+                },
+                "counter_source": "physical perf samples on x1",
+                "kernel_ns_per_output_byte": 0.0,
+                "work_count": 209700196
               },
               {
                 "id": "other_overhead",
                 "label": "Everything else in the decoder",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.0033887474287339243,
                   0.0033887474287339243
@@ -2464,11 +3411,15 @@
                   "fe_bound_pct": 3.681816203055271,
                   "bad_spec_pct": 0.974055557598676,
                   "be_bound_pct": 78.42484213152548
-                }
+                },
+                "counter_source": "physical perf samples on x1",
+                "kernel_ns_per_output_byte": 0.001576572863853613,
+                "work_count": 209700196
               },
               {
                 "id": "pass1",
                 "label": "First pass over the runs",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.04929568592296404,
                   0.04929568592296404
@@ -2496,11 +3447,15 @@
                   "fe_bound_pct": 19.792685453440406,
                   "bad_spec_pct": 14.968496859246514,
                   "be_bound_pct": 29.694175532224598
-                }
+                },
+                "counter_source": "physical perf samples on x1",
+                "kernel_ns_per_output_byte": 0.002759002511743822,
+                "work_count": 16327418
               },
               {
                 "id": "mtf_rle2",
                 "label": "Move-to-front and zero runs",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.05314872476323294,
                   0.05314872476323294
@@ -2528,11 +3483,15 @@
                   "fe_bound_pct": 9.467801583967166,
                   "bad_spec_pct": 29.691796098424213,
                   "be_bound_pct": 4.960938792041447
-                }
+                },
+                "counter_source": "physical perf samples on x1",
+                "kernel_ns_per_output_byte": 4.926790199542541e-05,
+                "work_count": 16327418
               },
               {
                 "id": "libc",
                 "label": "C library, caller unknown",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.9189310533596259,
                   0.9189310533596259
@@ -2545,6 +3504,7 @@
               {
                 "id": "fallback_bwt",
                 "label": "Fallback inversion",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.0011667514130506583,
                   0.0011667514130506583
@@ -2572,11 +3532,15 @@
                   "fe_bound_pct": 22.846827337343033,
                   "bad_spec_pct": 28.3641514599822,
                   "be_bound_pct": 31.218878104707535
-                }
+                },
+                "counter_source": "physical perf samples on x1",
+                "kernel_ns_per_output_byte": 0.0,
+                "work_count": 209700196
               },
               {
                 "id": "joined_front",
                 "label": "Huffman codes and ranks in one loop",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   9.537425515806385e-09,
                   9.537425515806385e-09
@@ -2631,6 +3595,7 @@
               {
                 "id": "spelling",
                 "label": "Spelling the output",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   1.880979534229906,
                   1.8809796105293102
@@ -2658,11 +3623,15 @@
                   "fe_bound_pct": 10.347355472982404,
                   "bad_spec_pct": 13.435717137855752,
                   "be_bound_pct": 46.117598622259806
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 0.25916230202971513,
+                "work_count": 106305496
               },
               {
                 "id": "joined_front",
                 "label": "Huffman codes and ranks in one loop",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   1.7570389013847179,
                   1.7570389013847179
@@ -2690,11 +3659,15 @@
                   "fe_bound_pct": 4.04033514469029,
                   "bad_spec_pct": 13.177767656748674,
                   "be_bound_pct": 33.54209876075003
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 0.0008367936397824656,
+                "work_count": 99915472
               },
               {
                 "id": "chase_or_walk",
                 "label": "Following the text",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   1.1611312275549805,
                   1.161131942861894
@@ -2722,11 +3695,15 @@
                   "fe_bound_pct": 1.7807448687764553,
                   "bad_spec_pct": 3.7595439783940225,
                   "be_bound_pct": 61.10674282277348
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 0.0032821808783700603,
+                "work_count": 106305496
               },
               {
                 "id": "induction",
                 "label": "Induction",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   1.4478750034167827,
                   1.4478751846278675
@@ -2754,11 +3731,15 @@
                   "fe_bound_pct": 4.196691055945079,
                   "bad_spec_pct": 28.867437079452905,
                   "be_bound_pct": 22.301498159432033
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 0.0009992778416819737,
+                "work_count": 3020076
               },
               {
                 "id": "wiring",
                 "label": "Wiring the output edges",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.8597282331581607,
                   0.8597290581454679
@@ -2786,11 +3767,15 @@
                   "fe_bound_pct": 3.7185200741723703,
                   "bad_spec_pct": 21.463294152868475,
                   "be_bound_pct": 41.08051117421234
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 4.062105047487697e-05,
+                "work_count": 106305496
               },
               {
                 "id": "crc",
                 "label": "Checksum",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.49266389336135863,
                   0.49266389336135863
@@ -2818,11 +3803,15 @@
                   "fe_bound_pct": 2.4991498749995804,
                   "bad_spec_pct": 1.578129659118018,
                   "be_bound_pct": 43.34474554096411
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 8.124210094975395e-06,
+                "work_count": 838800784
               },
               {
                 "id": "rank_front",
                 "label": "Move-to-front, zero runs and ranks",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.5036752278476649,
                   0.5036752278476649
@@ -2850,11 +3839,15 @@
                   "fe_bound_pct": 6.664718367505236,
                   "bad_spec_pct": 5.718887732160175,
                   "be_bound_pct": 30.46306230820033
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 0.0018441956915594146,
+                "work_count": 65309672
               },
               {
                 "id": "magic_scan",
                 "label": "Finding blocks",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.04438844205944376,
                   0.04438844205944376
@@ -2882,11 +3875,15 @@
                   "fe_bound_pct": 5.520668698172174,
                   "bad_spec_pct": 1.8356964160374614,
                   "be_bound_pct": 78.03137925991213
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 3.249684037990158e-05,
+                "work_count": 47419732
               },
               {
                 "id": "pass1",
                 "label": "First pass over the runs",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.05781872993576029,
                   0.05782132888421335
@@ -2914,11 +3911,15 @@
                   "fe_bound_pct": 16.727629066267227,
                   "bad_spec_pct": 7.47123438410645,
                   "be_bound_pct": 47.064243895583104
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 0.0073117890854778565,
+                "work_count": 65309672
               },
               {
                 "id": "rle1",
                 "label": "Expanding byte runs",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.05298504823524342,
                   0.052985062541381696
@@ -2946,11 +3947,15 @@
                   "fe_bound_pct": 12.185552928055744,
                   "bad_spec_pct": 30.39473310514754,
                   "be_bound_pct": 36.10197939963784
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 0.0023885177679227663,
+                "work_count": 838800784
               },
               {
                 "id": "huffman_scan",
                 "label": "Huffman codes",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.10177763019353592,
                   0.10187788761055808
@@ -2978,11 +3983,15 @@
                   "fe_bound_pct": 14.463386080963645,
                   "bad_spec_pct": 9.49598533102155,
                   "be_bound_pct": 49.5379716131097
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 0.0003168441937040405,
+                "work_count": 99915472
               },
               {
                 "id": "other_overhead",
                 "label": "Everything else in the decoder",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.015287677651956034,
                   0.015332298497231734
@@ -3010,11 +4019,15 @@
                   "fe_bound_pct": 26.77847065826561,
                   "bad_spec_pct": 8.54522378940507,
                   "be_bound_pct": 38.86590170171198
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 0.0026159956505820777,
+                "work_count": 838800784
               },
               {
                 "id": "mtf_rle2",
                 "label": "Move-to-front and zero runs",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.02961394466221672,
                   0.029615637555245777
@@ -3042,11 +4055,15 @@
                   "fe_bound_pct": 12.79099181459703,
                   "bad_spec_pct": 4.300514052643558,
                   "be_bound_pct": 26.05868358817429
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 0.00025997472303921265,
+                "work_count": 65309672
               },
               {
                 "id": "libc",
                 "label": "C library, caller unknown",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.10840394255043996,
                   0.10990345950844986
@@ -3074,11 +4091,15 @@
                   "fe_bound_pct": 36.279817347030196,
                   "bad_spec_pct": 0.7690242673008281,
                   "be_bound_pct": 35.93637995439548
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 0.0014136125565257188,
+                "work_count": 838800784
               },
               {
                 "id": "fallback_bwt",
                 "label": "Fallback inversion",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.0010818587885344656,
                   0.0010819160130875606
@@ -3106,7 +4127,10 @@
                   "fe_bound_pct": 27.53551441491599,
                   "bad_spec_pct": 16.137358262485044,
                   "be_bound_pct": 42.01552425811293
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 8.124210094975395e-06,
+                "work_count": 838800784
               }
             ],
             "wall_ms": 107.07456350000001,
@@ -3153,6 +4177,7 @@
               {
                 "id": "rank_front",
                 "label": "Move-to-front, zero runs and ranks",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   2.869415739601884,
                   2.869415858819703
@@ -3180,11 +4205,15 @@
                   "fe_bound_pct": 2.118030484624408,
                   "bad_spec_pct": 14.682818798673486,
                   "be_bound_pct": 10.258893768220764
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 0.000426758831655907,
+                "work_count": 65309672
               },
               {
                 "id": "chase_or_walk",
                 "label": "Following the text",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   1.1845724312055483,
                   1.1845724312055483
@@ -3212,11 +4241,15 @@
                   "fe_bound_pct": 1.481738373494003,
                   "bad_spec_pct": 4.833448829551566,
                   "be_bound_pct": 58.10141667093841
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 1.6413801217534884e-05,
+                "work_count": 106305496
               },
               {
                 "id": "spelling",
                 "label": "Spelling the output",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   1.8734154306655966,
                   1.8734154306655966
@@ -3244,11 +4277,15 @@
                   "fe_bound_pct": 2.9495729103640773,
                   "bad_spec_pct": 31.834304238837714,
                   "be_bound_pct": 16.268415052675355
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 3.282760243506977e-05,
+                "work_count": 106305496
               },
               {
                 "id": "huffman_scan",
                 "label": "Huffman codes",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   1.5766921314656281,
                   1.5766921314656281
@@ -3276,11 +4313,15 @@
                   "fe_bound_pct": 4.566821985741939,
                   "bad_spec_pct": 14.027679681026148,
                   "be_bound_pct": 32.741139790177655
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 0.0003036553225243954,
+                "work_count": 99915472
               },
               {
                 "id": "induction",
                 "label": "Induction",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   1.5739979756623594,
                   1.5739979756623594
@@ -3308,11 +4349,15 @@
                   "fe_bound_pct": 3.8004083129657356,
                   "bad_spec_pct": 33.613195475129594,
                   "be_bound_pct": 14.050378566213128
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 0.00015593111156658143,
+                "work_count": 3020076
               },
               {
                 "id": "wiring",
                 "label": "Wiring the output edges",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.7524098117676533,
                   0.7524098117676533
@@ -3340,11 +4385,15 @@
                   "fe_bound_pct": 4.273086105647299,
                   "bad_spec_pct": 29.427105355253126,
                   "be_bound_pct": 17.056096681916404
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 0.0,
+                "work_count": 106305496
               },
               {
                 "id": "crc",
                 "label": "Checksum",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.7697805251455273,
                   0.7697805251455273
@@ -3372,11 +4421,15 @@
                   "fe_bound_pct": 3.1595072433157636,
                   "bad_spec_pct": 8.100696527814108,
                   "be_bound_pct": 18.35361542320172
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 8.206900608767442e-06,
+                "work_count": 838800784
               },
               {
                 "id": "other_overhead",
                 "label": "Everything else in the decoder",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.005643661868584997,
                   0.005654496383970952
@@ -3404,11 +4457,45 @@
                   "fe_bound_pct": 26.172971994410254,
                   "bad_spec_pct": 5.713062797543585,
                   "be_bound_pct": 49.37505354407297
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 0.008453107627030465,
+                "work_count": 838800784
+              },
+              {
+                "id": "driver",
+                "label": "Reader consumption in driver",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": null,
+                "l1_misses_per_kb": null,
+                "cpu_ms": 13.912472377650147,
+                "cpu_ms_interval": [
+                  13.547684124243407,
+                  14.311734115504786
+                ],
+                "kernel_ms": 0.0,
+                "share_pct": 1.6415146444874025,
+                "ns_per_unit": 0.016586146130319005,
+                "unit": "output byte",
+                "counters": {
+                  "cycles": 64280640.166666664,
+                  "instructions": 32771906.972222224,
+                  "ipc": 0.5098254604691446,
+                  "branch_misses": 2353.3333333333335,
+                  "branch_miss_pct": 0.1349037905242221,
+                  "retiring_pct": 12.469981624380992,
+                  "fe_bound_pct": 0.9457663741758179,
+                  "bad_spec_pct": -0.10659162214042947,
+                  "be_bound_pct": 86.69084362358362
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 0.0,
+                "work_count": 838800784
               },
               {
                 "id": "pass1",
                 "label": "First pass over the runs",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.0502278118996131,
                   0.050228007416836175
@@ -3436,11 +4523,15 @@
                   "fe_bound_pct": 13.941338999455564,
                   "bad_spec_pct": 7.706445957993631,
                   "be_bound_pct": 39.648667371367516
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 0.0013869662028816979,
+                "work_count": 65309672
               },
               {
                 "id": "mtf_rle2",
                 "label": "Move-to-front and zero runs",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.05315576815197636,
                   0.05315587306365703
@@ -3468,11 +4559,15 @@
                   "fe_bound_pct": 12.342016006017031,
                   "bad_spec_pct": 8.884298417254637,
                   "be_bound_pct": 22.96465478568293
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 4.924140365260466e-05,
+                "work_count": 65309672
               },
               {
                 "id": "rle1",
                 "label": "Expanding byte runs",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.06879041257548467,
                   0.06879047456875052
@@ -3500,11 +4595,15 @@
                   "fe_bound_pct": 15.366847338300623,
                   "bad_spec_pct": 19.989612720508283,
                   "be_bound_pct": 3.8946524136757423
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 8.206900608767442e-06,
+                "work_count": 838800784
               },
               {
                 "id": "libc",
                 "label": "C library, caller unknown",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.23363581882393664,
                   0.23669943064812396
@@ -3532,11 +4631,15 @@
                   "fe_bound_pct": 31.023050735198705,
                   "bad_spec_pct": 6.648771803678059,
                   "be_bound_pct": 36.067787607255184
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 0.0008863452657468839,
+                "work_count": 838800784
               },
               {
                 "id": "fallback_bwt",
                 "label": "Fallback inversion",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.0011032369278281458,
                   0.0011033513769343353
@@ -3564,11 +4667,15 @@
                   "fe_bound_pct": 46.10657773623493,
                   "bad_spec_pct": 5.548954335384093,
                   "be_bound_pct": 20.74260033105516
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 0.0,
+                "work_count": 838800784
               },
               {
                 "id": "magic_scan",
                 "label": "Finding blocks",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   1.5259880825290217e-07,
                   1.5259880825290217e-07
@@ -3581,6 +4688,7 @@
               {
                 "id": "joined_front",
                 "label": "Huffman codes and ranks in one loop",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   9.537425515806385e-09,
                   9.537425515806385e-09
@@ -3635,6 +4743,7 @@
               {
                 "id": "rank_front",
                 "label": "Move-to-front, zero runs and ranks",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   2.8724263567211925,
                   2.872426385333469
@@ -3662,11 +4771,15 @@
                   "fe_bound_pct": 2.2558187527505975,
                   "bad_spec_pct": 12.360287249501942,
                   "be_bound_pct": 16.632325555564204
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 0.0036708700441021353,
+                "work_count": 65309672
               },
               {
                 "id": "spelling",
                 "label": "Spelling the output",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   1.8734154306655966,
                   1.8734154306655966
@@ -3694,11 +4807,15 @@
                   "fe_bound_pct": 2.4489875928630167,
                   "bad_spec_pct": 23.74204931457551,
                   "be_bound_pct": 35.71491232098135
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 7.92844501965904e-05,
+                "work_count": 106305496
               },
               {
                 "id": "chase_or_walk",
                 "label": "Following the text",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   1.1845745437453001,
                   1.1845745437453001
@@ -3726,11 +4843,15 @@
                   "fe_bound_pct": 1.5628814081314728,
                   "bad_spec_pct": 3.6803461515395313,
                   "be_bound_pct": 61.10379760517127
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 0.00011892667529488558,
+                "work_count": 106305496
               },
               {
                 "id": "huffman_scan",
                 "label": "Huffman codes",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   1.576446995786308,
                   1.5764472962152118
@@ -3758,11 +4879,15 @@
                   "fe_bound_pct": 5.015933817983521,
                   "bad_spec_pct": 13.292762835021064,
                   "be_bound_pct": 37.572547045577
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 0.0003092093557667025,
+                "work_count": 99915472
               },
               {
                 "id": "induction",
                 "label": "Induction",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   1.5740018383196934,
                   1.5740019003129593
@@ -3790,11 +4915,15 @@
                   "fe_bound_pct": 3.7027446122290355,
                   "bad_spec_pct": 28.77926310258929,
                   "be_bound_pct": 21.634577352128737
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 0.0006104902665137461,
+                "work_count": 3020076
               },
               {
                 "id": "wiring",
                 "label": "Wiring the output edges",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.752410231414376,
                   0.7524104221628863
@@ -3822,11 +4951,45 @@
                   "fe_bound_pct": 3.087815199232073,
                   "bad_spec_pct": 21.140224161379567,
                   "be_bound_pct": 41.36645681567047
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 8.721289521624943e-05,
+                "work_count": 106305496
+              },
+              {
+                "id": "driver",
+                "label": "Reader consumption in driver",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": null,
+                "l1_misses_per_kb": null,
+                "cpu_ms": 50.38332356620944,
+                "cpu_ms_interval": [
+                  48.96358362015065,
+                  51.542644204632396
+                ],
+                "kernel_ms": 0.026601543593563585,
+                "share_pct": 5.1622750533194335,
+                "ns_per_unit": 0.06003418568885825,
+                "unit": "output byte",
+                "counters": {
+                  "cycles": 281095285.8888889,
+                  "instructions": 31612357.777777776,
+                  "ipc": 0.11246135870906594,
+                  "branch_misses": 3377.1388888888887,
+                  "branch_miss_pct": 0.20641715110442777,
+                  "retiring_pct": 2.8053298052811737,
+                  "fe_bound_pct": 0.3955506977346603,
+                  "bad_spec_pct": 0.38165248217334297,
+                  "be_bound_pct": 96.41746701481082
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 3.171378007863615e-05,
+                "work_count": 838800784
               },
               {
                 "id": "crc",
                 "label": "Checksum",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.7697805251455273,
                   0.7697805251455273
@@ -3854,11 +5017,15 @@
                   "fe_bound_pct": 3.144578915014772,
                   "bad_spec_pct": 4.137537713283162,
                   "be_bound_pct": 24.4087518883307
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 2.378533505897712e-05,
+                "work_count": 838800784
               },
               {
                 "id": "magic_scan",
                 "label": "Finding blocks",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.0443851754912046,
                   0.0443940452969343
@@ -3886,11 +5053,15 @@
                   "fe_bound_pct": 4.847206118468734,
                   "bad_spec_pct": 0.9748949670255376,
                   "be_bound_pct": 80.15294598017981
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 0.0,
+                "work_count": 47419732
               },
               {
                 "id": "pass1",
                 "label": "First pass over the runs",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.05281506746898797,
                   0.05281513423096657
@@ -3918,11 +5089,15 @@
                   "fe_bound_pct": 13.11644134287146,
                   "bad_spec_pct": 1.8578589348920163,
                   "be_bound_pct": 55.943282005880576
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 0.006231757785452004,
+                "work_count": 65309672
               },
               {
                 "id": "other_overhead",
                 "label": "Everything else in the decoder",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.005054482638633299,
                   0.00508240822054358
@@ -3950,11 +5125,15 @@
                   "fe_bound_pct": 20.74680420805293,
                   "bad_spec_pct": 4.153796214143123,
                   "be_bound_pct": 50.449978054767065
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 0.00881643086186085,
+                "work_count": 838800784
               },
               {
                 "id": "rle1",
                 "label": "Expanding byte runs",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.06879133293704695,
                   0.06879139493031279
@@ -3982,11 +5161,15 @@
                   "fe_bound_pct": 13.844175635122117,
                   "bad_spec_pct": 20.277163821379734,
                   "be_bound_pct": 8.515074043067845
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 0.0,
+                "work_count": 838800784
               },
               {
                 "id": "mtf_rle2",
                 "label": "Move-to-front and zero runs",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.053161075729275906,
                   0.05316124263422243
@@ -4014,11 +5197,15 @@
                   "fe_bound_pct": 11.097831833917002,
                   "bad_spec_pct": 12.335257741698205,
                   "be_bound_pct": 20.314061026515283
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 0.00015064045537352172,
+                "work_count": 65309672
               },
               {
                 "id": "libc",
                 "label": "C library, caller unknown",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.28539457349863423,
                   0.28773260183314275
@@ -4046,11 +5233,15 @@
                   "fe_bound_pct": 29.843220961805876,
                   "bad_spec_pct": 3.5914628902114742,
                   "be_bound_pct": 40.224590327391425
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 0.0016808303441677162,
+                "work_count": 838800784
               },
               {
                 "id": "fallback_bwt",
                 "label": "Fallback inversion",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   0.001105544984802971,
                   0.0011058072640046555
@@ -4078,11 +5269,15 @@
                   "fe_bound_pct": 27.570425051591247,
                   "bad_spec_pct": 19.42071303703502,
                   "be_bound_pct": 44.14110804513912
-                }
+                },
+                "counter_source": "physical perf samples on x4",
+                "kernel_ns_per_output_byte": 0.0,
+                "work_count": 838800784
               },
               {
                 "id": "joined_front",
                 "label": "Huffman codes and ranks in one loop",
+                "work_source": "Callgrind x1, simulated caches",
                 "instructions_per_byte": [
                   9.537425515806385e-09,
                   9.537425515806385e-09
@@ -4289,6 +5484,7 @@
         "held_out": {
           "validation_class": "held_out_evaluation",
           "mean_abs_error_pct": 8.250189449550408,
+          "bias_pct": -8.14089394387737,
           "worst_abs_error_pct": 19.177464601856432,
           "by_bytes_mean_abs_error_pct": 39.062120340859764
         }
@@ -7304,9 +8500,13 @@
   "provenance": {
     "target_ref": "HEAD",
     "target_version": "0.5.42",
-    "target_commit": "b471b15ef77c95ddd021afbcf735f221097c30cf",
+    "target_commit": "1a5d8f90a54f86c4bf50e14f4fd57df1d4daace6",
     "target_fingerprint": "52999102dbf66d120b494994c177107b504a709603f2871c2fcb4edb06e10bb8",
     "cost_map_profile_release": "0.5.35",
+    "predictive_account": {
+      "status": "unavailable",
+      "reason": "HEAD: decoder or build differs from v0.5.42"
+    },
     "cost_map_profile_commit": "de62367f42d7912b58bc93cbffe32e556aa2a11a",
     "cost_map_rule": "A price applies to a ref when, between valid_at and that ref, none of its files differ and the build configuration (the default feature closure, [dependencies] and [profile] in Cargo.toml) is the same. valid_at is the last commit whose diff against the measurement was inspected. status current: applies to the release. stale: a shipped kernel postdates it. provisional: modeled, derived or measured on another machine or cell. Run `plan.py provenance [--ref REF]`; on INVALIDATED, re-inspect the diff and either move valid_at (instrumentation, comments, other architectures) or mark the price stale. The file lists are the paths known to matter, not a proof: a release still needs the list reviewed.",
     "summary_counts": {
@@ -7332,11 +8532,13 @@
           "huffman_scan"
         ],
         "registered_status": "current",
+        "migration": null,
         "live_state": "INVALIDATED",
         "effective_status": "invalidated",
         "measured_at": "3271d52f660922c0d5d08856b407fa67e069f665",
         "valid_at": "de62367f42d7912b58bc93cbffe32e556aa2a11a",
         "changed": [
+          "Cargo.lock",
           "Cargo.toml default features"
         ],
         "source": "stage-counters-i9",
@@ -7348,11 +8550,13 @@
           "mtf_rle2"
         ],
         "registered_status": "current",
+        "migration": null,
         "live_state": "INVALIDATED",
         "effective_status": "invalidated",
         "measured_at": "3271d52f660922c0d5d08856b407fa67e069f665",
         "valid_at": "de62367f42d7912b58bc93cbffe32e556aa2a11a",
         "changed": [
+          "Cargo.lock",
           "src/runs.rs",
           "Cargo.toml default features"
         ],
@@ -7367,11 +8571,13 @@
           "fallback_bwt"
         ],
         "registered_status": "current",
+        "migration": null,
         "live_state": "INVALIDATED",
         "effective_status": "invalidated",
         "measured_at": "3271d52f660922c0d5d08856b407fa67e069f665",
         "valid_at": "de62367f42d7912b58bc93cbffe32e556aa2a11a",
         "changed": [
+          "Cargo.lock",
           "src/bwt.rs",
           "src/open/interval_rle.rs",
           "src/rle.rs",
@@ -7389,11 +8595,13 @@
           "elim_seal"
         ],
         "registered_status": "stale",
+        "migration": null,
         "live_state": "INVALIDATED",
         "effective_status": "invalidated",
         "measured_at": "3271d52f660922c0d5d08856b407fa67e069f665",
         "valid_at": "3271d52f660922c0d5d08856b407fa67e069f665",
         "changed": [
+          "Cargo.lock",
           "src/open.rs",
           "src/open/endpoint.rs",
           "src/open/endpoint/out_scratch_flat.rs",
@@ -7412,11 +8620,13 @@
           "spell_settle"
         ],
         "registered_status": "stale",
+        "migration": null,
         "live_state": "INVALIDATED",
         "effective_status": "invalidated",
         "measured_at": "3271d52f660922c0d5d08856b407fa67e069f665",
         "valid_at": "3271d52f660922c0d5d08856b407fa67e069f665",
         "changed": [
+          "Cargo.lock",
           "src/crc.rs",
           "src/open/out_tail_tour.rs",
           "src/open/out_tail_tour/program.rs",
@@ -7432,11 +8642,13 @@
           "magic_scan"
         ],
         "registered_status": "stale",
+        "migration": null,
         "live_state": "INVALIDATED",
         "effective_status": "invalidated",
         "measured_at": "3271d52f660922c0d5d08856b407fa67e069f665",
         "valid_at": "3271d52f660922c0d5d08856b407fa67e069f665",
         "changed": [
+          "Cargo.lock",
           "src/magic_avx2.rs",
           "src/placed/contiguous.rs",
           "src/placed/contiguous/budget.rs",
@@ -7455,11 +8667,13 @@
           "other_overhead"
         ],
         "registered_status": "stale",
+        "migration": null,
         "live_state": "INVALIDATED",
         "effective_status": "invalidated",
         "measured_at": "3271d52f660922c0d5d08856b407fa67e069f665",
         "valid_at": "3271d52f660922c0d5d08856b407fa67e069f665",
         "changed": [
+          "Cargo.lock",
           "src/lib.rs",
           "src/parallel.rs",
           "src/placed/contiguous.rs",
@@ -7478,11 +8692,13 @@
         "price": "par_fused stage table",
         "stages": [],
         "registered_status": "stale",
+        "migration": null,
         "live_state": "INVALIDATED",
         "effective_status": "invalidated",
         "measured_at": "a736fc3105f045d0b902542cc90d775846b7c2d4",
         "valid_at": "a736fc3105f045d0b902542cc90d775846b7c2d4",
         "changed": [
+          "Cargo.lock",
           "src/open.rs",
           "src/open/checks.rs",
           "src/open/direct_spell_tests.rs",
@@ -7508,11 +8724,13 @@
           "wiring"
         ],
         "registered_status": "provisional",
+        "migration": null,
         "live_state": "INVALIDATED",
         "effective_status": "invalidated",
         "measured_at": "3271d52f660922c0d5d08856b407fa67e069f665",
         "valid_at": "de62367f42d7912b58bc93cbffe32e556aa2a11a",
         "changed": [
+          "Cargo.lock",
           "src/open.rs",
           "src/open/outq.rs",
           "Cargo.toml default features"
@@ -7524,11 +8742,13 @@
         "price": "wiring band_ns",
         "stages": [],
         "registered_status": "provisional",
+        "migration": null,
         "live_state": "INVALIDATED",
         "effective_status": "invalidated",
         "measured_at": "de62367f42d7912b58bc93cbffe32e556aa2a11a",
         "valid_at": "de62367f42d7912b58bc93cbffe32e556aa2a11a",
         "changed": [
+          "Cargo.lock",
           "src/open.rs",
           "src/open/outq.rs",
           "Cargo.toml default features"
@@ -7540,11 +8760,13 @@
         "price": "long_visit ns (1 thread)",
         "stages": [],
         "registered_status": "current",
+        "migration": null,
         "live_state": "INVALIDATED",
         "effective_status": "invalidated",
         "measured_at": "cacf92d0f0f8b01cd61986ff51316390c0f94bb8",
         "valid_at": "de62367f42d7912b58bc93cbffe32e556aa2a11a",
         "changed": [
+          "Cargo.lock",
           "src/open/out_tail_tour.rs",
           "src/open/out_tail_tour/program.rs",
           "src/open/out_tail_tour/program/checks.rs",
@@ -7557,11 +8779,13 @@
         "price": "long_visit ns (10 threads)",
         "stages": [],
         "registered_status": "provisional",
+        "migration": null,
         "live_state": "INVALIDATED",
         "effective_status": "invalidated",
         "measured_at": "cacf92d0f0f8b01cd61986ff51316390c0f94bb8",
         "valid_at": "de62367f42d7912b58bc93cbffe32e556aa2a11a",
         "changed": [
+          "Cargo.lock",
           "src/open/out_tail_tour.rs",
           "src/open/out_tail_tour/program.rs",
           "src/open/out_tail_tour/program/checks.rs",
@@ -7574,11 +8798,13 @@
         "price": "first_touch per page",
         "stages": [],
         "registered_status": "provisional",
+        "migration": null,
         "live_state": "INVALIDATED",
         "effective_status": "invalidated",
         "measured_at": "cacf92d0f0f8b01cd61986ff51316390c0f94bb8",
         "valid_at": "de62367f42d7912b58bc93cbffe32e556aa2a11a",
         "changed": [
+          "Cargo.lock",
           "src/lib.rs",
           "src/placed/contiguous.rs",
           "src/placed/contiguous/budget.rs",
@@ -7594,11 +8820,13 @@
         "price": "first_touch matched (single worker, ten workers, co-running increment, residual)",
         "stages": [],
         "registered_status": "provisional",
+        "migration": null,
         "live_state": "INVALIDATED",
         "effective_status": "invalidated",
         "measured_at": "4ec4a8a9d54f55b70a46588425b4cca259a730f9",
         "valid_at": "de62367f42d7912b58bc93cbffe32e556aa2a11a",
         "changed": [
+          "Cargo.lock",
           "src/lib.rs",
           "src/placed/contiguous.rs",
           "src/placed/contiguous/budget.rs",
@@ -7614,11 +8842,13 @@
         "price": "stream workers (6)",
         "stages": [],
         "registered_status": "current",
+        "migration": null,
         "live_state": "INVALIDATED",
         "effective_status": "invalidated",
         "measured_at": "de62367f42d7912b58bc93cbffe32e556aa2a11a",
         "valid_at": "de62367f42d7912b58bc93cbffe32e556aa2a11a",
         "changed": [
+          "Cargo.lock",
           "src/parallel.rs",
           "Cargo.toml default features"
         ],
@@ -7629,11 +8859,13 @@
         "price": "output release inside the timer",
         "stages": [],
         "registered_status": "current",
+        "migration": null,
         "live_state": "INVALIDATED",
         "effective_status": "invalidated",
         "measured_at": "3271d52f660922c0d5d08856b407fa67e069f665",
         "valid_at": "de62367f42d7912b58bc93cbffe32e556aa2a11a",
         "changed": [
+          "Cargo.lock",
           "Cargo.toml default features"
         ],
         "source": "stage-counters-i9 harness",
@@ -7643,11 +8875,13 @@
         "price": "tail factors (decode_parallel, par_fused)",
         "stages": [],
         "registered_status": "provisional",
+        "migration": null,
         "live_state": "INVALIDATED",
         "effective_status": "invalidated",
         "measured_at": "a736fc3105f045d0b902542cc90d775846b7c2d4",
         "valid_at": "de62367f42d7912b58bc93cbffe32e556aa2a11a",
         "changed": [
+          "Cargo.lock",
           "src/lib.rs",
           "src/placed/contiguous.rs",
           "src/placed/contiguous/budget.rs",
@@ -7677,10 +8911,10 @@
     "missing_coverage": [
       {
         "id": "current_release_unpriced",
-        "scope": "v0.5.42 (b471b15e)",
-        "missing_item": "Calibrated i9 stage prices for v0.5.42",
+        "scope": "v0.5.42 (1a5d8f90)",
+        "missing_item": "Marginal operation prices for v0.5.42",
         "status": "unpriced",
-        "reason": "Latest calibrated cost-map profile is v0.5.35 (de62367f); 17 of 17 registered prices are INVALIDATED against HEAD and 0 could not be checked.",
+        "reason": "Legacy cost-map register is v0.5.35 (de62367f); 17 of 17 registered prices are INVALIDATED against HEAD and 0 could not be checked.",
         "source": "research/cost-map/price-provenance.json"
       },
       {
@@ -7693,15 +8927,15 @@
       },
       {
         "id": "wiring_i9_stage_price",
-        "scope": "i9-10900K \u00b7 wiring stage (0.5.35+)",
-        "missing_item": "Per-stage i9 price for shipped branchless wiring",
+        "scope": "i9-10900K \u00b7 historical wiring (0.5.35)",
+        "missing_item": "0.5.35 branchless wiring and marginal band cost",
         "status": "unmeasured",
-        "reason": "0.5.35 uses provisional 0.65x paper estimate (0.294 ns/row) and VM band_ns (3.76 ns); never measured per stage on i9.",
+        "reason": "The 0.5.35 estimate and VM band price cannot price a marginal band. The 0.5.42 stage is measured in aggregate.",
         "source": "research/cost-map/results/release-prices.json"
       },
       {
         "id": "first_touch_unnamed_residual",
-        "scope": "i9-10900K \u00b7 10-worker fresh output first-touch",
+        "scope": "i9-10900K \u00b7 historical 0.5.35 fresh output first-touch",
         "missing_item": "Kernel attribution for 49 ms-CPU residual & unmeasured arms",
         "status": "unnamed_residual",
         "reason": "Kernel profile blocked by kptr_restrict=1; unmeasured items: kernel profile, huge pages / multi-size THP, kept-buffer arm, eight-worker in-situ cell.",
@@ -7729,9 +8963,9 @@
         "id": "head_current",
         "label": "v0.5.42 (HEAD)",
         "date": "2027-01-01",
-        "commit": "b471b15e",
+        "commit": "1a5d8f90",
         "status": "unpriced",
-        "scope": "Shipped decoder v0.5.42",
+        "scope": "Legacy price register against v0.5.42",
         "summary": "17/17 registered prices invalidated, 0 unverifiable; oracle receipt stale. Rebuilding documentation does not recalibrate prices.",
         "artifacts": [
           "Cargo.toml",
@@ -7821,7 +9055,7 @@
         ]
       }
     ],
-    "rebuild_notice": "Documentation rebuilds reflect archived receipts against v0.5.42 (b471b15e); rebuilding the site never recalibrates prices or clears invalidated provenance."
+    "rebuild_notice": "Documentation rebuilds reflect archived receipts against v0.5.42 (1a5d8f90); rebuilding the site never recalibrates prices or clears invalidated provenance."
   },
   "source_lineage": [
     {
@@ -8011,6 +9245,8 @@
       ]
     },
     "stage_floors_10gbs": {
+      "status": "historical_estimate_only",
+      "used_by_predictive_account": false,
       "scope_id": "i9_v0533_10t_stream_stage_counters",
       "source": "research/cost-map/results/i9-floors.json",
       "baseline_x4": {
