@@ -1,0 +1,144 @@
+D <mibz2::open::out_tail_tour::Arena>::raw_lanes::<17, mibz2::open::out_tail_tour::BackDirect>
+header 0x15900 mod64 0 instructions 38
+inside {'mov': 24, 'and': 12, 'add': 1, 'jne': 1}
+shifts/packs across whole function {'shr': 36}
+back edge and first 12 instructions
+0x15900 mov    DWORD PTR [rsp+r13*1+0x578],eax
+0x15908 and    eax,0x1ffff
+0x1590d mov    eax,DWORD PTR [r12+rax*4]
+0x15911 mov    DWORD PTR [rsp+r13*1+0x5f8],ecx
+0x15919 and    ecx,0x1ffff
+0x1591f mov    ecx,DWORD PTR [r12+rcx*4]
+0x15923 mov    DWORD PTR [rsp+r13*1+0x678],edx
+0x1592b and    edx,0x1ffff
+0x15931 mov    edx,DWORD PTR [r12+rdx*4]
+0x15935 mov    DWORD PTR [rsp+r13*1+0x6f8],esi
+0x1593d and    esi,0x1ffff
+0x15943 mov    esi,DWORD PTR [r12+rsi*4]
+0x159e1 jne    15900 <<mibz2::open::out_tail_tour::Arena>::raw_lanes::<17, mibz2::open::out_tail_tour::BackDirect>+0x390>
+D <mibz2::open::out_tail_tour::Arena>::raw_lanes::<18, mibz2::open::out_tail_tour::BackDirect>
+header 0x16930 mod64 48 instructions 38
+inside {'mov': 24, 'and': 12, 'add': 1, 'jne': 1}
+shifts/packs across whole function {'shr': 36}
+back edge and first 12 instructions
+0x16930 mov    DWORD PTR [rsp+r13*1+0x578],eax
+0x16938 and    eax,0x3ffff
+0x1693d mov    eax,DWORD PTR [r12+rax*4]
+0x16941 mov    DWORD PTR [rsp+r13*1+0x5f8],ecx
+0x16949 and    ecx,0x3ffff
+0x1694f mov    ecx,DWORD PTR [r12+rcx*4]
+0x16953 mov    DWORD PTR [rsp+r13*1+0x678],edx
+0x1695b and    edx,0x3ffff
+0x16961 mov    edx,DWORD PTR [r12+rdx*4]
+0x16965 mov    DWORD PTR [rsp+r13*1+0x6f8],esi
+0x1696d and    esi,0x3ffff
+0x16973 mov    esi,DWORD PTR [r12+rsi*4]
+0x16a11 jne    16930 <<mibz2::open::out_tail_tour::Arena>::raw_lanes::<18, mibz2::open::out_tail_tour::BackDirect>+0x390>
+D <mibz2::open::out_tail_tour::Arena>::run_out_u16_const_bits::<17, 12, mibz2::open::out_tail_tour::BackDirect>
+header 0x18a40 mod64 0 instructions 62
+inside {'mov': 36, 'shr': 12, 'and': 12, 'add': 1, 'jne': 1}
+shifts/packs across whole function {'shr': 16}
+back edge and first 12 instructions
+0x18a40 mov    ebp,ebx
+0x18a42 shr    ebp,0x11
+0x18a45 mov    WORD PTR [rsp+r13*1+0x4c8],bp
+0x18a4e and    ebx,0x1ffff
+0x18a54 mov    ebx,DWORD PTR [r12+rbx*4]
+0x18a58 mov    ebp,r14d
+0x18a5b shr    ebp,0x11
+0x18a5e mov    WORD PTR [rsp+r13*1+0x508],bp
+0x18a67 and    r14d,0x1ffff
+0x18a6e mov    r14d,DWORD PTR [r12+r14*4]
+0x18a72 mov    ebp,r15d
+0x18a75 shr    ebp,0x11
+0x18b6f jne    18a40 <<mibz2::open::out_tail_tour::Arena>::run_out_u16_const_bits::<17, 12, mibz2::open::out_tail_tour::BackDirect>+0x380>
+D <mibz2::open::out_tail_tour::Arena>::run_out_u16_const_bits::<18, 12, mibz2::open::out_tail_tour::BackDirect>
+header 0x196c0 mod64 0 instructions 62
+inside {'mov': 36, 'shr': 12, 'and': 12, 'add': 1, 'jne': 1}
+shifts/packs across whole function {'shr': 16}
+back edge and first 12 instructions
+0x196c0 mov    ebp,ebx
+0x196c2 shr    ebp,0x12
+0x196c5 mov    WORD PTR [rsp+r13*1+0x4c8],bp
+0x196ce and    ebx,0x3ffff
+0x196d4 mov    ebx,DWORD PTR [r12+rbx*4]
+0x196d8 mov    ebp,r14d
+0x196db shr    ebp,0x12
+0x196de mov    WORD PTR [rsp+r13*1+0x508],bp
+0x196e7 and    r14d,0x3ffff
+0x196ee mov    r14d,DWORD PTR [r12+r14*4]
+0x196f2 mov    ebp,r15d
+0x196f5 shr    ebp,0x12
+0x197ef jne    196c0 <<mibz2::open::out_tail_tour::Arena>::run_out_u16_const_bits::<18, 12, mibz2::open::out_tail_tour::BackDirect>+0x380>
+J <mibz2::open::out_tail_tour::Arena>::raw_lanes::<17, mibz2::open::out_tail_tour::BackDirect>
+header 0x15910 mod64 16 instructions 38
+inside {'mov': 24, 'and': 12, 'add': 1, 'jne': 1}
+shifts/packs across whole function {'shr': 36}
+back edge and first 12 instructions
+0x15910 mov    DWORD PTR [rsp+r13*1+0x578],eax
+0x15918 and    eax,0x1ffff
+0x1591d mov    eax,DWORD PTR [r12+rax*4]
+0x15921 mov    DWORD PTR [rsp+r13*1+0x5f8],ecx
+0x15929 and    ecx,0x1ffff
+0x1592f mov    ecx,DWORD PTR [r12+rcx*4]
+0x15933 mov    DWORD PTR [rsp+r13*1+0x678],edx
+0x1593b and    edx,0x1ffff
+0x15941 mov    edx,DWORD PTR [r12+rdx*4]
+0x15945 mov    DWORD PTR [rsp+r13*1+0x6f8],esi
+0x1594d and    esi,0x1ffff
+0x15953 mov    esi,DWORD PTR [r12+rsi*4]
+0x159f1 jne    15910 <<mibz2::open::out_tail_tour::Arena>::raw_lanes::<17, mibz2::open::out_tail_tour::BackDirect>+0x390>
+J <mibz2::open::out_tail_tour::Arena>::raw_lanes::<18, mibz2::open::out_tail_tour::BackDirect>
+header 0x169d0 mod64 16 instructions 38
+inside {'mov': 24, 'and': 12, 'add': 1, 'jne': 1}
+shifts/packs across whole function {'shr': 36}
+back edge and first 12 instructions
+0x169d0 mov    DWORD PTR [rsp+r13*1+0x578],eax
+0x169d8 and    eax,0x3ffff
+0x169dd mov    eax,DWORD PTR [r12+rax*4]
+0x169e1 mov    DWORD PTR [rsp+r13*1+0x5f8],ecx
+0x169e9 and    ecx,0x3ffff
+0x169ef mov    ecx,DWORD PTR [r12+rcx*4]
+0x169f3 mov    DWORD PTR [rsp+r13*1+0x678],edx
+0x169fb and    edx,0x3ffff
+0x16a01 mov    edx,DWORD PTR [r12+rdx*4]
+0x16a05 mov    DWORD PTR [rsp+r13*1+0x6f8],esi
+0x16a0d and    esi,0x3ffff
+0x16a13 mov    esi,DWORD PTR [r12+rsi*4]
+0x16ab1 jne    169d0 <<mibz2::open::out_tail_tour::Arena>::raw_lanes::<18, mibz2::open::out_tail_tour::BackDirect>+0x390>
+J <mibz2::open::out_tail_tour::Arena>::run_out_u16_const_bits::<17, 12, mibz2::open::out_tail_tour::BackDirect>
+header 0x18bc0 mod64 0 instructions 62
+inside {'mov': 36, 'shr': 12, 'and': 12, 'add': 1, 'jne': 1}
+shifts/packs across whole function {'shr': 16}
+back edge and first 12 instructions
+0x18bc0 mov    ebp,ebx
+0x18bc2 shr    ebp,0x11
+0x18bc5 mov    WORD PTR [rsp+r13*1+0x4c8],bp
+0x18bce and    ebx,0x1ffff
+0x18bd4 mov    ebx,DWORD PTR [r12+rbx*4]
+0x18bd8 mov    ebp,r14d
+0x18bdb shr    ebp,0x11
+0x18bde mov    WORD PTR [rsp+r13*1+0x508],bp
+0x18be7 and    r14d,0x1ffff
+0x18bee mov    r14d,DWORD PTR [r12+r14*4]
+0x18bf2 mov    ebp,r15d
+0x18bf5 shr    ebp,0x11
+0x18cef jne    18bc0 <<mibz2::open::out_tail_tour::Arena>::run_out_u16_const_bits::<17, 12, mibz2::open::out_tail_tour::BackDirect>+0x380>
+J <mibz2::open::out_tail_tour::Arena>::run_out_u16_const_bits::<18, 12, mibz2::open::out_tail_tour::BackDirect>
+header 0x19840 mod64 0 instructions 62
+inside {'mov': 36, 'shr': 12, 'and': 12, 'add': 1, 'jne': 1}
+shifts/packs across whole function {'shr': 16}
+back edge and first 12 instructions
+0x19840 mov    ebp,ebx
+0x19842 shr    ebp,0x12
+0x19845 mov    WORD PTR [rsp+r13*1+0x4c8],bp
+0x1984e and    ebx,0x3ffff
+0x19854 mov    ebx,DWORD PTR [r12+rbx*4]
+0x19858 mov    ebp,r14d
+0x1985b shr    ebp,0x12
+0x1985e mov    WORD PTR [rsp+r13*1+0x508],bp
+0x19867 and    r14d,0x3ffff
+0x1986e mov    r14d,DWORD PTR [r12+r14*4]
+0x19872 mov    ebp,r15d
+0x19875 shr    ebp,0x12
+0x1996f jne    19840 <<mibz2::open::out_tail_tour::Arena>::run_out_u16_const_bits::<18, 12, mibz2::open::out_tail_tour::BackDirect>+0x380>

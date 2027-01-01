@@ -21,6 +21,11 @@ for name in ("specimen",driver):
     shutil.copyfile(P/(name+".rs"),out/"src"/(name+".rs"))
 with (out/"src/open.rs").open("a") as f:
     f.write((P/"tour-wrapper.rs").read_text())
+if driver=="narrow":
+    for piece in ("raw","timed"):
+        shutil.copyfile(P/(piece+".rs"),out/"src/open/out_tail_tour"/(piece+".rs"))
+    with (out/"src/open/out_tail_tour.rs").open("a") as f:
+        f.write("\nmod raw;\npub(crate) mod timed;\n")
 with (out/"src/lib.rs").open("a") as f:
     f.write("\nmod specimen;\nmod "+driver+";\nfn main() { "+driver+"::run(); }\n")
 config = json.loads((P/"evidence/base-code.json").read_text())[layout]
