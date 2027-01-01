@@ -137,6 +137,8 @@ SOURCE_INPUT_PATHS = [
     "research/explorations/core-projector/audit-47b4dd2d91.md",
     "research/explorations/core-projector/oos/SCORE.md",
     "research/cost-map/price-provenance.json",
+    "research/explorations/critical-path-model/frozen.json",
+    "research/explorations/critical-path-model/results/score.json",
     "research/cost-map/release_account.py",
     "research/cost-map/demand/frozen.json",
     "research/cost-map/demand/census.json",
@@ -2153,6 +2155,64 @@ def _release_routes(plan: dict[str, Any], docs: dict[str, dict[str, Any]]) -> di
     return routes
 
 
+SCHEDULING = "research/explorations/critical-path-model"
+SCHEDULING_UNCOVERED = [
+    {"cost": "Starting and ending a call", "state": "Fitted to two files as 4 to 6 ms a call. What it is made of is unknown."},
+    {"cost": "A block the fast kernel refuses", "state": "Fitted to one file's eleven such blocks. Not measured on its own."},
+    {"cost": "Memory shared between a slow block and its neighbours", "state": "Not in the model."},
+    {"cost": "Copying and fresh memory in decode_parallel below ten threads", "state": "Not in the model."},
+    {"cost": "One requested worker", "state": "Runs an older kernel, whose price is borrowed from an earlier release's run."},
+]
+
+
+def build_scheduling(root: Path) -> dict[str, Any] | None:
+    """The replayed predictions frozen for a release and, once the i9 run is scored, what it measured beside them.
+    Without a score nothing here has a measured time or an error."""
+    base = root / SCHEDULING
+    if not (base / "frozen.json").is_file():
+        return None
+    frozen = json.loads((base / "frozen.json").read_text(encoding="utf-8"))
+    for name, want in frozen["sources"].items():
+        if hashlib.sha256((root / name).read_bytes()).hexdigest() != want:
+            raise ValueError(f"{SCHEDULING}: {name} is not what the predictions were frozen from")
+    score_file = base / "results/score.json"
+    score = json.loads(score_file.read_text(encoding="utf-8")) if score_file.is_file() else None
+    key = lambda c: (c["file"], c["contract"], c["threads"])  # noqa: E731
+    got = {key(c): c for c in score["cells"]} if score else {}
+    routes: dict[str, Any] = {}
+    for c in frozen["cells"]:
+        if not c["held_out"]:
+            continue
+        row = {"file": c["file"], "threads": c["threads"], "wall_ms": c["wall_ms"], "interval_90": c["interval_90"],
+               "divided_ms": c.get("old_rule_ms"), "borrowed_price": c["threads"] == 1}
+        if score:
+            m = got[key(c)]
+            if m["wall_ms"] != c["wall_ms"]:
+                raise ValueError(f"{SCHEDULING}: the score is of another prediction of {key(c)}")
+            row |= {k: m[k] for k in ("measured_ms", "measured_interval", "error_pct", "covered")}
+        routes.setdefault(c["contract"], {"cells": []})["cells"].append(row)
+    for c in frozen["cells"]:
+        if c["file"] == "x4" and c["threads"] == 10:
+            roles: dict[str, Any] = {}
+            for name, ms in c["busy_ms"].items():
+                roles.setdefault(name.split(",")[0], {"busy_ms": 0.0, "waits": {}})["busy_ms"] += ms
+            for name, ms in c["idle_ms"].items():
+                role, why = name.split(": ")
+                roles[role]["waits"][why] = ms
+            for role, r in roles.items():
+                # a thread that has left before the call ends: the replay does not record it as a wait
+                r["threads"] = c["workers"] if role == "worker" else 1
+                left = r["threads"] * c["replayed_ms"] - r["busy_ms"] - sum(r["waits"].values())
+                if left < -0.01:
+                    raise ValueError(f"{SCHEDULING}: {role} is busy for longer than the call")
+                r["waits"]["finished"] = max(0.0, left)
+            routes[c["contract"]]["account"] = {"threads": 10, "file": "x4", "os_threads": c["os_threads"], "wall_ms": c["wall_ms"],
+                                                "edge_ms": c["edge_ms"], "roles": roles}
+    keep = ("verdict", "limits", "held_out", "held_out_layouts", "held_out_apart", "held_out_one", "held_out_ten", "old_rule_ten", "coverage", "interventions")
+    return {"release": frozen["release"].lstrip("v"), "status": "scored" if score else "frozen_prediction", "source": f"{SCHEDULING}/",
+            "routes": routes, "uncovered": SCHEDULING_UNCOVERED, "score": {k: score[k] for k in keep} if score else None}
+
+
 def build_releases(root: Path, current_version: str) -> dict[str, Any]:
     """Every release with a ledger, newest first. `default` is the newest that was measured on the i9 and
     whose sampling was shown to agree with the reference's counters: a ledger alone or a provisional split never is."""
@@ -2160,6 +2220,7 @@ def build_releases(root: Path, current_version: str) -> dict[str, Any]:
     store = base / "calibrations"
     plan_file = base / "recalibration/plan.json"
     items: list[dict[str, Any]] = []
+    scheduling = build_scheduling(root)
     folders = [p for p in store.glob("v*.*.*") if (p / "ledger.json").is_file()] if plan_file.is_file() else []
     for folder in sorted(folders, key=lambda p: tuple(map(int, p.name[1:].split("."))), reverse=True):
         docs = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in folder.glob("*.json")}
@@ -2204,6 +2265,8 @@ def build_releases(root: Path, current_version: str) -> dict[str, Any]:
                     "by_bytes_mean_abs_error_pct": val["by_bytes_mean_abs_error_pct"],
                 },
             }
+        if scheduling and scheduling["release"] == item["version"]:
+            item["scheduling"] = scheduling
         items.append(item)
     measured = [i["version"] for i in items if i["status"] == "measured"]
     return {
@@ -2259,6 +2322,17 @@ def render_release_summary(releases: dict[str, Any]) -> list[str]:
         f"Signed bias was {h['bias_pct']:+.1f}% (prediction minus observation). Same machine, day and release.",
         "",
     ]
+    sched = item.get("scheduling")
+    if sched:
+        got = sched["score"]
+        lines += [
+            "A second model replays how each route shares its blocks among threads, instead of dividing processor time. "
+            + ("Its predictions for three more files are frozen and **not yet measured**." if got is None else
+               f"On three more files at 2 to 20 threads its bias was {got['held_out']['bias_pct']:+.1f}%, its mean absolute error "
+               f"**{got['held_out']['mean_abs_pct']:.1f}%** and its worst {got['held_out']['worst_pct']:.1f}%. Verdict under the rule written before the run: {got['verdict']}."),
+            "", "Costs it does not price well:", "",
+            *(f"- {u['cost']}: {u['state']}" for u in sched["uncovered"]), "",
+        ]
     return lines
 
 

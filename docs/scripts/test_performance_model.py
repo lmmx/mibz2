@@ -98,6 +98,34 @@ class TestPerformanceModelReadout(unittest.TestCase):
             with self.assertRaises(ValueError):
                 pm.build_releases(Path(t), "0.5.13")
 
+    def test_replayed_predictions_carry_no_measurement_until_scored(self) -> None:
+        folder = ROOT / pm.SCHEDULING
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            frozen = json.loads((folder / "frozen.json").read_text())
+            for name in (*frozen["sources"], f"{pm.SCHEDULING}/frozen.json"):
+                (root / name).parent.mkdir(parents=True, exist_ok=True)
+                (root / name).write_bytes((ROOT / name).read_bytes())
+            got = pm.build_scheduling(root)
+            cells = [c for r in got["routes"].values() for c in r["cells"]]
+            self.assertEqual((got["status"], got["score"], len(cells)), ("frozen_prediction", None, 45))
+            self.assertFalse(any("measured_ms" in c or "error_pct" in c for c in cells))
+            for r in got["routes"].values():  # every thread's time is work or a named wait
+                a = r["account"]
+                used = sum(x["busy_ms"] + sum(x["waits"].values()) for x in a["roles"].values())
+                whole = next(c["replayed_ms"] for c in frozen["cells"] if c["file"] == "x4" and c["threads"] == 10 and c["wall_ms"] == a["wall_ms"])
+                self.assertAlmostEqual(used, a["os_threads"] * whole, delta=0.05)
+            # another prediction's score, and a changed source, are refused
+            score = root / pm.SCHEDULING / "results/score.json"
+            score.parent.mkdir()
+            score.write_text(json.dumps({"cells": [c | {"wall_ms": 1.0} for c in frozen["cells"]]}))
+            with self.assertRaisesRegex(ValueError, "another prediction"):
+                pm.build_scheduling(root)
+            score.unlink()
+            (root / next(iter(frozen["sources"]))).write_text("{}")
+            with self.assertRaisesRegex(ValueError, "not what the predictions were frozen from"):
+                pm.build_scheduling(root)
+
     def test_units_and_scope_separation(self) -> None:
         """Verify CPU/wall ratios stay separate, time units stay distinct from pp, and scopes exist."""
         # CPU ratios and wall ratios are never averaged into one evaluation

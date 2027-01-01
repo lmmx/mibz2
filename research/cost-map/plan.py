@@ -2487,7 +2487,7 @@ def main() -> None:
     ap.add_argument("--build", choices=["default", "jcc32"], default="default")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
-    p_prices = sub.add_parser("prices", help="Print calibrated i9 price table with 95% CIs")
+    p_prices = sub.add_parser("prices", help="Print calibrated i9 price table with 95%% CIs")
     sub.add_parser("screen", help="Rank user CPU costs and estimate fixed-work retirement floors")
     sub.add_parser("audit", help="Release identity, migration of every legacy price and frozen residuals")
     p_prices.add_argument("--release", choices=(*RELEASES, current.VERSION))
@@ -2527,7 +2527,7 @@ def main() -> None:
     pp.add_argument("--idea-json", default=None, help="JSON idea specification")
     pp.add_argument("--counts-tsv", default=None, help="233-block count-harness TSV")
     pp.add_argument("--lean-json", default=None, help="Lean Cost.lean JSON counts/ratios")
-    pp.add_argument("--delta", action="append", help="Count delta: UNIT=SPEC (e.g. m=-20%, steps=+15%)")
+    pp.add_argument("--delta", action="append", help="Count delta: UNIT=SPEC (e.g. m=-20%%, steps=+15%%)")
     pp.add_argument("--price-delta", action="append", help="Price delta: STAGE=SPEC (e.g. elimination=0.73x)")
     pp.add_argument("--price-abs", action="append", help="Absolute stage price: STAGE=NS_PER_UNIT")
     pp.add_argument("--impl", action="append", help="Named calibrated implementation: STAGE=IMPL")
