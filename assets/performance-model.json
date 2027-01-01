@@ -6,8 +6,8 @@
     "subject": "parallel bzip2 decoder",
     "current_version": "0.5.42",
     "current_ref": "HEAD",
-    "current_commit": "7ef88ce77b1ab240e465d42600753f129715782b",
-    "inputs_digest": "6b91c1df055dbf7fddeb8ce1b2a3f3f47fff6080d408dcb2ad4a0cfb0915c0fa"
+    "current_commit": "bc8d2992342390a62c4c8e2f6dd72ab954aedc80",
+    "inputs_digest": "fa08259be7f73419730a25c8a50e37b751b741ab6ba8c4265661f1332dde1dc3"
   },
   "kpis": {
     "forecast_error_i9_cpu_ratio": {
@@ -8500,7 +8500,7 @@
   "provenance": {
     "target_ref": "HEAD",
     "target_version": "0.5.42",
-    "target_commit": "7ef88ce77b1ab240e465d42600753f129715782b",
+    "target_commit": "bc8d2992342390a62c4c8e2f6dd72ab954aedc80",
     "target_fingerprint": "2c7731b94f34f6428d90e167c2c8006b7fb02691be33eb89e22fa401d698ba9b",
     "cost_map_profile_release": "0.5.35",
     "predictive_account": {
@@ -11714,7 +11714,7 @@
         "id": "head_current",
         "label": "v0.5.42 (HEAD)",
         "date": "2027-01-01",
-        "commit": "7ef88ce7",
+        "commit": "bc8d2992",
         "status": "unpriced",
         "scope": "Legacy price register against v0.5.42",
         "summary": "17/17 registered prices invalidated, 0 unverifiable; oracle receipt stale. Rebuilding documentation does not recalibrate prices.",
@@ -11806,7 +11806,7 @@
         ]
       }
     ],
-    "rebuild_notice": "Documentation rebuilds reflect archived receipts against v0.5.42 (7ef88ce7); rebuilding the site never recalibrates prices or clears invalidated provenance."
+    "rebuild_notice": "Documentation rebuilds reflect archived receipts against v0.5.42 (bc8d2992); rebuilding the site never recalibrates prices or clears invalidated provenance."
   },
   "source_lineage": [
     {
