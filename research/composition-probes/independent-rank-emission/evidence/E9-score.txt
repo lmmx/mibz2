@@ -1,0 +1,6 @@
+wiki m=26368392 bands=612870 edited_band=11445 unordered=0 pair=5745400 hull=3281428 source=967563 suffix=739707 either=987415 single=85042 wide=794486 eight=597720 literals=75223 same_band=967604 earlier=474408 inline=719132 qualifying_bands=219400
+free_pair=21.7890% one_translation=3.7447% wide_share=80.4612%
+gross_CPU_ms=11.4700 net12_CPU_ms=5.6447 net24_CPU_ms=-0.1806
+h06 m=27896313 bands=622241 edited_band=11461 unordered=0 pair=6936959 hull=4183374 source=659937 suffix=408282 either=683283 single=83725 wide=496128 eight=327454 literals=60808 same_band=672133 earlier=319870 inline=515792 qualifying_bands=189433
+free_pair=24.8669% one_translation=2.4494% wide_share=72.6094%
+gate False
