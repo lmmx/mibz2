@@ -1,0 +1,286 @@
+diff --git a/examples/extents.rs b/examples/extents.rs
+new file mode 100644
+index 0000000000..8fc00940c4
+--- /dev/null
++++ b/examples/extents.rs
+@@ -0,0 +1,49 @@
++//! extents FILE ARM WORKERS [check]: one fresh direct-route `decode_parallel` call in a new process.
++//! ARM: V shipped; P shipped on 4 KiB faults; A admitted; R unasked; H advice alone.
++use mibz2::extent::*;
++use std::sync::atomic::Ordering::Relaxed;
++extern "C" {
++    fn getrusage(who: i32, r: *mut [i64; 18]) -> i32;
++}
++fn usage() -> [f64; 4] {
++    let mut r = [0i64; 18];
++    unsafe { getrusage(0, &mut r) };
++    [
++        r[0] as f64 * 1e3 + r[1] as f64 / 1e3,
++        r[2] as f64 * 1e3 + r[3] as f64 / 1e3,
++        r[8] as f64,
++        r[4] as f64 / 1024.0,
++    ]
++}
++fn main() {
++    let a: Vec<String> = std::env::args().collect();
++    let data = std::fs::read(&a[1]).unwrap();
++    let arm = ["V", "P", "A", "R", "H"]
++        .iter()
++        .position(|x| a[2].starts_with(x))
++        .unwrap();
++    ARM.store(arm as u8, Relaxed);
++    let workers: usize = a[3].parse().unwrap();
++    let u0 = usage();
++    let t = std::time::Instant::now();
++    let (out, fell) =
++        mibz2::placed::contiguous::decode_direct_within(&data, workers, usize::MAX, usize::MAX)
++            .unwrap();
++    let ms = t.elapsed().as_secs_f64() * 1e3;
++    let u1 = usage();
++    let ok = if fell {
++        "fell back"
++    } else if a.get(4).is_none() {
++        "some"
++    } else if mibz2::decode(&data).unwrap() == out {
++        "exact"
++    } else {
++        "WRONG"
++    };
++    let t = std::time::Instant::now();
++    drop(out);
++    let free = t.elapsed().as_secs_f64() * 1e3;
++    let f = |x: &std::sync::atomic::AtomicU64| x.load(Relaxed) as f64 / 1e6;
++    println!("{{\"arm\":\"{}\",\"workers\":{workers},\"ms\":{ms:.3},\"free\":{free:.3},\"user\":{:.1},\"sys\":{:.1},\"flt\":{},\"rss\":{:.1},\"waits\":{},\"wait_ms\":{:.3},\"fill_ms\":{:.3},\"slowest_ms\":{:.3},\"admitted\":{},\"out\":\"{ok}\"}}",
++        a[2], u1[0]-u0[0], u1[1]-u0[1], u1[2]-u0[2], u1[3], WAITS.load(Relaxed), f(&WAIT_NS), f(&FILL_NS), f(&SLOWEST_NS), ADMITTED.load(Relaxed));
++}
+diff --git a/src/extent.rs b/src/extent.rs
+new file mode 100644
+index 0000000000..960a19e68b
+--- /dev/null
++++ b/src/extent.rs
+@@ -0,0 +1,122 @@
++//! 2 MiB pages for a fresh whole output, each faulted by one worker, where the machine has them free.
++//!
++//! Research arm `decoder-composition--output-extent-admission`. Two things went wrong with plain
++//! `MADV_HUGEPAGE` here (`research/composition-probes/owned-huge-first-touch`): neighbouring blocks
++//! share an extent, so several workers each had a 2 MiB page zeroed and all but one were thrown
++//! away; and with no free 2 MiB block each fault stopped to compact memory. So each extent has one
++//! worker to populate it, a little ahead of the blocks, and the advice is given only when the free
++//! lists hold the whole reservation and a quarter more.
++use std::sync::atomic::{AtomicBool, AtomicU64, AtomicU8, AtomicUsize, Ordering::*};
++
++pub const EXTENT: usize = 2 << 20;
++/// Outputs estimated below this keep the shipped pages
++pub const FROM: usize = 32 << 20;
++/// Extents populated past the one a block ends in
++pub const AHEAD: usize = 2;
++
++const HUGEPAGE: i32 = 14;
++const NOHUGEPAGE: i32 = 15;
++const POPULATE_WRITE: i32 = 23;
++
++extern "C" {
++    fn madvise(at: *mut u8, n: usize, advice: i32) -> i32;
++}
++
++/// The arm of this process: 0 shipped, 1 shipped held to 4 KiB faults (the i9's), 2 this design
++/// admitted by free blocks, 3 the same without asking, 4 the advice alone
++pub static ARM: AtomicU8 = AtomicU8::new(0);
++pub static ADMITTED: AtomicBool = AtomicBool::new(false);
++pub static WAITS: AtomicU64 = AtomicU64::new(0);
++pub static WAIT_NS: AtomicU64 = AtomicU64::new(0);
++pub static FILL_NS: AtomicU64 = AtomicU64::new(0);
++pub static SLOWEST_NS: AtomicU64 = AtomicU64::new(0);
++
++/// The whole extents of one destination. Holds addresses, never a reference to its bytes.
++pub struct Extents {
++    base: usize,
++    /// the first extent no worker has taken
++    next: AtomicUsize,
++    ready: Vec<AtomicBool>,
++}
++
++impl Extents {
++    /// Advise the whole extents inside `dst`, or `None` where it keeps its pages.
++    pub fn admit(dst: &mut [u8]) -> Option<Self> {
++        let arm = ARM.load(Relaxed);
++        if arm == 0 || dst.len() < FROM {
++            return None;
++        }
++        if arm == 2 && free_blocks()?.saturating_mul(EXTENT) < dst.len() / 4 * 5 {
++            return None;
++        }
++        let skip = dst.as_ptr().align_offset(EXTENT).min(dst.len());
++        let inner = &mut dst[skip..];
++        let n = inner.len() / EXTENT;
++        let advice = if arm == 1 { NOHUGEPAGE } else { HUGEPAGE };
++        // SAFETY: a page-aligned range inside one live, exclusively borrowed allocation. The
++        // advice changes the size of the pages behind it, neither its bytes nor its validity.
++        if unsafe { madvise(inner.as_mut_ptr(), n * EXTENT, advice) } != 0 || arm == 1 || arm == 4 {
++            return None;
++        }
++        ADMITTED.store(true, Relaxed);
++        Some(Extents {
++            base: inner.as_ptr() as usize,
++            next: AtomicUsize::new(0),
++            ready: (0..n).map(|_| AtomicBool::new(false)).collect(),
++        })
++    }
++
++    /// Before a worker writes its interval `dst` of that destination: populate the extents up to
++    /// `AHEAD` past it that no worker has taken, and wait for those of its own another has.
++    pub fn own(&self, dst: &mut [u8]) {
++        let start = dst.as_ptr() as usize;
++        let Some(last) = (start + dst.len()).checked_sub(self.base + 1) else {
++            return;
++        };
++        let last = last / EXTENT;
++        let until = (last + 1 + AHEAD).min(self.ready.len());
++        let mut e = self.next.load(Relaxed);
++        while e < until {
++            if let Err(now) = self.next.compare_exchange_weak(e, e + 1, Relaxed, Relaxed) {
++                e = now;
++                continue;
++            }
++            let t = std::time::Instant::now();
++            // SAFETY: extent `e` lies inside the destination this table was made for, which the
++            // epoch's caller keeps borrowed until every worker has joined. The request faults its
++            // pages in writable and leaves every byte as it was, so other workers may be reading
++            // or writing there. Where the kernel refuses, the first write faults as it always has.
++            unsafe { madvise((self.base + e * EXTENT) as *mut u8, EXTENT, POPULATE_WRITE) };
++            self.ready[e].store(true, Release);
++            let ns = t.elapsed().as_nanos() as u64;
++            FILL_NS.fetch_add(ns, Relaxed);
++            SLOWEST_NS.fetch_max(ns, Relaxed);
++            e = self.next.load(Relaxed);
++        }
++        let first = start.saturating_sub(self.base) / EXTENT;
++        for ready in self.ready.iter().take(last + 1).skip(first) {
++            if !ready.load(Acquire) {
++                let t = std::time::Instant::now();
++                while !ready.load(Acquire) {
++                    std::thread::yield_now();
++                }
++                WAITS.fetch_add(1, Relaxed);
++                WAIT_NS.fetch_add(t.elapsed().as_nanos() as u64, Relaxed);
++            }
++        }
++    }
++}
++
++/// Free 2 MiB blocks in every zone: a huge page taken from these needs no compaction. `None`
++/// where the kernel does not say.
++fn free_blocks() -> Option<usize> {
++    let text = std::fs::read_to_string("/proc/buddyinfo").ok()?;
++    let mut sum = 0usize;
++    for line in text.lines() {
++        let counts = line.split_once("zone")?.1.split_whitespace().skip(1);
++        for (order, n) in counts.enumerate().skip(9) {
++            sum = sum.saturating_add(n.parse::<usize>().ok()?.checked_shl(order as u32 - 9)?);
++        }
++    }
++    Some(sum)
++}
+diff --git a/src/lib.rs b/src/lib.rs
+index ddb379583a..b32342b368 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -144,6 +144,8 @@ pub mod phase;
+ // cell (`placed::contiguous`, #3486); the rest of the module stays research
+ mod demand_zero;
+ #[doc(hidden)]
++pub mod extent;
++#[doc(hidden)]
+ pub mod placed;
+ // The whole-block pool: an in-memory `BzReader`'s decoder at the measured i9's unpinned cell
+ // from ten threads (`BzReader::parallel_slice`, `parallel::pool_workers`); its research probes
+diff --git a/src/placed/contiguous.rs b/src/placed/contiguous.rs
+index 2bc2e7e997..ad019c87ba 100644
+--- a/src/placed/contiguous.rs
++++ b/src/placed/contiguous.rs
+@@ -879,6 +879,7 @@ struct State<'a, 'f> {
+ }
+ 
+ struct Pool<'a, 'f> {
++    extents: Option<&'a crate::extent::Extents>,
+     state: Mutex<State<'a, 'f>>,
+     moved: Condvar,
+     window: usize,
+@@ -1004,7 +1005,7 @@ impl<'a, 'f> Pool<'a, 'f> {
+                         k,
+                         shelf,
+                         |end, crc, len| {
+-                            self.try_claim_dst(
++                            let dst = self.try_claim_dst(
+                                 i,
+                                 Plan {
+                                     end,
+@@ -1012,7 +1013,11 @@ impl<'a, 'f> Pool<'a, 'f> {
+                                     len,
+                                     crc,
+                                 },
+-                            )
++                            )?;
++                            if let Some(x) = self.extents {
++                                x.own(dst);
++                            }
++                            Some(dst)
+                         },
+                     )? {
+                         PlanOutcome::DirectDone => {
+@@ -1030,6 +1035,9 @@ impl<'a, 'f> Pool<'a, 'f> {
+                 }
+                 #[cfg_attr(not(feature = "out-scratch-flat"), allow(unused_mut))]
+                 Work::Finish(mut buf, dst, stored) => {
++                    if let Some(x) = self.extents {
++                        x.own(dst);
++                    }
+                     if buf.finish(dst, k)? != stored {
+                         return None;
+                     }
+@@ -1169,7 +1177,16 @@ impl<'a, 'f> Decode<'a, 'f> {
+     }
+ 
+     fn epoch<'b>(&mut self, state: State<'b, 'f>) -> Option<State<'b, 'f>> {
++        self.epoch_on(state, None)
++    }
++
++    fn epoch_on<'b>(
++        &mut self,
++        state: State<'b, 'f>,
++        extents: Option<&'b crate::extent::Extents>,
++    ) -> Option<State<'b, 'f>> {
+         let pool = Pool {
++            extents,
+             state: Mutex::new(state),
+             moved: Condvar::new(),
+             window: self.decoders.len() * WINDOW_PER_WORKER,
+diff --git a/src/placed/contiguous/budget.rs b/src/placed/contiguous/budget.rs
+index bc41be10be..3cfcd38389 100644
+--- a/src/placed/contiguous/budget.rs
++++ b/src/placed/contiguous/budget.rs
+@@ -117,13 +117,14 @@ fn attempt_with(
+     let shape = budget(data, &bits, &decode.levels, workers)?;
+     let mut dst = first(shape.capacity.min(limit))?;
+     decode.decoders.resize_with(shape.workers, Decoder::default);
++    let mut extents = crate::extent::Extents::admit(&mut dst);
+     let mut carry = State::fresh(bits.len());
+     let mut at = 0;
+     loop {
+         #[cfg(all(test, not(miri)))]
+         EPOCHS.with(|c| c.set(c.get() + 1));
+         let end = dst.len();
+-        let state = decode.epoch(carry.rebind(&mut dst[at..]))?;
++        let state = decode.epoch_on(carry.rebind(&mut dst[at..]), extents.as_ref())?;
+         at = end - state.tail.len();
+         let need = state.need;
+         // (no destination is referenced past this point: the joined epoch's plans and buffers
+@@ -146,6 +147,8 @@ fn attempt_with(
+         } else {
+             end.saturating_add(end / 2).min(projected)
+         };
++        // (the destination may move: what follows keeps the pages it gets)
++        extents = None;
+         grow_toward(&mut dst, at, want, grown.max(want).min(limit), &mut extend)?;
+     }
+     drop(carry);
