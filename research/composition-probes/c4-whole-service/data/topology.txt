@@ -1,0 +1,59 @@
+Cpus_allowed_list:	0-4
+400000 100000
+1dc57e2bdfd18c91f5baffd631495aef138cc1554601d8e58514a941a04bdf22  /workspace/lab/stock-D/release/deps/mibz2-e1bbe163559b441d
+D inherited CPU affinity
+
+running 1 test
+test parallel::plan_tests::the_policy_here ... FAILED
+
+failures:
+
+---- parallel::plan_tests::the_policy_here stdout ----
+
+thread 'parallel::plan_tests::the_policy_here' (114801) panicked at src/parallel.rs:7949:13:
+5 cores of 4 CPUs
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    parallel::plan_tests::the_policy_here
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 415 filtered out; finished in 0.01s
+
+exit 101
+D 0-3
+
+running 1 test
+test parallel::plan_tests::the_policy_here ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 415 filtered out; finished in 0.00s
+
+172e660837fc7535a90271f782265e9907bbe09501dc0189866e51818fe6e5e8  /workspace/lab/stock-J/release/deps/mibz2-49535d6db49e264e
+J inherited CPU affinity
+
+running 1 test
+test parallel::plan_tests::the_policy_here ... FAILED
+
+failures:
+
+---- parallel::plan_tests::the_policy_here stdout ----
+
+thread 'parallel::plan_tests::the_policy_here' (114886) panicked at src/parallel.rs:7949:13:
+5 cores of 4 CPUs
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    parallel::plan_tests::the_policy_here
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 415 filtered out; finished in 0.02s
+
+exit 101
+J 0-3
+
+running 1 test
+test parallel::plan_tests::the_policy_here ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 415 filtered out; finished in 0.00s
+
+Both quota-matched checks passed
