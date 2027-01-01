@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Can measured 0.5.42 service and queue dependencies predict elapsed changes on held-out workload and worker cells, including the stopped packet projection?"
 checkpoint = "study/ordered-delivery-model"
 base = "f08bbb9ce5a356815563b69ca782af39efb44417"
-released = false
+released = true
