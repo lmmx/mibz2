@@ -1,0 +1,13 @@
+id = "decoder-composition--induction-wiring-0542"
+holder = "codex"
+instance = "1e129f759f1decd9"
+session = "84d7d7c62330"
+claimed_at = "2027-01-01T10:53:21+00:00"
+expires = "2027-01-01T12:53:21+00:00"
+owned_paths = ["research/composition-probes/induction-wiring-0542/"]
+mechanisms = ["retained-rank-splice-control"]
+programmes = ["decoder-composition"]
+question = "Can fewer dependent decisions and link operations in retained-rank induction and wiring reduce 0.5.42 whole wall in both layouts with exact full APIs and unchanged workspace?"
+checkpoint = "research/induction-wiring-0542"
+base = "f08bbb9ce5a356815563b69ca782af39efb44417"
+released = false
