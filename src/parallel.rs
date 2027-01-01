@@ -3766,10 +3766,7 @@ impl MachineCache {
                 let (core_key, num_key) = match pkg_raw {
                     Some(p) => {
                         let pkg_s = p.trim().to_string();
-                        let nk = pkg_s
-                            .parse::<u64>()
-                            .ok()
-                            .zip(core_s.parse::<u64>().ok());
+                        let nk = pkg_s.parse::<u64>().ok().zip(core_s.parse::<u64>().ok());
                         (Some((pkg_s, core_s)), nk)
                     }
                     None => (None, None),
@@ -3921,7 +3918,12 @@ impl MachineCache {
     fn discover(
         &self,
         fs: &dyn Fs,
-    ) -> (Option<usize>, Option<Topology>, Option<Topology>, Option<u64>) {
+    ) -> (
+        Option<usize>,
+        Option<Topology>,
+        Option<Topology>,
+        Option<u64>,
+    ) {
         let (phys, target) = self.phys_and_target(fs);
         let machine = self.machine(fs).clone();
         let l3 = self.l3(fs);

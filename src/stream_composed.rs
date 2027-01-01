@@ -29,9 +29,7 @@
 #![forbid(unsafe_code)]
 
 use crate::bits::Bits;
-use crate::block::{
-    self, CompactItem, ScanScratch, SymBuf, BLOCK_MAGIC, END_MAGIC,
-};
+use crate::block::{self, CompactItem, ScanScratch, SymBuf, BLOCK_MAGIC, END_MAGIC};
 use crate::bwt::OpenCells;
 use crate::pooled::{find_blocks, header_level, last_probe, read48};
 use crate::{decode_owned, Error, ErrorKind, Kernels, Scratch};
@@ -159,7 +157,8 @@ impl Shelf {
     #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
     fn take_queues(&self) -> Vec<u8> {
         let mut q = self.queues.lock().unwrap_or_else(|e| e.into_inner());
-        q.pop().unwrap_or_else(|| vec![0u8; crate::runs::ranks::ROOM])
+        q.pop()
+            .unwrap_or_else(|| vec![0u8; crate::runs::ranks::ROOM])
     }
 
     #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
@@ -456,7 +455,8 @@ impl Shared {
         {
             return false;
         }
-        *self.puller_tid.lock().unwrap_or_else(|e| e.into_inner()) = Some(std::thread::current().id());
+        *self.puller_tid.lock().unwrap_or_else(|e| e.into_inner()) =
+            Some(std::thread::current().id());
         let _guard = PullGuard(self);
 
         let mut src = self.source.lock().unwrap_or_else(|e| e.into_inner());
@@ -829,7 +829,9 @@ fn decode_candidate(
     shared: &Shared,
 ) -> Option<Done> {
     let res = catch_unwind(AssertUnwindSafe(|| {
-        let window_end = ((bit / 8) as usize).saturating_add(MAX_SEGMENT).min(data.len());
+        let window_end = ((bit / 8) as usize)
+            .saturating_add(MAX_SEGMENT)
+            .min(data.len());
         let window = &data[..window_end];
         let until_clamped = until.min((window.len() as u64).saturating_mul(8));
 
@@ -914,11 +916,7 @@ fn decode_candidate(
                             if b.syms.bytes.capacity() > 0 {
                                 shelf.put_syms(mem::take(&mut b.syms));
                             }
-                            return bytes.ok().map(|bytes| Done {
-                                end,
-                                bytes,
-                                crc,
-                            });
+                            return bytes.ok().map(|bytes| Done { end, bytes, crc });
                         }
                     }
                     Err(s) => {
@@ -932,7 +930,9 @@ fn decode_candidate(
         }
 
         // 2. Shipped Huffman + `decode_owned` (for `< 4096`-bit blocks, `all_bytes`, or fallback).
-        let scan = dec.scan.get_or_insert_with(|| Box::new(ScanScratch::default()));
+        let scan = dec
+            .scan
+            .get_or_insert_with(|| Box::new(ScanScratch::default()));
         let syms = shelf.take_syms();
         let mut br = Bits::at(window, bit);
         let item = block::read_item_compact_with_scratch(&mut br, level, syms, scan);
@@ -966,11 +966,7 @@ fn decode_candidate(
         if b.syms.bytes.capacity() > 0 {
             shelf.put_syms(mem::take(&mut b.syms));
         }
-        bytes.ok().map(|bytes| Done {
-            end,
-            bytes,
-            crc,
-        })
+        bytes.ok().map(|bytes| Done { end, bytes, crc })
     }));
     res.unwrap_or_else(|_| {
         *dec = WorkerDec::default();
@@ -1072,7 +1068,10 @@ impl ComposedStream {
             } else {
                 st.workers_spawned = true;
                 if st.eof {
-                    st.cands.len().saturating_sub(1).min(self.shared.max_workers)
+                    st.cands
+                        .len()
+                        .saturating_sub(1)
+                        .min(self.shared.max_workers)
                 } else {
                     self.shared.max_workers
                 }
@@ -1105,7 +1104,16 @@ impl ComposedStream {
                 } else {
                     let avail_end = st.segs.back().map_or(0, |s| s.end());
                     if avail_end >= need || st.eof {
-                        (true, st.eof, false, if avail_end <= from { st.source_error.clone() } else { None })
+                        (
+                            true,
+                            st.eof,
+                            false,
+                            if avail_end <= from {
+                                st.source_error.clone()
+                            } else {
+                                None
+                            },
+                        )
                     } else {
                         st.want = st.want.max(need);
                         if st.workers_waiting > 0 {
@@ -1116,10 +1124,9 @@ impl ComposedStream {
                 }
             };
             if panicked {
-                return Err(self.record_io_err(
-                    io::ErrorKind::Other,
-                    "the input's reader panicked".into(),
-                ));
+                return Err(
+                    self.record_io_err(io::ErrorKind::Other, "the input's reader panicked".into())
+                );
             }
             if ready {
                 if let Some((kind, msg)) = io_err {
@@ -1151,7 +1158,8 @@ impl ComposedStream {
                     } else {
                         take
                     };
-                    self.seam.extend_from_slice(&seg.data()[start..start + take]);
+                    self.seam
+                        .extend_from_slice(&seg.data()[start..start + take]);
                     cursor += take as u64;
                     if !eof && cursor >= need {
                         break;
@@ -1427,7 +1435,8 @@ impl ComposedStream {
                                         st.next = st.first;
                                     }
                                     if let Slot::Ready(Some(d)) = old.slot {
-                                        st.ready_bytes = st.ready_bytes.saturating_sub(d.bytes.len());
+                                        st.ready_bytes =
+                                            st.ready_bytes.saturating_sub(d.bytes.len());
                                         self.shared.recycle_out_locked(&mut st, d.bytes);
                                     }
                                     woke = true;
@@ -1493,7 +1502,8 @@ impl ComposedStream {
                                         st.next = st.first;
                                     }
                                     if let Slot::Ready(Some(d)) = old.slot {
-                                        st.ready_bytes = st.ready_bytes.saturating_sub(d.bytes.len());
+                                        st.ready_bytes =
+                                            st.ready_bytes.saturating_sub(d.bytes.len());
                                         self.shared.recycle_out_locked(&mut st, d.bytes);
                                     }
                                     Action::Repair
@@ -1536,7 +1546,9 @@ impl ComposedStream {
                         Action::Pull => {
                             if !self.shared.try_pull_chunk(true) {
                                 let mut st = self.shared.lock();
-                                if !st.eof && st.known_end <= self.bit / 8 + 6 && !st.source_panicked
+                                if !st.eof
+                                    && st.known_end <= self.bit / 8 + 6
+                                    && !st.source_panicked
                                 {
                                     st.caller_waits = true;
                                     let mut st = self
@@ -1574,7 +1586,10 @@ impl ComposedStream {
             self.shared.recycle_out_locked(&mut st, spent);
         }
         let front = st.cands.front()?;
-        if front.bit != self.bit || front.level != level || !matches!(front.slot, Slot::Ready(Some(_))) {
+        if front.bit != self.bit
+            || front.level != level
+            || !matches!(front.slot, Slot::Ready(Some(_)))
+        {
             return None;
         }
         let c = st.cands.pop_front().unwrap();
@@ -1710,7 +1725,11 @@ impl ComposedStream {
 impl Drop for ComposedStream {
     fn drop(&mut self) {
         self.shared.halt();
-        let blocked_tid = *self.shared.puller_tid.lock().unwrap_or_else(|e| e.into_inner());
+        let blocked_tid = *self
+            .shared
+            .puller_tid
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
         for h in self.workers.drain(..) {
             // Never hang Drop if a worker is blocked inside an infinite user `R::read`
             // (matches `BzReader::parallel`'s documented Drop contract).
@@ -1772,10 +1791,18 @@ mod tests {
         let mut want = Vec::new();
         let parts: Vec<(Vec<u8>, &str)> = vec![
             (Vec::new(), "-1"),
-            ((0..250_000usize).map(|i| (i * 31 % 251) as u8).collect(), "-1"),
+            (
+                (0..250_000usize).map(|i| (i * 31 % 251) as u8).collect(),
+                "-1",
+            ),
             (b"tiny".to_vec(), "-9"),
             (Vec::new(), "-5"),
-            ((0..600_000usize).map(|i| b"the quick brown fox jumps over the lazy dog\n"[i % 44]).collect(), "-5"),
+            (
+                (0..600_000usize)
+                    .map(|i| b"the quick brown fox jumps over the lazy dog\n"[i % 44])
+                    .collect(),
+                "-5",
+            ),
             (vec![b'A'; 400_000], "-9"),
         ];
         for (raw, lvl) in &parts {
@@ -1921,7 +1948,10 @@ mod tests {
         let err = s.read_to_end(&mut got).unwrap_err();
         assert_eq!(err.kind(), io::ErrorKind::BrokenPipe);
         assert!(raw.starts_with(&got));
-        assert!(!got.is_empty(), "valid prefix blocks before I/O error must be delivered");
+        assert!(
+            !got.is_empty(),
+            "valid prefix blocks before I/O error must be delivered"
+        );
         // Subsequent reads replay the error
         let err2 = s.read(&mut [0u8; 16]).unwrap_err();
         assert_eq!(err2.kind(), io::ErrorKind::BrokenPipe);
@@ -1940,7 +1970,11 @@ mod tests {
             *b = x as u8;
         }
         let z = compress(&raw, "-1");
-        assert!(z.len() > FIRST_CHUNK + 16_384, "compressed size {}", z.len());
+        assert!(
+            z.len() > FIRST_CHUNK + 16_384,
+            "compressed size {}",
+            z.len()
+        );
         let (tx, rx) = mpsc::channel::<()>();
         struct BlockAfter {
             data: Vec<u8>,

@@ -1608,4 +1608,3 @@ impl Scratch<open::SeqRouted> {
         self.inverse.open_capped()
     }
 }
-
