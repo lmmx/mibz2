@@ -3,12 +3,15 @@ from collections import Counter
 from pathlib import Path
 import re
 import os
+import sys
 from audit import HEAD
 
+arm = sys.argv[1] if len(sys.argv)>1 else "E3"
+failures = []
 for layout in "DJ":
     bodies={}
     symbol=""
-    for line in (Path(os.environ["S"])/("E3-"+layout)/"dis").read_text().splitlines():
+    for line in (Path(os.environ["S"])/(arm+"-"+layout)/"dis").read_text().splitlines():
         if match:=HEAD.match(line):
             symbol=match[2]
             if ("::run_out_u16_const_bits" in symbol or "::raw_lanes" in symbol):
@@ -32,6 +35,7 @@ for layout in "DJ":
                     inner.append(section)
         if not inner:
             print("unrolled or alternate encoding, inspect manually")
+            failures.append([layout,symbol,"loop missing"])
             continue
         loop=min(inner,key=len)
         print("header",hex(loop[0][0]),"mod64",loop[0][0]%64,"instructions",len(loop))
@@ -41,3 +45,12 @@ for layout in "DJ":
         print("back edge and first 12 instructions")
         for a,ins in loop[:12]+loop[-1:]:
             print(hex(a),ins)
+        if arm=="E4" and "::raw_lanes" in symbol:
+            shifts=[op for _,op in lines if re.match(r"v?psrld\s",op)]
+            packs=[op for _,op in lines if re.match(r"v?pack(ss|us)dw\s",op)]
+            if len(loop)>42 or not shifts or not packs:
+                failures.append([layout,symbol,"shape",len(loop),len(shifts),len(packs)])
+            print("vector examples",shifts[:2],packs[:2])
+if failures:
+    print("Inspect manually before timing",failures)
+    sys.exit(1)

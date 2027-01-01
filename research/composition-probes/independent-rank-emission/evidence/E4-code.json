@@ -1,0 +1,82 @@
+{
+  "D": {
+    "lines_xmm_ymm_pclmul_direct_br_cross": {
+      "crc::clmul_update": [
+        253,
+        140,
+        0,
+        8,
+        2,
+        0
+      ],
+      "raw_lanes": [
+        1874,
+        140,
+        0,
+        0,
+        174,
+        21
+      ],
+      "run_out_u16_const_bits": [
+        1554,
+        150,
+        0,
+        0,
+        168,
+        38
+      ],
+      "spell_inline_long_avx2": [
+        191,
+        10,
+        8,
+        0,
+        18,
+        1
+      ]
+    },
+    "mibz2_jcc_total": 1436,
+    "mibz2_unfused_32b_crossings": 186,
+    "sha256": "8f8f9d7263bfd41728f533790f1f01586d08996b239c864123859787c9662eb8",
+    "text_bytes": 284653
+  },
+  "J": {
+    "lines_xmm_ymm_pclmul_direct_br_cross": {
+      "crc::clmul_update": [
+        269,
+        140,
+        0,
+        8,
+        2,
+        0
+      ],
+      "raw_lanes": [
+        1910,
+        140,
+        0,
+        0,
+        174,
+        0
+      ],
+      "run_out_u16_const_bits": [
+        1574,
+        150,
+        0,
+        0,
+        168,
+        0
+      ],
+      "spell_inline_long_avx2": [
+        190,
+        10,
+        8,
+        0,
+        18,
+        0
+      ]
+    },
+    "mibz2_jcc_total": 1436,
+    "mibz2_unfused_32b_crossings": 0,
+    "sha256": "fc4e006da5c76c03578cb5e69b2a8421b80088eeb26f29ff5946e25cad2a6e1e",
+    "text_bytes": 295037
+  }
+}

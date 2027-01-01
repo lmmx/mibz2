@@ -1,0 +1,42 @@
+--- a/src/open/out_tail_tour/raw.rs
++++ b/src/open/out_tail_tour/raw.rs
+@@ -1,4 +1,4 @@
+-//! E3, sibling of the existing tour. Stage whole links until the live page flush.
++//! E4, sibling of the existing tour. Stage whole links until the live page flush.
+ #![forbid(unsafe_code)]
+ use super::*;
+
+@@ -84,11 +84,10 @@
+                     continue;
+                 }
+                 let done = state[lane] >> BITS == stop;
+-                let codes = batch[lane].map(|v| (v >> BITS) as u16);
+                 let len = if done {
+-                    codes
++                    batch[lane]
+                         .iter()
+-                        .position(|&x| x == stop as u16)
++                        .position(|&x| x >> BITS == stop)
+                         .unwrap_or(QUANTUM)
+                 } else {
+                     QUANTUM
+@@ -117,9 +116,17 @@
+                 }
+                 let dst = out.codes(p, offset, len);
+                 if len == QUANTUM {
+-                    write_u16_quantum32_fast(dst.try_into().unwrap(), &codes);
++                    // No shared narrowed array. The complete flush is a
++                    // fixed count of independent truncating stores.
++                    let output: &mut [u8; QUANTUM * 2] = dst.try_into().unwrap();
++                    let pairs = output.as_chunks_mut::<2>().0;
++                    for (pair, &link) in pairs.iter_mut().zip(&batch[lane]) {
++                        *pair = ((link >> BITS) as u16).to_le_bytes();
++                    }
+                 } else {
+-                    write_u16_slice_le(dst, &codes[..len]);
++                    for (pair, &link) in dst.as_chunks_mut::<2>().0.iter_mut().zip(&batch[lane]) {
++                        *pair = ((link >> BITS) as u16).to_le_bytes();
++                    }
+                 }
+                 used[part] = (offset + len) as u16;
+                 if done {

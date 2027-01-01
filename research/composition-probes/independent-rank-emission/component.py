@@ -24,6 +24,8 @@ with (out/"src/open.rs").open("a") as f:
 if driver=="narrow":
     for piece in ("raw","timed"):
         shutil.copyfile(P/(piece+".rs"),out/"src/open/out_tail_tour"/(piece+".rs"))
+    if arm=="E4":
+        subprocess.run(["git","apply","--whitespace=error",str(P/"arms/E4.patch")],cwd=out,check=True)
     with (out/"src/open/out_tail_tour.rs").open("a") as f:
         f.write("\nmod raw;\npub(crate) mod timed;\n")
 with (out/"src/lib.rs").open("a") as f:

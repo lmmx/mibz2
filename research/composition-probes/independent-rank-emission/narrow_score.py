@@ -1,15 +1,17 @@
 import csv
+import sys
 from pathlib import Path
 from statistics import median
 from score import ci
 
+experiment=sys.argv[1] if len(sys.argv)>1 else "E3"
 P = Path(__file__).resolve().parent
 print("cell layout phase eligible active base_ms candidate_ms ratio lo hi")
 gate = True
 for cell, n, m, rounds in (("wiki",232,26368392,12),("h06",136,27896313,8)):
     common = None
     for layout in "DJ":
-        f=P/"evidence"/f"E3-{layout}-{cell}.txt"
+        f=P/"evidence"/f"{experiment}-{layout}-{cell}.txt"
         rows=list(csv.DictReader(f.open(),delimiter=" "))
         assert [int(r["round"]) for r in rows]==list(range(rounds+1))
         for i,r in enumerate(rows):

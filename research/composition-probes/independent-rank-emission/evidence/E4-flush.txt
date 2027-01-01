@@ -1,0 +1,173 @@
+D <mibz2::open::out_tail_tour::Arena>::raw_lanes::<17, mibz2::open::out_tail_tour::BackDirect>
+scalar halfword stores 42 packed sites 1
+packed conversion and trip condition
+1601e and    ecx,0xfffffff8
+16021 mov    rdi,rdx
+16024 sub    rdi,r9
+16027 add    rdi,QWORD PTR [rsp+0xa8]
+1602f xor    r8d,r8d
+16032 mov    r10d,DWORD PTR [rsp+0xdd8]
+1603a nop    WORD PTR [rax+rax*1+0x0]
+16040 movdqu xmm0,XMMWORD PTR [rbp-0x10]
+16045 movdqu xmm1,XMMWORD PTR [rbp+0x0]
+1604a psrld  xmm0,0x11
+1604f psrld  xmm1,0x11
+16054 packssdw xmm0,xmm1
+16058 movdqu XMMWORD PTR [rdi+r8*2-0x8],xmm0
+1605f add    r8,0x8
+16063 add    rbp,0x20
+16067 cmp    rcx,r8
+1606a jne    16040
+1606c mov    r11,QWORD PTR [rsp+0x10]
+16071 cmp    r11d,ecx
+16074 mov    r9d,DWORD PTR [rsp+0xc]
+16079 je     16143
+complete 32 stores are scalar 15e6e 15fa3
+15e55 add    rcx,rsp
+15e58 add    rcx,0x498
+15e5f cmp    r11d,0x20
+15e63 jne    15fc0
+15e69 mov    edx,DWORD PTR [rcx]
+15e6b shr    edx,0x11
+15e6e mov    WORD PTR [rdi],dx
+15e71 mov    edx,DWORD PTR [rcx+0x4]
+15e74 shr    edx,0x11
+15e77 mov    WORD PTR [rdi+0x2],dx
+15f96 shr    edx,0x11
+15f99 mov    WORD PTR [rdi+0x3c],dx
+15f9d mov    ecx,DWORD PTR [rcx+0x7c]
+15fa0 shr    ecx,0x11
+15fa3 mov    WORD PTR [rdi+0x3e],cx
+15fa7 mov    r10d,DWORD PTR [rsp+0xdd8]
+15faf jmp    16143
+15fb4 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
+D <mibz2::open::out_tail_tour::Arena>::raw_lanes::<18, mibz2::open::out_tail_tour::BackDirect>
+scalar halfword stores 42 packed sites 1
+packed conversion and trip condition
+16ece and    ecx,0xfffffff8
+16ed1 mov    rdi,rdx
+16ed4 sub    rdi,r9
+16ed7 add    rdi,QWORD PTR [rsp+0xa8]
+16edf xor    r8d,r8d
+16ee2 mov    r10d,DWORD PTR [rsp+0xdd8]
+16eea nop    WORD PTR [rax+rax*1+0x0]
+16ef0 movdqu xmm0,XMMWORD PTR [rbp-0x10]
+16ef5 movdqu xmm1,XMMWORD PTR [rbp+0x0]
+16efa psrld  xmm0,0x12
+16eff psrld  xmm1,0x12
+16f04 packssdw xmm0,xmm1
+16f08 movdqu XMMWORD PTR [rdi+r8*2-0x8],xmm0
+16f0f add    r8,0x8
+16f13 add    rbp,0x20
+16f17 cmp    rcx,r8
+16f1a jne    16ef0
+16f1c mov    r11,QWORD PTR [rsp+0x10]
+16f21 cmp    r11d,ecx
+16f24 mov    r9d,DWORD PTR [rsp+0xc]
+16f29 je     16ff3
+complete 32 stores are scalar 16d1e 16e53
+16d05 add    rcx,rsp
+16d08 add    rcx,0x498
+16d0f cmp    r11d,0x20
+16d13 jne    16e70
+16d19 mov    edx,DWORD PTR [rcx]
+16d1b shr    edx,0x12
+16d1e mov    WORD PTR [rdi],dx
+16d21 mov    edx,DWORD PTR [rcx+0x4]
+16d24 shr    edx,0x12
+16d27 mov    WORD PTR [rdi+0x2],dx
+16e46 shr    edx,0x12
+16e49 mov    WORD PTR [rdi+0x3c],dx
+16e4d mov    ecx,DWORD PTR [rcx+0x7c]
+16e50 shr    ecx,0x12
+16e53 mov    WORD PTR [rdi+0x3e],cx
+16e57 mov    r10d,DWORD PTR [rsp+0xdd8]
+16e5f jmp    16ff3
+16e64 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
+J <mibz2::open::out_tail_tour::Arena>::raw_lanes::<17, mibz2::open::out_tail_tour::BackDirect>
+scalar halfword stores 42 packed sites 1
+packed conversion and trip condition
+16050 and    ecx,0xfffffff8
+16053 mov    rdi,rdx
+16056 sub    rdi,r9
+16059 add    rdi,QWORD PTR [rsp+0xa8]
+16061 xor    r8d,r8d
+16064 mov    r10d,DWORD PTR [rsp+0xdd8]
+1606c nop    DWORD PTR [rax+0x0]
+16070 movdqu xmm0,XMMWORD PTR [rbp-0x10]
+16075 movdqu xmm1,XMMWORD PTR [rbp+0x0]
+1607a psrld  xmm0,0x11
+1607f psrld  xmm1,0x11
+16084 packssdw xmm0,xmm1
+16088 movdqu XMMWORD PTR [rdi+r8*2-0x8],xmm0
+1608f add    r8,0x8
+16093 add    rbp,0x20
+16097 cmp    rcx,r8
+1609a jne    16070
+1609c mov    r11,QWORD PTR [rsp+0x10]
+160a1 cmp    r11d,ecx
+160a4 mov    r9d,DWORD PTR [rsp+0xc]
+160a9 je     16173
+complete 32 stores are scalar 15ea2 15fd7
+15e89 add    rcx,rsp
+15e8c add    rcx,0x498
+15e93 cmp    r11d,0x20
+15e97 jne    15ff0
+15e9d mov    edx,DWORD PTR [rcx]
+15e9f shr    edx,0x11
+15ea2 mov    WORD PTR [rdi],dx
+15ea5 mov    edx,DWORD PTR [rcx+0x4]
+15ea8 shr    edx,0x11
+15eab mov    WORD PTR [rdi+0x2],dx
+15fca shr    edx,0x11
+15fcd mov    WORD PTR [rdi+0x3c],dx
+15fd1 mov    ecx,DWORD PTR [rcx+0x7c]
+15fd4 shr    ecx,0x11
+15fd7 mov    WORD PTR [rdi+0x3e],cx
+15fdb mov    r10d,DWORD PTR [rsp+0xdd8]
+15fe3 jmp    16173
+15fe8 nop    DWORD PTR [rax+rax*1+0x0]
+J <mibz2::open::out_tail_tour::Arena>::raw_lanes::<18, mibz2::open::out_tail_tour::BackDirect>
+scalar halfword stores 42 packed sites 1
+packed conversion and trip condition
+16f30 and    ecx,0xfffffff8
+16f33 mov    rdi,rdx
+16f36 sub    rdi,r9
+16f39 add    rdi,QWORD PTR [rsp+0xa8]
+16f41 xor    r8d,r8d
+16f44 mov    r10d,DWORD PTR [rsp+0xdd8]
+16f4c nop    DWORD PTR [rax+0x0]
+16f50 movdqu xmm0,XMMWORD PTR [rbp-0x10]
+16f55 movdqu xmm1,XMMWORD PTR [rbp+0x0]
+16f5a psrld  xmm0,0x12
+16f5f psrld  xmm1,0x12
+16f64 packssdw xmm0,xmm1
+16f68 movdqu XMMWORD PTR [rdi+r8*2-0x8],xmm0
+16f6f add    r8,0x8
+16f73 add    rbp,0x20
+16f77 cmp    rcx,r8
+16f7a jne    16f50
+16f7c mov    r11,QWORD PTR [rsp+0x10]
+16f81 cmp    r11d,ecx
+16f84 mov    r9d,DWORD PTR [rsp+0xc]
+16f89 je     17053
+complete 32 stores are scalar 16d82 16eb7
+16d69 add    rcx,rsp
+16d6c add    rcx,0x498
+16d73 cmp    r11d,0x20
+16d77 jne    16ed0
+16d7d mov    edx,DWORD PTR [rcx]
+16d7f shr    edx,0x12
+16d82 mov    WORD PTR [rdi],dx
+16d85 mov    edx,DWORD PTR [rcx+0x4]
+16d88 shr    edx,0x12
+16d8b mov    WORD PTR [rdi+0x2],dx
+16eaa shr    edx,0x12
+16ead mov    WORD PTR [rdi+0x3c],dx
+16eb1 mov    ecx,DWORD PTR [rcx+0x7c]
+16eb4 shr    ecx,0x12
+16eb7 mov    WORD PTR [rdi+0x3e],cx
+16ebb mov    r10d,DWORD PTR [rsp+0xdd8]
+16ec3 jmp    17053
+16ec8 nop    DWORD PTR [rax+rax*1+0x0]
+full quantum vector gate False
