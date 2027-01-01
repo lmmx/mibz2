@@ -1,11 +1,11 @@
 # Normalization from #4219 (ae624fb3), with missing inlined symbols reported.
 """Keep exact build hashes and compare normalized disassembly in matched layouts."""
-from pathlib import Path
+
 import re
 import subprocess
 import sys
 from hashlib import sha256
-
+from pathlib import Path
 
 SYMS = {
     "scan": "mibz2::block::read_item_compact_with_scratch",
@@ -39,8 +39,17 @@ def parts(exe):
 
 
 def instructions(exe, a, size):
-    body = subprocess.check_output(["objdump", "-d", "--no-show-raw-insn", "--start-address="+hex(a),
-                                    "--stop-address="+hex(a+size), exe], text=True)
+    body = subprocess.check_output(
+        [
+            "objdump",
+            "-d",
+            "--no-show-raw-insn",
+            "--start-address=" + hex(a),
+            "--stop-address=" + hex(a + size),
+            exe,
+        ],
+        text=True,
+    )
     seq = []
     pads = 0
     for line in body.splitlines():
@@ -60,32 +69,44 @@ def instructions(exe, a, size):
 
 def normalize(exe, a, size):
     seq, pads = instructions(exe, a, size)
-    return [len(seq), pads, sum(x.startswith("call") for x in seq),
-            sum(x.startswith("j") and not x.startswith("jmp") for x in seq),
-            sum("%rsp" in x for x in seq), sum("%ymm" in x for x in seq),
-            sha256("\n".join(seq).encode()).hexdigest()]
+    return [
+        len(seq),
+        pads,
+        sum(x.startswith("call") for x in seq),
+        sum(x.startswith("j") and not x.startswith("jmp") for x in seq),
+        sum("%rsp" in x for x in seq),
+        sum("%ymm" in x for x in seq),
+        sha256("\n".join(seq).encode()).hexdigest(),
+    ]
 
 
 def main(w):
     import csv
+
     writer = csv.writer(sys.stdout, delimiter="\t", lineterminator="\n")
-    writer.writerow("layout arm binary symbol bytes instructions nops calls branches stack ymm shape".split())
+    writer.writerow(
+        "layout arm binary symbol bytes instructions nops calls branches stack ymm shape".split()
+    )
     for layout in "DJ":
         for arm in ("release", "timeline", "control", "sweep"):
-            if arm in ("control","sweep"):
-                exe = w/"check"/(arm+"-"+layout)/"release/examples/reader"
+            if arm in ("control", "sweep"):
+                exe = w / "check" / (arm + "-" + layout) / "release/examples/reader"
             else:
-                path = ("base/target" if layout=="D" else "J") if arm=="release" else "time"+layout
-                exe = w/path/"release/examples/ab"
+                path = (
+                    ("base/target" if layout == "D" else "J")
+                    if arm == "release"
+                    else "time" + layout
+                )
+                exe = w / path / "release/examples/ab"
             binary = sha256(exe.read_bytes()).hexdigest()
             syms = parts(exe)
             for k in SYMS:
                 if k not in syms:
-                    writer.writerow([layout,arm,binary,k]+["-"]*8)
+                    writer.writerow([layout, arm, binary, k] + ["-"] * 8)
                 else:
-                    a,n=syms[k]
-                    writer.writerow([layout,arm,binary,k,n,*normalize(exe,a,n)])
+                    a, n = syms[k]
+                    writer.writerow([layout, arm, binary, k, n, *normalize(exe, a, n)])
 
 
-if __name__=="__main__":
+if __name__ == "__main__":
     main(Path(sys.argv[1]))

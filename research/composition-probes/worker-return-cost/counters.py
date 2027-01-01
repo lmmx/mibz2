@@ -6,7 +6,6 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-
 FIELDS = "Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw Bc Bcm Bi Bim".split()
 
 
@@ -64,26 +63,33 @@ def group(fn):
         return "runs_other"
     if fn.startswith(("mibz2::open::", "<mibz2::open::")):
         for part, stage in [
-            ("::wire", "wire"), ("::induced_", "induct"), ("::eliminate_", "induct"),
-            ("::chase_pages", "chase"), ("::run_out_u16", "chase"),
-            ("::evacuate_to_edges", "evac"), ("::spell_", "spell"),
-            ("::PageSettlement", "settle")
+            ("::wire", "wire"),
+            ("::induced_", "induct"),
+            ("::eliminate_", "induct"),
+            ("::chase_pages", "chase"),
+            ("::run_out_u16", "chase"),
+            ("::evacuate_to_edges", "evac"),
+            ("::spell_", "spell"),
+            ("::PageSettlement", "settle"),
         ]:
             if part in fn:
                 return stage
         return "open_other"
-    if fn in ("memcpy", "memmove", "memset") or fn.startswith(("__memcpy", "__memset", "__memmove")):
+    if fn in ("memcpy", "memmove", "memset") or fn.startswith(
+        ("__memcpy", "__memset", "__memmove")
+    ):
         return "libc_copy"
     return "remaining"
 
 
 def extract(path):
     from physical import HASHES
+
     w = csv.writer(sys.stdout, delimiter="\t", lineterminator="\n")
     w.writerow(["layout", "file", "phase", *FIELDS])
     for layout in "DJ":
         for file in ("wikidata", "wikidata-h06"):
-            src = path/f"{layout}-{file}.cg"
+            src = path / f"{layout}-{file}.cg"
             result = json.loads(src.with_suffix(".json").read_text())
             assert result["hash"] == HASHES[file] and not result["err"]
             assert "LL cache: 2097152 B" in src.read_text()
