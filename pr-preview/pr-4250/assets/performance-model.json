@@ -6,8 +6,8 @@
     "subject": "parallel bzip2 decoder",
     "current_version": "0.5.42",
     "current_ref": "HEAD",
-    "current_commit": "bcb7ff3cc0995d796de10146bdbe7ac508cb578a",
-    "inputs_digest": "1d6e6be55a781fccf5e0ff5306c7474ebae564524b640227b9dd6bfd6fc5d414"
+    "current_commit": "d6311646838b5ece6170cd73f40e75b07bcf43a4",
+    "inputs_digest": "ccb80f61b8040c2fc1a0072250809539c83b91a45f3de16c7150776c2f7c856c"
   },
   "kpis": {
     "forecast_error_i9_cpu_ratio": {
@@ -8500,8 +8500,8 @@
   "provenance": {
     "target_ref": "HEAD",
     "target_version": "0.5.42",
-    "target_commit": "bcb7ff3cc0995d796de10146bdbe7ac508cb578a",
-    "target_fingerprint": "20b6355852fe8687a9607388ade55481ffdcbc3b2737ed41f8f8f31afdff921b",
+    "target_commit": "d6311646838b5ece6170cd73f40e75b07bcf43a4",
+    "target_fingerprint": "b95a0bf657510f25a4ddd9c2d202b9ab3582e32203cfa9c65dbd39e3b4b04797",
     "cost_map_profile_release": "0.5.35",
     "predictive_account": {
       "status": "unavailable",
@@ -8912,7 +8912,7 @@
     "missing_coverage": [
       {
         "id": "current_release_unpriced",
-        "scope": "v0.5.42 (bcb7ff3c)",
+        "scope": "v0.5.42 (d6311646)",
         "missing_item": "Marginal operation prices for v0.5.42",
         "status": "unpriced",
         "reason": "Legacy cost-map register is v0.5.35 (de62367f); 17 of 17 registered prices are INVALIDATED against HEAD and 0 could not be checked.",
@@ -8964,7 +8964,7 @@
         "id": "head_current",
         "label": "v0.5.42 (HEAD)",
         "date": "2027-01-01",
-        "commit": "bcb7ff3c",
+        "commit": "d6311646",
         "status": "unpriced",
         "scope": "Legacy price register against v0.5.42",
         "summary": "17/17 registered prices invalidated, 0 unverifiable; oracle receipt stale. Rebuilding documentation does not recalibrate prices.",
@@ -9056,7 +9056,7 @@
         ]
       }
     ],
-    "rebuild_notice": "Documentation rebuilds reflect archived receipts against v0.5.42 (bcb7ff3c); rebuilding the site never recalibrates prices or clears invalidated provenance."
+    "rebuild_notice": "Documentation rebuilds reflect archived receipts against v0.5.42 (d6311646); rebuilding the site never recalibrates prices or clears invalidated provenance."
   },
   "source_lineage": [
     {
@@ -9153,7 +9153,7 @@
       ],
       "live_state": "stale",
       "live_reason": "performance inputs changed since the matrix",
-      "current_fingerprint": "20b6355852fe8687a9607388ade55481ffdcbc3b2737ed41f8f8f31afdff921b",
+      "current_fingerprint": "b95a0bf657510f25a4ddd9c2d202b9ab3582e32203cfa9c65dbd39e3b4b04797",
       "rounds": 12,
       "cell_label": "wikidata x4 (sha256 0b820d14), i9-10900K, shipped BzReader::parallel plan on the 0.5.24 default (guarded A6a V2 output stage): 10T requested unpinned -> 8 lazy workers / 32 slots; OpenCells route 932 of 1724 blocks (4-lane walk)",
       "attestations": {
