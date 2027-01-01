@@ -87,6 +87,11 @@ impl Front {
         })
     }
 
+    /// Required `ranks.strips` capacity (in `u32` words) for `Dense::beside` at `max_len`.
+    pub(crate) fn strip_words(max_len: usize) -> usize {
+        Dense::strip_words(max_len)
+    }
+
     /// The block of `job`, its symbols in `syms`; or `syms` back for a block that the lane does not take, whatever the reason: no
     /// sound one is known
     ///
@@ -96,9 +101,46 @@ impl Front {
     pub(crate) fn read(
         &mut self,
         job: Job<'_>,
-        mut syms: SymBuf,
+        syms: SymBuf,
         to: Place<'_>,
     ) -> Result<Read, SymBuf> {
+        let Place { ranks, queues } = to;
+        self.read_with(job, syms, ranks, |_, _| Some(queues))
+    }
+
+    /// Like [`Front::read`], but borrows/allocates `queues` (and reserves `ranks.strips`) lazily
+    /// only after `head::read` succeeds and `perhaps(&h, l.most)` accepts the block. Non-Open
+    /// blocks (such as `text`) never touch `queues` or `ranks.strips`, while still using the fast
+    /// Huffman lane.
+    pub(crate) fn read_lazy<F>(
+        &mut self,
+        job: Job<'_>,
+        syms: SymBuf,
+        ranks: &mut Ranks,
+        queues_slot: &mut Option<Vec<u8>>,
+        mut take_queues: F,
+    ) -> Result<Read, SymBuf>
+    where
+        F: FnMut(usize, &mut Ranks) -> Option<Vec<u8>>,
+    {
+        self.read_with(job, syms, ranks, |max_len, r| {
+            if queues_slot.is_none() {
+                *queues_slot = take_queues(max_len, r);
+            }
+            queues_slot.as_mut()
+        })
+    }
+
+    fn read_with<'q, F>(
+        &mut self,
+        job: Job<'_>,
+        mut syms: SymBuf,
+        r: &mut Ranks,
+        get_queues: F,
+    ) -> Result<Read, SymBuf>
+    where
+        F: FnOnce(usize, &mut Ranks) -> Option<&'q mut Vec<u8>>,
+    {
         self.made = None;
         let trees = self.trees.as_mut_slice();
         let trees = trees.try_into().expect("the tables");
@@ -121,18 +163,25 @@ impl Front {
         let trees = std::mem::take(&mut self.trees);
         // SAFETY: the features were found when `self` was made; `h`, the tables and the buffer are as `head::read` has just made them of this input
         let mut l = unsafe { Lane::new(job.data, &h, trees, syms.bytes, syms.pos256) };
-        let Place { ranks: r, queues } = to;
-        let rows = if job.until.saturating_sub(job.bit) >= FULL
-            && perhaps(&h, l.most)
-            && self.dense.has_room(h.max_len, queues, r.strips.capacity())
-        {
-            tally!(Begun);
-            #[cfg(test)]
-            {
-                self.begun += 1;
+        let mut made_queues: Option<(usize, usize)> = None;
+        let rows = if job.until.saturating_sub(job.bit) >= FULL && perhaps(&h, l.most) {
+            if let Some(queues) = get_queues(h.max_len, r) {
+                if self.dense.has_room(h.max_len, queues, r.strips.capacity()) {
+                    tally!(Begun);
+                    #[cfg(test)]
+                    {
+                        self.begun += 1;
+                    }
+                    // SAFETY: the features were found when `self` was made; the lane is from `new` above, for the block of `h`
+                    let rows = unsafe { self.dense.beside(&h, &mut l, r, queues) };
+                    made_queues = Some((queues.as_ptr() as usize, queues.len()));
+                    rows
+                } else {
+                    None
+                }
+            } else {
+                None
             }
-            // SAFETY: the features were found when `self` was made; the lane is from `new` above, for the block of `h`
-            unsafe { self.dense.beside(&h, &mut l, r, queues) }
         } else {
             None
         };
@@ -156,8 +205,14 @@ impl Front {
                     max_len: h.max_len,
                 };
                 // (anything else drops what the front has done: the block goes on as if it had never begun)
-                self.made = rows.map(|rows| Made {
-                    of: Of::new(&b, r, queues),
+                self.made = rows.zip(made_queues).map(|(rows, queues)| Made {
+                    of: Of {
+                        syms: (b.syms.bytes.as_ptr() as usize, b.syms.bytes.len()),
+                        crc: b.crc,
+                        orig_ptr: b.orig_ptr,
+                        queues,
+                        ranks: std::ptr::from_ref(r) as usize,
+                    },
                     rows,
                 });
                 Ok((b, bit))

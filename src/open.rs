@@ -883,6 +883,59 @@ impl Kernel {
         Some((out, None))
     }
 
+    /// Like `run_ranks` with `settle = true`, but releases `queues` via `release_queues` as soon
+    /// as `construct_ranks` finishes (before borrowing `out` or running `try_walk_settle`), so a
+    /// worker never holds both `queues` (`1.36 MiB`) and `out` (`~900 KiB`) simultaneously.
+    /// Returns `None` on `NotApplied` or `RetryFromRuns` so the caller can fall back cleanly from
+    /// the immutable input segment without re-reading `queues`.
+    #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
+    #[allow(clippy::too_many_arguments)]
+    fn run_ranks_release(
+        &mut self,
+        r: &crate::runs::ranks::Ranks,
+        queues: &mut Option<Vec<u8>>,
+        rle_runs: &mut Vec<crate::rle::Run>,
+        k: Kernels,
+        release_queues: impl FnOnce(Vec<u8>),
+        take: &mut dyn FnMut(usize) -> Vec<u8>,
+        recycle_out: impl FnOnce(Vec<u8>),
+    ) -> Option<(Vec<u8>, u32)> {
+        let n = r.n;
+        self.rle_meta.reset();
+        let ns = self.seat_strips(r)?;
+        let used = r.queues.heads.as_ref()?.free_offset(STRIDE);
+        let (stats, mark, bits) = {
+            let q = queues.as_mut()?;
+            let (q_slice, tape) = q.split_at_mut(used);
+            self.construct_ranks(r, ns, &*q_slice, tape, k.avx2)?
+        };
+        if let Some(q) = queues.take() {
+            release_queues(q);
+        }
+        let mut out = take(n);
+        out.resize(n + INLINE, 0);
+        match self.tour.try_walk_settle(
+            &mut self.edges[..stats.retained],
+            self.predecessor.is_none() && self.extra.is_empty(),
+            mark,
+            bits,
+            &self.inline16,
+            &self.lens,
+            &self.spelling,
+            n,
+            &mut out,
+            rle_runs,
+            k,
+        ) {
+            out_tail_tour::SettleOutcome::Finished(crc) => Some((out, crc)),
+            out_tail_tour::SettleOutcome::NotApplied
+            | out_tail_tour::SettleOutcome::RetryFromRuns => {
+                recycle_out(out);
+                None
+            }
+        }
+    }
+
     /// Research only (`ideal-construction`, `fused-interval-cut`): `construct_capped` with the
     /// kept set restricted to the rows `[lo, hi)` (`Pass::take_in`), on the generic first pass
     /// and with no cap; everything after the first pass is the shipped construction
@@ -2462,6 +2515,40 @@ impl<const FORCED: bool> OpenCellsOf<FORCED> {
     #[cfg(test)]
     pub(crate) fn admits(records: usize, n: usize, p: u32) -> bool {
         Self::cap(records, n, p) == Some(Cap::NONE)
+    }
+
+    /// Settled rank inversion that releases `queues` via `release_queues` immediately after
+    /// `construct_ranks` (before allocating/borrowing `out` or running `try_walk_settle`).
+    #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn invert_ranks_release(
+        &mut self,
+        r: &crate::runs::ranks::Ranks,
+        queues: &mut Option<Vec<u8>>,
+        rle_runs: &mut Vec<crate::rle::Run>,
+        k: Kernels,
+        release_queues: impl FnOnce(Vec<u8>),
+        take: &mut dyn FnMut(usize) -> Vec<u8>,
+        recycle_out: impl FnOnce(Vec<u8>),
+    ) -> Option<(Vec<u8>, u32)> {
+        let done = self.open.run_ranks_release(
+            r,
+            queues,
+            rle_runs,
+            k,
+            release_queues,
+            take,
+            recycle_out,
+        )?;
+        #[cfg(any(test, feature = "trace"))]
+        {
+            self.took = true;
+        }
+        #[cfg(test)]
+        {
+            self.opened += 1;
+        }
+        Some(done)
     }
 }
 
