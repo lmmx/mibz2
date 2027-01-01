@@ -1,7 +1,10 @@
 """Offline checks on the committed record. The full replay instructions are in REPRODUCE.md."""
 
 import argparse
+import hashlib
 import io
+import math
+import random
 import re
 from collections import Counter
 from contextlib import redirect_stdout
@@ -59,6 +62,8 @@ def cases(parts):
         calls += len(rows)
     failures = [k for k, (_, x) in seen.items() if x.startswith("ERROR")]
     assert len(failures) == 63
+    if "dose" in parts:
+        assert calls == 1302
     print(
         "Parity",
         len(seen),
@@ -116,6 +121,8 @@ def coverage(phases):
             )
             for k in ("again", "added"):
                 assert (int(r[k]) > 0) == bool(int(src["extra"]))
+    if "dose" in phases:
+        assert (total, exact, volume, traces) == (546, 196, 34145095556, 258)
     assert set(hashes) == set(SIZES)
     assert hashes[TARGET] == "a863161270fb45a5"
     print(
@@ -197,6 +204,42 @@ def projection():
     )
 
 
+def check_pair(row):
+    """Recover the primary numbers from call ns, independent of analyze.py and its ordering."""
+    phase, layout, n = row["phase"], row["layout"], int(row["n"])
+    times = read(D / (phase + ".tsv"))
+    calls = {
+        (int(r["round"]), int(r["extra"])): r
+        for r in times
+        if r["layout"] == layout and r["prep"] == "0" and r["build"] != "stock"
+    }
+    assert len(calls) == 2 * n
+    pool = {r["trace"]: int(r["work"]) for r in read(D / ("service-" + phase + ".tsv"))}
+    ratios = []
+    wall = net = wins = 0
+    for i in range(n):
+        a, b = calls[i, 0], calls[i, 1]
+        assert a["workers"] == b["workers"]
+        x, y = int(a["ns"]), int(b["ns"])
+        ratios.append(x / y)
+        wins += x < y
+        wall += y - x
+        net += (pool[b["trace"]] - pool[a["trace"]]) / int(a["workers"])
+    # Direct products of ratios cross-check the log-based bootstrap.
+    rng = random.Random(542)
+    sample = sorted(math.prod(rng.choices(ratios, k=n)) ** (1 / n) for _ in range(20000))
+    expected = dict(
+        gm=math.prod(ratios) ** (1 / n),
+        low=sample[500],
+        high=sample[-501],
+        wins=wins,
+        wall=wall / n / 1e6,
+        cpu_w=net / n / 1e6,
+    )
+    for k, value in expected.items():
+        assert abs(float(row[k]) - value) < 1e-7, (phase, layout, k, row[k], value)
+
+
 def results(phases):
     pairs = read(D / "pairs.tsv")
     for p in phases:
@@ -207,6 +250,7 @@ def results(phases):
                     for r in pairs
                     if r["phase"] == p and r["layout"] == layout and r["arm"] == "remove_fresh"
                 ]
+                check_pair(row)
                 g = bool(int(row["gate"]))
                 assert g == (
                     float(row["high"]) < 1
@@ -223,13 +267,54 @@ def results(phases):
             assert any(int(r["clmul"]) for r in body)
     if "dose" in phases:
         assert len(read(D / "routes.tsv")) == 16
+        source_log = (D / "sources.txt").read_text()
+        digests = {
+            (b, l): d
+            for b, l, d in re.findall(
+                r"^(stock|diagnostic|census|dose) ([DJ]) ([0-9a-f]{64})$", source_log, re.M
+            )
+        }
+        assert len(digests) == len(set(digests.values())) == 8
+        assert source_log.count("unsafe lines unchanged") == 4
+        for r in code:
+            assert r["sha256"] == digests[r["build"], r["layout"]]
+        print("Eight binary identities, stock and diagnostic code ledgers agree")
         for l in "DJ":
+            original = (D / f"inherited-{l}.txt").read_text()
+            assert original.count(" ... FAILED") == 1
+            assert "the_policy_here ... FAILED" in original
+            assert "408 passed; 1 failed; 7 ignored" in original
+            assert "5 cores of 4 CPUs" in original
             suite = (D / f"tests-{l}.txt").read_text()
             bypass = (D / f"programs-{l}.txt").read_text()
-            assert re.search(r"test result: ok\. \d+ passed; 0 failed;", suite)
+            assert "test result: ok. 409 passed; 0 failed; 7 ignored;" in suite
             assert "838800784 output bytes, 932 programs accepted" in bypass
             assert "1 passed; 0 failed;" in bypass
         print("Both stock suites and independent program-bypass checks passed")
+
+
+def manifest(write=False):
+    """Check the committed evidence even before unpacking any clocks."""
+    dest = D / "SHA256SUMS"
+    paths = sorted(
+        p
+        for p in D.rglob("*")
+        if p.is_file()
+        and p != dest
+        and p.name != "audit.txt"
+        and p.relative_to(D).parts[0] != "traces"
+    )
+    lines = []
+    for p in paths:
+        with p.open("rb") as stream:
+            digest = hashlib.file_digest(stream, "sha256").hexdigest()
+        lines.append(f"{digest}  {p.relative_to(D).as_posix()}\n")
+    text = "".join(lines)
+    if write:
+        with dest.open("x") as f:
+            f.write(text)
+    assert dest.read_text() == text
+    print(len(paths), "committed evidence files verified")
 
 
 def main():
@@ -237,6 +322,8 @@ def main():
     p.add_argument("--sources", action="store_true")
     p.add_argument("--pre-dose", action="store_true")
     args = p.parse_args()
+    if not args.pre_dose:
+        manifest()
     if args.sources:
         sources()
     tests()

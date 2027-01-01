@@ -1,0 +1,31 @@
+58 committed evidence files verified
+Pinned historical release, graph, fixture and calibration files reproduce
+FIFO and length-order replay tests passed
+main 120 calls 10 full comparisons
+over 80 calls 10 full comparisons
+guards 144 calls 18 full comparisons
+checks 118 calls 118 full comparisons
+verify 36 calls 36 full comparisons
+dose 48 calls 4 full comparisons
+Valid calls 546 full comparisons 196 exact bytes 34145095556 trace entries 258
+Direct arm never fell back, all reported digests match the exact checks
+Exact stock D/J at W1,2,4,10 and whole API W4,10 for 9 files
+22 stock cells 184 calls, no major faults in the timed stock series
+Pressure counts {('grow', 0): 12, ('limited', 1): 12, ('refuse', 1): 12}
+W 4 joined frame slab 13721600 other 19423232 bytes
+W 10 joined frame slab 34304000 other 48558080 bytes
+Rank logical tape bytes 210947136 largest current rank table 926400
+All primary traced calls used the same measured 962315200-byte reservation
+Parity 93 distinct cases 63 errors 1302 route comparisons incl controls
+C4 counts match across layouts and pre-edit roots match the prior
+Whole work conserved 9 of 12 baseline rows compatible (structural sensitivity repeats)
+Gap ms 20.09266 gross core ms required 240.3715
+main D ratio 1.0249107 interval 0.9367541 1.1299898 gate False
+main J ratio 0.8651706 interval 0.7270645 1.0259895 gate False
+over D ratio 0.8700194 interval 0.8035838 0.9373286 gate True
+over J ratio 0.8784789 interval 0.8317248 0.9327116 gate True
+dose D ratio 0.8810976 interval 0.7310332 1.0940239 gate False
+dose J ratio 0.835823 interval 0.7348452 0.9551251 gate True
+Eight binary identities, stock and diagnostic code ledgers agree
+Both stock suites and independent program-bypass checks passed
+Record checks passed

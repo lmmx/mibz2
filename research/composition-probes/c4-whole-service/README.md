@@ -1,7 +1,8 @@
 # Fresh C4 whole output on 0.5.42
 
-**Decision boundary.** The useful finding is that independent writes can
-expose worker savings. The remaining obstacle is paying for the saving.
+**[STOP at 60 minutes](STOP.md).** Independent writes expose useful
+worker savings in the ten-worker control. No mechanism earned a paid
+implementation. There is no candidate for the workstation.
 The study covers the released direct-placement path on fresh Wikidata ×4,
 838,800,784 output bytes. Ordinary streaming and its separate investigation
 are outside the scope.
@@ -13,7 +14,9 @@ inconclusive. D gives a wall ratio of 1.025 [0.937, 1.130] and J gives
 0.865 [0.727, 1.026]. At W10 on this four-CPU-quota VM, removing that
 paid work lowers wall by **13.0% in D and 12.2% in J**. Both W10 intervals
 exclude one. This reverses an artificial charge. No production gain
-was measured.
+was measured. A [separate four-extra-visit control](MEASUREMENTS.md#larger-w4-control)
+at W4 resolved a reduction in J alone. Both W4 series remain inconclusive
+under the predeclared two-layout rule.
 
 * Lengths must become known in order. After a worker obtains a slice,
   it may finish independently. In fresh W4 traces, a median 1,172 / 1,144.5
@@ -60,6 +63,16 @@ one extra pass like the present wire cuts the gain to 1.72–4.06 ms.
 The five-percent screen is 5.20 ms. If only traversal scales, there
 is room for 0.91 incremental cycles per original rank. Even with the
 optimistic expansion credit there is room for only 3.87.
+
+## Verification
+
+The six series include 546 valid calls and 196 full byte comparisons.
+The [guard and parity record](CHECKS.md) covers nine fixtures,
+93 further targeted cases, all 63 expected errors and forced memory
+pressure. The first stock suites failed only the five-visible-core,
+four-CPU-quota assertion. With quota-matched affinity both passed
+409 tests plus the separate 932-program bypass check. No performance
+call changed affinity. The diagnostic adds no product storage or unsafe code.
 
 ## Evidence guide
 

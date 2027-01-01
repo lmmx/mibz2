@@ -36,3 +36,9 @@ separate as planned. All 12 pairs in each layout remain. The one-to-five
 ratio was 0.881 [0.731, 1.094] in D and 0.836 [0.735, 0.955] in J.
 Only J passes. The measured change in worker service explains most
 of the mean wall change. No implementation gate was reopened.
+
+The [guard record](CHECKS.md) includes both first-run host topology
+failures, both quota-matched stock suites and both 932-program bypass
+checks. All 14 files [regenerated from the archive](data/replay.txt)
+matched. See the [summary](README.md), [physical prices](PRICE.md)
+and [reproduction instructions](REPRODUCE.md).

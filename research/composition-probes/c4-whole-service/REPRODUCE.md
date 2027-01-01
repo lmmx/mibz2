@@ -3,6 +3,11 @@
 Use Linux x86-64. Analysis uses Python 3.12 and the standard library.
 The first command needs only the evidence checkout. No hardware,
 network or VM timing is required for the offline evidence audit.
+It checks [file digests](data/SHA256SUMS) before analyzing the tables.
+The manifest excludes itself, the [audit transcript](data/audit.txt) and
+the ignored local cache of decoded events. Use ordinary Python with
+assertions enabled. The quick audit does not need to decompress the
+event archive.
 
 ```bash
 set -euo pipefail
@@ -35,6 +40,15 @@ then xz-compressed by series. The [index files](data/events/) give all
 lengths and SHA-256 digests of the original uncompressed stderr. The
 unpacker verifies each before it writes the ignored local gzip cache.
 
+The [clean replay](data/replay.txt) used a new directory with just this
+subtree from `git archive b63809724`. It unpacked 258 clock streams.
+The 216 stage ledgers are for the direct Wikidata series, including
+×1 and h06 checks. The remaining 42 streams cover non-Wikidata checks
+and pressure cases. Rebuilding the tables and comparing to the original
+with `cmp` matched all 14 files, including both compressed per-block
+tables, the paired statistics and the 360 physical projections. The
+finished record adds the source and suite audits below.
+
 ```bash
 python3 "$P/raw.py" unpack
 python3 "$P/reduce.py"
@@ -63,6 +77,9 @@ git diff --exit-code -- "$P/data"
   count, ratio, percentage or explicitly labelled otherwise. The cells
   file gives medians unless marked mean, min, max or MAE. blocks-*.tsv.gz
   give per-index timing medians for the W4 and W10 one-pass fresh cells.
+  The trace-only post marker extends through the sampling of procfs
+  after the timer. Use extern (API minus preparation and epoch) for
+  paid time outside the epoch.
   A mixed route can yield different medians of plan and finish than
   the median of their sum. Runtime replay uses the individual jobs.
 * [pairs](data/pairs.tsv) uses ms, ratios and counts. For remove rows
@@ -122,9 +139,12 @@ python3 "$P/reduce.py"
 python3 "$P/routes.py"
 python3 "$P/analyze.py"
 python3 "$P/pricing.py" > "$P/data/pricing.txt"
+python3 "$P/guards.py" > "$P/data/guards.txt"
 ```
 
-The isolated topology probe reproduces the original host-policy issue.
+[Build logs](data/builds.txt) include the preliminary diagnostic compile
+check and all eight release builds. The isolated topology probe
+reproduces the original host-policy issue.
 The original unpinned full test invocation was the version of tests.sh
 at 050199478. Only functional jobs and smoke checks overlapped builds
 in the recorded series. [smoke.txt](data/smoke.txt) is excluded. No

@@ -30,6 +30,12 @@ cost. There is no speed or RSS non-regression claim for an optimization.
 
 ## Exactness and failures
 
+Across the six series there were **546 valid calls**, including 196 full
+comparisons covering 34,145,095,556 bytes. All reported hashes agree
+within each fixture. No valid forced-direct call fell back. The archives
+contain 258 traces, including pressure cases. The mutation suite below
+is separate from these counts.
+
 * The [window build](data/corpus.txt) verified every block CRC and all
   431 primary blocks with multiple decoders including libbzip2 and
   lbzip2. Independent bz2 decompression supplies each full reference.
@@ -60,6 +66,28 @@ cost. There is no speed or RSS non-regression claim for an optimization.
   [Amplified results](data/errors-dose.tsv) cover both counts in D/J.
   These samples exercise parity. They do not prove equivalence on
   arbitrary malformed inputs.
+
+## Original host affinity
+
+The first stock release suites ran under the inherited 0–4 affinity.
+Both reported 408 passed, one failure, seven ignored. The sole failure
+was `parallel::plan_tests::the_policy_here`. It asserts physical cores
+cannot exceed available CPUs. The VM exposes five physical CPU IDs
+and `available_parallelism` reports four due to the cgroup quota.
+See the [D log](data/inherited-D.txt) and [J log](data/inherited-J.txt).
+The [isolated probe](data/topology.txt) reproduces that assertion on
+each same binary and passes under a four-CPU 0–3 mask. No release code,
+benchmark or affinity in a paired experiment was changed to address it.
+
+The full quota-matched stock [D](data/tests-D.txt) and
+[J](data/tests-J.txt) runs passed 409 tests each, with zero failures
+and seven ignored in each. The separate ignored Wikidata test then
+ran on each layout. [D](data/programs-D.txt) and [J](data/programs-J.txt)
+both accepted 932 programs through the public route under the stock
+test machine override. In both, the 838,800,784 bytes agreed with
+a second decode refusing every capture. This used only the VM.
+These are correctness checks. No duration from them is a performance
+sample. The [audit](data/audit.txt) retains both affinities.
 
 ## Bounds and ownership
 
@@ -107,7 +135,11 @@ only in the disposable exports.
 A separate ledger check reconstructs every scheduled arm and its output,
 balances the stage and worker clocks, tests replay ordering, confirms the
 pre-edit count agreement and recalculates the core work required for the
-target. The raw archives round-trip every event against SHA-256 digests.
+target. It also recomputes the six fresh pair ratios and confidence
+intervals directly from child timers using products in place of the
+analysis script's log means. All six agree to 1e−7. The [clean replay](data/replay.txt)
+verified every archived trace against its SHA-256 digest and regenerated
+all 14 derived files byte for byte.
 A review of failed calibration transfers is in [SHAPES.md](SHAPES.md).
 This is an internal evidence audit. There is no independently reviewed
 product candidate or hardware qualification.
