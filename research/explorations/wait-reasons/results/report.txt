@@ -1,0 +1,114 @@
+NAMED, but its lever does not give the time back: a limit on running ahead (the recording's cost is not shown to be within 2%)
+
+x4 ends: wall 96.1 -> 87.9 ms, work 901 -> 808, idle grew +11 [+3.6, +20.2] ms of thread time; named: None
+  a limit on running ahead                   9.5 ->    17.6   64% of what grew [20, 86]
+  starting and the search                   21.1 ->    19.4    0% of what grew [0, 0]
+  the caller's next block                    0.4 ->     0.3    0% of what grew [0, 1]
+  the lock                                   0.0 ->     0.0    0% of what grew [0, 0]
+  a block under way, off the processor       0.1 ->     0.2    1% of what grew [0, 3]
+  between spans                              1.6 ->     2.0    3% of what grew [2, 6]
+  ending                                    27.4 ->    31.3   32% of what grew [8, 73]
+  in parts:
+    caller: between                                  0.6 ->     0.8
+    caller: end                                      2.1 ->     2.6
+    caller: start                                    2.1 ->     1.6
+    limit: window, front block unfinished            0.2 ->     0.9
+    limit: window, front block unread                9.4 ->    16.6
+    wait: lock                                       0.0 ->     0.0
+    wait: next block                                 0.4 ->     0.3
+    wait: search                                     0.0 ->     1.8
+    work                                           900.7 ->   808.2
+    work, off the processor                          0.1 ->     0.2
+    worker: between                                  1.0 ->     1.2
+    worker: end                                     25.3 ->    28.7
+    worker: start                                   19.1 ->    16.1
+  levers, ms of wall gained by 0.5.42, by the candidate, and the candidate's gain over 0.5.42's (waits on the limits that are left):
+    unrecorded         -0.2 [-2.2, +1.6]    -0.7 [-1.8, +0.7]    -0.5 [-2.3, +1.4]
+    both limits x4     +1.1 [+0.1, +2.3]    +1.2 [-0.4, +3.1]    +0.1 [-1.8, +2.4]  (0, 0)
+    window x4          +1.6 [+0.4, +2.8]    +2.6 [+1.2, +4.2]    +1.0 [-0.9, +3.6]  (0, 0)
+    unread bytes x4    +0.3 [-1.1, +1.8]    -0.6 [-2.3, +1.1]    -0.8 [-3.3, +1.9]  (7, 16)
+    two workers      -170.1 [-171.4, -168.8]  -134.0 [-135.6, -132.5]   +36.1 [+34.8, +37.5]  (0, 0)
+
+x4 hash: wall 109.4 -> 104.9 ms, work 993 -> 869, idle grew +78 [+64.8, +89.1] ms of thread time; named: a limit on running ahead
+  a limit on running ahead                  46.6 ->   121.9   94% of what grew [92, 96]
+  starting and the search                   20.5 ->    19.0    0% of what grew [0, 0]
+  the caller's next block                    0.1 ->     0.0    0% of what grew [0, 0]
+  the lock                                   0.0 ->     0.1    0% of what grew [0, 0]
+  a block under way, off the processor      -0.1 ->     0.2    0% of what grew [0, 0]
+  between spans                              2.4 ->     3.0    1% of what grew [1, 1]
+  ending                                    32.0 ->    35.7    5% of what grew [3, 7]
+  in parts:
+    caller: between                                  1.2 ->     1.6
+    caller: end                                      2.3 ->     2.6
+    caller: start                                    2.0 ->     1.5
+    limit: window, front block unfinished            0.6 ->     0.2
+    limit: window, front block unread               46.0 ->   121.7
+    wait: lock                                       0.0 ->     0.1
+    wait: next block                                 0.1 ->     0.0
+    wait: search                                     0.0 ->     1.7
+    work                                           993.0 ->   868.8
+    work, off the processor                         -0.1 ->     0.2
+    worker: between                                  1.1 ->     1.4
+    worker: end                                     29.6 ->    33.1
+    worker: start                                   18.4 ->    15.8
+  levers, ms of wall gained by 0.5.42, by the candidate, and the candidate's gain over 0.5.42's (waits on the limits that are left):
+    unrecorded         +1.4 [-0.7, +3.2]    -0.0 [-1.2, +1.2]    -1.4 [-4.1, +1.5]
+    both limits x4    -14.1 [-15.5, -12.2]   -18.6 [-19.6, -17.5]    -4.5 [-7.0, -2.3]  (73, 191)
+    window x4         -13.3 [-14.9, -11.4]   -24.3 [-26.5, -22.2]   -11.1 [-14.3, -7.8]  (101, 237)
+    unread bytes x4    +2.4 [+0.3, +4.9]    -0.7 [-1.6, +0.3]    -3.1 [-6.2, -0.4]  (39, 131)
+    two workers      -169.9 [-172.2, -167.4]  -130.3 [-132.5, -128.4]   +39.5 [+36.5, +42.6]  (0, 0)
+
+c05 ends: wall 65.4 -> 59.4 ms, work 610 -> 546, idle grew +4 [+1.7, +6.0] ms of thread time; named: ending
+  a limit on running ahead                   0.0 ->     0.0    0% of what grew [0, 0]
+  starting and the search                   16.9 ->    14.7    0% of what grew [0, 0]
+  the caller's next block                    0.9 ->     0.7    0% of what grew [0, 1]
+  the lock                                   0.0 ->     0.0    0% of what grew [0, 0]
+  a block under way, off the processor       0.2 ->     0.6    6% of what grew [3, 11]
+  between spans                              0.6 ->     0.8    3% of what grew [2, 4]
+  ending                                    25.6 ->    31.2   91% of what grew [85, 95]
+  in parts:
+    caller: between                                  0.2 ->     0.2
+    caller: end                                      1.8 ->     2.5
+    caller: start                                    1.6 ->     1.2
+    wait: lock                                       0.0 ->     0.0
+    wait: next block                                 0.9 ->     0.7
+    wait: search                                     0.0 ->     1.5
+    work                                           610.1 ->   545.8
+    work, off the processor                          0.2 ->     0.6
+    worker: between                                  0.4 ->     0.5
+    worker: end                                     23.7 ->    28.7
+    worker: start                                   15.2 ->    12.0
+  levers, ms of wall gained by 0.5.42, by the candidate, and the candidate's gain over 0.5.42's (waits on the limits that are left):
+    unrecorded         -0.2 [-0.8, +0.4]    +0.0 [-0.4, +0.4]    +0.2 [-0.6, +1.0]
+    both limits x4     -0.2 [-0.9, +0.3]    -0.2 [-0.9, +0.5]    +0.0 [-0.8, +0.7]  (0, 0)
+    window x4          -0.1 [-0.6, +0.3]    +0.1 [-0.4, +0.7]    +0.3 [-0.4, +1.0]  (0, 0)
+    unread bytes x4    +0.3 [-0.0, +0.7]    -0.3 [-0.9, +0.4]    -0.6 [-1.4, +0.2]  (0, 0)
+    two workers      -110.1 [-111.3, -108.6]   -87.3 [-88.0, -86.5]   +22.9 [+20.8, +24.6]  (0, 0)
+
+c05 hash: wall 70.1 -> 67.7 ms, work 658 -> 605, idle grew +30 [+22.6, +36.5] ms of thread time; named: ending
+  a limit on running ahead                   0.1 ->    12.9   40% of what grew [31, 48]
+  starting and the search                   16.6 ->    14.5    0% of what grew [0, 0]
+  the caller's next block                    0.1 ->     0.0    0% of what grew [0, 0]
+  the lock                                   0.0 ->     0.0    0% of what grew [0, 0]
+  a block under way, off the processor       0.1 ->     0.4    1% of what grew [0, 1]
+  between spans                              0.8 ->     1.1    1% of what grew [1, 1]
+  ending                                    25.3 ->    43.6   58% of what grew [51, 67]
+  in parts:
+    caller: between                                  0.4 ->     0.5
+    caller: end                                      1.7 ->     2.7
+    caller: start                                    1.6 ->     1.1
+    limit: window, front block unread                0.1 ->    12.9
+    wait: lock                                       0.0 ->     0.0
+    wait: next block                                 0.1 ->     0.0
+    wait: search                                     0.0 ->     1.6
+    work                                           658.2 ->   604.6
+    work, off the processor                          0.1 ->     0.4
+    worker: between                                  0.4 ->     0.6
+    worker: end                                     23.6 ->    40.9
+    worker: start                                   15.0 ->    11.8
+  levers, ms of wall gained by 0.5.42, by the candidate, and the candidate's gain over 0.5.42's (waits on the limits that are left):
+    unrecorded         -0.1 [-1.2, +0.7]    +0.2 [-0.8, +1.4]    +0.3 [-0.8, +1.5]
+    both limits x4     -0.0 [-0.5, +0.4]    -1.4 [-2.8, -0.0]    -1.4 [-3.0, +0.4]  (0, 0)
+    window x4          +0.1 [-0.4, +0.6]    -1.0 [-2.2, +0.5]    -1.2 [-2.6, +0.5]  (0, 8)
+    unread bytes x4    -0.1 [-0.7, +0.4]    -0.1 [-1.1, +1.0]    +0.0 [-1.1, +1.4]  (0, 12)
+    two workers      -112.0 [-112.7, -111.3]   -84.9 [-86.6, -82.9]   +27.1 [+24.9, +29.7]  (0, 0)

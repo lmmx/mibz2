@@ -1,0 +1,947 @@
+{
+ "verdict": "PASS",
+ "losses": [],
+ "gains_missing": [],
+ "notes": [
+  "J: text wall loss beyond noise: text 10T 1.0086 [1.0035, 1.0138]",
+  "J: outside the delegated envelope (\u00a72 rule 2): no Wikidata cell at least 5% faster beyond noise"
+ ],
+ "wall_ratio": {
+  "wikidata@1T stream": {
+   "D": [
+    1.0024148106004787,
+    0.9895292783644601,
+    1.0154681367003433
+   ],
+   "J": [
+    1.0033393615838277,
+    0.9949032624955557,
+    1.011846993021535
+   ],
+   "pooled": [
+    1.0028769795493653,
+    0.9953711454676825,
+    1.0104394131673298
+   ]
+  },
+  "wikidata@4T stream": {
+   "D": [
+    0.9989536815927543,
+    0.9957007602563647,
+    1.0022172301151855
+   ],
+   "J": [
+    0.9989397809392022,
+    0.9807135480822895,
+    1.017504742229921
+   ],
+   "pooled": [
+    0.9989467312417993,
+    0.9892459458366558,
+    1.0087426448987922
+   ]
+  },
+  "wikidata@10T stream": {
+   "D": [
+    1.000491102960979,
+    0.9793564305981967,
+    1.022081865018919
+   ],
+   "J": [
+    0.9981094499936939,
+    0.9702175234280765,
+    1.0268032169185668
+   ],
+   "pooled": [
+    0.9992995669467524,
+    0.9797147376861447,
+    1.0192759035741605
+   ]
+  },
+  "text@1T stream": {
+   "D": [
+    0.9885898214950967,
+    0.9718318224644278,
+    1.005636790823939
+   ],
+   "J": [
+    1.005253831179811,
+    0.9886057617656788,
+    1.0221822532137
+   ],
+   "pooled": [
+    0.9968870074001924,
+    0.9839293831414457,
+    1.0100152740132662
+   ]
+  },
+  "text@4T stream": {
+   "D": [
+    1.0037888417454448,
+    0.9913769122700788,
+    1.016356167207337
+   ],
+   "J": [
+    0.9959375443296654,
+    0.9872932335249915,
+    1.0046575409658132
+   ],
+   "pooled": [
+    0.9998554865946766,
+    0.993242601394698,
+    1.006512399558473
+   ]
+  },
+  "text@10T stream": {
+   "D": [
+    0.999046156719898,
+    0.9815009502864112,
+    1.0169049993945969
+   ],
+   "J": [
+    1.0086320577949637,
+    1.0035239288851536,
+    1.0137661880588107
+   ],
+   "pooled": [
+    1.0038276649328512,
+    0.995613308583404,
+    1.012109794231549
+   ]
+  },
+  "pattern@1T stream": {
+   "D": [
+    0.9978053159466328,
+    0.9915313942926505,
+    1.004118935882633
+   ],
+   "J": [
+    0.999012204559841,
+    0.9916110608189838,
+    1.0064685886371942
+   ],
+   "pooled": [
+    0.9984085778905218,
+    0.9925792353189669,
+    1.0042721557489007
+   ]
+  },
+  "pattern@4T stream": {
+   "D": [
+    0.9914201315884188,
+    0.9761722832109423,
+    1.0069061519403932
+   ],
+   "J": [
+    1.0082709327138086,
+    0.9904324897053094,
+    1.0264306596586437
+   ],
+   "pooled": [
+    0.9998100323500969,
+    0.987631216075694,
+    1.0121390297482142
+   ]
+  },
+  "pattern@10T stream": {
+   "D": [
+    1.0044374621118097,
+    0.977443178495574,
+    1.0321772533585507
+   ],
+   "J": [
+    0.9966457486783281,
+    0.9843882550548674,
+    1.009055871256023
+   ],
+   "pooled": [
+    1.0005340206244786,
+    0.986423040313128,
+    1.014846861351908
+   ]
+  },
+  "runs@1T stream": {
+   "D": [
+    0.6207044465723529,
+    0.6154241667248866,
+    0.6260300307103802
+   ],
+   "J": [
+    0.6261468329469096,
+    0.6219804402484456,
+    0.6303411346068047
+   ],
+   "pooled": [
+    0.6234197008575708,
+    0.6200642673162535,
+    0.6267932920880885
+   ]
+  },
+  "runs@4T stream": {
+   "D": [
+    0.5896048248834189,
+    0.581569525420168,
+    0.5977511446712259
+   ],
+   "J": [
+    0.5947084492628875,
+    0.5863342804567875,
+    0.6032022199847042
+   ],
+   "pooled": [
+    0.5921511387174175,
+    0.5864886635191845,
+    0.5978682844103508
+   ]
+  },
+  "runs@10T stream": {
+   "D": [
+    0.5994292551184138,
+    0.5895213562596914,
+    0.609503672897532
+   ],
+   "J": [
+    0.5988636471046896,
+    0.5897359381718341,
+    0.6081326312506876
+   ],
+   "pooled": [
+    0.5991463843681782,
+    0.5921006831433295,
+    0.6062759259045873
+   ]
+  },
+  "onebyte@1T stream": {
+   "D": [
+    0.3579779707609008,
+    0.3564779974155831,
+    0.35948425563190306
+   ],
+   "J": [
+    0.360251326538316,
+    0.3542261616142743,
+    0.36637897574018874
+   ],
+   "pooled": [
+    0.3591128497256942,
+    0.35542481528472447,
+    0.36283915273276524
+   ]
+  },
+  "onebyte@4T stream": {
+   "D": [
+    0.3994670208781877,
+    0.39139545742399773,
+    0.40770504036900057
+   ],
+   "J": [
+    0.3996156174044293,
+    0.39598706412343937,
+    0.403277420253665
+   ],
+   "pooled": [
+    0.3995413122330969,
+    0.3951708786938534,
+    0.40396008103779335
+   ]
+  },
+  "onebyte@10T stream": {
+   "D": [
+    0.4063756842975614,
+    0.39999924065382664,
+    0.41285377571811505
+   ],
+   "J": [
+    0.4090643472499228,
+    0.4035671910517313,
+    0.4146363824941254
+   ],
+   "pooled": [
+    0.40771779950772646,
+    0.40489956549285666,
+    0.4105556493573352
+   ]
+  },
+  "pattern-gen@1T stream": {
+   "D": [
+    0.9931531472430036,
+    0.9816593307918298,
+    1.0047815397252602
+   ],
+   "J": [
+    0.9995344275244933,
+    0.9827593806399133,
+    1.0165958132662987
+   ],
+   "pooled": [
+    0.9963386785996439,
+    0.9823129678416518,
+    1.0105646519711888
+   ]
+  },
+  "pattern-gen@4T stream": {
+   "D": [
+    1.002160431389801,
+    0.9776783370756696,
+    1.0272555831066348
+   ],
+   "J": [
+    1.002965675412879,
+    0.9622351412341799,
+    1.0454202958812913
+   ],
+   "pooled": [
+    1.0025629725563048,
+    0.9868839016841447,
+    1.0184911439183955
+   ]
+  },
+  "pattern-gen@10T stream": {
+   "D": [
+    1.0067965935956371,
+    0.9999835837039116,
+    1.0136560213531567
+   ],
+   "J": [
+    1.0060952226816922,
+    0.9920399440293416,
+    1.0203496373256769
+   ],
+   "pooled": [
+    1.0064458470423392,
+    1.000597977172188,
+    1.0123278940573561
+   ]
+  },
+  "records@1T stream": {
+   "D": [
+    1.0069533784684144,
+    0.9956278387317682,
+    1.0184077493258235
+   ],
+   "J": [
+    1.0125000324810414,
+    0.998847172396498,
+    1.026339508289831
+   ],
+   "pooled": [
+    1.009722896841586,
+    1.0001474671429567,
+    1.019390001875029
+   ]
+  },
+  "records@4T stream": {
+   "D": [
+    1.0145858283395102,
+    0.9922339835308329,
+    1.037441188422451
+   ],
+   "J": [
+    1.0007947452202943,
+    0.9925182953868904,
+    1.009140211032712
+   ],
+   "pooled": [
+    1.0076666936924934,
+    0.9942898802000597,
+    1.0212234739559611
+   ]
+  },
+  "records@10T stream": {
+   "D": [
+    1.0080474893747187,
+    1.0004185816149596,
+    1.01573457301673
+   ],
+   "J": [
+    1.0107317154903916,
+    0.9978040632941094,
+    1.0238268596797977
+   ],
+   "pooled": [
+    1.0093887101763581,
+    1.0038213619459457,
+    1.014986935779472
+   ]
+  },
+  "random@1T stream": {
+   "D": [
+    1.0031661517006902,
+    0.993560245357895,
+    1.0128649295498664
+   ],
+   "J": [
+    1.017418359597618,
+    1.008060535201812,
+    1.026863052662879
+   ],
+   "pooled": [
+    1.0102671233229217,
+    1.0026866256548272,
+    1.0179049309654646
+   ]
+  },
+  "random@4T stream": {
+   "D": [
+    1.0136677287035158,
+    1.0089610289698878,
+    1.0183963847087405
+   ],
+   "J": [
+    1.004653126986244,
+    0.9980147534501974,
+    1.0113356561853724
+   ],
+   "pooled": [
+    1.0091503621200513,
+    1.005282789626181,
+    1.0130328141255873
+   ]
+  },
+  "random@10T stream": {
+   "D": [
+    1.0018843131321356,
+    0.991349329111498,
+    1.0125312515214866
+   ],
+   "J": [
+    1.0064530379884666,
+    0.9927017972993336,
+    1.0203947655096022
+   ],
+   "pooled": [
+    1.0041660772326588,
+    0.9940677485103245,
+    1.014366990756821
+   ]
+  },
+  "runs4k@1T stream": {
+   "D": [
+    0.5210510040939926,
+    0.5140048089611996,
+    0.5281937914472936
+   ],
+   "J": [
+    0.5206047859042061,
+    0.5169078166603369,
+    0.5243281961906551
+   ],
+   "pooled": [
+    0.5208278472120367,
+    0.51838045800052,
+    0.5232867910912886
+   ]
+  },
+  "runs4k@4T stream": {
+   "D": [
+    0.6586639405661325,
+    0.6490217600318411,
+    0.6684493699884911
+   ],
+   "J": [
+    0.6613286626020445,
+    0.6470232279825296,
+    0.6759503848767819
+   ],
+   "pooled": [
+    0.6599949567373927,
+    0.650755440267626,
+    0.6693656571501779
+   ]
+  },
+  "runs4k@10T stream": {
+   "D": [
+    0.6648477202708549,
+    0.6596247539371006,
+    0.6701120425075839
+   ],
+   "J": [
+    0.6562985818371254,
+    0.6473005466961171,
+    0.6654216974169068
+   ],
+   "pooled": [
+    0.6605593205393501,
+    0.6543696753137256,
+    0.6668075132641398
+   ]
+  },
+  "short63@1T stream": {
+   "D": [
+    0.9969387731078683,
+    0.9863597025784812,
+    1.00763130805898
+   ],
+   "J": [
+    0.9977393198011579,
+    0.9827231514324583,
+    1.0129849376461912
+   ],
+   "pooled": [
+    0.9973389661313977,
+    0.9890396921638048,
+    1.0057078813367841
+   ]
+  },
+  "short63@4T stream": {
+   "D": [
+    0.9907305043949586,
+    0.9749014893447581,
+    1.0068165276867076
+   ],
+   "J": [
+    1.001834603222166,
+    0.9913541706776944,
+    1.012425833168382
+   ],
+   "pooled": [
+    0.9962670835527087,
+    0.9845520222780658,
+    1.0081215408750597
+   ]
+  },
+  "short63@10T stream": {
+   "D": [
+    1.00027796613585,
+    0.9885745530109189,
+    1.012119932168456
+   ],
+   "J": [
+    0.9935715303289023,
+    0.9762248101039661,
+    1.0112264876519412
+   ],
+   "pooled": [
+    0.9969191088387656,
+    0.9838378019612085,
+    1.010174347424663
+   ]
+  }
+ },
+ "peak_rss": {
+  "wikidata@1T stream": {
+   "ratio": 1.0,
+   "growth_mib": 0.0,
+   "stock_mib": 16.71875,
+   "cand_mib": 16.71875
+  },
+  "wikidata@4T stream": {
+   "ratio": 1.0047846889952152,
+   "growth_mib": 0.15625,
+   "stock_mib": 31.5625,
+   "cand_mib": 31.5625
+  },
+  "wikidata@10T stream": {
+   "ratio": 1.0672268907563025,
+   "growth_mib": 2.5,
+   "stock_mib": 35.78125,
+   "cand_mib": 35.3125
+  },
+  "text@1T stream": {
+   "ratio": 1.009009009009009,
+   "growth_mib": 0.15625,
+   "stock_mib": 17.34375,
+   "cand_mib": 17.5
+  },
+  "text@4T stream": {
+   "ratio": 1.0015424957581367,
+   "growth_mib": 0.078125,
+   "stock_mib": 50.6484375,
+   "cand_mib": 50.7265625
+  },
+  "text@10T stream": {
+   "ratio": 1.0464043894466495,
+   "growth_mib": 3.10546875,
+   "stock_mib": 65.8125,
+   "cand_mib": 65.833984375
+  },
+  "pattern@1T stream": {
+   "ratio": 1.0128205128205128,
+   "growth_mib": 0.15625,
+   "stock_mib": 12.1875,
+   "cand_mib": 12.34375
+  },
+  "pattern@4T stream": {
+   "ratio": 1.0043103448275863,
+   "growth_mib": 0.15625,
+   "stock_mib": 35.78125,
+   "cand_mib": 35.78125
+  },
+  "pattern@10T stream": {
+   "ratio": 1.0,
+   "growth_mib": 0.0,
+   "stock_mib": 50.46875,
+   "cand_mib": 50.3125
+  },
+  "runs@1T stream": {
+   "ratio": 0.5365853658536586,
+   "growth_mib": -8.90625,
+   "stock_mib": 19.0625,
+   "cand_mib": 10.15625
+  },
+  "runs@4T stream": {
+   "ratio": 0.5390625,
+   "growth_mib": -9.21875,
+   "stock_mib": 19.84375,
+   "cand_mib": 10.46875
+  },
+  "runs@10T stream": {
+   "ratio": 0.53125,
+   "growth_mib": -9.375,
+   "stock_mib": 19.84375,
+   "cand_mib": 10.46875
+  },
+  "onebyte@1T stream": {
+   "ratio": 0.3862433862433862,
+   "growth_mib": -18.125,
+   "stock_mib": 29.375,
+   "cand_mib": 11.25
+  },
+  "onebyte@4T stream": {
+   "ratio": 0.39790575916230364,
+   "growth_mib": -17.96875,
+   "stock_mib": 29.53125,
+   "cand_mib": 11.5625
+  },
+  "onebyte@10T stream": {
+   "ratio": 0.39790575916230364,
+   "growth_mib": -17.96875,
+   "stock_mib": 29.53125,
+   "cand_mib": 11.5625
+  },
+  "pattern-gen@1T stream": {
+   "ratio": 1.0128205128205128,
+   "growth_mib": 0.15625,
+   "stock_mib": 12.1875,
+   "cand_mib": 12.34375
+  },
+  "pattern-gen@4T stream": {
+   "ratio": 1.0,
+   "growth_mib": 0.0,
+   "stock_mib": 36.09375,
+   "cand_mib": 36.09375
+  },
+  "pattern-gen@10T stream": {
+   "ratio": 1.0149700598802396,
+   "growth_mib": 0.78125,
+   "stock_mib": 51.09375,
+   "cand_mib": 51.25
+  },
+  "records@1T stream": {
+   "ratio": 1.010204081632653,
+   "growth_mib": 0.15625,
+   "stock_mib": 15.3125,
+   "cand_mib": 15.46875
+  },
+  "records@4T stream": {
+   "ratio": 1.005855658029571,
+   "growth_mib": 0.15625,
+   "stock_mib": 26.68359375,
+   "cand_mib": 26.83984375
+  },
+  "records@10T stream": {
+   "ratio": 1.0064738886491151,
+   "growth_mib": 0.17578125,
+   "stock_mib": 26.83984375,
+   "cand_mib": 26.83984375
+  },
+  "random@1T stream": {
+   "ratio": 1.010752688172043,
+   "growth_mib": 0.15625,
+   "stock_mib": 14.53125,
+   "cand_mib": 14.6875
+  },
+  "random@4T stream": {
+   "ratio": 1.0081190798376185,
+   "growth_mib": 0.1875,
+   "stock_mib": 22.78125,
+   "cand_mib": 22.9375
+  },
+  "random@10T stream": {
+   "ratio": 1.0058754406580495,
+   "growth_mib": 0.13671875,
+   "stock_mib": 22.9375,
+   "cand_mib": 22.978515625
+  },
+  "runs4k@1T stream": {
+   "ratio": 0.5169491525423728,
+   "growth_mib": -8.90625,
+   "stock_mib": 18.28125,
+   "cand_mib": 9.21875
+  },
+  "runs4k@4T stream": {
+   "ratio": 0.4375,
+   "growth_mib": -12.65625,
+   "stock_mib": 22.1875,
+   "cand_mib": 9.53125
+  },
+  "runs4k@10T stream": {
+   "ratio": 0.43448275862068964,
+   "growth_mib": -12.65625,
+   "stock_mib": 22.1875,
+   "cand_mib": 9.53125
+  },
+  "short63@1T stream": {
+   "ratio": 1.005952380952381,
+   "growth_mib": 0.15625,
+   "stock_mib": 26.25,
+   "cand_mib": 26.40625
+  },
+  "short63@4T stream": {
+   "ratio": 1.0,
+   "growth_mib": 0.0,
+   "stock_mib": 28.3984375,
+   "cand_mib": 28.3984375
+  },
+  "short63@10T stream": {
+   "ratio": 1.0047846889952152,
+   "growth_mib": 0.13671875,
+   "stock_mib": 28.3984375,
+   "cand_mib": 28.3984375
+  }
+ },
+ "wall_ms": {
+  "wikidata@1T stock-stream-D": 207.5,
+  "wikidata@1T cand-stream-D": 207.25,
+  "wikidata@1T stock-stream-J": 208.7,
+  "wikidata@1T cand-stream-J": 209.1,
+  "wikidata@4T stock-stream-D": 47.5,
+  "wikidata@4T cand-stream-D": 47.2,
+  "wikidata@4T stock-stream-J": 47.7,
+  "wikidata@4T cand-stream-J": 47.8,
+  "wikidata@10T stock-stream-D": 38.9,
+  "wikidata@10T cand-stream-D": 39.1,
+  "wikidata@10T stock-stream-J": 39.25,
+  "wikidata@10T cand-stream-J": 39.2,
+  "text@1T stock-stream-D": 44.15,
+  "text@1T cand-stream-D": 43.5,
+  "text@1T stock-stream-J": 43.4,
+  "text@1T cand-stream-J": 43.7,
+  "text@4T stock-stream-D": 20.7,
+  "text@4T cand-stream-D": 20.7,
+  "text@4T stock-stream-J": 20.7,
+  "text@4T cand-stream-J": 20.7,
+  "text@10T stock-stream-D": 19.8,
+  "text@10T cand-stream-D": 19.7,
+  "text@10T stock-stream-J": 19.6,
+  "text@10T cand-stream-J": 19.75,
+  "pattern@1T stock-stream-D": 21.4,
+  "pattern@1T cand-stream-D": 21.45,
+  "pattern@1T stock-stream-J": 21.4,
+  "pattern@1T cand-stream-J": 21.4,
+  "pattern@4T stock-stream-D": 14.5,
+  "pattern@4T cand-stream-D": 14.3,
+  "pattern@4T stock-stream-J": 14.3,
+  "pattern@4T cand-stream-J": 14.4,
+  "pattern@10T stock-stream-D": 14.4,
+  "pattern@10T cand-stream-D": 14.4,
+  "pattern@10T stock-stream-J": 14.5,
+  "pattern@10T cand-stream-J": 14.4,
+  "runs@1T stock-stream-D": 7.1,
+  "runs@1T cand-stream-D": 4.3,
+  "runs@1T stock-stream-J": 7.0,
+  "runs@1T cand-stream-J": 4.4,
+  "runs@4T stock-stream-D": 10.35,
+  "runs@4T cand-stream-D": 6.1,
+  "runs@4T stock-stream-J": 10.3,
+  "runs@4T cand-stream-J": 6.2,
+  "runs@10T stock-stream-D": 10.4,
+  "runs@10T cand-stream-D": 6.2,
+  "runs@10T stock-stream-J": 10.4,
+  "runs@10T cand-stream-J": 6.2,
+  "onebyte@1T stock-stream-D": 11.1,
+  "onebyte@1T cand-stream-D": 4.0,
+  "onebyte@1T stock-stream-J": 11.2,
+  "onebyte@1T cand-stream-J": 4.0,
+  "onebyte@4T stock-stream-D": 14.1,
+  "onebyte@4T cand-stream-D": 5.7,
+  "onebyte@4T stock-stream-J": 14.2,
+  "onebyte@4T cand-stream-J": 5.6,
+  "onebyte@10T stock-stream-D": 14.3,
+  "onebyte@10T cand-stream-D": 5.8,
+  "onebyte@10T stock-stream-J": 14.3,
+  "onebyte@10T cand-stream-J": 5.85,
+  "pattern-gen@1T stock-stream-D": 40.25,
+  "pattern-gen@1T cand-stream-D": 39.85,
+  "pattern-gen@1T stock-stream-J": 40.0,
+  "pattern-gen@1T cand-stream-J": 40.0,
+  "pattern-gen@4T stock-stream-D": 23.15,
+  "pattern-gen@4T cand-stream-D": 23.25,
+  "pattern-gen@4T stock-stream-J": 23.25,
+  "pattern-gen@4T cand-stream-J": 23.6,
+  "pattern-gen@10T stock-stream-D": 25.2,
+  "pattern-gen@10T cand-stream-D": 25.35,
+  "pattern-gen@10T stock-stream-J": 25.25,
+  "pattern-gen@10T cand-stream-J": 25.3,
+  "records@1T stock-stream-D": 26.7,
+  "records@1T cand-stream-D": 26.95,
+  "records@1T stock-stream-J": 26.6,
+  "records@1T cand-stream-J": 26.8,
+  "records@4T stock-stream-D": 16.5,
+  "records@4T cand-stream-D": 16.5,
+  "records@4T stock-stream-J": 16.5,
+  "records@4T cand-stream-J": 16.5,
+  "records@10T stock-stream-D": 16.5,
+  "records@10T cand-stream-D": 16.7,
+  "records@10T stock-stream-J": 16.6,
+  "records@10T cand-stream-J": 16.7,
+  "random@1T stock-stream-D": 23.45,
+  "random@1T cand-stream-D": 23.5,
+  "random@1T stock-stream-J": 23.2,
+  "random@1T cand-stream-J": 23.5,
+  "random@4T stock-stream-D": 16.1,
+  "random@4T cand-stream-D": 16.4,
+  "random@4T stock-stream-J": 16.3,
+  "random@4T cand-stream-J": 16.2,
+  "random@10T stock-stream-D": 16.4,
+  "random@10T cand-stream-D": 16.5,
+  "random@10T stock-stream-J": 16.3,
+  "random@10T cand-stream-J": 16.4,
+  "runs4k@1T stock-stream-D": 6.6,
+  "runs4k@1T cand-stream-D": 3.4,
+  "runs4k@1T stock-stream-J": 6.6,
+  "runs4k@1T cand-stream-J": 3.4,
+  "runs4k@4T stock-stream-D": 12.9,
+  "runs4k@4T cand-stream-D": 8.5,
+  "runs4k@4T stock-stream-J": 12.9,
+  "runs4k@4T cand-stream-J": 8.5,
+  "runs4k@10T stock-stream-D": 13.0,
+  "runs4k@10T cand-stream-D": 8.6,
+  "runs4k@10T stock-stream-J": 13.1,
+  "runs4k@10T cand-stream-J": 8.6,
+  "short63@1T stock-stream-D": 13.6,
+  "short63@1T cand-stream-D": 13.5,
+  "short63@1T stock-stream-J": 13.5,
+  "short63@1T cand-stream-J": 13.5,
+  "short63@4T stock-stream-D": 16.8,
+  "short63@4T cand-stream-D": 16.7,
+  "short63@4T stock-stream-J": 16.5,
+  "short63@4T cand-stream-J": 16.6,
+  "short63@10T stock-stream-D": 16.8,
+  "short63@10T cand-stream-D": 16.8,
+  "short63@10T stock-stream-J": 16.9,
+  "short63@10T cand-stream-J": 16.8
+ },
+ "cpu_ms": {
+  "wikidata@1T stock-stream-D": 210.75,
+  "wikidata@1T cand-stream-D": 210.55,
+  "wikidata@1T stock-stream-J": 211.9,
+  "wikidata@1T cand-stream-J": 212.35,
+  "wikidata@4T stock-stream-D": 231.25,
+  "wikidata@4T cand-stream-D": 229.8,
+  "wikidata@4T stock-stream-J": 231.45,
+  "wikidata@4T cand-stream-J": 232.3,
+  "wikidata@10T stock-stream-D": 235.7,
+  "wikidata@10T cand-stream-D": 235.6,
+  "wikidata@10T stock-stream-J": 237.45,
+  "wikidata@10T cand-stream-J": 236.95,
+  "text@1T stock-stream-D": 47.4,
+  "text@1T cand-stream-D": 46.7,
+  "text@1T stock-stream-J": 46.55,
+  "text@1T cand-stream-J": 46.9,
+  "text@4T stock-stream-D": 76.75,
+  "text@4T cand-stream-D": 77.0,
+  "text@4T stock-stream-J": 77.2,
+  "text@4T cand-stream-J": 76.95,
+  "text@10T stock-stream-D": 96.6,
+  "text@10T cand-stream-D": 97.35,
+  "text@10T stock-stream-J": 96.85,
+  "text@10T cand-stream-J": 97.45,
+  "pattern@1T stock-stream-D": 24.5,
+  "pattern@1T cand-stream-D": 24.6,
+  "pattern@1T stock-stream-J": 24.55,
+  "pattern@1T cand-stream-J": 24.5,
+  "pattern@4T stock-stream-D": 52.7,
+  "pattern@4T cand-stream-D": 52.65,
+  "pattern@4T stock-stream-J": 52.85,
+  "pattern@4T cand-stream-J": 52.75,
+  "pattern@10T stock-stream-D": 74.9,
+  "pattern@10T cand-stream-D": 75.45,
+  "pattern@10T stock-stream-J": 75.45,
+  "pattern@10T cand-stream-J": 75.0,
+  "runs@1T stock-stream-D": 10.1,
+  "runs@1T cand-stream-D": 7.5,
+  "runs@1T stock-stream-J": 10.05,
+  "runs@1T cand-stream-J": 7.6,
+  "runs@4T stock-stream-D": 13.7,
+  "runs@4T cand-stream-D": 9.5,
+  "runs@4T stock-stream-J": 13.35,
+  "runs@4T cand-stream-J": 9.5,
+  "runs@10T stock-stream-D": 14.0,
+  "runs@10T cand-stream-D": 9.7,
+  "runs@10T stock-stream-J": 14.2,
+  "runs@10T cand-stream-J": 9.6,
+  "onebyte@1T stock-stream-D": 14.2,
+  "onebyte@1T cand-stream-D": 7.3,
+  "onebyte@1T stock-stream-J": 14.2,
+  "onebyte@1T cand-stream-J": 7.3,
+  "onebyte@4T stock-stream-D": 17.7,
+  "onebyte@4T cand-stream-D": 9.1,
+  "onebyte@4T stock-stream-J": 17.7,
+  "onebyte@4T cand-stream-J": 9.1,
+  "onebyte@10T stock-stream-D": 18.0,
+  "onebyte@10T cand-stream-D": 9.4,
+  "onebyte@10T stock-stream-J": 18.1,
+  "onebyte@10T cand-stream-J": 9.45,
+  "pattern-gen@1T stock-stream-D": 43.4,
+  "pattern-gen@1T cand-stream-D": 42.9,
+  "pattern-gen@1T stock-stream-J": 43.1,
+  "pattern-gen@1T cand-stream-J": 43.1,
+  "pattern-gen@4T stock-stream-D": 89.25,
+  "pattern-gen@4T cand-stream-D": 89.4,
+  "pattern-gen@4T stock-stream-J": 89.4,
+  "pattern-gen@4T cand-stream-J": 90.55,
+  "pattern-gen@10T stock-stream-D": 136.4,
+  "pattern-gen@10T cand-stream-D": 137.4,
+  "pattern-gen@10T stock-stream-J": 136.65,
+  "pattern-gen@10T cand-stream-J": 137.25,
+  "records@1T stock-stream-D": 29.9,
+  "records@1T cand-stream-D": 30.2,
+  "records@1T stock-stream-J": 29.75,
+  "records@1T cand-stream-J": 30.0,
+  "records@4T stock-stream-D": 35.4,
+  "records@4T cand-stream-D": 35.4,
+  "records@4T stock-stream-J": 35.1,
+  "records@4T cand-stream-J": 35.15,
+  "records@10T stock-stream-D": 35.65,
+  "records@10T cand-stream-D": 35.8,
+  "records@10T stock-stream-J": 35.7,
+  "records@10T cand-stream-J": 35.85,
+  "random@1T stock-stream-D": 26.6,
+  "random@1T cand-stream-D": 26.6,
+  "random@1T stock-stream-J": 26.35,
+  "random@1T cand-stream-J": 26.75,
+  "random@4T stock-stream-D": 30.15,
+  "random@4T cand-stream-D": 30.2,
+  "random@4T stock-stream-J": 30.1,
+  "random@4T cand-stream-J": 30.4,
+  "random@10T stock-stream-D": 30.55,
+  "random@10T cand-stream-D": 30.75,
+  "random@10T stock-stream-J": 30.2,
+  "random@10T cand-stream-J": 30.35,
+  "runs4k@1T stock-stream-D": 9.6,
+  "runs4k@1T cand-stream-D": 6.6,
+  "runs4k@1T stock-stream-J": 9.6,
+  "runs4k@1T cand-stream-J": 6.6,
+  "runs4k@4T stock-stream-D": 16.0,
+  "runs4k@4T cand-stream-D": 11.6,
+  "runs4k@4T stock-stream-J": 16.1,
+  "runs4k@4T cand-stream-J": 11.6,
+  "runs4k@10T stock-stream-D": 16.3,
+  "runs4k@10T cand-stream-D": 12.1,
+  "runs4k@10T stock-stream-J": 16.4,
+  "runs4k@10T cand-stream-J": 11.95,
+  "short63@1T stock-stream-D": 16.8,
+  "short63@1T cand-stream-D": 16.8,
+  "short63@1T stock-stream-J": 16.7,
+  "short63@1T cand-stream-J": 16.8,
+  "short63@4T stock-stream-D": 20.55,
+  "short63@4T cand-stream-D": 20.25,
+  "short63@4T stock-stream-J": 20.25,
+  "short63@4T cand-stream-J": 20.4,
+  "short63@10T stock-stream-D": 20.6,
+  "short63@10T cand-stream-D": 20.5,
+  "short63@10T stock-stream-J": 20.7,
+  "short63@10T cand-stream-J": 20.6
+ }
+}

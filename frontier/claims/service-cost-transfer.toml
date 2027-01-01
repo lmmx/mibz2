@@ -1,0 +1,16 @@
+id = "service-cost-transfer"
+title = "Do stage costs measured on one file carry over to others, and at which worker counts?"
+kind = "run"
+zone = "striated"
+needs = ["shell", "repo-write", "rust"]
+priority = 2
+status = "done"
+owned_paths = ["research/explorations/service-cost-transfer"]
+mechanisms = ["performance-model-service-transfer"]
+needs_louis = ""
+question = "Does a stage's processor time depend on how many threads work and on the path a block takes, and not on the file, closely enough to predict a file's processor time from other files'?"
+why = "On one thread x1's prices predict c02 and c05 within 1.6% in 0.5.41 and 0.5.42; at ten threads the same method is 2% to 21% too fast. bench-critical-path-i9 scored PARTIAL: with measured processor time in the replay x4's walls come within 3.1%, and contention measured with copies is not the straight line assumed. No file but x4 has had its processor time recorded above one thread. A 5-round VM pilot has 5% to 11% of noise in processor time and cannot test a 3% limit."
+stop_test = "Leave-one-file-out processor-time error above 3% mean or 6% worst at any worker count: the price must then be per path or per block, and no scheduling rule is changed to hide it. c07 and one file that is not Wikidata are predicted before they are timed. Reassess at 60 and 90 minutes of work. One reviewed i9 run, no retry to change a verdict."
+done_when = "The process's processor time is measured for every file, contract and worker count of a reviewed plan, the transfer error is published beside the wall error, and c02's missing 15.6 ms is divided into processor time and processors kept busy. Processor time by role, and stalls apart from waiting, are left to a later run."
+premises = ["research/explorations/critical-path-model/README.md", "research/cost-map/demand/RULE.md"]
+links = ["https://github.com/lmmx/mibz2/pull/4237", "https://github.com/lmmx/mibz2/tree/study/ordered-delivery-model"]

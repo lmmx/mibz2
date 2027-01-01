@@ -1,0 +1,89 @@
+{
+ "about": "What the in-memory pool's threads wait for at ten threads, in 0.5.42 and in #4243's candidate, and whether removing a wait gives the time back (README.md).",
+ "release": "v0.5.42",
+ "builds": {
+  "stock": "139e39d32f452fc86df4fcc0b93f2b9b2301da32",
+  "candidate": "c72a380fc1b729752381177ad07a28d549843c32"
+ },
+ "rounds": 8,
+ "calls": 4,
+ "files": {
+  "x4": {
+   "blocks": 1724
+  },
+  "c05": {
+   "blocks": 462
+  }
+ },
+ "sinks": [
+  "ends",
+  "hash"
+ ],
+ "levers": {
+  "as shipped": {
+   "workers": 9,
+   "env": {}
+  },
+  "unrecorded": {
+   "workers": 9,
+   "env": {
+    "WAITS_RECORD": "0"
+   }
+  },
+  "both limits x4": {
+   "workers": 9,
+   "env": {
+    "WAITS_WINDOW": "16",
+    "WAITS_CAP_MIB": "128"
+   }
+  },
+  "window x4": {
+   "workers": 9,
+   "env": {
+    "WAITS_WINDOW": "16"
+   }
+  },
+  "unread bytes x4": {
+   "workers": 9,
+   "env": {
+    "WAITS_CAP_MIB": "128"
+   }
+  },
+  "two workers": {
+   "workers": 2,
+   "env": {}
+  }
+ },
+ "removes": {
+  "a limit on running ahead": [
+   "both limits x4"
+  ]
+ },
+ "reasons": {
+  "a limit on running ahead": [
+   "limit: "
+  ],
+  "starting and the search": [
+   "caller: start",
+   "worker: start",
+   "wait: search"
+  ],
+  "the caller's next block": [
+   "wait: next block"
+  ],
+  "the lock": [
+   "wait: lock"
+  ],
+  "a block under way, off the processor": [
+   "work, off the processor"
+  ],
+  "between spans": [
+   "caller: between",
+   "worker: between"
+  ],
+  "ending": [
+   "caller: end",
+   "worker: end"
+  ]
+ }
+}

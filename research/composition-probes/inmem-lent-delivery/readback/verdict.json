@@ -1,0 +1,1334 @@
+{
+ "verdict": "LOSS",
+ "losses": [
+  "pattern@2T lent wall 1.0426",
+  "pattern@2T read wall 1.0483",
+  "json-x16@10T lent wall 1.0277",
+  "json-x16@10T read wall 1.0465",
+  "records@2T lent peak RSS 1.123x (+3.1 MiB)"
+ ],
+ "owner_reserved": [],
+ "notes": [],
+ "gbs_10t": {
+  "wikidata stock-lent-D": 5.866,
+  "wikidata cand-lent-D": 5.941,
+  "wikidata stock-lent-J": 5.949,
+  "wikidata cand-lent-J": 5.924,
+  "wikidata stock-read-D": 5.349,
+  "wikidata cand-read-D": 5.295,
+  "wikidata-x4 stock-lent-D": 6.781,
+  "wikidata-x4 cand-lent-D": 6.808,
+  "wikidata-x4 stock-lent-J": 6.751,
+  "wikidata-x4 cand-lent-J": 6.822,
+  "wikidata-x4 stock-read-D": 6.026,
+  "wikidata-x4 cand-read-D": 6.022
+ },
+ "wall_ratio": {
+  "wikidata@2T lent": {
+   "D": [
+    0.8593864726144755,
+    0.8555401132010533,
+    0.8632501245902322
+   ],
+   "J": [
+    0.85693107713325,
+    0.8541986973311195,
+    0.859672197172759
+   ],
+   "pooled": [
+    0.8581578966899196,
+    0.8564454424931881,
+    0.8598737749218907
+   ]
+  },
+  "wikidata@2T read": {
+   "D": [
+    0.862615071402973,
+    0.8574354970200729,
+    0.8678259344261046
+   ],
+   "pooled": [
+    0.862615071402973,
+    0.8574354970200729,
+    0.8678259344261046
+   ]
+  },
+  "wikidata@10T lent": {
+   "D": [
+    0.9885797390363859,
+    0.970567532075876,
+    1.0069262242298531
+   ],
+   "J": [
+    0.9985408144206321,
+    0.9906702436328112,
+    1.0064739144758095
+   ],
+   "pooled": [
+    0.993547793383453,
+    0.9813092078651842,
+    1.0059390147623533
+   ]
+  },
+  "wikidata@10T read": {
+   "D": [
+    1.0097213605315485,
+    0.9990519011168617,
+    1.0205047653419395
+   ],
+   "pooled": [
+    1.0097213605315485,
+    0.9990519011168617,
+    1.0205047653419395
+   ]
+  },
+  "wikidata-x4@2T lent": {
+   "D": [
+    0.8531245351248641,
+    0.8473429710180547,
+    0.8589455478193935
+   ],
+   "J": [
+    0.8458508838786009,
+    0.8411730961963384,
+    0.8505546848721536
+   ],
+   "pooled": [
+    0.8494799244796116,
+    0.8464981285298442,
+    0.8524722238277759
+   ]
+  },
+  "wikidata-x4@2T read": {
+   "D": [
+    0.8605898588598891,
+    0.8557844101203788,
+    0.8654222914253666
+   ],
+   "pooled": [
+    0.8605898588598891,
+    0.8557844101203788,
+    0.8654222914253666
+   ]
+  },
+  "wikidata-x4@10T lent": {
+   "D": [
+    0.9900401562070974,
+    0.9860087619420914,
+    0.9940880332259563
+   ],
+   "J": [
+    0.982375274497328,
+    0.9714622494628127,
+    0.9934108921652366
+   ],
+   "pooled": [
+    0.986200268818319,
+    0.9806060303422333,
+    0.9918264217464468
+   ]
+  },
+  "wikidata-x4@10T read": {
+   "D": [
+    1.0012266981660043,
+    0.9910419746906933,
+    1.011516087836005
+   ],
+   "pooled": [
+    1.0012266981660043,
+    0.9910419746906933,
+    1.011516087836005
+   ]
+  },
+  "text@2T lent": {
+   "D": [
+    0.9829503746483191,
+    0.9683093345183842,
+    0.9978127903743005
+   ],
+   "J": [
+    0.9815450908461022,
+    0.9720203451419629,
+    0.9911631687332373
+   ],
+   "pooled": [
+    0.9822474814329607,
+    0.9717749395245369,
+    0.9928328829445324
+   ]
+  },
+  "text@2T read": {
+   "D": [
+    0.985156652548392,
+    0.9752749391831508,
+    0.9951384897403716
+   ],
+   "pooled": [
+    0.985156652548392,
+    0.9752749391831508,
+    0.9951384897403716
+   ]
+  },
+  "text@10T lent": {
+   "D": [
+    1.0309235634390563,
+    1.0113470550403227,
+    1.050879011667768
+   ],
+   "J": [
+    1.0101097152381238,
+    0.9800232882873698,
+    1.0411197866547606
+   ],
+   "pooled": [
+    1.0204635746060204,
+    0.9991728109623969,
+    1.0422080101385858
+   ]
+  },
+  "text@10T read": {
+   "D": [
+    1.0113268474098667,
+    0.9715270254943974,
+    1.0527571188989822
+   ],
+   "pooled": [
+    1.0113268474098667,
+    0.9715270254943974,
+    1.0527571188989822
+   ]
+  },
+  "runs@2T lent": {
+   "D": [
+    0.9791732994432596,
+    0.962109676638492,
+    0.9965395563762284
+   ],
+   "J": [
+    0.9847484541533044,
+    0.9655300318946702,
+    1.004349410089722
+   ],
+   "pooled": [
+    0.9819569201217233,
+    0.9675011734753408,
+    0.9966286547346669
+   ]
+  },
+  "runs@2T read": {
+   "D": [
+    0.9902609851786821,
+    0.9730819089726198,
+    1.0077433458837906
+   ],
+   "pooled": [
+    0.9902609851786821,
+    0.9730819089726198,
+    1.0077433458837906
+   ]
+  },
+  "runs@10T lent": {
+   "D": [
+    0.9559499849505159,
+    0.9240749208390725,
+    0.9889245483441018
+   ],
+   "J": [
+    0.9431345627424406,
+    0.9169032567768116,
+    0.9701163092889887
+   ],
+   "pooled": [
+    0.9495206533087879,
+    0.935299212782943,
+    0.9639583341220893
+   ]
+  },
+  "runs@10T read": {
+   "D": [
+    0.9608203109511156,
+    0.9458968855368867,
+    0.9759791834098368
+   ],
+   "pooled": [
+    0.9608203109511156,
+    0.9458968855368867,
+    0.9759791834098368
+   ]
+  },
+  "pattern@2T lent": {
+   "D": [
+    1.0470079810309325,
+    1.0323511828770808,
+    1.0618728689663295
+   ],
+   "J": [
+    1.0382822112533552,
+    1.026144041729173,
+    1.0505639621398082
+   ],
+   "pooled": [
+    1.042635967989167,
+    1.0314781693156745,
+    1.053914463808699
+   ]
+  },
+  "pattern@2T read": {
+   "D": [
+    1.0482701732680184,
+    1.0186808435951773,
+    1.0787189756952484
+   ],
+   "pooled": [
+    1.0482701732680184,
+    1.0186808435951773,
+    1.0787189756952484
+   ]
+  },
+  "pattern@10T lent": {
+   "D": [
+    0.9860370357070009,
+    0.9468794023413789,
+    1.026814009663415
+   ],
+   "J": [
+    0.996061842881994,
+    0.9720624573246234,
+    1.020653752615966
+   ],
+   "pooled": [
+    0.9910367636653111,
+    0.9730879666645006,
+    1.0093166297213487
+   ]
+  },
+  "pattern@10T read": {
+   "D": [
+    0.9813350722237224,
+    0.9292155661214242,
+    1.0363779504857078
+   ],
+   "pooled": [
+    0.9813350722237224,
+    0.9292155661214242,
+    1.0363779504857078
+   ]
+  },
+  "pattern-gen@2T lent": {
+   "D": [
+    0.9968985809404526,
+    0.990904974006815,
+    1.0029284409205652
+   ],
+   "J": [
+    1.001369467246261,
+    0.9945910545871822,
+    1.0081940766592363
+   ],
+   "pooled": [
+    0.9991315233215767,
+    0.995803410171723,
+    1.002470759487304
+   ]
+  },
+  "pattern-gen@2T read": {
+   "D": [
+    1.0022461625573034,
+    0.997493578911498,
+    1.0070213900093326
+   ],
+   "pooled": [
+    1.0022461625573034,
+    0.997493578911498,
+    1.0070213900093326
+   ]
+  },
+  "pattern-gen@10T lent": {
+   "D": [
+    1.004434994111985,
+    0.9953825385397009,
+    1.0135697767783414
+   ],
+   "J": [
+    0.9995938085397333,
+    0.979311854872914,
+    1.0202958098578663
+   ],
+   "pooled": [
+    1.0020114775764715,
+    0.9915081311211963,
+    1.0126260891674495
+   ]
+  },
+  "pattern-gen@10T read": {
+   "D": [
+    0.9978682234898844,
+    0.9878533383463933,
+    1.007984639822818
+   ],
+   "pooled": [
+    0.9978682234898844,
+    0.9878533383463933,
+    1.007984639822818
+   ]
+  },
+  "json-x16@2T lent": {
+   "D": [
+    0.9834586899441894,
+    0.9764802851906744,
+    0.9904869657843434
+   ],
+   "J": [
+    0.9955620217244002,
+    0.9892064558267677,
+    1.0019584215830741
+   ],
+   "pooled": [
+    0.9894918502156889,
+    0.9855348239824493,
+    0.9934647643264845
+   ]
+  },
+  "json-x16@2T read": {
+   "D": [
+    0.9803187219139752,
+    0.9680109523175339,
+    0.9927829785750272
+   ],
+   "pooled": [
+    0.9803187219139752,
+    0.9680109523175339,
+    0.9927829785750272
+   ]
+  },
+  "json-x16@10T lent": {
+   "D": [
+    1.019022458265822,
+    1.0027140790422542,
+    1.0355960808308955
+   ],
+   "J": [
+    1.0365503789727257,
+    1.0074670907622436,
+    1.0664732357020106
+   ],
+   "pooled": [
+    1.0277490526860904,
+    1.0181472532718618,
+    1.037441403395031
+   ]
+  },
+  "json-x16@10T read": {
+   "D": [
+    1.0465382520272544,
+    1.0396750821708671,
+    1.0534467274808281
+   ],
+   "pooled": [
+    1.0465382520272544,
+    1.0396750821708671,
+    1.0534467274808281
+   ]
+  },
+  "records@2T lent": {
+   "D": [
+    1.0124123863511152,
+    0.9974606435538752,
+    1.027588252891101
+   ],
+   "J": [
+    1.000784339833966,
+    0.9886029094862534,
+    1.0131158681066312
+   ],
+   "pooled": [
+    1.0065815723100293,
+    0.9972805256286951,
+    1.0159693643625458
+   ]
+  },
+  "records@2T read": {
+   "D": [
+    1.0135140732489383,
+    0.9970329362786801,
+    1.0302676464306282
+   ],
+   "pooled": [
+    1.0135140732489383,
+    0.9970329362786801,
+    1.0302676464306282
+   ]
+  },
+  "records@10T lent": {
+   "D": [
+    0.9928061490513365,
+    0.9744082528263226,
+    1.0115514177298621
+   ],
+   "J": [
+    0.9882565737974814,
+    0.9613965448467827,
+    1.0158670331081596
+   ],
+   "pooled": [
+    0.9905287493589197,
+    0.969582311305312,
+    1.0119277052256286
+   ]
+  },
+  "records@10T read": {
+   "D": [
+    1.0127788328236143,
+    1.0000596597931588,
+    1.0256597735656199
+   ],
+   "pooled": [
+    1.0127788328236143,
+    1.0000596597931588,
+    1.0256597735656199
+   ]
+  },
+  "random@2T lent": {
+   "D": [
+    0.9927214706965165,
+    0.9782184225246847,
+    1.0074395407912962
+   ],
+   "J": [
+    0.9933010857310933,
+    0.9874703827739758,
+    0.9991662171607678
+   ],
+   "pooled": [
+    0.9930112359240542,
+    0.9871252494153447,
+    0.9989323191311827
+   ]
+  },
+  "random@2T read": {
+   "D": [
+    1.0076386205175123,
+    0.9923242581115652,
+    1.0231893267334424
+   ],
+   "pooled": [
+    1.0076386205175123,
+    0.9923242581115652,
+    1.0231893267334424
+   ]
+  },
+  "random@10T lent": {
+   "D": [
+    0.9891542854833806,
+    0.9698500431155591,
+    1.0088427664002857
+   ],
+   "J": [
+    0.993630521080029,
+    0.9684810529468291,
+    1.019433069359153
+   ],
+   "pooled": [
+    0.9913898769472055,
+    0.9777151336420961,
+    1.0052558810787318
+   ]
+  },
+  "random@10T read": {
+   "D": [
+    0.9982942064804763,
+    0.9778985391813101,
+    1.0191152586512944
+   ],
+   "pooled": [
+    0.9982942064804763,
+    0.9778985391813101,
+    1.0191152586512944
+   ]
+  },
+  "onebyte@2T lent": {
+   "D": [
+    0.9830292106776183,
+    0.9712316680148745,
+    0.9949700579889468
+   ],
+   "J": [
+    0.9965176239452397,
+    0.9822167591807358,
+    1.0110267062249723
+   ],
+   "pooled": [
+    0.9897504399055475,
+    0.980011113321403,
+    0.9995865556801645
+   ]
+  },
+  "onebyte@2T read": {
+   "D": [
+    0.9906741497860762,
+    0.9774073728683685,
+    1.004121002457937
+   ],
+   "pooled": [
+    0.9906741497860762,
+    0.9774073728683685,
+    1.004121002457937
+   ]
+  },
+  "onebyte@10T lent": {
+   "D": [
+    0.9424628603653707,
+    0.9073998052791277,
+    0.9788807954337654
+   ],
+   "J": [
+    0.9119919083080461,
+    0.8895216125162705,
+    0.9350298285238552
+   ],
+   "pooled": [
+    0.9271022071670815,
+    0.9002998482381784,
+    0.9547024851954484
+   ]
+  },
+  "onebyte@10T read": {
+   "D": [
+    0.9759648706319289,
+    0.9545382691140042,
+    0.997872436892141
+   ],
+   "pooled": [
+    0.9759648706319289,
+    0.9545382691140042,
+    0.997872436892141
+   ]
+  }
+ },
+ "peak_rss": {
+  "wikidata@2T lent": {
+   "ratio": 1.0508474576271187,
+   "growth_mib": 1.40625,
+   "stock_mib": [
+    27.65625,
+    29.6875
+   ],
+   "cand_mib": [
+    29.0625,
+    30.0
+   ]
+  },
+  "wikidata@2T read": {
+   "ratio": 1.032967032967033,
+   "growth_mib": 0.9375,
+   "stock_mib": [
+    28.4375,
+    30.46875
+   ],
+   "cand_mib": [
+    29.375,
+    30.78125
+   ]
+  },
+  "wikidata@10T lent": {
+   "ratio": 1.03988603988604,
+   "growth_mib": 2.1875,
+   "stock_mib": [
+    54.84375,
+    58.28125
+   ],
+   "cand_mib": [
+    57.03125,
+    58.75
+   ]
+  },
+  "wikidata@10T read": {
+   "ratio": 1.0564174894217206,
+   "growth_mib": 3.125,
+   "stock_mib": [
+    55.390625,
+    57.5
+   ],
+   "cand_mib": [
+    58.515625,
+    59.6875
+   ]
+  },
+  "wikidata-x4@2T lent": {
+   "ratio": 1.0186567164179106,
+   "growth_mib": 1.171875,
+   "stock_mib": [
+    62.8125,
+    64.53125
+   ],
+   "cand_mib": [
+    63.984375,
+    65.3125
+   ]
+  },
+  "wikidata-x4@2T read": {
+   "ratio": 1.0171990171990173,
+   "growth_mib": 1.09375,
+   "stock_mib": [
+    63.59375,
+    65.0
+   ],
+   "cand_mib": [
+    64.6875,
+    65.9375
+   ]
+  },
+  "wikidata-x4@10T lent": {
+   "ratio": 1.0198347107438017,
+   "growth_mib": 1.875,
+   "stock_mib": [
+    92.5,
+    94.53125
+   ],
+   "cand_mib": [
+    94.21875,
+    96.40625
+   ]
+  },
+  "wikidata-x4@10T read": {
+   "ratio": 1.0364715860899067,
+   "growth_mib": 3.359375,
+   "stock_mib": [
+    92.109375,
+    93.75
+   ],
+   "cand_mib": [
+    95.46875,
+    96.5625
+   ]
+  },
+  "text@2T lent": {
+   "ratio": 1.05625,
+   "growth_mib": 1.86328125,
+   "stock_mib": [
+    31.875,
+    33.125
+   ],
+   "cand_mib": [
+    32.8125,
+    34.98828125
+   ]
+  },
+  "text@2T read": {
+   "ratio": 1.0493990384615384,
+   "growth_mib": 1.60546875,
+   "stock_mib": [
+    32.5,
+    34.0625
+   ],
+   "cand_mib": [
+    34.10546875,
+    34.6875
+   ]
+  },
+  "text@10T lent": {
+   "ratio": 1.0,
+   "growth_mib": 0.0,
+   "stock_mib": [
+    61.810546875,
+    63.90625
+   ],
+   "cand_mib": [
+    61.53515625,
+    63.90625
+   ]
+  },
+  "text@10T read": {
+   "ratio": 1.0047513462147608,
+   "growth_mib": 0.29296875,
+   "stock_mib": [
+    61.66015625,
+    64.0625
+   ],
+   "cand_mib": [
+    61.953125,
+    63.75
+   ]
+  },
+  "runs@2T lent": {
+   "ratio": 0.9591836734693877,
+   "growth_mib": -0.3125,
+   "stock_mib": [
+    7.34375,
+    7.65625
+   ],
+   "cand_mib": [
+    7.03125,
+    7.34375
+   ]
+  },
+  "runs@2T read": {
+   "ratio": 0.9682539682539683,
+   "growth_mib": -0.3125,
+   "stock_mib": [
+    9.6875,
+    9.84375
+   ],
+   "cand_mib": [
+    9.375,
+    9.53125
+   ]
+  },
+  "runs@10T lent": {
+   "ratio": 0.8545454545454545,
+   "growth_mib": -1.25,
+   "stock_mib": [
+    8.28125,
+    8.59375
+   ],
+   "cand_mib": [
+    7.03125,
+    7.34375
+   ]
+  },
+  "runs@10T read": {
+   "ratio": 0.9240924092409241,
+   "growth_mib": -0.8046875,
+   "stock_mib": [
+    10.3359375,
+    10.65234375
+   ],
+   "cand_mib": [
+    9.53125,
+    9.84375
+   ]
+  },
+  "pattern@2T lent": {
+   "ratio": 1.0248447204968945,
+   "growth_mib": 0.625,
+   "stock_mib": [
+    24.53125,
+    25.15625
+   ],
+   "cand_mib": [
+    24.84375,
+    25.78125
+   ]
+  },
+  "pattern@2T read": {
+   "ratio": 1.0365853658536586,
+   "growth_mib": 0.9375,
+   "stock_mib": [
+    25.46875,
+    25.625
+   ],
+   "cand_mib": [
+    24.84375,
+    26.5625
+   ]
+  },
+  "pattern@10T lent": {
+   "ratio": 0.9923076923076923,
+   "growth_mib": -0.310546875,
+   "stock_mib": [
+    38.037109375,
+    40.625
+   ],
+   "cand_mib": [
+    37.7265625,
+    40.3125
+   ]
+  },
+  "pattern@10T read": {
+   "ratio": 1.0148695019236769,
+   "growth_mib": 0.55859375,
+   "stock_mib": [
+    37.56640625,
+    40.0
+   ],
+   "cand_mib": [
+    38.125,
+    39.84375
+   ]
+  },
+  "pattern-gen@2T lent": {
+   "ratio": 0.994413407821229,
+   "growth_mib": -0.15625,
+   "stock_mib": [
+    27.96875,
+    29.84375
+   ],
+   "cand_mib": [
+    27.8125,
+    28.90625
+   ]
+  },
+  "pattern-gen@2T read": {
+   "ratio": 1.015625,
+   "growth_mib": 0.46875,
+   "stock_mib": [
+    29.53125,
+    30.0
+   ],
+   "cand_mib": [
+    29.375,
+    30.46875
+   ]
+  },
+  "pattern-gen@10T lent": {
+   "ratio": 1.0323679727427597,
+   "growth_mib": 2.96875,
+   "stock_mib": [
+    85.9375,
+    91.71875
+   ],
+   "cand_mib": [
+    87.1875,
+    94.6875
+   ]
+  },
+  "pattern-gen@10T read": {
+   "ratio": 1.002717391304348,
+   "growth_mib": 0.234375,
+   "stock_mib": [
+    86.25,
+    94.6875
+   ],
+   "cand_mib": [
+    86.484375,
+    92.5
+   ]
+  },
+  "json-x16@2T lent": {
+   "ratio": 1.0680272108843538,
+   "growth_mib": 1.5625,
+   "stock_mib": [
+    21.875,
+    22.96875
+   ],
+   "cand_mib": [
+    23.28125,
+    24.53125
+   ]
+  },
+  "json-x16@2T read": {
+   "ratio": 1.091503267973856,
+   "growth_mib": 2.1875,
+   "stock_mib": [
+    22.65625,
+    23.90625
+   ],
+   "cand_mib": [
+    24.0625,
+    26.09375
+   ]
+  },
+  "json-x16@10T lent": {
+   "ratio": 1.0695187165775402,
+   "growth_mib": 4.0625,
+   "stock_mib": [
+    49.453125,
+    58.4375
+   ],
+   "cand_mib": [
+    50.46875,
+    62.5
+   ]
+  },
+  "json-x16@10T read": {
+   "ratio": 1.0566037735849056,
+   "growth_mib": 3.28125,
+   "stock_mib": [
+    50.390625,
+    57.96875
+   ],
+   "cand_mib": [
+    52.498046875,
+    61.25
+   ]
+  },
+  "records@2T lent": {
+   "ratio": 1.1228716060745514,
+   "growth_mib": 3.12890625,
+   "stock_mib": [
+    25.15234375,
+    25.46484375
+   ],
+   "cand_mib": [
+    27.8125,
+    28.59375
+   ]
+  },
+  "records@2T read": {
+   "ratio": 1.0907465355386678,
+   "growth_mib": 2.37890625,
+   "stock_mib": [
+    25.916015625,
+    26.21484375
+   ],
+   "cand_mib": [
+    27.65625,
+    28.59375
+   ]
+  },
+  "records@10T lent": {
+   "ratio": 1.0516036956358448,
+   "growth_mib": 1.341796875,
+   "stock_mib": [
+    26.001953125,
+    29.6875
+   ],
+   "cand_mib": [
+    27.34375,
+    28.75
+   ]
+  },
+  "records@10T read": {
+   "ratio": 1.0851318944844124,
+   "growth_mib": 2.21875,
+   "stock_mib": [
+    26.0625,
+    28.59375
+   ],
+   "cand_mib": [
+    28.28125,
+    28.75
+   ]
+  },
+  "random@2T lent": {
+   "ratio": 1.04,
+   "growth_mib": 0.9375,
+   "stock_mib": [
+    23.27734375,
+    23.4375
+   ],
+   "cand_mib": [
+    23.439453125,
+    24.375
+   ]
+  },
+  "random@2T read": {
+   "ratio": 1.0,
+   "growth_mib": 0.0,
+   "stock_mib": [
+    23.982421875,
+    24.375
+   ],
+   "cand_mib": [
+    23.4453125,
+    24.375
+   ]
+  },
+  "random@10T lent": {
+   "ratio": 0.9677052904901006,
+   "growth_mib": -0.77734375,
+   "stock_mib": [
+    24.0703125,
+    25.625
+   ],
+   "cand_mib": [
+    23.29296875,
+    24.53125
+   ]
+  },
+  "random@10T read": {
+   "ratio": 0.9996754300551769,
+   "growth_mib": -0.0078125,
+   "stock_mib": [
+    24.0703125,
+    25.48828125
+   ],
+   "cand_mib": [
+    24.0625,
+    24.375
+   ]
+  },
+  "onebyte@2T lent": {
+   "ratio": 0.9696969696969697,
+   "growth_mib": -0.3125,
+   "stock_mib": [
+    10.15625,
+    10.3125
+   ],
+   "cand_mib": [
+    9.6875,
+    10.0
+   ]
+  },
+  "onebyte@2T read": {
+   "ratio": 0.9777777777777777,
+   "growth_mib": -0.3125,
+   "stock_mib": [
+    14.0625,
+    14.375
+   ],
+   "cand_mib": [
+    13.75,
+    13.90625
+   ]
+  },
+  "onebyte@10T lent": {
+   "ratio": 0.8888888888888888,
+   "growth_mib": -1.25,
+   "stock_mib": [
+    10.9375,
+    11.25
+   ],
+   "cand_mib": [
+    9.6875,
+    10.0
+   ]
+  },
+  "onebyte@10T read": {
+   "ratio": 0.9470002690341673,
+   "growth_mib": -0.76953125,
+   "stock_mib": [
+    14.51953125,
+    14.98828125
+   ],
+   "cand_mib": [
+    13.75,
+    14.0625
+   ]
+  }
+ },
+ "wall_ms": {
+  "wikidata@2T stock-lent-D": 76.5,
+  "wikidata@2T cand-lent-D": 65.6,
+  "wikidata@2T stock-lent-J": 77.15,
+  "wikidata@2T cand-lent-J": 66.0,
+  "wikidata@2T stock-read-D": 78.4,
+  "wikidata@2T cand-read-D": 67.7,
+  "wikidata@10T stock-lent-D": 35.75,
+  "wikidata@10T cand-lent-D": 35.3,
+  "wikidata@10T stock-lent-J": 35.25,
+  "wikidata@10T cand-lent-J": 35.4,
+  "wikidata@10T stock-read-D": 39.2,
+  "wikidata@10T cand-read-D": 39.6,
+  "wikidata-x4@2T stock-lent-D": 294.7,
+  "wikidata-x4@2T cand-lent-D": 251.7,
+  "wikidata-x4@2T stock-lent-J": 298.0,
+  "wikidata-x4@2T cand-lent-J": 251.95,
+  "wikidata-x4@2T stock-read-D": 301.55,
+  "wikidata-x4@2T cand-read-D": 260.2,
+  "wikidata-x4@10T stock-lent-D": 123.7,
+  "wikidata-x4@10T cand-lent-D": 123.2,
+  "wikidata-x4@10T stock-lent-J": 124.25,
+  "wikidata-x4@10T cand-lent-J": 122.95,
+  "wikidata-x4@10T stock-read-D": 139.2,
+  "wikidata-x4@10T cand-read-D": 139.3,
+  "text@2T stock-lent-D": 15.5,
+  "text@2T cand-lent-D": 15.1,
+  "text@2T stock-lent-J": 15.5,
+  "text@2T cand-lent-J": 15.2,
+  "text@2T stock-read-D": 15.65,
+  "text@2T cand-read-D": 15.45,
+  "text@10T stock-lent-D": 13.9,
+  "text@10T cand-lent-D": 14.6,
+  "text@10T stock-lent-J": 14.2,
+  "text@10T cand-lent-J": 14.25,
+  "text@10T stock-read-D": 14.5,
+  "text@10T cand-read-D": 14.75,
+  "runs@2T stock-lent-D": 3.0,
+  "runs@2T cand-lent-D": 2.9,
+  "runs@2T stock-lent-J": 2.9,
+  "runs@2T cand-lent-J": 2.9,
+  "runs@2T stock-read-D": 3.7,
+  "runs@2T cand-read-D": 3.7,
+  "runs@10T stock-lent-D": 3.5,
+  "runs@10T cand-lent-D": 3.4,
+  "runs@10T stock-lent-J": 3.5,
+  "runs@10T cand-lent-J": 3.3,
+  "runs@10T stock-read-D": 4.3,
+  "runs@10T cand-read-D": 4.1,
+  "pattern@2T stock-lent-D": 6.6,
+  "pattern@2T cand-lent-D": 7.0,
+  "pattern@2T stock-lent-J": 6.7,
+  "pattern@2T cand-lent-J": 6.9,
+  "pattern@2T stock-read-D": 6.8,
+  "pattern@2T cand-read-D": 7.1,
+  "pattern@10T stock-lent-D": 7.2,
+  "pattern@10T cand-lent-D": 7.05,
+  "pattern@10T stock-lent-J": 7.2,
+  "pattern@10T cand-lent-J": 7.2,
+  "pattern@10T stock-read-D": 7.4,
+  "pattern@10T cand-read-D": 7.2,
+  "pattern-gen@2T stock-lent-D": 21.4,
+  "pattern-gen@2T cand-lent-D": 21.4,
+  "pattern-gen@2T stock-lent-J": 21.4,
+  "pattern-gen@2T cand-lent-J": 21.4,
+  "pattern-gen@2T stock-read-D": 22.6,
+  "pattern-gen@2T cand-read-D": 22.7,
+  "pattern-gen@10T stock-lent-D": 27.95,
+  "pattern-gen@10T cand-lent-D": 28.1,
+  "pattern-gen@10T stock-lent-J": 28.0,
+  "pattern-gen@10T cand-lent-J": 28.05,
+  "pattern-gen@10T stock-read-D": 28.2,
+  "pattern-gen@10T cand-read-D": 28.1,
+  "json-x16@2T stock-lent-D": 69.05,
+  "json-x16@2T cand-lent-D": 67.75,
+  "json-x16@2T stock-lent-J": 69.9,
+  "json-x16@2T cand-lent-J": 69.6,
+  "json-x16@2T stock-read-D": 70.45,
+  "json-x16@2T cand-read-D": 68.9,
+  "json-x16@10T stock-lent-D": 31.65,
+  "json-x16@10T cand-lent-D": 32.8,
+  "json-x16@10T stock-lent-J": 31.55,
+  "json-x16@10T cand-lent-J": 32.8,
+  "json-x16@10T stock-read-D": 33.1,
+  "json-x16@10T cand-read-D": 35.1,
+  "records@2T stock-lent-D": 14.6,
+  "records@2T cand-lent-D": 14.7,
+  "records@2T stock-lent-J": 14.6,
+  "records@2T cand-lent-J": 14.6,
+  "records@2T stock-read-D": 14.75,
+  "records@2T cand-read-D": 14.8,
+  "records@10T stock-lent-D": 15.0,
+  "records@10T cand-lent-D": 14.9,
+  "records@10T stock-lent-J": 14.9,
+  "records@10T cand-lent-J": 14.8,
+  "records@10T stock-read-D": 15.0,
+  "records@10T cand-read-D": 15.25,
+  "random@2T stock-lent-D": 14.4,
+  "random@2T cand-lent-D": 14.35,
+  "random@2T stock-lent-J": 14.5,
+  "random@2T cand-lent-J": 14.4,
+  "random@2T stock-read-D": 14.5,
+  "random@2T cand-read-D": 14.55,
+  "random@10T stock-lent-D": 14.95,
+  "random@10T cand-lent-D": 14.7,
+  "random@10T stock-lent-J": 14.9,
+  "random@10T cand-lent-J": 14.7,
+  "random@10T stock-read-D": 15.0,
+  "random@10T cand-read-D": 14.9,
+  "onebyte@2T stock-lent-D": 3.7,
+  "onebyte@2T cand-lent-D": 3.7,
+  "onebyte@2T stock-lent-J": 3.7,
+  "onebyte@2T cand-lent-J": 3.7,
+  "onebyte@2T stock-read-D": 5.1,
+  "onebyte@2T cand-read-D": 5.1,
+  "onebyte@10T stock-lent-D": 4.3,
+  "onebyte@10T cand-lent-D": 4.05,
+  "onebyte@10T stock-lent-J": 4.4,
+  "onebyte@10T cand-lent-J": 3.9,
+  "onebyte@10T stock-read-D": 5.6,
+  "onebyte@10T cand-read-D": 5.45
+ },
+ "cpu_ms": {
+  "wikidata@2T stock-lent-D": 217.1,
+  "wikidata@2T cand-lent-D": 184.45,
+  "wikidata@2T stock-lent-J": 218.75,
+  "wikidata@2T cand-lent-J": 185.65,
+  "wikidata@2T stock-read-D": 222.85,
+  "wikidata@2T cand-read-D": 191.25,
+  "wikidata@10T stock-lent-D": 270.7,
+  "wikidata@10T cand-lent-D": 246.05,
+  "wikidata@10T stock-lent-J": 268.6,
+  "wikidata@10T cand-lent-J": 240.1,
+  "wikidata@10T stock-read-D": 286.25,
+  "wikidata@10T cand-read-D": 253.5,
+  "wikidata-x4@2T stock-lent-D": 845.1,
+  "wikidata-x4@2T cand-lent-D": 716.95,
+  "wikidata-x4@2T stock-lent-J": 854.05,
+  "wikidata-x4@2T cand-lent-J": 717.55,
+  "wikidata-x4@2T stock-read-D": 864.75,
+  "wikidata-x4@2T cand-read-D": 742.4,
+  "wikidata-x4@10T stock-lent-D": 1003.45,
+  "wikidata-x4@10T cand-lent-D": 895.15,
+  "wikidata-x4@10T stock-lent-J": 1008.4,
+  "wikidata-x4@10T cand-lent-J": 896.0,
+  "wikidata-x4@10T stock-read-D": 1080.45,
+  "wikidata-x4@10T cand-read-D": 928.45,
+  "text@2T stock-lent-D": 39.25,
+  "text@2T cand-lent-D": 38.75,
+  "text@2T stock-lent-J": 39.3,
+  "text@2T cand-lent-J": 38.65,
+  "text@2T stock-read-D": 39.8,
+  "text@2T cand-read-D": 39.55,
+  "text@10T stock-lent-D": 75.8,
+  "text@10T cand-lent-D": 81.25,
+  "text@10T stock-lent-J": 76.55,
+  "text@10T cand-lent-J": 78.85,
+  "text@10T stock-read-D": 78.8,
+  "text@10T cand-read-D": 84.15,
+  "runs@2T stock-lent-D": 6.0,
+  "runs@2T cand-lent-D": 5.9,
+  "runs@2T stock-lent-J": 6.0,
+  "runs@2T cand-lent-J": 6.0,
+  "runs@2T stock-read-D": 6.7,
+  "runs@2T cand-read-D": 6.8,
+  "runs@10T stock-lent-D": 7.4,
+  "runs@10T cand-lent-D": 7.1,
+  "runs@10T stock-lent-J": 7.5,
+  "runs@10T cand-lent-J": 7.3,
+  "runs@10T stock-read-D": 8.4,
+  "runs@10T cand-read-D": 8.1,
+  "pattern@2T stock-lent-D": 17.1,
+  "pattern@2T cand-lent-D": 17.8,
+  "pattern@2T stock-lent-J": 17.05,
+  "pattern@2T cand-lent-J": 17.7,
+  "pattern@2T stock-read-D": 17.8,
+  "pattern@2T cand-read-D": 18.45,
+  "pattern@10T stock-lent-D": 30.9,
+  "pattern@10T cand-lent-D": 29.6,
+  "pattern@10T stock-lent-J": 30.7,
+  "pattern@10T cand-lent-J": 29.6,
+  "pattern@10T stock-read-D": 31.35,
+  "pattern@10T cand-read-D": 30.6,
+  "pattern-gen@2T stock-lent-D": 62.4,
+  "pattern-gen@2T cand-lent-D": 62.4,
+  "pattern-gen@2T stock-lent-J": 62.5,
+  "pattern-gen@2T cand-lent-J": 62.4,
+  "pattern-gen@2T stock-read-D": 66.45,
+  "pattern-gen@2T cand-read-D": 66.5,
+  "pattern-gen@10T stock-lent-D": 235.0,
+  "pattern-gen@10T cand-lent-D": 235.7,
+  "pattern-gen@10T stock-lent-J": 234.8,
+  "pattern-gen@10T cand-lent-J": 235.7,
+  "pattern-gen@10T stock-read-D": 238.9,
+  "pattern-gen@10T cand-read-D": 238.1,
+  "json-x16@2T stock-lent-D": 198.55,
+  "json-x16@2T cand-lent-D": 195.9,
+  "json-x16@2T stock-lent-J": 200.95,
+  "json-x16@2T cand-lent-J": 201.15,
+  "json-x16@2T stock-read-D": 202.6,
+  "json-x16@2T cand-read-D": 198.55,
+  "json-x16@10T stock-lent-D": 253.4,
+  "json-x16@10T cand-lent-D": 259.6,
+  "json-x16@10T stock-lent-J": 253.35,
+  "json-x16@10T cand-lent-J": 260.55,
+  "json-x16@10T stock-read-D": 265.4,
+  "json-x16@10T cand-read-D": 278.4,
+  "records@2T stock-lent-D": 36.5,
+  "records@2T cand-lent-D": 36.95,
+  "records@2T stock-lent-J": 36.5,
+  "records@2T cand-lent-J": 37.0,
+  "records@2T stock-read-D": 36.9,
+  "records@2T cand-read-D": 37.4,
+  "records@10T stock-lent-D": 38.65,
+  "records@10T cand-lent-D": 37.8,
+  "records@10T stock-lent-J": 38.7,
+  "records@10T cand-lent-J": 37.9,
+  "records@10T stock-read-D": 39.25,
+  "records@10T cand-read-D": 38.7,
+  "random@2T stock-lent-D": 31.5,
+  "random@2T cand-lent-D": 31.7,
+  "random@2T stock-lent-J": 31.4,
+  "random@2T cand-lent-J": 31.8,
+  "random@2T stock-read-D": 31.8,
+  "random@2T cand-read-D": 32.15,
+  "random@10T stock-lent-D": 33.35,
+  "random@10T cand-lent-D": 32.5,
+  "random@10T stock-lent-J": 33.4,
+  "random@10T cand-lent-J": 32.55,
+  "random@10T stock-read-D": 33.95,
+  "random@10T cand-read-D": 33.55,
+  "onebyte@2T stock-lent-D": 6.85,
+  "onebyte@2T cand-lent-D": 6.8,
+  "onebyte@2T stock-lent-J": 6.8,
+  "onebyte@2T cand-lent-J": 6.9,
+  "onebyte@2T stock-read-D": 8.2,
+  "onebyte@2T cand-read-D": 8.3,
+  "onebyte@10T stock-lent-D": 7.9,
+  "onebyte@10T cand-lent-D": 8.05,
+  "onebyte@10T stock-lent-J": 8.15,
+  "onebyte@10T cand-lent-J": 8.1,
+  "onebyte@10T stock-read-D": 9.3,
+  "onebyte@10T cand-read-D": 9.5
+ }
+}

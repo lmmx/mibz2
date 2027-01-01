@@ -5,7 +5,10 @@ without it? The [successor entry](../../../docs/journal/2027-01-01-performance-r
 runs streams keep less than half of the unsafe form's gain at 1 or 4 threads, or an ordinary file is slower beyond noise.
 
 **Answer on the VM: yes.** One-byte streams keep all of the gain and random-length runs about 87% of it, with about half the peak memory of
-0.5.42. No ordinary file is slower beyond noise once the one doubtful cell was measured again. There is no i9 figure yet.
+0.5.42. No ordinary file is slower beyond noise once the one doubtful cell was measured again.
+
+**On the i9: PASS** ([readback](readback/README.md)). One byte takes 0.36 to 0.41 of 0.5.42's time and random-length runs 0.59 to 0.62, at 1, 4 and 10 threads.
+Wikidata and text are level, so it still has no primary gain.
 
 ## What changes
 
@@ -99,6 +102,5 @@ such as #4244's dispatch if that passes, or by the owner's decision.
 ## The run
 
 `bench-safe-runs-i9`: one attempt, 48 paired rounds, ten files at 1, 4 and 10 threads, streaming. The rule is the docstring of `i9/score.py`.
-It waits for an independent review.
-Its queue row is on this branch so that CI validates the recipe; nothing runs until the row is on master and the commit is signalled.
+It was reviewed (6584750188), ran once on 1 January 2027 at 9ef35679, and gave PASS. It is not to be rerun.
 Even an exactly level change would get LOSS in about 14% of attempts, because six primary cells are each tested at 95%.
