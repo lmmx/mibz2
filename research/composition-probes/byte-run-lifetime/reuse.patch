@@ -7,7 +7,7 @@
 -    column(s, n, b.orig_ptr, b.crc, b.max_len, k, out)
 +    column::<_, 0>(s, n, b.orig_ptr, b.crc, b.max_len, k, out)
  }
- 
+
  #[cfg(test)]
 @@ -673,17 +673,38 @@
      s: &mut Scratch<I>,
@@ -67,7 +67,7 @@
 -    column(s, n, b.orig_ptr, b.crc, b.max_len, k, out)
 +    column::<_, MODE>(s, n, b.orig_ptr, b.crc, b.max_len, k, out)
  }
- 
+
  /// `settled-ranks`: the block's retained ranks queued in the scratch by the front itself, with no
 @@ -1227,7 +1248,7 @@
      }
@@ -77,9 +77,9 @@
 +    column::<_, 0>(s, n, orig_ptr, crc, b.max_len, k, &mut out)?;
      Ok(out)
  }
- 
+
 @@ -1295,7 +1316,7 @@
- 
+
  /// `decode_block`'s column route after the move-to-front (`n` rows in `ll`): the inverse,
  /// in place where the kernel can, then RLE1 and the CRC (`finish`), appended to `out`
 -fn column<I: bwt::InverseBwt>(
@@ -124,12 +124,12 @@
 +    }
 +    finish(x, stored, k, out)
  }
- 
+
  /// RLE1 undone into `out` and the block's CRC checked against `stored` (`decode_block`'s
 @@ -1408,6 +1459,69 @@
      }
  }
- 
+
 +/// Consume an explicitly spent output, with no persistent cache.
 +/// Zero requests the calling-thread decode. A positive count requests
 +/// decode_parallel. On all errors the private partial output is dropped.
