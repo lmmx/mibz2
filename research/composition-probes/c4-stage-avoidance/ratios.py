@@ -50,7 +50,6 @@ def study(out):
     for proc in stream:
         name, l = proc["case"], proc["layout"]
         assert proc["sha256"] in (D / "lookup-build.txt").read_text()
-        assert proc["sha256"] in (D / "symbols/lookup-build.txt").read_text()
         assert proc["status"] == "0" and proc["major"] == "0"
         assert sha(D / f"loop-{l}.asm") in (D / "lookup-build.txt").read_text()
         key = name + "-" + l

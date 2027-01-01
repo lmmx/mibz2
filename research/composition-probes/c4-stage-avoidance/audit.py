@@ -64,6 +64,10 @@ def parity():
 
 def loops():
     """Check compiled inner-loop accesses and agreement with structural prices."""
+    # Only the published archive has a prior failed assembly extraction.
+    # A new clean reproduction still checks the actual binaries in ratios.py.
+    for proc in read(D / "processes.tsv"):
+        assert proc["sha256"] in (D / "symbols/lookup-build.txt").read_text()
     assert sha(P / "observe.rs") in (D / "build.txt").read_text()
     for file in ("lookup.rs", "query.rs", "geometry.rs", "diagnostic.sh", "questions.sh"):
         assert sha(P / file) in (D / "host.txt").read_text()

@@ -1,0 +1,17 @@
+All shell scripts parse
+All checks passed!
+All checks passed!
+14 files already formatted
+Rustfmt passed
+clippy-driver +1.99.1 --edition 2021 -D clippy::correctness --emit metadata research/composition-probes/c4-stage-avoidance/geometry.rs
+clippy-driver +1.99.1 --edition 2021 -D clippy::correctness --emit metadata research/composition-probes/c4-stage-avoidance/lookup.rs
+research/composition-probes/c4-stage-avoidance/lookup.rs:27:23: warning: using `chunks_exact_mut` with a constant chunk size: help: consider using `as_chunks_mut` instead: `as_chunks_mut::<LANES>().0`
+research/composition-probes/c4-stage-avoidance/lookup.rs:105:10: warning: using `chunks_exact` with a constant chunk size: help: consider using `as_chunks` instead: `as_chunks::<4>().0.iter()`
+warning: 2 warnings emitted
+clippy-driver +1.99.1 --edition 2021 -D clippy::correctness --emit metadata /workspace/pricelab/questions.rs
+/workspace/pricelab/questions.rs:144:27: warning: using `chunks_exact` with a constant chunk size: help: consider using `as_chunks` instead: `as_chunks::<40>().0.iter()`
+/workspace/pricelab/questions.rs:145:26: warning: using `chunks_exact` with a constant chunk size
+warning: 2 warnings emitted
+research/composition-probes/c4-stage-avoidance/data/first/build.txt:b797af79dae0ff98d7e2dedc2dd28b0667f580d4fd9136b81a6b15400a1be489 src/open/observe.rs
+research/composition-probes/c4-stage-avoidance/data/symbols/host.txt:3ea3295a1e7ec1cef7da17eb1b2d96c0826b040f37a6107d17860a99d01e2dc1  diagnostic.sh
+Both reverse patches recovered the original source pins

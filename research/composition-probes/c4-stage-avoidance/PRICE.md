@@ -175,6 +175,13 @@ observations. They cannot promote any arm. No second timing search.
   At central ratios the figures are 205.92 and 197.67 core ms saved.
   The D figure clears the weaker 200.93 ms unit-conversion screen.
   The J figure misses both screens. See [all shares](data/shares.tsv).
+* Under the planning assumptions, grant **free H** and substitute
+  those same quarter-share lower-endpoint debits for the one-cycle
+  address allowance. This avoids double charging the lookup. The
+  formula is 241.232 + 20.888 − 27.466 in D and 241.232 + 20.888 −
+  40.054 in J, using the unrounded [planning gift](data/headroom.tsv),
+  [walk difference](data/prices.tsv) and [debits](data/shares.tsv).
+  It yields 234.65 and 222.07 core ms saved, still below 240.37.
 * Even prepaying the address correction for **free**, discarding excess
   tag bits and assuming full coverage, the A/F lower endpoints at
   quarter share give 236.44 and 229.05 core ms. This extra comparison

@@ -1,0 +1,12 @@
+Observer receipts and first failure verified. 36 valid calls, 30 accepted cases and 63 errors per final layout.
+D direct 8 tag stores 8 32-bit reads, no stack access inside the loop
+D ordinal 8 tag stores 16 32-bit reads, no stack access inside the loop
+J direct 8 tag stores 8 32-bit reads, no stack access inside the loop
+J ordinal 8 tag stores 16 32-bit reads, no stack access inside the loop
+All structurally weighted schedules agree with scalar work prices.
+wikidata 232 blocks 368010 families 4880961 crossings verified in archived records
+wikidata-h06 136 blocks 403617 families 6296086 crossings verified in archived records
+All 2592 headers and trace digests agree by position, layout and copy.
+Checked 20688 numeric baseline jobs and every field of 192 forecasts with an independent event list.
+14 derived files reproduced. Numerical gzip inputs compared after decompression.
+PASS standalone
