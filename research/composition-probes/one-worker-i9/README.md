@@ -25,8 +25,9 @@ that branch:
   error, gave no difference. 40,110 of them were `decode_parallel` at 1, 2 or 4 threads.
 - **Tests:** `tests/calling_thread.rs` compares `decode`, `decode_parallel` and the streaming reader on seven
   shapes, whole, cut, and damaged in the header, markers, CRCs and ends. The suite passes.
-- **Machine code:** both sources give the same vector-instruction counts in both layouts (`machine-code.tsv`).
-  `arms.py` checks them again on the i9.
+- **Machine code:** on the VM both sources give the same vector-instruction counts in both layouts (`machine-code.tsv`).
+  `arms.py` compares the candidate with 0.5.42 again on each machine that builds them. It first compared both with
+  the VM's table, and CI refused that: 0.5.42 itself has 6,255 `%ymm` there and 4,973 on the VM.
 
 ## VM timings of the two registered builds
 
