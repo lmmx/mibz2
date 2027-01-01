@@ -1,0 +1,8 @@
+  io-fail differs: want 0 bytes "BrokenPipe boom"; got 1303474 bytes "InvalidData bz2 data error: the block's primary index is out of range (block 1, at bit 416 = byte 52)"
+  io-fail differs: want 0 bytes "BrokenPipe boom"; got 900021 bytes "BrokenPipe boom"
+  io-fail differs: want 0 bytes "BrokenPipe boom"; got 99981 bytes "BrokenPipe boom"
+  io-fail differs: want 0 bytes "BrokenPipe boom"; got 4805271 bytes "BrokenPipe boom"
+  io-fail differs: want 0 bytes "BrokenPipe boom"; got 599962 bytes "BrokenPipe boom"
+  io-fail differs: want 0 bytes "BrokenPipe boom"; got 21892895 bytes "BrokenPipe boom"
+  io-fail differs: want 0 bytes "BrokenPipe boom"; got 9900000 bytes "BrokenPipe boom"
+seed 2: 106 cases, 106 on the new reader, 60 with errors, 11 early drops, 20 source failures that differ

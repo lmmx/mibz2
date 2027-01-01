@@ -63,8 +63,9 @@ The reader asks its source for 512 KiB before it returns its first byte, and for
 1. **Peak RSS decides.** The first scorer printed peak RSS and never used it: its comment called growth above 1.10x a LOSS, and the code had no such test. It now applies `PERFORMANCE-POLICY.md` section 2 rule 4 at every file and both thread counts, with the release preflight's constants. On StreamPool v2's archived i9 samples (evidence `9312b0cc325d`) the memory rule alone returns LOSS: 1.25x on Wikidata, 1.39x on x4 and 1.11x on `text`, against a 3.1% gain.
 2. **The generated `pattern` file is timed.** The checked-in `pattern.bz2` is 4.9 MB and six blocks. `pattern-gen.bz2` is the 39.2 MB file of `ab gen DIR 8`, 44 blocks, on which the VM comparison in `RESULTS.md` read 1.097x [0.930, 1.293] and peak RSS 1.26x; a second VM read 0.86x to 0.89x and about 1.3x (section 6). It is judged as the other secondary files are.
 3. **Missing samples are refused.** The first scorer skipped a file with an absent arm and skipped `text`'s last byte if it was not recorded, so it could PASS on part of the grid. It now requires the whole registered grid, the registered output hashes and every field it judges.
+4. **Two threads are judged on every file.** Only `pattern` was. Any other secondary file more than 3% slower beyond noise at 2 threads is now a LOSS, and a Wikidata file slower beyond noise there is a STOP that names the cell, because policy rule 2 leaves that loss to the owner. Two threads stays on 0.5.42's reader, so neither is expected.
 
-The candidate is `60924a9ac`, which is `2f93974fd` with rustfmt applied. `RESULTS.md` section 6 records the check that the two build the same code.
+The candidate is `3eaa17ed1`, which is `2f93974fd` with rustfmt applied (`60924a9ac`) and three attributes that stop unused-item warnings where the x86-64 front end is not compiled. `RESULTS.md` section 6 records the check that all three build the same x86-64 code.
 
 ## Files in This Probe
 
@@ -73,4 +74,6 @@ The candidate is `60924a9ac`, which is `2f93974fd` with rustfmt applied. `RESULT
 - `wikidata_blocks.tsv` — Exact per-block census of all 431 blocks in `wikidata.bz2`.
 - `run_paired_ab.py` — Reproducible matched-layout (`D` + `JCC32`) interleaved paired A/B runner with exact hash parity check.
 - `RESULTS.md` — Measured matched-layout `D` + `J` paired A/B results, machine-code parity check, forecast reconciliation, and proportionality assessment.
+- `vm-2/` — every sample of the 16-round repeat in `RESULTS.md` section 6, at 4 and 2 threads.
+- `differential/` — the differential test against 0.5.42's reader, with each seed's output in `logs/`.
 - `i9/` — the registered i9 comparison: `arms.py` builds the four pinned binaries, `child.sh` runs an arm, `score.py` is the frozen verdict, `validate.py` tests it, and `pattern-gen.bz2` is the generated input.

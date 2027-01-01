@@ -100,9 +100,21 @@ def cases(plan):
         assert any(stem in n for n in r2["proportionate_notes"]), r2
         run("LOSS", {**strong, (stem, 10, None): 1.065 / 0.95})
 
-    # Explicit pattern@2T loss must trigger LOSS even when 10T wins cleanly
-    res_p2 = run("LOSS", {**strong, ("pattern", 2, None): 1.05})
-    assert "pattern@2T" in res_p2["material_secondary_losses"], res_p2
+    # A loss at 2T must trigger LOSS even when 10T wins cleanly
+    for stem in score.OTHER_GUARDS:
+        res_2t = run("LOSS", {**strong, (stem, 2, None): 1.05})
+        assert f"{stem}@2T" in res_2t["material_secondary_losses"], res_2t
+        run("PASS", {**strong, (stem, 2, None): 1.025})
+
+    # A Wikidata loss beyond noise at 2T is the owner's to accept: STOP, never PASS
+    for stem in (score.PRIMARY, *score.WIKIDATA_GUARDS):
+        for q in (1.01, 1.10):
+            res_2t = run("STOP", {**strong, (stem, 2, None): q})
+            assert [x.split()[0] for x in res_2t["owner_reserved"]] == [f"{stem}@2T"], res_2t
+        run("LOSS", {**strong, (stem, 2, None): 1.10, ("runs", 10, None): 1.20})
+    assert not res["owner_reserved"], res
+    # the same size of loss inside the noise is not one
+    assert not run("PASS", {**strong, (score.PRIMARY, 2, None): 1.01}, noise=0.05)["owner_reserved"]
 
     # Explicit text@10T last-byte regression must trigger LOSS even when text wall wins!
     def bad_text_last(arm, stem, t, _r, w):

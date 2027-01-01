@@ -6,11 +6,12 @@ The verdict judges `BzReader::parallel` read through `std::io::Read`, `cand` aga
 balanced 12-round cycles (60 paired rounds, df = 4). `cand-lent-D` and `stock-inmem-D` are
 diagnostics and never stand in for it.
 
-Wall time, as first registered:
+Wall time, as first registered except that 2T then covered `pattern` alone:
 - faster: wikidata@10T below 1 in both layouts and its pooled 95% interval below 1; else, with no
   loss below, STOP;
 - wikidata-x4@10T slower beyond noise is a LOSS;
-- text@10T `last_byte_s` and pattern@2T more than 3% slower beyond noise are a LOSS;
+- text@10T `last_byte_s`, and any file but Wikidata at 2T, more than 3% slower beyond noise are a LOSS;
+- a Wikidata file slower beyond noise at 2T is a STOP naming it in `owner_reserved`, never a PASS;
 - any other file at 10T, `pattern-gen` included: more than 5% slower beyond noise is a LOSS; 3 to 5%
   is a note if wikidata@10T gains at least 15%, and otherwise a LOSS.
 
@@ -223,10 +224,18 @@ def score(plan, batches):
     if text_last_byte_loss:
         material_secondary.append("text@10T-last_byte")
 
-    # Explicit pattern 2T guard (where attempt 1 regressed +24% on CI).
-    p2_ratio, p2_low, _ = rows_2t["pattern"]["pooled"]
-    if p2_low > 1.0 and p2_ratio > SECONDARY_PROPORTIONATE:
-        material_secondary.append("pattern@2T")
+    # Every other file at 2T (pattern is where attempt 1 regressed +24% on CI).
+    for s in OTHER_GUARDS:
+        ratio, low, _ = rows_2t[s]["pooled"]
+        if low > 1.0 and ratio > SECONDARY_PROPORTIONATE:
+            material_secondary.append(f"{s}@2T")
+
+    # Policy section 2 rule 2 keeps any Wikidata loss beyond noise for the owner: never a PASS.
+    owner_reserved = [
+        f"{s}@2T wall {rows_2t[s]['pooled'][0]:.4f}"
+        for s in (PRIMARY, *WIKIDATA_GUARDS)
+        if rows_2t[s]["pooled"][1] > 1.0
+    ]
 
     mem = {(s, t): memory(cells, s, t) for s in stems for t in THREADS}
     material_rss, rss_notes = judge_memory(mem, primary_row["pooled"])
@@ -234,7 +243,7 @@ def score(plan, batches):
 
     if wikidata_losses or material_secondary or material_rss:
         verdict = "LOSS"
-    elif not faster(primary_row):
+    elif owner_reserved or not faster(primary_row):
         verdict = "STOP"
     else:
         verdict = "PASS"
@@ -292,6 +301,7 @@ def score(plan, batches):
         "reached_8gbs": primary_gbs["cand-D"] >= TARGET_GBS and primary_gbs["cand-J"] >= TARGET_GBS,
         "primary_wikidata_gbs": primary_gbs,
         "wikidata_losses": wikidata_losses,
+        "owner_reserved": owner_reserved,
         "material_secondary_losses": material_secondary,
         "material_memory_losses": material_rss,
         "proportionate_notes": proportionate_notes,

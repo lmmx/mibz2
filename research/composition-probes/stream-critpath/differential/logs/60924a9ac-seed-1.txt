@@ -1,0 +1,8 @@
+  io-fail differs: want 0 bytes "BrokenPipe boom"; got 6534237 bytes "BrokenPipe boom"
+  io-fail differs: want 0 bytes "BrokenPipe boom"; got 399981 bytes "BrokenPipe boom"
+  io-fail differs: want 0 bytes "BrokenPipe boom"; got 12600009 bytes "BrokenPipe boom"
+  io-fail differs: want 0 bytes "BrokenPipe boom"; got 11341471 bytes "BrokenPipe boom"
+  io-fail differs: want 0 bytes "BrokenPipe boom"; got 499905 bytes "BrokenPipe boom"
+  io-fail differs: want 0 bytes "BrokenPipe boom"; got 5647445 bytes "BrokenPipe boom"
+  io-fail differs: want 0 bytes "BrokenPipe boom"; got 2099943 bytes "BrokenPipe boom"
+seed 1: 135 cases, 135 on the new reader, 97 with errors, 8 early drops, 15 source failures that differ

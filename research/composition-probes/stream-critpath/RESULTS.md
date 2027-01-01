@@ -87,18 +87,18 @@ python3 research/composition-probes/stream-critpath/run_paired_ab.py \
 
 ## 6. Before the i9 run: the same code after rustfmt, and the generated `pattern` file again (1 January 2027)
 
-Sections 1 to 5 are as first recorded, for candidate `2f93974fd`. That commit failed the repository's format check, so the registered candidate is now `60924a9ac`: the same source after `cargo fmt`.
+Sections 1 to 5 are as first recorded, for candidate `2f93974fd`. That commit failed the repository's format check, so it was formatted as `60924a9ac`: the same source after `cargo fmt`. The ARM lint job then rejected one constant, one helper and one local that only the x86-64 front end uses. The registered candidate, `3eaa17ed1`, adds an attribute to each and changes nothing else.
 
-**Same code.** With whitespace and the trailing commas rustfmt adds set aside, `src/lib.rs`, `src/parallel.rs` and `src/stream_composed.rs` are the same text in both commits, and nothing else that is built differs. Both were built as release `examples/ab` with rustc 1.99.1 in the default layout and disassembled with `objdump -d`. Each has 539,495 instructions in 2,184 functions. Every function has the same instructions once addresses are dropped, except `ab::gen`, which holds the build directory's path.
+**Same code.** With whitespace and the trailing commas rustfmt adds set aside, `src/lib.rs`, `src/parallel.rs` and `src/stream_composed.rs` are the same text in both commits, and nothing else that is built differs. Both were built as release `examples/ab` with rustc 1.99.1 in the default layout and disassembled with `objdump -d`. Each has 539,495 instructions in 2,184 functions. Every function has the same instructions once addresses are dropped, except `ab::gen`, which holds the build directory's path. `3eaa17ed1`, built in the same directory as `60924a9ac`, has the same instructions in every function, `ab::gen` included.
 
 **The registered binaries** (`i9/arms.py`, this VM; a build in another directory hashes differently):
 
 | binary | SHA-256 |
 |---|---|
 | `stock-D` | `f833ebf91bc3420da41d6ccd02fd263e463159fb945b52a0127712125e870844` |
-| `cand-D` | `b50a54702032a9b374627091a4fbaa19bd0c300025e560b265528cc46bdd1688` |
+| `cand-D` | `3d73e3d38d3fa8bf3bf6f6afefb63214074a725a514298c3e940f7397e76a225` |
 | `stock-J` | `4ea2d8afb17a7bab76e1a7754887904b2ed46b89e54f13ce5e49458bffbfcf6f` |
-| `cand-J` | `5d5d4e97a8ea156207fc69e1aef56067fa475093182cc119bfb8c9e45a5148a6` |
+| `cand-J` | `47e7bb6256bba8280f2ec6fd23d84c66f0036548febf1aec9c47b0f2c76c6549` |
 
 All four hold the same counts of the decoder's vector and bit-manipulation instructions (`bzhi` 12, `shrx` 130, `vmovdqu` 383, `vpshufb` 56, and the rest of section 1's list). Section 1 gives 391 for `vmovdqu`; counted by exact mnemonic it is 383 in every binary.
 
@@ -111,8 +111,17 @@ All four hold the same counts of the decoder's vector and bit-manipulation instr
 | `wikidata`, 4 | `D` | 0.773 [0.711, 0.841] | 0.84 | 30.7 to 25.5 |
 | `wikidata`, 4 | `J` | 0.818 [0.770, 0.871] | 0.94 | 31.8 to 26.4 |
 
-So this VM does not reproduce the slower wall time. It does reproduce the extra CPU time and the 9 MiB. Neither VM has ten cores, so the file is judged on the i9 and no cause is claimed here.
+That run was of `60924a9ac` and kept only these summaries. It was repeated on the same VM with the registered binaries of `3eaa17ed1`, through `run_paired_ab.py` with 16 rounds, and every sample of the repeat is in `vm-2/`. Both layouts pooled:
 
-**Differential check.** 791 generated inputs were read through `BzReader::parallel`, dispatched as a machine of 4 to 10 cores at 4 to 20 threads, and through 0.5.42's reader (`parallel_with`), with debug assertions on. They cover real Wikidata streams, `text`, random bytes, long runs, short patterns, planted block magics, joined and empty streams, bit flips, truncation, deleted and trailing bytes, short and interrupted reads, failing sources and early drops. Nothing hung. Where the source did not fail, bytes and errors were identical. Where it did, the new reader returned the blocks that were complete before the failure, and 0.5.42's often returned none. If one of those blocks was corrupt, the new reader reported that block's error and the old one the source's.
+| file, threads | `D` | `J` | pooled wall | CPU | peak RSS, MiB |
+|---|---:|---:|---:|---:|---:|
+| `pattern-gen`, 4 | 0.868 | 0.947 | 0.907 [0.884, 0.930] | 1.142 | 29.6 to 37.8 |
+| `wikidata`, 4 | 0.786 | 0.830 | 0.807 [0.785, 0.830] | 0.907 | 31.7 to 26.4 |
+| `pattern-gen`, 2 | 1.036 | 1.047 | 1.041 [0.996, 1.088] | 1.036 | 21.7 to 21.7 |
+| `wikidata`, 2 | 0.996 | 1.011 | 1.004 [0.947, 1.064] | 1.002 | 25.9 to 25.9 |
 
-**Dry run.** `just validate-bench-stream-critpath-i9` passes with registration digest `72d20ff37f32bf86425f0ce2b797c08719347d1621bb2a18311989f022543900`: the scorer's synthetic grids, the exact batch under `ab validate run`, and a decode of all nine files by all six arms at 2 and 10 threads.
+So at 4 threads this VM does not reproduce the slower wall time on `pattern-gen`, in either run. Both reproduce the extra CPU time and about 8 to 9 MiB. At 2 threads, where both builds use 0.5.42's reader, `pattern-gen` reads 4% slower with an interval that includes 1; the i9 rule calls a loss there above 3% beyond noise a LOSS. Neither VM has ten cores, so the file is judged on the i9 and no cause is claimed here.
+
+**Differential check.** `differential/` holds the program and its output. 791 generated inputs at `60924a9ac` and 317 more at `3eaa17ed1` were read through `BzReader::parallel`, dispatched as a machine of 4 to 10 cores at 4 to 20 threads, and through 0.5.42's reader (`parallel_with`), with debug assertions on. They cover real Wikidata streams, `text`, random bytes, long runs, short patterns, planted block magics, joined and empty streams, bit flips, truncation, deleted and trailing bytes, short and interrupted reads, failing sources and early drops. Nothing hung. Where the source did not fail, bytes and errors were identical. Where it did, the new reader returned the blocks that were complete before the failure, and 0.5.42's often returned none. If one of those blocks was corrupt, the new reader reported that block's error and the old one the source's.
+
+**Dry run.** `just validate-bench-stream-critpath-i9` passes with registration digest `e66ba1ecf7d2a8f1cb7bf3b612493b2f6a0330fb80de4f1febf6ac706b4352b3`: the scorer's synthetic grids, the exact batch under `ab validate run`, and a decode of all nine files by all six arms at 2 and 10 threads.
