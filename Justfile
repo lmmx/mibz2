@@ -20,6 +20,7 @@ import ".just/safe-deferred-runs-i9.just"
 import ".just/strip-constructor-lb64-i9.just"
 import ".just/p-fused-z-0540-i9.just"
 import ".just/v0541-c4-i9.just"
+import ".just/inmem-low-threads-i9.just"
 import ".just/wide-symbol-front-i9.just"
 import ".just/release-preflight.just"
 import ".just/release-0538-text-8t-i9.just"
@@ -70,6 +71,7 @@ import ".just/recalibrate-model-i9.just"
 import ".just/critical-path-i9.just"
 import ".just/service-cost-i9.just"
 import ".just/wait-reasons-i9.just"
+import ".just/busy-neighbours-i9.just"
 
 default: clippy
 

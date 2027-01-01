@@ -35,19 +35,21 @@ from fewer processors busy.
 **What follows.** Processor time on December Wikidata at ten threads can be priced from other files of the dump, to about 2%. It is not a price for other corpora, and text8 misses by up to 79%. As registered, the next price has to be per path or
 per block, and no scheduling rule is changed to hide this. The refused blocks are not worth a mechanism.
 
-**Noticed afterwards: with the same number of processors busy, streaming and the in-memory reader take the same processor time.** They part only where the in-memory reader keeps more busy. It was not in the plan, and is not judged:
+**Noticed afterwards: the in-memory pool's work gets dearer with more threads.** It was not in the plan, and is not judged:
 
-| processor time, ms (processors busy) | x4 | c04 | c05 | c06 |
-|---|---:|---:|---:|---:|
-| streaming, 4 threads | 835 (4.8) | 541 (4.8) | 551 (4.8) | 531 (4.8) |
-| in memory, 4 threads | 835 (4.8) | 544 (4.8) | 549 (4.8) | 533 (4.8) |
-| streaming, 10 threads | 856 (6.2) | 545 (5.8) | 555 (5.8) | 538 (5.7) |
-| in memory, 10 threads | 979 (9.5) | 663 (9.5) | 671 (9.5) | 651 (9.4) |
+| processor time, ms (processors busy) | decoder | x4 | c04 |
+|---|---|---:|---:|
+| in memory, 2 threads | pool, 2 workers and the caller | 819 (3.0) | 521 (3.0) |
+| in memory, 10 threads | pool, 9 workers and the caller | 980 (9.5) | 664 (9.5) |
+| streaming, 4 threads | streaming decoder | 838 (4.8) | 545 (4.8) |
+| streaming, 10 threads | streaming decoder | 853 (6.2) | 548 (5.8) |
 
-So the in-memory reader's dearer wiring and spelling at ten threads, 14% to 22% more work in all, goes with 9.5 busy processors against about 6. That is not shown to be the cause, because no cell has streaming at 9.5 or the in-memory reader between 5 and 9. Two things say it is not the whole of it. A straight line
-through streaming's cells predicts the December files 12% to 15% too cheap in memory at ten threads. And `decode_parallel`, whose front is another kernel, keeps the same 9.5 busy for 1.10 to 1.13 times its one-thread processor time, where the in-memory reader takes 1.21 to 1.24. Finished output waiting in the shared cache was another guess. The [wait-reasons](../wait-reasons/README.md) run bounds it:
-with hashing many finished blocks wait and without it almost none do, and 0.5.42's decoding of x4 costs 0.8% [-0.3, 1.9] more. Clock speed, memory bandwidth and the shared cache are not told apart here. The next revision should change the number of busy processors on purpose,
-with the contract held still.
+That is 20% on x4 and 27% on c04. The number of busy processors and the size of the pool change together, so the cause is not shown. Finished output waiting in the shared cache was one guess. The [wait-reasons](../wait-reasons/README.md) run bounds it:
+with hashing many finished blocks wait and without it almost none do, and 0.5.42's decoding of x4 costs 0.8% [-0.3, 1.9] more. Clock speed, memory bandwidth and the shared cache are not told apart here. The [next run](../busy-neighbours/README.md) changes the number of busy
+processors on purpose, with the decoder held still.
+
+**Corrected 1 January 2027.** This section first said that streaming and the in-memory reader take the same processor time with the same number of processors busy, from their cells at 4 threads. 0.5.42 gives the in-memory reader the streaming decoder there, so those cells are one decoder timed twice and show nothing
+about the two. `decode_parallel` at 4 threads, and at 2, is that decoder too, with a copy into its output added, which a price fitted to open-kernel stages has no term for. The verdict and every number above this section are unchanged.
 
 ## The successor, as registered
 
