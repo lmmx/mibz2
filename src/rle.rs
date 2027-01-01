@@ -540,9 +540,11 @@ impl<'a> Expand<'a> {
 }
 
 /// Whether `rle` is worth a pass over its runs before `unrle`: its length allows a high
-/// expansion, and 16 pieces of it, evenly spread, grow by half or more, by long enough runs. A guess only
-/// (a piece can start inside a run, and the pieces can miss the runs): `plan_high` decides from
-/// all the runs, and a block this misses takes `unrle`, as every block once did
+/// expansion, and 16 pieces of it, evenly spread, grow by half or more, by long enough runs. The
+/// runs must be no shorter here than in `is_high_expansion`: a block that passes here and fails
+/// there has paid for the pass and takes `unrle` all the same. A guess only (a piece can start
+/// inside a run, and the pieces can miss the runs): `plan_high` decides from all the runs, and a
+/// block this misses takes `unrle`, as every block once did
 fn may_expand_high(rle: &[u8], runs: &mut Vec<Run>, k: Kernels) -> bool {
     const PIECES: usize = 16;
     const PIECE: usize = 256;
@@ -558,7 +560,7 @@ fn may_expand_high(rle: &[u8], runs: &mut Vec<Run>, k: Kernels) -> bool {
         grown += runs.iter().map(|r| usize::from(r.2)).sum::<usize>();
         found += runs.len();
     }
-    grown >= PIECES * PIECE / 2 && grown >= found * (BYTES_PER_RUN * 3 / 4)
+    grown >= PIECES * PIECE / 2 && grown >= found * BYTES_PER_RUN
 }
 
 /// For a block that expands far (`is_high_expansion`), the length and the CRC of `unrle`'s
@@ -1075,6 +1077,11 @@ mod tests {
         );
         assert_eq!(high(&b"aaaa\x0c".repeat(99_999)), Ok(None));
         assert_eq!(high(&b"abcdefg".repeat(99_999)), Ok(None));
+        // a block that `is_high_expansion` would refuse is refused before its runs are all read
+        for extra in 0..BYTES_PER_RUN as u8 {
+            let block = [b'a', b'a', b'a', b'a', extra, b'b'].repeat(99_999);
+            assert!(!may_expand_high(&block, &mut runs, k), "{extra}");
+        }
     }
 
     /// Runs at the start, at the end, back to back, of counts 0 (the block shrinks), 1 (the
