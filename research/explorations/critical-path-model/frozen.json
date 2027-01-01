@@ -8,7 +8,7 @@
  },
  "code": {
   "replay.py": "8208ee01917714756f2b025c69c455ff3d145230c0a58ed2693db79e00842538",
-  "predict.py": "b0dc213f395732d21ce2a12e39876f3235185dd4cf55caea4a515009de4e5ace"
+  "predict.py": "d3c08dba481322043db5ec33ed489708ab2806acca2706435504fd57a1f7dbc2"
  },
  "fitted": {
   "edge": {
@@ -1682,7 +1682,7 @@
    "file": "c00",
    "delta_ms": -2.5198,
    "interval_90": [
-    -11.641,
+    -11.657,
     0.0
    ],
    "added_ms": null
@@ -1704,10 +1704,10 @@
    "contract": "memory",
    "threads": 10,
    "file": "c00",
-   "delta_ms": -10.1484,
+   "delta_ms": -9.8999,
    "interval_90": [
-    -14.911,
-    -5.858
+    -14.664,
+    -5.933
    ],
    "added_ms": null
   },
@@ -1728,10 +1728,10 @@
    "contract": "whole",
    "threads": 10,
    "file": "c00",
-   "delta_ms": -9.4094,
+   "delta_ms": -9.7015,
    "interval_90": [
-    -17.169,
-    -3.792
+    -17.461,
+    -4.081
    ],
    "added_ms": null
   },

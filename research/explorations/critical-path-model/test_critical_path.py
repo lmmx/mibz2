@@ -89,6 +89,18 @@ class Prices(unittest.TestCase):
     def test_refused(self):
         n = lambda f: sum(map(P.is_refused, P.rows(f)))  # noqa: E731
         self.assertEqual([n(f) for f in ("x4", "c05", "c02", "c00", "c03", "c04")], [0, 0, 11, 19, 2, 0])
+        # 29% of a full block is more than the 256,000 rows no percentage lifts
+        self.assertEqual(sum(P.is_refused(r, 29) for r in P.rows("c00")), 3)
+
+    def test_the_recipe_can_be_called(self):
+        """`just` knows only the files the Justfile imports"""
+        self.assertIn('import ".just/critical-path-i9.just"', (HERE.parents[2] / "Justfile").read_text().splitlines())
+
+    def test_the_patch_moves_every_copy_of_the_limit(self):
+        """`src/open.rs` holds it, `src/joined/dense.rs` repeats it, `src/placed/contiguous.rs` sizes by it"""
+        patch = (HERE / "held.patch").read_text().split("diff --git ")
+        moved = {d.split()[0].removeprefix("a/") for d in patch if "+" in d and "held().limit" in d}
+        self.assertEqual(moved, {"src/open.rs", "src/joined/dense.rs", "src/placed/contiguous.rs"})
 
     def test_frozen_names_its_code(self):
         frozen = json.loads((HERE / "frozen.json").read_text())
@@ -115,10 +127,12 @@ class Account(unittest.TestCase):
         self.assertAlmostEqual(got["tail"], 1, places=5)
 
 
-def run(frozen, by, change):
-    """Rows of a run whose every wall is `by` times the prediction and every change `change` times"""
+def run(frozen, by, change, other=None, noise=0.0):
+    """Rows of a run whose every wall is `by` times the prediction and every change `change` times, or what `other`
+    gives for its place in the list, with `noise` ms of spread from round to round"""
+    moved = lambda i, c, r: (other or {}).get(i, change * c["delta_ms"]) + noise * (r - 3.5) / 2.3  # noqa: E731
     rows = [{"part": "walls", "round": r, **{k: c[k] for k in ("file", "contract", "threads")}, "ms": [by * c["wall_ms"]] * 3} for r in range(3) for c in frozen["cells"]]
-    rows += [{"part": "interventions", "round": r, **{k: c[k] for k in ("id", "contract", "threads", "file")}, "base": [100.0] * 3, "changed": [100 + change * c["delta_ms"]] * 3} for r in range(3) for c in frozen["interventions"]]
+    rows += [{"part": "interventions", "round": r, **{k: c[k] for k in ("id", "contract", "threads", "file")}, "base": [100.0] * 3, "changed": [100 + moved(i, c, r)] * 3} for r in range(8) for i, c in enumerate(frozen["interventions"])]
     return rows + [{"part": "copies", "round": r, "copies": c["copies"], "processes": [{"stat": {"user_time": str(c["user_ratio"]), "cycles:u": "1", "instructions:u": "1"}}]} for r in range(3) for c in frozen["copies"]]
 
 
@@ -131,6 +145,28 @@ class Scoring(unittest.TestCase):
             s = score.score(run(self.frozen, by, change), self.frozen)
             self.assertEqual(s["verdict"], want, (by, change))
             self.assertTrue(score.report(s).startswith(f"v0.5.42: {want}"))
+
+    def test_one_change_that_does_nothing_is_no_pass(self):
+        """Nor added work that costs its even share where the prediction is that it costs nothing"""
+        seen = 0
+        for i, c in enumerate(self.frozen["interventions"]):
+            if min(map(abs, c["interval_90"])) > score.FLOOR:
+                wrong = 0.0
+            elif c["added_ms"]:
+                wrong = c["added_ms"] / 8
+            else:
+                continue
+            seen += 1
+            for noise in (0.0, 0.5, 1.5):
+                s = score.score(run(self.frozen, 1.0, 1.0, {i: wrong}, noise), self.frozen)
+                self.assertEqual((s["verdict"], [x["agrees"] for x in s["interventions"]].count(False)), ("PARTIAL", 1), (c, noise))
+        self.assertEqual(seen, 13)
+        self.assertEqual(score.score(run(self.frozen, 1.0, 1.0, noise=1.5), self.frozen)["verdict"], "PASS")
+
+    def test_layouts_are_counted_once(self):
+        s = score.score(run(self.frozen, 1.0, 1.0), self.frozen)
+        self.assertEqual((s["held_out"]["cells"], s["held_out_layouts"]["cells"]), (36, 21))
+        self.assertEqual({k: v["cells"] for k, v in s["held_out_apart"].items()}, {"c00": 12, "c03 and c04": 24})
 
     def test_errors_carry_their_sign(self):
         self.assertEqual(score.errors([(90, 100), (95, 100)])["too_fast"], 2)

@@ -7,7 +7,7 @@
 
 Every stage price is the published v0.5.42 calibration's. Two terms a contract are fitted, on files whose
 walls were already known: `edge`, what a call costs before its first block and after its last, and
-`refused`, what a block costs beyond its stages when it keeps more than 27% of its rows.
+`refused`, what a block costs beyond its stages when it keeps more rows than the open kernel takes.
 """
 import csv
 import gzip
@@ -27,8 +27,9 @@ RELEASE = COST / "calibrations/v0.5.42"
 CALIBRATION = json.loads((RELEASE / "calibration.json").read_text())
 VALIDATION = json.loads((RELEASE / "validation.json").read_text())
 CONTRACTS, THREADS, HELD = ("stream", "memory", "whole"), (1, 2, 4, 10, 20), ("c00", "c03", "c04")
-# src/open.rs (`DENSE_M_RATIO`); below 65,536 rows a block never tries the route
-LIMIT, FULL = 0.27, 65_536
+# src/open.rs (`Cap::dense`): at most 27% of a block's rows, and never more than 256,000, which is 28.4% of a full
+# block whatever the percentage. Below 65,536 rows a block never tries the route
+LIMIT, MOST, FULL = 27, 256_000, 65_536
 PLAN = {"joined_front", "mtf_rle2", "rank_front", "pass1", "induction", "wiring"}
 ONCE = {"magic_scan", "driver", "unmapped"}
 # One worker asked, unless pinned to one processor, runs `bwt::Cells` (src/parallel.rs, `StreamDecoder::new`:
@@ -46,8 +47,8 @@ def rows(file: str) -> tuple:
         return tuple({k: int(v) for k, v in r.items()} for r in csv.DictReader(f, delimiter="\t")) * copies
 
 
-def is_refused(r: dict, limit: float = LIMIT) -> bool:
-    return r["n"] >= FULL and r["m"] > limit * r["n"]
+def is_refused(r: dict, limit: int = LIMIT) -> bool:
+    return r["n"] >= FULL and r["m"] > min(MOST, r["n"] * limit // 100)
 
 
 def _solo_ratio() -> dict[str, float]:
@@ -157,7 +158,7 @@ def old_rule(contract: str, file: str) -> float:
 # What each changed build or driver does, where, and what it is for. Every figure is a difference from the same
 # build or driver with the change at nothing.
 INTERVENTIONS = [
-    {"id": "refuse-29", "change": {"limit": 0.29}, "cells": [(c, 10, f) for c in CONTRACTS for f in ("c00", "c04")]},
+    {"id": "refuse-29", "change": {"limit": 29}, "cells": [(c, 10, f) for c in CONTRACTS for f in ("c00", "c04")]},
     {"id": "scan+100us", "change": {"scan_us": 100}, "cells": [("stream", t, "c04") for t in (2, 4, 10)]},
     {"id": "work+200us", "change": {"work_us": 200}, "cells": [(c, t, "c04") for c in CONTRACTS for t in (2, 10)]},
     {"id": "consume+100us", "change": {"consume_us": 100}, "cells": [(c, 10, "c04") for c in ("stream", "memory")]},

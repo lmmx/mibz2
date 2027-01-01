@@ -40,6 +40,19 @@ index 00000000000..866a5bfbcf8
 +        }
 +    }
 +}
+diff --git a/src/joined/dense.rs b/src/joined/dense.rs
+index 030289a4606..6bc01590381 100644
+--- a/src/joined/dense.rs
++++ b/src/joined/dense.rs
+@@ -605,7 +605,7 @@ impl Dense {
+         };
+         let (cap_m, cap_strips) = match class {
+             1 => (u32::MAX, usize::MAX),
+-            2 => (256_000.min((n as u64 * 27 / 100) as u32), DENSE_STRIPS),
++            2 => (256_000.min((n as u64 * crate::held::held().limit / 100) as u32), DENSE_STRIPS),
+             _ => return false,
+         };
+         m > 0 && m <= cap_m && strips <= cap_strips
 diff --git a/src/lib.rs b/src/lib.rs
 index ddb379583ab..cb618b07fa8 100644
 --- a/src/lib.rs

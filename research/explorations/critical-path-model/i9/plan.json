@@ -1,5 +1,5 @@
 {
- "about": "The critical-path run (../README.md). x4 is the calibration's file: its walls at other worker counts are development cells. c00, c03 and c04 are the whole blocks of three 32 MiB pieces of the December dump, which no term was fitted to and no timing here has seen.",
+ "about": "The critical-path run (../README.md). x4 is the calibration's file: its walls at other worker counts are development cells. c00, c03 and c04 are the whole blocks of three 32 MiB pieces of the December dump, which no term was fitted to. c00, and parts of c03 and c04, were timed by earlier studies (../README.md, The run).",
  "release": "v0.5.42",
  "commit": "139e39d32f452fc86df4fcc0b93f2b9b2301da32",
  "rounds": {"walls": 6, "interventions": 8, "copies": 4, "account": 3},

@@ -78,10 +78,16 @@ schedule, so what they slow down by is contention, and cycles at equal instructi
 folder and then runs after PR 4233's qualification and the 0.5.43 runs. 0.5.42 is measured whatever has shipped by then.
 
 - **Walls** of the unmodified release: c00, c03 and c04 (19, 2 and 0 refused blocks), three contracts, 1, 2, 4, 10 and 20 workers,
-  six rounds. They are whole blocks of three pieces of the December dump that no term here was fitted to; each was counted and never timed.
+  six rounds. They are whole blocks of three pieces of the December dump, and no term here was fitted to any of them. **They were not all unknown.**
+  c00 was timed whole at one and four workers on a VM, with its 19 refused blocks and their cost published
+  ([unit-price-drift](../../composition-probes/unit-price-drift/README.md)), and its spelling on the i9
+  ([long-visit-residual](../long-visit-residual/pmu-i9/README.md)), before the `refused` term was chosen. Parts of c03 and c04 were timed in
+  [chunk-congruent-placement](../../composition-probes/chunk-congruent-placement/README.md) and
+  [calling-thread-scratch-zeroing](../../composition-probes/calling-thread-scratch-zeroing/README.md). So c03 and c04 are also scored apart from c00.
+  All three come from one dump, as c02 and c05 do: the result says nothing of other kinds of data.
   x4 is timed beside them as development data. (`planner-0542-calibration` holds out c01 and c06, which are left alone here.)
-- **Interventions**, in one build (`held.patch`) against itself with nothing set: the refusal limit at 29%; 100 us more a
-  block in the scanner; 200 us more in the workers; 100 us more in the caller. Eight paired rounds.
+- **Interventions**, in one build (`held.patch`) against itself with nothing set: the refusal limit at 29% (and still at
+  most 256,000 rows, so three of c00's nineteen stay refused); 100 us more a block in the scanner; 200 us more in the workers; 100 us more in the caller. Eight paired rounds.
 - **Copies**: 1, 2, 4 and 10 processes of `decode`.
 - **Time on and off a processor** for every thread, from the scheduler's own record, against the replay's account. It also times what comes before the
   first worker and after the last, which is where `edge` should be.
@@ -93,9 +99,14 @@ Written before it. Errors are predicted over measured walls; an error below zero
 - **PASS**: over the 36 held-out cells at two or more workers, bias within 3%, mean absolute error within 5% and worst within 12%; at ten
   workers all three beat the published rule on the same nine cells; and every intervention agrees.
 - **PARTIAL**: the three comparisons with the published rule hold and something else does not. **FAIL**: they do not all hold.
-- An intervention agrees when its 95% interval meets the predicted 90% interval, widened by the larger of 1 ms and a tenth of the work added.
+- An intervention agrees when its measured 95% interval passes every test that applies. *Near*: it meets the predicted 90%
+  interval, widened by a quarter of the predicted effect, but by no less than 1 ms and no more than the larger of 1 ms and a tenth of the work added. *Seen*: if the
+  whole predicted interval is beyond 1 ms, the measured one excludes zero on that side. *Not shared*: if added work is predicted to cost
+  under 1 ms, it costs less than its even share among the threads, which is what dividing processor time says. So a change that
+  does nothing where an effect is predicted cannot pass.
+- The time account is measured on x4 alone and decides nothing. It checks how long each role works and waits; the named reasons for waiting stay predictions.
 - The nine one-worker cells are reported apart and decide nothing, since their price is borrowed. Cells that share a layout are
-  counted each time they are asked for.
+  counted each time they are asked for; the 21 separate layouts among the 36 are reported too.
 - No cell is dropped, no term is refitted on a held-out cell, and no run is repeated to change a verdict. A wrong output, a lost record or a changed
   input voids the run.
 

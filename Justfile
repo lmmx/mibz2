@@ -66,6 +66,7 @@ import ".just/one-construction-i9.just"
 import ".just/low-thread-worker-only-i9.just"
 import ".just/ten-worker-memory-traffic-i9.just"
 import ".just/recalibrate-model-i9.just"
+import ".just/critical-path-i9.just"
 
 default: clippy
 

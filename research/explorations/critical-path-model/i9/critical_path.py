@@ -30,7 +30,7 @@ PLAN = json.loads((HERE / "plan.json").read_text())
 FROZEN = json.loads((HERE.parent / "frozen.json").read_text())
 FILES = {**shared.PLAN["files"], **PLAN["files"]}
 CHANGES = {i["id"]: i for i in predict.INTERVENTIONS}
-ENV = {"limit": ("HELD_LIMIT", lambda v: round(100 * v)), "scan_us": ("HELD_SCAN_US", int), "work_us": ("HELD_WORK_US", int), "consume_us": ("HELD_CONSUME_US", int)}
+ENV = {"limit": ("HELD_LIMIT", int), "scan_us": ("HELD_SCAN_US", int), "work_us": ("HELD_WORK_US", int), "consume_us": ("HELD_CONSUME_US", int)}
 
 
 def build(work: Path, patch: bool) -> Path:
