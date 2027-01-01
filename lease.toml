@@ -1,0 +1,14 @@
+id = "decoder-composition--c4-whole-service"
+holder = "codex"
+instance = "77af4bba71d55b01"
+session = "192d11db7617"
+claimed_at = "2027-01-01T10:35:38+00:00"
+expires = "2027-01-01T12:35:38+00:00"
+owned_paths = ["research/composition-probes/c4-whole-service/"]
+mechanisms = ["c4-independent-finish-exposure"]
+programmes = ["decoder-composition"]
+question = "On published 0.5.42 fresh decode_parallel Wikidata x4, which block costs survive the length frontier and independent writes, how much of the earlier visit saving converts, and can a safe, bounded generally applicable mechanism materially reduce paid time in both layouts? VM only. No streaming, queue or production changes."
+draws_on = ["1812689a95111c8b0d23be76f0966479d05539f1:research/composition-probes/worker-return-cost", "research/v0541-10gbs@f08bbb9ce5a356815563b69ca782af39efb44417"]
+checkpoint = "research/c4-whole-service-0542"
+base = "f08bbb9ce5a356815563b69ca782af39efb44417"
+released = false
