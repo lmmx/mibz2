@@ -1,0 +1,521 @@
+{
+  "stats": {
+    "overlap": {
+      "correct": 7,
+      "n": 8,
+      "resolved_correct": 5,
+      "resolved": 6,
+      "direction": 0.875,
+      "wall_mape": 0.06442547572713196,
+      "ratio_mape": 0.072118654581593,
+      "ranges": {
+        "direction": [
+          0.75,
+          0.875
+        ],
+        "wall_mape": [
+          0.05972755030232676,
+          0.0695224058652092
+        ],
+        "ratio_mape": [
+          0.06589653613287678,
+          0.07934705901222554
+        ]
+      }
+    },
+    "add": {
+      "correct": 6,
+      "n": 8,
+      "resolved_correct": 5,
+      "resolved": 6,
+      "direction": 0.75,
+      "wall_mape": 0.7473003327450017,
+      "ratio_mape": 0.215162949552861,
+      "ranges": {
+        "direction": [
+          0.625,
+          0.75
+        ],
+        "wall_mape": [
+          0.734007295456988,
+          0.7573119897958434
+        ],
+        "ratio_mape": [
+          0.206874930728345,
+          0.22323018350118828
+        ]
+      }
+    },
+    "max": {
+      "correct": 7,
+      "n": 8,
+      "resolved_correct": 5,
+      "resolved": 6,
+      "direction": 0.875,
+      "wall_mape": 0.07726270279100968,
+      "ratio_mape": 0.06932980139434977,
+      "ranges": {
+        "direction": [
+          0.75,
+          0.875
+        ],
+        "wall_mape": [
+          0.07229495301951905,
+          0.08463478680134201
+        ],
+        "ratio_mape": [
+          0.06282906708661191,
+          0.07635492028210653
+        ]
+      }
+    },
+    "unchanged": {
+      "correct": 2,
+      "n": 8,
+      "resolved_correct": 0,
+      "resolved": 6,
+      "direction": 0.25,
+      "wall_mape": 0.26303271107638015,
+      "ratio_mape": 0.2963028691946349,
+      "ranges": {
+        "direction": [
+          0.125,
+          0.25
+        ],
+        "wall_mape": [
+          0.25850399391975315,
+          0.26868616743235335
+        ],
+        "ratio_mape": [
+          0.28873970209695954,
+          0.3033270828755761
+        ]
+      }
+    }
+  },
+  "changes": [
+    {
+      "cell": "spread",
+      "ref": "10",
+      "alt": "2",
+      "observed": 3.0268313847278043,
+      "interval": [
+        2.987146529562982,
+        3.0846153846153848
+      ],
+      "resolved": true,
+      "predicted": {
+        "overlap": 3.019993744556819,
+        "add": 1.696090697604076,
+        "max": 3.0806853871756505,
+        "unchanged": 1.0
+      },
+      "relative_error": {
+        "overlap": -0.0022590092746777035,
+        "add": -0.4396481065440646,
+        "max": 0.017792204322834904,
+        "unchanged": -0.6696215041757512
+      },
+      "hits": {
+        "overlap": true,
+        "add": true,
+        "max": true,
+        "unchanged": false
+      }
+    },
+    {
+      "cell": "spread",
+      "ref": "10",
+      "alt": "3",
+      "observed": 2.2017994858611827,
+      "interval": [
+        2.150954997383569,
+        2.2596401028277637
+      ],
+      "resolved": true,
+      "predicted": {
+        "overlap": 2.0558924197453448,
+        "add": 1.348045348802038,
+        "max": 2.0917411224356877,
+        "unchanged": 1.0
+      },
+      "relative_error": {
+        "overlap": -0.06626719056516162,
+        "add": -0.3877529005440832,
+        "max": -0.049985643166979066,
+        "unchanged": -0.5458260361938121
+      },
+      "hits": {
+        "overlap": true,
+        "add": true,
+        "max": true,
+        "unchanged": false
+      }
+    },
+    {
+      "cell": "spread",
+      "ref": "10",
+      "alt": "4",
+      "observed": 1.6482697251334781,
+      "interval": [
+        1.6283633018424761,
+        1.6722365038560412
+      ],
+      "resolved": true,
+      "predicted": {
+        "overlap": 1.7193654945561447,
+        "add": 1.348045348802038,
+        "max": 1.6500835486103214,
+        "unchanged": 1.0
+      },
+      "relative_error": {
+        "overlap": 0.04313357719223365,
+        "add": -0.18214517427184296,
+        "max": 0.0011004409346269117,
+        "unchanged": -0.3933031804494138
+      },
+      "hits": {
+        "overlap": true,
+        "add": true,
+        "max": true,
+        "unchanged": false
+      }
+    },
+    {
+      "cell": "spread",
+      "ref": "10",
+      "alt": "5",
+      "observed": 1.518578511095955,
+      "interval": [
+        1.4815100204606264,
+        1.5674510579394898
+      ],
+      "resolved": true,
+      "predicted": {
+        "overlap": 1.2916664800943607,
+        "add": 1.0696090697604077,
+        "max": 1.300585710643718,
+        "unchanged": 1.0
+      },
+      "relative_error": {
+        "overlap": -0.14942397073552194,
+        "add": -0.2956511224510394,
+        "max": -0.14355056314797454,
+        "unchanged": -0.34148943061343473
+      },
+      "hits": {
+        "overlap": true,
+        "add": true,
+        "max": true,
+        "unchanged": false
+      }
+    },
+    {
+      "cell": "spread",
+      "ref": "10",
+      "alt": "6",
+      "observed": 1.3183606881550327,
+      "interval": [
+        1.304161472323253,
+        1.3611825192802058
+      ],
+      "resolved": true,
+      "predicted": {
+        "overlap": 1.112905738541476,
+        "add": 1.0696090697604077,
+        "max": 1.1027968576957254,
+        "unchanged": 1.0
+      },
+      "relative_error": {
+        "overlap": -0.15584122877714035,
+        "add": -0.18868252112609496,
+        "max": -0.1635089944626429,
+        "unchanged": -0.24148223700492732
+      },
+      "hits": {
+        "overlap": true,
+        "add": true,
+        "max": true,
+        "unchanged": false
+      }
+    },
+    {
+      "cell": "spread",
+      "ref": "10",
+      "alt": "7",
+      "observed": 1.151110251298463,
+      "interval": [
+        1.0974358974358973,
+        1.179948586118252
+      ],
+      "resolved": true,
+      "predicted": {
+        "overlap": 1.021498486155381,
+        "add": 1.0,
+        "max": 1.0,
+        "unchanged": 1.0
+      },
+      "relative_error": {
+        "overlap": -0.11259717737452046,
+        "add": -0.13127348238625214,
+        "max": -0.13127348238625214,
+        "unchanged": -0.13127348238625214
+      },
+      "hits": {
+        "overlap": false,
+        "add": false,
+        "max": false,
+        "unchanged": false
+      }
+    },
+    {
+      "cell": "spread",
+      "ref": "10",
+      "alt": "8",
+      "observed": 1.0281337284221954,
+      "interval": [
+        1.0115681233933163,
+        1.0333333333333334
+      ],
+      "resolved": false,
+      "predicted": {
+        "overlap": 1.0,
+        "add": 1.0,
+        "max": 1.0,
+        "unchanged": 1.0
+      },
+      "relative_error": {
+        "overlap": -0.027363880441282906,
+        "add": -0.027363880441282906,
+        "max": -0.027363880441282906,
+        "unchanged": -0.027363880441282906
+      },
+      "hits": {
+        "overlap": true,
+        "add": true,
+        "max": true,
+        "unchanged": true
+      }
+    },
+    {
+      "cell": "spread",
+      "ref": "10",
+      "alt": "9",
+      "observed": 1.020473975810619,
+      "interval": [
+        1.013931550334794,
+        1.030848329048843
+      ],
+      "resolved": false,
+      "predicted": {
+        "overlap": 0.9999999999999994,
+        "add": 0.9502792358854232,
+        "max": 1.0,
+        "unchanged": 1.0
+      },
+      "relative_error": {
+        "overlap": -0.020063202292205373,
+        "add": -0.06878640865822783,
+        "max": -0.020063202292204818,
+        "unchanged": -0.020063202292204818
+      },
+      "hits": {
+        "overlap": true,
+        "add": false,
+        "max": true,
+        "unchanged": true
+      }
+    }
+  ],
+  "wall": [
+    {
+      "cell": "spread",
+      "arm": "2",
+      "observed": 118.7,
+      "interval": [
+        116.9,
+        120.1
+      ],
+      "predicted": {
+        "overlap": 118.08175541217162,
+        "add": 143.14992116288263,
+        "max": 117.81448995698241,
+        "unchanged": 39.1
+      },
+      "relative_error": {
+        "overlap": -0.0052084632504497685,
+        "add": 0.20598080170920507,
+        "max": -0.007460067759204603,
+        "unchanged": -0.6705981465880371
+      }
+    },
+    {
+      "cell": "spread",
+      "arm": "3",
+      "observed": 85.65,
+      "interval": [
+        84.15,
+        88.1
+      ],
+      "predicted": {
+        "overlap": 80.38539361204298,
+        "add": 113.77492116288265,
+        "max": 79.99434622168232,
+        "unchanged": 39.1
+      },
+      "relative_error": {
+        "overlap": -0.06146650774030393,
+        "add": 0.32837035800213243,
+        "max": -0.06603215152735187,
+        "unchanged": -0.5434909515469937
+      }
+    },
+    {
+      "cell": "spread",
+      "arm": "4",
+      "observed": 64.19999999999999,
+      "interval": [
+        64.0,
+        65.3
+      ],
+      "predicted": {
+        "overlap": 67.22719083714526,
+        "add": 113.77492116288265,
+        "max": 63.10405875108218,
+        "unchanged": 39.1
+      },
+      "relative_error": {
+        "overlap": 0.04715250525148407,
+        "add": 0.7721950336897612,
+        "max": -0.017070735964451855,
+        "unchanged": -0.3909657320872273
+      }
+    },
+    {
+      "cell": "spread",
+      "arm": "5",
+      "observed": 59.3,
+      "interval": [
+        57.849999999999994,
+        62.300000000000004
+      ],
+      "predicted": {
+        "overlap": 50.504159371689504,
+        "add": 90.27492116288265,
+        "max": 49.73823123344227,
+        "unchanged": 39.1
+      },
+      "relative_error": {
+        "overlap": -0.14832783521602855,
+        "add": 0.5223426840283754,
+        "max": -0.1612439926906868,
+        "unchanged": -0.3406408094435075
+      }
+    },
+    {
+      "cell": "spread",
+      "arm": "6",
+      "observed": 51.8,
+      "interval": [
+        51.15,
+        52.95
+      ],
+      "predicted": {
+        "overlap": 43.514614376971714,
+        "add": 90.27492116288265,
+        "max": 42.174202486382256,
+        "unchanged": 39.1
+      },
+      "relative_error": {
+        "overlap": -0.1599495294020904,
+        "add": 0.7427590958085455,
+        "max": -0.18582620682659734,
+        "unchanged": -0.24517374517374513
+      }
+    },
+    {
+      "cell": "spread",
+      "arm": "7",
+      "observed": 44.95,
+      "interval": [
+        43.1,
+        45.9
+      ],
+      "predicted": {
+        "overlap": 39.9405908086754,
+        "add": 84.39992116288265,
+        "max": 38.24294763997107,
+        "unchanged": 39.1
+      },
+      "relative_error": {
+        "overlap": -0.11144403095271638,
+        "add": 0.8776400703644638,
+        "max": -0.14921139844335773,
+        "unchanged": -0.13014460511679649
+      }
+    },
+    {
+      "cell": "spread",
+      "arm": "8",
+      "observed": 40.0,
+      "interval": [
+        39.699999999999996,
+        40.45
+      ],
+      "predicted": {
+        "overlap": 39.1,
+        "add": 84.39992116288265,
+        "max": 38.24294763997107,
+        "unchanged": 39.1
+      },
+      "relative_error": {
+        "overlap": -0.022499999999999964,
+        "add": 1.1099980290720661,
+        "max": -0.04392630900072325,
+        "unchanged": -0.022499999999999964
+      }
+    },
+    {
+      "cell": "spread",
+      "arm": "9",
+      "observed": 40.0,
+      "interval": [
+        39.7,
+        40.4
+      ],
+      "predicted": {
+        "overlap": 39.09999999999998,
+        "add": 80.20349259145408,
+        "max": 38.24294763997107,
+        "unchanged": 39.1
+      },
+      "relative_error": {
+        "overlap": -0.02250000000000052,
+        "add": 1.0050873147863522,
+        "max": -0.04392630900072325,
+        "unchanged": -0.022499999999999964
+      }
+    },
+    {
+      "cell": "spread",
+      "arm": "10",
+      "observed": 39.05,
+      "interval": [
+        38.9,
+        39.25
+      ],
+      "predicted": {
+        "overlap": 39.1,
+        "add": 84.39992116288265,
+        "max": 38.24294763997107,
+        "unchanged": 39.1
+      },
+      "relative_error": {
+        "overlap": 0.001280409731114096,
+        "add": 1.161329607244114,
+        "max": -0.020667153905990387,
+        "unchanged": 0.001280409731114096
+      }
+    }
+  ]
+}
