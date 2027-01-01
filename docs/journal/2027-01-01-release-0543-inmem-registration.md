@@ -20,7 +20,9 @@ One attempt.
 
 A FAIL or VOID stops publication, and is recorded, not re-run. No gain is asked for: none is expected at ten threads.
 
-With four Wikidata cells judged at 95%, a level candidate still fails by chance in up to one run in ten. That is the price of the policy's rule on Wikidata, and is stated here so that a narrow FAIL is read with it. It is not a reason to release on one.
+Rule 2 accepts a text loss only beside a Wikidata gain, and none is expected here, so in practice any text loss beyond noise is also a FAIL. Six cells therefore carry the risk of failing by chance: Wikidata x1, x4 and text, each read both ways. The reviewer put this rule on #4243's ten-thread samples, 24 rounds at a time (review 6586205192). One v0.5.42 binary against itself failed 12% of the time, and v0.5.42 in two code layouts 7% one way and 19% the other. So a level candidate fails about one time in eight, or more if its code is placed differently. That is the price of the policy's rule, and is stated here so that a narrow FAIL is read with it. It is not a reason to release on one.
+
+What a PASS shows is limited too. In those samples the 95% intervals were about 1.2% either side on Wikidata x4 and 1.6% to 2.1% on x1, so a real loss of 1% could pass. Other files may lose up to 5%. The release record gives the intervals and lists any such loss. It does not say "unchanged".
 
 ## Prediction, recorded before the data
 
