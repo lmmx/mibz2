@@ -1,0 +1,10 @@
+id = "cache-or-traffic"
+holder = "claude-code"
+instance = "268687df65c20bea"
+session = "50f9c8045345"
+claimed_at = "2027-01-01T21:37:44+00:00"
+expires = "2027-01-02T03:37:44+00:00"
+owned_paths = ["research/explorations/cache-or-traffic"]
+mechanisms = ["performance-model-cache-or-traffic"]
+base = "c83763d5afe365fd4de2025862cad387a7c0258f"
+released = false
