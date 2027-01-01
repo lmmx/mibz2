@@ -55,3 +55,18 @@ if __name__ == "__main__":
     export(root)
     if sys.argv[2:] == ["timeline"]:
         timeline(root)
+    elif sys.argv[2:] == ["sweep"]:
+        src = root/"src"
+        (src/"open/sweep.rs").write_bytes((HERE/"sweep.rs").read_bytes())
+        with (src/"open.rs").open("a") as f:
+            f.write("\npub(crate) mod sweep;\n")
+        inject(src/"parallel.rs", "fn worker<", "mark!(DecodeStart, place);",
+               "crate::open::sweep::PLACE.set(Some(place));")
+        inject(src/"open.rs", "fn run_ranks", "let mut out = take(n);", """
+        if settle {
+            if let Some(raw) = sweep::oracle(self, stats.retained, mark as usize, bits, n) {
+                out.clear();
+                out.extend_from_slice(&raw);
+                return Some((out, None));
+            }
+        }""", after=True)
