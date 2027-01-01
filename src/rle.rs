@@ -558,7 +558,7 @@ fn may_expand_high(rle: &[u8], runs: &mut Vec<Run>, k: Kernels) -> bool {
         grown += runs.iter().map(|r| usize::from(r.2)).sum::<usize>();
         found += runs.len();
     }
-    grown >= PIECES * PIECE / 2 && grown >= found * (BYTES_PER_RUN / 2)
+    grown >= PIECES * PIECE / 2 && grown >= found * (BYTES_PER_RUN * 3 / 4)
 }
 
 /// For a block that expands far (`is_high_expansion`), the length and the CRC of `unrle`'s
