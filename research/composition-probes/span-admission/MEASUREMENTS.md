@@ -131,3 +131,35 @@ checks commands against the corresponding raw rows and retains only
 complete pairs. These are lower bounds. For the long periodic case
 the median rose 33.21 to 35.25 MiB at 4T. All four owners were still
 eligible. See vm/hwm.txt. No repetitions to replace these readings.
+
+## Same-job service and concurrent link volume
+
+overlap.py joins jobs to width one by compressed input digest, order and
+job ordinal, verifying span, table rows and output size. On the 44 blocks
+the median of per-job service ratios to serial rises from 1.23 at two
+owners to 3.04 at four and 14.09 at nine. A second calculation attributes
+four bytes per measured fallback row to the entire job service interval.
+Summing overlapping intervals gives average concurrent link volumes of
+6.67 / 12.82 / 27.54 MiB, peaks 6.87 / 13.73 / 30.90 MiB. The level-1
+periodic job peaks at 0.76 / 1.53 / 3.43 MiB. Text has nearly the same
+peak as the long pattern at four owners, but lower logical bytes per
+second and slightly better throughput at four than at two. The compressed
+span condition distinguishes the amount of front-end work per table.
+
+This is an overlap proxy. Links are not touched uniformly throughout a
+service interval. The measure omits other tables, including Open, and
+does not count retained idle allocations. It estimates neither misses
+nor bus transfers. See vm/overlap.txt. Job medians weight tiny fragments
+as much as full blocks. They do not predict aggregate throughput.
+
+## B checks before the paired screen
+
+The same lint and test settings as A, with taskset -c 0-3 on the unit
+tests. The three filters together passed 37 tests. The optional x4
+check passed separately with MIBZ2_X4_CORPUS=corpora/wikidata-x4.bz2,
+838,800,784 identical output bytes, 932 programs accepted. B also passed
+735 comparisons with the sequential oracle (579 malformed). These cover
+levels 1, 4, 5, 6, 7 and 9 and mixed groups. See vm-b/boundaries.txt.
+The updated comparison at review-copy.json passed synthetic validation
+at cec35b804bc9283d28b9c2c8d97d296fd6d18a8de094acd75025da32046725b4.
+The draft is outside bench/cooperative and cannot dispatch a run.
