@@ -1,0 +1,13 @@
+primary 96 processes 384 rows, failures {}
+parallel 80 processes 240 rows, failures {}
+high 24 processes 72 rows, failures {}
+breadth 360 processes 1080 rows, failures {}
+one 72 processes 216 rows, failures {}
+mix 72 processes 360 rows, failures {}
+transfer 64 processes 256 rows, failures {}
+limit 36 processes 80 rows, failures {'base': 8, 'S': 6}
+positive 26 processes 86 rows, failures {'base': 2}
+R 172 processes 580 rows, failures {}
+Rlimit 8 processes 24 rows, failures {}
+Rarena 4 processes 14 rows, failures {'base': 2}
+consistent length/hash by file {'wiki': ('209700196', '40382fa4613ca1ba'), 'text': ('31750700', 'd4d990654bfef922'), 'random': ('25165824', 'a0b9f77f42d77509'), 'r4': ('31457280', 'eb23521965c29fe5'), 'r20': ('31457200', '2e579f3077f34733'), 'r255': ('31456800', 'ea12a77307f4c9e3'), 'giant': ('50331648', '9b23a05b9a2bbc82'), 'reverse': ('209700196', 'baa32d3c0faa85bf'), 'half': ('105300105', 'fb78c1a26e195157'), 'c06': ('122400000', '4f6a234e78a50db8'), 'c07': ('119700000', 'a84455672877b447')}

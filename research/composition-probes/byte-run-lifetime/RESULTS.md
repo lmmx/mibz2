@@ -275,3 +275,20 @@ on the basis of pair order, warmup or run speed.
   on 11 inputs, 158 structured and truncation cases, 4,096 mutations
   and shrink and bypass checks. No paired performance inference for
   these builds. There is no general proof of identical OOM outcomes.
+
+## Final matrix and data check
+
+[Supplementary parallel(1)](results/one.txt) completes the six-file
+1–4 request grid in both layouts, in addition to plain decode.
+The later >5% flags are random D 1.137 and r4 J 1.091. Repeated
+large expansions did better, e.g. r20 0.469/0.486 and r255 0.579/0.514.
+Three pairs per cell. Keep the intervals and first-call controls.
+
+The [compact table](results/summary.txt) starts with the three-pass
+additional census, distinct from the eight-pass training replay, then
+shows the timing ratios. The [integrity check](results/integrity.txt)
+covers 1,014 process records across 12 CSV suites. The 3,392 rows
+include failed-process markers. Successful calls agree on length and
+hash by input. The 18 aborted processes in these CSVs are confined to
+address-space controls. The additional directed failures in tail and
+pressure logs are separate and remain disqualifying.
