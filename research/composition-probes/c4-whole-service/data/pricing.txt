@@ -1,0 +1,57 @@
+FIFO and length-order replay tests passed
+Whole prices, core ms {'front': 150.3676, 'rank': 38.7034, 'induction': 118.1091, 'wire': 97.2855, 'edit': 9.8101, 'chase': 138.7287, 'spell': 167.5744, 'crc': 38.1324, 'output': 210.6629, 'fallback': 0.1496, 'rest': 18.5801}
+rank, all, free, roots, LONG ms 105473568 106270324 34397380 43297024 61.9541
+long_bytes 679026412
+literals 85930436
+zeros 15880
+bands 2451480
+bytes 835165292
+savings ranges across W4/W10 VM-derived weights and alternative shape, calibrated to physical W10
+case cycles gross core_ms, naive/10, replay min:max, adjusted min:max, GB/s min:max
+base                            0    0.000   0.000 0.000..0.000     0.000..0.000     8.068..8.068
+baseline idle 0.620..5.856 window 0.000..5.579 tail 0.277..1.055 direct 291.000..643.000 baseline_residual -0.693..4.543
+historical_gift                 0  121.660  12.166 10.265..12.213   8.580..10.209    8.793..8.946
+pack                            0  142.963  14.296 11.904..14.358   9.951..12.002    8.921..9.120
+cycles per input rank left at 5%, 10%, target 3.8669 0.8895 -4.6634
+gross at full conversion required for 5%, target 51.986 200.927
+maximum wire replacement cycles for 5% incl current wire 8.5245
+cycles per successful merge left for 5% 6.5597
+pack_chase_only                 0   81.167   8.117 6.284..8.120     5.253..6.788     8.497..8.631
+cycles per input rank left at 5%, 10%, target 0.9084 -2.069 -7.6219
+gross at full conversion required for 5%, target 51.986 200.927
+maximum wire replacement cycles for 5% incl current wire 5.566
+cycles per successful merge left for 5% 1.541
+pack_half_spell                 0  112.065  11.207 9.468..11.186    7.915..9.351     8.732..8.865
+cycles per input rank left at 5%, 10%, target 2.3877 -0.5898 -6.1427
+gross at full conversion required for 5%, target 51.986 200.927
+maximum wire replacement cycles for 5% incl current wire 7.0453
+cycles per successful merge left for 5% 4.0504
+pack_wire_pass                  0   45.678   4.568 2.060..4.854     1.722..4.058     8.203..8.395
+pack_scale                      0  179.456  17.946 15.301..17.980   12.790..15.030   9.199..9.431
+unbounded                       0  163.427  16.343 14.082..16.825   11.771..14.064   9.097..9.329
+unbounded_scale                 0  205.166  20.517 18.387..20.925   15.370..17.491   9.467..9.699
+no_construct                    0  254.098  25.410 23.518..27.400   19.658..22.903   9.948..10.347
+quarter_construct               0   63.525   6.352 5.651..6.850     4.724..5.726     8.451..8.538
+half_wire                       0   48.643   4.864 4.066..4.878     3.399..4.077     8.340..8.397
+half_induction                  0   59.055   5.905 4.414..5.878     3.690..4.913     8.364..8.468
+half_chase                      0   69.364   6.936 6.012..6.882     5.025..5.752     8.477..8.540
+no_chase                        0  138.729  13.873 11.571..13.983   9.672..11.688    8.895..9.089
+no_long                         0   61.954   6.195 5.710..6.550     4.773..5.476     8.456..8.516
+no_emit                         0  167.574  16.757 15.865..17.045   13.262..14.248   9.247..9.349
+no_edit_crc                     0   47.943   4.794 4.015..4.809     3.356..4.020     8.337..8.392
+no_output_proxy                 0  210.663  21.066 20.046..21.229   16.757..17.746   9.617..9.728
+free_125                        0  125.000  12.500 11.912..12.468   9.957..10.422    8.922..8.966
+half_chase_emit                 0  153.152  15.315 13.926..15.394   11.641..12.867   9.085..9.207
+third_front_wire_chase_emit     0  236.923  23.692 23.814..25.707   19.906..21.489   9.978..10.169
+pack                            1  122.076  12.208 10.634..12.543   8.889..10.484    8.822..8.972
+pack                            2  101.188  10.119 8.396..10.486    7.018..8.765     8.651..8.810
+pack                            3   80.301   8.030 7.016..7.986     5.865..6.675     8.550..8.621
+pack                            4   59.413   5.941 5.077..6.252     4.244..5.226     8.411..8.494
+pack                            5   38.525   3.853 3.146..4.170     2.629..3.486     8.277..8.347
+pack                            6   17.638   1.764 1.476..1.995     1.234..1.668     8.164..8.199
+pack                            7   -3.250  -0.325 -0.556..0.003    -0.556..0.003    8.025..8.068
+pack                            8  -24.138  -2.414 -2.281..-1.549   -2.281..-1.549   7.894..7.949
+cycles per 4096-byte output page for 5% and target 1533.5 5927.0
+stream 32-bit table, 64-bit indexed and dense roots, extra at peak m (bytes) 421894272 843788544 346376192 926400
+max m 231600
+Output and CRC held fixed in packet rows. Single-stage proportional haircuts follow PLAN; see replay for unit conversion.

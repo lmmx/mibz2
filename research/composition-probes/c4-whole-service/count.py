@@ -92,10 +92,10 @@ def validate(dest):
                 assert 0 <= r["longs"] <= r["m"] - r["literals"]
             print(name, "edited", edit, "blocks", len(a))
             for k in prints:
-                print(f"{k:12}", sum(r[k] for r in a), end=" ")
+                print(f"{k:12}", sum(r[k] for r in a), end="")
                 if k in ("bands", "free", "roots", "longs"):
                     print(
-                        "differing blocks vs prior",
+                        " differing blocks vs prior",
                         sum(r[k] != reference[r["place"]][k] for r in a),
                         "net",
                         sum(r[k] - reference[r["place"]][k] for r in a),

@@ -1,0 +1,57 @@
+wikidata-x4 D 9cadf2d28bc89badf4c3af28143f070c5a6953c2714517172c85414223257f28 838800784 a863161270fb45a5 1856
+wikidata-x4 J 1160f33e704c45c8f1d3c70b612ee4ec7e1c70f4187d035d6c185d3cf790e15f 838800784 a863161270fb45a5 1856
+wikidata-h06 D 9cadf2d28bc89badf4c3af28143f070c5a6953c2714517172c85414223257f28 122400000 27d8fdfe8a3cb025 272
+wikidata-h06 J 1160f33e704c45c8f1d3c70b612ee4ec7e1c70f4187d035d6c185d3cf790e15f 122400000 27d8fdfe8a3cb025 272
+DP, prefix and suffix counts agree on all 16,383 binary sequences up to 13 symbols
+wikidata-x4 edited 0 blocks 928
+bytes        835190648
+m            105473568
+bands        2451480 differing blocks vs prior 928 net -855664
+free         34397380 differing blocks vs prior 0 net 0
+roots        43290884 differing blocks vs prior 0 net 0
+longs        6796728 differing blocks vs prior 0 net 0
+long_bytes   679048556
+literals     85949724
+zeros        0
+wikidata-x4 edited 1 blocks 928
+bytes        835165292
+m            105473568
+bands        2451480 differing blocks vs prior 928 net -855664
+free         34397380 differing blocks vs prior 0 net 0
+roots        43297024 differing blocks vs prior 864 net 6140
+longs        6796400 differing blocks vs prior 32 net -328
+long_bytes   679026412
+literals     85930436
+zeros        15880
+RLE1 change bytes 924 blocks -25356
+RLE1 change roots 864 blocks 6140
+RLE1 change longs 32 blocks -328
+RLE1 change long_bytes 284 blocks -22144
+RLE1 change literals 928 blocks -19288
+RLE1 change zeros 928 blocks 15880
+wikidata-h06 edited 0 blocks 136
+bytes        122391726
+m            27896313
+bands        622241 differing blocks vs prior 136 net -96050
+free         9143505 differing blocks vs prior 0 net 0
+roots        11978349 differing blocks vs prior 0 net 0
+longs        1425261 differing blocks vs prior 0 net 0
+long_bytes   75729255
+literals     21600227
+zeros        0
+wikidata-h06 edited 1 blocks 136
+bytes        122399905
+m            27896313
+bands        622241 differing blocks vs prior 136 net -96050
+free         9143505 differing blocks vs prior 0 net 0
+roots        11981132 differing blocks vs prior 135 net 2783
+longs        1425268 differing blocks vs prior 2 net 7
+long_bytes   75729595
+literals     21591563
+zeros        4699
+RLE1 change bytes 135 blocks 8179
+RLE1 change roots 135 blocks 2783
+RLE1 change longs 2 blocks 7
+RLE1 change long_bytes 11 blocks 340
+RLE1 change literals 136 blocks -8664
+RLE1 change zeros 136 blocks 4699
