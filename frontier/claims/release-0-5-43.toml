@@ -17,7 +17,7 @@ The candidate is the merge of #4233, the only change to src/ since v0.5.42; cand
 The holder's steps:
 1. Every check on the candidate finishes without failure, or has an equivalent pass under section 2b.
 2. Read the paired Benchmark of v0.5.42 against it.
-3. Run the section 5c sweep registered in docs/journal/2027-01-01-recalibration-0543-registration.md, one attempt. Its reader-choice.txt is recorded and does not stop the release; a win there opens decoder-composition--in-memory-reader-choice.
+3. Run the section 5c sweep registered in docs/journal/2027-01-01-recalibration-0543-registration.md, one attempt.
 4. If it adopts nothing, signal the section 3.5 preflight by hand, one attempt.
 5. On a valid pass, publish, verify, and queue the released-tag History runs.
 

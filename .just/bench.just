@@ -4569,11 +4569,9 @@ validate-bench-recalibrate-0543:
 
 # Pre-release §5c worker-count recalibration for 0.5.43 (the chunk-indexed streaming reader, #4233), decoder pin this
 # checkout's own HEAD (docs/journal/2027-01-01-recalibration-0543-registration.md):
-# bench-recalibrate-0537-r3's design with the dispatch family's candidate changed and one
-# recorded comparison added. From 0.5.43 BzReader::parallel (mibz2-mem) takes the chunk-indexed
-# reader, so the forced stream path is mibz2-mem-stream, the stream decoder at its shipped trim
-# over the same bytes in memory. mibz2-mem itself, which the in-memory reader now falls back to,
-# is timed against the pool too; reader-choice.txt records it and decides nothing in the release.
+# bench-recalibrate-0537-r3's design with one change, the dispatch family's candidate. From 0.5.43
+# BzReader::parallel (mibz2-mem) takes the chunk-indexed reader, so the forced stream path is
+# mibz2-mem-stream, the stream decoder at its shipped trim over the same bytes in memory.
 bench-recalibrate-0543 COPIES="4" ROUNDS="12" ROUNDS_P8="12" REPS="5" DRY="":
     #!/usr/bin/env bash
     set -euo pipefail
@@ -4605,7 +4603,7 @@ bench-recalibrate-0543 COPIES="4" ROUNDS="12" ROUNDS_P8="12" REPS="5" DRY="":
       cp tests/recalibrate_arms.rs "$SW/tests/recalibrate_arms.rs"
       (cd "$SW" && cargo build -q --locked --release --example ab)
     }
-    arms="mibz2-occ-2-8 mibz2-occ-3-12 mibz2-occ-4-16 mibz2-occ-5-20 mibz2-occ-6-24 mibz2-occ-7-28 mibz2-occ-8-32 mibz2-occ-9-27 mibz2-occ-9-36 mibz2-occ-10-40 mibz2-occ-10-48 mibz2-occ-10-64 mibz2-inmem mibz2-mem-stream mibz2-mem mibz2-occ-10-80 mibz2-oce-2-8 mibz2-oce-3-12 mibz2-oce-4-16 mibz2-oce-5-20 mibz2-oce-6-24"
+    arms="mibz2-occ-2-8 mibz2-occ-3-12 mibz2-occ-4-16 mibz2-occ-5-20 mibz2-occ-6-24 mibz2-occ-7-28 mibz2-occ-8-32 mibz2-occ-9-27 mibz2-occ-9-36 mibz2-occ-10-40 mibz2-occ-10-48 mibz2-occ-10-64 mibz2-inmem mibz2-mem-stream mibz2-occ-10-80 mibz2-oce-2-8 mibz2-oce-3-12 mibz2-oce-4-16 mibz2-oce-5-20 mibz2-oce-6-24"
     dram_specs=("u:10:mibz2-occ-6-24:mibz2-occ-7-28,mibz2-occ-8-32,mibz2-occ-9-36" \
                   "u:20:mibz2-occ-8-32:mibz2-occ-7-28,mibz2-occ-10-40,mibz2-occ-10-80" \
                   "u:6:mibz2-occ-6-24:mibz2-oce-6-24" \
@@ -4653,13 +4651,6 @@ bench-recalibrate-0543 COPIES="4" ROUNDS="12" ROUNDS_P8="12" REPS="5" DRY="":
       for t in 10 12 16 20; do
         echo "dispatch, unpinned at $t threads, {{ROUNDS}} rounds, settle ${uset[*]:-ab default}: mibz2-inmem,mibz2-mem-stream"
         "$AB" "$@" run "$O/dispatch.jsonl" --arms mibz2-inmem,mibz2-mem-stream --threads "$t" --rounds {{ROUNDS}} \
-          "${uset[@]}" --unpinned "${files[@]}" || return
-      done
-      # the same pool against what the in-memory reader falls back to from 0.5.43, the
-      # chunk-indexed reader (mibz2-mem): recorded for a follow-up, no part of the sweep's verdict
-      for t in 10 12 16 20; do
-        echo "reader choice, unpinned at $t threads, {{ROUNDS}} rounds, settle ${uset[*]:-ab default}: mibz2-inmem,mibz2-mem"
-        "$AB" "$@" run "$O/reader-choice.jsonl" --arms mibz2-inmem,mibz2-mem --threads "$t" --rounds {{ROUNDS}} \
           "${uset[@]}" --unpinned "${files[@]}" || return
       done
     }
@@ -4828,16 +4819,6 @@ bench-recalibrate-0543 COPIES="4" ROUNDS="12" ROUNDS_P8="12" REPS="5" DRY="":
       --cand mibz2-mem-stream --judge-at mibz2-mem-stream=10,12,16,20 \
       | tee "$O/dispatch-verdict.txt" \
       || echo "bench-recalibrate-0543: the dispatch family is VOID (dispatch-verdict.txt says why); the bundle is kept"
-    # the pool against the chunk-indexed reader, scored as the dispatch is. Not a *-verdict.txt:
-    # bench/release_chain.py stops a release on an adoption in those (the registration says why
-    # a win here is a finding and not a stop)
-    python3 bench/two_arm.py "$O/reader-choice.jsonl" --main wikidata-x{{COPIES}} --guard text,random --controls "" --rounds {{ROUNDS}} \
-      --env "$O/env.json" --cores 10 --cpus 20 --sparse --alpha 0.025 \
-      --primary wikidata-x{{COPIES}},text --judged 10,12,16,20 --hold-max-threads 0 --unpinned \
-      --ref-at mibz2-inmem=10,12,16,20 \
-      --cand mibz2-mem --judge-at mibz2-mem=10,12,16,20 \
-      | tee "$O/reader-choice.txt" \
-      || echo "bench-recalibrate-0543: the reader choice is VOID (reader-choice.txt says why); the verdicts stand"
     # DRAM diagnostic (decides nothing): system-wide IMC when perf_event_paranoid <= 0
     paranoid=$(cat /proc/sys/kernel/perf_event_paranoid 2>/dev/null || echo unknown)
     echo "kernel.perf_event_paranoid $paranoid" | tee "$O/perf_event_paranoid.txt"
