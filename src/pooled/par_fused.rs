@@ -1017,10 +1017,12 @@ impl<D: AsRef<[u8]> + Clone + Send + Sync + 'static> Lent<D> {
                     return Err(self.delivered);
                 }
                 NextStep::Waiting(need_i) => {
+                    // (before the claim: an input that panics here leaves no block claimed)
+                    let data = pool.data.as_ref();
                     if let Some(j) = pool.try_claim_work() {
                         let res = decode_candidate(
-                            pool.data.as_ref(),
-                            pool.span(j, pool.data.as_ref()),
+                            data,
+                            pool.span(j, data),
                             pool.levels[j],
                             k,
                             &mut self.decoder,
@@ -1260,6 +1262,46 @@ mod tests {
         assert_eq!(a, b);
         assert_eq!(ea.kind(), eb.kind());
         assert_eq!(ea.to_string(), eb.to_string());
+    }
+
+    /// An input whose `as_ref` panics once, at its `at`-th call
+    #[derive(Clone)]
+    struct Panicky(Arc<Vec<u8>>, Arc<std::sync::atomic::AtomicU64>, u64);
+    impl AsRef<[u8]> for Panicky {
+        fn as_ref(&self) -> &[u8] {
+            if self.1.fetch_add(1, Ordering::SeqCst) == self.2 {
+                panic!("the input panics at call {}", self.2);
+            }
+            &self.0
+        }
+    }
+
+    /// Wherever the input panics, a caller that catches it and reads on comes to an end
+    #[test]
+    fn reading_on_after_the_input_panics_ends() {
+        let enc = Arc::new(compress(&make_text(900_000), "-1"));
+        for workers in [0, 2] {
+            for at in 0..48 {
+                let (tx, rx) = std::sync::mpsc::channel();
+                let data = Panicky(enc.clone(), Arc::default(), at);
+                std::thread::spawn(move || {
+                    let lent = catch_unwind(AssertUnwindSafe(|| Lent::new(data, workers)));
+                    if let Ok(mut lent) = lent {
+                        for _ in 0..64 {
+                            let more = catch_unwind(AssertUnwindSafe(|| {
+                                matches!(lent.next(), Ok(Some(_)))
+                            }));
+                            if let Ok(false) = more {
+                                break;
+                            }
+                        }
+                    }
+                    let _ = tx.send(());
+                });
+                rx.recv_timeout(std::time::Duration::from_secs(20))
+                    .unwrap_or_else(|_| panic!("{workers} workers, call {at}: hung"));
+            }
+        }
     }
 
     /// 1.9 MB of pages (long open blocks), and a stretch of them with every byte value
