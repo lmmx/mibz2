@@ -107,3 +107,27 @@ As a further check on selection, the 431-line block inventory in #4233
 below 4096 bits and no more than two consecutive. This bound uses actual
 block lengths. A longer span hint can only break such runs on the validated
 index. A speculative false marker would still be subject to ordered repair.
+
+## A, four owners, eliminated on VM
+
+vm/paired.jsonl contains eight diagnostics then 216 within-layout pairs,
+including all orders and both budgets. All hashes and lengths match.
+Six paired log-ratio rounds per cell, with layouts averaged within round.
+At 4T Wikidata wall D/J was 1.024/1.222, pooled 1.119 [0.844, 1.483].
+Both point estimates miss. x4 improved to 0.839 [0.750, 0.939].
+Text wall was 1.135 [1.003, 1.284] and last byte 1.219 [1.049, 1.416],
+both outside the screen. The long periodic input trended worse at
+1.206 [0.953, 1.527] on 1.201 times the CPU. The short one gave
+0.930 [0.532, 1.627]. No resolved 2T losses. See vm/gates.txt for
+the unrounded decision and vm/paired.txt for every cell. Do not infer
+equivalence from wide intervals.
+
+All A children reported 58,264 KiB. Hashing the entire x4 input before
+forking inflated the inherited high-water floor. Do not use these values
+as child memory. A side observer started partway through the run,
+recording /proc/<pid>/status VmHWM every 10 ms after exec (sample.py,
+vm/observed.jsonl). It saw 414 children from index 23 onward. hwm.py
+checks commands against the corresponding raw rows and retains only
+complete pairs. These are lower bounds. For the long periodic case
+the median rose 33.21 to 35.25 MiB at 4T. All four owners were still
+eligible. See vm/hwm.txt. No repetitions to replace these readings.

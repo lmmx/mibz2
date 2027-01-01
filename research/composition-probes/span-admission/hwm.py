@@ -3,7 +3,9 @@ import json
 from pathlib import Path
 import statistics as st
 
-home = Path(__file__).parent / "vm"
+import sys
+
+home = Path(__file__).parent / (sys.argv[1] if len(sys.argv)>1 else "vm")
 raw = [json.loads(x) for x in (home/"paired.jsonl").read_text().splitlines()]
 seen = {}
 for line in (home/"observed.jsonl").read_text().splitlines():
@@ -20,7 +22,7 @@ print("name T pairs median_stock median_cand max_stock max_cand (MiB)")
 for name in dict.fromkeys(x["name"] for x in raw):
     for t in (4,2):
         cells = {"stock":[], "cand":[]}
-        for i in range(8,len(raw),2):
+        for i in range(next(i for i,x in enumerate(raw) if x["r"]>=0),len(raw),2):
             if raw[i]["name"] != name or raw[i]["t"] != t or i not in seen or i+1 not in seen:
                 continue
             for j in (i,i+1):

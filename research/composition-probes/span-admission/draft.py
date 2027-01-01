@@ -16,21 +16,21 @@ assert score.coop.registration_digest(original) == "e66ba1ecf7d2a8f1cb7bf3b61249
 plan = json.loads(PLAN.read_text().replace("stream-critpath", "span-admission"))
 assert plan["decision_rule"] == original["decision_rule"]
 plan.update(
-    question="Does restricting runs of short compressed spans to four decoder owners and six outstanding slots recover periodic-stream performance and memory while keeping most of the Wikidata acceleration in ordinary BzReader::parallel Read?",
-    note="One new comparison to v0.5.42. #4233 remains LOSS. No repeat or release. See research/composition-probes/span-admission/FORECAST.md and README.md. Give upigz 0.1.6 the first workstation slot.",
+    question="Does budgeting decoder owners by BZh level on runs of short spans and reserving caller delivery at one block of backlog recover periodic-stream performance and memory while keeping most of the Wikidata acceleration in ordinary BzReader::parallel Read?",
+    note="One new comparison to v0.5.42. #4233 remains LOSS. No repeat or release. See research/composition-probes/span-admission/FORECAST-B.md and README.md. Give upigz 0.1.6 the first workstation slot.",
     prediction={
-        "basis":"Frozen before VM results at 88095dc00, informed by #4238. Ratios are candidate/stock.",
-        "wikidata@10T":[0.83,0.90], "wikidata-x4@10T":[0.84,0.92],
-        "text@10T wall and last byte":[0.80,0.98], "records and random@10T":[0.82,0.96],
-        "runs and onebyte@10T":[0.65,0.90], "pattern@10T":[0.90,1.05],
-        "pattern-gen@10T":[0.86,1.02], "pattern-gen CPU@10T":[0.65,1.10],
-        "pattern-gen peak RSS growth MiB@10T":"<10",
+        "basis":"Frozen at 98e26fb91 before B, informed by #4238 and retired A. Ratios are candidate/stock.",
+        "wikidata@10T":[0.85,0.93], "wikidata-x4@10T":[0.85,0.93],
+        "text@10T wall and last byte":[0.85,1.00], "records and random@10T":[0.82,0.96],
+        "runs and onebyte@10T":[0.65,0.90], "pattern@10T":[0.95,1.12],
+        "pattern-gen@10T":[0.88,1.02], "pattern-gen CPU@10T":[0.55,0.90],
+        "pattern-gen peak RSS growth MiB@10T":"<0",
         "wikidata RSS growth MiB@10T":[6,16], "wikidata-x4 RSS growth MiB@10T":[4,16],
         "every file@2T":[0.97,1.03],
     },
 )
 plan["roles"]["candidate"] = arms.CAND
-assert arms.CAND == "2d115ea53b9035d9ac089b92d7780d069eb27fb2"
+assert arms.CAND == "b6e1733f8505860c775bfa73a3b70f9422848e51"
 for group in (plan["sources"],plan["measure"]["builds"]):
     for path in group:
         group[path] = hashlib.sha256((ROOT/path).read_bytes()).hexdigest()

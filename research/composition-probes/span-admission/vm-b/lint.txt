@@ -1,0 +1,4 @@
+    Checking mibz2 v0.5.42 (/workspace/mibz2)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.92s
+    Checking mibz2 v0.5.42 (/workspace/mibz2)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.57s

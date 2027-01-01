@@ -13,7 +13,7 @@ HASH = dict(zip(
 ))
 
 
-def files():
+def files(stream=False):
     paths = {}
     for rel, sha in json.loads(PLAN.read_text())["measure"]["files"].items():
         path = ROOT / rel
@@ -25,7 +25,11 @@ def files():
             sha = "0b820d14299af637bf7f644d172f5efe91ad59e169cf2a50bd0962f5c89ce08e"
             if not path.exists():
                 path.write_bytes((ROOT / "corpora/wikidata.bz2").read_bytes() * 4)
-        assert hashlib.sha256(path.read_bytes()).hexdigest() == sha, path
+        if stream:
+            with path.open("rb") as f:
+                assert hashlib.file_digest(f, "sha256").hexdigest() == sha, path
+        else:
+            assert hashlib.sha256(path.read_bytes()).hexdigest() == sha, path
         paths[name] = path
     assert paths.keys() == HASH.keys()
     return paths

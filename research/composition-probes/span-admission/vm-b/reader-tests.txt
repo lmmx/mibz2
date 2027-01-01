@@ -1,0 +1,45 @@
+   Compiling mibz2 v0.5.42 (/workspace/mibz2)
+    Finished `test` profile [unoptimized] target(s) in 47.90s
+     Running unittests src/lib.rs (target/debug/deps/mibz2-6b61cb03feb41fa6)
+
+running 38 tests
+test parallel::plan_tests::decode_parallel_takes_the_direct_route_at_the_cell_only ... ok
+test parallel::plan_tests::decode_parallel_reaches_the_deferred_interval_tour ... ok
+test parallel::plan_tests::deferred_interval_tour_matches_the_bypass_on_damaged_streams ... ok
+test parallel::plan_tests::discovery_fails_closed_quota ... ok
+test parallel::plan_tests::discovery_fails_closed_topology ... ok
+test parallel::plan_tests::discovery_reads_the_machine_whatever_the_mask ... ok
+test parallel::plan_tests::direct_placement_keeps_the_measured_width ... ok
+test parallel::plan_tests::eight_lazy_workers_unpinned_on_the_i9 ... ok
+test parallel::plan_tests::lazy_letters_from_their_thread_count ... ok
+test parallel::plan_tests::here_builds_the_general_plan ... ok
+test parallel::plan_tests::miri_deferred_tour_on_a_checked_in_stream ... ok
+test parallel::plan_tests::off_the_cells_the_affinity_and_quota_are_not_read ... ok
+test parallel::plan_tests::open_full_count_workers_keep_explicit_plans_and_windows ... ok
+test parallel::plan_tests::par_fused_pool_workers_matches_promoted_scope_and_fallbacks ... ok
+test parallel::plan_tests::pinned_or_unpinned_on_the_i9 ... ok
+test parallel::plan_tests::the_cached_machine_is_the_machine_read_afresh ... ok
+test parallel::plan_tests::the_default_is_the_plan ... ok
+test parallel::plan_tests::the_four_thread_cells_from_0_5_8 ... ok
+test parallel::plan_tests::the_low_trims ... ok
+test parallel::plan_tests::the_pinned_cells_on_the_i9 ... ok
+test parallel::plan_tests::the_policy ... ok
+test parallel::plan_tests::the_policy_here ... ok
+test parallel::plan_tests::the_service_default ... ok
+test parallel::plan_tests::the_shared_trim ... ok
+test parallel::plan_tests::the_six_thread_cells_from_0_5_7 ... ok
+test parallel::plan_tests::the_ten_core_exception ... ok
+test parallel::plan_tests::the_window ... ok
+test parallel::plan_tests::wikidata_x4_programs_accepted ... ignored, needs the Wikidata x4 corpus (MIBZ2_X4_CORPUS)
+test read::tests::miri_sequential_default_cells_route ... ok
+test stream_composed::tests::dense_false_magic_overflow_exact ... ok
+test stream_composed::tests::early_drop_with_blocking_reader_does_not_hang ... ok
+test stream_composed::tests::error_parity_malformed_and_truncated ... ok
+test stream_composed::tests::io_error_preserves_prefix_and_surfaces_io_kind ... ok
+test stream_composed::tests::level_budget_and_delivery_reserve ... ok
+test parallel::plan_tests::masters_plan_everywhere_else ... ok
+test stream_composed::tests::mixed_levels_empty_streams_and_odd_chunks ... ok
+test stream_composed::tests::sustained_short_spans_bound_spawn_and_keep_error_order ... ok
+test stream_composed::tests::short_run_limits_owners_and_window_then_reopens ... ok
+
+test result: ok. 37 passed; 0 failed; 1 ignored; 0 measured; 387 filtered out; finished in 59.42s
