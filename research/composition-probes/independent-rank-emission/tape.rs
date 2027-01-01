@@ -49,7 +49,7 @@ fn split(t: &[u8], w: u32) -> (usize, usize) {
     (p, n)
 }
 #[derive(Default, Debug, Clone, Copy)]
-struct Stats {
+pub struct Stats {
     blocks: usize,
     steps: usize,
     joins: usize,
@@ -64,7 +64,24 @@ struct Stats {
     shared: usize,
     adjacent: usize,
 }
-fn replay(file: &Path) -> Stats {
+pub trait Observer: Default {
+    fn begin(&mut self, _limit: usize, _tape: &[u8]) {}
+    fn join(&mut self, _op: Join, _tape: &[u8]) {}
+    fn check_final(&self, _p: usize, _word: &[u8]) {}
+}
+impl Observer for () {}
+
+pub struct Join {
+    pub a: usize,
+    pub m: usize,
+    pub b: usize,
+    pub n: usize,
+    pub at: usize,
+    pub left_dead: bool,
+    pub right_dead: bool,
+}
+
+pub fn replay(file: &Path, observer: &mut impl Observer) -> Stats {
     let data = fs::read(file).unwrap();
     let mut input = data.chunks_exact(4).map(load);
     let [_, mut mass, retained, nodes, initial, stop, limit, steps] =
@@ -84,6 +101,7 @@ fn replay(file: &Path) -> Stats {
         ..Stats::default()
     };
     let mut t: Vec<u8> = (0..=255).collect();
+    observer.begin(limit as usize, tape);
     let mut refs = vec![0u32; tape.len()];
     for x in indices(&a, 0) {
         assert!(pos(a[x][3]) < 256);
@@ -136,6 +154,19 @@ fn replay(file: &Path) -> Stats {
             t.extend_from_within(p..p + m);
             t.extend_from_within(q..q + n);
             assert!(t.len() <= tape.len());
+            observer.join(
+                Join {
+                    a: p,
+                    m,
+                    b: q,
+                    n,
+                    at: start,
+                    left_dead: left > 0,
+                    right_dead: right > 0,
+                },
+                &t,
+            );
+
             (((m + n).min(ESC) as u32) << 19) | start as u32
         };
         refs[pos(word)] += 1;
@@ -170,6 +201,8 @@ fn replay(file: &Path) -> Stats {
     assert_eq!(a[0][0], final_nodes[0][0]);
     for x in indices(&a, 0) {
         assert_eq!(a[x], final_nodes[x]);
+        let (p, n) = split(&t, a[x][3]);
+        observer.check_final(p, &t[p..p + n]);
         let r = &mut refs[pos(a[x][3])];
         *r = r.checked_sub(1).unwrap();
     }
@@ -181,7 +214,7 @@ fn main() {
     let mut rows: Vec<_> = fs::read_dir(env::args().nth(1).unwrap())
         .unwrap()
         .map(|entry| {
-            let s = replay(&entry.unwrap().path());
+            let s = replay(&entry.unwrap().path(), &mut ());
             [
                 s.blocks,
                 s.steps,

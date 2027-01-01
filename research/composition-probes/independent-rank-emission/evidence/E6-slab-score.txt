@@ -1,0 +1,14 @@
+bounded wiki blocks=233/233 peak_request=380512 hot=56.6053% cold=31.7981% logical=9099977 traffic=65216192
+GB/s=25 CPU_ms_net=9.5087 sensitivity_wall_ms=0.7512 to 0.9509
+GB/s=75 CPU_ms_net=2.5523 sensitivity_wall_ms=0.2016 to 0.2552
+bounded h06 blocks=136/136 peak_request=205696 hot=52.1738% cold=33.1987% logical=4592021 traffic=38960896
+GB/s=25 CPU_ms_net=1.3980 sensitivity_wall_ms=0.1104 to 0.1398
+GB/s=75 CPU_ms_net=0.3590 sensitivity_wall_ms=0.0284 to 0.0359
+gate False
+free_space wiki blocks=233/233 peak_request=380512 hot=56.6053% cold=31.7981% logical=9099977 traffic=65216192
+GB/s=25 CPU_ms_net=9.5087 sensitivity_wall_ms=0.7512 to 0.9509
+GB/s=75 CPU_ms_net=2.5523 sensitivity_wall_ms=0.2016 to 0.2552
+free_space h06 blocks=136/136 peak_request=205696 hot=52.1738% cold=33.1987% logical=4592021 traffic=38960896
+GB/s=25 CPU_ms_net=1.3980 sensitivity_wall_ms=0.1104 to 0.1398
+GB/s=75 CPU_ms_net=0.3590 sensitivity_wall_ms=0.0284 to 0.0359
+counterfactual False
