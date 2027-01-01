@@ -11,4 +11,4 @@ question = "Can a different first-return representation remove material worker s
 draws_on = ["ae624fb3ad73ca9dfc66682666c5d11e0cdaad57:research/composition-probes/stream-decode-footprint"]
 checkpoint = "research/worker-return-cost"
 base = "c704e5516f9b485b4f3928c1dadb29c3cc532de8"
-released = false
+released = true
