@@ -1,0 +1,20 @@
+# Benchmarks
+
+[**Release history**Every release's throughput on one i9, by thread count, for each API. Also every merge's own change on CI.](<https://lmmx.github.io/mibz2/pr-preview/pr-4243/benchmarks/history/index.md>) [**Competitor comparison**mibz2 beside the other bzip2 decoders on the i9, in GB/s by worker count.](<https://lmmx.github.io/mibz2/pr-preview/pr-4243/benchmarks/alternatives/index.md>) [**Performance model**Where the time goes, stage by stage, and how close our cost predictions come to what the machine measures.](<https://lmmx.github.io/mibz2/pr-preview/pr-4243/benchmarks/performance-model/index.md>)
+
+## Latest i9 results
+
+The newest release measured, for each API, on one Intel Core i9-10900K (10 cores, 20 threads): the machine every release is measured on. Choose a figure to see it beside every earlier release.
+
+[In-memory reader7.94 GB/s0.5.42 · Wikidata ×4 · 10 threads · 2026-12-31\+31.5% throughput (95%: +31.0% to +32.1%) against `BzReader::parallel`Clock: building the reader and delivering every byte, lent.See every release](<https://lmmx.github.io/mibz2/pr-preview/pr-4243/benchmarks/history/?view=in_memory>) [Whole-output `decode_parallel`8.05 GB/s0.5.42 · Wikidata ×4 · 10 threads · 2026-12-31\+2.2% throughput (95%: +0.0% to +4.5%) against 0.5.41Clock: the call alone, returning one buffer.See every release](<https://lmmx.github.io/mibz2/pr-preview/pr-4243/benchmarks/history/?view=decode_parallel>) [Streaming reader5.36 GB/s0.5.42 · Wikidata ×1 · 10 threads · 2026-12-31lbzip2 2.5, in the same rounds: 0.41 GB/sClock: opening the file to reading the last byte.See every release](<https://lmmx.github.io/mibz2/pr-preview/pr-4243/benchmarks/history/?view=streaming>)
+
+The three clocks cover different work, so compare each figure with its own API's history and not with the other two.
+
+There is also a study of the [throughput–memory frontier](<https://lmmx.github.io/mibz2/pr-preview/pr-4243/benchmarks/frontier/index.md>): whether mibz2 can decode faster with less memory when blocks share the cache.
+
+## Two sets of measurements
+
+- **Each release, on the i9.** Physical hardware, up to 20 threads, against the release before it. These are the figures above and the [release history](<https://lmmx.github.io/mibz2/pr-preview/pr-4243/benchmarks/history/index.md>)'s *Release scaling* view.
+- **Each merge, on GitHub's runners.** The Benchmark workflow (`.github/workflows/bench.yml`), with the A/B harness `examples/ab.rs` and `bench/report.py`, on up to 4 threads of whichever CPU the run draws. These give the release history's *CI, merge by merge* view and the [comparison of all ten decoders](<https://lmmx.github.io/mibz2/pr-preview/pr-4243/benchmarks/ci/#competitors-on-ci>). [CI evidence](<https://lmmx.github.io/mibz2/pr-preview/pr-4243/benchmarks/ci/index.md>) says how they are made.
+
+These are decoder-level results: one process decoding one file, nothing else. End-to-end results, the decoder inside a pipeline, are in [wikidata-pq's benchmark history](<https://lmmx.github.io/wikidata-pq/guide/bench-history/>).
