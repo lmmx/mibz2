@@ -10,12 +10,12 @@
   0.5.42 decodes in 105.5 ms with 9.36 processors busy, and the candidate (c72a380f) in 104.8 ms with 8.39 busy. At two threads both keep 3.00 busy, and the candidate's saving reaches the wall.
 - **Defect.** At ten threads about one processor's worth of the saving becomes idle time. Processor time and a wall cannot say which wait it goes to.
 - **Mechanism, which can be false.** One reason holds more than half of the added idle time. The likeliest is a limit on running ahead. A thread may not start a block more than four blocks a worker (here 40)
-  ahead of the next one to be handed over, nor while 32 MiB of finished blocks are unread (here about 37), so one late block or a busy caller stops everyone. The others are the caller waiting for its next block,
+  ahead of the next one to be handed over, nor while 32 MiB of finished blocks are unread, so one late block or a busy caller stops everyone. The others are the caller waiting for its next block,
   the pool's lock, starting up and the search for blocks, and ending.
 - **Exposed gain.** At most the added idle time over ten threads, about 10 ms of 105 on x4. That is a ceiling and not a forecast: removing a wait may only move it to another.
 - **Reassessment.** Work began 1 January 2027, 16:43 UTC. At 60 minutes: is it rehearsed, can the scorer fail, and is it in review. At 90: if it is not fit to queue, cut it to x4 with hashing.
   After the run: if no single reason holds half, this stops, and the next question is the blocks' order and size.
-  **At 60 minutes:** rehearsed, and reviewed once as [not fit to queue](https://github.com/lmmx/mibz2/pull/4257#pullrequestreview-6584899416). The two limits bind almost together, so lifting one moved the wait to
+  **At 60 minutes:** rehearsed, and reviewed once as [not fit to queue](https://github.com/lmmx/mibz2/pull/4257#pullrequestreview-6584899416). With the limits forced to bind, lifting one moved the wait to
   the other; the scorer could name the wrong reason; and its check that time adds up could not fail. All are corrected here.
 
 ## How it is measured
@@ -48,6 +48,9 @@ Counting a wait does not show that removing it helps. So levers change a limit a
 | `window x4`, `unread bytes x4` | reported: which of the two binds |
 | `unrecorded` | what the recording itself costs. The lock's first attempt without waiting stays in, so its cost is not in this |
 | `two workers` | reported: the same builds where little idling is expected |
+
+On x4 as shipped only the window should bind: its blocks average 487 kB, and no 40 in a row within one of its four copies hold more than 22.3 MiB. On c05, 10 of 423 such runs pass 32 MiB.
+With the window at 160 blocks the other limit can bind on x4 too, so the test raises both (the counts are the [second review](https://github.com/lmmx/mibz2/pull/4257#pullrequestreview-6584992317)'s).
 
 The report also gives the waits on the limits that are left under each lever, which shows whether it removed them. No other reason has a lever: none was found that shortens the caller's wait and keeps ten threads.
 
