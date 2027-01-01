@@ -1,0 +1,12 @@
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -1387,5 +1387,8 @@
+         let n = rle::plan(x, runs, k)?;
+-        make_room(out, n.max(x.len() + 64));
++        // A scalar suffix can reserve the remaining inverted size even
++        // when the suffix contracts. At most 479 bytes enter that AVX2
++        // fallback, hence at most 95 more bytes than its decoded length.
++        make_room(out, (n + 96).max(x.len() + 64));
+     }
+     finish(x, stored, k, out)
+ }

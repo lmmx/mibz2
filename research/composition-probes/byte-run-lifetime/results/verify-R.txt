@@ -1,0 +1,14 @@
+exact wiki 209700196
+exact reverse 209700196
+exact half 105300105
+exact text 31750700
+exact random 25165824
+exact r4 31457280
+exact r20 31457200
+exact r255 31456800
+exact giant 50331648
+exact c06 122400000
+exact c07 119700000
+structured & truncations 158 x S,F and parallel 1,2,3,4,10
+4096 mutants 3871 errors, 225 successes
+shrink and over-limit bypass passed

@@ -1,0 +1,10 @@
+baseD base 0 0 exact 33623520 capacity 44823616
+baseD base 64 0 exact 33623520 capacity 44823616
+reuseD S 0 0 exact 33623520 capacity 67247040
+reuseD S 64 -6 memory allocation of 67247040 bytes failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+reuseD F 0 0 exact 33623520 capacity 67247040
+reuseD F 64 -6 memory allocation of 67247040 bytes failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+RD S 0 0 exact 33623520 capacity 33623520
+RD S 64 0 exact 33623520 capacity 55189029

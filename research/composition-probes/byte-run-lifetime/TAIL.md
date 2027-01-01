@@ -18,3 +18,19 @@ the exact-plan reservation for this scalar tail. A suffix of length r
 can contract by at most floor(r/5) and r < 480. Other architectures'
 scalar entries have shorter tails or no prior expansion. No change
 to unsafe code. A repair cannot inherit earlier timing or test passes.
+
+## Result and follow-up
+
+As predicted, both layouts double and the 64 MiB cap kills S and F.
+Release passes. R passes with a 55,189,029 byte reservation under the cap,
+but can still reach S's exact plan when try_reserve_exact fails. Check
+both repaired variants separately with the directed case. A request for
+96 extra bytes when the block fits exactly can itself require growth.
+
+R can successfully speculate, leaving too little address space for the
+next block's scratch. Check that risk independently on a compressible
+899,400-byte literal member followed by two 7.94 MB text members, starting
+with a spent Vec exactly the size of the full output. Linux RLIMIT_AS
+48 to 72 MiB, 1 MiB steps, plus unlimited. Predict a possible band of
+failures for R near the first successful speculation (roughly 55–65 MiB).
+Use the same failure rule. This exercise has no performance score.
