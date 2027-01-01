@@ -1,0 +1,6 @@
+['/workspace/lab/baseD.bin', 'base', '0', '4', '/workspace/lab/data/wiki.bz2', '/workspace/lab/data/text.bz2', '/workspace/lab/data/r255.bz2', '/workspace/lab/data/wiki.bz2'] 288 -6 memory allocation of 230402048 bytes failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+['/workspace/lab/baseJ.bin', 'base', '0', '4', '/workspace/lab/data/wiki.bz2', '/workspace/lab/data/text.bz2', '/workspace/lab/data/r255.bz2', '/workspace/lab/data/wiki.bz2'] 288 -6 memory allocation of 230402048 bytes failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
