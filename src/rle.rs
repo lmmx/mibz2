@@ -690,7 +690,7 @@ impl DeferredRle {
         self.rle.len() + std::mem::size_of_val(&self.runs[..])
     }
 
-    /// The literals up to the next run, and then that run taken into `fill` and `left`
+    /// The next run taken into `fill` and `left`; false if there is none
     fn take_run(&mut self) -> bool {
         let Some((c, len, end)) = joined_run(&self.runs, &mut self.r) else {
             return false;
