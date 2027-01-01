@@ -1,0 +1,43 @@
+{
+ "at": "2027-01-01T18:28:56Z",
+ "commit": "28f6ed4550cb553fbeff4badbdbd110cefaa579c",
+ "components": {
+  "bench": "d9e2f0466da4e694e98129aa6519461c4e041e9dba90dc385dcad1110c6b2656",
+  "build": {
+   "Cargo.lock": "09a94f160cd9892fe68225b6ff36bb4ca5210f23",
+   "Cargo.toml": "32bd2953a3a3618af8e5de731c18102e1f93fc52",
+   "benches": "a22d2879f0cfe3f20918740caca569929a016947",
+   "build.rs": "absent",
+   "examples": "495b2175f4b2637a331023afa5e735ef23d96297",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7",
+   "src": "58dd5c7b9752510b564c3fc20cb3d090781098fb",
+   "tests": "d241be5430defb29d15753ca238f8a9b4632c14b"
+  },
+  "definition": "23051b990da3a8d6c8f66649b910f4a5ea2a2d2590e52eb227413dd93f91d16c",
+  "entry": "96353b628ce5391e020ec9c70975fd1d011e20296caa3ecdd130eef497d63593",
+  "listed": {
+   "frontier/tools": "fe4015fd5172fb3f516c0a4aabbcc16fd3b938ae1cc036638c0e989760dc7271"
+  },
+  "paths": {
+   "research/explorations/service-cost-transfer": "18abbc6e73710ff74381e212c8ae00dbfac22176"
+  },
+  "plan": "absent",
+  "preamble": "25c5f5b3bcf9cb845ec1281d5f072bcfdc159ef4daf00191580cd2af27dce928",
+  "queue_rows": "e01c9ce8ea7c45fba4231351e8f73a8cf34da86e9ec2ce015374e796b6a8898d",
+  "shared": {
+   ".github/workflows/ab-recipe-validation.yml": "f67df270ed8727d4b770df0734b7c709553edac6",
+   "Cargo.lock": "09a94f160cd9892fe68225b6ff36bb4ca5210f23",
+   "Cargo.toml": "32bd2953a3a3618af8e5de731c18102e1f93fc52",
+   "bench/ab_recipe_ci.py": "0edd737e5a8bb76fb0b427737dd98ea7efc63707",
+   "examples/ab.rs": "8b5d0f3f6a7b851877de545658799cf84bfb97cb",
+   "frontier/tools/experiment_lifecycle.py": "fab9a8ce231b235e899cedf3b3032c8429b08f42",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7"
+  },
+  "version": 1
+ },
+ "full": false,
+ "key": "bc9e97f0837eb65b64a8f3fe687ab73db01db34e0544e9351beefa6b97dff65c",
+ "recipe": "bench-service-cost-i9",
+ "run_id": "53174084506",
+ "run_url": "https://github.com/lmmx/mibz2/actions/runs/53174084506"
+}
