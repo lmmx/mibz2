@@ -31,3 +31,7 @@ A VM screen is not an i9 qualification. A model improvement is not a decoder spe
 ## Readback for subsequent entries
 
 Use a stable inquiry ID and append dated readbacks rather than replacing the original rationale. Each readback should identify the exact branch/head, baseline, corpus, contract, worker count, model version and forecast; measured wall/CPU/RSS and correctness; whether the observation is VM or physical; outcome (candidate, STOP, LOSS, PASS, shipped); and the next independent action if one is warranted. Record a cross-inquiry dependency only when evidenced. A model price fitting measurement is not held-out validation.
+
+## Readbacks
+
+- [1 January 2027, 12:50 UTC](readback-2027-01-01.md): A1, A2, B2 and the whole-output line stopped, B1 finished without a new i9 price, and two candidates are in review.

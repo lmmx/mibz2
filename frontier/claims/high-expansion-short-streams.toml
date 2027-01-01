@@ -1,0 +1,16 @@
+id = "high-expansion-short-streams"
+title = "Check a high-expansion block's CRC before expanding it, and decode on the calling thread at one worker"
+kind = "build"
+zone = "striated"
+needs = ["shell", "repo-write", "rust"]
+priority = 2
+status = "open"
+owned_paths = ["src/crc.rs", "src/rle.rs", "src/whole.rs", "tests/high_expansion.rs", "research/composition-probes/high-expansion-short-streams/"]
+mechanisms = ["deferred-rle1-run-crc", "one-worker-calling-thread-decode"]
+needs_louis = ""
+question = "Does checking a high-expansion block's CRC from its runs, expanding it straight into the caller's buffer and calling decode at one worker clear the production policy on the i9 with no Wikidata loss beyond noise?"
+why = "0.5.42 loses one-byte and runs cells to other decoders, and its one-worker whole output takes 401.9 ms on the i9 where decode takes 228.3 ms."
+stop_test = "Stop if the unsafe review finds an unmet obligation, if any output, error or error prefix differs from 0.5.42, or if the registered i9 comparison shows a Wikidata wall loss beyond noise or a guard loss outside PERFORMANCE-POLICY section 2. The rule is frozen in the registration before any i9 data."
+done_when = "The candidate is merged under the production policy, or its stop is recorded with the evidence."
+premises = ["docs/journal/2027-01-01-performance-research/readback-2027-01-01.md"]
+links = ["https://github.com/lmmx/mibz2/tree/79728a336b/research/composition-probes/high-expansion-short-streams"]
