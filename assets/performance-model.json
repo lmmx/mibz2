@@ -6,8 +6,8 @@
     "subject": "parallel bzip2 decoder",
     "current_version": "0.5.42",
     "current_ref": "HEAD",
-    "current_commit": "272decc75e261166d70fc02a908b8c4007b56795",
-    "inputs_digest": "2abde75b1fd765a7e5f400f4e3284fd1893d2c9cb58e97d181337c051da1d4d0"
+    "current_commit": "ac99616526260560b4ae7812c21aa25ec25c3fd6",
+    "inputs_digest": "e299b97cb78a84f76d8feaa3b786b0d79b123181f0fa35b8353c7c5c60f82d98"
   },
   "kpis": {
     "forecast_error_i9_cpu_ratio": {
@@ -9278,7 +9278,7 @@
   "provenance": {
     "target_ref": "HEAD",
     "target_version": "0.5.42",
-    "target_commit": "272decc75e261166d70fc02a908b8c4007b56795",
+    "target_commit": "ac99616526260560b4ae7812c21aa25ec25c3fd6",
     "target_fingerprint": "000a2d1df1b772987c0a872ec3ca2392353f4b38911e6c38cde0f0f6a25a8375",
     "cost_map_profile_release": "0.5.35",
     "predictive_account": {
@@ -9689,7 +9689,7 @@
     "missing_coverage": [
       {
         "id": "current_release_unpriced",
-        "scope": "v0.5.42 (272decc7)",
+        "scope": "v0.5.42 (ac996165)",
         "missing_item": "Marginal operation prices for v0.5.42",
         "status": "unpriced",
         "reason": "Legacy cost-map register is v0.5.35 (de62367f); 17 of 17 registered prices are INVALIDATED against HEAD and 0 could not be checked.",
@@ -9741,7 +9741,7 @@
         "id": "head_current",
         "label": "v0.5.42 (HEAD)",
         "date": "2027-01-01",
-        "commit": "272decc7",
+        "commit": "ac996165",
         "status": "unpriced",
         "scope": "Legacy price register against v0.5.42",
         "summary": "17/17 registered prices invalidated, 0 unverifiable; oracle receipt stale. Rebuilding documentation does not recalibrate prices.",
@@ -9833,7 +9833,7 @@
         ]
       }
     ],
-    "rebuild_notice": "Documentation rebuilds reflect archived receipts against v0.5.42 (272decc7); rebuilding the site never recalibrates prices or clears invalidated provenance."
+    "rebuild_notice": "Documentation rebuilds reflect archived receipts against v0.5.42 (ac996165); rebuilding the site never recalibrates prices or clears invalidated provenance."
   },
   "source_lineage": [
     {
