@@ -1,0 +1,47 @@
+{
+ "at": "2027-01-01T17:12:53Z",
+ "commit": "9feb34ee8a17356dfd45e9aa7cffd040873a77e4",
+ "components": {
+  "bench": "10f7bfd04ae2c9d4ace3b7952a4e4fb2460ab759e21ea2f70faceccd5fb99675",
+  "build": {
+   "Cargo.lock": "09a94f160cd9892fe68225b6ff36bb4ca5210f23",
+   "Cargo.toml": "32bd2953a3a3618af8e5de731c18102e1f93fc52",
+   "benches": "a22d2879f0cfe3f20918740caca569929a016947",
+   "build.rs": "absent",
+   "examples": "495b2175f4b2637a331023afa5e735ef23d96297",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7",
+   "src": "204c19de3cbabe06b6171b1cea4661d74cd58903",
+   "tests": "e878c3f7515407c3522e254bcb21622efb8ed018"
+  },
+  "definition": "ac8a1256de239adcbd69fd89056254a640e50532e7caea6308689a3541ebdb61",
+  "entry": "c8001dccc251847ce58b67b863b245e618f59ef92f39c5798979099bba63c68d",
+  "listed": {
+   "frontier/tools": "fe4015fd5172fb3f516c0a4aabbcc16fd3b938ae1cc036638c0e989760dc7271"
+  },
+  "paths": {
+   "README.md": "fe49407ccdf2cb709b837c00e449dbd7a2a65e16",
+   "research/composition-probes/a6b-aos6fp-ship-i9/corpora": "97730a390473362943c1c1c2f7167816e2b960af",
+   "research/composition-probes/middle-workers-open/onebyte.bz2": "edb040ef1ce370c9963f14fcc2750c6c4e541235",
+   "research/composition-probes/sparse-block-open-route": "5cc16d792fc4309c9a0d9b60e6238382f0c29de2",
+   "research/pooled-division/corpora": "6039680a6bfea312b859b63d31c6cc2a6beb6b9e"
+  },
+  "plan": "592cd199a3cb62938e7ccf383b49f382b6a8ae4e",
+  "preamble": "34f331c228ff25d96386de1390862729c6bfc96260ec896e43c5d5b4ac8cf2ab",
+  "queue_rows": "0b1ce1325bb6902dbd827c9f328d17b81d0e06170564ad1df3d59834e5259e3b",
+  "shared": {
+   ".github/workflows/ab-recipe-validation.yml": "f67df270ed8727d4b770df0734b7c709553edac6",
+   "Cargo.lock": "09a94f160cd9892fe68225b6ff36bb4ca5210f23",
+   "Cargo.toml": "32bd2953a3a3618af8e5de731c18102e1f93fc52",
+   "bench/ab_recipe_ci.py": "0edd737e5a8bb76fb0b427737dd98ea7efc63707",
+   "examples/ab.rs": "8b5d0f3f6a7b851877de545658799cf84bfb97cb",
+   "frontier/tools/experiment_lifecycle.py": "fab9a8ce231b235e899cedf3b3032c8429b08f42",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7"
+  },
+  "version": 1
+ },
+ "full": false,
+ "key": "92dd3dc60f65b0945226c5324dbae5a195f24db7e8c65c2e74825566cd7974d0",
+ "recipe": "bench-sparse-open-stream-i9",
+ "run_id": "53165256688",
+ "run_url": "https://github.com/lmmx/mibz2/actions/runs/53165256688"
+}
