@@ -1,0 +1,30 @@
+{
+ "args": "",
+ "attempt": "bench-stream-critpath-i9/20270101T113304Z-3296d63a8804",
+ "batch_seconds": 1200,
+ "batches": 2,
+ "branch": "research/stream-critpath",
+ "budget_seconds": 2400,
+ "cooperative": true,
+ "eta": "2027-01-01T12:05:04Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 1920,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "investigation": "decoder-composition--stream-critpath",
+ "investigation_budget_seconds": 3600,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-stream-critpath-i9-20270101T113252Z.log",
+ "overdue_at": "2027-01-01T12:37:04Z",
+ "overrun_factor": 2,
+ "pin": "3296d63a88043ac4aedf594cb8c2106e698264b1",
+ "purpose": "comparative-development",
+ "recipe": "bench-stream-critpath-i9",
+ "registration": "e66ba1ecf7d2a8f1cb7bf3b612493b2f6a0330fb80de4f1febf6ac706b4352b3",
+ "repo": "lmmx/mibz2",
+ "roles": {
+  "baseline": "d7bb847493d5968cefe5a9c166fd4d39fd197601",
+  "candidate": "3eaa17ed17aa89d7811fdbe40ef11064ca636e23"
+ },
+ "schema": 1,
+ "started_at": "2027-01-01T11:33:04Z"
+}
