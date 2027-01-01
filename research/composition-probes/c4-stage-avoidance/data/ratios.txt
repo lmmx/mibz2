@@ -1,0 +1,24 @@
+Favourable allowance 4.759768 core ms from 137.688597 ms of chase. Limits full, half, quarter 1.034569 1.069138 1.138276
+wikidata D 232 blocks 26367680 visits in each timed sweep
+  R/F 0.90288 [0.75215, 1.08380] median ns/visit 1.3210 / 1.3380
+  A/R 1.68248 [1.54179, 1.83602] median ns/visit 2.2081 / 1.3210
+  M/A 1.40812 [1.25050, 1.58560] median ns/visit 3.1027 / 2.2081
+  M/F 2.13903 [1.79793, 2.54486] median ns/visit 3.1027 / 1.3380
+  Break-even q = 0.03035
+wikidata J 232 blocks 26367680 visits in each timed sweep
+  R/F 1.06051 [0.96279, 1.16814] median ns/visit 1.4453 / 1.3514
+  A/R 1.49759 [1.35983, 1.64931] median ns/visit 2.1109 / 1.4453
+  M/A 1.49770 [1.35088, 1.66048] median ns/visit 3.0788 / 2.1109
+  M/F 2.37866 [2.16361, 2.61509] median ns/visit 3.0788 / 1.3514
+  Break-even q = 0.02507
+wikidata-h06 J 136 blocks 27895792 visits in each timed sweep
+  R/F 0.99879 [0.94198, 1.05903] median ns/visit 1.6715 / 1.6401
+  A/R 1.38853 [1.31209, 1.46942] median ns/visit 2.3160 / 1.6715
+  M/A 1.42567 [1.35514, 1.49988] median ns/visit 3.3256 / 2.3160
+  M/F 1.97720 [1.88053, 2.07884] median ns/visit 3.3256 / 1.6401
+wikidata-h06 D 136 blocks 27895792 visits in each timed sweep
+  R/F 1.08099 [0.95090, 1.22888] median ns/visit 1.7056 / 1.6140
+  A/R 1.34316 [1.20417, 1.49819] median ns/visit 2.4070 / 1.7056
+  M/A 1.31611 [1.26797, 1.36609] median ns/visit 3.1632 / 2.4070
+  M/F 1.91092 [1.83360, 1.99151] median ns/visit 3.1632 / 1.6140
+Fails in both layouts even at quarter share

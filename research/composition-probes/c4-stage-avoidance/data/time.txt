@@ -1,0 +1,6 @@
+wikidata 232 232 input checks passed
+wikidata-h06 136 136 input checks passed
+wikidata D 2027-01-01T13:49:51Z 2027-01-01T13:50:17Z 0
+wikidata J 2027-01-01T13:50:17Z 2027-01-01T13:50:39Z 0
+wikidata-h06 J 2027-01-01T13:50:40Z 2027-01-01T13:51:07Z 0
+wikidata-h06 D 2027-01-01T13:51:07Z 2027-01-01T13:51:31Z 0
