@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Does pattern-gen lose on the i9 because blocks outside the Open walk contend for shared cache or memory, and does a cap on those blocks at once recover #4233's LOSS without losing its Wikidata gain?"
 checkpoint = "claude/project-thread-nrhzje"
 base = "807ccabff3f19c28d77db59e777702cacd2e01f3"
-released = false
+released = true
