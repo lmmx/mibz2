@@ -4,46 +4,111 @@
 
 use super::{ErrorKind, Kernels};
 
+/// Minimum expanded block size (bytes) to trigger high-expansion deferred RLE1 / algebraic CRC.
+pub(crate) const HIGH_EXP_MIN_BYTES: usize = 256 << 10;
+
+/// General structural predicate for high-expansion blocks (independent of input source or name).
+#[inline]
+pub(crate) fn is_high_expansion(raw_len: usize, expanded_len: usize) -> bool {
+    expanded_len > raw_len.saturating_mul(2) && expanded_len >= HIGH_EXP_MIN_BYTES
+}
+
+/// Expansion ceiling above which `unrle_bounded` yields to the algebraic/deferred path.
+#[inline]
+pub(crate) fn high_exp_limit(raw_len: usize) -> usize {
+    raw_len.saturating_mul(2).max(HIGH_EXP_MIN_BYTES)
+}
+
 /// `rle` with its runs undone, appended to `out`. Err if it ends with a run's 4 bytes and
 /// no count: libbzip2 then reads a count past the block's end and refuses the block
 pub fn unrle(rle: &[u8], out: &mut Vec<u8>, k: Kernels) -> Result<(), ErrorKind> {
+    unrle_inner::<false>(rle, out, k, usize::MAX).map(|_| ())
+}
+
+/// Like [`unrle`], but aborts cleanly (truncating `out` back to its starting length and
+/// returning `Ok(false)`) if expanding the block would exceed `max_produced` bytes.
+/// Ordinary blocks that stay within `max_produced` take the exact same hot loop as [`unrle`].
+pub(crate) fn unrle_bounded(
+    rle: &[u8],
+    out: &mut Vec<u8>,
+    k: Kernels,
+    max_produced: usize,
+) -> Result<bool, ErrorKind> {
+    let start = out.len();
+    let ok = unrle_inner::<true>(rle, out, k, max_produced)?;
+    if ok && out.len().saturating_sub(start) > max_produced {
+        out.truncate(start);
+        return Ok(false);
+    }
+    Ok(ok)
+}
+
+#[inline]
+fn unrle_inner<const BOUNDED: bool>(
+    rle: &[u8],
+    out: &mut Vec<u8>,
+    k: Kernels,
+    max_produced: usize,
+) -> Result<bool, ErrorKind> {
     #[cfg(target_arch = "x86_64")]
     {
         if k.avx2 {
             // SAFETY: `k.avx2` is set only when AVX2 was detected (a `Kernels` invariant)
-            return unsafe { unrle_avx2_2load(rle, out) };
+            return unsafe { unrle_avx2_2load::<BOUNDED>(rle, out, max_produced) };
         }
     }
     #[cfg(target_arch = "aarch64")]
     {
         if k.neon {
             // SAFETY: `k.neon` is set only when ARMv8 NEON was detected (a `Kernels` invariant)
-            return unsafe { unrle_neon(rle, out) };
+            return unsafe { unrle_neon::<BOUNDED>(rle, out, max_produced) };
         }
     }
     let _ = k;
-    unrle_scalar(rle, out, 0)
+    let start = out.len();
+    unrle_scalar_inner::<BOUNDED>(rle, out, 0, start, max_produced)
 }
 
 /// From `rle[i..]` (i at a run's start or a literal, never inside a run)
-pub fn unrle_scalar(rle: &[u8], out: &mut Vec<u8>, mut i: usize) -> Result<(), ErrorKind> {
+pub fn unrle_scalar(rle: &[u8], out: &mut Vec<u8>, i: usize) -> Result<(), ErrorKind> {
+    unrle_scalar_inner::<false>(rle, out, i, 0, usize::MAX).map(|_| ())
+}
+
+fn unrle_scalar_inner<const BOUNDED: bool>(
+    rle: &[u8],
+    out: &mut Vec<u8>,
+    mut i: usize,
+    start: usize,
+    max_produced: usize,
+) -> Result<bool, ErrorKind> {
     let n = rle.len();
-    out.reserve(n - i.min(n));
+    if !BOUNDED || (n - i.min(n)) <= max_produced.saturating_sub(out.len().saturating_sub(start)) {
+        out.reserve(n - i.min(n));
+    }
     while i < n {
         let c = rle[i];
         if i + 3 < n && rle[i + 1] == c && rle[i + 2] == c && rle[i + 3] == c {
             let Some(&extra) = rle.get(i + 4) else {
                 return Err(ErrorKind::RunUnfinished);
             };
+            let add = 4 + extra as usize;
+            if BOUNDED && out.len().saturating_sub(start).saturating_add(add) > max_produced {
+                out.truncate(start);
+                return Ok(false);
+            }
             out.extend_from_slice(&[c, c, c, c]);
             out.resize(out.len() + extra as usize, c);
             i += 5;
         } else {
+            if BOUNDED && out.len().saturating_sub(start) >= max_produced {
+                out.truncate(start);
+                return Ok(false);
+            }
             out.push(c);
             i += 1;
         }
     }
-    Ok(())
+    Ok(true)
 }
 
 #[cfg(target_arch = "x86_64")]
@@ -102,9 +167,14 @@ unsafe fn avx2_fill_run(dst: *mut u8, c: u8, run: usize) {
 /// - CPU supports AVX2 and BMI1 (enforced by `Kernels::avx2`).
 #[cfg(target_arch = "x86_64")]
 #[target_feature(enable = "avx2,bmi1")]
-unsafe fn unrle_avx2_2load(rle: &[u8], out: &mut Vec<u8>) -> Result<(), ErrorKind> {
+unsafe fn unrle_avx2_2load<const BOUNDED: bool>(
+    rle: &[u8],
+    out: &mut Vec<u8>,
+    max_produced: usize,
+) -> Result<bool, ErrorKind> {
     use std::arch::x86_64::*;
     let n = rle.len();
+    let start = out.len();
     // The same reservation as the 4-load kernel this replaced: the output never holds a byte
     // more than it did (the worker ledger in `trace.rs` counts `n + 64`). The loop's stores
     // overshoot the committed length by up to 64 bytes, so it keeps `HEAD` bytes spare; when
@@ -114,7 +184,7 @@ unsafe fn unrle_avx2_2load(rle: &[u8], out: &mut Vec<u8>) -> Result<(), ErrorKin
     let p = rle.as_ptr();
     let mut out_ptr = out.as_mut_ptr();
     let mut out_cap = out.capacity();
-    let mut out_len = out.len();
+    let mut out_len = start;
     let mut i = 0usize;
     const HEAD: usize = 384;
     // Ensures `$need` spare bytes at input position `$at` (a clean position: everything
@@ -127,7 +197,13 @@ unsafe fn unrle_avx2_2load(rle: &[u8], out: &mut Vec<u8>) -> Result<(), ErrorKin
         ($need:expr, $at:expr) => {
             if out_cap - out_len < $need {
                 let r = n - $at;
-                if out_len + (r - r / 5) > out_cap {
+                let min_final = out_len + (r - r / 5);
+                if min_final > out_cap {
+                    if BOUNDED && min_final.saturating_sub(start) > max_produced {
+                        out.set_len(out_len);
+                        out.truncate(start);
+                        return Ok(false);
+                    }
                     // SAFETY: `out_ptr[..out_len]` is initialized and `out_len <= out_cap`.
                     let (np, nc) = grow_out(out, out_len, HEAD);
                     out_ptr = np;
@@ -135,7 +211,7 @@ unsafe fn unrle_avx2_2load(rle: &[u8], out: &mut Vec<u8>) -> Result<(), ErrorKin
                 } else {
                     // SAFETY: `out_ptr[..out_len]` is initialized and `out_len <= out_cap`.
                     out.set_len(out_len);
-                    return unrle_scalar(rle, out, $at);
+                    return unrle_scalar_inner::<BOUNDED>(rle, out, $at, start, max_produced);
                 }
             }
         };
@@ -194,6 +270,11 @@ unsafe fn unrle_avx2_2load(rle: &[u8], out: &mut Vec<u8>) -> Result<(), ErrorKin
             let c = *p.add(j);
             let extra = *p.add(j + 4);
             let run = 4 + extra as usize;
+            if BOUNDED && out_len.saturating_sub(start).saturating_add(run) > max_produced {
+                out.set_len(out_len);
+                out.truncate(start);
+                return Ok(false);
+            }
             // SAFETY: `4 <= run <= 259`, and after `out_len += lit` (`lit <= 61`) remaining
             // spare capacity is at least `HEAD - 61 = 323 >= run.max(32)`.
             avx2_fill_run(out_ptr.add(out_len), c, run);
@@ -224,7 +305,7 @@ unsafe fn unrle_avx2_2load(rle: &[u8], out: &mut Vec<u8>) -> Result<(), ErrorKin
     }
     // SAFETY: `out_ptr[..out_len]` is initialized and `out_len <= out_cap`.
     out.set_len(out_len);
-    unrle_scalar(rle, out, i)
+    unrle_scalar_inner::<BOUNDED>(rle, out, i, start, max_produced)
 }
 
 /// ARMv8 NEON counterpart of `unrle_avx2_2load` (same output, same `n + 64` reservation;
@@ -238,9 +319,14 @@ unsafe fn unrle_avx2_2load(rle: &[u8], out: &mut Vec<u8>) -> Result<(), ErrorKin
 /// ARMv8 NEON must be available.
 #[cfg(target_arch = "aarch64")]
 #[target_feature(enable = "neon")]
-unsafe fn unrle_neon(rle: &[u8], out: &mut Vec<u8>) -> Result<(), ErrorKind> {
+unsafe fn unrle_neon<const BOUNDED: bool>(
+    rle: &[u8],
+    out: &mut Vec<u8>,
+    max_produced: usize,
+) -> Result<bool, ErrorKind> {
     use std::arch::aarch64::*;
     let n = rle.len();
+    let start = out.len();
     out.reserve(n + 64);
     let p = rle.as_ptr();
     let mut i = 0;
@@ -278,11 +364,17 @@ unsafe fn unrle_neon(rle: &[u8], out: &mut Vec<u8>) -> Result<(), ErrorKind> {
         let p0123 = vpaddq_u8(p01, p23);
         let m = vgetq_lane_u64::<0>(vreinterpretq_u64_u8(vpaddq_u8(p0123, p0123)));
         let j = i + m.trailing_zeros() as usize;
-        out.extend_from_slice(&rle[i..j]);
+        let lit = j - i;
         let c = rle[j];
         let Some(&extra) = rle.get(j + 4) else {
             return Err(ErrorKind::RunUnfinished);
         };
+        let run = 4 + extra as usize;
+        if BOUNDED && out.len().saturating_sub(start).saturating_add(lit + run) > max_produced {
+            out.truncate(start);
+            return Ok(false);
+        }
+        out.extend_from_slice(&rle[i..j]);
         out.extend_from_slice(&[c, c, c, c]);
         out.resize(out.len() + extra as usize, c);
         i = j + 5;
@@ -310,16 +402,22 @@ unsafe fn unrle_neon(rle: &[u8], out: &mut Vec<u8>) -> Result<(), ErrorKind> {
         let p2 = vpaddq_u8(p1, p1);
         let m = vgetq_lane_u16::<0>(vreinterpretq_u16_u8(vpaddq_u8(p2, p2)));
         let j = i + m.trailing_zeros() as usize;
-        out.extend_from_slice(&rle[i..j]);
+        let lit = j - i;
         let c = rle[j];
         let Some(&extra) = rle.get(j + 4) else {
             return Err(ErrorKind::RunUnfinished);
         };
+        let run = 4 + extra as usize;
+        if BOUNDED && out.len().saturating_sub(start).saturating_add(lit + run) > max_produced {
+            out.truncate(start);
+            return Ok(false);
+        }
+        out.extend_from_slice(&rle[i..j]);
         out.extend_from_slice(&[c, c, c, c]);
         out.resize(out.len() + extra as usize, c);
         i = j + 5;
     }
-    unrle_scalar(rle, out, i)
+    unrle_scalar_inner::<BOUNDED>(rle, out, i, start, max_produced)
 }
 
 /// A run in a block's inverted bytes, as `unrle` reads them: its first byte's offset, the
@@ -346,6 +444,15 @@ const TILE: usize = 64 << 10;
 /// run the output's end is at most the input's next byte (the prefix's growth is at most
 /// `shift`), so no byte is written before it is read, and the bytes below the output's end
 /// are final.
+#[cfg_attr(
+    not(any(
+        test,
+        feature = "mtf-fold",
+        feature = "split-flatq",
+        feature = "ideal-rle1"
+    )),
+    allow(dead_code)
+)]
 pub(crate) fn unrle_in_place(
     buf: &mut Vec<u8>,
     runs: &mut Vec<Run>,
@@ -378,6 +485,23 @@ pub(crate) fn unrle_in_place(
         return Ok(super::crc::crc32(buf, k));
     }
     let first = first as usize;
+    unrle_in_place_after_runs(buf, runs, k, n, first, shift, len)
+}
+
+pub(crate) enum InPlaceRle {
+    Done(u32),
+    Deferred { expanded_len: usize, crc: u32 },
+}
+
+fn unrle_in_place_after_runs(
+    buf: &mut Vec<u8>,
+    runs: &[Run],
+    k: Kernels,
+    n: usize,
+    first: usize,
+    shift: usize,
+    len: usize,
+) -> Result<u32, ErrorKind> {
     if shift > 0 {
         buf.reserve_exact(shift);
         buf.resize(n + shift, 0);
@@ -413,6 +537,46 @@ pub(crate) fn unrle_in_place(
     buf.truncate(len);
     s = super::crc::update_with(s, &buf[at..], k);
     Ok(!s)
+}
+
+/// Like [`unrle_in_place`], but leaves high-expansion blocks compact (`runs` populated and
+/// `buf` untouched) with their algebraic CRC verified so consumers can stream RLE1 directly.
+pub(crate) fn unrle_in_place_or_defer(
+    buf: &mut Vec<u8>,
+    runs: &mut Vec<Run>,
+    stage: &mut Vec<u8>,
+    k: Kernels,
+) -> Result<InPlaceRle, ErrorKind> {
+    let n = buf.len();
+    if n > u32::MAX as usize {
+        std::mem::swap(buf, stage);
+        buf.clear();
+        unrle(stage, buf, k)?;
+        return Ok(InPlaceRle::Done(super::crc::crc32(buf, k)));
+    }
+    find_runs(buf, runs, k)?;
+    let Some(&(first, _, _)) = runs.first() else {
+        return Ok(InPlaceRle::Done(super::crc::crc32(buf, k)));
+    };
+    let (mut grown, mut shift) = (0isize, 0isize);
+    for &(_, _, extra) in runs.iter() {
+        grown += extra as isize - 1;
+        shift = shift.max(grown);
+    }
+    let (shift, len) = (shift as usize, (n as isize + grown) as usize);
+    if is_high_expansion(n, len) {
+        let (expanded_len, crc) = crc_and_len_from_runs(buf, runs, k);
+        debug_assert_eq!(expanded_len, len);
+        return Ok(InPlaceRle::Deferred { expanded_len, crc });
+    }
+    if shift > n {
+        std::mem::swap(buf, stage);
+        buf.clear();
+        unrle(stage, buf, k)?;
+        return Ok(InPlaceRle::Done(super::crc::crc32(buf, k)));
+    }
+    let first = first as usize;
+    unrle_in_place_after_runs(buf, runs, k, n, first, shift, len).map(InPlaceRle::Done)
 }
 
 /// The length of `unrle`'s output for
@@ -485,6 +649,295 @@ impl<'a> Expand<'a> {
             self.r += 1;
         }
         true
+    }
+}
+
+/// Computes the exact expanded length and CRC-32/BZIP2 of `rle` from its parsed `runs`
+/// without allocating or writing the expanded output. Consecutive adjacent runs of the
+/// same byte are coalesced into a single algebraic `crc::update_repeat` call.
+pub(crate) fn crc_and_len_from_runs(rle: &[u8], runs: &[Run], k: Kernels) -> (usize, u32) {
+    let mut s = !0u32;
+    let mut src = 0usize;
+    let mut total = 0usize;
+    let mut r = 0usize;
+    while r < runs.len() {
+        let (j, c, extra) = runs[r];
+        let j = j as usize;
+        if j > src {
+            let lit = &rle[src..j];
+            s = super::crc::update_with(s, lit, k);
+            total += lit.len();
+        }
+        let mut run_len = 4 + extra as usize;
+        let mut end = j + 5;
+        r += 1;
+        while r < runs.len() {
+            let (nj, nc, nextra) = runs[r];
+            if nj as usize == end && nc == c {
+                run_len += 4 + nextra as usize;
+                end += 5;
+                r += 1;
+            } else {
+                break;
+            }
+        }
+        s = super::crc::update_repeat_with(s, c, run_len, k);
+        total += run_len;
+        src = end;
+    }
+    if src < rle.len() {
+        let lit = &rle[src..];
+        s = super::crc::update_with(s, lit, k);
+        total += lit.len();
+    }
+    (total, !s)
+}
+
+/// Finds all RLE1 runs in `rle` (verifying no `RunUnfinished`) and computes the exact
+/// expanded length and CRC-32/BZIP2 without materializing the expanded output.
+pub(crate) fn plan_and_crc(
+    rle: &[u8],
+    runs: &mut Vec<Run>,
+    k: Kernels,
+) -> Result<(usize, u32), ErrorKind> {
+    if rle.len() > u32::MAX as usize {
+        return Err(ErrorKind::Internal("block longer than a run offset".into()));
+    }
+    find_runs(rle, runs, k)?;
+    Ok(crc_and_len_from_runs(rle, runs, k))
+}
+
+/// Expands `rle` using pre-parsed `runs` into `out` with a single `reserve(expanded_len)`,
+/// coalescing consecutive adjacent same-byte runs into single `resize(..., c)` fills (`memset`).
+pub(crate) fn expand_all_into(rle: &[u8], runs: &[Run], out: &mut Vec<u8>, expanded_len: usize) {
+    out.reserve(expanded_len);
+    let mut src = 0usize;
+    let mut r = 0usize;
+    while r < runs.len() {
+        let (j, c, extra) = runs[r];
+        let j = j as usize;
+        if j > src {
+            out.extend_from_slice(&rle[src..j]);
+        }
+        let mut run_len = 4 + extra as usize;
+        let mut end = j + 5;
+        r += 1;
+        while r < runs.len() {
+            let (nj, nc, nextra) = runs[r];
+            if nj as usize == end && nc == c {
+                run_len += 4 + nextra as usize;
+                end += 5;
+                r += 1;
+            } else {
+                break;
+            }
+        }
+        out.resize(out.len() + run_len, c);
+        src = end;
+    }
+    if src < rle.len() {
+        out.extend_from_slice(&rle[src..]);
+    }
+}
+
+/// A verified high-expansion block kept in compact unexpanded form (`<= 900 KiB`) until
+/// the consumer pulls its bytes. `RunUnfinished` and `BlockCrc` have already been verified.
+#[cfg_attr(test, derive(Clone, Debug, PartialEq, Eq))]
+pub(crate) struct DeferredRle {
+    rle: Vec<u8>,
+    runs: Vec<Run>,
+    expanded_len: usize,
+    delivered: usize,
+    src: usize,
+    r: usize,
+    fill: u8,
+    left: usize,
+}
+
+impl DeferredRle {
+    pub(crate) fn new(rle: Vec<u8>, runs: Vec<Run>, expanded_len: usize) -> Self {
+        Self {
+            rle,
+            runs,
+            expanded_len,
+            delivered: 0,
+            src: 0,
+            r: 0,
+            fill: 0,
+            left: 0,
+        }
+    }
+
+    #[inline]
+    pub(crate) fn remaining(&self) -> usize {
+        self.expanded_len.saturating_sub(self.delivered)
+    }
+
+    #[inline]
+    pub(crate) fn is_finished(&self) -> bool {
+        self.delivered >= self.expanded_len
+    }
+
+    #[inline]
+    pub(crate) fn mem_bytes(&self) -> usize {
+        self.rle
+            .len()
+            .saturating_add(self.runs.len().saturating_mul(std::mem::size_of::<Run>()))
+    }
+
+    /// Expands as many bytes as fit into `dst`, coalescing adjacent same-byte runs into
+    /// a single `fill` (`memset`), and returns the number of bytes written.
+    pub(crate) fn expand_into_slice(&mut self, dst: &mut [u8]) -> usize {
+        let mut d = 0usize;
+        while d < dst.len() {
+            if self.left > 0 {
+                let m = self.left.min(dst.len() - d);
+                dst[d..d + m].fill(self.fill);
+                d += m;
+                self.left -= m;
+                continue;
+            }
+            let next = self
+                .runs
+                .get(self.r)
+                .map_or(self.rle.len(), |&(j, _, _)| j as usize);
+            if self.src < next {
+                let m = (next - self.src).min(dst.len() - d);
+                dst[d..d + m].copy_from_slice(&self.rle[self.src..self.src + m]);
+                d += m;
+                self.src += m;
+                continue;
+            }
+            let Some(&(j, c, extra)) = self.runs.get(self.r) else {
+                break;
+            };
+            let mut run_len = 4 + extra as usize;
+            let mut end = j as usize + 5;
+            self.r += 1;
+            while self.r < self.runs.len() {
+                let (nj, nc, nextra) = self.runs[self.r];
+                if nj as usize == end && nc == c {
+                    run_len += 4 + nextra as usize;
+                    end += 5;
+                    self.r += 1;
+                } else {
+                    break;
+                }
+            }
+            self.fill = c;
+            self.left = run_len;
+            self.src = end;
+        }
+        self.delivered += d;
+        d
+    }
+
+    /// Safe direct expansion into uninitialized spare capacity (for `whole::assemble`),
+    /// returning the exact number of initialized bytes written from the start of `dst`.
+    pub(crate) fn expand_into_uninit(&mut self, dst: &mut [std::mem::MaybeUninit<u8>]) -> usize {
+        use std::mem::MaybeUninit;
+        let mut d = 0usize;
+        while d < dst.len() {
+            if self.left > 0 {
+                let m = self.left.min(dst.len() - d);
+                dst[d..d + m].fill(MaybeUninit::new(self.fill));
+                d += m;
+                self.left -= m;
+                continue;
+            }
+            let next = self
+                .runs
+                .get(self.r)
+                .map_or(self.rle.len(), |&(j, _, _)| j as usize);
+            if self.src < next {
+                let m = (next - self.src).min(dst.len() - d);
+                for (slot, &b) in dst[d..d + m]
+                    .iter_mut()
+                    .zip(&self.rle[self.src..self.src + m])
+                {
+                    *slot = MaybeUninit::new(b);
+                }
+                d += m;
+                self.src += m;
+                continue;
+            }
+            let Some(&(j, c, extra)) = self.runs.get(self.r) else {
+                break;
+            };
+            let mut run_len = 4 + extra as usize;
+            let mut end = j as usize + 5;
+            self.r += 1;
+            while self.r < self.runs.len() {
+                let (nj, nc, nextra) = self.runs[self.r];
+                if nj as usize == end && nc == c {
+                    run_len += 4 + nextra as usize;
+                    end += 5;
+                    self.r += 1;
+                } else {
+                    break;
+                }
+            }
+            self.fill = c;
+            self.left = run_len;
+            self.src = end;
+        }
+        self.delivered += d;
+        d
+    }
+
+    /// Expands all remaining bytes into `out` with a single exact `reserve`.
+    pub(crate) fn expand_rest_into(&mut self, out: &mut Vec<u8>) {
+        let rem = self.remaining();
+        if rem == 0 {
+            return;
+        }
+        out.reserve(rem);
+        if self.left > 0 {
+            out.resize(out.len() + self.left, self.fill);
+            self.delivered += self.left;
+            self.left = 0;
+        }
+        while self.r < self.runs.len() {
+            let (j, c, extra) = self.runs[self.r];
+            let j = j as usize;
+            if j > self.src {
+                let lit = &self.rle[self.src..j];
+                out.extend_from_slice(lit);
+                self.delivered += lit.len();
+            }
+            let mut run_len = 4 + extra as usize;
+            let mut end = j + 5;
+            self.r += 1;
+            while self.r < self.runs.len() {
+                let (nj, nc, nextra) = self.runs[self.r];
+                if nj as usize == end && nc == c {
+                    run_len += 4 + nextra as usize;
+                    end += 5;
+                    self.r += 1;
+                } else {
+                    break;
+                }
+            }
+            out.resize(out.len() + run_len, c);
+            self.delivered += run_len;
+            self.src = end;
+        }
+        if self.src < self.rle.len() {
+            let lit = &self.rle[self.src..];
+            out.extend_from_slice(lit);
+            self.delivered += lit.len();
+            self.src = self.rle.len();
+        }
+    }
+
+    /// Reclaims the compact unexpanded buffer and parsed runs vec for reuse.
+    pub(crate) fn into_parts(self) -> (Vec<u8>, Vec<Run>) {
+        (self.rle, self.runs)
+    }
+
+    /// Reclaims the compact unexpanded buffer for reuse.
+    pub(crate) fn into_rle(self) -> Vec<u8> {
+        self.rle
     }
 }
 
@@ -738,6 +1191,104 @@ mod tests {
                 Err(e) => assert_eq!(got, Err(e), "len {} {k:?}", rle.len()),
             }
         }
+    }
+
+    /// The bounded, planned and deferred expansions against the plain one: every limit, every
+    /// destination size, runs of one byte end to end, and an unfinished last run. Under Miri it
+    /// checks that `expand_into_uninit` initialises the prefix `whole::assemble_output` relies on.
+    #[test]
+    fn miri_high_expansion_paths_match_plain() {
+        let k = Kernels::detect();
+        let mut x = 7u64;
+        let mut rnd = |m: u64| {
+            x ^= x << 13;
+            x ^= x >> 7;
+            x ^= x << 17;
+            x % m
+        };
+        for case in 0..14u64 {
+            let mut v = Vec::new();
+            for _ in 0..(1 + rnd(40)) {
+                let c = rnd(3) as u8 + 65;
+                if rnd(3) > 0 {
+                    v.extend([c, c, c, c, [0, 1, 255, 200][rnd(4) as usize]]);
+                } else {
+                    v.push(c + 9);
+                    v.push(c);
+                    v.push(c + 12);
+                }
+            }
+            if case % 5 == 4 {
+                v.extend([90, 90, 90, 90]);
+            }
+            let mut want = Vec::new();
+            let w = unrle(&v, &mut want, Kernels::scalar());
+            let mut runs = Vec::new();
+            let got = plan_and_crc(&v, &mut runs, k);
+            assert_eq!(w.is_err(), got.is_err(), "case {case}");
+            for lim in [
+                0,
+                1,
+                v.len(),
+                want.len().saturating_sub(1),
+                want.len(),
+                want.len() + 1,
+            ] {
+                let mut o = vec![1u8, 2, 3];
+                let r = unrle_bounded(&v, &mut o, k, lim);
+                match r {
+                    Ok(true) => {
+                        assert!(w.is_ok() && want.len() <= lim);
+                        assert_eq!(&o[3..], &want[..]);
+                    }
+                    Ok(false) => {
+                        assert_eq!(o, [1, 2, 3]);
+                    }
+                    Err(_) => assert!(w.is_err()),
+                }
+            }
+            let Ok((len, crc)) = got else { continue };
+            assert_eq!(
+                (len, crc),
+                (want.len(), crate::crc::crc32(&want, Kernels::scalar()))
+            );
+            for step in [1usize, 7, 300, 5000] {
+                let mut d = DeferredRle::new(v.clone(), runs.clone(), len);
+                let mut o: Vec<u8> = Vec::with_capacity(len + 9);
+                let mut odd = false;
+                while !d.is_finished() {
+                    odd = !odd;
+                    if odd {
+                        let at = o.len();
+                        let spare = o.spare_capacity_mut();
+                        let m = step.min(spare.len());
+                        let n = d.expand_into_uninit(&mut spare[..m]);
+                        // SAFETY: `expand_into_uninit` initialised the first `n` bytes of the spare capacity.
+                        unsafe { o.set_len(at + n) };
+                    } else {
+                        let mut b = vec![0u8; step];
+                        let n = d.expand_into_slice(&mut b);
+                        o.extend_from_slice(&b[..n]);
+                    }
+                    if o.len() > len / 2 && step == 7 {
+                        d.expand_rest_into(&mut o);
+                    }
+                }
+                assert_eq!(o, want, "case {case} step {step}");
+            }
+        }
+    }
+
+    /// The size rule: more than twice the inverted length, and at least 256 KiB
+    #[test]
+    fn high_expansion_starts_past_twice_the_block() {
+        let n = HIGH_EXP_MIN_BYTES;
+        assert!(!is_high_expansion(n, 2 * n));
+        assert!(is_high_expansion(n, 2 * n + 1));
+        assert!(!is_high_expansion(10, HIGH_EXP_MIN_BYTES - 1));
+        assert!(is_high_expansion(10, HIGH_EXP_MIN_BYTES));
+        assert_eq!(high_exp_limit(n), 2 * n);
+        assert_eq!(high_exp_limit(10), HIGH_EXP_MIN_BYTES);
     }
 
     /// Runs at the start, at the end, back to back, of counts 0 (the block shrinks), 1 (the

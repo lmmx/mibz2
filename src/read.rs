@@ -5,7 +5,10 @@
 use crate::block::SymBuf;
 use crate::parallel::{Plan, SLOTS_PER_THREAD};
 use crate::stream::{CompactEvent, Scanner, SliceSource, Source};
-use crate::{decode_routed_block_compact, Error, ErrorKind, Kernels, Scratch, StreamDecoder};
+use crate::{
+    decode_routed_block_compact, decode_routed_block_compact_or_defer, Error, ErrorKind, Kernels,
+    Scratch, SeqBlock, StreamDecoder,
+};
 use std::io::{self, BufRead, Read};
 use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
@@ -113,6 +116,9 @@ impl PoolRead {
     }
 }
 
+/// Chunk size for lending deferred high-expansion blocks through `BufRead::fill_buf`.
+const DEFERRED_CHUNK: usize = 256 << 10;
+
 struct Seq<R> {
     scanner: Scanner<ReadSource<R>>,
     kernels: Kernels,
@@ -120,6 +126,7 @@ struct Seq<R> {
     syms: SymBuf,
     out: Vec<u8>,
     at: usize,
+    deferred: Option<(crate::rle::DeferredRle, bool)>,
     done: bool,
     failed: Option<Error>,
 }
@@ -131,6 +138,7 @@ struct Par {
     /// the block `fill_buf` lends (`StreamDecoder::read_block`), and how much of it is read
     cur: Vec<u8>,
     at: usize,
+    deferred: Option<crate::rle::DeferredRle>,
 }
 
 impl<R: Read> BzReader<R> {
@@ -157,6 +165,7 @@ impl<R: Read> BzReader<R> {
                 syms: SymBuf::default(),
                 out: Vec::new(),
                 at: 0,
+                deferred: None,
                 done: false,
                 failed: None,
             })),
@@ -395,6 +404,7 @@ impl<R: Read + Send + 'static> BzReader<R> {
                 read_error,
                 cur: Vec::new(),
                 at: 0,
+                deferred: None,
             }),
         }
     }
@@ -439,6 +449,18 @@ impl<R: Read> Read for BzReader<R> {
                     let n = buf.len().min(p.cur.len() - p.at);
                     buf[..n].copy_from_slice(&p.cur[p.at..p.at + n]);
                     p.at += n;
+                    return Ok(n);
+                }
+                if let Some(d) = &mut p.deferred {
+                    if buf.is_empty() {
+                        return Ok(0);
+                    }
+                    let n = d.expand_into_slice(buf);
+                    if d.is_finished() {
+                        if let Some(done) = p.deferred.take() {
+                            p.dec.recycle(done.into_rle());
+                        }
+                    }
                     return Ok(n);
                 }
                 p.dec.read(buf).map_err(|e| p.error(e))
@@ -509,12 +531,33 @@ impl<R: Read> BufRead for BzReader<R> {
                 Ok(&s.out[s.at..])
             }
             Inner::Par(p) => {
-                if p.at >= p.cur.len() {
-                    let spent = std::mem::take(&mut p.cur);
+                while p.at >= p.cur.len() {
                     p.at = 0;
-                    match p.dec.read_block(spent) {
-                        Ok(Some(v)) => p.cur = v,
-                        Ok(None) => {}
+                    if let Some(d) = &mut p.deferred {
+                        let chunk = d.remaining().min(DEFERRED_CHUNK);
+                        p.cur.resize(chunk, 0);
+                        let n = d.expand_into_slice(&mut p.cur[..chunk]);
+                        p.cur.truncate(n);
+                        if d.is_finished() {
+                            if let Some(done) = p.deferred.take() {
+                                p.dec.recycle(done.into_rle());
+                            }
+                        }
+                        if n > 0 {
+                            break;
+                        }
+                        continue;
+                    }
+                    let spent = std::mem::take(&mut p.cur);
+                    match p.dec.read_block_output(spent) {
+                        Ok(Some(crate::BlockOutput::Expanded(v))) => {
+                            p.cur = v;
+                            break;
+                        }
+                        Ok(Some(crate::BlockOutput::Deferred(d))) => {
+                            p.deferred = Some(d);
+                        }
+                        Ok(None) => break,
                         Err(e) => return Err(p.error(e)),
                     }
                 }
@@ -547,10 +590,14 @@ impl Par {
             }
         }
         self.at = 0;
+        if let Some(mut d) = self.deferred.take() {
+            d.expand_rest_into(buf);
+            self.dec.recycle(d.into_rle());
+        }
         let mut spent = std::mem::take(&mut self.cur);
         loop {
-            match self.dec.read_block(spent) {
-                Ok(Some(v)) => {
+            match self.dec.read_block_output(spent) {
+                Ok(Some(crate::BlockOutput::Expanded(v))) => {
                     if buf.is_empty() && buf.capacity() == 0 {
                         *buf = v;
                         spent = Vec::new();
@@ -558,6 +605,10 @@ impl Par {
                         buf.extend_from_slice(&v);
                         spent = v;
                     }
+                }
+                Ok(Some(crate::BlockOutput::Deferred(mut d))) => {
+                    d.expand_rest_into(buf);
+                    spent = d.into_rle();
                 }
                 Ok(None) => return Ok(buf.len() - start),
                 Err(e) => return Err(self.error(e)),
@@ -580,6 +631,16 @@ impl Par {
 }
 
 impl<R: Read> Seq<R> {
+    fn reclaim_deferred(&mut self, d: crate::rle::DeferredRle, from_rle: bool) {
+        let (buf, runs) = d.into_parts();
+        if from_rle {
+            self.scratch.rle = buf;
+        } else {
+            self.scratch.ll = buf;
+        }
+        self.scratch.rle_runs = runs;
+    }
+
     fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
         if let Some(e) = &self.failed {
             return Err(e.clone().into());
@@ -587,11 +648,31 @@ impl<R: Read> Seq<R> {
         if buf.is_empty() {
             return Ok(0);
         }
-        self.fill()?;
-        let n = buf.len().min(self.out.len() - self.at);
-        buf[..n].copy_from_slice(&self.out[self.at..self.at + n]);
-        self.at += n;
-        Ok(n)
+        loop {
+            if self.at < self.out.len() {
+                let n = buf.len().min(self.out.len() - self.at);
+                buf[..n].copy_from_slice(&self.out[self.at..self.at + n]);
+                self.at += n;
+                return Ok(n);
+            }
+            if let Some((d, from_rle)) = &mut self.deferred {
+                let n = d.expand_into_slice(buf);
+                if d.is_finished() {
+                    let from_rle = *from_rle;
+                    if let Some((done, _)) = self.deferred.take() {
+                        self.reclaim_deferred(done, from_rle);
+                    }
+                }
+                if n > 0 {
+                    return Ok(n);
+                }
+                continue;
+            }
+            if self.done {
+                return Ok(0);
+            }
+            self.fill_next_block()?;
+        }
     }
 
     /// Decode every remaining block directly into `buf`, eliminating both
@@ -605,6 +686,10 @@ impl<R: Read> Seq<R> {
             buf.extend_from_slice(&self.out[self.at..]);
             self.out.clear();
             self.at = 0;
+        }
+        if let Some((mut d, from_rle)) = self.deferred.take() {
+            d.expand_rest_into(buf);
+            self.reclaim_deferred(d, from_rle);
         }
         while !self.done {
             match self.scanner.next_compact(std::mem::take(&mut self.syms)) {
@@ -642,13 +727,13 @@ impl<R: Read> Seq<R> {
         Ok(buf.len() - start)
     }
 
-    /// Decode until a block's bytes are unread (`out[at..]`), or the end, or the error
-    fn fill(&mut self) -> io::Result<()> {
+    /// Decode the next block into `self.out` or `self.deferred` (for `read`).
+    fn fill_next_block(&mut self) -> io::Result<()> {
         loop {
             if let Some(e) = &self.failed {
                 return Err(e.clone().into());
             }
-            if self.at < self.out.len() || self.done {
+            if self.at < self.out.len() || self.deferred.is_some() || self.done {
                 return Ok(());
             }
             self.out.clear();
@@ -660,17 +745,23 @@ impl<R: Read> Seq<R> {
                     symbols,
                     ..
                 }) => {
-                    if let Err(kind) = decode_routed_block_compact(
+                    match decode_routed_block_compact_or_defer(
                         &symbols,
                         self.kernels,
                         &mut self.scratch,
                         &mut self.out,
                     ) {
-                        self.failed = Some(Error {
-                            kind,
-                            block: Some(index),
-                            bit: Some(bit),
-                        });
+                        Ok(SeqBlock::Appended) => {}
+                        Ok(SeqBlock::Deferred(d, from_rle)) => {
+                            self.deferred = Some((d, from_rle));
+                        }
+                        Err(kind) => {
+                            self.failed = Some(Error {
+                                kind,
+                                block: Some(index),
+                                bit: Some(bit),
+                            });
+                        }
                     }
                     self.syms = symbols.syms;
                 }
@@ -682,6 +773,38 @@ impl<R: Read> Seq<R> {
                     self.failed = Some(e);
                 }
             }
+        }
+    }
+
+    /// Decode until a block's bytes are unread (`out[at..]`), or the end, or the error
+    /// (for `BufRead::fill_buf`, expanding deferred blocks in bounded `DEFERRED_CHUNK` pieces).
+    fn fill(&mut self) -> io::Result<()> {
+        loop {
+            if let Some(e) = &self.failed {
+                return Err(e.clone().into());
+            }
+            if self.at < self.out.len() || self.done {
+                return Ok(());
+            }
+            self.out.clear();
+            self.at = 0;
+            if let Some((d, from_rle)) = &mut self.deferred {
+                let chunk = d.remaining().min(DEFERRED_CHUNK);
+                self.out.resize(chunk, 0);
+                let n = d.expand_into_slice(&mut self.out[..chunk]);
+                self.out.truncate(n);
+                if d.is_finished() {
+                    let from_rle = *from_rle;
+                    if let Some((done, _)) = self.deferred.take() {
+                        self.reclaim_deferred(done, from_rle);
+                    }
+                }
+                if n > 0 {
+                    return Ok(());
+                }
+                continue;
+            }
+            self.fill_next_block()?;
         }
     }
 }
