@@ -1,0 +1,32 @@
+Remaining allocated short 19.404421, rank 38.703447, edits 9.810131, LONG 61.954145 core ms.
+Favourable room 0.227875 cy/row, 1.231047 cy/crossing, 16.327529 cy/family, 0.535856 cy/representative step, all alternatives.
+One extra read and write of ordinary 32-bit slots alone would move 687597792 bytes, requiring 28.608 B/cycle if charged to this room.
+D M/F 2.1390 [1.7979, 2.5449] larger in 3397 of 3712. Median paired block 2.1937.
+D low q=.25 implies H ceiling at 4 cyc 16188496. At share limit effective matched cost 0.2856 cy/visit.
+D central q=.25 implies H ceiling at 4 cyc 1365927. At share limit effective matched cost 0.2001 cy/visit.
+D A/F 1.5191 [1.2525, 1.8424] larger in 3265 of 3712. Median paired block 1.5744.
+J M/F 2.3787 [2.1636, 2.6151] larger in 3389 of 3712. Median paired block 2.1875.
+J low q=.25 implies H ceiling at 4 cyc 297897. At share limit effective matched cost 0.1958 cy/visit.
+J central q=.25 implies H ceiling at 4 cyc -9047045. At share limit effective matched cost 0.1653 cy/visit.
+J A/F 1.5882 [1.4672, 1.7192] larger in 3239 of 3712. Median paired block 1.5722.
+planning_free_thick_steps                      241.232 saved,   +0.860 to target
+planning_free_rank_edit                        218.685 saved,  -21.687 to target
+planning_free_remaining_short                  189.576 saved,  -50.796 to target
+planning_free_rank_edit_remaining_short        238.089 saved,   -2.282 to target
+planning_free_LONG                             232.125 saved,   -8.246 to target
+D_MF_low_quarter                               217.665 saved,  -22.707 to target
+D_MF_low_quarter_free_H                        253.195 saved,  +12.824 to target
+D_MF_low_quarter_free_remaining_short          237.069 saved,   -3.302 to target
+D_MF_central_quarter                           205.923 saved,  -34.448 to target
+D_MF_central_quarter_free_H                    241.454 saved,   +1.082 to target
+D_MF_central_quarter_free_remaining_short      225.328 saved,  -15.044 to target
+D_AF_low_quarter                               236.440 saved,   -3.931 to target
+D_AF_central_quarter                           227.264 saved,  -13.108 to target
+J_MF_low_quarter                               205.077 saved,  -35.294 to target
+J_MF_low_quarter_free_H                        240.608 saved,   +0.236 to target
+J_MF_low_quarter_free_remaining_short          224.482 saved,  -15.890 to target
+J_MF_central_quarter                           197.675 saved,  -42.697 to target
+J_MF_central_quarter_free_H                    233.205 saved,   -7.167 to target
+J_MF_central_quarter_free_remaining_short      217.079 saved,  -23.292 to target
+J_AF_low_quarter                               229.049 saved,  -11.322 to target
+J_AF_central_quarter                           224.884 saved,  -15.488 to target

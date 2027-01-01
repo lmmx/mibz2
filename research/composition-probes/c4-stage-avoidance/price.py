@@ -21,6 +21,7 @@ LONG_MS = 8.685 * 5.3 / FREQ
 
 
 def user(stage):
+    """Read a calibrated user-mode stage cost in core milliseconds."""
     d = CAL["stages"][stage]
     return d["cpu_ms"] - d["kernel_ms"]
 
@@ -31,6 +32,7 @@ CASES = ("separate", "moved", "cap20", "cap19")
 
 
 def save(path, rows):
+    """Write a portable table with fixed rounding for calculated fields."""
     with path.open("w") as f:
         write = csv.DictWriter(f, fieldnames=list(rows[0]), delimiter="\t", lineterminator="\n")
         write.writeheader()
@@ -39,6 +41,7 @@ def save(path, rows):
 
 
 def geometry(name):
+    """Load the verified D-layout quantities indexed by block position."""
     return {
         int(r["place"]): {
             k: int(v) for k, v in r.items() if k not in ("case", "layout", "family_sha256")
@@ -49,6 +52,7 @@ def geometry(name):
 
 
 def eligible(x, case):
+    """Apply the representation caps before assigning any savings."""
     if case == "cap20":
         return x["pairs"] <= 3839
     if case == "cap19":
@@ -58,6 +62,7 @@ def eligible(x, case):
 
 
 def counts(x, case):
+    """List operation counts in the order used by the price matrix."""
     return (
         x["m"] + x["crossings"] * (case == "separate"),
         x["strips"],
@@ -69,15 +74,18 @@ def counts(x, case):
 
 
 def cost(x, case, values):
+    """Split new service into pre-claim, chase and finish phases in core ms."""
     v, u, g, k, m, h = [charge * n for charge, n in zip(values, counts(x, case), strict=True)]
     return (u + g + k + h) / FREQ, v / FREQ, m / FREQ
 
 
 def sums(g):
+    """Add the count columns across a group of blocks."""
     return {k: sum(x[k] for x in g.values()) for k in next(iter(g.values()))}
 
 
 def metrics(rows):
+    """Compute aggregate work, maxima, table footprints and cap declines."""
     ans = []
     for name, g in rows.items():
         total = sums(g)
@@ -108,6 +116,7 @@ def metrics(rows):
 
 
 def scalar(g):
+    """Reprice the original hypotheses with exact measured counts."""
     # The fixed long reserve uses edited C4 counts, not the pre-edit geometry.
     # Read the count from the frozen C4 receipt reproduced in replay.py.
     post_longs = int((D / "post-long.txt").read_text())

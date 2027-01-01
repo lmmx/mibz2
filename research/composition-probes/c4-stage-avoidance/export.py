@@ -14,21 +14,25 @@ OLD = "research/composition-probes/c4-whole-service"
 
 
 def original(path):
+    """Return one file from the prior C4 investigation at its frozen commit."""
     return subprocess.check_output(["git", "show", f"{PRIOR}:{OLD}/{path}"], cwd=ROOT)
 
 
 def sha(p):
+    """Hash a file without loading it into RAM."""
     with p.open("rb") as f:
         return hashlib.file_digest(f, "sha256").hexdigest()
 
 
 def replace(src, a, b):
+    """Apply a single exact observation hook to the disposable export."""
     original_text = src.read_text()
     assert original_text.count(a) == 1, (src, a)
     src.write_text(original_text.replace(a, b))
 
 
 def main(dst):
+    """Check release tags, export the decoder and instrument its read-only seams."""
     for tag in ("v0.5.42", "py-0.5.42"):
         assert (
             subprocess.check_output(["git", "rev-parse", tag + "^{}"], cwd=ROOT, text=True).strip()

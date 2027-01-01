@@ -5,6 +5,7 @@ from itertools import product
 
 
 def check(column, S, counts):
+    """Check LF first returns, labels, cycle length and every possible mark."""
     n = len(column)
     order = sorted(range(n), key=column.__getitem__)
     f = [order.index(x) for x in range(n)]
@@ -95,6 +96,7 @@ def check(column, S, counts):
 
 
 def run():
+    """Enumerate all nonempty retained sets for the two finite column families."""
     total = Counter()
     for radix, limit in ((2, 9), (3, 6)):
         for n in range(1, limit + 1):

@@ -1,0 +1,7 @@
+wikidata-x4 per-worker envelope 11481444, per-job envelope 1640566
+wikidata per-worker envelope 11481444, per-job envelope 1640566
+wikidata-h06 per-worker envelope 11458388, per-job envelope 1636785
+Worst-case format envelope, scratch worker 12445780 published job 3395108
+4 workers 117685280 bytes 112.233 MiB, plus existing buffers
+10 workers 294213200 bytes 280.584 MiB, plus existing buffers
+4n vs 8n, nominal bytes per worker at 900k rows 3600000 7200000 masked 4194304 8388608

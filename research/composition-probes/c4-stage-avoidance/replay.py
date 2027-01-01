@@ -25,6 +25,7 @@ from record import D, pinned, read, sha
 
 
 def project(c4, units, x, z, case, prices, late):
+    """Change only eligible jobs and leave the other programs fully paid."""
     old = c4.task(z, "base")
     if x is None or not eligible(x, case):
         return old
@@ -41,6 +42,7 @@ def project(c4, units, x, z, case, prices, late):
 
 
 def replay(w, dst):
+    """Reproduce baseline schedules and apply both length-claim assumptions."""
     prior = pinned(w)
     sys.path.insert(0, str(prior))
     import pricing as c4

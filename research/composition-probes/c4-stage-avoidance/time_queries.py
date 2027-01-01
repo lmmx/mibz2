@@ -12,6 +12,7 @@ from record import WIKI, D, ledger, read, sha
 
 
 def valid(w):
+    """Verify executable hashes, both sets of witnesses and question inputs."""
     assert 2 in os.sched_getaffinity(0)
     for label in "DJ":
         digest = sha(w / ("lookup-" + label))
@@ -52,6 +53,7 @@ def valid(w):
 
 
 def run(w):
+    """Capture complete process costs and all single-block sweep records."""
     valid(w)
     fd, rows = ledger(
         D / "processes.tsv",

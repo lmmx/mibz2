@@ -10,6 +10,7 @@ from record import WIKI, D, ledger, pinned, read, sha
 
 
 def collect(w, fixtures):
+    """Check all six census passes and archive the distinct traces losslessly."""
     lengths = read(pinned(w) / "data/lengths.tsv")
     heads = {
         (r["case"], r["layout"], int(r["place"])): r

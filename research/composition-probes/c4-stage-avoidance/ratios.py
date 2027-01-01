@@ -17,6 +17,7 @@ T15 = 2.131449545559323
 
 
 def interval(x):
+    """Compute the prespecified geometric mean and two-sided log-t interval."""
     assert len(x) == 16
     v = [log(a) for a in x]
     center = mean(v)
@@ -25,6 +26,7 @@ def interval(x):
 
 
 def study(out):
+    """Validate every paired record and evaluate the frozen VM screen."""
     stream = read(D / "processes.tsv")
     assert [(x["case"], x["layout"]) for x in stream] == [
         (name, l) for name, order in zip(WIKI[1:], ("DJ", "JD")) for l in order

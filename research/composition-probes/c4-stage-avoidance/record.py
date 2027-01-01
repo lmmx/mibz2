@@ -17,11 +17,13 @@ WIKI = ("wikidata-x4", "wikidata", "wikidata-h06")
 
 
 def read(path):
+    """Read a headered tab-separated receipt."""
     with path.open() as f:
         return list(csv.DictReader(f, delimiter="\t"))
 
 
 def ledger(path, fields):
+    """Create a new tab-separated receipt and write its header."""
     f = path.open("x", buffering=1)
     w = csv.writer(f, delimiter="\t", lineterminator="\n")
     w.writerow(fields.split())
@@ -29,20 +31,23 @@ def ledger(path, fields):
 
 
 def pinned(work):
+    """Materialize the original C4 evidence once within the run directory."""
     # Materialize the earlier frozen analysis and its error generators at the original revision.
     dest = work / "pin"
     if not dest.exists():
-        dest.mkdir()
+        dest.mkdir(parents=True)
         raw = subprocess.check_output(["git", "archive", PRIOR, OLD], cwd=ROOT)
         subprocess.run(["tar", "xf", "-", "-C", dest], input=raw, check=True)
     return dest / OLD
 
 
 def exe(w, l):
+    """Locate the observed release binary for one layout."""
     return w / l / "release/examples/c4probe"
 
 
 def launch(w, l, z, expected, mode, columns):
+    """Run one fresh direct call with the specified output limits and observer."""
     cmd = [exe(w, l), z, "4", mode]
     if expected is not None:
         cmd.append(expected)
@@ -53,6 +58,7 @@ def launch(w, l, z, expected, mode, columns):
 
 
 def valid(w, fixtures):
+    """Check source hashes, reference bytes, mode coverage and all column headers."""
     source = pinned(w) / "data"
     digest = {}
     for r in read(source / "checks.tsv"):
@@ -180,6 +186,7 @@ def disconnected(t):
 
 
 def errors(w, fixtures):
+    """Repeat all prior cases and independently count any missing LF cycles."""
     path = pinned(w)
     sys.path.insert(0, str(path))
     import errors as earlier
