@@ -89,6 +89,19 @@ struct Shelf {
     links: Mutex<Vec<Vec<u32>>>,
 }
 
+impl Shelf {
+    /// Free what is on it, once no worker is left to borrow it
+    fn clear(&self) {
+        #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+        {
+            *self.queues.lock().unwrap_or_else(|e| e.into_inner()) = Vec::new();
+            *self.strips.lock().unwrap_or_else(|e| e.into_inner()) = Vec::new();
+            *self.words.lock().unwrap_or_else(|e| e.into_inner()) = Vec::new();
+            *self.links.lock().unwrap_or_else(|e| e.into_inner()) = Vec::new();
+        }
+    }
+}
+
 #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
 #[inline]
 fn borrow_buf<T>(shelf: &Mutex<Vec<Vec<T>>>, own: &mut Vec<T>) {
@@ -345,11 +358,16 @@ fn decode_candidate(
         }
         let _ = by_lane;
         return_shelf(dec, shelf);
+        // This route builds in `links` too: one off the shelf, and back after, or every block
+        // here would leave one more on it
+        #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+        borrow_buf(&shelf.links, dec.scratch.inverse.links());
 
         let bytes = decode_owned(&mut b, k, &mut dec.scratch, |n, s| {
             dec.syms = s;
             take_buf(n)
         });
+        return_shelf(dec, shelf);
         if dec.syms.bytes.capacity() == 0 {
             dec.syms = mem::take(&mut b.syms);
         }
@@ -596,8 +614,10 @@ impl<D: AsRef<[u8]>> Pool<D> {
             scan_stripe(self.data.as_ref(), id, width, last, &self.stop)
         }))
         .unwrap_or(None);
+        // (the merge reads the caller's input too: the guard stays armed until it is over)
+        let ok = self.finish_stripe(id, part, extra);
         guard.1 = true;
-        self.finish_stripe(id, part, extra)
+        ok
     }
 
     #[inline]
@@ -1194,23 +1214,26 @@ impl<D: AsRef<[u8]> + Clone + Send + Sync + 'static> Lent<D> {
                 }
             }
         }
-        let scan_ok = if spawn_ok && active > 0 {
-            pool.run_scan_stripe(0, &[]) && pool.wait_scan()
-        } else {
-            spawn_ok
-        };
+        // (the reader owns the workers before the caller's own stripe runs, so that a panic in the
+        // input here joins them)
         let mut lent = Lent {
             data,
-            pool: Some(pool),
+            pool: Some(pool.clone()),
             workers: handles,
             walk: Walk::default(),
             decoder: Decoder::default(),
             kernels: k,
             cur: None,
             delivered: 0,
-            fell_back: !scan_ok,
+            fell_back: false,
+        };
+        let scan_ok = if spawn_ok && active > 0 {
+            pool.run_scan_stripe(0, &[]) && pool.wait_scan()
+        } else {
+            spawn_ok
         };
         if !scan_ok {
+            lent.fell_back = true;
             lent.stop();
         }
         lent
@@ -1291,6 +1314,8 @@ impl<D: AsRef<[u8]> + Clone + Send + Sync + 'static> Lent<D> {
             st.free = Vec::new();
             st.results.iter_mut().for_each(|r| *r = None);
             st.ready_bytes = 0;
+            drop(st);
+            pool.shelf.clear();
         }
     }
 }
@@ -1308,6 +1333,8 @@ impl<D: AsRef<[u8]> + Send + Sync + 'static> Drop for Lent<D> {
             st.free = Vec::new();
             st.results.iter_mut().for_each(|r| *r = None);
             st.ready_bytes = 0;
+            drop(st);
+            pool.shelf.clear();
         }
     }
 }
@@ -1469,6 +1496,60 @@ mod tests {
                 assert_eq!(got, want, "case {idx} threads {t}");
             }
         }
+    }
+
+    /// An input whose `as_ref` panics once, at its `at`-th call
+    #[derive(Clone)]
+    struct Panicky(Arc<Vec<u8>>, Arc<AtomicU64>, u64);
+    impl AsRef<[u8]> for Panicky {
+        fn as_ref(&self) -> &[u8] {
+            if self.1.fetch_add(1, Ordering::SeqCst) == self.2 {
+                panic!("the input panics at call {}", self.2);
+            }
+            &self.0
+        }
+    }
+
+    /// Wherever the input panics, the merge of the scan's stripes included, the reader ends
+    #[test]
+    fn a_panicking_input_never_hangs_the_scan_barrier() {
+        let enc = Arc::new(compress(&make_text(600_000), "-1"));
+        for at in 0..32 {
+            let (tx, rx) = std::sync::mpsc::channel();
+            let data = Panicky(enc.clone(), Arc::default(), at);
+            std::thread::spawn(move || {
+                let _ = catch_unwind(AssertUnwindSafe(|| {
+                    let mut lent = Lent::new(data, 3);
+                    while let Ok(Some(_)) = lent.next() {}
+                }));
+                let _ = tx.send(());
+            });
+            rx.recv_timeout(std::time::Duration::from_secs(20))
+                .unwrap_or_else(|_| panic!("call {at}: hung"));
+        }
+    }
+
+    /// The blocks that the rank route declines return what they borrow: the shelf holds no more
+    /// buffers than there are threads, however long the file
+    #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+    #[test]
+    fn the_shelf_does_not_grow_with_the_file() {
+        let enc = compress(&make_text(4_000_000), "-9").repeat(12);
+        let mut lent = Lent::new(enc, 3);
+        let mut blocks = 0;
+        while lent.next().unwrap().is_some() {
+            blocks += 1;
+            let shelf = &lent.pool.as_ref().unwrap().shelf;
+            for held in [
+                shelf.links.lock().unwrap().len(),
+                shelf.strips.lock().unwrap().len(),
+                shelf.queues.lock().unwrap().len(),
+                shelf.words.lock().unwrap().len(),
+            ] {
+                assert!(held <= 4, "{held} buffers after {blocks} blocks");
+            }
+        }
+        assert!(blocks >= 48, "{blocks} blocks");
     }
 
     #[test]
