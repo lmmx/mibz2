@@ -1,6 +1,8 @@
 # Output lifetime on mibz2 0.5.42
 
-Branch-only investigation `decoder-composition--byte-run-lifetime`. See the [screen](RESULTS.md) for timings and disqualifying memory cases.
+**[STOP](STOP.md)** · [Measurements and memory failures](RESULTS.md)
+
+Branch-only investigation `decoder-composition--byte-run-lifetime`.
 The [account](ACCOUNT.md) explains the measurements. See [PLAN.md](PLAN.md)
 and [PREDICTIONS.md](PREDICTIONS.md) for the original decisions, then
 [LIMITS.md](LIMITS.md) and [HOLDOUT.md](HOLDOUT.md) for additional tests.
