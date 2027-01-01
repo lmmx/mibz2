@@ -1,0 +1,13 @@
+id = "decoder-composition--ordered-delivery-model"
+holder = "codex"
+instance = "2d2737e54d5d3de8"
+session = "c3575b1bb5ab"
+claimed_at = "2027-01-01T10:53:59+00:00"
+expires = "2027-01-01T12:53:59+00:00"
+owned_paths = ["research/composition-probes/ordered-delivery-model/"]
+mechanisms = ["finite-server-ordered-trace-forecast"]
+programmes = ["decoder-composition"]
+question = "Can measured 0.5.42 service and queue dependencies predict elapsed changes on held-out workload and worker cells, including the stopped packet projection?"
+checkpoint = "study/ordered-delivery-model"
+base = "f08bbb9ce5a356815563b69ca782af39efb44417"
+released = false
