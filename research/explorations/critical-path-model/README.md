@@ -3,8 +3,39 @@
 All eight of 0.5.42's held-out predictions were too fast: 9.0% on average, 20.6% at worst
 ([calibration](../../cost-map/calibrations/v0.5.42/validation.json)). The published rule adds up processor
 time and divides by the parallelism of the calibration run. This replaces the division with a replay of each
-route's own scheduling. **Nothing here has been tested on the i9 yet**: `frozen.json` holds the predictions, and
-[the run](#the-run) is waiting for an independent review. The published calibration is not changed.
+route's own scheduling. The i9 run scored it **PARTIAL** on 1 January 2027: far closer than the division at ten threads, outside its own
+limit on the worst cell, and wrong about one of the slowed roles. The published calibration is not changed.
+
+## Result
+
+One attempt of `bench-critical-path-i9` at 5b03ed96, 0.5.42, scored by the rule [written before it](#what-the-run-decides)
+([report](results/report.txt); bundle `critical-path/run-20270101T130416Z.tar.gz` at evidence 8890e941). Errors are predicted over measured.
+
+| held-out files c00, c03, c04 | cells | bias | mean absolute | worst |
+|---|---:|---:|---:|---:|
+| replay, 2 to 20 workers | 36 | +0.3% | 4.2% | **27.4%** (limit 12%) |
+| the same, each layout once | 21 | +1.4% | 4.7% | 27.4% |
+| replay, ten workers | 9 | -1.6% | 2.2% | 5.7% |
+| the published division, ten workers | 9 | -13.0% | 13.0% | 27.8% |
+| replay, one worker (a borrowed price) | 9 | +30.8% | 30.8% | 36.0% |
+
+The bias near zero hides two errors of opposite sign. The in-memory reader at two workers is predicted 9 to 27% too slow; without those three
+cells the replay is 1.2% too fast and its worst is 6.9%. The predicted 90% intervals held 31 of the 36.
+
+**Interventions.** 16 of 17 agree. Four of those could hardly have failed (`refuse-29` on c04, and on c00 when streaming), so 12 of 13 that
+test a cause do. 100 us more a block in the scanner costs ten-worker streaming 37.0 ms of the 37.4 added; 200 us more in its workers costs 0.5 ms of
+74.8. **The one that fails:** 100 us more a block in the caller of the in-memory reader costs 11.5 ms [10.3, 11.9], predicted 4.6.
+Lifting the row limit on c00 gains 16.2 ms in memory and 13.9 on the whole-output route, where 9.9 and 9.7 were predicted.
+
+**Service, not scheduling, is what is left** ([diagnostics](results/diagnostics.json), `diagnose.py`; outside the rule, and on x4, which is development data). With each
+role's own measured processor time put into the replay, x4's wall is within 3.1% in all twelve cells, and the 12.4% miss at two in-memory workers becomes 1.4%.
+The slowest station alone, from the same prices, is worse than the replay at ten workers (6.1% against 2.2% mean).
+
+**Contention is not a straight line.** Two copies of one-thread `decode` cost what one does, four cost 1.06 times and ten 1.59 times, where the
+straight line said 1.02, 1.07 and 1.22. At equal instructions the cycles rise 1.46 times, so most of it is stalls on the core and the rest the clock. This is why two
+in-memory workers came out too slow, and it may be why refused blocks gain more than predicted.
+
+**Next:** measure how processor time a stage carries over between files and worker counts (`service-cost-transfer`), before any change to the scheduling rules.
 
 ## What the bias was
 
@@ -74,8 +105,8 @@ schedule, so what they slow down by is contention, and cycles at equal instructi
 
 ## The run
 
-`just bench-critical-path-i9`, one attempt, about 15 minutes of the i9. It waits for an independent review of this
-folder and then runs after PR 4233's qualification and the 0.5.43 runs. 0.5.42 is measured whatever has shipped by then.
+`just bench-critical-path-i9`, one attempt, about 15 minutes of the i9. It was reviewed before it was queued
+([6583219339](https://github.com/lmmx/mibz2/pull/4237#pullrequestreview-6583219339)) and has been run.
 
 - **Walls** of the unmodified release: c00, c03 and c04 (19, 2 and 0 refused blocks), three contracts, 1, 2, 4, 10 and 20 workers,
   six rounds. They are whole blocks of three pieces of the December dump, and no term here was fitted to any of them. **They were not all unknown.**
@@ -114,4 +145,4 @@ Written before it. Errors are predicted over measured walls; an error below zero
 
 `predict.py fit | freeze | check` · `frozen.json` the predictions, with the digests of the code and receipts that gave
 them · `counts/` the per-block counts (`../../cost-map/recalibration/counts.rs`) · `held.patch` the interventions, for measurement
-only · `i9/` the run, its scorer and dry run · `test_critical_path.py`.
+only · `i9/` the run, its scorer and dry run · `results/` what it measured · `diagnose.py` · `test_critical_path.py`.
