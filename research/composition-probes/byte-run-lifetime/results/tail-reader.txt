@@ -1,0 +1,6 @@
+readerD reader 0 0 exact 33623520 capacity 67247040
+readerD reader 64 -6 memory allocation of 67247040 bytes failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+readerJ reader 0 0 exact 33623520 capacity 67247040
+readerJ reader 64 -6 memory allocation of 67247040 bytes failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace

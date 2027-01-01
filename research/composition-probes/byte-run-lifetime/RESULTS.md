@@ -145,3 +145,36 @@ typed error, block and bit. Every 127th also compares the parallel
 result. See verify.rs for the precise coverage. In contrast, paid
 timings check every result's length and hash across processes with the
 unmodified release. Timing hashes are not a substitute for byte equality.
+
+## Capacity guard that changes the decision
+
+The limit comparisons above start empty. They cannot test all shapes
+of incoming storage. [Directed prediction](TAIL.md) and
+[default](results/tail.txt), [JCC32](results/tail-J.txt) and
+[reader](results/tail-reader.txt) outputs. Each child decodes the
+same 48-member input. The recycled capacity is exactly the decoded
+length, 33,623,520 bytes. All unconstrained outputs are exact.
+
+| Route | Returned capacity, unlimited | Under 64 MiB address space |
+|---|---:|---|
+| Release decode | 44,823,616 | exact |
+| Released reader with this Vec | 67,247,040 | aborted |
+| S and F | 67,247,040 | aborted |
+| R | 33,623,520 | exact, capacity 55,189,029 |
+
+**S and F fail the memory rule in both layouts.** The scanner is fine.
+Expansion early in a block consumes the headroom. When the AVX2 loop
+hands a contracting tail to unrle_scalar, reserve uses the remaining
+*input* count. It can double the entire Vec for a few excess bytes,
+even with a correct plan. At exactly twice the length, the final shrink
+guard is inactive, and a shrink afterwards could never cure an abort.
+The reader also exposes this risk on the release with an arbitrary Vec.
+This falsifies the intended growth property in the original description.
+
+The [repair](tail.patch) asks for n + 96 on an exact plan. The scalar
+suffix has at most 479 inverted bytes, hence at most 95 bytes of net
+contraction. If the full worst-case bound fits, any prefix's maximum
+expansion plus the remaining input fits too. The scalar-only path starts
+at zero and the NEON tail is shorter. No kernel changes. The patch
+addresses this cause of growth only. It can request more space even
+for an exactly fitting result.

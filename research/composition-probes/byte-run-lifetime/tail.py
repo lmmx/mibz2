@@ -11,11 +11,12 @@ def setup():
     if cap:
         resource.setrlimit(resource.RLIMIT_AS,(cap << 20,cap << 20))
 for variant in sys.argv[2:]:
-    dep=work/variant/'target/release/deps'
+    reader=variant.startswith('reader')
+    dep=work/variant.replace('reader','base')/'target/release/deps'
     exe=work/(variant+'.tail')
-    flags=[] if variant.startswith('base') else ['--cfg','reuse']
+    flags=[] if variant.startswith(('base','reader')) else ['--cfg','reuse']
     sp.run(['rustc','--edition','2021','-O','-L',str(dep),'--extern','mibz2='+str(dep/'libmibz2.rlib'),*flags,'tail.rs','-o',exe],check=True)
-    for mode in (['base'] if not flags else ['S','F'] if variant.startswith(('reuse','T')) else ['S']):
+    for mode in (['reader'] if reader else ['base'] if not flags else ['S','F'] if variant.startswith(('reuse','T')) else ['S']):
         for cap in [0,64]:
             p=sp.run([exe,mode],cwd=work,capture_output=True,preexec_fn=setup,text=True)
             print(variant,mode,cap,p.returncode,(p.stdout+p.stderr).strip(),flush=True)

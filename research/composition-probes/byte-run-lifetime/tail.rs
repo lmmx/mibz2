@@ -6,6 +6,14 @@ fn main() {
     let n = raw.len() * 48;
     let result = if mode == "base" {
         mibz2::decode(&compressed)
+    } else if mode == "reader" {
+        use std::io::Read;
+        let mut spent = vec![0x99; n];
+        spent.clear();
+        mibz2::BzReader::new(&compressed[..])
+            .read_to_end(&mut spent)
+            .unwrap();
+        Ok(spent)
     } else {
         #[cfg(reuse)]
         {

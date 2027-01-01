@@ -26,7 +26,8 @@ Both success and error consume the spent Vec. Errors expose no prefix.
   bounds output, and n+64 covers the AVX2 entry reservation. The exact
   plan, when needed, uses the existing run scratch. It can itself cost
   another scan. Use fallible modest headroom (64 KiB to 8 MiB), then
-  reserve just the need. No doubling from an arbitrary old capacity.
+  reserve just the need. This aimed to avoid doubling from an arbitrary old capacity.
+  The [directed check](TAIL.md) found a scalar-tail exception.
 * F additionally asks the existing queued-rank walk to settle pages.
   On a settled block compare its computed CRC with the stored one, then
   append the verified slice. If the walk returns ordinary rows instead,
@@ -156,6 +157,7 @@ allowance to reuseD, RTD to RD. See fix.sh for archive reconstruction.
 ```bash
 python3 tail.py "$work" baseD reuseD RD > "$work/out/tail.txt"
 python3 tail.py "$work" baseJ reuseJ RJ > "$work/out/tail-J.txt"
+python3 tail.py "$work" readerD readerJ > "$work/out/tail-reader.txt"
 python3 pressure.py "$work" baseD reuseD RD baseJ reuseJ RJ > "$work/out/pressure.txt"
 bash fix.sh "$work" "$work/out"
 python3 pressure.py "$work" TD RTD > "$work/out/pressure-fixed.txt"
