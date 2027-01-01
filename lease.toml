@@ -7,4 +7,4 @@ expires = "2027-01-01T07:52:00+00:00"
 owned_paths = ["bench/competitors.py", "bench/test_competitors.py", "bench/competitors", "docs/scripts/bench_competitors.py", "docs/scripts/test_bench_competitors.py", ".just/competitors.just", "docs/scripts/check_competitors.py", "docs/site/assets/javascripts/competitors.js", "docs/site/assets/stylesheets/competitors.css", "docs/site/benchmarks/alternatives.md"]
 mechanisms = ["competitor-scaling-i9", "workstation-queue"]
 base = "d7bb847493d5968cefe5a9c166fd4d39fd197601"
-released = false
+released = true
