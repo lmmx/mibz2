@@ -1,0 +1,137 @@
+{
+  "schema": 2,
+  "purpose": "comparative-development",
+  "investigation": "decoder-composition--sparse-block-open-route",
+  "investigation_budget_seconds": 3600,
+  "roles": {
+    "baseline": "d7bb847493d5968cefe5a9c166fd4d39fd197601",
+    "candidate": "69d30545fb4cb4205155ce029f1b253784f2c679"
+  },
+  "question": "On the i9-10900K at unrestricted 10 threads and at 2, does 0.5.42 with #4233's chunk-indexed streaming reader, and with blocks of fewer than one run record in 64 rows sent to the open kernel (at most 64 retained rows, 64 strips and one elimination step for 256 rows) instead of Segmented, read Wikidata faster through the ordinary public BzReader::parallel Read (ab arm mibz2) without the generated pattern file's slowdown and memory growth that made #4233 a LOSS, and without a material loss on text, runs, pattern, records, random or onebyte?",
+  "decision_rule": "The rule and every limit of bench-stream-critpath-i9, unchanged. One attempt, no repeats. Scored by i9/score.py across 5 balanced 12-round cycles (60 paired rounds, df=4, t=2.776445) in default (D) and JCC32 (J) layouts and pooled at 10T and 2T. Candidate is faster if wikidata@10T ordinary Read mean < 1 in both D and J layouts and pooled 95% CI lies below 1 (with reached_8gbs recorded against 8.00 GB/s). wikidata-x4@10T must not lose beyond noise (pooled CI low > 1). text@10T last_byte_s, and at 2T the wall time of every file but the two Wikidata ones, must not lose beyond 3% (pooled CI low > 1 and ratio > 1.030 -> LOSS). wikidata@2T or wikidata-x4@2T slower beyond noise (pooled CI low > 1) is reserved to the owner by PERFORMANCE-POLICY.md section 2 rule 2: the verdict is then STOP with owner_reserved naming the cell, never PASS. Other secondary guards at 10T follow proportionality policy (<= 3% clean, 3-5% annotated when Wikidata gains >= 15%, > 5% beyond 95% CI -> LOSS; the generated 39.2 MB pattern file, pattern-gen, is one of them). Peak RSS is part of the verdict at every file and both thread counts (PERFORMANCE-POLICY.md section 2 rule 4): growth, the larger of the ratios of medians and of maxima over both layouts, is accepted up to 10%; above 10% it is accepted only if wikidata@10T is at least 5% faster beyond noise and the growth is at most 64 MiB, and otherwise it is a LOSS; and wikidata-x4's growth may exceed wikidata's by at most 32 MiB at the same thread count, or it is a LOSS. cand-lent-D and stock-inmem-D are paired delivery/control diagnostics, never substituted for the ordinary Read verdict.",
+  "note": "Baseline: published 0.5.42 (d7bb84749). Candidate: 69d30545f, which is that source with #4233's reader byte for byte as measured at 3eaa17ed1, and then the sparse-block route (src/open.rs, src/open/sparse.rs, src/runs/ranks.rs). A separate candidate with its own forecast: #4233's LOSS, its one attempt and its evidence stand, and this is not a rerun of it. Built in matched default (D) and JCC32 (J) layouts via git archive with locked rustc 1.99.1. See research/composition-probes/sparse-block-open-route/{FORECAST.md,RESULTS.md,README.md}. The prediction is FORECAST.md's, frozen before this source was built or timed.",
+  "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "jcc32": "-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp",
+  "prediction": {
+    "basis": "FORECAST.md: #4233's i9 measurement for files with no sparse block, and the exploratory VM readings of the route for the two pattern files. 8 GB/s is not expected.",
+    "wikidata@10T cand/stock": [
+      0.83,
+      0.88
+    ],
+    "wikidata-x4@10T cand/stock": [
+      0.86,
+      0.89
+    ],
+    "text@10T cand/stock": [
+      0.83,
+      0.86
+    ],
+    "pattern-gen@10T cand/stock": [
+      0.15,
+      0.4
+    ],
+    "pattern-gen@2T cand/stock": [
+      0.2,
+      0.5
+    ],
+    "pattern@10T cand/stock": [
+      0.25,
+      0.65
+    ],
+    "pattern@2T cand/stock": [
+      0.25,
+      0.6
+    ],
+    "records@10T cand/stock": [
+      0.85,
+      0.89
+    ],
+    "random@10T cand/stock": [
+      0.85,
+      0.89
+    ],
+    "runs@10T cand/stock": [
+      0.65,
+      0.8
+    ],
+    "onebyte@10T cand/stock": [
+      0.65,
+      0.8
+    ],
+    "pattern-gen@10T peak RSS cand/stock, at most": 1.0,
+    "falsified_by": "pattern-gen@10T above 0.60, or a file without sparse blocks more than 3% from #4233's measurement at 10T"
+  },
+  "sources": {
+    "research/composition-probes/sparse-block-open-route/i9/arms.py": "b55a5d2fa6fefecf54b68f276e809554ff5609583aa65967eafa91310e15cc7f",
+    "research/composition-probes/sparse-block-open-route/i9/score.py": "dc7358a74f64e08e7c397a1157aff0fc18203423f2bf4e3acd97065188f247f1",
+    "research/composition-probes/sparse-block-open-route/i9/validate.py": "fb4a10d6d781ffd575c5d35e589c4d4da6982e01ac408d85ac28bc097279724a"
+  },
+  "batches": 2,
+  "rounds_per_batch": 30,
+  "warmups": 1,
+  "batch_seconds": 1200,
+  "budget_seconds": 2400,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": [
+      "cargo",
+      "build",
+      "--release",
+      "--example",
+      "ab",
+      "--locked"
+    ],
+    "arms": [
+      "stock-D@research/composition-probes/sparse-block-open-route/i9/child.sh",
+      "cand-D@research/composition-probes/sparse-block-open-route/i9/child.sh",
+      "stock-J@research/composition-probes/sparse-block-open-route/i9/child.sh",
+      "cand-J@research/composition-probes/sparse-block-open-route/i9/child.sh",
+      "cand-lent-D@research/composition-probes/sparse-block-open-route/i9/child.sh",
+      "stock-inmem-D@research/composition-probes/sparse-block-open-route/i9/child.sh"
+    ],
+    "threads": [
+      2,
+      10
+    ],
+    "files": {
+      "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
+      "research/composition-probes/sparse-block-open-route/i9/wikidata-x4.made": "41a1d5149fdff069979f4ef479fbca0b6ebbd3e30d2d682d1b85fd4d0d0d0580",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2": "ef63d4698aefd577c00dd38396ddfcf7673e4f96835c69aafb953d785ae6d3ed",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/runs.bz2": "24141e111ba46d81122e4186124595690944c27ee40f31cc7c4aca52efd451ec",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/pattern.bz2": "bc2b45e48ffe998c4bd21a1a1aa653e27a96f7db55fafe26a8296d14da4acfd3",
+      "research/composition-probes/sparse-block-open-route/i9/pattern-gen.bz2": "322d3789804a350f26b9c1f02b5f861fa04773dbd7f2b30f7b59b78ef9a5b7d1",
+      "research/pooled-division/corpora/records.bz2": "616e54bd727b056d7ff6fedb2a13c9eb411f2c512cca52ac4a419c131b135c2b",
+      "research/pooled-division/corpora/random.bz2": "69a37c69ea1a77c38127de16424fd6e779b42e264dd964a011141d1505695198",
+      "research/composition-probes/middle-workers-open/onebyte.bz2": "fe83f12dd7b68f263d44f27080c7c21168eaca3ef9c5f54a73a061b262068bb8"
+    },
+    "args": [
+      "--settle",
+      "0",
+      "--unpinned",
+      "--prespin-ms",
+      "100",
+      "--sysfs-state"
+    ],
+    "settle": {
+      "seconds": 60,
+      "interval": 1
+    },
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    },
+    "builds": {
+      "research/composition-probes/sparse-block-open-route/i9/child.sh": "e440f694e3ca92bcad387428ee38c09d7f148c6af0c1a4261acd5d0cb95d6ec1"
+    }
+  }
+}
