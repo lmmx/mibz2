@@ -1,0 +1,118 @@
+{
+  "schema": 2,
+  "purpose": "comparative-development",
+  "investigation": "decoder-composition--high-expansion-i9",
+  "investigation_budget_seconds": 3600,
+  "roles": {
+    "baseline": "f08bbb9ce5a356815563b69ca782af39efb44417",
+    "candidate": "6c064c53e9acb8b02f593a27d616263d410666b3"
+  },
+  "question": "On the i9-10900K at 1 and 10 unrestricted threads, does checking a high-expansion block's CRC from its runs and expanding it straight into the caller's buffer shorten BzReader::parallel on one-byte and run-heavy files, and does decoding on the calling thread shorten decode_parallel at one worker on Wikidata, against 0.5.42, within the production guards?",
+  "decision_rule": "One attempt, no repeats, scored by i9/score.py (its docstring is the rule): 60 paired rounds in 5 balanced 12-round cycles (df=4), default (D) and JCC32 (J) layouts for decode_parallel, D for the streaming reader. LOSS: a wikidata cell slower beyond noise; a text loss outside the envelope of bench/primary_tradeoff.py in either call; another file slower beyond noise by more than 5%; peak RSS growing more than 10%. PASS needs no LOSS, wikidata@1T whole at most 0.95 with its pooled 95% CI below 1 and below 1 in D and J, and onebyte and runs stream at 1T and 10T each with its CI below 1. STOP otherwise.",
+  "note": "Baseline f08bbb9ce has v0.5.42's src/, Cargo.toml and Cargo.lock. The candidate is research/high-expansion-short-streams (79728a336b) with Miri tests added (research/composition-probes/high-expansion-i9/README.md). Its new unsafe is the register-only run CRC in src/crc.rs, guarded by k.clmul, and the use of expand_into_uninit in src/whole.rs. Built in both layouts by git archive with the locked rustc 1.99.1. text-256k is one block of 53,564 bytes, the single-block path. Wikidata x4 is not timed here; the release preflight times it.",
+  "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "jcc32": "-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp",
+  "prediction": {
+    "basis": "Frozen before any i9 sample of the candidate. At 0.5.42 the i9 takes 401.9 ms for decode_parallel at one worker on wikidata and 228.3 ms for decode, which the candidate calls there: 0.57. The stream figures are the branch's VM ratios widened; on a second VM runs at 1T was 0.70.",
+    "wikidata@1T whole cand/stock": [
+      0.5,
+      0.64
+    ],
+    "wikidata@10T whole cand/stock": [
+      0.98,
+      1.02
+    ],
+    "wikidata@1T stream cand/stock": [
+      0.98,
+      1.02
+    ],
+    "wikidata@10T stream cand/stock": [
+      0.98,
+      1.02
+    ],
+    "onebyte@1T stream cand/stock": [
+      0.25,
+      0.6
+    ],
+    "runs@1T stream cand/stock": [
+      0.4,
+      0.8
+    ],
+    "text-256k@1T whole cand/stock": [
+      0.75,
+      1.1
+    ]
+  },
+  "sources": {
+    "research/composition-probes/high-expansion-i9/i9/arms.py": "e4f8cbe92f32532f1930bf0a9fda40537a62058c8db375b871d82d37b88577a4",
+    "research/composition-probes/high-expansion-i9/i9/score.py": "fd8b24891e2f9bc65ba9baad7569660906e647928fce23df11573c5acf485942",
+    "research/composition-probes/high-expansion-i9/i9/validate.py": "7406cb156b30226009b7763fb86af71f607eb1bea58e648f68303bdf98661e1f"
+  },
+  "batches": 2,
+  "rounds_per_batch": 30,
+  "warmups": 1,
+  "batch_seconds": 1200,
+  "budget_seconds": 2400,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": [
+      "cargo",
+      "build",
+      "--release",
+      "--example",
+      "ab",
+      "--locked"
+    ],
+    "arms": [
+      "stock-whole-D@research/composition-probes/high-expansion-i9/i9/child.sh",
+      "cand-whole-D@research/composition-probes/high-expansion-i9/i9/child.sh",
+      "stock-whole-J@research/composition-probes/high-expansion-i9/i9/child.sh",
+      "cand-whole-J@research/composition-probes/high-expansion-i9/i9/child.sh",
+      "stock-stream-D@research/composition-probes/high-expansion-i9/i9/child.sh",
+      "cand-stream-D@research/composition-probes/high-expansion-i9/i9/child.sh"
+    ],
+    "threads": [
+      1,
+      10
+    ],
+    "files": {
+      "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2": "ef63d4698aefd577c00dd38396ddfcf7673e4f96835c69aafb953d785ae6d3ed",
+      "research/composition-probes/high-expansion-i9/i9/text-256k.bz2": "867e2e23d41b37168886428132ce02209915d57a227cc34f2b115601ba2cde75",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/runs.bz2": "24141e111ba46d81122e4186124595690944c27ee40f31cc7c4aca52efd451ec",
+      "research/composition-probes/middle-workers-open/onebyte.bz2": "fe83f12dd7b68f263d44f27080c7c21168eaca3ef9c5f54a73a061b262068bb8",
+      "research/composition-probes/high-expansion-i9/i9/pattern-gen.bz2": "322d3789804a350f26b9c1f02b5f861fa04773dbd7f2b30f7b59b78ef9a5b7d1",
+      "research/pooled-division/corpora/records.bz2": "616e54bd727b056d7ff6fedb2a13c9eb411f2c512cca52ac4a419c131b135c2b",
+      "research/pooled-division/corpora/random.bz2": "69a37c69ea1a77c38127de16424fd6e779b42e264dd964a011141d1505695198"
+    },
+    "args": [
+      "--settle",
+      "0",
+      "--unpinned",
+      "--prespin-ms",
+      "100",
+      "--sysfs-state"
+    ],
+    "settle": {
+      "seconds": 60,
+      "interval": 1
+    },
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    },
+    "builds": {
+      "research/composition-probes/high-expansion-i9/i9/child.sh": "fc9a117197a81141e0ee3401a6d1f633df03535f43449ab2fed4d669e2a53f58"
+    }
+  }
+}
