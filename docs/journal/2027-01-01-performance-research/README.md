@@ -35,3 +35,4 @@ Use a stable inquiry ID and append dated readbacks rather than replacing the ori
 ## Readbacks
 
 - [1 January 2027, 12:50 UTC](readback-2027-01-01.md): A1, A2, B2 and the whole-output line stopped, B1 finished without a new i9 price, and two candidates are in review.
+- [1 January 2027, 13:16 UTC](readback-2027-01-01-2.md): both candidates are registered for the i9 but not queued, and two separate streaming rescues follow #4233's LOSS.
