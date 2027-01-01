@@ -1,0 +1,115 @@
+{
+  "schema": 2,
+  "purpose": "comparative-development",
+  "investigation": "decoder-composition--one-worker-i9",
+  "investigation_budget_seconds": 3600,
+  "roles": {
+    "baseline": "f08bbb9ce5a356815563b69ca782af39efb44417",
+    "candidate": "ca49f7d997d2cba6ec602e4e6a3834ed95b7afca"
+  },
+  "question": "On the i9-10900K at 1 and 10 unrestricted threads, does decoding on the calling thread shorten decode_parallel against 0.5.42, at one worker on Wikidata and at any worker count on an input of at most 128 KiB with one block, within the production guards?",
+  "decision_rule": "One attempt, no repeats, scored by i9/score.py (its docstring is the rule): 48 paired rounds in 6 balanced 8-round cycles (df=5), default (D) and JCC32 (J) layouts. LOSS: wikidata slower beyond noise, pooled or in a layout; a text loss outside the envelope of bench/primary_tradeoff.py, pooled or in a layout; another file slower beyond noise by more than 10%, or by more than 5% unless wikidata gains at least twice as much at that worker count; peak RSS growing by more than 64 MiB, or by more than 10% without a wikidata cell at least 5% faster. PASS needs no LOSS, wikidata@1T at most 0.95 with its pooled 95% CI below 1 and below 1 in D and J, and text-one-block@10T with its CI below 1. STOP otherwise.",
+  "note": "Baseline f08bbb9ce has v0.5.42's src/, Cargo.toml and Cargo.lock. The candidate changes decode_parallel's dispatch only and adds no unsafe (README.md). Built in both layouts by git archive with the locked rustc 1.99.1; arms.py checks each binary's vector-instruction counts against machine-code.tsv. text-one-block is 53,564 bytes. text-two-blocks is 129,241 bytes with two blocks, just inside the scanned length, where the change can only cost. The streaming and in-memory readers are unchanged and not timed. Wikidata x4 is left to the release preflight.",
+  "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "jcc32": "-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp",
+  "prediction": {
+    "basis": "Frozen before any i9 sample of the candidate. At 0.5.42 the i9 takes 401.9 ms for decode_parallel at one worker on wikidata and 228.3 ms for decode, which the candidate calls there: 0.57. At ten workers only the short inputs change path. On a VM the two registered builds gave random@1T 1.038 and text@1T 0.990, since 0.5.42's one worker is several overlapping threads.",
+    "wikidata@1T cand/stock": [
+      0.5,
+      0.64
+    ],
+    "wikidata@10T cand/stock": [
+      0.98,
+      1.02
+    ],
+    "text@1T cand/stock": [
+      0.9,
+      1.03
+    ],
+    "text-one-block@10T cand/stock": [
+      0.4,
+      0.85
+    ],
+    "text-two-blocks@10T cand/stock": [
+      0.97,
+      1.03
+    ],
+    "random@1T cand/stock": [
+      0.98,
+      1.07
+    ]
+  },
+  "sources": {
+    "research/composition-probes/one-worker-i9/i9/arms.py": "5520ddb2a0882117933a45d59ddaef15f4cfd0b1b4e0c41e5766cb798fa2e282",
+    "research/composition-probes/one-worker-i9/i9/score.py": "b8b10749a6a52d1a11796e4a6de262384e8852917ff7d5aa2f80bc232ef2d3d8",
+    "research/composition-probes/one-worker-i9/i9/validate.py": "d198d0efe0601d62c5ef63af658d7cbcd766d295b68e169b59a23cf5a3b28350",
+    "research/composition-probes/one-worker-i9/machine-code.tsv": "b4802b88cd6bcb1cd0f7b8e949c6c5b8de9d252c1ff7418208522cc9bcd29bb4"
+  },
+  "batches": 2,
+  "rounds_per_batch": 24,
+  "warmups": 1,
+  "batch_seconds": 1200,
+  "budget_seconds": 2400,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": [
+      "cargo",
+      "build",
+      "--release",
+      "--example",
+      "ab",
+      "--locked"
+    ],
+    "arms": [
+      "stock-whole-D@research/composition-probes/one-worker-i9/i9/child.sh",
+      "cand-whole-D@research/composition-probes/one-worker-i9/i9/child.sh",
+      "stock-whole-J@research/composition-probes/one-worker-i9/i9/child.sh",
+      "cand-whole-J@research/composition-probes/one-worker-i9/i9/child.sh"
+    ],
+    "threads": [
+      1,
+      10
+    ],
+    "files": {
+      "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2": "ef63d4698aefd577c00dd38396ddfcf7673e4f96835c69aafb953d785ae6d3ed",
+      "research/composition-probes/one-worker-i9/i9/text-one-block.bz2": "867e2e23d41b37168886428132ce02209915d57a227cc34f2b115601ba2cde75",
+      "research/composition-probes/one-worker-i9/i9/text-two-blocks.bz2": "05753a573fda4d7a1680162a4a462b44ae9440e7a5277eb6b49ea95444c833e7",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/pattern.bz2": "bc2b45e48ffe998c4bd21a1a1aa653e27a96f7db55fafe26a8296d14da4acfd3",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/runs.bz2": "24141e111ba46d81122e4186124595690944c27ee40f31cc7c4aca52efd451ec",
+      "research/composition-probes/middle-workers-open/onebyte.bz2": "fe83f12dd7b68f263d44f27080c7c21168eaca3ef9c5f54a73a061b262068bb8",
+      "research/composition-probes/one-worker-i9/i9/pattern-gen.bz2": "322d3789804a350f26b9c1f02b5f861fa04773dbd7f2b30f7b59b78ef9a5b7d1",
+      "research/pooled-division/corpora/records.bz2": "616e54bd727b056d7ff6fedb2a13c9eb411f2c512cca52ac4a419c131b135c2b",
+      "research/pooled-division/corpora/random.bz2": "69a37c69ea1a77c38127de16424fd6e779b42e264dd964a011141d1505695198"
+    },
+    "args": [
+      "--settle",
+      "0",
+      "--unpinned",
+      "--prespin-ms",
+      "100",
+      "--sysfs-state"
+    ],
+    "settle": {
+      "seconds": 60,
+      "interval": 1
+    },
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    },
+    "builds": {
+      "research/composition-probes/one-worker-i9/i9/child.sh": "1c3e57a5541a40b64b93077380e290e3ba492179a1e781ebc1caa53da0ea5b30"
+    }
+  }
+}
