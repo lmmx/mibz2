@@ -111,6 +111,13 @@ impl PoolRead {
             None => self.at = (self.at + amt).min(self.lent.cur().len()),
         }
     }
+
+    #[inline]
+    fn recycle_if_drained(&mut self) {
+        if self.rest.is_none() && self.at >= self.lent.cur().len() && self.lent.recycle_cur() {
+            self.at = 0;
+        }
+    }
 }
 
 struct Seq<R> {
@@ -448,6 +455,7 @@ impl<R: Read> Read for BzReader<R> {
                 let n = buf.len().min(b.len());
                 buf[..n].copy_from_slice(&b[..n]);
                 p.consume(n);
+                p.recycle_if_drained();
                 Ok(n)
             }
         }
