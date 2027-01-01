@@ -28,12 +28,19 @@ if driver=="narrow":
         subprocess.run(["git","apply","--whitespace=error",str(P/"arms/E4.patch")],cwd=out,check=True)
     with (out/"src/open/out_tail_tour.rs").open("a") as f:
         f.write("\nmod raw;\npub(crate) mod timed;\n")
+if driver=="spell":
+    shutil.copyfile(P/"grouped.rs",out/"src/open/out_tail_tour/grouped.rs")
+    with (out/"src/open/out_tail_tour.rs").open("a") as f:
+        f.write("\npub(crate) mod grouped;\n")
 with (out/"src/lib.rs").open("a") as f:
     f.write("\nmod specimen;\nmod "+driver+";\nfn main() { "+driver+"::run(); }\n")
 config = json.loads((P/"evidence/base-code.json").read_text())[layout]
 args = ["rustc", "--crate-type=bin", "--edition=2021", "-C", "opt-level=3",
         "-C", "lto=fat", "-C", "codegen-units=1","-C","debuginfo=line-tables-only",
         "-A","dead_code", *config["rustflags"]]
+if driver=="spell":
+    assert {"avx2","bmi1"} <= set(Path("/proc/cpuinfo").read_text().split())
+    args.extend(["-C","target-feature=+avx2,+bmi1"])
 for feat in config["features"]:
     args.extend(["--cfg",'feature="'+feat+'"'])
 args.extend(["--crate-name","mibz2","src/lib.rs","-o","clock"])

@@ -1,0 +1,82 @@
+{
+  "D": {
+    "lines_xmm_ymm_pclmul_direct_br_cross": {
+      "::emit::": [
+        488,
+        0,
+        0,
+        0,
+        54,
+        10
+      ],
+      "crc::clmul_update": [
+        236,
+        154,
+        0,
+        8,
+        2,
+        0
+      ],
+      "spell_inline_long_avx2": [
+        159,
+        10,
+        8,
+        0,
+        18,
+        1
+      ],
+      "word_and_literals": [
+        204,
+        6,
+        2,
+        0,
+        29,
+        1
+      ]
+    },
+    "mibz2_jcc_total": 1157,
+    "mibz2_unfused_32b_crossings": 123,
+    "sha256": "25190b11e4b40ba35622339c0608f8bbb92e2526908a0cfb365352c12660efdf",
+    "text_bytes": 272125
+  },
+  "J": {
+    "lines_xmm_ymm_pclmul_direct_br_cross": {
+      "::emit::": [
+        532,
+        0,
+        0,
+        0,
+        54,
+        0
+      ],
+      "crc::clmul_update": [
+        236,
+        154,
+        0,
+        8,
+        2,
+        0
+      ],
+      "spell_inline_long_avx2": [
+        158,
+        10,
+        8,
+        0,
+        18,
+        0
+      ],
+      "word_and_literals": [
+        206,
+        6,
+        2,
+        0,
+        29,
+        0
+      ]
+    },
+    "mibz2_jcc_total": 1157,
+    "mibz2_unfused_32b_crossings": 0,
+    "sha256": "f5a7f157a6772cc1cd7463405fe4d5abeaf6776d20440535f0fbd0c03d4717d8",
+    "text_bytes": 282285
+  }
+}

@@ -1,0 +1,122 @@
+D packet input
+   1d0e3: sub    r11,rax
+   1d0e6: cmp    r11,0x13
+   1d0ea: jbe    1d2d5
+   1d0f0: movzx  edx,WORD PTR [rdi]
+   1d0f3: cmp    r9,rdx
+   1d0f6: jbe    1d322
+   1d0fc: mov    r14,QWORD PTR [rdi+0x2]
+   1d100: mov    ebp,edx
+   1d102: shl    ebp,0x4
+   1d105: add    rbp,r8
+   1d108: mov    r10,QWORD PTR [rsp+0x50]
+D instruction window around trailing zeros
+   1d20b: lea    rbx,[r11+0x10]
+   1d20f: cmp    rbx,rdx
+   1d212: ja     1d220
+   1d214: vmovups xmm0,XMMWORD PTR [r10+r11*1]
+   1d21a: vmovups XMMWORD PTR [rax+r11*1],xmm0
+   1d220: vmovups xmm0,XMMWORD PTR [r10+rdx*1-0x10]
+   1d227: vmovups XMMWORD PTR [rax+rdx*1-0x10],xmm0
+   1d22d: nop    DWORD PTR [rax]
+   1d230: lea    rax,[r12+0x4]
+   1d235: cmp    r12,0xfffffffffffffffb
+   1d239: ja     1d326
+   1d23f: cmp    rax,rcx
+   1d242: ja     1d326
+   1d248: mov    eax,r14d
+   1d24b: mov    edx,r14d
+   1d24e: shr    edx,0x10
+   1d251: mov    r10,r14
+   1d254: shr    r10,0x20
+   1d258: mov    r11,r14
+   1d25b: shr    r11,0x30
+   1d25f: movabs rbx,0xff00ff00ff00ff00
+   1d269: and    r14,rbx
+   1d26c: tzcnt  rbx,r14
+   1d271: shr    ebx,0x4
+   1d274: mov    BYTE PTR [r15+r12*1],al
+   1d278: mov    BYTE PTR [r15+r12*1+0x1],dl
+   1d27d: mov    BYTE PTR [r15+r12*1+0x2],r10b
+   1d282: mov    BYTE PTR [r15+r12*1+0x3],r11b
+   1d287: lea    rax,[rbx*2+0x2]
+   1d28f: add    r12,rbx
+   1d292: sub    rsi,rax
+   1d295: lea    rdi,[rdi+rbx*2]
+   1d299: add    rdi,0x2
+   1d29d: mov    rax,r12
+   1d2a0: cmp    rsi,0x9
+   1d2a4: ja     1d0e0
+   1d2aa: jmp    1d2d8
+   1d2ac: mov    bpl,0x1
+   1d2af: test   bpl,bpl
+   1d2b2: je     1d170
+   1d2b8: lea    rcx,[rip+0x3bad9]        # 58d98
+   1d2bf: mov    rdi,r10
+   1d2c2: mov    rsi,rdx
+   1d2c5: mov    rdx,r13
+   1d2c8: vzeroupper
+   1d2cb: call   21b90
+   1d2d0: xor    r12d,r12d
+whole packet function 198 tzcnt 1 vpshufb 0
+J packet input
+   1d4a3: sub    r11,rax
+   1d4a6: cmp    r11,0x13
+   1d4aa: jbe    1d696
+   1d4b0: movzx  edx,WORD PTR [rdi]
+   1d4b3: cmp    r9,rdx
+   1d4b6: jbe    1d6e4
+   1d4bc: mov    r14,QWORD PTR [rdi+0x2]
+   1d4c0: mov    ebp,edx
+   1d4c2: shl    ebp,0x4
+   1d4c5: add    rbp,r8
+   1d4c8: mov    r10,QWORD PTR [rsp+0x50]
+J instruction window around trailing zeros
+   1d5cf: cmp    rbx,rdx
+   1d5d2: ja     1d5e0
+   1d5d4: vmovups xmm0,XMMWORD PTR [r10+r11*1]
+   1d5da: vmovups XMMWORD PTR [rax+r11*1],xmm0
+   1d5e0: vmovups xmm0,XMMWORD PTR [r10+rdx*1-0x10]
+   1d5e7: vmovups XMMWORD PTR [rax+rdx*1-0x10],xmm0
+   1d5ed: nop    DWORD PTR [rax]
+   1d5f0: lea    rax,[r12+0x4]
+   1d5f5: cmp    r12,0xfffffffffffffffb
+   1d5f9: ja     1d6e8
+   1d5ff: nop
+   1d600: cmp    rax,rcx
+   1d603: ja     1d6e8
+   1d609: mov    eax,r14d
+   1d60c: mov    edx,r14d
+   1d60f: shr    edx,0x10
+   1d612: mov    r10,r14
+   1d615: shr    r10,0x20
+   1d619: mov    r11,r14
+   1d61c: shr    r11,0x30
+   1d620: movabs rbx,0xff00ff00ff00ff00
+   1d62a: and    r14,rbx
+   1d62d: tzcnt  rbx,r14
+   1d632: shr    ebx,0x4
+   1d635: mov    BYTE PTR [r15+r12*1],al
+   1d639: mov    BYTE PTR [r15+r12*1+0x1],dl
+   1d63e: mov    BYTE PTR [r15+r12*1+0x2],r10b
+   1d643: mov    BYTE PTR [r15+r12*1+0x3],r11b
+   1d648: lea    rax,[rbx*2+0x2]
+   1d650: add    r12,rbx
+   1d653: sub    rsi,rax
+   1d656: lea    rdi,[rdi+rbx*2]
+   1d65a: add    rdi,0x2
+   1d65e: mov    rax,r12
+   1d661: cmp    rsi,0x9
+   1d665: ja     1d4a0
+   1d66b: jmp    1d699
+   1d66d: mov    bpl,0x1
+   1d670: test   bpl,bpl
+   1d673: je     1d532
+   1d679: lea    rcx,[rip+0x3dec8]        # 5b548
+   1d680: mov    rdi,r10
+   1d683: mov    rsi,rdx
+   1d686: mov    rdx,r13
+   1d689: vzeroupper
+   1d68c: call   22280
+   1d691: xor    r12d,r12d
+whole packet function 201 tzcnt 1 vpshufb 0
