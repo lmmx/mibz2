@@ -7,4 +7,4 @@ expires = "2027-01-02T01:27:29+00:00"
 owned_paths = ["research/explorations/busy-neighbours"]
 mechanisms = ["performance-model-busy-neighbours"]
 base = "47cb6fd07824cd75fb43bacf197b6f601dc1d7f0"
-released = false
+released = true
