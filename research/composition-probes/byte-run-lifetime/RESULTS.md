@@ -253,3 +253,25 @@ sweep and full pinned library check. The short directed tail tests
 during R used CPU 4 while x1 timing used CPU 2. All comparisons here
 are sensitive to shared-host noise. No timing rows were dropped
 on the basis of pair order, warmup or run speed.
+
+## Follow-up checks, outside the timing study
+
+* The [unmodified library tests on the S/F build](results/lib.txt)
+  gave 408 passes, 7 ignored, one failure in
+  parallel::plan_tests::the_policy_here. Its assertion compares five
+  visible physical CPUs against Rust's quota-limited parallelism of
+  four. With affinity 1–4 the [whole suite](results/lib4.txt) passed
+  409 tests with 7 ignored. No source, assertion or test filter changed.
+* With [96 extra bytes on the exact plan](tail.patch), S and F both
+  [pass the 64 MiB case](results/tail-fixed.txt) at 37,826,460 bytes
+  of returned capacity. This uses the normal growth increment, so a
+  96-byte allowance can actually reserve several MiB. The repaired S
+  passed the [25 pressure limits](results/pressure-fixed.txt). Adding
+  the same allowance to R still failed 13 of 25. The two mechanisms
+  are independent.
+* Default layout only for these repaired variants, [source digests](results/tail.sha256).
+  Both [S/F with allowance](results/verify-TD.txt) and
+  [R with allowance](results/verify-RTD.txt) pass full byte comparisons
+  on 11 inputs, 158 structured and truncation cases, 4,096 mutations
+  and shrink and bypass checks. No paired performance inference for
+  these builds. There is no general proof of identical OOM outcomes.
