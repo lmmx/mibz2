@@ -11,4 +11,4 @@ question = "Can a mixed LF traversal that uses raw occurrence links at thin rows
 draws_on = ["880a799eabb4301ed24dc615050657704afd1b06:research/composition-probes/c4-whole-service", "docs/journal/2026-12-23-schur-strip-complement.md@ba2d6e67ab9f362c52b5d8911000ed281efe24a3", "research/composition-probes/deferred-lf-origin@ba2d6e67ab9f362c52b5d8911000ed281efe24a3"]
 checkpoint = "research/c4-stage-avoidance"
 base = "ba2d6e67ab9f362c52b5d8911000ed281efe24a3"
-released = false
+released = true
