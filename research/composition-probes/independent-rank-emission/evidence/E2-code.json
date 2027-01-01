@@ -1,0 +1,82 @@
+{
+  "D": {
+    "lines_xmm_ymm_pclmul_direct_br_cross": {
+      "crc::clmul_update": [
+        253,
+        140,
+        0,
+        8,
+        2,
+        0
+      ],
+      "paid::Work>::fold": [
+        379,
+        3,
+        0,
+        0,
+        39,
+        9
+      ],
+      "run_out_u16_const_bits": [
+        1554,
+        150,
+        0,
+        0,
+        168,
+        38
+      ],
+      "spell_inline_long_avx2": [
+        191,
+        10,
+        8,
+        0,
+        18,
+        1
+      ]
+    },
+    "mibz2_jcc_total": 1310,
+    "mibz2_unfused_32b_crossings": 183,
+    "sha256": "003fbe3c3e05676446e49639098da2f362cb315460ad9fe1745dd097fa69ce14",
+    "text_bytes": 279789
+  },
+  "J": {
+    "lines_xmm_ymm_pclmul_direct_br_cross": {
+      "crc::clmul_update": [
+        269,
+        140,
+        0,
+        8,
+        2,
+        0
+      ],
+      "paid::Work>::fold": [
+        380,
+        3,
+        0,
+        0,
+        39,
+        0
+      ],
+      "run_out_u16_const_bits": [
+        1574,
+        150,
+        0,
+        0,
+        168,
+        0
+      ],
+      "spell_inline_long_avx2": [
+        190,
+        10,
+        8,
+        0,
+        18,
+        0
+      ]
+    },
+    "mibz2_jcc_total": 1310,
+    "mibz2_unfused_32b_crossings": 0,
+    "sha256": "b97fe4e526db8fda9ca60154cd17283fa5dd2029ffd4e86846ec7e82cac00a5d",
+    "text_bytes": 290077
+  }
+}

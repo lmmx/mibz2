@@ -63,6 +63,11 @@ impl Block {
             long,
             bands,
         };
+        assert!(m <= (1 << bits) && words <= ((u32::MAX >> bits) as usize).min(65535));
+        assert!((256..=65535).contains(&words) && (1..=1_800_000).contains(&end));
+        assert!((0..256).all(|i| out.word(i) == [i as u8]));
+        assert!(out.lens.iter().all(|&l| l <= 16 || l == 255));
+        // A return to root exactly at m proves all m vertices were checked.
         let mut x = root;
         let mut count = 0;
         for i in 0..m {
