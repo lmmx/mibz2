@@ -1,0 +1,250 @@
+--- a/src/open.rs
++++ b/src/open.rs
+@@ -2183,21 +2183,20 @@
+         let src_ptr = cur.as_ptr();
+         let mut i = 0usize;
+         let limit = span - 16;
+-        while i < limit {
++        // Clamp the last step to the final complete vector pair. On a non-multiple
++        // of 16 the overlap rewrites the same words with the same source and hi.
++        loop {
+             let s0 = _mm_loadu_si128(src_ptr.add(2 * i) as *const __m128i);
+             let s1 = _mm_loadu_si128(src_ptr.add(2 * i + 16) as *const __m128i);
+             let v0 = _mm256_or_si256(_mm256_cvtepu16_epi32(s0), hi_v);
+             let v1 = _mm256_or_si256(_mm256_cvtepu16_epi32(s1), hi_v);
+             _mm256_storeu_si256(dst_ptr.add(i) as *mut __m256i, v0);
+             _mm256_storeu_si256(dst_ptr.add(i + 8) as *mut __m256i, v1);
+-            i += 16;
+-        }
+-        let s0 = _mm_loadu_si128(src_ptr.add(2 * limit) as *const __m128i);
+-        let s1 = _mm_loadu_si128(src_ptr.add(2 * limit + 16) as *const __m128i);
+-        let v0 = _mm256_or_si256(_mm256_cvtepu16_epi32(s0), hi_v);
+-        let v1 = _mm256_or_si256(_mm256_cvtepu16_epi32(s1), hi_v);
+-        _mm256_storeu_si256(dst_ptr.add(limit) as *mut __m256i, v0);
+-        _mm256_storeu_si256(dst_ptr.add(limit + 8) as *mut __m256i, v1);
++            if i == limit {
++                break;
++            }
++            i = (i + 16).min(limit);
++        }
+     }
+ }
+
+@@ -2241,7 +2240,7 @@
+             let span = (bend - k) as usize;
+             let dst = b.dst() as usize;
+             let pack = b.code() << bits;
+-            queue.wire_with(edges, dst, span, pack, |edges, cur, hi| {
++            queue.wire_with(edges, dst, span, pack, |edges, cur, dst, span, hi| {
+                 wire_band_avx2(edges, cur, dst, span, hi, edges_len);
+             });
+             k = bend;
+--- a/src/open/outq.rs
++++ b/src/open/outq.rs
+@@ -1200,35 +1200,40 @@
+         }
+     }
+
+-    /// Safe fast-path hook for `wire-branchless` / `atlas-fused-seal-wire`: hands the caller the
+-    /// full remaining chunk slice `cur` (with `cur.len() >= 2 * span`) and `hi = pack | (epoch << 16)`
+-    /// when the band lies within the current chunk, otherwise delegates to `wire_fwd_slow`.
++    /// Hand each contiguous part of the band to the same writer. Each part stays
++    /// within one epoch, has at least 2 * span readable bytes and covers a disjoint
++    /// subrange of the original destination. No empty part reaches the callback.
+     #[cfg(any(feature = "wire-branchless", feature = "atlas-fused-seal-wire"))]
+-    #[cfg_attr(not(target_arch = "x86_64"), allow(dead_code))] // callers are x86_64-only
++    #[cfg_attr(not(target_arch = "x86_64"), allow(dead_code))]
+     #[inline(always)]
+-    pub(super) fn wire_with<F: FnOnce(&mut [u32], &[u8], u32)>(
++    pub(super) fn wire_with<F: FnMut(&mut [u32], &[u8], usize, usize, u32)>(
+         &mut self,
+         edges: &mut [u32],
+-        dst: usize,
+-        span: usize,
++        mut dst: usize,
++        mut span: usize,
+         pack: u32,
+-        fast: F,
++        mut fast: F,
+     ) {
+-        let bytes_need = span * 2;
+-        if bytes_need <= self.st.cur.len() {
++        while span != 0 {
++            if self.st.cur.is_empty() {
++                self.st = cursor_refill::<C, STRIDE, _>(
++                    self.out,
++                    self.spill,
++                    self.in_out,
++                    self.a,
++                    self.st.id,
++                    self.st.at_end,
++                    self.st.read_end,
++                    self.st.epoch,
++                    self.st.cut,
++                );
++            }
+             let cur = self.st.cur;
+-            self.st.cur = &cur[bytes_need..];
+-            fast(edges, cur, pack | (self.st.epoch << 16));
+-        } else {
+-            self.st = wire_fwd_slow::<C, STRIDE, _>(
+-                self.out,
+-                self.spill,
+-                self.in_out,
+-                self.a,
+-                self.st,
+-                &mut edges[dst..dst + span],
+-                pack,
+-            );
++            let take = span.min(cur.len() / 2);
++            self.st.cur = &cur[2 * take..];
++            fast(edges, cur, dst, take, pack | (self.st.epoch << 16));
++            span -= take;
++            dst += take;
+         }
+     }
+ }
+--- a/src/open/endpoint/out_scratch_flat.rs
++++ b/src/open/endpoint/out_scratch_flat.rs
+@@ -1396,7 +1396,7 @@
+                 node_word, a as u8, tape, long_table, inline16, lens, spelling,
+             );
+             let wu = width as usize;
+-            queue.wire_with(edges, dst, wu, code << bits, |edges, cur, hi| {
++            queue.wire_with(edges, dst, wu, code << bits, |edges, cur, dst, wu, hi| {
+                 super::super::wire_band_avx2(edges, cur, dst, wu, hi, edges_len);
+             });
+             nbands += 1;
+@@ -2120,10 +2120,13 @@
+     /// - **Cold join** delegates to [`put_cold_bm8`], which checks `pa + m <= p` and `pb + n <= p`
+     ///   (strictly disjoint) and `p <= FLAT_MASK` before calling [`copy_avx2_no_memmove`], falling
+     ///   back to safe [`put_cold`] on any violation.
+-    /// - **Sentinel `prev` stores:** slot 0 is always in bounds (`1 <= nodes <= NARROW_NODES`).
+-    ///   Writing `a.set_prev(ny, 0, x)` / `a.set_prev(nx, 1, y)` / `a.set_prev(ny0, 0, x)` when the
+-    ///   neighbor is 0 matches `eliminate::<false>`'s `insert()` and is overwritten at loop exit by
+-    ///   `a.set_prev(0, 0, x); a.set_prev(0, 1, y);`.
++    /// - **Implicit tail successors.** During this loop only, the successor of the last
++    ///   label on each side is unspecified but still an in-bounds id. No self-close reads
++    ///   a successor. Otherwise y is interior on top and x is interior on bottom, so the
++    ///   successor we read is exact. A successor equal to the popped label means adjacency.
++    ///   Store its predecessor first so the moved label's own predecessor wins on alias.
++    ///   All other interior links are as for an explicit pop and insert. A pop exposes a
++    ///   new tail, whose successor is once again immaterial. Restore both on every exit.
+     /// - Malformed inputs keep exact parity: panics via [`step_out_of_range`] where the general
+     ///   loop's `assert!(w > 0 && w <= left)` fails.
+     #[cfg(all(feature = "atlas-elim-bm8", target_arch = "x86_64", not(miri)))]
+@@ -2145,7 +2148,6 @@
+         let mut x = a.prev(0, 0);
+         let mut y = a.prev(0, 1);
+         let (mut aw, mut bw) = (a.width(x), a.width(y));
+-        let (mut wx, mut wy) = (a.word(x), a.word(y));
+         while left != 0 && !failed {
+             let w = aw.min(bw);
+             if w.wrapping_sub(1) >= left {
+@@ -2155,22 +2157,19 @@
+             taken += 1;
+             if x == y {
+                 let (px, py) = (a.prev(x, 0), a.prev(x, 1));
+-                a.set_next(px, 0, 0);
+-                a.set_next(py, 1, 0);
+                 (x, y) = (px, py);
+                 (aw, bw) = (a.width(x), a.width(y));
+-                (wx, wy) = (a.word(x), a.word(y));
+                 continue;
+             }
+-            let word = if wx == 0 {
+-                wy
+-            } else if wy == 0 {
+-                wx
++            // Only widths are deferred. The arena already has the current words.
++            let (wx, wy) = (a.word(x), a.word(y));
++            let word = if (wx == 0) | (wy == 0) {
++                wx | wy
+             } else {
+                 let (m, n) = ((wx >> 19) as usize, (wy >> 19) as usize);
+                 let p = stop;
+                 let end = p + m + n;
+-                if m <= 32 && n <= 32 && end <= limit {
++                if (m <= 32) & (n <= 32) & (end <= limit) {
+                     let (pa, pb) = ((wx & FLAT_MASK) as usize, (wy & FLAT_MASK) as usize);
+                     let u = _mm256_loadu_si256(v.add(pa) as *const __m256i);
+                     let t = _mm256_loadu_si256(v.add(pb) as *const __m256i);
+@@ -2186,58 +2185,48 @@
+             };
+             if aw < bw {
+                 let px = a.prev(x, 0);
+-                a.set_next(px, 0, 0);
+                 let ny = a.next(y, 0);
++                a.set_prev(ny, 0, x);
+                 a.set_prev(x, 0, y);
+                 a.set_next(x, 0, ny);
+                 a.set_next(y, 0, x);
+-                a.set_prev(ny, 0, x);
+                 a.set_width(x, aw);
+                 a.set_word(x, word);
+                 bw -= aw;
+-                if ny == 0 {
+-                    wx = word;
+-                } else {
++                if ny != x {
+                     x = px;
+-                    (aw, wx) = (a.width(x), a.word(x));
++                    aw = a.width(x);
+                 }
+             } else if aw > bw {
+                 let py = a.prev(y, 1);
+-                a.set_next(py, 1, 0);
+                 let nx = a.next(x, 1);
++                a.set_prev(nx, 1, y);
+                 a.set_prev(y, 1, x);
+                 a.set_next(y, 1, nx);
+                 a.set_next(x, 1, y);
+-                a.set_prev(nx, 1, y);
+                 a.set_width(y, bw);
+                 a.set_word(y, word);
+                 aw -= bw;
+-                if nx == 0 {
+-                    wy = word;
+-                } else {
++                if nx != y {
+                     y = py;
+-                    (bw, wy) = (a.width(y), a.word(y));
++                    bw = a.width(y);
+                 }
+             } else {
+                 let px = a.prev(x, 0);
+-                a.set_next(px, 0, 0);
+                 let (py0, ny0) = (a.prev(y, 0), a.next(y, 0));
++                a.set_prev(ny0, 0, x);
+                 a.set_prev(x, 0, py0);
+                 a.set_next(x, 0, ny0);
+                 a.set_next(py0, 0, x);
+-                a.set_prev(ny0, 0, x);
+                 let py1 = a.prev(y, 1);
+-                a.set_next(py1, 1, 0);
+                 a.set_width(x, aw);
+                 a.set_word(x, word);
+-                if ny0 == 0 {
+-                    wx = word;
+-                } else {
++                if ny0 != x {
+                     x = px;
+-                    (aw, wx) = (a.width(x), a.word(x));
++                    aw = a.width(x);
+                 }
+                 y = py1;
+-                (bw, wy) = (a.width(y), a.word(y));
++                bw = a.width(y);
+             }
+         }
+         a.set_prev(0, 0, x);
+@@ -2248,6 +2237,9 @@
+         if y != 0 {
+             a.set_width(y, bw);
+         }
++        // The sentinel is its own tail when the corresponding order is empty.
++        self.a[4 * x as usize] &= 0xffff;
++        self.a[4 * y as usize + 1] &= 0xffff;
+         if left != 0 && !failed {
+             step_out_of_range();
+         }

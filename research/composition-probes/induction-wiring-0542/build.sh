@@ -6,7 +6,7 @@ root=$(git rev-parse --show-toplevel)
 base=139e39d32f452fc86df4fcc0b93f2b9b2301da32
 dir=${1:?absolute scratch path}/$2-$3
 mkdir -p "$dir"
-git -C "$root" archive "$base" src Cargo.toml Cargo.lock rust-toolchain.toml examples tests benches research/cost-map/recalibration | tar xf - -C "$dir"
+git -C "$root" archive "$base" src Cargo.toml Cargo.lock rust-toolchain.toml examples tests benches README.md research/cost-map/recalibration | tar xf - -C "$dir"
 cd "$dir"
 case $2 in
   base) ;;
