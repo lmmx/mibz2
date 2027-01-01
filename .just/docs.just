@@ -6,6 +6,7 @@ docs_with := "--with zensical==0.0.71 --with mkdocstrings-python==2.0.9 --with r
 docs-bench:
    python3 docs/scripts/bench_history.py
    python3 docs/scripts/bench_release_scaling.py
+   python3 docs/scripts/bench_competitors.py
    python3 docs/scripts/release_notes.py
    python3 docs/scripts/performance_model.py
 

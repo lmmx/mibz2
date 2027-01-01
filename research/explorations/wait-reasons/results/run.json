@@ -1,0 +1,23 @@
+{
+ "schema": 1,
+ "builds": {
+  "stock": "139e39d32f452fc86df4fcc0b93f2b9b2301da32",
+  "candidate": "c72a380fc1b729752381177ad07a28d549843c32"
+ },
+ "recipe_commit": "6c982b7ae1cc56f1812a077456778a61cb184c85",
+ "rehearsal": false,
+ "started": "2027-01-01T18:59:13Z",
+ "machine": {
+  "cpu": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+  "cpus_allowed": 20,
+  "kernel": "6.8.0-57-generic",
+  "governor": "powersave",
+  "smt": "1",
+  "thp": "always [madvise] never",
+  "perf_event_paranoid": "0"
+ },
+ "binary_sha256": {
+  "stock": "3698dc45bfb24d402469246212b2f3c4408bdb5ebdb1583c05ed2e65860d6a95",
+  "candidate": "dc1305ef4a778d6687c42e3442168f32f865c8c64580a1bdc464a2ecb05d17da"
+ }
+}

@@ -18,3 +18,11 @@ bench-recalibrate-model-i9 TARGET REFERENCE MODES:
 
 validate-bench-recalibrate-model-i9 TARGET REFERENCE MODES:
     python3 -B research/cost-map/recalibration/validate.py {{TARGET}} {{REFERENCE}} {{MODES}}
+
+# Unqueued B1 diagnostic. Only after independent review and #4233 qualification.
+bench-planner-demand-i9:
+    bash research/cost-map/demand/run.sh physical
+
+# Builds the pinned tag and checks output parity. No hardware counters or scored timings.
+validate-bench-planner-demand-i9:
+    bash research/cost-map/demand/run.sh dry

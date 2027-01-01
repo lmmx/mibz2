@@ -1387,7 +1387,7 @@ The machine was a 400 MHz AMD K6-III with 128 MB of memory and a 256 KB second-l
 Blocks were at most 10⁶ bytes, 1 MB, and each was inverted ten times. He tested six files of
 at least a megabyte, four of them from the [Canterbury
 Corpus](https://corpus.canterbury.ac.nz/descriptions/). The last column says what each shares
-with mibz2's own [benchmark corpora](../benchmarks/index.md):
+with mibz2's own [benchmark corpora](../benchmarks/ci.md):
 
 <div class="bf-data" markdown>
 

@@ -20,6 +20,7 @@ KERNEL = 1 << 63
 HEAD = re.compile(r"^\s*(?P<comm>.+?)\s+(?P<tid>-?\d+)\s+(?P<time>\d+\.\d+):\s+(?:(?P<period>\d+)\s+)?(?P<event>\S.*?):\s*$")
 MMAP = re.compile(r"PERF_RECORD_MMAP2? -?\d+/-?\d+: \[(0x[0-9a-f]+)\((0x[0-9a-f]+)\) @ (0x[0-9a-f]+|0) .*?\]: (\S+) (.*)$")
 LOST = re.compile(r"PERF_RECORD_LOST\w*\s+lost (\d+)")
+DEPTH = 12  # frames kept of a stack: libc's own, and as far as a stage
 SYSTEM = re.compile(r"(libc|libm|libgcc_s|libpthread|ld-linux|ld-)[-.\w]*\.so|\[vdso\]")
 FRAME = re.compile(r"^\s+([0-9a-f]+)(?:\s|$)")
 
@@ -98,14 +99,14 @@ def windows(driver_lines) -> list[tuple[int, int, float]]:
 def samples(lines, binary: Binary, calls) -> dict:
     """Per event: the periods by call, thread, stage and kernel; and by address, for a later re-reading."""
     starts = [c[0] for c in calls]
-    raw = []  # (event, call, tid, address or None, kernel, period)
-    head, user, kernel = None, None, False
+    raw = []  # (event, call, tid, user frames from the innermost, kernel, period)
+    head, user, kernel = None, [], False
     lost = 0
 
     def close():
         nonlocal head
         if head is not None:
-            raw.append((*head[:3], user, kernel, head[3]))
+            raw.append((*head[:3], tuple(user), kernel, head[3]))
         head = None
 
     for line in lines:
@@ -114,6 +115,8 @@ def samples(lines, binary: Binary, calls) -> dict:
             continue
         if "PERF_RECORD_" in line:
             m = MMAP.search(line)
+            if m and "x" not in m.group(4):
+                continue  # (with stacks, perf names the maps of data too, the whole file's among them)
             if m and Path(m.group(5)).name == binary.exe.name:
                 binary.mapped(int(m.group(1), 16), int(m.group(2), 16), int(m.group(3), 16))
             elif m and SYSTEM.match(Path(m.group(5)).name):
@@ -125,9 +128,9 @@ def samples(lines, binary: Binary, calls) -> dict:
         if frame and head is not None:
             ip = int(frame.group(1), 16)
             if ip >= KERNEL:
-                kernel = kernel or user is None
-            elif user is None:
-                user = ip
+                kernel = kernel or not user
+            elif len(user) < DEPTH and ip not in user[-1:]:  # (a call inlined there has the same address)
+                user.append(ip)
             continue
         m = HEAD.match(line)
         if m:
@@ -135,32 +138,41 @@ def samples(lines, binary: Binary, calls) -> dict:
             sec, frac = m.group("time").split(".")
             at = int(sec) * 10**9 + int(frac.ljust(9, "0"))
             k = bisect.bisect_right(starts, at) - 1
-            user, kernel = None, False
+            user, kernel = [], False
             if k >= 0 and at < calls[k][1]:
                 event = m.group("event").strip().rstrip(":")
                 head = (event, k, int(m.group("tid")), int(m.group("period") or 1))
     close()
-    where = {}
-    for _, _, _, ip, _, _ in raw:
-        if ip is not None and ip not in where:
-            where[ip] = binary.address(ip)
-    binary.symbolise(a for a in where.values() if a is not None)
+    where = {ip: binary.address(ip) for ip in {ip for r in raw for ip in r[3]}}
+    in_libc = {ip for ip in where if where[ip] is None and any(lo <= ip < hi for lo, hi in binary.libc)}
+    binary.symbolise({where[ip] for r in raw for ip in (r[3] if r[3] and r[3][0] in in_libc else r[3][:1])} - {None})
     cells: dict = collections.defaultdict(float)
     places: dict = collections.defaultdict(float)
+    through: dict = collections.defaultdict(float)
     count: dict = collections.Counter()
-    for event, call, tid, ip, kern, period in raw:
-        a = where.get(ip)
-        if ip is None:
+    for event, call, tid, user, kern, period in raw:
+        a = where[user[0]] if user else None
+        if not user:
             st = "other_overhead"  # (the kernel's own: a thread's start or exit)
+        elif a is not None:
+            st = binary.stage_of[a][0]
+        elif user[0] in in_libc:
+            # libc's time is its caller's, as it is in brackets read inside the decoder: the nearest frame of
+            # the decoder's own code, past the standard library's. One that no stage called, or whose stack was not read, stays libc's
+            called = (where[ip] for ip in user[1:] if where[ip] is not None)
+            a = next((c for c in called if binary.stage_of[c][1] is not None and binary.stage_of[c][0] not in stages.OUTSIDE), None)
+            # (the driver frees the reference's output; it asks nothing else of libc inside a window)
+            driver = a is None and any(where[ip] is not None and binary.stage_of[where[ip]][0] == "driver" for ip in user[1:])
+            st = binary.stage_of[a][0] if a is not None else "driver" if driver else "libc"
+            through[(event, st, kern)] += period
         else:
-            # (an address in no mapping that is known is not taken for libc's: the run would hide what it lost)
-            st = binary.stage_of[a][0] if a is not None else "libc" if any(lo <= ip < hi for lo, hi in binary.libc) else "unmapped"
+            st = "unmapped"  # (in no mapping that is known, so not taken for libc's: the run would hide what it lost)
         cells[(event, call, tid, st, kern)] += period
         places[(event, a if a is not None else -1, kern)] += period
         count[event] += 1
     # (without the right to see the kernel, perf says nothing and records `cpu-clock:u`)
     user_only = sorted(e for e in count if "u" in (e.rsplit("/", 1)[-1] if "/" in e else e.partition(":")[2]))
-    return {"cells": cells, "places": places, "samples": dict(count), "lost": lost, "user_only": user_only}
+    return {"cells": cells, "places": places, "through_libc": through, "samples": dict(count), "lost": lost, "user_only": user_only}
 
 
 def files_by_stage(addresses, binary: Binary) -> dict[str, list[str]]:

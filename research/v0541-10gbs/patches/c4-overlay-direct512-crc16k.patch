@@ -1,0 +1,1249 @@
+diff --git a/src/open.rs b/src/open.rs
+index f42e6d41c..5c7227101 100644
+--- a/src/open.rs
++++ b/src/open.rs
+@@ -3850,41 +3850,121 @@ impl OpenCellsOf<false> {
+         }
+         captured
+     }
++}
++
++/// Outcome of the rank-front program step: either finished directly into a claimed `dst`
++/// slice (skipping `Frames` and `st.pending`), captured into a pending `Program` tape,
++/// failed after claiming `dst` (caller must cancel pool), or refused before claiming `dst`.
++#[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
++pub(crate) enum RanksPlan {
++    Direct(u32),
++    Pending(usize),
++    DirectFailed,
++    Refused,
++}
+ 
+-    /// `try_program` where the front queued the ranks in the frames `lent` holds (`front-ranks`)
++impl<const FORCED: bool> OpenCellsOf<FORCED> {
++    /// Overlay `FlatSlice` word tape (`words` bytes) onto dead `syms` buffer without per-block
++    /// zeroing when `syms` retains the same allocation previously initialized to `words` bytes.
++    #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
++    fn prepare_words_overlay<'a>(
++        syms: &'a mut Vec<u8>,
++        tag: &mut (usize, usize),
++        words: usize,
++    ) -> &'a mut [u8] {
++        let cur = (syms.as_ptr() as usize, syms.capacity());
++        if cur.1 >= words && *tag == cur && cur.0 != 0 {
++            // SAFETY (B5): Ownership of `tag` travels strictly with ownership of `syms`
++            // (zero ABA: tags are cleared whenever a `SymBuf` is dropped or replaced).
++            // `*tag == (syms.as_ptr() as usize, syms.capacity())` with `capacity >= words`
++            // holds only for an allocation previously initialized across `[0..words]` by
++            // `syms.resize(words, 0)` below. Every writer between that resize and here
++            // (`joined::head::read`, `joined::lanes::run`, `block::read_item_compact_with_scratch`,
++            // `FlatSlice`) writes only initialized `u8`/`u64` bytes or calls `Vec::clear()`,
++            // which leaves `u8` storage initialized. Therefore `[0..words]` is initialized.
++            unsafe {
++                syms.set_len(words);
++            }
++        } else {
++            if syms.capacity() < words {
++                syms.reserve_exact(words - syms.len());
++            }
++            syms.resize(words, 0);
++            *tag = (syms.as_ptr() as usize, syms.capacity());
++        }
++        &mut syms[..words]
++    }
+     #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+     #[allow(clippy::too_many_arguments)]
+-    pub(crate) fn try_program_ranks<'f>(
++    pub(crate) fn try_program_ranks<'a, 'f>(
+         &mut self,
+         ranks: &mut crate::runs::ranks::Ranks,
+         n: usize,
++        overlay_words: bool,
++        syms: &mut Vec<u8>,
++        syms_tag: &mut (usize, usize),
+         lent: &mut crate::placed::contiguous::Lent<'f>,
+         tape: &mut Vec<&'f mut crate::placed::contiguous::frames::Frame>,
+         scratch: &mut Vec<u8>,
+         plan: &mut Program,
+         k: Kernels,
+         shelf: &crate::placed::contiguous::Shelf<'f>,
+-    ) -> Option<usize> {
++        mut claim_dst: impl FnMut(usize) -> Option<&'a mut [u8]>,
++    ) -> RanksPlan {
+         shelf.build(&mut self.open.edges);
+         self.open.rle_meta.enabled = true;
+-        shelf.spell(&mut lent.words);
+         let built = self.open.seat_strips(ranks).and_then(|ns| {
++            let words = if overlay_words {
++                Self::prepare_words_overlay(syms, syms_tag, crate::placed::contiguous::WORDS)
++            } else {
++                shelf.spell(&mut lent.words);
++                &mut lent.words[..]
++            };
+             self.open
+-                .construct_ranks(ranks, ns, &lent.used[..], &mut lent.words, k.avx2)
++                .construct_ranks(ranks, ns, &lent.used[..], words, k.avx2)
+         });
++        shelf.release_words(overlay_words, syms, syms_tag, &mut lent.words);
+         self.open.rle_meta.enabled = false;
+-        let (stats, root, bits) = built?;
++        let Some((stats, root, bits)) = built else {
++            return RanksPlan::Refused;
++        };
+         // (the strips are read where the front left them)
+         shelf.seated(&mut ranks.strips);
+         let m = stats.retained;
++        let Some(heads) = ranks.queues.heads.as_ref() else {
++            return RanksPlan::Refused;
++        };
+         let queues = outq::PrefixQueues {
+             out: &lent.used[..],
+             spill: &ranks.queues.spill,
+-            heads: ranks.queues.heads.as_ref()?,
++            heads,
+             thin: &ranks.thin.0,
+         };
+         // (a refused capture starts again from the block's symbols, with no queues)
+-        let end = Program::edit::<true, _>(&mut self.open, n, m, root, bits, Some(queues))?;
++        let Some(end) = Program::edit::<true, _>(&mut self.open, n, m, root, bits, Some(queues))
++        else {
++            return RanksPlan::Refused;
++        };
++        if out_tail_tour::Arena::can_direct_into(m, end) {
++            if let Some(dst) = claim_dst(end) {
++                shelf.release_direct(lent);
++                let Some(crc) = self.open.tour.try_direct_crc(
++                    &mut self.open.edges[..m],
++                    root,
++                    bits,
++                    &self.open.inline16,
++                    &self.open.lens,
++                    &self.open.spelling,
++                    dst,
++                    k,
++                ) else {
++                    return RanksPlan::DirectFailed;
++                };
++                Program::record_accepted();
++                kernel_hit!(ProgramCaptured);
++                return RanksPlan::Direct(crc);
++            }
++        }
+         let captured = if shelf.wired(lent, tape, Program::pages(m)) {
+             let captured = plan.tape_in(&mut self.open, m, root, bits, end, &mut tape[..]);
+             shelf.taped(lent, tape, plan.framed());
+@@ -3892,50 +3972,91 @@ impl OpenCellsOf<false> {
+         } else {
+             plan.tape_back(&mut self.open, n, m, root, bits, end, scratch)
+         };
+-        if captured.is_some() {
+-            kernel_hit!(ProgramCaptured);
++        match captured {
++            Some(len) => {
++                kernel_hit!(ProgramCaptured);
++                RanksPlan::Pending(len)
++            }
++            None => RanksPlan::Refused,
+         }
+-        captured
+     }
+ 
+     /// `try_program` where `joined::Front` queued the ranks in the contiguous `queues_buf`
+     /// buffer (`front-ranks`). Returns `queues_buf` to `shelf` as soon as `Program::edit`
+-    /// finishes, before `tape_in` runs.
++    /// finishes, before direct-claim or `tape_in` runs.
+     #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+     #[allow(clippy::too_many_arguments)]
+-    pub(crate) fn try_program_ranks_slice<'f>(
++    pub(crate) fn try_program_ranks_slice<'a, 'f>(
+         &mut self,
+         ranks: &mut crate::runs::ranks::Ranks,
+         n: usize,
+         queues_buf: &mut Vec<u8>,
++        overlay_words: bool,
++        syms: &mut Vec<u8>,
++        syms_tag: &mut (usize, usize),
+         lent: &mut crate::placed::contiguous::Lent<'f>,
+         tape: &mut Vec<&'f mut crate::placed::contiguous::frames::Frame>,
+         scratch: &mut Vec<u8>,
+         plan: &mut Program,
+         k: Kernels,
+         shelf: &crate::placed::contiguous::Shelf<'f>,
+-    ) -> Option<usize> {
++        mut claim_dst: impl FnMut(usize) -> Option<&'a mut [u8]>,
++    ) -> RanksPlan {
+         shelf.build(&mut self.open.edges);
+         self.open.rle_meta.enabled = true;
+-        shelf.spell(&mut lent.words);
+         let built = self.open.seat_strips(ranks).and_then(|ns| {
++            let words = if overlay_words {
++                Self::prepare_words_overlay(syms, syms_tag, crate::placed::contiguous::WORDS)
++            } else {
++                shelf.spell(&mut lent.words);
++                &mut lent.words[..]
++            };
+             self.open
+-                .construct_ranks(ranks, ns, &queues_buf[..], &mut lent.words, k.avx2)
++                .construct_ranks(ranks, ns, &queues_buf[..], words, k.avx2)
+         });
++        shelf.release_words(overlay_words, syms, syms_tag, &mut lent.words);
+         self.open.rle_meta.enabled = false;
+-        let (stats, root, bits) = built?;
++        let Some((stats, root, bits)) = built else {
++            return RanksPlan::Refused;
++        };
+         // (the strips are read where the front left them)
+         shelf.seated(&mut ranks.strips);
+         let m = stats.retained;
++        let Some(heads) = ranks.queues.heads.as_ref() else {
++            return RanksPlan::Refused;
++        };
+         let queues = outq::PrefixQueues {
+             out: &queues_buf[..],
+             spill: &ranks.queues.spill,
+-            heads: ranks.queues.heads.as_ref()?,
++            heads,
+             thin: &ranks.thin.0,
+         };
+         // (a refused capture starts again from the block's symbols, with no queues)
+-        let end = Program::edit::<true, _>(&mut self.open, n, m, root, bits, Some(queues))?;
++        let Some(end) = Program::edit::<true, _>(&mut self.open, n, m, root, bits, Some(queues))
++        else {
++            return RanksPlan::Refused;
++        };
+         shelf.queues_done(queues_buf);
++        if out_tail_tour::Arena::can_direct_into(m, end) {
++            if let Some(dst) = claim_dst(end) {
++                shelf.release_direct(lent);
++                let Some(crc) = self.open.tour.try_direct_crc(
++                    &mut self.open.edges[..m],
++                    root,
++                    bits,
++                    &self.open.inline16,
++                    &self.open.lens,
++                    &self.open.spelling,
++                    dst,
++                    k,
++                ) else {
++                    return RanksPlan::DirectFailed;
++                };
++                Program::record_accepted();
++                kernel_hit!(ProgramCaptured);
++                return RanksPlan::Direct(crc);
++            }
++        }
+         let captured = if shelf.wired(lent, tape, Program::pages(m)) {
+             let captured = plan.tape_in(&mut self.open, m, root, bits, end, &mut tape[..]);
+             shelf.taped(lent, tape, plan.framed());
+@@ -3943,10 +4064,13 @@ impl OpenCellsOf<false> {
+         } else {
+             plan.tape_back(&mut self.open, n, m, root, bits, end, scratch)
+         };
+-        if captured.is_some() {
+-            kernel_hit!(ProgramCaptured);
++        match captured {
++            Some(len) => {
++                kernel_hit!(ProgramCaptured);
++                RanksPlan::Pending(len)
++            }
++            None => RanksPlan::Refused,
+         }
+-        captured
+     }
+ }
+ 
+diff --git a/src/open/out_tail_tour.rs b/src/open/out_tail_tour.rs
+index 7844fc1c2..446a37b80 100644
+--- a/src/open/out_tail_tour.rs
++++ b/src/open/out_tail_tour.rs
+@@ -57,6 +57,30 @@ impl Tape for Back<'_> {
+     }
+ }
+ 
++/// Wider 1 KiB pages (`512` u16 codes) for direct-claim tour into `dst`, halving page-flush
++/// branches in `chase_pages` and page transitions in `spell_direct_crc` while still fitting
++/// comfortably in `dst` tail with ~50% pre-crossing spelling headroom.
++#[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
++const DIRECT_CODES: usize = 512;
++#[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
++const DIRECT_PAGE_BYTES: usize = DIRECT_CODES * 2;
++
++#[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
++struct BackDirect<'a> {
++    out: &'a mut [u8],
++    n: usize,
++}
++
++#[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
++impl Tape for BackDirect<'_> {
++    const CODES: usize = DIRECT_CODES;
++    #[inline(always)]
++    fn codes(&mut self, page: u16, at: usize, len: usize) -> &mut [u8] {
++        let base = page_start(self.n, page, DIRECT_PAGE_BYTES) + at * 2;
++        &mut self.out[base..base + len * 2]
++    }
++}
++
+ /// Codes a frame holds
+ const FRAME_CODES: usize = 1024;
+ 
+@@ -1180,6 +1204,37 @@ impl Arena {
+         out: &[u8],
+         edges_buf: &mut [u32],
+     ) -> usize {
++        self.evacuate_to_edges_u16_with::<PAGE_CODES>(
++            cur_rem_bytes,
++            path,
++            cur_idx,
++            next_in_cur,
++            seg_head,
++            seg_tail,
++            seg_tail_len,
++            n,
++            out,
++            edges_buf,
++        )
++    }
++
++    #[cold]
++    #[inline(never)]
++    #[allow(clippy::too_many_arguments)]
++    fn evacuate_to_edges_u16_with<const CODES: usize>(
++        &self,
++        cur_rem_bytes: &[u8],
++        path: &[usize; N],
++        cur_idx: usize,
++        next_in_cur: u16,
++        seg_head: &[u16; N],
++        seg_tail: &[u16; N],
++        seg_tail_len: &[u16; N],
++        n: usize,
++        out: &[u8],
++        edges_buf: &mut [u32],
++    ) -> usize {
++        let page_bytes = CODES * 2;
+         let dst = edges_as_bytes_mut(edges_buf);
+         let mut bpos = cur_rem_bytes.len();
+         dst[..bpos].copy_from_slice(cur_rem_bytes);
+@@ -1189,9 +1244,9 @@ impl Arena {
+             let cnt = if p == seg_tail[cur_seg] {
+                 usize::from(seg_tail_len[cur_seg])
+             } else {
+-                PAGE_CODES
++                CODES
+             };
+-            let base = page_start(n, p, U16_PAGE_BYTES);
++            let base = page_start(n, p, page_bytes);
+             let bytes = cnt * 2;
+             dst[bpos..bpos + bytes].copy_from_slice(&out[base..base + bytes]);
+             bpos += bytes;
+@@ -1203,9 +1258,9 @@ impl Arena {
+                 let cnt = if q == seg_tail[seg] {
+                     usize::from(seg_tail_len[seg])
+                 } else {
+-                    PAGE_CODES
++                    CODES
+                 };
+-                let base = page_start(n, q, U16_PAGE_BYTES);
++                let base = page_start(n, q, page_bytes);
+                 let bytes = cnt * 2;
+                 dst[bpos..bpos + bytes].copy_from_slice(&out[base..base + bytes]);
+                 bpos += bytes;
+@@ -1353,6 +1408,218 @@ impl Arena {
+         finish(d, n, out)
+     }
+ 
++    /// Whether a block with `m` retained codes and exact post-RLE1 length `end` can run the
++    /// direct 512-code out-tail tour inside its claimed `dst` slice (zero `Frames` / `st.pending`).
++    #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
++    #[inline]
++    pub(in crate::open) fn can_direct_into(m: usize, end: usize) -> bool {
++        let pages = m / DIRECT_CODES + N + 2;
++        pages < usize::from(NONE_PAGE) && pages.saturating_mul(DIRECT_PAGE_BYTES) <= end
++    }
++
++    /// Direct-claim out-tail tour into an already-claimed `dst` slice (length `end` from
++    /// `Program::edit`), using 512-code (1 KiB) pages and folding CRC over L1d-resident 16 KiB
++    /// tiles on the same core.
++    #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
++    #[inline(never)]
++    #[allow(clippy::too_many_arguments)]
++    pub(in crate::open) fn try_direct_crc(
++        &mut self,
++        links: &mut [u32],
++        root: u32,
++        bits: u32,
++        slots: &[[u8; INLINE]],
++        widths: &[u8],
++        long: &[u8],
++        dst: &mut [u8],
++        k: crate::Kernels,
++    ) -> Option<u32> {
++        let end = dst.len();
++        let m = links.len();
++        let max_pages = m / DIRECT_CODES + N + 2;
++        if max_pages >= usize::from(NONE_PAGE)
++            || max_pages.checked_mul(DIRECT_PAGE_BYTES)? > end
++            || slots.len() != widths.len()
++        {
++            return None;
++        }
++        let stop = (u32::MAX >> bits).min(u16::MAX as u32);
++        let (path, num_pages, seg_head, seg_tail, seg_tail_len) = self.chase_pages(
++            links,
++            root,
++            bits,
++            stop,
++            max_pages,
++            &mut BackDirect { out: dst, n: end },
++        )?;
++        let safe_top = end.checked_sub(num_pages * DIRECT_PAGE_BYTES)?;
++        self.spell_direct_crc(
++            &path,
++            &seg_head,
++            &seg_tail,
++            &seg_tail_len,
++            safe_top,
++            slots,
++            widths,
++            long,
++            dst,
++            links,
++            k,
++        )
++    }
++
++    #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
++    #[inline(never)]
++    #[allow(clippy::too_many_arguments)]
++    fn spell_direct_crc(
++        &self,
++        path: &[usize; N],
++        seg_head: &[u16; N],
++        seg_tail: &[u16; N],
++        seg_tail_len: &[u16; N],
++        safe_top: usize,
++        slots: &[[u8; INLINE]],
++        widths: &[u8],
++        long: &[u8],
++        dst: &mut [u8],
++        links: &mut [u32],
++        k: crate::Kernels,
++    ) -> Option<u32> {
++        const CRC_TILE: usize = 16 << 10;
++        let end = dst.len();
++        let mut d = 0usize;
++        let mut at = 0usize;
++        let mut sum = !0u32;
++
++        for (idx, &seg) in path.iter().enumerate() {
++            let mut p = seg_head[seg];
++            while p != NONE_PAGE {
++                let cnt = if p == seg_tail[seg] {
++                    usize::from(seg_tail_len[seg])
++                } else {
++                    DIRECT_CODES
++                };
++                let next_p = self.next_page[usize::from(p)];
++                let base = page_start(end, p, DIRECT_PAGE_BYTES);
++                if d + cnt * INLINE > safe_top {
++                    let evac_codes = self.evacuate_to_edges_u16_with::<DIRECT_CODES>(
++                        &dst[base..base + cnt * 2],
++                        path,
++                        idx,
++                        next_p,
++                        seg_head,
++                        seg_tail,
++                        seg_tail_len,
++                        end,
++                        dst,
++                        links,
++                    );
++                    return spell_evac_u16_crc(
++                        &edges_as_bytes_mut(links)[..evac_codes * 2],
++                        d,
++                        at,
++                        sum,
++                        slots,
++                        widths,
++                        long,
++                        dst,
++                        k,
++                    );
++                }
++                let mut wi = 0usize;
++                while wi < cnt {
++                    let hit = {
++                        let (head, tail) = dst.split_at_mut(safe_top);
++                        let page_bytes = &tail[base - safe_top..base - safe_top + cnt * 2];
++                        // SAFETY: `d + (cnt - wi) * INLINE <= safe_top == head.len()`, `head` and
++                        // `tail` are disjoint, `slots.len() == widths.len()`, and `Program::edit`
++                        // verified every code in `links` is `< widths.len()` with non-LONG widths
++                        // `<= INLINE` (and `0..256` unedited 1-byte literals).
++                        unsafe {
++                            #[cfg(feature = "spell-inline-long")]
++                            {
++                                spell_codes_fast(
++                                    k.avx2,
++                                    page_bytes,
++                                    wi,
++                                    cnt,
++                                    head.as_mut_ptr(),
++                                    d,
++                                    slots,
++                                    widths,
++                                    long,
++                                    end,
++                                    safe_top,
++                                )
++                            }
++                            #[cfg(not(feature = "spell-inline-long"))]
++                            {
++                                spell_codes_until_long(
++                                    page_bytes,
++                                    wi,
++                                    cnt,
++                                    head.as_mut_ptr(),
++                                    d,
++                                    slots,
++                                    widths,
++                                )
++                            }
++                        }
++                    };
++                    match hit {
++                        ChunkHit::Done(new_d) => {
++                            d = new_d;
++                            break;
++                        }
++                        ChunkHit::Long { wi: lwi, w, d: ld } => {
++                            let value = long_word(&slots[w], long);
++                            let next_d = ld.checked_add(value.len())?;
++                            if next_d > end {
++                                return None;
++                            }
++                            if next_d + (cnt - lwi - 1) * INLINE > safe_top {
++                                let evac_codes = self.evacuate_to_edges_u16_with::<DIRECT_CODES>(
++                                    &dst[base + (lwi + 1) * 2..base + cnt * 2],
++                                    path,
++                                    idx,
++                                    next_p,
++                                    seg_head,
++                                    seg_tail,
++                                    seg_tail_len,
++                                    end,
++                                    dst,
++                                    links,
++                                );
++                                copy_long_slice(&mut dst[ld..next_d], value);
++                                return spell_evac_u16_crc(
++                                    &edges_as_bytes_mut(links)[..evac_codes * 2],
++                                    next_d,
++                                    at,
++                                    sum,
++                                    slots,
++                                    widths,
++                                    long,
++                                    dst,
++                                    k,
++                                );
++                            }
++                            copy_long_slice(&mut dst[ld..next_d], value);
++                            d = next_d;
++                            wi = lwi + 1;
++                        }
++                    }
++                }
++                if d - at >= CRC_TILE {
++                    sum = crate::crc::update_with(sum, &dst[at..d], k);
++                    at = d;
++                }
++                p = next_p;
++            }
++        }
++        sum = crate::crc::update_with(sum, &dst[at..d], k);
++        (d == end).then_some(!sum)
++    }
++
+     #[inline(never)]
+     #[allow(clippy::too_many_arguments)]
+     fn spell_direct_settle<const FUSED: bool>(
+@@ -1745,6 +2012,49 @@ impl Arena {
+ /// for every 256-code chunk where `d + cnt * INLINE <= n`, falling back to per-code checking
+ /// only on the final chunk(s) near `n`.
+ #[inline(never)]
++#[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
++#[allow(clippy::too_many_arguments)]
++fn spell_evac_u16_crc(
++    evac_bytes: &[u8],
++    mut d: usize,
++    mut at: usize,
++    mut sum: u32,
++    slots: &[[u8; INLINE]],
++    widths: &[u8],
++    long: &[u8],
++    dst: &mut [u8],
++    k: crate::Kernels,
++) -> Option<u32> {
++    const CRC_TILE: usize = 16 << 10;
++    let end = dst.len();
++    for chunk in evac_bytes.chunks(DIRECT_PAGE_BYTES) {
++        #[cfg(feature = "spell-inline-long")]
++        {
++            d += spell_program_page(chunk, dst.get_mut(d..)?, slots, widths, long, k.avx2)?;
++        }
++        #[cfg(not(feature = "spell-inline-long"))]
++        {
++            for pair in chunk.chunks_exact(2) {
++                let w = usize::from(u16::from_le_bytes([pair[0], pair[1]]));
++                let len = *widths.get(w)?;
++                let bytes = if len == LONG {
++                    long_word(&slots[w], long)
++                } else {
++                    &slots[w][..usize::from(len)]
++                };
++                dst.get_mut(d..d + bytes.len())?.copy_from_slice(bytes);
++                d += bytes.len();
++            }
++        }
++        if d - at >= CRC_TILE {
++            sum = crate::crc::update_with(sum, &dst[at..d], k);
++            at = d;
++        }
++    }
++    sum = crate::crc::update_with(sum, &dst[at..d], k);
++    (d == end).then_some(!sum)
++}
++
+ #[allow(clippy::too_many_arguments)]
+ fn spell_evac_u16_no_settle(
+     evac_bytes: &[u8],
+diff --git a/src/open/out_tail_tour/program.rs b/src/open/out_tail_tour/program.rs
+index b55c4abca..1ce57ff24 100644
+--- a/src/open/out_tail_tour/program.rs
++++ b/src/open/out_tail_tour/program.rs
+@@ -13,7 +13,7 @@ use super::{
+ use crate::open::outq::{Chunks, PrefixQueues};
+ use crate::{crc, Kernels};
+ 
+-const TILE: usize = 32 << 10;
++const TILE: usize = 16 << 10;
+ 
+ /// A page of codes in a storage of its own
+ type Frame = [u8; 2 * FRAME_CODES];
+@@ -51,6 +51,15 @@ impl Program {
+         self.len = 0;
+     }
+ 
++    #[inline]
++    pub(in crate::open) fn record_accepted() {
++        #[cfg(test)]
++        {
++            witness::ACCEPTED.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
++            witness::ACCEPTED_HERE.with(|c| c.set(c.get() + 1));
++        }
++    }
++
+     /// The BWT calculation edits the dictionary. Keep the edited suffix
+     /// alive until the destination becomes available. The caller can
+     /// rebuild the block from its unchanged run records on any refusal.
+diff --git a/src/placed/contiguous.rs b/src/placed/contiguous.rs
+index 1ed0e81b6..621549f0f 100644
+--- a/src/placed/contiguous.rs
++++ b/src/placed/contiguous.rs
+@@ -20,6 +20,7 @@ use crate::joined::{self, tally, Front, Job};
+ use crate::pooled::{find_blocks, last_probe};
+ use crate::rle::{self, Run};
+ use crate::{crc, mtf, runs, Error, Kernels, Scratch};
++use std::collections::VecDeque;
+ use std::mem;
+ use std::panic::{catch_unwind, AssertUnwindSafe};
+ use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
+@@ -108,12 +109,14 @@ struct Plan {
+ /// A block holds one of each kind from the first write to the last read. The one returned last is
+ /// lent next: its lines are the likeliest to be in the shared cache still, and nothing in it is read.
+ /// The rank queues and the codes, whose sizes vary most, are in `frames` instead.
++type SymbolEntry = (Vec<u8>, (usize, usize));
++
+ #[cfg_attr(
+     not(all(feature = "front-ranks", target_arch = "x86_64")),
+     allow(dead_code)
+ )]
+ pub(crate) struct Shelf<'f> {
+-    symbols: Mutex<Vec<Vec<u8>>>,
++    symbols: Mutex<Vec<SymbolEntry>>,
+     /// the queues of a block whose front leaves run records
+     queues: Mutex<Vec<Vec<u8>>>,
+     strips: Mutex<Vec<Vec<u32>>>,
+@@ -148,7 +151,7 @@ pub(crate) struct Lent<'f> {
+ 
+ /// Bytes of `Lent::words`: all that a word's 19-bit place reaches, and the room past it that the
+ /// speller keeps
+-const WORDS: usize = (1 << 19) + 32;
++pub(crate) const WORDS: usize = (1 << 19) + 32;
+ 
+ /// The frames a call can use: the queues of a full block for every worker, and the codes of as many
+ /// blocks as can be planned at once where each keeps at most 27% of its rows. Where they keep more, or
+@@ -199,18 +202,47 @@ impl<'f> Shelf<'f> {
+     }
+ 
+     /// Before a block is read
+-    fn read(&self, syms: &mut SymBuf) {
+-        borrow(&self.symbols, &mut syms.bytes);
++    fn read(&self, syms: &mut SymBuf, tag: &mut (usize, usize)) {
++        if syms.bytes.capacity() == 0 {
++            if let Some((v, t)) = self.symbols.lock().unwrap_or_else(|e| e.into_inner()).pop() {
++                syms.bytes = v;
++                *tag = t;
++            } else {
++                *tag = (0, 0);
++            }
++        }
+     }
+ 
+-    /// Once the front has queued the block's ranks. `false` where the symbols stay with it.
+-    fn queued(&self, syms: &mut SymBuf) -> bool {
+-        // (no other data depends on the flag: read late, it costs one more block a second reading)
+-        if self.refused.load(Relaxed) {
+-            return false;
++    /// Return a worker's symbol buffer (and its words-init tag) to the shelf.
++    pub(crate) fn give_symbols(&self, bytes: &mut Vec<u8>, tag: &mut (usize, usize)) {
++        let t = mem::take(tag);
++        if bytes.capacity() != 0 {
++            let v = mem::take(bytes);
++            self.symbols
++                .lock()
++                .unwrap_or_else(|e| e.into_inner())
++                .push((v, t));
++        }
++    }
++
++    /// Whether a fresh block can overlay `FlatSlice` words onto its dead `syms.bytes` buffer.
++    fn can_overlay_words(&self) -> bool {
++        !self.refused.load(Relaxed)
++    }
++
++    /// Release the `FlatSlice` buffer immediately after `construct_ranks` finishes (before `edit`/`chase`).
++    pub(crate) fn release_words(
++        &self,
++        overlay: bool,
++        syms: &mut Vec<u8>,
++        tag: &mut (usize, usize),
++        fallback: &mut Vec<u8>,
++    ) {
++        if overlay {
++            self.give_symbols(syms, tag);
++        } else {
++            give(&self.words, fallback);
+         }
+-        give(&self.symbols, &mut syms.bytes);
+-        true
+     }
+ 
+     /// Before the front queues a block's ranks: `most` frames, or `None` where the call is short.
+@@ -294,6 +326,12 @@ impl<'f> Shelf<'f> {
+         all
+     }
+ 
++    /// Return `lent.words` and any queue frames when a block claims `dst` directly (skipping `tape_in`).
++    pub(crate) fn release_direct(&self, lent: &mut Lent<'f>) {
++        give(&self.words, &mut lent.words);
++        self.frames.dead(&mut lent.used);
++    }
++
+     /// Once the codes are in the first `n`
+     pub(crate) fn taped(&self, lent: &mut Lent<'f>, tape: &mut Vec<&'f mut Frame>, n: usize) {
+         lent.spare.extend(tape.drain(lent.warm.max(n)..));
+@@ -309,6 +347,7 @@ struct Decoder<'f> {
+     joined: Option<Box<Front>>,
+     scan: Option<ScanScratch>,
+     syms: SymBuf,
++    syms_tag: (usize, usize),
+     /// what `front-ranks` writes. Here and not in `Scratch`, whose layout every other route shares.
+     #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+     ranks: runs::ranks::Ranks,
+@@ -337,7 +376,7 @@ impl<'f> Decoder<'f> {
+         shelf: &Shelf<'f>,
+     ) -> Option<(CompactSymbols, u64, bool)> {
+         let data = item_window(data, bit);
+-        shelf.read(&mut self.syms);
++        shelf.read(&mut self.syms, &mut self.syms_tag);
+         if joined::all_bytes(data, bit) {
+             tally!(Wide);
+         } else if self.scan.is_some() && until.saturating_sub(bit) < joined::FULL {
+@@ -378,6 +417,7 @@ impl<'f> Decoder<'f> {
+         if self.syms.bytes.capacity() < MAX_SYMS {
+             // (that reader makes room for as many, and a smaller buffer would grow to twice its size)
+             self.syms = SymBuf::default();
++            self.syms_tag = (0, 0);
+         }
+         let mut br = Bits::at(data, bit);
+         let (CompactItem::Block(b), _) = block::read_item_compact_with_scratch(
+@@ -410,7 +450,7 @@ impl<'f> Decoder<'f> {
+         shelf: &Shelf<'f>,
+     ) -> Option<(CompactSymbols, u64)> {
+         let data = item_window(data, bit);
+-        shelf.read(&mut self.syms);
++        shelf.read(&mut self.syms, &mut self.syms_tag);
+         if by_lane {
+             if let Some(front) = &mut self.joined {
+                 let mut no_queues = Vec::new();
+@@ -435,6 +475,7 @@ impl<'f> Decoder<'f> {
+         }
+         if self.syms.bytes.capacity() < MAX_SYMS {
+             self.syms = SymBuf::default();
++            self.syms_tag = (0, 0);
+         }
+         let mut br = Bits::at(data, bit);
+         let (CompactItem::Block(b), _) = block::read_item_compact_with_scratch(
+@@ -453,6 +494,7 @@ impl<'f> Decoder<'f> {
+     /// The compact pool's scan and inversion, followed by #2835's RLE1 plan (or directly
+     /// settled into `buf.pre` with its verified CRC when `invert_and_unrle_runs` succeeds).
+     /// The column path transfers its scratch allocation to the same buffer.
++    #[cfg(test)]
+     #[allow(clippy::too_many_arguments)]
+     fn plan(
+         &mut self,
+@@ -464,24 +506,42 @@ impl<'f> Decoder<'f> {
+         k: Kernels,
+         shelf: &Shelf<'f>,
+     ) -> Option<Plan> {
+-        let plan = self.plan_block(data, bit, until, level, buf, k, shelf);
++        match self.plan_with_claim(data, bit, until, level, buf, k, shelf, |_, _, _| None) {
++            Some(PlanOutcome::Pending(plan)) => Some(plan),
++            Some(PlanOutcome::DirectDone) | None => None,
++        }
++    }
++
++    #[allow(clippy::too_many_arguments)]
++    fn plan_with_claim<'a>(
++        &mut self,
++        data: &[u8],
++        bit: u64,
++        until: u64,
++        level: u32,
++        buf: &mut Buffer<'f>,
++        k: Kernels,
++        shelf: &Shelf<'f>,
++        claim_dst: impl FnMut(u64, u32, usize) -> Option<&'a mut [u8]>,
++    ) -> Option<PlanOutcome> {
++        let outcome = self.plan_block_with_claim(data, bit, until, level, buf, k, shelf, claim_dst);
+         // whatever the block's route left it holding
+-        give(&shelf.symbols, &mut self.syms.bytes);
++        shelf.give_symbols(&mut self.syms.bytes, &mut self.syms_tag);
+         #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+         give(&shelf.strips, &mut self.ranks.strips);
+         shelf.frames.dead(&mut self.lent.used);
+         give(&shelf.words, &mut self.lent.words);
+         give(&shelf.queues, &mut self.scratch.rle);
+         give(&shelf.links, self.scratch.inverse.links());
+-        plan
++        outcome
+     }
+ 
+     #[cfg_attr(
+         not(all(feature = "front-ranks", target_arch = "x86_64")),
+-        allow(unused_mut)
++        allow(unused_mut, unused_variables)
+     )]
+     #[allow(clippy::too_many_arguments)]
+-    fn plan_block(
++    fn plan_block_with_claim<'a>(
+         &mut self,
+         data: &[u8],
+         bit: u64,
+@@ -490,7 +550,8 @@ impl<'f> Decoder<'f> {
+         buf: &mut Buffer<'f>,
+         k: Kernels,
+         shelf: &Shelf<'f>,
+-    ) -> Option<Plan> {
++        mut claim_dst: impl FnMut(u64, u32, usize) -> Option<&'a mut [u8]>,
++    ) -> Option<PlanOutcome> {
+         let (mut b, mut end, by_lane) = self.read(data, bit, until, level, k, shelf)?;
+         let _ = by_lane; // (unused where there is no rank front)
+         #[cfg(feature = "out-scratch-flat")]
+@@ -512,30 +573,51 @@ impl<'f> Decoder<'f> {
+                     if let Some(n) = rows {
+                         if n >= 65_536 {
+                             let program = buf.program.get_or_insert_with(Box::default);
+-                            let away = shelf.queued(&mut b.syms);
+-                            if let Some(len) = self.scratch.inverse.try_program_ranks_slice(
++                            let overlay = shelf.can_overlay_words();
++                            let stored = b.crc;
++                            match self.scratch.inverse.try_program_ranks_slice(
+                                 &mut self.ranks,
+                                 n,
+                                 &mut self.scratch.rle,
++                                overlay,
++                                &mut b.syms.bytes,
++                                &mut self.syms_tag,
+                                 &mut self.lent,
+                                 &mut buf.tape,
+                                 &mut buf.pre,
+                                 program,
+                                 k,
+                                 shelf,
++                                |len| claim_dst(end, stored, len),
+                             ) {
+-                                tally!(Built);
+-                                self.syms = b.syms;
+-                                return Some(Plan {
+-                                    end,
+-                                    level,
+-                                    len,
+-                                    crc: b.crc,
+-                                });
++                                crate::open::RanksPlan::Direct(crc) => {
++                                    self.syms = b.syms;
++                                    if crc != stored {
++                                        return None;
++                                    }
++                                    tally!(Built);
++                                    return Some(PlanOutcome::DirectDone);
++                                }
++                                crate::open::RanksPlan::Pending(len) => {
++                                    tally!(Built);
++                                    self.syms = b.syms;
++                                    return Some(PlanOutcome::Pending(Plan {
++                                        end,
++                                        level,
++                                        len,
++                                        crc: stored,
++                                    }));
++                                }
++                                crate::open::RanksPlan::DirectFailed => {
++                                    self.syms = b.syms;
++                                    return None;
++                                }
++                                crate::open::RanksPlan::Refused => {}
+                             }
+                             tally!(NoRanks);
+-                            if away {
+-                                // Another block's by now. The same bits give the same symbols.
++                            if overlay {
++                                // Overlay clobbered `b.syms.bytes` and returned it to `shelf.symbols`.
++                                // The same bits give the same symbols.
+                                 shelf.refused.store(true, Relaxed);
+                                 self.syms = b.syms;
+                                 (b, end) = self.reread(data, bit, until, level, true, shelf)?;
+@@ -555,29 +637,50 @@ impl<'f> Decoder<'f> {
+                         shelf.fronted(&mut self.lent, self.ranks.queues.chunks());
+                         if n >= 65_536 {
+                             let program = buf.program.get_or_insert_with(Box::default);
+-                            let away = shelf.queued(&mut b.syms);
+-                            if let Some(len) = self.scratch.inverse.try_program_ranks(
++                            let overlay = shelf.can_overlay_words();
++                            let stored = b.crc;
++                            match self.scratch.inverse.try_program_ranks(
+                                 &mut self.ranks,
+                                 n,
++                                overlay,
++                                &mut b.syms.bytes,
++                                &mut self.syms_tag,
+                                 &mut self.lent,
+                                 &mut buf.tape,
+                                 &mut buf.pre,
+                                 program,
+                                 k,
+                                 shelf,
++                                |len| claim_dst(end, stored, len),
+                             ) {
+-                                tally!(Built);
+-                                self.syms = b.syms;
+-                                return Some(Plan {
+-                                    end,
+-                                    level,
+-                                    len,
+-                                    crc: b.crc,
+-                                });
++                                crate::open::RanksPlan::Direct(crc) => {
++                                    self.syms = b.syms;
++                                    if crc != stored {
++                                        return None;
++                                    }
++                                    tally!(Built);
++                                    return Some(PlanOutcome::DirectDone);
++                                }
++                                crate::open::RanksPlan::Pending(len) => {
++                                    tally!(Built);
++                                    self.syms = b.syms;
++                                    return Some(PlanOutcome::Pending(Plan {
++                                        end,
++                                        level,
++                                        len,
++                                        crc: stored,
++                                    }));
++                                }
++                                crate::open::RanksPlan::DirectFailed => {
++                                    self.syms = b.syms;
++                                    return None;
++                                }
++                                crate::open::RanksPlan::Refused => {}
+                             }
+                             tally!(NoRanks);
+-                            if away {
+-                                // Another block's by now. The same bits give the same symbols.
++                            if overlay {
++                                // Overlay clobbered `b.syms.bytes` and returned it to `shelf.symbols`.
++                                // The same bits give the same symbols.
+                                 shelf.refused.store(true, Relaxed);
+                                 self.syms = b.syms;
+                                 (b, end) = self.reread(data, bit, until, level, false, shelf)?;
+@@ -604,12 +707,12 @@ impl<'f> Decoder<'f> {
+                         .try_program(&s.runs, n, ptr, &mut s.rle, &mut buf.pre, program, k)
+                 {
+                     self.syms = b.syms;
+-                    return Some(Plan {
++                    return Some(PlanOutcome::Pending(Plan {
+                         end,
+                         level,
+                         len,
+                         crc: b.crc,
+-                    });
++                    }));
+                 }
+             }
+             buf.pre.reserve(n.saturating_sub(buf.pre.len()));
+@@ -657,12 +760,12 @@ impl<'f> Decoder<'f> {
+             rle::plan(&buf.pre, &mut buf.runs, k).ok()?
+         };
+         self.syms = b.syms;
+-        Some(Plan {
++        Some(PlanOutcome::Pending(Plan {
+             end,
+             level,
+             len,
+             crc: b.crc,
+-        })
++        }))
+     }
+ }
+ 
+@@ -741,6 +844,11 @@ impl Buffer<'_> {
+     }
+ }
+ 
++enum PlanOutcome {
++    Pending(Plan),
++    DirectDone,
++}
++
+ enum Work<'a, 'f> {
+     Plan(usize, Buffer<'f>),
+     Finish(Buffer<'f>, &'a mut [u8], u32),
+@@ -755,6 +863,9 @@ struct State<'a, 'f> {
+     tail: &'a mut [u8],
+     plans: Vec<Option<Plan>>,
+     pending: Vec<Option<Buffer<'f>>>,
++    /// Already-carved finish jobs drained from `pending[front..]` so a waiting pending block
++    /// never blocks later workers from direct-claiming `dst` right after `Program::edit`.
++    ready_finish: VecDeque<(Buffer<'f>, &'a mut [u8], u32)>,
+     free: Vec<Buffer<'f>>,
+     failed: bool,
+     /// Whole length required by the next unassigned block. Zero while running.
+@@ -773,33 +884,91 @@ impl<'a, 'f> Pool<'a, 'f> {
+         self.moved.notify_all();
+     }
+ 
+-    /// A ready finish takes precedence. When a long inversion holds the
+-    /// prefix, other workers can still plan up to a fixed window ahead.
+-    fn take(&self) -> Option<Work<'a, 'f>> {
++    /// Advance `st.front` over any contiguous prefix of ready `st.pending[front..]` entries,
++    /// carving their `dst` slices into `st.ready_finish` so `st.front` stays at the true frontier.
++    fn drain_pending(&self, st: &mut State<'a, 'f>) -> bool {
++        let mut moved = false;
++        while !st.failed && st.need == 0 && st.front < st.pending.len() {
++            let i = st.front;
++            if st.pending[i].is_none() {
++                break;
++            }
++            let plan = st.plans[i].expect("buffer accompanies its plan");
++            if plan.len > st.tail.len() {
++                st.need = plan.len;
++                self.moved.notify_all();
++                return true;
++            }
++            let buf = st.pending[i].take().unwrap();
++            let (dst, tail) = mem::take(&mut st.tail).split_at_mut(plan.len);
++            st.tail = tail;
++            st.front += 1;
++            st.ready_finish.push_back((buf, dst, plan.crc));
++            moved = true;
++        }
++        if moved {
++            self.moved.notify_all();
++        }
++        moved
++    }
++
++    /// Try to claim `dst` immediately once `Program::edit` establishes block `i`'s exact length.
++    /// Drains any ready `st.pending[front..]` prefix first, then advances `st.front` past `i`
++    /// so the next worker can direct-claim `i + 1` as soon as its own `Program::edit` completes.
++    fn try_claim_dst(&self, i: usize, plan: Plan) -> Option<&'a mut [u8]> {
++        let mut st = self.state.lock().unwrap();
++        self.drain_pending(&mut st);
++        if st.failed || st.need != 0 || i != st.front {
++            return None;
++        }
++        if plan.len > st.tail.len() {
++            st.need = plan.len;
++            self.moved.notify_all();
++            return None;
++        }
++        let (dst, tail) = mem::take(&mut st.tail).split_at_mut(plan.len);
++        st.tail = tail;
++        st.plans[i] = Some(plan);
++        st.front += 1;
++        self.drain_pending(&mut st);
++        self.moved.notify_all();
++        Some(dst)
++    }
++
++    /// A ready finish takes precedence. Always drains `ready_finish` before returning on
++    /// `st.need != 0` so every carved `dst` slice in `dst[..end - tail.len()]` is written before
++    /// the epoch ends.
++    fn take(&self, spare: &mut Option<Buffer<'f>>) -> Option<Work<'a, 'f>> {
+         let mut st = self.state.lock().unwrap();
+         loop {
+-            let i = st.front;
+-            if st.failed || st.need != 0 || i == st.pending.len() {
++            if st.failed {
++                if let Some(buf) = spare.take() {
++                    st.free.push(buf);
++                }
+                 return None;
+             }
+-            if st.pending[i].is_some() {
+-                let plan = st.plans[i].expect("buffer accompanies its plan");
+-                if plan.len > st.tail.len() {
+-                    st.need = plan.len;
+-                    self.moved.notify_all();
+-                    return None;
++            self.drain_pending(&mut st);
++            if let Some((buf, dst, crc)) = st.ready_finish.pop_front() {
++                if let Some(s) = spare.take() {
++                    st.free.push(s);
+                 }
+-                let buf = st.pending[i].take().unwrap();
+-                let (dst, tail) = mem::take(&mut st.tail).split_at_mut(plan.len);
+-                st.tail = tail;
+-                st.front += 1;
+-                self.moved.notify_all();
+-                return Some(Work::Finish(buf, dst, plan.crc));
++                return Some(Work::Finish(buf, dst, crc));
++            }
++            let i = st.front;
++            if st.need != 0 || i == st.pending.len() {
++                if let Some(buf) = spare.take() {
++                    st.free.push(buf);
++                }
++                return None;
+             }
+             if st.next < st.pending.len() && st.next - i < self.window {
+                 let n = st.next;
+                 st.next += 1;
+-                return Some(Work::Plan(n, st.free.pop().unwrap_or_default()));
++                let buf = spare.take().or_else(|| st.free.pop()).unwrap_or_default();
++                return Some(Work::Plan(n, buf));
++            }
++            if let Some(buf) = spare.take() {
++                st.free.push(buf);
+             }
+             st = self.moved.wait(st).unwrap();
+         }
+@@ -814,16 +983,43 @@ impl<'a, 'f> Pool<'a, 'f> {
+         decoder: &mut Decoder<'f>,
+         shelf: &Shelf<'f>,
+     ) -> Option<()> {
+-        while let Some(job) = self.take() {
++        let mut spare: Option<Buffer<'f>> = None;
++        while let Some(job) = self.take(&mut spare) {
+             match job {
+                 Work::Plan(i, mut buf) => {
+                     let until = bits.get(i + 1).copied().unwrap_or(data.len() as u64 * 8);
+-                    let plan = decoder.plan(data, bits[i], until, levels[i], &mut buf, k, shelf)?;
+-                    let mut st = self.state.lock().unwrap();
+-                    st.plans[i] = Some(plan);
+-                    st.pending[i] = Some(buf);
+-                    if i == st.front {
+-                        self.moved.notify_all();
++                    let level = levels[i];
++                    match decoder.plan_with_claim(
++                        data,
++                        bits[i],
++                        until,
++                        level,
++                        &mut buf,
++                        k,
++                        shelf,
++                        |end, crc, len| {
++                            self.try_claim_dst(
++                                i,
++                                Plan {
++                                    end,
++                                    level,
++                                    len,
++                                    crc,
++                                },
++                            )
++                        },
++                    )? {
++                        PlanOutcome::DirectDone => {
++                            spare = Some(buf);
++                        }
++                        PlanOutcome::Pending(plan) => {
++                            let mut st = self.state.lock().unwrap();
++                            st.plans[i] = Some(plan);
++                            st.pending[i] = Some(buf);
++                            if i == st.front {
++                                self.drain_pending(&mut st);
++                            }
++                        }
+                     }
+                 }
+                 #[cfg_attr(not(feature = "out-scratch-flat"), allow(unused_mut))]
+@@ -833,7 +1029,7 @@ impl<'a, 'f> Pool<'a, 'f> {
+                     }
+                     #[cfg(feature = "out-scratch-flat")]
+                     shelf.frames.dead(&mut buf.tape);
+-                    self.state.lock().unwrap().free.push(buf);
++                    spare = Some(buf);
+                 }
+             }
+         }
+@@ -897,6 +1093,7 @@ impl State<'static, '_> {
+             tail: &mut [],
+             plans: vec![None; count],
+             pending: (0..count).map(|_| None).collect(),
++            ready_finish: VecDeque::new(),
+             free: Vec::new(),
+             failed: false,
+             need: 0,
+@@ -908,12 +1105,14 @@ impl<'f> State<'_, 'f> {
+     /// Rebind only after an epoch has joined. Completed prefixes cannot
+     /// be referenced, and a pending block has no assigned destination.
+     fn rebind(self, tail: &mut [u8]) -> State<'_, 'f> {
++        debug_assert!(self.failed || self.ready_finish.is_empty());
+         State {
+             next: self.next,
+             front: self.front,
+             tail,
+             plans: self.plans,
+             pending: self.pending,
++            ready_finish: VecDeque::new(),
+             free: self.free,
+             failed: self.failed,
+             need: 0,
+diff --git a/src/placed/contiguous/pool_tests.rs b/src/placed/contiguous/pool_tests.rs
+index 2b1c1d6d6..326bc800b 100644
+--- a/src/placed/contiguous/pool_tests.rs
++++ b/src/placed/contiguous/pool_tests.rs
+@@ -269,7 +269,7 @@ fn each_block_has_its_reader_and_a_worker_one_readers_tables() {
+                 .lock()
+                 .unwrap()
+                 .iter()
+-                .map(Vec::capacity)
++                .map(|(v, _)| v.capacity())
+                 .max()
+                 .unwrap_or(0)
+                 .max(decoder.syms.bytes.capacity());

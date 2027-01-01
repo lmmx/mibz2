@@ -1,0 +1,32 @@
+diff --git a/src/pooled/par_fused.rs b/src/pooled/par_fused.rs
+index 2d57cb20958..24b660d98d7 100644
+--- a/src/pooled/par_fused.rs
++++ b/src/pooled/par_fused.rs
+@@ -303,7 +303,11 @@ fn decode_candidate(
+         };
+ 
+         let crc = b.crc;
++        let t_d = std::time::Instant::now();
++        let (rt, mut why) = (if by_lane {"lane"} else {"serial"}, "notlane");
+ 
++        #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
++        if by_lane { why = if b.max_len < 65_536 {"short"} else if !crate::runs::takes_runs_compact(&b) {"notruns"} else {"front_or_construct"}; }
+         #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+         if by_lane && b.max_len >= 65_536 && crate::runs::takes_runs_compact(&b) {
+             if let Some(front) = dec.joined.as_mut() {
+@@ -329,6 +333,7 @@ fn decode_candidate(
+                             },
+                         );
+                         return_shelf(dec, shelf);
++                        if done.is_some() { eprintln!("DIAG taken {}", t_d.elapsed().as_micros()); }
+                         if let Some((mut out, settled)) = done {
+                             let computed = match settled {
+                                 Some(c) => Ok(c),
+@@ -356,6 +361,7 @@ fn decode_candidate(
+                 }
+             }
+         }
++        eprintln!("DIAG declined-{rt}-{why} {}", t_d.elapsed().as_micros());
+         let _ = by_lane;
+         return_shelf(dec, shelf);
+         // This route builds in `links` too: one off the shelf, and back after, or every block

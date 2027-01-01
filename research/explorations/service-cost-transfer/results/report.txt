@@ -1,0 +1,239 @@
+v0.5.42: DOES NOT TRANSFER (memory 10, memory 20, whole 2, whole 4)
+
+one     1  a 0.997 b   0.84 ms  left out: bias  -0.2% mean  0.9% worst  1.5%  held out: bias  -0.4% mean  0.4% worst  0.6%  (flat: bias  +1.9% mean  1.9% worst  2.9%)  x4 drift -0.2%  TRANSFERS
+           x4 +0.8 (+1.7)  c00 -1.5 (-3.0)  c02 +0.8 (-0.4)  c03 +0.6 (+1.2)  c04 -0.3 (+0.7)  c05 -1.4 (-0.2)  c01 -0.6 (+0.2)  c06 -0.3 (+0.6)  c07 -0.3 (+0.5)  text8 +30.3 (-0.4)
+stream  1  a 1.426 b  -2.65 ms  left out: bias  -0.6% mean  5.0% worst  7.7%  held out: bias  +5.9% mean  5.9% worst  8.1%  (flat: bias  +4.0% mean  4.0% worst  6.7%)  x4 drift +0.1%  DOES NOT TRANSFER  (apart)
+           x4 -7.7 (-9.1)  c00 -3.8 (+4.9)  c02 +1.0 (+3.2)  c03 +6.0 (+4.0)  c04 +6.3 (+3.0)  c05 -5.2 (-6.9)  c01 +3.3 (+1.2)  c06 +6.3 (+4.2)  c07 +8.1 (+6.0)  text8 -54.8 (+34.4)
+stream  2  a 0.974 b   1.00 ms  left out: bias  -0.3% mean  1.8% worst  3.0%  held out: bias  +0.4% mean  0.4% worst  0.6%  (flat: bias  +3.4% mean  3.4% worst  4.0%)  x4 drift +0.8%  TRANSFERS
+           x4 +3.0 (+3.9)  c00 -2.5 (-3.8)  c02 +1.5 (-0.0)  c03 -0.3 (+0.5)  c04 -0.9 (+0.4)  c05 -2.5 (-1.1)  c01 +0.3 (+1.3)  c06 +0.6 (+1.6)  c07 +0.4 (+1.4)  text8 +16.8 (-13.9)
+stream  4  a 0.998 b   2.04 ms  left out: bias  -0.0% mean  1.1% worst  3.2%  held out: bias  -0.3% mean  0.3% worst  0.5%  (flat: bias  +3.9% mean  3.9% worst  4.3%)  x4 drift -0.7%  TRANSFERS
+           x4 +3.2 (+5.2)  c00 -0.1 (-5.9)  c02 +0.2 (-2.5)  c03 -0.5 (+0.8)  c04 -1.0 (+1.3)  c05 -1.7 (+0.7)  c01 -0.4 (+1.5)  c06 -0.0 (+1.9)  c07 -0.5 (+1.4)  text8 +24.5 (-27.0)
+stream 10  a 1.015 b   3.81 ms  left out: bias  -0.0% mean  1.1% worst  2.2%  held out: bias  +0.7% mean  0.7% worst  1.0%  (flat: bias  +6.9% mean  6.9% worst  7.8%)  x4 drift +1.0%  TRANSFERS
+           x4 +2.1 (+5.9)  c00 -0.4 (-10.4)  c02 +0.7 (-4.3)  c03 -2.2 (+0.0)  c04 +0.3 (+4.3)  c05 -0.6 (+3.4)  c01 +0.7 (+4.0)  c06 +0.5 (+3.8)  c07 +1.0 (+4.3)  text8 +17.9 (-48.3)
+stream 20  a 1.039 b   6.02 ms  left out: bias  -0.3% mean  1.8% worst  3.0%  held out: bias  +0.8% mean  0.9% worst  2.4%  (flat: bias  +9.4% mean  9.4% worst 11.8%)  x4 drift +0.3%  TRANSFERS
+           x4 +1.9 (+7.6)  c00 -3.0 (-15.8)  c02 +1.7 (-6.3)  c03 +1.0 (+4.0)  c04 -2.1 (+3.8)  c05 -1.3 (+4.5)  c01 -0.2 (+4.5)  c06 +0.1 (+4.8)  c07 +2.4 (+7.2)  text8 -1.9 (-66.7)
+memory  1  a 1.421 b  -2.82 ms  left out: bias  -0.8% mean  4.8% worst  7.2%  held out: bias  +5.2% mean  5.2% worst  7.2%  (flat: bias  +3.1% mean  3.1% worst  5.6%)  x4 drift +6.1%  DOES NOT TRANSFER  (apart)
+           x4 -7.2 (-8.8)  c00 -6.2 (+4.5)  c02 +2.6 (+4.9)  c03 +4.7 (+2.7)  c04 +4.7 (+1.4)  c05 -3.4 (-5.5)  c01 +2.6 (+0.4)  c06 +6.0 (+3.7)  c07 +7.2 (+4.9)  text8 -60.9 (+34.2)
+memory  2  a 0.839 b   1.61 ms  left out: bias  +0.0% mean  1.4% worst  4.0%  held out: bias  -0.7% mean  0.8% worst  2.3%  (flat: bias  +3.2% mean  3.2% worst  4.6%)  x4 drift -0.2%  TRANSFERS
+           x4 +4.0 (+5.5)  c00 +0.3 (-4.8)  c02 +0.0 (-2.1)  c03 -1.0 (+0.2)  c04 -0.9 (+1.0)  c05 -2.2 (-0.1)  c01 -2.3 (-0.7)  c06 +0.2 (+1.8)  c07 +0.0 (+1.6)  text8 +26.9 (-19.7)
+memory  4  a 1.006 b   1.83 ms  left out: bias  +0.1% mean  1.7% worst  4.3%  held out: bias  +0.1% mean  0.6% worst  0.8%  (flat: bias  +4.3% mean  4.3% worst  4.5%)  x4 drift +0.8%  TRANSFERS
+           x4 +4.3 (+5.9)  c00 +0.2 (-5.2)  c02 +0.6 (-1.8)  c03 -3.7 (-2.4)  c04 -0.9 (+1.3)  c05 -0.2 (+1.9)  c01 +0.6 (+2.3)  c06 +0.5 (+2.2)  c07 -0.8 (+0.9)  text8 +19.4 (-26.6)
+memory 10  a 1.054 b   9.81 ms  left out: bias  +0.2% mean  3.3% worst  8.8%  held out: bias  -1.5% mean  1.5% worst  2.4%  (flat: bias +10.8% mean 10.8% worst 11.1%)  x4 drift -0.2%  DOES NOT TRANSFER
+           x4 +8.8 (+16.2)  c00 +1.7 (-19.4)  c02 -0.3 (-10.8)  c03 -3.2 (+0.4)  c04 -3.0 (+4.6)  c05 -2.8 (+4.8)  c01 -0.7 (+5.4)  c06 -1.5 (+4.6)  c07 -2.4 (+3.7)  text8 +10.9 (-70.1)
+memory 20  a 1.054 b   9.68 ms  left out: bias  +0.2% mean  3.4% worst  8.9%  held out: bias  -1.6% mean  1.6% worst  2.1%  (flat: bias +10.5% mean 10.5% worst 10.7%)  x4 drift -0.1%  DOES NOT TRANSFER
+           x4 +8.9 (+16.2)  c00 +2.2 (-19.1)  c02 -0.5 (-10.8)  c03 -3.7 (-0.1)  c04 -3.0 (+4.6)  c05 -2.5 (+5.0)  c01 -1.3 (+4.7)  c06 -1.5 (+4.5)  c07 -2.1 (+3.9)  text8 +10.0 (-70.0)
+whole   1  a 1.659 b  -3.91 ms  left out: bias  -1.3% mean  7.6% worst 14.3%  held out: bias  +5.9% mean  5.9% worst  8.7%  (flat: bias  +2.5% mean  3.2% worst  5.7%)  x4 drift -1.0%  DOES NOT TRANSFER  (apart)
+           x4 -14.3 (-15.6)  c00 -9.8 (+4.6)  c02 +4.4 (+6.9)  c03 +6.8 (+4.2)  c04 +7.7 (+3.3)  c05 -2.8 (-5.4)  c01 +2.6 (+0.0)  c06 +6.5 (+3.8)  c07 +8.7 (+5.9)  text8 -79.1 (+35.4)
+whole   2  a 1.185 b   0.59 ms  left out: bias  -0.3% mean  2.8% worst  7.4%  held out: bias  +2.5% mean  2.5% worst  3.1%  (flat: bias  +3.3% mean  3.3% worst  4.1%)  x4 drift -1.6%  DOES NOT TRANSFER
+           x4 -7.4 (-6.1)  c00 -1.7 (-2.0)  c02 +0.4 (-0.3)  c03 +3.1 (+3.3)  c04 +2.3 (+2.6)  c05 +1.8 (+2.2)  c01 +1.6 (+2.1)  c06 +3.1 (+3.5)  c07 +2.7 (+3.2)  text8 +9.4 (-6.7)
+whole   4  a 1.238 b   1.88 ms  left out: bias  -0.4% mean  3.5% worst  8.6%  held out: bias  +3.3% mean  3.3% worst  4.0%  (flat: bias  +5.3% mean  5.3% worst  6.6%)  x4 drift -1.2%  DOES NOT TRANSFER
+           x4 -8.6 (-6.3)  c00 -3.3 (-5.4)  c02 +1.4 (-0.8)  c03 +2.7 (+3.7)  c04 +3.0 (+4.5)  c05 +2.1 (+3.6)  c01 +2.2 (+3.6)  c06 +3.8 (+5.3)  c07 +4.0 (+5.5)  text8 +21.9 (-20.1)
+whole  10  a 1.022 b   9.69 ms  left out: bias  +0.1% mean  1.3% worst  3.2%  held out: bias  +0.9% mean  0.9% worst  1.4%  (flat: bias +13.4% mean 13.4% worst 14.2%)  x4 drift +0.2%  TRANSFERS
+           x4 +3.2 (+11.2)  c00 +1.1 (-20.7)  c02 -0.3 (-11.5)  c03 -1.7 (+2.1)  c04 -1.1 (+6.9)  c05 -0.4 (+7.6)  c01 +1.4 (+8.0)  c06 +0.6 (+7.1)  c07 +0.6 (+7.2)  text8 +68.6 (-57.1)
+whole  20  a 1.025 b   9.68 ms  left out: bias  +0.1% mean  1.2% worst  2.9%  held out: bias  +1.0% mean  1.0% worst  1.4%  (flat: bias +13.5% mean 13.5% worst 14.3%)  x4 drift -0.5%  TRANSFERS
+           x4 +2.9 (+10.9)  c00 +1.2 (-20.7)  c02 -0.4 (-11.6)  c03 -1.4 (+2.4)  c04 -0.8 (+7.2)  c05 -0.7 (+7.3)  c01 +1.4 (+8.0)  c06 +0.9 (+7.4)  c07 +0.8 (+7.3)  text8 +67.6 (-57.2)
+
+ten threads against the published rule: wall = processor time x processors kept busy (the rule's over the measured)
+stream x4 refused  0  wall  +0.3%  processor time  -0.1%  busy  +0.3%  within 3%
+stream c00 refused 19  wall +14.3%  processor time +15.1%  busy  -0.7%  more processor time
+stream c02 refused 11  wall +13.4%  processor time  +8.7%  busy  +4.3%  more processor time
+stream c03 refused  2  wall +10.1%  processor time  +4.8%  busy  +5.1%  undecided
+stream c04 refused  0  wall  +8.8%  processor time  +1.2%  busy  +7.5%  fewer processors busy
+stream c05 refused  0  wall  +8.6%  processor time  +1.9%  busy  +6.6%  fewer processors busy
+stream c01 refused  0  wall  +9.6%  processor time  +0.7%  busy  +8.8%  fewer processors busy
+stream c06 refused  0  wall +10.1%  processor time  +1.0%  busy  +9.1%  undecided
+stream c07 refused  0  wall +10.5%  processor time  +0.5%  busy +10.0%  fewer processors busy
+memory x4 refused  0  wall  -0.9%  processor time  -0.7%  busy  -0.2%  within 3%
+memory c00 refused 19  wall +37.4%  processor time +35.1%  busy  +1.7%  more processor time
+memory c02 refused 11  wall +24.6%  processor time +23.4%  busy  +1.0%  more processor time
+memory c03 refused  2  wall +11.5%  processor time +11.5%  busy  -0.0%  more processor time
+memory c04 refused  0  wall  +7.9%  processor time  +7.9%  busy  +0.0%  more processor time
+memory c05 refused  0  wall  +7.7%  processor time  +7.7%  busy  +0.0%  more processor time
+memory c01 refused  0  wall  +6.7%  processor time  +6.2%  busy  +0.4%  more processor time
+memory c06 refused  0  wall  +7.4%  processor time  +7.0%  busy  +0.4%  more processor time
+memory c07 refused  0  wall  +8.6%  processor time  +8.0%  busy  +0.6%  more processor time
+whole  x4 refused  0  wall  -0.1%  processor time  -0.1%  busy  +0.0%  within 3%
+whole  c00 refused 19  wall +38.9%  processor time +33.4%  busy  +4.1%  more processor time
+whole  c02 refused 11  wall +26.0%  processor time +20.9%  busy  +4.3%  more processor time
+whole  c03 refused  2  wall +10.2%  processor time  +7.0%  busy  +3.0%  more processor time
+whole  c04 refused  0  wall  +4.8%  processor time  +3.0%  busy  +1.7%  more processor time
+whole  c05 refused  0  wall  +4.2%  processor time  +2.5%  busy  +1.7%  more processor time
+whole  c01 refused  0  wall  +2.5%  processor time  +0.8%  busy  +1.7%  within 3%
+whole  c06 refused  0  wall  +3.4%  processor time  +1.6%  busy  +1.8%  undecided
+whole  c07 refused  0  wall  +3.2%  processor time  +1.5%  busy  +1.6%  undecided
+
+the price audit's frozen walls of c01 and c06 (research/cost-map/demand/RULE.md)
+account_ms   bias  -4.6% mean  4.6% worst  9.2%
+transfer_ms  bias  +5.4% mean  5.4% worst 12.6%
+by_bytes_ms  bias -35.6% mean 35.6% worst 42.3%
+transfer earns a follow-up: False
+
+processor ns a unit
+memory  2 c02   chase_or_walk     100.0 ms  1.3184 per m  0.74 cycles an instruction
+memory  2 c02   crc                18.1 ms  0.0557 per out  0.40 cycles an instruction
+memory  2 c02   driver              5.0 ms  0.0155 per out  2.01 cycles an instruction
+memory  2 c02   fallback_bwt       15.7 ms  0.0484 per out  0.80 cycles an instruction
+memory  2 c02   huffman_scan       89.8 ms  1.3373 per syms  0.51 cycles an instruction
+memory  2 c02   induction          57.1 ms  49.3201 per strips  0.42 cycles an instruction
+memory  2 c02   libc                1.2 ms  0.0037 per out  0.71 cycles an instruction
+memory  2 c02   magic_scan          3.8 ms  0.1142 per bytes  0.75 cycles an instruction
+memory  2 c02   mtf_rle2           14.2 ms  0.3118 per records  0.41 cycles an instruction
+memory  2 c02   other_overhead      2.1 ms  0.0064 per out  0.69 cycles an instruction
+memory  2 c02   pass1              13.8 ms  0.3039 per records  0.46 cycles an instruction
+memory  2 c02   rank_front         96.9 ms  2.1318 per records  0.31 cycles an instruction
+memory  2 c02   rle1                4.3 ms  0.0133 per out  0.40 cycles an instruction
+memory  2 c02   spelling           78.3 ms  1.0324 per m  0.39 cycles an instruction
+memory  2 c02   wiring             29.8 ms  0.3924 per m  0.52 cycles an instruction
+memory 10 c02   chase_or_walk     127.6 ms  1.6823 per m  0.98 cycles an instruction
+memory 10 c02   crc                18.5 ms  0.0569 per out  0.42 cycles an instruction
+memory 10 c02   driver             33.4 ms  0.1027 per out  14.58 cycles an instruction
+memory 10 c02   fallback_bwt       37.7 ms  0.1159 per out  1.95 cycles an instruction
+memory 10 c02   huffman_scan       98.0 ms  1.4605 per syms  0.56 cycles an instruction
+memory 10 c02   induction          64.7 ms  55.8837 per strips  0.50 cycles an instruction
+memory 10 c02   libc                1.5 ms  0.0047 per out  0.90 cycles an instruction
+memory 10 c02   magic_scan          9.7 ms  0.2900 per bytes  1.49 cycles an instruction
+memory 10 c02   mtf_rle2           18.8 ms  0.4132 per records  0.65 cycles an instruction
+memory 10 c02   other_overhead      7.1 ms  0.0220 per out  1.40 cycles an instruction
+memory 10 c02   pass1              20.3 ms  0.4461 per records  0.89 cycles an instruction
+memory 10 c02   rank_front        120.2 ms  2.6434 per records  0.37 cycles an instruction
+memory 10 c02   rle1                5.9 ms  0.0181 per out  0.60 cycles an instruction
+memory 10 c02   spelling          113.9 ms  1.5015 per m  0.60 cycles an instruction
+memory 10 c02   wiring             76.4 ms  1.0070 per m  1.27 cycles an instruction
+stream 10 c02   chase_or_walk     105.7 ms  1.3943 per m  0.77 cycles an instruction
+stream 10 c02   crc                18.5 ms  0.0568 per out  0.40 cycles an instruction
+stream 10 c02   driver              8.6 ms  0.0264 per out  3.44 cycles an instruction
+stream 10 c02   fallback_bwt       21.4 ms  0.0658 per out  1.07 cycles an instruction
+stream 10 c02   huffman_scan       91.0 ms  1.3562 per syms  0.50 cycles an instruction
+stream 10 c02   induction          58.9 ms  50.8780 per strips  0.45 cycles an instruction
+stream 10 c02   libc                1.3 ms  0.0039 per out  0.89 cycles an instruction
+stream 10 c02   mtf_rle2           14.9 ms  0.3272 per records  0.47 cycles an instruction
+stream 10 c02   other_overhead     12.5 ms  0.0384 per out  1.28 cycles an instruction
+stream 10 c02   pass1              12.1 ms  0.2665 per records  0.57 cycles an instruction
+stream 10 c02   rank_front        111.5 ms  2.4534 per records  0.34 cycles an instruction
+stream 10 c02   rle1                4.9 ms  0.0152 per out  0.54 cycles an instruction
+stream 10 c02   spelling           82.6 ms  1.0896 per m  0.41 cycles an instruction
+stream 10 c02   wiring             36.8 ms  0.4849 per m  0.57 cycles an instruction
+whole  10 c02   chase_or_walk     139.3 ms  1.8365 per m  0.96 cycles an instruction
+whole  10 c02   crc                15.1 ms  0.0465 per out  0.47 cycles an instruction
+whole  10 c02   fallback_bwt       35.1 ms  0.1080 per out  1.63 cycles an instruction
+whole  10 c02   huffman_scan        6.4 ms  0.0951 per syms  0.87 cycles an instruction
+whole  10 c02   induction          61.1 ms  52.7041 per strips  0.51 cycles an instruction
+whole  10 c02   joined_front      100.9 ms  1.5034 per syms  0.50 cycles an instruction
+whole  10 c02   libc                1.3 ms  0.0040 per out  1.06 cycles an instruction
+whole  10 c02   magic_scan          9.3 ms  0.2780 per bytes  1.39 cycles an instruction
+whole  10 c02   mtf_rle2           15.7 ms  0.3443 per records  0.66 cycles an instruction
+whole  10 c02   other_overhead      5.3 ms  0.0163 per out  0.78 cycles an instruction
+whole  10 c02   pass1              21.0 ms  0.4616 per records  0.71 cycles an instruction
+whole  10 c02   rank_front         27.5 ms  0.6045 per records  0.48 cycles an instruction
+whole  10 c02   rle1               11.2 ms  0.0346 per out  1.46 cycles an instruction
+whole  10 c02   spelling          177.8 ms  2.3445 per m  0.71 cycles an instruction
+whole  10 c02   wiring             72.2 ms  0.9527 per m  1.02 cycles an instruction
+memory  2 c05   chase_or_walk      98.1 ms  1.3132 per m  0.72 cycles an instruction
+memory  2 c05   crc                19.1 ms  0.0550 per out  0.39 cycles an instruction
+memory  2 c05   driver              5.7 ms  0.0164 per out  2.03 cycles an instruction
+memory  2 c05   huffman_scan       90.3 ms  1.3341 per syms  0.49 cycles an instruction
+memory  2 c05   induction          73.7 ms  50.1359 per strips  0.44 cycles an instruction
+memory  2 c05   libc                0.5 ms  0.0015 per out  0.92 cycles an instruction
+memory  2 c05   magic_scan          3.8 ms  0.1141 per bytes  0.77 cycles an instruction
+memory  2 c05   mtf_rle2            2.7 ms  0.0592 per records  0.41 cycles an instruction
+memory  2 c05   other_overhead      2.0 ms  0.0059 per out  0.95 cycles an instruction
+memory  2 c05   pass1               2.7 ms  0.0604 per records  1.44 cycles an instruction
+memory  2 c05   rank_front        110.1 ms  2.4539 per records  0.32 cycles an instruction
+memory  2 c05   rle1                3.7 ms  0.0105 per out  0.31 cycles an instruction
+memory  2 c05   spelling           84.1 ms  1.1263 per m  0.41 cycles an instruction
+memory  2 c05   wiring             34.8 ms  0.4661 per m  0.51 cycles an instruction
+memory 10 c05   chase_or_walk     114.1 ms  1.5273 per m  0.86 cycles an instruction
+memory 10 c05   crc                19.5 ms  0.0559 per out  0.42 cycles an instruction
+memory 10 c05   driver             29.0 ms  0.0834 per out  11.21 cycles an instruction
+memory 10 c05   huffman_scan       94.8 ms  1.4014 per syms  0.55 cycles an instruction
+memory 10 c05   induction          79.0 ms  53.6760 per strips  0.48 cycles an instruction
+memory 10 c05   libc                1.3 ms  0.0038 per out  1.05 cycles an instruction
+memory 10 c05   magic_scan         10.2 ms  0.3055 per bytes  1.61 cycles an instruction
+memory 10 c05   mtf_rle2            2.5 ms  0.0563 per records  0.57 cycles an instruction
+memory 10 c05   other_overhead      7.8 ms  0.0225 per out  1.15 cycles an instruction
+memory 10 c05   pass1               8.9 ms  0.1985 per records  1.96 cycles an instruction
+memory 10 c05   rank_front        123.5 ms  2.7510 per records  0.37 cycles an instruction
+memory 10 c05   rle1                4.1 ms  0.0119 per out  0.39 cycles an instruction
+memory 10 c05   spelling          109.7 ms  1.4688 per m  0.56 cycles an instruction
+memory 10 c05   wiring             66.1 ms  0.8853 per m  0.98 cycles an instruction
+stream 10 c05   chase_or_walk     107.6 ms  1.4400 per m  0.76 cycles an instruction
+stream 10 c05   crc                19.5 ms  0.0559 per out  0.39 cycles an instruction
+stream 10 c05   driver              6.3 ms  0.0180 per out  2.03 cycles an instruction
+stream 10 c05   huffman_scan       90.1 ms  1.3317 per syms  0.50 cycles an instruction
+stream 10 c05   induction          76.1 ms  51.7695 per strips  0.46 cycles an instruction
+stream 10 c05   libc                0.7 ms  0.0021 per out  0.81 cycles an instruction
+stream 10 c05   mtf_rle2            2.4 ms  0.0541 per records  0.53 cycles an instruction
+stream 10 c05   other_overhead     10.6 ms  0.0303 per out  1.69 cycles an instruction
+stream 10 c05   pass1               2.4 ms  0.0529 per records  1.56 cycles an instruction
+stream 10 c05   rank_front        110.6 ms  2.4647 per records  0.33 cycles an instruction
+stream 10 c05   rle1                3.6 ms  0.0104 per out  0.42 cycles an instruction
+stream 10 c05   spelling           86.9 ms  1.1634 per m  0.42 cycles an instruction
+stream 10 c05   wiring             38.3 ms  0.5133 per m  0.50 cycles an instruction
+whole  10 c05   chase_or_walk     138.4 ms  1.8530 per m  0.89 cycles an instruction
+whole  10 c05   crc                15.7 ms  0.0451 per out  0.51 cycles an instruction
+whole  10 c05   huffman_scan        5.8 ms  0.0858 per syms  0.75 cycles an instruction
+whole  10 c05   induction          74.8 ms  50.8451 per strips  0.48 cycles an instruction
+whole  10 c05   joined_front       95.1 ms  1.4055 per syms  0.47 cycles an instruction
+whole  10 c05   libc                1.2 ms  0.0034 per out  0.98 cycles an instruction
+whole  10 c05   magic_scan          9.3 ms  0.2786 per bytes  1.44 cycles an instruction
+whole  10 c05   other_overhead      3.0 ms  0.0087 per out  0.75 cycles an instruction
+whole  10 c05   pass1               8.7 ms  0.1946 per records  1.46 cycles an instruction
+whole  10 c05   rank_front         25.3 ms  0.5628 per records  0.44 cycles an instruction
+whole  10 c05   rle1                5.6 ms  0.0161 per out  1.20 cycles an instruction
+whole  10 c05   spelling          163.4 ms  2.1874 per m  0.65 cycles an instruction
+whole  10 c05   wiring             62.5 ms  0.8367 per m  0.76 cycles an instruction
+memory  2 x4    chase_or_walk     129.3 ms  1.2168 per m  0.65 cycles an instruction
+memory  2 x4    crc                44.1 ms  0.0526 per out  0.35 cycles an instruction
+memory  2 x4    driver             12.0 ms  0.0143 per out  1.70 cycles an instruction
+memory  2 x4    huffman_scan      131.6 ms  1.3170 per syms  0.52 cycles an instruction
+memory  2 x4    induction         120.9 ms  40.0234 per strips  0.44 cycles an instruction
+memory  2 x4    libc                0.7 ms  0.0009 per out  0.92 cycles an instruction
+memory  2 x4    magic_scan          5.4 ms  0.1130 per bytes  0.75 cycles an instruction
+memory  2 x4    mtf_rle2            4.5 ms  0.0695 per records  0.48 cycles an instruction
+memory  2 x4    other_overhead      2.4 ms  0.0029 per out  1.21 cycles an instruction
+memory  2 x4    pass1               5.5 ms  0.0837 per records  0.48 cycles an instruction
+memory  2 x4    rank_front        156.1 ms  2.3907 per records  0.33 cycles an instruction
+memory  2 x4    rle1                4.7 ms  0.0056 per out  0.49 cycles an instruction
+memory  2 x4    spelling          128.7 ms  1.2106 per m  0.41 cycles an instruction
+memory  2 x4    wiring             58.1 ms  0.5467 per m  0.48 cycles an instruction
+memory 10 x4    chase_or_walk     142.8 ms  1.3436 per m  0.70 cycles an instruction
+memory 10 x4    crc                46.4 ms  0.0553 per out  0.37 cycles an instruction
+memory 10 x4    driver             52.1 ms  0.0621 per out  8.81 cycles an instruction
+memory 10 x4    huffman_scan      139.7 ms  1.3987 per syms  0.54 cycles an instruction
+memory 10 x4    induction         130.3 ms  43.1504 per strips  0.49 cycles an instruction
+memory 10 x4    libc                1.5 ms  0.0018 per out  1.00 cycles an instruction
+memory 10 x4    magic_scan         14.4 ms  0.3036 per bytes  1.77 cycles an instruction
+memory 10 x4    mtf_rle2            5.1 ms  0.0775 per records  0.54 cycles an instruction
+memory 10 x4    other_overhead      8.9 ms  0.0106 per out  1.22 cycles an instruction
+memory 10 x4    pass1              12.0 ms  0.1841 per records  0.97 cycles an instruction
+memory 10 x4    rank_front        169.8 ms  2.5995 per records  0.37 cycles an instruction
+memory 10 x4    rle1                4.9 ms  0.0059 per out  0.46 cycles an instruction
+memory 10 x4    spelling          166.2 ms  1.5636 per m  0.57 cycles an instruction
+memory 10 x4    wiring             84.7 ms  0.7967 per m  0.73 cycles an instruction
+stream 10 x4    chase_or_walk     135.5 ms  1.2747 per m  0.68 cycles an instruction
+stream 10 x4    crc                45.6 ms  0.0544 per out  0.35 cycles an instruction
+stream 10 x4    driver             14.2 ms  0.0170 per out  1.97 cycles an instruction
+stream 10 x4    huffman_scan      131.7 ms  1.3184 per syms  0.50 cycles an instruction
+stream 10 x4    induction         126.4 ms  41.8457 per strips  0.46 cycles an instruction
+stream 10 x4    libc                0.7 ms  0.0008 per out  0.93 cycles an instruction
+stream 10 x4    mtf_rle2            5.5 ms  0.0839 per records  0.50 cycles an instruction
+stream 10 x4    other_overhead     14.9 ms  0.0177 per out  1.72 cycles an instruction
+stream 10 x4    pass1               5.9 ms  0.0903 per records  0.57 cycles an instruction
+stream 10 x4    rank_front        176.1 ms  2.6958 per records  0.38 cycles an instruction
+stream 10 x4    rle1                5.0 ms  0.0060 per out  0.45 cycles an instruction
+stream 10 x4    spelling          133.6 ms  1.2568 per m  0.42 cycles an instruction
+stream 10 x4    wiring             60.4 ms  0.5685 per m  0.50 cycles an instruction
+whole  10 x4    chase_or_walk     177.1 ms  1.6662 per m  0.78 cycles an instruction
+whole  10 x4    crc                38.3 ms  0.0456 per out  0.49 cycles an instruction
+whole  10 x4    huffman_scan       10.4 ms  0.1037 per syms  0.87 cycles an instruction
+whole  10 x4    induction         118.6 ms  39.2603 per strips  0.49 cycles an instruction
+whole  10 x4    joined_front      136.6 ms  1.3674 per syms  0.47 cycles an instruction
+whole  10 x4    libc                1.5 ms  0.0018 per out  1.19 cycles an instruction
+whole  10 x4    magic_scan         13.7 ms  0.2887 per bytes  1.67 cycles an instruction
+whole  10 x4    mtf_rle2            2.4 ms  0.0374 per records  0.49 cycles an instruction
+whole  10 x4    other_overhead      5.0 ms  0.0060 per out  0.81 cycles an instruction
+whole  10 x4    pass1              13.6 ms  0.2086 per records  0.94 cycles an instruction
+whole  10 x4    rank_front         36.6 ms  0.5601 per records  0.45 cycles an instruction
+whole  10 x4    rle1               11.0 ms  0.0131 per out  1.16 cycles an instruction
+whole  10 x4    spelling          338.6 ms  3.1848 per m  0.76 cycles an instruction
+whole  10 x4    wiring             96.9 ms  0.9119 per m  0.70 cycles an instruction

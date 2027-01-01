@@ -1,0 +1,52 @@
+{
+  "scope": "Off-i9 repeat from a fresh build. No timings or physical counters.",
+  "recipe": "766c34591ba710efcf0b0843d853ba3711b5320b",
+  "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "census": {
+    "original_sha256": "3707e11abc6ac835d278244200f0ce6eb60d35dd73e1e70eea99dc41efb11e54",
+    "repeat_sha256": "fa1b0a15475648c06be511349244cfc14ef0a9a3ba9634a9d274f4711f7765ee",
+    "differences": [
+      {
+        "path": "/files/x4/whole/direct/blocks",
+        "prior": 145,
+        "repeat": 169
+      },
+      {
+        "path": "/files/x4/whole/direct/rows",
+        "prior": 130491587,
+        "repeat": 152093996
+      },
+      {
+        "path": "/files/c02/whole/direct/blocks",
+        "prior": 44,
+        "repeat": 56
+      },
+      {
+        "path": "/files/c02/whole/direct/rows",
+        "prior": 39599110,
+        "repeat": 50398616
+      },
+      {
+        "path": "/files/c05/whole/direct/blocks",
+        "prior": 76,
+        "repeat": 60
+      },
+      {
+        "path": "/files/c05/whole/direct/rows",
+        "prior": 68399790,
+        "repeat": 53999889
+      }
+    ]
+  },
+  "simulation": {
+    "original_sha256": "cad82f8b3b09beae550b6ef69d2c1df7f4b5795d03e8fcae2cbbf99a932dfb41",
+    "repeat_sha256": "490dd4bffa0a9c1b8650c62bea6335bbfe74c46fe569a39289d02b0f3c52c6c9",
+    "differences": [
+      {
+        "path": "/binary_sha256",
+        "prior": "cd8f726df7422075a8f274b2dc16e20e312dff04b257e3cbf06ab3e249212a87",
+        "repeat": "3eedda1d60b684c47b247b1dcb57fe323cc69715ce6ae7f2f247f3a68e4a4df0"
+      }
+    ]
+  }
+}

@@ -13,6 +13,7 @@ Everything published is under `calibrations/TAG/`: `ledger.json`, `calibration.j
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import math
 import re
@@ -23,12 +24,17 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(HERE))
-sys.path.insert(0, str(HERE.parent))
 import attribute  # noqa: E402
 import ledger as ledgers  # noqa: E402
 import measure  # noqa: E402
 import model  # noqa: E402
-from plan import build_config  # noqa: E402
+
+# By its path: `import plan` would list the directory, every file of which the recipe's check then counts
+_spec = importlib.util.spec_from_file_location("cost_map_plan", HERE.parent / "plan.py")
+_plan = importlib.util.module_from_spec(_spec)
+sys.modules[_spec.name] = _plan
+_spec.loader.exec_module(_plan)
+build_config = _plan.build_config
 
 STORE = HERE.parent / "calibrations"
 RECIPE = "bench-recalibrate-model-i9"
@@ -103,7 +109,8 @@ def assess(target: str, docs: dict, changed=changed_since) -> dict:
             sources = led["modes"][mode]["files"].get(s, [])
             # (a stage that the ledger's route did not run has no sources there: any change counts)
             hit = unlisted | steers | (files & set(sources) if sources else files if s not in ("libc", "driver") else set())
-            if hit or build or s in work:
+            # (libc's time is priced in the stages that call it, and its count says not which)
+            if hit or build or s in work or "libc" in work:
                 share = shares.get(s, 0.0)
                 if s in work:  # its old share says little of it now
                     share = max(share * (work[s][0] or 1), now.get(s, {"instructions": [0, 0]})["instructions"][1] / total)

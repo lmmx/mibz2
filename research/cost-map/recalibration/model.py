@@ -43,10 +43,11 @@ UNITS = {
 UNMAPPED_LIMIT = 0.01
 # Sampling and brackets must agree on each group's share of the reference's cycles to this many points
 REFERENCE_POINTS = 2.0
-# Decided before any i9 run. December's brackets counted the libc calls inside a stage as the stage's; a
-# sample in libc has no caller. So groups may fall short of their brackets by as much as libc took
-# in all, and none may exceed its own by more than the points. Past this share libc explains too much.
-REFERENCE_LIBC = 6.0
+REFERENCE_RULE = "callers"  # README.md, "The rule and the first i9 run"; the first run's was "libc-allowance"
+# December's window on a decode to a whole output held the freeing of the last one, as `other_overhead`. The
+# reference is sampled with it there (`one-free`, `whole-free`), so the driver's own time in these is `other`.
+FREED = ("one", "whole")
+SETTLED = ("spelling", "rle1", "crc")
 LOST_LIMIT = 0.01
 LIBC_LIMIT = 0.5
 REFERENCE_MODES = {"one": "1t", "whole": "10t_direct", "stream": "10t_stream"}
@@ -181,41 +182,45 @@ def event_name(e: str) -> str:
 
 
 def compare(groups: dict) -> dict:
-    """The groups that differ from their brackets, those whose shortfall is libc's, and libc's share."""
-    libc = groups.get("libc", {"sampled_pct": 0.0})["sampled_pct"]
-    over = {k: v["sampled_pct"] - v["bracketed_pct"] for k, v in groups.items() if k != "libc"}
-    short = sorted(k for k, d in over.items() if d < -REFERENCE_POINTS)
-    apart = sorted(k for k, d in over.items() if d > REFERENCE_POINTS)
-    if short and (libc > REFERENCE_LIBC or -sum(over[k] for k in short) > libc + REFERENCE_POINTS):
-        apart, short = sorted(apart + short), []
-    if libc > REFERENCE_LIBC:
-        apart = sorted({*apart, "libc"})
-    return {"groups": groups, "apart": apart, "short_by_libc": short, "libc_pct": libc}
+    """The groups whose shares differ by more than the points, `libc` (what no stage was seen to call) among them."""
+    off = {k: v["sampled_pct"] - v["bracketed_pct"] for k, v in groups.items()}
+    if "spelling" in off:  # the three read apart are held to the points together as well, as they first were
+        off["spell+settle"] = sum(off.get(k, 0.0) for k in SETTLED)
+    return {"groups": groups, "apart": sorted(k for k, d in off.items() if abs(d) > REFERENCE_POINTS)}
 
 
 def reference_check(meta: dict, rows: list[dict]) -> dict:
     """The reference's cycles by sampling, against the counters read inside it in December."""
     frozen = json.loads(FROZEN_REFERENCE.read_text())
-    out: dict = {"release": meta["reference"], "against": frozen["source"], "points": REFERENCE_POINTS, "modes": {}}
+    out: dict = {"release": meta["reference"], "rule": REFERENCE_RULE, "against": frozen["source"], "points": REFERENCE_POINTS, "modes": {}}
     if meta["reference_commit"] != frozen["source"]["decoder_commit"]:
         return out | {"verdict": "NOT_CHECKED", "reason": "the reference is not the release the counters were read in"}
-    for mode, name in REFERENCE_MODES.items():
+    asked = json.loads((HERE / "plan.json").read_text())["reference_modes"]
+    asked = [m for m in asked if m in meta["modes"]] or asked  # (measure.reference_modes: what the run samples)
+    for mode in asked:
+        mine = [r for r in rows if (r["release"], r["mode"]) == (meta["reference"], mode)]
+        stages_ = frozen["builds"]["default"][REFERENCE_MODES[mode]]["roles"]["all"]["stages"]
+        # December read spelling, RLE1 and CRC apart but where one loop does all three (`spell_settle`)
+        group = GROUPS if "spell_settle" in stages_ else GROUPS | {s: s for s in SETTLED}
         got: collections.Counter = collections.Counter()
-        for r in rows:
-            if (r["release"], r["mode"], r["pass"]) == (meta["reference"], mode, "core"):
+        for r in mine:
+            if r["pass"] == "core":
                 for event, _, _, stage, _, period in r["cells"]:
-                    if event_name(event) == "cycles" and stage != "driver":
-                        got[GROUPS[stage]] += period
+                    if event_name(event) == "cycles" and (stage != "driver" or mode in FREED):
+                        got["other" if stage == "driver" else group[stage]] += period
+        lost = {"lost": sum(r["lost"] for r in mine), "samples": sum(sum(r["samples"].values()) for r in mine)}
         if not got:
+            out.setdefault("missing", []).append(mode)
             continue
+
         want: collections.Counter = collections.Counter()
-        for stage, v in frozen["builds"]["default"][name]["roles"]["all"]["stages"].items():
-            want[GROUPS[stage]] += v["cycles_med"]
+        for stage, v in stages_.items():
+            want[group[stage]] += v["cycles_med"]
         g, w = sum(got.values()), sum(want.values())
         groups = {k: {"sampled_pct": 100 * got[k] / g, "bracketed_pct": 100 * want[k] / w} for k in sorted(set(got) | set(want))}
-        out["modes"][mode] = compare(groups)
-    if not out["modes"]:
-        return out | {"verdict": "NOT_CHECKED", "reason": "no cycles were sampled in the reference"}
+        out["modes"][mode] = compare(groups) | lost
+    if "missing" in out:
+        return out | {"verdict": "NOT_CHECKED", "reason": f"no cycles of the reference were sampled in {'+'.join(out['missing'])}"}
     return out | {"verdict": "DIFFERS" if any(m["apart"] for m in out["modes"].values()) else "AGREES"}
 
 
@@ -295,6 +300,10 @@ def outcome(calibration: dict, validation: dict) -> str:
             return f"VOID: {m}: over half of the time reads as libc's"
         if not any(q["kernel_ms"] for q in p["stages"].values()):
             return f"VOID: {m}: no time in the kernel was seen"
+    ref = calibration["reference"]
+    for m, p in ref["modes"].items():
+        if p["lost"] > LOST_LIMIT * (p["lost"] + p["samples"]):
+            return f"VOID: {m}: perf lost {p['lost']} samples of the reference beside {p['samples']}"
     return (f"RECORDED{' PROVISIONAL' if calibration['provisional'] else ''}: {calibration['release']} modes={'+'.join(calibration['modes'])} reference={calibration['reference']['verdict']} "
             f"held_out_error={validation['mean_abs_error_pct']:.1f}% by_bytes={validation['by_bytes_mean_abs_error_pct']:.1f}%")
 

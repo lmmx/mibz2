@@ -34,6 +34,13 @@ The format keeps four invariants explicit:
   `held_out_evaluation`, `retrospective_replay`, `post_hoc_variant`, `calibration_fit`,
   `oracle_characterisation` or `measured_reference`. Ideal-parts oracle contrasts remain
   counterfactual opportunity, never predicted implementation cost or measured speedup.
+- **The latest measured release comes first:** after a release its work is counted, and what it
+  invalidated is measured again on the i9
+  ([how](https://github.com/lmmx/mibz2/blob/master/research/cost-map/recalibration/README.md)). The page opens
+  on the newest release measured this way. A release that has only been counted is labelled *not measured*, and
+  older figures are kept under *Earlier model records*. The 17 prices registered by hand before that have all
+  lapsed. The `plan.py` cost planner now uses the release's measured stages, and refuses to price a changed decoder.
+- **Frozen is not measured:** a prediction without a measured time beside it has no error, and the page says so.
 - **Live invalidation without fabricated coverage:** price provenance checks the actual git diff
   and `Cargo.toml` build configuration against `HEAD`. Rebuilding the documentation site never
   marks invalidated prices current, and unmeasured terms stay listed in `missing_coverage` rather

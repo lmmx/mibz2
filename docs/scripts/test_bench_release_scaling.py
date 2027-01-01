@@ -279,6 +279,29 @@ class DecodeParallel(unittest.TestCase):
                 self.assertTrue(set(brs.IM_ARMS).isdisjoint(corpus["mbps"]))
         self.assertIn("838,800,784 bytes of output", brs.IM_OUT.read_text())
 
+    def test_latest_i9_tiles_show_each_apis_newest_record(self):
+        """The landing page's tiles: the newest release run of each API, its own figure and link,
+        never the in-memory reader's research screen; an API with no record has no tile."""
+        brs.main()
+        asset = json.loads(brs.ASSET.read_text())
+        tiles = brs.LATEST_OUT.read_text()
+        im = next(r for r in asset["in_memory"]["runs"] if r["kind"] == "release")
+        x4 = next(r for r in asset["decode_parallel_x4"]["runs"] if r["placement"] == "Unrestricted")
+        ws = asset["runs"][0]
+        for view, release, mb in (
+            ("in_memory", im["release"], im["corpora"]["wikidata-x4"]["mbps"]["inmem_lent"]["10"]),
+            ("decode_parallel", x4["new"], x4["cells"]["10"]["points"][x4["new"]]["mb"]),
+            ("streaming", ws["ref"], ws["corpora"]["wikidata"]["mbps"][ws["ref"]]["10"]),
+        ):
+            tile = next(line for line in tiles.splitlines() if f"?view={view}" in line)
+            self.assertIn(f"{mb / 1000:.2f} <small>GB/s", tile)
+            self.assertIn(f">{release} ", tile)
+        screens = [r for r in asset["in_memory"]["runs"] if r["kind"] == "screen"]
+        none = {"runs": [], "decode_parallel_x4": {"runs": []}, "in_memory": {"runs": screens}}
+        self.assertNotIn("bn-tile", brs.latest_i9(none))
+        # a wall time down by a fifth is a throughput up by a quarter, the interval's ends swapped
+        self.assertEqual([round(v, 6) for v in brs._from_wall([-20, -50, 0])], [25, 0, 100])
+
 
 if __name__ == "__main__":
     unittest.main()

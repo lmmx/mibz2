@@ -1,21 +1,45 @@
 ---
-description: "mibz2 beside other bzip2 decoders on master's latest benchmark run: paired ratios with 95% intervals, per corpus and thread count."
+description: "A mibz2 release beside the other bzip2 decoders on one physical machine: decoded GB/s by worker count, corpus and output contract, with 95% intervals."
 hide:
   - navigation
   - toc
 ---
 
-# Alternatives
+# Competitor comparison
 
-<div id="alternatives-hero" data-src="../../assets/alternatives.json" markdown>
-Loading the chart…
-</div>
+How fast does each bzip2 decoder unpack the same file, given the same number of workers?
 
-mibz2 beside other bzip2 decoders on master's latest recorded commit, decoded in the
-same rounds on one runner ([methodology](index.md)). A ratio above 1× is the alternative
-taking longer (or more memory) than mibz2: there, mibz2 is faster. These are
-decoder-level results; end-to-end pipeline results are in
-[wikidata-pq's tracker](https://lmmx.github.io/wikidata-pq/guide/bench-history/).
+## On the i9 { #i9-competitors }
+
+--8<-- "docs/generated/competitors.md"
+
+**Streaming** reads every byte of the output through the decoder's reader, or a program's
+pipe, and hashes it. **Whole output** fills one buffer. The two are never compared with each
+other. There is no command-line comparison: mibz2 is a library and ships no program.
+
+lbzip2, indexed_bzip2 and bz2ng run as separate programs, and the harness adds up to 10 ms to their
+streaming times on Wikidata. That is at most about 2% of lbzip2's time, and always in mibz2's favour.
+
+Up to 10 workers, each decoder is held to one CPU a worker, each on a core of its own. Above 10 it may
+use the whole machine. That matters most to mibz2's whole output: its fastest route needs both
+hardware threads of every core, so it starts only above 10 workers here. Run without that limit,
+mibz2 can take it at 10 workers too. Above 10 workers, its whole output is much faster
+on Wikidata, somewhat faster on binary records, random bytes and the one-byte file, and slower on
+source text, the pattern and the runs file.
+
+In the matrix, each square is mibz2's throughput against the **fastest other decoder** in that
+test, given the same number of workers. Grey means that the 95% interval can't separate them. A
+clear lead is an interval wholly above the rival's throughput and at least 5% on average. A matched
+win is the same against any one decoder. Every figure is the geometric mean of the rounds, and the
+decoders took turns within each round.
+
+Four decoders have one thread only: libbzip2, libbz2-rs, bz2ngrs and bz2ng. They are ranked at 1
+worker and nowhere else, and the chart draws them as dashed levels.
+
+**On CI:** all ten decoders are also compared on master's latest commit, on a shared runner at up to 4
+threads. Those are separate measurements, on [CI evidence](ci.md#competitors-on-ci).
+
+## What each decoder is
 
 | decoder | what runs | threads |
 |---|---|---|
@@ -28,23 +52,3 @@ decoder-level results; end-to-end pipeline results are in
 | libbz2-rs | libbz2-rs-sys, the pure-Rust port of libbzip2, through the `bzip2` crate 0.6 | single-threaded |
 | bz2ngrs | Softleif's safe-Rust port of bz2-ng, at a pinned commit: `DecompressReader` | single-threaded (one thread a stream) |
 | bz2ng | bz2-ng's C, at a pinned commit: its `bzip2 -dc`, read through a pipe (the reference bz2ngrs ports) | single-threaded |
-
-**Single-threaded decoders run at 1 thread only.** libbzip2, libbz2-rs, bz2ngrs and
-bz2ng have no thread count, so they never decode on 4 threads. At 4 threads, their figures are
-their 1-thread runs against mibz2's at 4 threads: in the chart, hollow points with
-dashed whiskers, under "single-threaded (1 thread)"; in the tables, marked ¹.
-
-**mibz2's inverse BWT against bz2ngrs's and libsais's.** Below the decoders' tables, the
-kernels run on the same Wikidata blocks, with the build, the walk and the output's assembly
-timed apart where a kernel allows it. libsais 2.12.1 (Ilya Grebnov) is the fastest inverse
-BWT measured here. It is a library of BWT algorithms, not a bzip2 decoder, so it appears in
-that table only, never in the chart. Its build and walk happen inside one call, so it
-shows a total. bz2ngrs and mibz2 store the same successor link in each 32-bit entry, but a
-different byte beside it: bz2ngrs the row's first-column byte, mibz2 its last-column
-byte (lbzip2's packing). The table says which phase a whole-decoder difference comes
-from ([the study](https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-29-bz2ngrs.md)).
-
-Not included: `bzip2 -dc` and Python's `bz2` module, which are libbzip2 itself (its arm
-stands for them); and bz2k, mibz2's own prototype, which it replaced.
-
---8<-- "docs/generated/alternatives.md"

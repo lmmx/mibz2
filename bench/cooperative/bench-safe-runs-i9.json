@@ -1,0 +1,131 @@
+{
+  "schema": 2,
+  "purpose": "comparative-development",
+  "investigation": "decoder-composition--safe-deferred-runs",
+  "investigation_budget_seconds": 3600,
+  "roles": {
+    "baseline": "f08bbb9ce5a356815563b69ca782af39efb44417",
+    "candidate": "120bfaf4766a289e3e213008d0d0fbefe4101460"
+  },
+  "question": "On the i9-10900K at 1, 4 and 10 unrestricted threads, does checking a far-expanding block's CRC from its runs, and expanding it straight into the caller's buffer, shorten the streaming reader against 0.5.42 on one-byte and random-length runs, within the production guards?",
+  "decision_rule": "One attempt, no repeats, scored by i9/score.py (its docstring is the rule): 48 paired rounds in 6 balanced 8-round cycles (df=5), default (D) and JCC32 (J) layouts. LOSS: wikidata slower beyond noise, layouts pooled; a text loss outside the envelope of bench/primary_tradeoff.py, layouts pooled; another file slower beyond noise by more than 10%, or by more than 5% unless wikidata gains at least twice as much at that worker count; peak RSS growing by more than 64 MiB, or by more than 10% without a wikidata cell at least 5% faster. PASS needs no LOSS, and onebyte and runs each at most 0.80 at 1, 4 and 10 threads with every pooled 95% CI below 1 and each layout below 1. STOP otherwise. A primary loss in one layout alone is a note. PASS is not admission: no primary file is forecast to gain, so the change ships beside one that does, or by the owner's decision.",
+  "note": "Baseline f08bbb9ce has v0.5.42's src/, Cargo.toml and Cargo.lock. The candidate also contains #4248, which 0.5.42 lacks and which stops a whole-output buffer from growing when it already has the room. It adds no unsafe and leaves every unsafe function as it was (README.md). Built in both layouts by git archive with the locked rustc 1.99.1; arms.py checks each binary's vector-instruction counts against 0.5.42's, built on the same machine in the same layout. onebyte and runs are the files of the 0.5.42 competitor comparison. short63 (runs of 50 to 76 bytes) is a guard just under the limit of 64 bytes a run: an earlier candidate read all its runs, refused most of its blocks and was about 10% slower at one thread on the VM. decode_parallel's calling-thread and short-input dispatch belongs to #4244 and is not timed here. If the candidate is exactly level on wikidata and text, this rule still returns LOSS in about 14% of attempts (20,000 simulated, independent noise): six primary cells are each tested at 95%. Testing each layout as well would make it 31%, so the layouts are pooled.",
+  "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "jcc32": "-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp",
+  "prediction": {
+    "basis": "Frozen before any i9 sample of the candidate. VM ratios of the streaming reader at 1 and 4 threads: onebyte 0.369 and 0.385, runs 0.600 to 0.688 and 0.599 to 0.624, runs4k 0.515 to 0.537 and 0.668 to 0.676, short63 1.013 and 1.002, wikidata 1.003 [0.996, 1.011] over 40 rounds at 1. wikidata was timed with an earlier form that sampled 16 pieces of every block. This one stops after four in an ordinary block, which on Wikidata's blocks takes 0.14 us instead of 0.34. onebyte, runs, runs4k and short63 were timed again with this candidate and are inside the ranges.",
+    "onebyte@1T cand/stock": [
+      0.3,
+      0.6
+    ],
+    "onebyte@4T cand/stock": [
+      0.3,
+      0.6
+    ],
+    "onebyte@10T cand/stock": [
+      0.3,
+      0.6
+    ],
+    "runs@1T cand/stock": [
+      0.5,
+      0.78
+    ],
+    "runs@4T cand/stock": [
+      0.5,
+      0.78
+    ],
+    "runs@10T cand/stock": [
+      0.5,
+      0.78
+    ],
+    "wikidata@1T cand/stock": [
+      0.985,
+      1.015
+    ],
+    "wikidata@4T cand/stock": [
+      0.985,
+      1.015
+    ],
+    "wikidata@10T cand/stock": [
+      0.985,
+      1.015
+    ],
+    "short63@1T cand/stock": [
+      0.97,
+      1.03
+    ]
+  },
+  "sources": {
+    "research/composition-probes/safe-deferred-runs/i9/arms.py": "a3bc833ec45682cf190c7cfcedac8a5af9b5d960fda42aeadcdd422b9b0bc850",
+    "research/composition-probes/safe-deferred-runs/i9/score.py": "f610f4701bbb829c5f843a8e1ea237f0d110a3b2549707a44b8957d90b5107f3",
+    "research/composition-probes/safe-deferred-runs/i9/validate.py": "333b3e17058931147615a9065522bbf111cec314c79279f1bd7e41bb638ee4b8"
+  },
+  "batches": 2,
+  "rounds_per_batch": 24,
+  "warmups": 1,
+  "batch_seconds": 1500,
+  "budget_seconds": 3000,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": [
+      "cargo",
+      "build",
+      "--release",
+      "--example",
+      "ab",
+      "--locked"
+    ],
+    "arms": [
+      "stock-stream-D@research/composition-probes/safe-deferred-runs/i9/child.sh",
+      "cand-stream-D@research/composition-probes/safe-deferred-runs/i9/child.sh",
+      "stock-stream-J@research/composition-probes/safe-deferred-runs/i9/child.sh",
+      "cand-stream-J@research/composition-probes/safe-deferred-runs/i9/child.sh"
+    ],
+    "threads": [
+      1,
+      4,
+      10
+    ],
+    "files": {
+      "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
+      "research/composition-probes/forward-slot4-parity-rescue-i9/corpora/text.bz2": "dfdb0c7c4c1fc17ec6f317c4be87aba1cfbc9aa3fc25a6ef81779f56e13b034c",
+      "research/composition-probes/forward-slot4-parity-rescue-i9/corpora/pattern.bz2": "0f07e2a274b9189677c0f22fd3fc8d15f17324b1f49e651a321239321d4e1407",
+      "research/composition-probes/forward-slot4-parity-rescue-i9/corpora/runs.bz2": "af3be4d130faf312fe087baee037ca0d802dcf9cd6aefeefe9d9373b25a92fb8",
+      "research/composition-probes/safe-deferred-runs/i9/onebyte.bz2": "22924f5b3187645f97653ae4923df14d2597816c2e57f2c7228bc844119c4a9e",
+      "research/composition-probes/safe-deferred-runs/i9/pattern-gen.bz2": "322d3789804a350f26b9c1f02b5f861fa04773dbd7f2b30f7b59b78ef9a5b7d1",
+      "research/pooled-division/corpora/records.bz2": "616e54bd727b056d7ff6fedb2a13c9eb411f2c512cca52ac4a419c131b135c2b",
+      "research/pooled-division/corpora/random.bz2": "69a37c69ea1a77c38127de16424fd6e779b42e264dd964a011141d1505695198",
+      "research/composition-probes/safe-deferred-runs/i9/runs4k.bz2": "a0f1db69118eded9296ec6341b067e3ba39033f5902e175e24081b8be68edf28",
+      "research/composition-probes/safe-deferred-runs/i9/short63.bz2": "754848c0c14ddf9d7c46b8f6bd67bcd62bf837dad2fcd2c82c98206c55b1493e"
+    },
+    "args": [
+      "--settle",
+      "0",
+      "--unpinned",
+      "--prespin-ms",
+      "100",
+      "--sysfs-state"
+    ],
+    "settle": {
+      "seconds": 60,
+      "interval": 1
+    },
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    },
+    "builds": {
+      "research/composition-probes/safe-deferred-runs/i9/child.sh": "ee4d3e1c59c75bd5a6bb25348bb8f467019d9755ef68ae8841891627f7c130c2"
+    }
+  }
+}

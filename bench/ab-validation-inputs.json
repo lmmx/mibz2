@@ -38,6 +38,15 @@
    ],
    "builds": true
   },
+  "bench-inmem-low-threads-i9": {
+   "paths": [
+    "research/composition-probes/a6b-aos6fp-ship-i9/corpora",
+    "research/composition-probes/inmem-low-threads",
+    "research/composition-probes/middle-workers-open/onebyte.bz2",
+    "research/pooled-division/corpora"
+   ],
+   "builds": true
+  },
   "bench-par-fused-lowt-i9": {
    "paths": [
     "research/composition-probes/a6b-aos6fp-ship-i9/corpora",
@@ -48,7 +57,9 @@
   "bench-recalibrate-model-i9": {
    "paths": [
     "research/cost-map/calibrations",
-    "research/cost-map/recalibration"
+    "research/cost-map/plan.py",
+    "research/cost-map/recalibration",
+    "research/cost-map/results/i9-stage-counters.json"
    ],
    "builds": true
   },
@@ -116,6 +127,16 @@
     "research/composition-probes/middle-workers-open/onebyte.bz2",
     "research/composition-probes/p-fused-z-0540",
     "research/pooled-division/corpora"
+   ],
+   "builds": true
+  },
+  "bench-v0541-c4-i9": {
+   "paths": [
+    "README.md",
+    "research/composition-probes/a6b-aos6fp-ship-i9/corpora",
+    "research/composition-probes/middle-workers-open/onebyte.bz2",
+    "research/pooled-division/corpora",
+    "research/v0541-10gbs"
    ],
    "builds": true
   },

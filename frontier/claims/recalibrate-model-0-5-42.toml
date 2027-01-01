@@ -1,0 +1,16 @@
+id = "recalibrate-model-0-5-42"
+title = "Recalibrate the performance model at 0.5.42"
+kind = "run"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 2
+status = "done"
+owned_paths = ["research/cost-map/calibrations/v0.5.42"]
+mechanisms = ["performance-model-recalibration"]
+needs_louis = ""
+question = "What do 0.5.42's stages cost on the i9, and how well do those prices predict files they were not measured on?"
+why = "RELEASING.md section 5d. 0.5.42 changes src/open.rs, the tour's spelling and the whole-output route, so the plan finds every price and stage timing of all four routes invalidated."
+stop_test = "One i9 run, after the 0.5.42 release's own runs and StreamPool's (PR 4199). Its verdict stands, by the `callers` rule already in research/cost-map/recalibration/README.md. If the reference check is not AGREES, the calibration is published as provisional and is not the page's default. No retry to change a verdict."
+done_when = "The run's calibration and held-out validation are published, the queue row is retired, and the page shows 0.5.42 as its verdict allows."
+premises = ["docs/RELEASING.md", "research/cost-map/recalibration/README.md"]
+links = ["https://github.com/lmmx/mibz2/pull/4197"]

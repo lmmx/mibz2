@@ -1,0 +1,245 @@
+diff --git a/src/open.rs b/src/open.rs
+index 63421e890..bc451ee9e 100644
+--- a/src/open.rs
++++ b/src/open.rs
+@@ -2451,6 +2451,13 @@ impl Cap {
+         strips: usize::MAX,
+     };
+ 
++    /// Blocks in `r/n < 1/64`: a few long runs, whose elimination `within_cap` also holds to a
++    /// step budget (`sparse.rs`)
++    pub(crate) const SPARSE: Cap = Cap {
++        m: sparse::MOST as u32,
++        strips: sparse::MOST,
++    };
++
+     /// Structural cap for `0.10 <= r/n < 0.21` (`m <= min(256_000, 0.27 * n)`)
+     pub(crate) fn dense(n: usize) -> Cap {
+         Cap {
+@@ -2505,6 +2512,8 @@ impl<const FORCED: bool> OpenCellsOf<FORCED> {
+             }
+         } else if records * 64 >= n && records * OPEN_BAND.1 < n * OPEN_BAND.0 {
+             Some(Cap::dense(n))
++        } else if records * 64 < n {
++            Some(Cap::SPARSE)
+         } else {
+             None
+         }
+@@ -2839,7 +2848,7 @@ fn within_cap(records: &[u16], p: u32, limit: u32, cap: Cap) -> bool {
+         }
+         pos += width;
+     }
+-    true
++    cap != Cap::SPARSE || sparse::admits(records, pos, p)
+ }
+ 
+ impl<const FORCED: bool> InverseBwt for OpenCellsOf<FORCED> {
+@@ -3578,6 +3587,7 @@ fn records_of(l: &[u8]) -> Vec<u16> {
+ }
+ 
+ mod endpoint;
++mod sparse;
+ #[cfg(feature = "split-flatq")]
+ mod flatq;
+ pub(crate) mod interval_rle;
+diff --git a/src/open/sparse.rs b/src/open/sparse.rs
+new file mode 100644
+index 000000000..21560a4f2
+--- /dev/null
++++ b/src/open/sparse.rs
+@@ -0,0 +1,180 @@
++// Admission below one record in 64 rows (`OpenCells::cap`, `Cap::SPARSE`): a block whose column
++// is a few long runs, as repeated text leaves it. The open kernel's table is then a few words
++// where `Segmented` writes four bytes a row. Most such blocks are eliminated in a handful of
++// steps, but two nodes can take turns to shave a narrow width off each other, which costs a step
++// and a rule each time and so can cost about a step a row (the `r/n < 1/64` pathology,
++// `docs/notebook/2026-11-30-explore-post-lanes-crossover`). The steps depend on the strips'
++// widths and places alone, so this module takes them on the widths, without words, rules or
++// allocation, and refuses a block past a budget before the kernel has touched it.
++
++use super::{each_run, starts, LIMIT};
++
++/// The most strips, and retained rows, of a block admitted below one record in 64 rows
++pub(super) const MOST: usize = 64;
++/// One step for this many rows is the most a block may take: an eliminated step costs the kernel
++/// about ten of `Segmented`'s rows, so a block at the budget pays a few percent for it
++const ROWS_PER_STEP: u32 = 256;
++/// The sentinel, the strips, and the gaps beside them on the two sides
++const NODES: usize = 1 + MOST + 2 * (MOST + 1);
++
++/// The two circular lists of `endpoint.rs`'s elimination, through node 0
++struct Widths {
++    prev: [[u8; NODES]; 2],
++    next: [[u8; NODES]; 2],
++    width: [u32; NODES],
++    nodes: usize,
++}
++
++impl Widths {
++    fn node(&mut self, width: u32) -> usize {
++        let id = self.nodes;
++        self.width[id] = width;
++        self.nodes += 1;
++        id
++    }
++
++    fn insert(&mut self, at: usize, id: usize, side: usize) {
++        let next = self.next[side][at];
++        self.prev[side][id] = at as u8;
++        self.next[side][id] = next;
++        self.next[side][at] = id as u8;
++        self.prev[side][usize::from(next)] = id as u8;
++    }
++
++    fn cut(&mut self, id: usize, side: usize) {
++        let (p, n) = (self.prev[side][id], self.next[side][id]);
++        self.next[side][usize::from(p)] = n;
++        self.prev[side][usize::from(n)] = p;
++    }
++
++    fn tail(&self, side: usize) -> usize {
++        usize::from(self.prev[side][0])
++    }
++}
++
++/// Whether the block's strips and retained rows are within `MOST`, and its elimination within
++/// one step for `ROWS_PER_STEP` rows. `records` tile the `n` rows; `p` is the walk's row.
++pub(super) fn admits(records: &[u16], n: u32, p: u32) -> bool {
++    steps(records, n, p, n / ROWS_PER_STEP).is_some()
++}
++
++/// The elimination's steps as the kernel takes them (a spiral is one where the kernel contracts
++/// it), or `None` past `budget` or `MOST`
++fn steps(records: &[u16], n: u32, p: u32, budget: u32) -> Option<u32> {
++    // strips in column order: (from, rows of the byte before it, width, byte)
++    let mut strips = [(0u32, 0u32, 0u32, 0u8); MOST];
++    let (mut ns, mut m, mut fits) = (0usize, 0u32, true);
++    let mut rows = [0u32; 256];
++    each_run(records, p, LIMIT, |byte, from, width, thin| {
++        let before = rows[usize::from(byte)];
++        rows[usize::from(byte)] += width;
++        if thin {
++            m += width;
++        } else if ns < MOST {
++            strips[ns] = (from, before, width, byte);
++            ns += 1;
++        } else {
++            fits = false;
++        }
++    });
++    if !fits || m as usize > MOST || rows.iter().sum::<u32>() != n {
++        return None;
++    }
++    let first = starts(rows);
++    let mut image = [(0u32, 0usize); MOST];
++    let mut w = Widths {
++        prev: [[0; NODES]; 2],
++        next: [[0; NODES]; 2],
++        width: [0; NODES],
++        nodes: 1,
++    };
++    for (i, &(_, before, width, byte)) in strips[..ns].iter().enumerate() {
++        image[i] = (first[usize::from(byte)] + before, w.node(width));
++    }
++    // each side: the other side's gaps, then this side's strips and gaps in order
++    let mut gaps = [[0usize; MOST + 1]; 2];
++    let mut count = [0usize; 2];
++    let mut order = [[0usize; 2 * MOST + 1]; 2];
++    let mut len = [0usize; 2];
++    for side in 0..2 {
++        if side == 1 {
++            image[..ns].sort_unstable();
++        }
++        let mut x = 0;
++        for i in 0..=ns {
++            let (at, id) = match i {
++                i if i == ns => (n, 0),
++                i if side == 0 => (strips[i].0, i + 1),
++                i => image[i],
++            };
++            if x < at {
++                let gap = w.node(at - x);
++                gaps[side][count[side]] = gap;
++                count[side] += 1;
++                order[side][len[side]] = gap;
++                len[side] += 1;
++            }
++            if i < ns {
++                order[side][len[side]] = id;
++                len[side] += 1;
++                x = at + w.width[id];
++            }
++        }
++    }
++    for side in 0..2 {
++        let other = 1 - side;
++        for &id in gaps[other][..count[other]].iter().chain(&order[side][..len[side]]) {
++            w.insert(w.tail(side), id, side);
++        }
++    }
++    let widest = w.width[1..w.nodes].iter().copied().max().unwrap_or(0);
++    let contracts = widest > super::endpoint::CERTIFIED_WIDTH;
++    let (mut left, mut taken) = (n, 0u32);
++    while left != 0 {
++        if taken > budget {
++            return None;
++        }
++        let (x, y) = (w.tail(0), w.tail(1));
++        let (a, b) = (w.width[x], w.width[y]);
++        let least = a.min(b);
++        assert!(least > 0 && least <= left);
++        if x == y {
++            w.cut(x, 0);
++            w.cut(x, 1);
++            left -= least;
++            taken += 1;
++            continue;
++        }
++        // a spiral: the lists stay as they are while the wider of the two stays the wider
++        let spiral = if a > b && usize::from(w.prev[1][y]) == x {
++            (a - 1) / b
++        } else if a < b && usize::from(w.prev[0][x]) == y {
++            (b - 1) / a
++        } else {
++            0
++        };
++        if spiral >= 2 {
++            w.width[if a > b { x } else { y }] -= spiral * least;
++            left -= spiral * least;
++            taken = taken.saturating_add(if contracts { 1 } else { spiral });
++            continue;
++        }
++        left -= least;
++        taken += 1;
++        if a <= b {
++            w.cut(x, 0);
++            w.insert(y, x, 0);
++            if a == b {
++                w.cut(y, 0);
++                w.cut(y, 1);
++            } else {
++                w.width[y] = b - a;
++            }
++        } else {
++            w.cut(y, 1);
++            w.insert(x, y, 1);
++            w.width[x] = a - b;
++        }
++    }
++    Some(taken)
++}
+diff --git a/src/runs/ranks.rs b/src/runs/ranks.rs
+index 488611823..dc4a9dc37 100644
+--- a/src/runs/ranks.rs
++++ b/src/runs/ranks.rs
+@@ -143,6 +143,10 @@ fn seat<'a, 'f>(used: &'a mut [&'f mut Frame], spare: &'a mut [&'f mut Frame]) -
+ /// Whether the open kernel takes a block the front has read
+ fn accept(b: &crate::block::CompactSymbols, t: &Ranks, records: usize) -> Option<usize> {
+     let cap = OpenCells::cap(records, t.n, b.orig_ptr)?;
++    // (a block below the density floor needs its step budget checked, which reads the records)
++    if cap == crate::open::Cap::SPARSE {
++        return None;
++    }
+     (t.m > 0 && t.m <= cap.m && t.strips.len() / 3 <= cap.strips).then_some(t.n)
+ }
+ 

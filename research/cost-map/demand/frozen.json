@@ -1,0 +1,141 @@
+{
+  "identity": {
+    "release": "v0.5.42",
+    "commit": "139e39d32f452fc86df4fcc0b93f2b9b2301da32",
+    "build": "release/default",
+    "tree_sha256": "bc3596780078c62c2b9edfeca8c8afce436524bdf68c988de54ad3b1dca7172b",
+    "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+    "binary_sha256": "98ef7567549631219882b719fdfcaadc9fd1b83b486dd9d41bea2455641ecf10",
+    "machine": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+    "evidence": "recalibrate-model/run-20261231T132505Z.tar.gz@9c132be1c7a0a0d3a61793e548a4f5f2b401ac58"
+  },
+  "development": [
+    "c02",
+    "c05"
+  ],
+  "rule": "Six rounds. Compare transfer vs account over eight cells. Require lower MAE and worst absolute error and smaller absolute bias. Diagnostic only.",
+  "files": {
+    "c01": {
+      "sha256": "d14325129e7026ff85b5652ce6f37dadb231b451f8c46cd493db1c7537030346",
+      "hash": "4a99f54b5b83d69f",
+      "counts": {
+        "bytes": 33409364,
+        "blocks": 463,
+        "bits": 267274800,
+        "syms": 66824286,
+        "records": 45850970,
+        "n": 347386000,
+        "m": 74583267,
+        "strips": 1174097,
+        "quads": 40523,
+        "out": 347400000
+      }
+    },
+    "c06": {
+      "sha256": "c5389ce48bf807c6183723cc1db9b785d7a967eb5e823b00b15d237148e98ef6",
+      "hash": "3cee6d17491640e7",
+      "counts": {
+        "bytes": 33451258,
+        "blocks": 400,
+        "bits": 267609952,
+        "syms": 66853136,
+        "records": 45419216,
+        "n": 331180689,
+        "m": 74555313,
+        "strips": 1215003,
+        "quads": 29415,
+        "out": 331200000
+      }
+    }
+  },
+  "cells": [
+    {
+      "mode": "one",
+      "account_ms": 533.4419295089832,
+      "transfer_ms": 540.1402634817209,
+      "development_range_ms": [
+        538.0464076602558,
+        542.234119303186
+      ],
+      "by_bytes_ms": 378.25555293281656,
+      "file": "c01"
+    },
+    {
+      "mode": "one",
+      "account_ms": 529.3651914703548,
+      "transfer_ms": 536.0123345797736,
+      "development_range_ms": [
+        533.9344806906698,
+        538.0901884688773
+      ],
+      "by_bytes_ms": 360.61669295149346,
+      "file": "c06"
+    },
+    {
+      "mode": "whole",
+      "account_ms": 60.34148521611327,
+      "transfer_ms": 69.65718740307263,
+      "development_range_ms": [
+        63.32342470247653,
+        75.99095010366872
+      ],
+      "by_bytes_ms": 43.06162896838685,
+      "file": "c01"
+    },
+    {
+      "mode": "whole",
+      "account_ms": 59.9181714035541,
+      "transfer_ms": 69.16852111542431,
+      "development_range_ms": [
+        62.87919168038395,
+        75.45785055046468
+      ],
+      "by_bytes_ms": 41.053573731519066,
+      "file": "c06"
+    },
+    {
+      "mode": "stream",
+      "account_ms": 85.94657188856769,
+      "transfer_ms": 94.98489296561986,
+      "development_range_ms": [
+        93.01734579735272,
+        96.95244013388702
+      ],
+      "by_bytes_ms": 57.1099354966745,
+      "file": "c01"
+    },
+    {
+      "mode": "stream",
+      "account_ms": 85.7552641996444,
+      "transfer_ms": 94.77346696041005,
+      "development_range_ms": [
+        92.81029933740383,
+        96.73663458341626
+      ],
+      "by_bytes_ms": 54.44677788283994,
+      "file": "c06"
+    },
+    {
+      "mode": "memory",
+      "account_ms": 64.50891591063737,
+      "transfer_ms": 74.27948343951647,
+      "development_range_ms": [
+        68.94603375701118,
+        79.61293312202177
+      ],
+      "by_bytes_ms": 43.13694217803688,
+      "file": "c01"
+    },
+    {
+      "mode": "memory",
+      "account_ms": 64.31386856647993,
+      "transfer_ms": 74.05489408212695,
+      "development_range_ms": [
+        68.73757046810513,
+        79.37221769614877
+      ],
+      "by_bytes_ms": 41.12537492621132,
+      "file": "c06"
+    }
+  ]
+}
