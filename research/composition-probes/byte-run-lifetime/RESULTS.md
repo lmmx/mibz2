@@ -94,7 +94,7 @@ spent allocation. At 10 requests later D/J is 0.762/1.333, at 20 it is
 1.147/0.910. The 10 J and 20 D points trigger the slowdown guard. These
 compare three pairs under four-CPU oversubscription, with different code
 layout and previous-result drop inside the fallback timer versus outside
-the baseline timer. Even charging all frees gives 1.241 for 10 J. Fault
+the baseline timer. Even charging all frees gives 1.234 for 10 J. Fault
 ratios are within 1% of unity. **No clearance for high workers.** No i9
 direct-path execution, forced dispatch, or modification to C4 or streaming.
 

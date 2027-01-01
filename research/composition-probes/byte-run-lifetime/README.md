@@ -1,7 +1,7 @@
 # Output lifetime on mibz2 0.5.42
 
-Branch-only investigation `decoder-composition--byte-run-lifetime`. The
-[account](ACCOUNT.md) explains the measurements. See [PLAN.md](PLAN.md)
+Branch-only investigation `decoder-composition--byte-run-lifetime`. See the [screen](RESULTS.md) for timings and disqualifying memory cases.
+The [account](ACCOUNT.md) explains the measurements. See [PLAN.md](PLAN.md)
 and [PREDICTIONS.md](PREDICTIONS.md) for the original decisions, then
 [LIMITS.md](LIMITS.md) and [HOLDOUT.md](HOLDOUT.md) for additional tests.
 No root sources, allocator settings, release features or queue entries
@@ -90,7 +90,7 @@ python3 score.py "$work/out/one.csv"
 python3 score.py "$work/out/positive.csv" "$work/out/transfer.csv"
 ```
 
-The i9 figures are independently reproducible without running hardware.
+The i9 figures are independently reproducible without a new workstation run.
 Fetch origin/evidence and retrieve its original content-addressed blob.
 
 ```bash

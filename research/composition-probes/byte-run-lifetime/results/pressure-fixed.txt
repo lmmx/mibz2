@@ -1,0 +1,65 @@
+TD 0 0 exact 16774750 capacity 18871593
+TD 48 0 exact 16774750 capacity 18871593
+TD 49 0 exact 16774750 capacity 18871593
+TD 50 0 exact 16774750 capacity 18871593
+TD 51 0 exact 16774750 capacity 18871593
+TD 52 0 exact 16774750 capacity 18871593
+TD 53 0 exact 16774750 capacity 18871593
+TD 54 0 exact 16774750 capacity 18871593
+TD 55 0 exact 16774750 capacity 18871593
+TD 56 0 exact 16774750 capacity 18871593
+TD 57 0 exact 16774750 capacity 18871593
+TD 58 0 exact 16774750 capacity 18871593
+TD 59 0 exact 16774750 capacity 18871593
+TD 60 0 exact 16774750 capacity 18871593
+TD 61 0 exact 16774750 capacity 18871593
+TD 62 0 exact 16774750 capacity 18871593
+TD 63 0 exact 16774750 capacity 18871593
+TD 64 0 exact 16774750 capacity 18871593
+TD 65 0 exact 16774750 capacity 18871593
+TD 66 0 exact 16774750 capacity 18871593
+TD 67 0 exact 16774750 capacity 18871593
+TD 68 0 exact 16774750 capacity 18871593
+TD 69 0 exact 16774750 capacity 18871593
+TD 70 0 exact 16774750 capacity 18871593
+TD 71 0 exact 16774750 capacity 18871593
+TD 72 0 exact 16774750 capacity 18871593
+RTD 0 0 exact 16774750 capacity 16774750
+RTD 48 0 exact 16774750 capacity 25787696
+RTD 49 0 exact 16774750 capacity 25787696
+RTD 50 0 exact 16774750 capacity 25787696
+RTD 51 0 exact 16774750 capacity 25787696
+RTD 52 0 exact 16774750 capacity 25787696
+RTD 53 0 exact 16774750 capacity 16774750
+RTD 54 0 exact 16774750 capacity 16774750
+RTD 55 0 exact 16774750 capacity 16774750
+RTD 56 0 exact 16774750 capacity 16774750
+RTD 57 0 exact 16774750 capacity 16774750
+RTD 58 -6 memory allocation of 853358 bytes failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+RTD 59 -6 memory allocation of 7195264 bytes failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+RTD 60 -6 memory allocation of 7195264 bytes failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+RTD 61 -6 memory allocation of 7195264 bytes failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+RTD 62 -6 memory allocation of 7195264 bytes failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+RTD 63 -6 memory allocation of 1798800 bytes failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+RTD 64 -6 memory allocation of 7168 bytes failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+RTD 65 -6 memory allocation of 262144 bytes failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+RTD 66 -6 memory allocation of 32768 bytes failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+RTD 67 -6 memory allocation of 7168 bytes failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+RTD 68 0 exact 16774750 capacity 16774750
+RTD 69 0 exact 16774750 capacity 16774750
+RTD 70 -6 memory allocation of 14336 bytes failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+RTD 71 -6 memory allocation of 131072 bytes failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+RTD 72 -6 memory allocation of 131072 bytes failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace

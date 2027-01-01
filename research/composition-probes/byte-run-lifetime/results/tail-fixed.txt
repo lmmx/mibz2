@@ -1,0 +1,6 @@
+TD S 0 0 exact 33623520 capacity 37826460
+TD S 64 0 exact 33623520 capacity 37826460
+TD F 0 0 exact 33623520 capacity 37826460
+TD F 64 0 exact 33623520 capacity 37826460
+RTD S 0 0 exact 33623520 capacity 33623520
+RTD S 64 0 exact 33623520 capacity 55189029
