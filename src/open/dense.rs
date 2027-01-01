@@ -22,7 +22,7 @@ pub(super) fn dense_column(g: &mut Lcg, n: usize, long: u32) -> Vec<u8> {
     l
 }
 
-/// The two-tier record-count gates' edges: sparse below 1/64, outright `Cap::NONE` for
+/// The two-tier record-count gates' edges: `Cap::SPARSE` below 1/64, outright `Cap::NONE` for
 /// `1/64 <= r/n < 0.10`, capped `Cap::dense(n)` (`m <= 0.27 * n`) for `0.10 <= r/n < 0.21`
 /// (retaining all 5 `wikidata` dense blocks at `r/n <= 0.206`, `m/n <= 0.257`), `None`
 /// (`Segmented`) for `r/n >= 0.21`, and the kernel's entry condition
@@ -31,8 +31,8 @@ fn dense_band_gate_edges() {
     type O = OpenCells;
     assert_eq!(
         O::cap(15, 1000, 0),
-        None,
-        "the sparse gate holds (r/n < 1/64)"
+        Some(Cap::SPARSE),
+        "r/n < 1/64 is held to a few rows, strips and steps"
     );
     assert_eq!(
         O::cap(16, 1000, 0),

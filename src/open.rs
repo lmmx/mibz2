@@ -2421,8 +2421,10 @@ pub(crate) const LIMIT: u32 = 16;
 ///   `OpenCells` so 8-worker `OpenCells` workers never allocate `Segmented`'s ~6.5–8.4 MiB/worker
 ///   scratch (`<= 1.01x` 8W RSS), while catching high-`m/n` `text` blocks (`r/n = 0.142..0.146`,
 ///   `m/n = 0.42`) and routing them straight to `Segmented`;
-/// - `r/n >= 0.21` (and `r/n < 1/64`): straight to `Segmented` without running `within_cap`,
-///   dropping the dead `[0.21, 0.28)` dense tail.
+/// - `r/n < 1/64` (repeated text): a few retained rows and strips and a short elimination
+///   (`Cap::SPARSE`, `sparse.rs`), else `Segmented`, whose table is four bytes a row;
+/// - `r/n >= 0.21`: straight to `Segmented` without running `within_cap`, dropping the dead
+///   `[0.21, 0.28)` dense tail.
 const OPEN_OUTRIGHT: (usize, usize) = (1, 10);
 const OPEN_BAND: (usize, usize) = (21, 100);
 const DENSE_M: u32 = 256_000;
@@ -2451,6 +2453,13 @@ impl Cap {
         strips: usize::MAX,
     };
 
+    /// Blocks in `r/n < 1/64`: a few long runs, whose elimination `within_cap` also holds to a
+    /// step budget (`sparse.rs`)
+    pub(crate) const SPARSE: Cap = Cap {
+        m: sparse::MOST as u32,
+        strips: sparse::MOST,
+    };
+
     /// Structural cap for `0.10 <= r/n < 0.21` (`m <= min(256_000, 0.27 * n)`)
     pub(crate) fn dense(n: usize) -> Cap {
         Cap {
@@ -2462,8 +2471,8 @@ impl Cap {
 
 /// The workers' default inverse-BWT kernel: the open kernel outright on run-route blocks in
 /// `1/64 <= r/n < 0.10`, and in `0.10 <= r/n < 0.21` when `within_cap` finds `m <= 0.27 * n`
-/// and `strips <= 16_384`; `Segmented` directly on every other block (`r/n >= 0.21`, `r/n < 1/64`,
-/// and the column route). The output is the same either way.
+/// and `strips <= 16_384`, and below `1/64` within `Cap::SPARSE`; `Segmented` on every other block
+/// (`r/n >= 0.21`, and the column route). The output is the same either way.
 pub type OpenCells = OpenCellsOf<false>;
 /// Test and fuzz route: the open kernel on every run-route block its entry condition admits,
 /// whatever the record count (`OpenCells` otherwise)
@@ -2491,7 +2500,7 @@ impl<const FORCED: bool> OpenCellsOf<FORCED> {
     /// What the open kernel may take of a run-route block of `records` records in `n` rows
     /// with the walk's row `p`, by its record count and the kernel's own entry condition:
     /// `Cap::NONE` for `1/64 <= r/n < 0.10` (and when `FORCED`), `Cap::dense(n)` for
-    /// `0.10 <= r/n < 0.21`, and `None` (`Segmented`) elsewhere
+    /// `0.10 <= r/n < 0.21`, `Cap::SPARSE` below `1/64`, and `None` (`Segmented`) elsewhere
     pub(crate) fn cap(records: usize, n: usize, p: u32) -> Option<Cap> {
         if n == 0 || n > 900_000 || p as usize >= n {
             None
@@ -2505,6 +2514,8 @@ impl<const FORCED: bool> OpenCellsOf<FORCED> {
             }
         } else if records * 64 >= n && records * OPEN_BAND.1 < n * OPEN_BAND.0 {
             Some(Cap::dense(n))
+        } else if records * 64 < n {
+            Some(Cap::SPARSE)
         } else {
             None
         }
@@ -2839,7 +2850,7 @@ fn within_cap(records: &[u16], p: u32, limit: u32, cap: Cap) -> bool {
         }
         pos += width;
     }
-    true
+    cap != Cap::SPARSE || sparse::admits(records, pos, p)
 }
 
 impl<const FORCED: bool> InverseBwt for OpenCellsOf<FORCED> {
@@ -3126,7 +3137,7 @@ pub(crate) fn sym_open_compact(b: &crate::block::CompactSymbols) -> bool {
 }
 
 /// One-thread per-block routing (`R_rec_sym`): routes each run-route block to `OpenCells` iff
-/// `0 < n <= 900_000`, `1/64 <= r/n < 0.21` (`OpenCells::cap` admits it), and its symbol count
+/// `0 < n <= 900_000`, `r/n < 0.21` (below `1/64`, within `Cap::SPARSE`), and its symbol count
 /// is under 32% of its bound (`syms.len() * 100 < max_len * 32`); sends every other run-route
 /// block and every column-route block to `Cells`.
 #[derive(Default)]
@@ -3160,7 +3171,17 @@ impl SeqRouted {
     /// index `p` routes to `OpenCells` rather than `Cells`.
     #[inline]
     pub(crate) fn takes_open(sym_open: bool, records: usize, n: usize, p: u32) -> bool {
-        sym_open && OpenCells::cap(records, n, p).is_some()
+        sym_open && OpenCells::cap(records, n, p).is_some_and(|cap| cap != Cap::SPARSE)
+    }
+
+    /// [`Self::takes_open`], or a block below one record in 64 rows that the open kernel will
+    /// take. One it would refuse goes to `Cells` as before, so a stream keeps one fallback table.
+    #[inline]
+    fn routes_open(sym_open: bool, records: &[u16], n: usize, p: u32) -> bool {
+        Self::takes_open(sym_open, records.len(), n, p)
+            || sym_open
+                && OpenCells::cap(records.len(), n, p) == Some(Cap::SPARSE)
+                && within_cap(records, p, LIMIT, Cap::SPARSE)
     }
 
     #[cfg(test)]
@@ -3216,7 +3237,7 @@ impl InverseBwt for SeqRouted {
 
     fn invert_runs(&mut self, r: &Runs, n: usize, p: u32, out: &mut Vec<u8>, k: Kernels) -> bool {
         let sym = std::mem::take(&mut self.sym_open);
-        if Self::takes_open(sym, r.records().len(), n, p) {
+        if Self::routes_open(sym, r.records(), n, p) {
             #[cfg(any(test, feature = "trace"))]
             {
                 self.last_cells = false;
@@ -3249,7 +3270,7 @@ impl InverseBwt for SeqRouted {
         k: Kernels,
     ) -> crate::bwt::RunsInvertResult {
         let sym = std::mem::take(&mut self.sym_open);
-        if Self::takes_open(sym, r.records().len(), n, p) {
+        if Self::routes_open(sym, r.records(), n, p) {
             #[cfg(any(test, feature = "trace"))]
             {
                 self.last_cells = false;
@@ -3585,6 +3606,7 @@ mod lanes;
 #[cfg(feature = "out-scratch-flat")]
 pub mod out_tail_tour;
 mod outq;
+mod sparse;
 #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
 pub(crate) use outq::RankQueues;
 #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]

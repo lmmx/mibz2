@@ -204,8 +204,8 @@ fn queues_fit_in_out_on_full_blocks() {
 
 /// `OpenCells` admits a block outright exactly where `LazyCells`' census passes its two
 /// record-count gates (neither the density line nor the sparse gate refuses it), on columns
-/// across both lines, and opens no other but in the dense band; and its output is the plain
-/// inverse's whichever route the block took
+/// across both lines, and opens no other but in the dense band or within `Cap::SPARSE`; and its
+/// output is the plain inverse's whichever route the block took
 #[test]
 fn open_cells_admits_on_lazy_cells_count_gates() {
     let mut g = Lcg(0x6761_7465);
@@ -227,6 +227,7 @@ fn open_cells_admits_on_lazy_cells_count_gates() {
         let cap = OpenCells::cap(r.records().len(), n, p);
         let admits = OpenCells::admits(r.records().len(), n, p);
         let dense = cap == Some(Cap::dense(n));
+        let sparse = cap == Some(Cap::SPARSE) && within_cap(r.records(), p, LIMIT, Cap::SPARSE);
         assert!(
             !gates_refuse || !admits,
             "n {n}, records {} admitted outright despite LazyCells gate refusal",
@@ -235,8 +236,8 @@ fn open_cells_admits_on_lazy_cells_count_gates() {
         let was = cells.opened;
         let mut out = Vec::new();
         assert!(cells.invert_runs(&r, n, p, &mut out, Kernels::detect()));
-        assert!(admits || dense || cells.opened == was);
-        assert!(!admits || cells.opened > was);
+        assert!(admits || dense || sparse || cells.opened == was);
+        assert!(!(admits || sparse) || cells.opened > was);
         assert_eq!(out, want);
         assert_eq!(out, plain(&l, p));
         if admits {
@@ -252,7 +253,8 @@ fn open_cells_admits_on_lazy_cells_count_gates() {
 }
 
 /// The gates' edges, exactly: outright admission in `[1/64, 0.10)`, `m <= 0.27*n` capped band in
-/// `[0.10, 0.21)`, `Segmented` from `0.21` and below `1/64`, and the kernel's entry condition
+/// `[0.10, 0.21)`, `Segmented` from `0.21`, not outright below `1/64`, and the kernel's entry
+/// condition
 #[test]
 fn open_cells_gate_edges() {
     assert!(OpenCells::admits(16, 1000, 0) && OpenCells::admits(99, 1000, 999));
