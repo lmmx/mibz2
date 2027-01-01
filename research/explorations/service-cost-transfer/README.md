@@ -47,9 +47,14 @@ limits, and the fit never reads one (`score.predictions` refuses). Their counts 
 
 Written before any timing of this run ([plan.json](plan.json), [score.py](score.py)).
 
-**TRANSFERS** if, in every one of the 16 cells, the mean absolute processor-time error is at most 3% and the worst at most 6%, both for the known files left out one at a
-time and for the held-out files. Otherwise **DOES NOT TRANSFER**, naming the cells. TRANSFERS would mean that
-`a` carries over to unseen December Wikidata, and that `b` is supported by the known files alone. It would say nothing of other data. Then the price has to be per path or per block, and no scheduling rule is changed to hide it.
+**TRANSFERS** if, in every one of 13 cells (`decode` on one thread, and the three contracts at 2, 4, 10 and 20), the mean absolute processor-time error is at most 3% and the worst at most 6%, both for the known files left out one at a
+time and for the held-out files. Otherwise **DOES NOT TRANSFER**, naming the cells. Then the price has to be per path or per block, and no scheduling rule is changed to hide it.
+
+TRANSFERS would mean that `a` carries over to unseen December Wikidata, and that `b` is supported by the known files alone. It would say nothing of other data.
+
+**Three cells are timed and reported but never judged:** streaming, in-memory and whole-output asked for one thread. One worker there runs another kernel (`bwt::Cells`), and the published prices are the open kernel's, so the
+form is known to be wrong before the run. The critical-path run's walls say so: put through this leave-one-out they miss x4 by 9.7% to 13.7%, where two threads miss it by 2.3% to 3.2% (found in review).
+Those contracts need one-worker prices of their own, and these times are what would be needed to make them.
 
 **Processor time, and processors kept busy.** At ten threads each file's wall over the published rule's is the product of two measured factors: its processor time over the rule's, and the
 processors the rule says are kept busy over those that were. The first one's share is taken in logarithms, with a 95% interval from resampled rounds: above half is *more* (or *less*) *processor time*, below half

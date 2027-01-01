@@ -16,6 +16,8 @@ import predict as P  # noqa: E402
 PLAN = json.loads((HERE / "plan.json").read_text())
 CELLS = [("one", 1), *((c, t) for c in PLAN["contracts"] for t in PLAN["threads"])]
 
+APART = {tuple(c) for c in PLAN["cells_apart"]}  # timed and reported, never in the verdict: one worker runs another kernel
+
 
 def table(contract: str, threads: int) -> dict:
     """The published stage prices of the route this cell runs"""

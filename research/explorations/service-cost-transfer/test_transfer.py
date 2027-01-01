@@ -84,7 +84,15 @@ class Verdict(unittest.TestCase):
 
     def test_fails_on_one_held_out_file(self):
         s = scored(lambda f, t, x: honest(f, t, x) * (1.08 if f == "c07" else 1))
-        self.assertEqual(len(s["failed"]), len(T.CELLS))
+        self.assertEqual(len(s["failed"]), len(T.CELLS) - len(T.APART))
+
+    def test_one_worker_contracts_are_never_in_the_verdict(self):
+        b = blocks(1)
+        bad = lambda r: 1.3 if (r["contract"], r["threads"]) in T.APART and r["file"] == "x4" else 1  # noqa: E731
+        got = [r | {"cpu": [bad(r) * x for x in r["cpu"]]} for r in rows(b, honest)]
+        s = score.score(got, b, score.predictions([r for r in got if r["part"] == "time" and r["file"] in T.PLAN["known"]], b))
+        self.assertEqual((s["verdict"], s["failed"]), ("TRANSFERS", []))
+        self.assertEqual({(c["contract"], c["threads"]) for c in s["cells"] if c["outcome"] != "TRANSFERS"}, T.APART)
 
     def test_text_is_never_in_the_verdict(self):
         s = scored(lambda f, t, x: honest(f, t, x) * (3 if f == "text8" else 1))
@@ -99,7 +107,7 @@ class Verdict(unittest.TestCase):
                 r["cpu"] = [1.05 * x for x in r["cpu"]]
         s = score.score(got, b, score.predictions([r for r in got if r["part"] == "time" and r["file"] in T.PLAN["known"]], b))
         self.assertAlmostEqual(s["cells"][0]["anchor_drift_pct"], 5)
-        self.assertEqual((s["verdict"], len(s["undecided"])), ("UNDECIDED", len(T.CELLS)))
+        self.assertEqual((s["verdict"], len(s["undecided"])), ("UNDECIDED", len(T.CELLS) - len(T.APART)))
 
     def drifted(self, held: float, drift: float) -> dict:
         b = blocks(1)

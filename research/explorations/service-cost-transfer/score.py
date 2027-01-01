@@ -150,7 +150,7 @@ def score(rows: list[dict], blocks: dict, predictions: dict) -> dict:
     taken = {k: errors([(c[k], c["measured_ms"]) for c in old]) for k in ("account_ms", "transfer_ms", "by_bytes_ms")}
     better = all(abs(taken["transfer_ms"][k]) < abs(taken["account_ms"][k]) for k in ("bias_pct", "mean_abs_pct", "worst_pct"))
 
-    named = {o: [f"{c['contract']} {c['threads']}" for c in cells if c["outcome"] == o] for o in ("DOES NOT TRANSFER", "UNDECIDED")}
+    named = {o: [f"{c['contract']} {c['threads']}" for c in cells if c["outcome"] == o and (c["contract"], c["threads"]) not in T.APART] for o in ("DOES NOT TRANSFER", "UNDECIDED")}
     verdict = next((o for o, c in named.items() if c), "TRANSFERS")
     counts = {f: {k: sum(b[k] for b in bs) for k in bs[0]} | {"bytes": sum(b["bits"] for b in bs) / 8} for f, bs in blocks.items()}
     return {"schema": 1, "release": PLAN["release"], "verdict": verdict, "failed": named["DOES NOT TRANSFER"], "undecided": named["UNDECIDED"],
@@ -162,7 +162,7 @@ def report(s: dict) -> str:
     e = lambda x: f"bias {x['bias_pct']:+5.1f}% mean {x['mean_abs_pct']:4.1f}% worst {x['worst_pct']:4.1f}%"  # noqa: E731
     t = [f"{s['release']}: {s['verdict']}" + (f" ({', '.join(s['failed'] or s['undecided'])})" if s["failed"] or s["undecided"] else ""), ""]
     for c in s["cells"]:
-        t.append(f"{c['contract']:6} {c['threads']:2}  a {c['fit']['path'][0]:.3f} b {c['fit']['path'][1]:6.2f} ms  left out: {e(c['left_out'])}  held out: {e(c['held_out'])}  (flat: {e(c['held_out_flat'])})  x4 drift {c['anchor_drift_pct']:+.1f}%  {c['outcome']}")
+        t.append(f"{c['contract']:6} {c['threads']:2}  a {c['fit']['path'][0]:.3f} b {c['fit']['path'][1]:6.2f} ms  left out: {e(c['left_out'])}  held out: {e(c['held_out'])}  (flat: {e(c['held_out_flat'])})  x4 drift {c['anchor_drift_pct']:+.1f}%  {c['outcome']}{'  (apart)' if (c['contract'], c['threads']) in T.APART else ''}")
         t.append("           " + "  ".join(f"{f} {v['error_pct']:+.1f} ({v['plain_error_pct']:+.1f})" for f, v in c["files"].items()))
     t += ["", "ten threads against the published rule: wall = processor time x processors kept busy (the rule's over the measured)"]
     t += [f"{o['contract']:6} {o['file']} refused {o['refused']:2}  wall {o['wall_pct']:+5.1f}%  processor time {o['cpu_pct']:+5.1f}%  busy {o['busy_pct']:+5.1f}%  {o['which']}" for o in s["owners"]]
