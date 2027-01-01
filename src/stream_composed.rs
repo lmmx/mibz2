@@ -115,8 +115,14 @@ enum Slot {
 // assembly and output. Limit the *owners* of this scratch, not just the
 // number currently executing: a rotating permit leaves one table per thread.
 // Count the caller as owner zero. Give delivery two additional slots.
-const SHORT_WIDTH: usize = 4;
-const SHORT_WINDOW: usize = SHORT_WIDTH + 2;
+const SHORT_RUN: usize = 4;
+const DELIVERY_RESERVE: usize = 900_000;
+
+// Two full level-9 scratch sets. The level is a size hint, not an
+// allocation guarantee. A mixed group can still retain larger tables.
+fn short_owners(level: u32) -> usize {
+    (18 / level.max(1) as usize).clamp(2, 4)
+}
 
 fn short_span(&(bit, until, _): &(u64, u64, u32)) -> bool {
     until.saturating_sub(bit) < FRONT_MIN_BITS
@@ -647,7 +653,7 @@ impl Shared {
         // small decoded fragments, so leave isolated ones at full width.
         // False markers and seams can change the hint but never validation.
         for run in cand_meta.chunk_by(|a, b| short_span(a) == short_span(b)) {
-            let limited = run.len() >= SHORT_WIDTH && short_span(&run[0]);
+            let limited = run.len() >= SHORT_RUN && short_span(&run[0]);
             for &(bit, until, level) in run {
                 st.cands.push_back(Cand {
                     limited,
@@ -698,8 +704,11 @@ impl Shared {
         let c = &mut st.cands[idx];
         // Delivery wakes parked workers as the window advances. Owner
         // zero can always take the open head in claim_caller_locked.
-        if c.limited && (owner >= SHORT_WIDTH || idx >= SHORT_WINDOW) {
-            return None;
+        if c.limited {
+            let owners = short_owners(c.level);
+            if owner >= owners || idx >= owners + 2 {
+                return None;
+            }
         }
         c.slot = Slot::Claimed;
         let id = st.next;
@@ -731,7 +740,14 @@ impl Shared {
                 });
             }
         }
-        if st.ready_bytes >= STEAL_BYTE_CAP {
+        // A busy head can complete while the caller is decoding. Leave
+        // the caller available to drain a block-sized backlog unless
+        // the next job already has a narrow owner and lookahead cap.
+        let next = st.next.saturating_sub(st.first) as usize;
+        if st.ready_bytes >= STEAL_BYTE_CAP
+            || (st.ready_bytes >= DELIVERY_RESERVE
+                && !st.cands.get(next).is_some_and(|c| c.limited))
+        {
             return None;
         }
         self.claim_worker_locked(st, 0)
@@ -1102,7 +1118,13 @@ impl ComposedStream {
                         .saturating_sub(1)
                         .min(self.shared.max_workers);
                     if st.cands.iter().all(|c| c.limited) {
-                        workers = workers.min(SHORT_WIDTH - 1);
+                        let owners = st
+                            .cands
+                            .iter()
+                            .map(|c| short_owners(c.level))
+                            .max()
+                            .unwrap_or(1);
+                        workers = workers.min(owners - 1);
                     }
                     workers
                 } else {
@@ -1788,7 +1810,8 @@ mod tests {
     #[test]
     fn short_run_limits_owners_and_window_then_reopens() {
         let unit = compress(&[42; 1024], "-9");
-        let mut stream = unit.repeat(SHORT_WINDOW + 2);
+        let window = short_owners(9) + 2;
+        let mut stream = unit.repeat(window + 2);
         let longer: Vec<_> = (0..80000u32).flat_map(u32::to_le_bytes).collect();
         stream.extend(compress(&longer, "-9"));
         stream.extend(&unit);
@@ -1796,10 +1819,12 @@ mod tests {
         assert!(shared.try_pull_chunk(true));
         let mut st = shared.lock();
         assert!(st.eof);
-        assert!(st.cands.iter().take(SHORT_WINDOW + 2).all(|c| c.limited));
-        assert!(st.cands.iter().skip(SHORT_WINDOW + 2).all(|c| !c.limited));
-        assert!(shared.claim_worker_locked(&mut st, SHORT_WIDTH).is_none());
-        for _ in 0..SHORT_WINDOW {
+        assert!(st.cands.iter().take(window + 2).all(|c| c.limited));
+        assert!(st.cands.iter().skip(window + 2).all(|c| !c.limited));
+        assert!(shared
+            .claim_worker_locked(&mut st, short_owners(9))
+            .is_none());
+        for _ in 0..window {
             assert!(shared.claim_worker_locked(&mut st, 1).is_some());
         }
         assert!(shared.claim_worker_locked(&mut st, 1).is_none());
@@ -1812,13 +1837,30 @@ mod tests {
     #[test]
     fn sustained_short_spans_bound_spawn_and_keep_error_order() {
         let unit = compress(&[1, 2, 3].repeat(35000), "-9");
-        let mut data = unit.repeat(3 * SHORT_WIDTH);
+        let mut data = unit.repeat(3 * SHORT_RUN);
         let mut stream = ComposedStream::new(Cursor::new(data.clone()), 9, Kernels::detect());
         stream.ensure_started();
-        assert_eq!(stream.workers.len(), SHORT_WIDTH - 1);
+        assert_eq!(stream.workers.len(), short_owners(9) - 1);
         drop(stream);
-        data[unit.len() * SHORT_WIDTH + 10] ^= 1;
+        data[unit.len() * SHORT_RUN + 10] ^= 1;
         assert_eq!(decode_composed(data.clone(), 9), decode_seq(&data));
+    }
+
+    #[test]
+    fn level_budget_and_delivery_reserve() {
+        assert_eq!(short_owners(9), 2);
+        assert_eq!(short_owners(6), 3);
+        assert_eq!(short_owners(1), 4);
+        let bytes: Vec<_> = (0..80000u32).flat_map(u32::to_le_bytes).collect();
+        let data = compress(&bytes, "-1").repeat(2);
+        let shared = Shared::new(Box::new(Cursor::new(data)), 9, Kernels::detect());
+        assert!(shared.try_pull_chunk(true));
+        let mut st = shared.lock();
+        st.ready_bytes = DELIVERY_RESERVE;
+        assert!(shared.claim_caller_locked(&mut st).is_some());
+        assert!(shared.claim_caller_locked(&mut st).is_none());
+        st.ready_bytes -= 1;
+        assert!(shared.claim_caller_locked(&mut st).is_some());
     }
 
     fn unwrap_err(e: io::Error) -> Error {
