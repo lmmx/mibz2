@@ -2881,9 +2881,11 @@ The format keeps four invariants explicit:
 
 ## Generated evidence summary (no-JavaScript fallback)
 
-Generated deterministically from pinned versioned artifacts against **v0.5.42** (`bdc79d83`, inputs digest `10fdbdbcecd8`). **Status:** 17 of 17 registered cost-map prices (v0.5.35) are invalidated on `HEAD` and 0 could not be checked; the v0.5.24 ideal-parts oracle receipt is `stale`.
+Generated deterministically from pinned versioned artifacts against **v0.5.42** (`4e66907c`, inputs digest `6f5ce536588d`). **Status:** 17 of 17 registered cost-map prices (v0.5.35) are invalidated on `HEAD` and 0 could not be checked; the v0.5.24 ideal-parts oracle receipt is `stale`.
 
 ### Latest measured release: v0.5.42
+
+v0.5.42, the current release, is **not measured**.
 
 Measured 2026-12-31 on an i9-10900K, Wikidata. The same sampling of v0.5.33 agreed with the counters read inside that release.
 
@@ -2906,9 +2908,7 @@ Costs it does not price well:
 - Copying and fresh memory in decode\_parallel below ten threads: Not in the model.
 - One requested worker: Runs an older kernel, whose price is borrowed from an earlier release's run.
 
-The v0.5.42 planner uses measured stage averages on the default i9 build. It underestimated time in 8 of 8 original cells. The separate c01 and c06 predictions are frozen and unscored.
-
-Large fallback inversion has no matching calibration example. Stage averages cannot price a marginal band, LONG copy, page fault or change in cache pressure. The earlier ideal-parts oracle and 0.5.33 floors are historical.
+No reviewed predictive account matches this checkout. Older measurements remain historical.
 
 ### A. Forecast accuracy (five matched historical i9 CPU-ratio cells)
 
