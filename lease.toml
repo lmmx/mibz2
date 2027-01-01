@@ -11,4 +11,4 @@ question = "On published 0.5.42 fresh decode_parallel Wikidata x4, which block c
 draws_on = ["1812689a95111c8b0d23be76f0966479d05539f1:research/composition-probes/worker-return-cost", "research/v0541-10gbs@f08bbb9ce5a356815563b69ca782af39efb44417"]
 checkpoint = "research/c4-whole-service-0542"
 base = "f08bbb9ce5a356815563b69ca782af39efb44417"
-released = false
+released = true
