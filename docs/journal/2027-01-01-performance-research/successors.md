@@ -2,12 +2,13 @@
 
 A STOP or LOSS ends one implementation, not every finding inside it. Each entry names what follows, what would prove
 it wrong, and when to look again. The records it cites keep their verdicts. Written 1 January 2027, 13:45 UTC.
-Gains are forecasts unless an interval follows.
+Gains are forecasts unless an interval follows. What happened to each entry afterwards is in the
+[14:45 readback](readback-2027-01-01-3.md).
 
 | Finding | From | Successor | Owner's record |
 |---|---|---|---|
 | Calling-thread decode | high-expansion branch | `bench-one-worker-i9` | [#4244](https://github.com/lmmx/mibz2/pull/4244) |
-| Run CRC and deferred expansion | high-expansion branch | the same mechanism with no new `unsafe` | open |
+| Run CRC and deferred expansion | high-expansion branch | the same mechanism with no new `unsafe` | [#4252](https://github.com/lmmx/mibz2/pull/4252) |
 | In-memory delivery | `a2b337e89d` | the repaired pool | [#4243](https://github.com/lmmx/mibz2/pull/4243), [#4246](https://github.com/lmmx/mibz2/pull/4246) |
 | Streaming: memory traffic | #4233 LOSS | compact decode route | `decoder-composition--sparse-block-open-route` |
 | Streaming: concurrency | #4233 LOSS | fewer large scratch sets at once | [#4245](https://github.com/lmmx/mibz2/pull/4245) |

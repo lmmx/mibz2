@@ -1,0 +1,32 @@
+== folios of 16 KiB (V), 4 KiB (P)
+exD x4.bz2 plain free 2 MiB blocks 5813.0
+  P   ms  349.2 max 1.12 free  36.3 user   1087 sys   308 flt  206409 rss  866.8 waits   0  0.0 ms fill   0.0 worst  0.00 huge    0 stall   0 adm 0/12  1.0000 [1.0000, 1.0000] 0/12
+  V   ms  304.4 max 1.06 free  16.0 user   1003 sys   222 flt   59048 rss  867.4 waits   0  0.0 ms fill   0.0 worst  0.00 huge    0 stall   0 adm 0/12  0.9014 [0.8489, 0.9571] 10/12
+== folios of 16 KiB (V), 4 KiB (P)
+exD c04.blocks.bz2 plain free 2 MiB blocks 5814.0
+  P   ms  188.3 max 1.33 free  15.2 user    617 sys   140 flt   83372 rss  370.3 waits   0  0.0 ms fill   0.0 worst  0.00 huge    0 stall   0 adm 0/12  1.0000 [1.0000, 1.0000] 0/12
+  V   ms  174.3 max 0.98 free   7.2 user    617 sys    80 flt   24428 rss  370.2 waits   0  0.0 ms fill   0.0 worst  0.00 huge    0 stall   0 adm 0/12  0.8959 [0.8537, 0.9402] 12/12
+== folios of 64 KiB (V), 4 KiB (P)
+exD x4.bz2 plain free 2 MiB blocks 5819.0
+  P   ms  333.7 max 1.09 free  37.1 user   1044 sys   310 flt  206896 rss  867.2 waits   0  0.0 ms fill   0.0 worst  0.00 huge    0 stall   0 adm 0/12  1.0000 [1.0000, 1.0000] 0/12
+  V   ms  298.7 max 0.95 free  12.1 user   1013 sys   181 flt   46076 rss  867.5 waits   0  0.0 ms fill   0.0 worst  0.00 huge    0 stall   0 adm 0/12  0.8920 [0.8707, 0.9138] 12/12
+== folios of 64 KiB (V), 4 KiB (P)
+exD c04.blocks.bz2 plain free 2 MiB blocks 5819.0
+  P   ms  202.5 max 1.19 free  15.3 user    662 sys   140 flt   83707 rss  370.4 waits   0  0.0 ms fill   0.0 worst  0.00 huge    0 stall   0 adm 0/12  1.0000 [1.0000, 1.0000] 0/12
+  V   ms  178.1 max 1.04 free   5.4 user    636 sys    70 flt   19046 rss  371.0 waits   0  0.0 ms fill   0.0 worst  0.00 huge    0 stall   0 adm 0/12  0.8918 [0.8332, 0.9545] 11/12
+== folios of 256 KiB (V), 4 KiB (P)
+exD x4.bz2 plain free 2 MiB blocks 5819.0
+  P   ms  339.9 max 1.14 free  36.6 user   1039 sys   317 flt  209056 rss  868.3 waits   0  0.0 ms fill   0.0 worst  0.00 huge    0 stall   0 adm 0/12  1.0000 [1.0000, 1.0000] 0/12
+  V   ms  320.4 max 1.02 free  25.1 user   1028 sys   263 flt  126296 rss  867.8 waits   0  0.0 ms fill   0.0 worst  0.00 huge    0 stall   0 adm 0/12  0.9359 [0.8936, 0.9802] 10/12
+== folios of 256 KiB (V), 4 KiB (P)
+exD c04.blocks.bz2 plain free 2 MiB blocks 5819.0
+  P   ms  188.6 max 1.18 free  15.7 user    614 sys   134 flt   85157 rss  371.3 waits   0  0.0 ms fill   0.0 worst  0.00 huge    0 stall   0 adm 0/12  1.0000 [1.0000, 1.0000] 0/12
+  V   ms  184.3 max 1.15 free   7.8 user    644 sys    99 flt   51568 rss  371.1 waits   0  0.0 ms fill   0.0 worst  0.00 huge    0 stall   0 adm 0/12  0.9866 [0.9303, 1.0464] 8/12
+== folios of 1024 KiB (V), 4 KiB (P)
+exD x4.bz2 plain free 2 MiB blocks 5819.0
+  P   ms  331.0 max 1.02 free  34.3 user   1017 sys   308 flt  209610 rss  866.7 waits   0  0.0 ms fill   0.0 worst  0.00 huge    0 stall   0 adm 0/12  1.0000 [1.0000, 1.0000] 0/12
+  V   ms  332.8 max 1.02 free  34.2 user    992 sys   336 flt  208538 rss  866.5 waits   0  0.0 ms fill   0.0 worst  0.00 huge    0 stall   0 adm 0/12  1.0059 [0.9990, 1.0129] 4/12
+== folios of 1024 KiB (V), 4 KiB (P)
+exD c04.blocks.bz2 plain free 2 MiB blocks 5819.0
+  P   ms  189.5 max 1.02 free  14.3 user    619 sys   130 flt   85880 rss  370.0 waits   0  0.0 ms fill   0.0 worst  0.00 huge    0 stall   0 adm 0/12  1.0000 [1.0000, 1.0000] 0/12
+  V   ms  189.3 max 1.02 free  15.0 user    613 sys   140 flt   85838 rss  370.8 waits   0  0.0 ms fill   0.0 worst  0.00 huge    0 stall   0 adm 0/12  1.0014 [0.9947, 1.0081] 6/12
