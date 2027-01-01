@@ -109,3 +109,32 @@ and a four-CPU quota. The library's topology test expects no more
 physical cores than available parallelism, so use four for the suite.
 Limited tests deliberately allow allocation failures and disable core
 dumps. Their ratios, especially those with one pair, are not speed tests.
+
+### Additional trial
+
+The later [R registration](NEXT.md) is a distinct composition. R is
+built by applying reuse.patch, then R.patch. R uses the S selector of
+this new binary. F and parallel are not part of its claim. On rank
+acceptance it places the returned rows in the already-owned fallback
+lane of Scratch, leaving the column lane for intervening short blocks.
+On rank refusal it restores that lane before falling back. No assumption
+about the old contents or final size is needed. Before exact tail
+planning it tries to reserve the format bound for the current block.
+That can increase virtual capacity by up to one worst-case block,
+46.62 MB. If this would cross 1 GiB or reservation fails it uses S's
+exact plan instead. Neither decision certifies the input or skips CRC.
+
+```bash
+bash rescue.sh "$work" "$work/out"
+python3 r_count.py "$work" > "$work/out/Rcount.txt"
+PYTHONDONTWRITEBYTECODE=1 python3 summary.py "$work/out"
+python3 evidence.py "$work/out"
+```
+
+The R counter run is separate from all paid comparisons. Its columns
+are file, zero-based call, length, capacity, then tuples of (events,
+bytes, elapsed ns) for Open scratch resize, successful speculative room
+and exact tail planning. Reservation bytes are requested bounds from
+current length, not growth or committed memory. The run always starts
+with an empty Vec. All shell commands write to an external scratch
+directory. Use a fresh one to avoid collisions with saved evidence.
