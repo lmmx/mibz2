@@ -63,3 +63,7 @@ On 929 constructed blocks (repeated words, alternations, Fibonacci words, near-r
 - `shapes_differential.py`: 250 inputs, 186 of them damaged, through seven readers and thread counts. No difference from 0.5.42 in bytes or in the error.
 - #4233's differential harness (`research/composition-probes/stream-critpath/differential` at `3296d63a8`), seed 31: 162 cases, all on the new reader, no mismatch. In 20 cases where the source itself fails, the bytes before the error or the error that comes first differ from 0.5.42. #4233's reader does the same.
 - Unit tests: two in `src/open/sparse.rs` check the counted steps against the kernel's own, and that wide blocks keep to the budget. Two that pinned the old floor now state the new rule.
+
+## 4. Dry validation of the i9 registration
+
+`just validate-bench-sparse-open-stream-i9`, without timing: registration `865cd8d717a817678a4d76b2cd0f9fd1b5f74ef59838e640b451a1ab1cdaadd2`. The pinned files, the plan and the scorer's synthetic cases pass, the four binaries build from the pinned commits, and every arm decodes every registered file to its registered output at 2 and 10 threads.
