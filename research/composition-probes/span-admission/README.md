@@ -55,3 +55,24 @@ dispatch changes with thread budget, so this is context for the mechanism.
   temporary probe links stats_alloc 0.1.10 (crate digest
   5c0e04424e733e69714ca1bbb9204c1a57f09f5493439520f9f68c132ad25eec).
   No instrumentation in any comparison binary.
+
+## Independent review requested before registration
+
+Review the entire candidate against d7bb847493d5968cefe5a9c166fd4d39fd197601,
+the admission delta against #4233, the raw VM evidence and the prospective
+comparison in review-copy.json. In particular check worker and caller progress,
+mixed streams and short tails, machine dispatch, every guard, pin and budget.
+Report material objections, and give an explicit verdict on registration.
+A favourable pre-registration review does not substitute for the exact-head
+review and CI of any subsequent registration. No authority to merge or release.
+
+The review copy lives outside bench/cooperative. Run python3 -B
+research/composition-probes/span-admission/draft.py to regenerate it and test
+the plan, source digests, identities, synthetic grid, invalid evidence and
+guard decisions. The scorer only substitutes the recipe name. Smoke passed
+at digest ead0be2f6960ef4b31ff8f08225830dae360977da4b52ce28122839de64b82f4.
+No physical run has been requested. The separate upigz qualification was
+first (lmmx/upigz f581972aa1fb8c1d33f657c8923ade52dc36a888).
+Independent context acquired after design freeze, upstream ba2d6e67a (#4241),
+measured sensitivity to competing writes on a different VM. This investigation
+does not adopt its Open route or change the critical-path study.

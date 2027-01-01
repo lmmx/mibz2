@@ -19,7 +19,7 @@ def files():
         path = ROOT / rel
         name = path.stem
         if name == "pattern-gen":
-            path = HERE / "inputs/pattern-gen.bz2"
+            path = HERE / "i9/pattern-gen.bz2"
         if name == "wikidata-x4":
             path = ROOT / "corpora/wikidata-x4.bz2"
             sha = "0b820d14299af637bf7f644d172f5efe91ad59e169cf2a50bd0962f5c89ce08e"
