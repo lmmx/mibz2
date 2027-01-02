@@ -987,6 +987,14 @@ impl<D: AsRef<[u8]> + Clone + Send + Sync + 'static> Lent<D> {
         self.cur.as_ref().map_or(&[], |d| &d.bytes)
     }
 
+    pub(crate) fn recycle_cur(&mut self) {
+        if let Some(d) = self.cur.take() {
+            if let Some(ref pool) = self.pool {
+                pool.recycle(d.bytes);
+            }
+        }
+    }
+
     pub(crate) fn next(&mut self) -> Result<Option<&[u8]>, u64> {
         if let Some(d) = self.cur.take() {
             if let Some(ref pool) = self.pool {

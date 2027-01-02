@@ -108,7 +108,13 @@ impl PoolRead {
     fn consume(&mut self, amt: usize) {
         match &mut self.rest {
             Some(r) => r.consume(amt),
-            None => self.at = (self.at + amt).min(self.lent.cur().len()),
+            None => {
+                self.at = (self.at + amt).min(self.lent.cur().len());
+                if self.at >= self.lent.cur().len() {
+                    self.lent.recycle_cur();
+                    self.at = 0;
+                }
+            }
         }
     }
 }
@@ -459,6 +465,8 @@ impl<R: Read> Read for BzReader<R> {
             Inner::Par(p) => p.read_to_end(buf),
             Inner::Pool(p) => {
                 let start = buf.len();
+                let hint = p.lent.data().as_ref().len().saturating_mul(4).min(64 << 20);
+                let _ = buf.try_reserve(hint);
                 loop {
                     let b = p.fill_buf()?;
                     if b.is_empty() {
@@ -1041,5 +1049,63 @@ mod in_memory_tests {
         let enc = bzip2(b"hello hello hello", "-9");
         let r = BzReader::parallel_in_memory_as(enc, 4, None);
         assert!(r.parallel_decoder().is_some());
+    }
+
+    /// Eagerly recycling a consumed block in `PoolRead::consume` preserves exact bytes and
+    /// errors across tiny and large `Read` chunks, `BufRead::fill_buf`+`consume`, `read_to_end`,
+    /// and early drop.
+    #[test]
+    fn pool_reader_eager_recycle_and_read_to_end_parity() {
+        if !cfg!(all(target_os = "linux", target_arch = "x86_64")) {
+            return;
+        }
+        let text: Vec<u8> = (0..450_000u32)
+            .flat_map(|i| ((i.wrapping_mul(31) ^ (i >> 3)) % 251).to_le_bytes())
+            .collect();
+        let enc = bzip2(&text, "-1");
+        for chunk in [1usize, 17, 65_536, 1 << 20, 4 << 20] {
+            let mut r = BzReader::parallel_in_memory_as(enc.clone(), 4, Some(3));
+            let mut buf = vec![0u8; chunk];
+            let mut out = Vec::new();
+            loop {
+                let n = r.read(&mut buf).unwrap();
+                if n == 0 {
+                    break;
+                }
+                out.extend_from_slice(&buf[..n]);
+            }
+            assert!(out == text, "read parity failed at chunk={chunk}");
+        }
+        // BufRead fill_buf + consume (including partial consume and 0-byte consume)
+        let mut r = BzReader::parallel_in_memory_as(enc.clone(), 4, Some(3));
+        let mut out = Vec::new();
+        loop {
+            let b = r.fill_buf().unwrap();
+            if b.is_empty() {
+                break;
+            }
+            let take = (b.len() / 2).max(1);
+            out.extend_from_slice(&b[..take]);
+            r.consume(0);
+            r.consume(take);
+        }
+        assert!(out == text, "fill_buf/consume parity failed");
+        // read_to_end into non-empty prefix
+        let mut r = BzReader::parallel_in_memory_as(enc.clone(), 4, Some(3));
+        let mut out = b"prefix:".to_vec();
+        let added = r.read_to_end(&mut out).unwrap();
+        assert_eq!(added, text.len());
+        assert_eq!(&out[..7], b"prefix:");
+        assert!(out[7..] == text[..], "read_to_end parity failed");
+        // Malformed input error parity
+        let mut bad = enc;
+        let mid = bad.len() / 2;
+        bad[mid] ^= 0xff;
+        let mut e_ref = Vec::new();
+        let r_ref = BzReader::parallel(io::Cursor::new(bad.clone()), 4).read_to_end(&mut e_ref);
+        let mut e_got = Vec::new();
+        let r_got = BzReader::parallel_in_memory_as(bad, 4, Some(3)).read_to_end(&mut e_got);
+        assert!(r_ref.is_err() && r_got.is_err(), "expected error on corrupted input");
+        assert_eq!(e_ref, e_got, "error prefix byte mismatch");
     }
 }

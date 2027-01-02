@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "mechanism": "PoolRead eager recycle_cur + bounded read_to_end try_reserve (0 new unsafe, par_fused forbids unsafe)",
+  "vm_measurement_kind": "VM_MEASURED",
+  "vm_host": "4-vCPU Intel Xeon KVM devbox (alternating paired rounds)",
+  "vm_cells": {
+    "text-x8_inmem_read_2t_hash": {
+      "rounds": 9,
+      "hashes_exact": true,
+      "base_wall_median_ms": 248.392,
+      "cand_wall_median_ms": 246.418,
+      "wall_ratio_median": 1.0097,
+      "base_cpu_median_ms": 481.953,
+      "cand_cpu_median_ms": 472.549,
+      "cpu_ratio_median": 0.9805
+    },
+    "text-x8_inmem_read_2t_ends": {
+      "rounds": 9,
+      "hashes_exact": true,
+      "base_wall_median_ms": 224.608,
+      "cand_wall_median_ms": 231.362,
+      "wall_ratio_median": 1.0027,
+      "base_cpu_median_ms": 441.365,
+      "cand_cpu_median_ms": 442.121,
+      "cpu_ratio_median": 1.0076
+    },
+    "text-x8_inmem_read_4t_hash": {
+      "rounds": 9,
+      "hashes_exact": true,
+      "base_wall_median_ms": 137.818,
+      "cand_wall_median_ms": 137.208,
+      "wall_ratio_median": 1.0132,
+      "base_cpu_median_ms": 516.747,
+      "cand_cpu_median_ms": 507.175,
+      "cpu_ratio_median": 1.0161
+    },
+    "text-x8_inmem_lent_2t_hash": {
+      "rounds": 9,
+      "hashes_exact": true,
+      "base_wall_median_ms": 234.016,
+      "cand_wall_median_ms": 226.473,
+      "wall_ratio_median": 0.9901,
+      "base_cpu_median_ms": 456.456,
+      "cand_cpu_median_ms": 441.777,
+      "cpu_ratio_median": 0.9704
+    },
+    "records_inmem_read_2t_hash": {
+      "rounds": 9,
+      "hashes_exact": true,
+      "base_wall_median_ms": 35.57,
+      "cand_wall_median_ms": 36.624,
+      "wall_ratio_median": 1.0341,
+      "base_cpu_median_ms": 62.054,
+      "cand_cpu_median_ms": 61.326,
+      "cpu_ratio_median": 0.992
+    }
+  },
+  "cachegrind_measurement_kind": "SIMULATOR_CACHEGRIND",
+  "cachegrind_note": "Deterministic Valgrind Cachegrind (--cache-sim=yes --LL=20971520,20,64); NOT wall time.",
+  "cachegrind_text_x8_inmem_read_2t_hash": {
+    "Ir": {
+      "base": 7307866868,
+      "cand": 7306913106,
+      "ratio": 0.99987
+    },
+    "Dr": {
+      "base": 1526890466,
+      "cand": 1532571735,
+      "ratio": 1.00372
+    },
+    "Dw": {
+      "base": 1175755709,
+      "cand": 1174882740,
+      "ratio": 0.99926
+    },
+    "DLmr": {
+      "base": 2270335,
+      "cand": 2124725,
+      "ratio": 0.93586
+    },
+    "DLmw": {
+      "base": 5519064,
+      "cand": 4776153,
+      "ratio": 0.86539
+    }
+  },
+  "i9_queue_status": "NOT queued (no i9 run without independent review)"
+}
