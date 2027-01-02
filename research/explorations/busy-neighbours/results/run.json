@@ -1,0 +1,17 @@
+{
+ "schema": 1,
+ "commit": "139e39d32f452fc86df4fcc0b93f2b9b2301da32",
+ "recipe_commit": "90b2a62483351c408de8de4c3b2106074604db61",
+ "rehearsal": false,
+ "started": "2027-01-01T21:23:16Z",
+ "machine": {
+  "cpu": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+  "cpus_allowed": 20,
+  "kernel": "6.8.0-57-generic",
+  "governor": "powersave",
+  "smt": "1",
+  "thp": "always [madvise] never",
+  "perf_event_paranoid": "0"
+ },
+ "binary_sha256": "7a07501ebb73b40fd98f89c9fefca2b7b71c8b4fe1b3398c1784811aaf6087cc"
+}

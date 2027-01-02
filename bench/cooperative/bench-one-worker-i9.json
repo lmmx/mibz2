@@ -9,7 +9,7 @@
   },
   "question": "On the i9-10900K at 1 and 10 unrestricted threads, does decoding on the calling thread shorten decode_parallel against 0.5.42, at one worker on Wikidata and at any worker count on an input of at most 128 KiB with one block, within the production guards?",
   "decision_rule": "One attempt, no repeats, scored by i9/score.py (its docstring is the rule): 48 paired rounds in 6 balanced 8-round cycles (df=5), default (D) and JCC32 (J) layouts. LOSS: wikidata slower beyond noise, pooled or in a layout; a text loss outside the envelope of bench/primary_tradeoff.py, pooled or in a layout; another file slower beyond noise by more than 10%, or by more than 5% unless wikidata gains at least twice as much at that worker count; peak RSS growing by more than 64 MiB, or by more than 10% without a wikidata cell at least 5% faster. PASS needs no LOSS, wikidata@1T at most 0.95 with its pooled 95% CI below 1 and below 1 in D and J, and text-one-block@10T with its CI below 1. STOP otherwise.",
-  "note": "Baseline f08bbb9ce has v0.5.42's src/, Cargo.toml and Cargo.lock. The candidate changes decode_parallel's dispatch only and adds no unsafe (README.md). Built in both layouts by git archive with the locked rustc 1.99.1; arms.py checks each binary's vector-instruction counts against machine-code.tsv. text-one-block is 53,564 bytes. text-two-blocks is 129,241 bytes with two blocks, just inside the scanned length, where the change can only cost. The streaming and in-memory readers are unchanged and not timed. Wikidata x4 is left to the release preflight.",
+  "note": "Baseline f08bbb9ce has v0.5.42's src/, Cargo.toml and Cargo.lock. The candidate changes decode_parallel's dispatch only and adds no unsafe (README.md). Built in both layouts by git archive with the locked rustc 1.99.1; arms.py compares each binary's vector-instruction counts with those of 0.5.42 built on the same machine in the same layout. text-one-block is 53,564 bytes. text-two-blocks is 129,241 bytes with two blocks, just inside the scanned length, where the change can only cost. The streaming and in-memory readers are unchanged and not timed. Wikidata x4 is left to the release preflight.",
   "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
   "jcc32": "-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp",
   "prediction": {
@@ -40,10 +40,9 @@
     ]
   },
   "sources": {
-    "research/composition-probes/one-worker-i9/i9/arms.py": "5520ddb2a0882117933a45d59ddaef15f4cfd0b1b4e0c41e5766cb798fa2e282",
+    "research/composition-probes/one-worker-i9/i9/arms.py": "e2d21a7e181152a67500c19fe76a2ebfa59d3d908eb5e3a4d4eee448db3ca076",
     "research/composition-probes/one-worker-i9/i9/score.py": "b8b10749a6a52d1a11796e4a6de262384e8852917ff7d5aa2f80bc232ef2d3d8",
-    "research/composition-probes/one-worker-i9/i9/validate.py": "d198d0efe0601d62c5ef63af658d7cbcd766d295b68e169b59a23cf5a3b28350",
-    "research/composition-probes/one-worker-i9/machine-code.tsv": "b4802b88cd6bcb1cd0f7b8e949c6c5b8de9d252c1ff7418208522cc9bcd29bb4"
+    "research/composition-probes/one-worker-i9/i9/validate.py": "d198d0efe0601d62c5ef63af658d7cbcd766d295b68e169b59a23cf5a3b28350"
   },
   "batches": 2,
   "rounds_per_batch": 24,

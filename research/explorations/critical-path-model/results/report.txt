@@ -1,0 +1,106 @@
+v0.5.42: PARTIAL (limits False, better than the old rule True, interventions False)
+held-out files, 2 to 20 workers: bias +0.3%, mean 4.2%, worst 27.4%, too fast in 22 of 36; inside the 90% interval 31 of 36
+the same, each layout once: bias +1.4%, mean 4.7%, worst 27.4%, too fast in 11 of 21
+the same, c00 alone: bias +2.3%, mean 6.4%, worst 27.4%, too fast in 5 of 12
+the same, c03 and c04 alone: bias -0.8%, mean 3.1%, worst 12.8%, too fast in 17 of 24
+held-out files, one worker (a borrowed price): bias +30.8%, mean 30.8%, worst 36.0%, too fast in 0 of 9; inside 0 of 9
+at ten workers: bias -1.6%, mean 2.2%, worst 5.7%, too fast in 6 of 9
+the old rule there: bias -13.0%, mean 13.0%, worst 27.8%, too fast in 9 of 9
+x4 at other worker counts: bias +2.3%, mean 3.2%, worst 12.4%, too fast in 5 of 15
+
+x4 stream  1  predicted  1259.4 [1096.1, 1482.2]  measured  1136.2   +10.8%
+x4 stream  2  predicted   326.6 [309.0, 342.7]  measured   330.4    -1.2%
+x4 stream  4  predicted   173.5 [167.7, 180.3]  measured   173.4    +0.1%
+x4 stream 10  predicted   137.7 [134.5, 142.0]  measured   137.8    -0.0%
+x4 stream 20  predicted   140.3 [137.1, 144.9]  measured   138.3    +1.5%
+x4 memory  1  predicted  1259.4 [1096.1, 1482.2]  measured  1176.1    +7.1%
+x4 memory  2  predicted   303.6 [288.1, 320.9]  measured   270.0   +12.4%
+x4 memory  4  predicted   173.5 [167.7, 180.3]  measured   172.4    +0.6%
+x4 memory 10  predicted   105.5 [102.3, 111.0]  measured   103.2    +2.2%
+x4 memory 20  predicted   105.5 [102.3, 111.0]  measured   103.3    +2.1%
+x4 whole   1  predicted  1259.4 [1096.1, 1482.2]  measured  1209.5    +4.1%
+x4 whole   2  predicted   326.5 [309.0, 342.7]  measured   339.0    -3.7%
+x4 whole   4  predicted   173.5 [167.7, 180.3]  measured   177.6    -2.3%
+x4 whole  10  predicted   104.6 [102.0, 108.1]  measured   104.6    -0.0%
+x4 whole  20  predicted   104.6 [102.0, 108.1]  measured   104.1    +0.5%
+c00 stream  1  predicted   850.5 [740.2, 1000.8]  measured   639.2   +33.1%
+c00 stream  2  predicted   238.1 [217.7, 260.3]  measured   225.0    +5.8%
+c00 stream  4  predicted   129.4 [119.3, 143.7]  measured   121.2    +6.8%
+c00 stream 10  predicted    99.3 [93.9, 111.8]  measured    98.4    +1.0%
+c00 stream 20  predicted    97.1 [94.8, 109.8]  measured    99.2    -2.1%
+c00 memory  1  predicted   850.5 [740.2, 1000.8]  measured   641.8   +32.5%
+c00 memory  2  predicted   234.5 [209.2, 259.7]  measured   184.0   +27.4%
+c00 memory  4  predicted   129.4 [119.3, 143.7]  measured   121.1    +6.9%
+c00 memory 10  predicted    83.1 [75.9, 95.5]  measured    88.2    -5.7%
+c00 memory 20  predicted    83.1 [75.9, 95.5]  measured    88.8    -6.4%
+c00 whole   1  predicted   850.5 [740.2, 1000.7]  measured   678.7   +25.3%
+c00 whole   2  predicted   238.0 [217.7, 260.2]  measured   230.0    +3.5%
+c00 whole   4  predicted   129.4 [119.3, 143.7]  measured   128.4    +0.8%
+c00 whole  10  predicted    79.8 [71.1, 91.8]  measured    83.7    -4.6%
+c00 whole  20  predicted    79.8 [71.1, 91.8]  measured    84.8    -5.9%
+c03 stream  1  predicted   850.5 [740.2, 1000.8]  measured   627.0   +35.6%
+c03 stream  2  predicted   208.7 [197.1, 219.4]  measured   213.7    -2.4%
+c03 stream  4  predicted   112.3 [108.6, 116.9]  measured   114.8    -2.2%
+c03 stream 10  predicted    94.7 [92.9, 99.6]  measured    95.1    -0.3%
+c03 stream 20  predicted    96.5 [94.7, 101.8]  measured    95.8    +0.7%
+c03 memory  1  predicted   850.5 [740.2, 1000.8]  measured   625.4   +36.0%
+c03 memory  2  predicted   196.0 [187.5, 209.4]  measured   173.8   +12.8%
+c03 memory  4  predicted   112.3 [108.6, 116.9]  measured   113.4    -1.0%
+c03 memory 10  predicted    71.4 [67.5, 79.5]  measured    73.2    -2.4%
+c03 memory 20  predicted    71.4 [67.5, 79.5]  measured    72.7    -1.8%
+c03 whole   1  predicted   850.5 [740.2, 1000.8]  measured   668.3   +27.3%
+c03 whole   2  predicted   208.7 [197.0, 219.4]  measured   218.5    -4.5%
+c03 whole   4  predicted   112.2 [108.6, 116.9]  measured   116.5    -3.7%
+c03 whole  10  predicted    68.5 [64.8, 73.1]  measured    67.3    +1.8%
+c03 whole  20  predicted    68.5 [64.8, 73.1]  measured    67.2    +1.9%
+c04 stream  1  predicted   848.1 [738.1, 997.9]  measured   661.5   +28.2%
+c04 stream  2  predicted   205.1 [194.0, 216.1]  measured   214.2    -4.2%
+c04 stream  4  predicted   110.1 [106.9, 114.6]  measured   112.2    -1.8%
+c04 stream 10  predicted    94.5 [92.3, 97.8]  measured    94.4    +0.1%
+c04 stream 20  predicted    96.3 [93.9, 99.4]  measured    94.9    +1.5%
+c04 memory  1  predicted   848.1 [738.1, 997.9]  measured   651.1   +30.2%
+c04 memory  2  predicted   191.3 [182.5, 203.9]  measured   174.9    +9.4%
+c04 memory  4  predicted   110.1 [106.9, 114.6]  measured   113.0    -2.6%
+c04 memory 10  predicted    68.3 [65.5, 73.5]  measured    70.3    -2.8%
+c04 memory 20  predicted    68.3 [65.5, 73.5]  measured    70.5    -3.1%
+c04 whole   1  predicted   848.1 [738.1, 997.9]  measured   658.9   +28.7%
+c04 whole   2  predicted   205.1 [194.0, 216.1]  measured   218.7    -6.2%
+c04 whole   4  predicted   110.1 [106.9, 114.6]  measured   115.9    -5.0%
+c04 whole  10  predicted    63.3 [61.4, 66.0]  measured    64.1    -1.3%
+c04 whole  20  predicted    63.3 [61.4, 66.0]  measured    64.1    -1.2%
+
+refuse-29       stream 10 c00  added   0.0  predicted   -2.5  measured   -2.5 [-2.9, -1.6]  agrees
+refuse-29       stream 10 c04  added   0.0  predicted   +0.0  measured   -0.1 [-0.2, +0.3]  agrees
+refuse-29       memory 10 c00  added   0.0  predicted   -9.9  measured  -16.2 [-17.4, -13.4]  agrees
+refuse-29       memory 10 c04  added   0.0  predicted   +0.0  measured   -0.1 [-0.9, +0.2]  agrees
+refuse-29       whole  10 c00  added   0.0  predicted   -9.7  measured  -13.9 [-15.2, -13.6]  agrees
+refuse-29       whole  10 c04  added   0.0  predicted   +0.0  measured   -0.3 [-0.6, -0.2]  agrees
+scan+100us      stream  2 c04  added  37.4  predicted   +0.1  measured   -2.1 [-4.2, +2.4]  agrees
+scan+100us      stream  4 c04  added  37.4  predicted  +20.0  measured  +19.7 [+18.8, +20.4]  agrees
+scan+100us      stream 10 c04  added  37.4  predicted  +37.4  measured  +37.0 [+36.7, +37.2]  agrees
+work+200us      stream  2 c04  added  74.8  predicted  +37.4  measured  +39.1 [+37.0, +40.1]  agrees
+work+200us      stream 10 c04  added  74.8  predicted   +0.2  measured   +0.5 [+0.2, +0.6]  agrees
+work+200us      memory  2 c04  added  74.8  predicted  +25.0  measured  +25.2 [+19.6, +25.8]  agrees
+work+200us      memory 10 c04  added  74.8  predicted   +7.5  measured   +5.3 [+4.8, +5.7]  agrees
+work+200us      whole   2 c04  added  74.8  predicted  +37.4  measured  +40.0 [+32.9, +41.3]  agrees
+work+200us      whole  10 c04  added  74.8  predicted   +7.8  measured   +5.9 [+5.4, +6.7]  agrees
+consume+100us   stream 10 c04  added  37.4  predicted   +0.1  measured   +0.0 [-0.4, +0.5]  agrees
+consume+100us   memory 10 c04  added  37.4  predicted   +4.6  measured  +11.5 [+10.3, +11.9]  DISAGREES: not near
+
+ 1 copies: user time x1.000, predicted x1.000 [1.0, 1.0]; cycles x1.000
+ 2 copies: user time x0.999, predicted x1.024 [1.014, 1.034]; cycles x0.997
+ 4 copies: user time x1.057, predicted x1.072 [1.041, 1.103]; cycles x0.997
+10 copies: user time x1.585, predicted x1.215 [1.122, 1.31]; cycles x1.457
+
+stream  2  head 0.3 tail 0.7  scanner on 134 (128) waiting 193 (194) able 0.1; worker on 653 (644) waiting 3 (1) able 0.1; caller on 14 (13) waiting 314 (310) able 0.0
+stream  4  head 0.6 tail 0.9  scanner on 137 (130) waiting 39 (38) able 0.1; worker on 703 (677) waiting 7 (2) able 0.4; caller on 15 (14) waiting 164 (156) able 0.0
+stream 10  head 0.6 tail 0.8  scanner on 135 (133) waiting 1 (0) able 0.1; worker on 691 (709) waiting 127 (94) able 0.3; caller on 15 (14) waiting 123 (119) able 0.0
+stream 20  head 0.6 tail 0.7  scanner on 135 (136) waiting 1 (0) able 0.0; worker on 733 (741) waiting 363 (351) able 0.3; caller on 19 (15) waiting 120 (122) able 0.0
+memory  2  head 2.4 tail 0.7  scanner on 0 (0) waiting 0 (0) able 0.0; worker on 540 (586) waiting 0 (1) able 0.2; caller on 271 (293) waiting 0 (0) able 0.0
+memory  4  head 0.8 tail 0.9  scanner on 137 (130) waiting 39 (38) able 0.1; worker on 702 (677) waiting 7 (2) able 0.3; caller on 15 (14) waiting 164 (156) able 0.0
+memory 10  head 2.3 tail 2.0  scanner on 0 (0) waiting 0 (0) able 0.0; worker on 881 (874) waiting 17 (10) able 0.6; caller on 103 (98) waiting 0 (0) able 0.0
+memory 20  head 2.3 tail 2.1  scanner on 0 (0) waiting 0 (0) able 0.0; worker on 882 (874) waiting 17 (10) able 0.8; caller on 102 (98) waiting 1 (0) able 0.0
+whole   2  head 0.4 tail 0.9  scanner on 140 (128) waiting 197 (194) able 0.1; worker on 671 (644) waiting 3 (1) able 0.1; caller on 5 (0) waiting 334 (323) able 0.0
+whole   4  head 0.7 tail 1.2  scanner on 139 (130) waiting 34 (38) able 0.1; worker on 687 (677) waiting 7 (2) able 0.3; caller on 6 (0) waiting 170 (170) able 0.0
+whole  10  head 2.5 tail 1.8  scanner on 0 (0) waiting 0 (0) able 0.0; worker on 907 (988) waiting 5 (0) able 1.6; caller on 103 (0) waiting 2 (0) able 0.0
+whole  20  head 2.7 tail 1.9  scanner on 0 (0) waiting 0 (0) able 0.0; worker on 904 (988) waiting 4 (0) able 2.0; caller on 103 (0) waiting 1 (0) able 0.0

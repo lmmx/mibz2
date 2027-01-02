@@ -1,0 +1,16 @@
+id = "cache-or-traffic"
+title = "Is the cost of decoding beside other cores lost cache space or memory traffic?"
+kind = "run"
+zone = "striated"
+needs = ["shell", "repo-write", "rust"]
+priority = 2
+status = "done"
+owned_paths = ["research/explorations/cache-or-traffic"]
+mechanisms = ["performance-model-cache-or-traffic"]
+needs_louis = ""
+question = "Does a neighbour that only holds shared cache, or one that only moves memory, give the pool on five cores the rise that a neighbouring decode gives it?"
+why = "A separate decode on the other five cores makes the in-memory pool's work 14% to 19% dearer, and spinning cores do not. Lost cache space calls for a smaller working set and memory traffic for fewer bytes moved, so the two have different remedies."
+stop_test = "The counters do not show that each synthetic neighbour loads the one resource and not the other, or neither or both give the rise: report it and do not retry. Reassess at 60 and 90 minutes of work. One reviewed i9 run."
+done_when = "The rise is given to cache space, to traffic or to neither alone on two files, and the result is published."
+premises = ["research/explorations/busy-neighbours/README.md"]
+links = ["https://github.com/lmmx/mibz2/pull/4268"]

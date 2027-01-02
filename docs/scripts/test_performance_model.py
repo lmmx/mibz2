@@ -126,6 +126,15 @@ class TestPerformanceModelReadout(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "not what the predictions were frozen from"):
                 pm.build_scheduling(root)
 
+    def test_a_newer_release_points_to_the_one_the_scheduling_tests_measured(self) -> None:
+        releases = self.data["releases"]
+        held = [i["version"] for i in releases["items"] if "scheduling" in i]
+        self.assertEqual(held, [releases["scheduling_release"]])
+        text = "\n".join(pm.render_release_summary(releases))
+        if releases["default"] not in held:  # named as that release's, and not repeated as this one's
+            self.assertIn(f"were tested at v{held[0]}", text)
+            self.assertNotIn("Costs it does not price well:", text)
+
     def test_units_and_scope_separation(self) -> None:
         """Verify CPU/wall ratios stay separate, time units stay distinct from pp, and scopes exist."""
         # CPU ratios and wall ratios are never averaged into one evaluation
@@ -292,6 +301,8 @@ class TestPerformanceModelReadout(unittest.TestCase):
             self.assertEqual(account["status"], "unavailable")
             self.assertIn("current_release_unpriced", gap_ids)
             self.assertNotIn("frozen_unscored", account)
+            # the audit stays with the release it was made at
+            self.assertEqual({e["migration"]["release"] for e in self.data["provenance"]["price_entries"]}, {"v0.5.42"})
         self.assertFalse(self.data["extensions"]["stage_floors_10gbs"]["used_by_predictive_account"])
         self.assertIn("oracle_matrix_stale", gap_ids)
         self.assertIn("wiring_i9_stage_price", gap_ids)
