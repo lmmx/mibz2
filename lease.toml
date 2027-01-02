@@ -1,0 +1,10 @@
+id = "recalibrate-model-0-5-43"
+holder = "claude-code"
+instance = "268687df65c20bea"
+session = "50b981dbfdaf"
+claimed_at = "2027-01-02T01:39:58+00:00"
+expires = "2027-01-02T13:39:58+00:00"
+owned_paths = ["research/cost-map/calibrations/v0.5.43"]
+mechanisms = ["performance-model-recalibration"]
+base = "ab7aaf6ca14e19b377f9434e3cf08d7fe355c75d"
+released = false
