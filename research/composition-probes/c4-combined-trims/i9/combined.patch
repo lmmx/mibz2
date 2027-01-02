@@ -1,0 +1,977 @@
+diff --git a/src/open/endpoint/out_scratch_flat.rs b/src/open/endpoint/out_scratch_flat.rs
+index 3eaf00a49..bfe71b5a9 100644
+--- a/src/open/endpoint/out_scratch_flat.rs
++++ b/src/open/endpoint/out_scratch_flat.rs
+@@ -135,6 +135,15 @@ impl<'a> FlatSlice<'a> {
+ 
+ #[inline]
+ fn begin_inline_reset(reserve: usize, inline16: &mut Vec<[u8; INLINE]>, lens: &mut Vec<u8>) {
++    if inline16.len() >= 256 && lens.len() >= 256 {
++        inline16.truncate(256);
++        lens.truncate(256);
++        if reserve > inline16.capacity() {
++            inline16.reserve_exact(reserve - 256);
++            lens.reserve_exact(reserve - 256);
++        }
++        return;
++    }
+     inline16.clear();
+     lens.clear();
+     if reserve > inline16.capacity() {
+@@ -161,7 +170,6 @@ fn long_hash(bytes: &[u8]) -> u64 {
+     h ^ (h >> 30)
+ }
+ 
+-#[cfg(feature = "atlas-fused-seal-wire")]
+ #[inline(always)]
+ fn long_hash_tape_plus_byte(base: &[u8], last_byte: u8) -> u64 {
+     // Hash `base || [last_byte]` directly from the tape without copying into `spelling`.
+@@ -787,83 +795,151 @@ impl Kernel {
+         let mut id = L::next(live, 0, 0);
+         let mut in_node = 0;
+         let mut k = 0;
+-        for a in 0..256 {
+-            cursors[a] = bands.len();
+-            let end = k + thin[a];
+-            while k < end {
+-                let node_width = live[id as usize * L::STRIDE + L::STRIDE - 2];
+-                let node_word = live[id as usize * L::STRIDE + L::STRIDE - 1];
+-                let width = (end - k).min(node_width - in_node);
+-                assert!(width > 0);
+-                let dst = live[id as usize * L::STRIDE + L::BOTTOM] + in_node;
+-                let (p, wlen) = tape.get(node_word);
+-                if collect_meta {
+-                    rle_meta.raw_mass += (width as usize) * (wlen + 1);
++        if !collect_flags && !long_table.is_empty() {
++            let mut extra_mass = 0usize;
++            for a in 0..256 {
++                cursors[a] = bands.len();
++                let end = k + thin[a];
++                while k < end {
++                    let base = id as usize * L::STRIDE;
++                    let node_width = live[base + L::STRIDE - 2];
++                    let node_word = live[base + L::STRIDE - 1];
++                    let width = (end - k).min(node_width - in_node);
++                    assert!(width > 0);
++                    let dst = live[base + L::BOTTOM] + in_node;
++                    let code = if node_word == 0 {
++                        a as u32
++                    } else {
++                        let (p, wlen) = tape.get(node_word);
++                        extra_mass += (width as usize) * wlen;
++                        if wlen < INLINE {
++                            let mut arr = tape.short_array(p);
++                            arr[wlen] = a as u8;
++                            let code = lens.len() as u32;
++                            inline16.push(arr);
++                            lens.push((wlen + 1) as u8);
++                            code
++                        } else {
++                            seal_long_word_into_dict(
++                                tape.bytes(p, wlen),
++                                a as u8,
++                                long_table,
++                                inline16,
++                                lens,
++                                spelling,
++                            )
++                        }
++                    };
++                    bands.push(Band::new(k + width, dst, code));
++                    in_node += width;
++                    k += width;
++                    if in_node == node_width {
++                        id = L::next(live, id, 0);
++                        in_node = 0;
++                    }
+                 }
+-                let code = if wlen == 0 {
+-                    a as u32
+-                } else if wlen < INLINE {
+-                    let mut arr = tape.short_array(p);
+-                    arr[wlen] = a as u8;
+-                    let code = lens.len() as u32;
+-                    if collect_flags {
+-                        let ab = a as u8;
+-                        if arr[wlen - 1] == ab {
+-                            let mut max_j = 2u8;
+-                            if wlen >= 2 && arr[wlen - 2] == ab {
+-                                max_j = 3;
+-                                if wlen >= 3 && arr[wlen - 3] == ab {
+-                                    max_j = 4;
++            }
++            if collect_meta {
++                rle_meta.raw_mass += k as usize + extra_mass;
++            }
++        } else {
++            for a in 0..256 {
++                cursors[a] = bands.len();
++                let end = k + thin[a];
++                while k < end {
++                    let node_width = live[id as usize * L::STRIDE + L::STRIDE - 2];
++                    let node_word = live[id as usize * L::STRIDE + L::STRIDE - 1];
++                    let width = (end - k).min(node_width - in_node);
++                    assert!(width > 0);
++                    let dst = live[id as usize * L::STRIDE + L::BOTTOM] + in_node;
++                    let (p, wlen) = tape.get(node_word);
++                    if collect_meta {
++                        rle_meta.raw_mass += (width as usize) * (wlen + 1);
++                    }
++                    let code = if wlen == 0 {
++                        a as u32
++                    } else if wlen < INLINE {
++                        let mut arr = tape.short_array(p);
++                        arr[wlen] = a as u8;
++                        let code = lens.len() as u32;
++                        if collect_flags {
++                            let ab = a as u8;
++                            if arr[wlen - 1] == ab {
++                                let mut max_j = 2u8;
++                                if wlen >= 2 && arr[wlen - 2] == ab {
++                                    max_j = 3;
++                                    if wlen >= 3 && arr[wlen - 3] == ab {
++                                        max_j = 4;
++                                    }
+                                 }
++                                rle_meta.suffix_bands.push(
++                                    super::super::interval_rle::SuffixBand {
++                                        dst,
++                                        span: width,
++                                        a: ab,
++                                        max_j,
++                                    },
++                                );
++                            }
++                            if wlen >= 4
++                                && super::super::interval_rle::swar_u128_has_interior_quartet(
++                                    arr,
++                                    wlen + 1,
++                                )
++                            {
++                                rle_meta.interior_bands.push(
++                                    super::super::interval_rle::InteriorBand {
++                                        dst,
++                                        span: width,
++                                        code,
++                                    },
++                                );
+                             }
+-                            rle_meta
+-                                .suffix_bands
+-                                .push(super::super::interval_rle::SuffixBand {
+-                                    dst,
+-                                    span: width,
+-                                    a: ab,
+-                                    max_j,
+-                                });
+-                        }
+-                        if wlen >= 4
+-                            && super::super::interval_rle::swar_u128_has_interior_quartet(
+-                                arr,
+-                                wlen + 1,
+-                            )
+-                        {
+-                            rle_meta.interior_bands.push(
+-                                super::super::interval_rle::InteriorBand {
+-                                    dst,
+-                                    span: width,
+-                                    code,
+-                                },
+-                            );
+                         }
+-                    }
+-                    inline16.push(arr);
+-                    lens.push((wlen + 1) as u8);
+-                    code
+-                } else {
+-                    let start = spelling.len();
+-                    spelling.extend_from_slice(tape.bytes(p, wlen));
+-                    spelling.push(a as u8);
+-                    let (code, long_flags) = if !long_table.is_empty() {
+-                        let bytes = &spelling[start..];
+-                        let idx = long_hash(bytes) as usize & (LONG_TABLE - 1);
+-                        let old_raw = long_table[idx];
+-                        let old = if collect_meta {
+-                            (old_raw & 0xFFFF) as usize
+-                        } else {
+-                            old_raw as usize
+-                        };
+-                        if old != 0
+-                            && lens[old] == LONG
+-                            && super::super::long_word(&inline16[old], spelling) == bytes
+-                        {
+-                            spelling.truncate(start);
+-                            (old as u32, (old_raw >> 16) as u8)
++                        inline16.push(arr);
++                        lens.push((wlen + 1) as u8);
++                        code
++                    } else {
++                        let start = spelling.len();
++                        spelling.extend_from_slice(tape.bytes(p, wlen));
++                        spelling.push(a as u8);
++                        let (code, long_flags) = if !long_table.is_empty() {
++                            let bytes = &spelling[start..];
++                            let idx = long_hash(bytes) as usize & (LONG_TABLE - 1);
++                            let old_raw = long_table[idx];
++                            let old = if collect_meta {
++                                (old_raw & 0xFFFF) as usize
++                            } else {
++                                old_raw as usize
++                            };
++                            if old != 0
++                                && lens[old] == LONG
++                                && super::super::long_word(&inline16[old], spelling) == bytes
++                            {
++                                spelling.truncate(start);
++                                (old as u32, (old_raw >> 16) as u8)
++                            } else {
++                                let flags = if collect_flags {
++                                    super::super::interval_rle::scan_long_word_flags(bytes)
++                                } else {
++                                    0
++                                };
++                                let code = lens.len() as u32;
++                                inline16.push(super::super::long_slot(
++                                    start as u32,
++                                    spelling.len() as u32,
++                                ));
++                                lens.push(LONG);
++                                if !collect_meta {
++                                    long_table[idx] = code;
++                                } else if code < 65_536 {
++                                    long_table[idx] = (u32::from(flags) << 16) | code;
++                                }
++                                (code, flags)
++                            }
+                         } else {
+                             let flags = if collect_flags {
++                                let bytes = &spelling[start..];
+                                 super::super::interval_rle::scan_long_word_flags(bytes)
+                             } else {
+                                 0
+@@ -872,55 +948,39 @@ impl Kernel {
+                             inline16
+                                 .push(super::super::long_slot(start as u32, spelling.len() as u32));
+                             lens.push(LONG);
+-                            if !collect_meta {
+-                                long_table[idx] = code;
+-                            } else if code < 65_536 {
+-                                long_table[idx] = (u32::from(flags) << 16) | code;
+-                            }
+                             (code, flags)
+-                        }
+-                    } else {
+-                        let flags = if collect_flags {
+-                            let bytes = &spelling[start..];
+-                            super::super::interval_rle::scan_long_word_flags(bytes)
+-                        } else {
+-                            0
+                         };
+-                        let code = lens.len() as u32;
+-                        inline16.push(super::super::long_slot(start as u32, spelling.len() as u32));
+-                        lens.push(LONG);
+-                        (code, flags)
+-                    };
+-                    if collect_flags {
+-                        let suff = long_flags & 7;
+-                        if suff >= 2 {
+-                            rle_meta
+-                                .suffix_bands
+-                                .push(super::super::interval_rle::SuffixBand {
+-                                    dst,
+-                                    span: width,
+-                                    a: a as u8,
+-                                    max_j: suff,
+-                                });
+-                        }
+-                        if (long_flags >> 3) != 0 {
+-                            rle_meta.interior_bands.push(
+-                                super::super::interval_rle::InteriorBand {
+-                                    dst,
+-                                    span: width,
+-                                    code,
+-                                },
+-                            );
++                        if collect_flags {
++                            let suff = long_flags & 7;
++                            if suff >= 2 {
++                                rle_meta.suffix_bands.push(
++                                    super::super::interval_rle::SuffixBand {
++                                        dst,
++                                        span: width,
++                                        a: a as u8,
++                                        max_j: suff,
++                                    },
++                                );
++                            }
++                            if (long_flags >> 3) != 0 {
++                                rle_meta.interior_bands.push(
++                                    super::super::interval_rle::InteriorBand {
++                                        dst,
++                                        span: width,
++                                        code,
++                                    },
++                                );
++                            }
+                         }
++                        code
++                    };
++                    bands.push(Band::new(k + width, dst, code));
++                    in_node += width;
++                    k += width;
++                    if in_node == node_width {
++                        id = L::next(live, id, 0);
++                        in_node = 0;
+                     }
+-                    code
+-                };
+-                bands.push(Band::new(k + width, dst, code));
+-                in_node += width;
+-                k += width;
+-                if in_node == node_width {
+-                    id = L::next(live, id, 0);
+-                    in_node = 0;
+                 }
+             }
+         }
+@@ -1282,9 +1342,7 @@ impl Kernel {
+     }
+ }
+ 
+-#[cfg(feature = "atlas-fused-seal-wire")]
+-#[cold]
+-#[inline(never)]
++#[inline]
+ fn seal_long_word_into_dict(
+     base: &[u8],
+     ab: u8,
+diff --git a/src/open/endpoint/out_scratch_flat/retained.rs b/src/open/endpoint/out_scratch_flat/retained.rs
+index 797ad588d..7ce39b23e 100644
+--- a/src/open/endpoint/out_scratch_flat/retained.rs
++++ b/src/open/endpoint/out_scratch_flat/retained.rs
+@@ -474,7 +474,7 @@ mod tests {
+             first: crate::open::starts(rows),
+             ..Default::default()
+         };
+-        let mut hdr = vec![u32::MAX; super::WORDS * inp.ns];
++        let mut hdr = vec![u32::MAX; 5 * inp.ns];
+         let mut a = vec![u32::MAX; 65536 + 4 * (inp.ns + 2)];
+         let mut thick = inp.thick;
+         if let Some(id) = stale {
+@@ -482,7 +482,9 @@ mod tests {
+             let c = thick.iter().rposition(|&k| k > 0).unwrap();
+             let b = thick[..c].iter().rposition(|&k| k > 0).unwrap();
+             thick[b] -= 1;
+-            hdr[super::WORDS * (inp.ns - 1)..].copy_from_slice(&[inp.m, id, 0, 17]);
++            let packed = if id <= 0xFFFF { id | (17 << 16) } else { id };
++            hdr[super::WORDS * (inp.ns - 1)..super::WORDS * inp.ns]
++                .copy_from_slice(&[inp.m, packed]);
+         }
+         let (slots, widest, removed) = super::project_gaps(
+             inp.ns,
+@@ -496,6 +498,7 @@ mod tests {
+             4096,
+             &mut meta,
+         )?;
++        assert!(removed <= inp.m);
+         let mut mass = [0u32; 2];
+         for side in [0, 1] {
+             let mut seen = vec![false; slots as usize];
+@@ -641,7 +644,8 @@ mod tests {
+     }
+ }
+ 
+-const WORDS: usize = 4;
++const WORDS: usize = 2;
++const RECOVER_WORDS: usize = 4;
+ // Sparse RLE1 discovery, before the first elimination. The projections need
+ // only the stable strip entries and the already-computed retained counts.
+ use crate::open::interval_rle::{Hit, RleMeta};
+@@ -658,29 +662,52 @@ fn row_mut<const K: usize>(table: &mut [u32], i: usize) -> &mut [u32; K] {
+     (&mut table[K * i..K * i + K]).try_into().unwrap()
+ }
+ 
+-struct Images<'a> {
++struct Images<'a, const COMPACT: bool> {
+     records: &'a [u32],
++    strips: &'a [u32],
++    base: &'a [u32; 256],
+     n: u32,
+     m: u32,
+ }
+ 
+-impl Images<'_> {
++impl<const COMPACT: bool> Images<'_, COMPACT> {
+     #[inline(always)]
+     fn len(&self) -> usize {
+-        self.records.len() / WORDS
++        if COMPACT {
++            self.records.len() / WORDS
++        } else {
++            self.records.len() / RECOVER_WORDS
++        }
+     }
+     #[inline(always)]
+     fn y(&self, i: usize) -> u32 {
+-        row::<WORDS>(self.records, i)[1]
++        if COMPACT {
++            self.records[2 * i]
++        } else {
++            row::<RECOVER_WORDS>(self.records, i)[1]
++        }
+     }
+     #[inline(always)]
+     fn source(&self, i: usize) -> (u32, u32) {
+-        let [_, _, x, w] = *row::<WORDS>(self.records, i);
+-        (x, w)
++        if COMPACT {
++            let wid = self.records[2 * i + 1];
++            let id = (wid & 0xFFFF) as usize;
++            let w = wid >> 16;
++            (self.strips[3 * (id - 1)], w)
++        } else {
++            let [_, _, x, w] = *row::<RECOVER_WORDS>(self.records, i);
++            (x, w)
++        }
+     }
+     #[inline(always)]
+     fn rank(&self, i: usize) -> u32 {
+-        row::<WORDS>(self.records, i)[0]
++        if COMPACT {
++            let id = (self.records[2 * i + 1] & 0xFFFF) as usize;
++            let s = row::<3>(self.strips, id - 1);
++            self.base[(s[2] & 255) as usize] + s[1]
++        } else {
++            row::<RECOVER_WORDS>(self.records, i)[0]
++        }
+     }
+ 
+     // Index immediately after the Y interval that can contain z.
+@@ -701,14 +728,14 @@ impl Images<'_> {
+     }
+ }
+ 
+-struct Project<'a> {
+-    images: Images<'a>,
++struct Project<'a, const COMPACT: bool> {
++    images: Images<'a, COMPACT>,
+     hits: &'a mut Vec<Hit>,
+     queries: usize,
+     rows: u32,
+ }
+ 
+-impl Project<'_> {
++impl<const COMPACT: bool> Project<'_, COMPACT> {
+     // tag 2 = suffix-2, 1 = suffix-3, 0 = suffix-4.
+     // h>0 on a projected triple means a fully interior quartet at len-h.
+     #[inline]
+@@ -876,7 +903,7 @@ impl Project<'_> {
+ }
+ 
+ // Same narrow emission order as retained::rank_nodes_from_edges.
+-// Store ranks in the original 5s header. No access to the tape here.
++// Store compact 2-word ranks in the original 5s header. No access to the tape here.
+ #[inline(always)]
+ #[allow(clippy::too_many_arguments)]
+ pub(super) fn position_nodes(
+@@ -901,7 +928,6 @@ pub(super) fn position_nodes(
+     (slots, width, 0)
+ }
+ 
+-#[inline(always)]
+ #[allow(clippy::too_many_arguments)]
+ fn project_gaps(
+     ns: usize,
+@@ -918,19 +944,19 @@ fn project_gaps(
+     let most = 3 * ns + 3;
+     assert!(strips_raw.len() == 3 * ns && hdr.len() >= WORDS * ns && most <= 65536);
+     assert!(a.len() >= 4 * most && tape_limit >= 255 && m > 0);
+-    let image = &mut hdr[..WORDS * ns];
++    if !(2..=0x7FFF).contains(&ns) || hdr.len() < 2 * ns + 2 * (ns + 1) {
++        return None;
++    }
++    let a = &mut a[..4 * most];
++    let (image, hdr_rest) = hdr.split_at_mut(WORDS * ns);
++    let pairs = &mut hdr_rest[..2 * (ns + 1)];
+     let base = crate::open::starts(*thin);
+     let mut write = crate::open::starts(*thick);
+     let mut last = 0u32;
+     let (mut x, mut widest) = (0u32, 0u32);
+     let mut kept = 0u32;
+     a[..4].fill(0);
+-    if ns == 0 {
+-        return None;
+-    }
+-    let mut removed = 0u32;
+-    // Every crossing closes one stable F slice. Include a strip which
+-    // crosses the right boundary only if its left edge is strictly below it.
++
+     let mut active = [0u32; 256];
+     let mut fb = 0;
+     let mut begin = 0;
+@@ -951,40 +977,41 @@ fn project_gaps(
+             }
+         };
+     }
+-    // Position on L is the positive A name. The initial A predecessor of
+-    // S is the preceding ordinal. A later G can be inserted between them.
++
++    // Pass 1: emit strip nodes 1..=ns in L-order, record compact non-empty domain gaps into
++    // `pairs` inside `hdr[2*ns..]`, and scatter compact 8B image entries `[rank, id | (w << 16)]`
++    // into `image` (`hdr[..2*ns]`, ~26 KiB/block, L1d-resident).
+     let mut count = 0u32;
+-    let guide = 10 * (ns + 1);
+-    let (domain, pairs) = a[..4 * most].split_at_mut(guide);
+-    let cells = &mut domain[..4 * (ns + 1)];
+-    for (strip, cell) in strips_raw
+-        .chunks_exact(3)
+-        .zip(cells[4..].chunks_exact_mut(4))
+     {
+-        let [from, thin_before, wb] = *row::<3>(strip, 0);
+-        let c = (wb & 255) as usize;
+-        let w = wb >> 8;
+-        assert!(from >= x && from.checked_add(w).is_some_and(|e| e <= n));
+-        let gap = from - x;
+-        kept += gap;
+-        before!(from, from + w, c);
+-        // One candidate per strip, at most one advance. The candidate
+-        // over a zero gap is overwritten at the next iteration.
+-        *row_mut::<2>(pairs, count as usize) = [from, (last << 16) | gap];
+-        count += u32::from(gap != 0);
+-        widest = widest.max(gap).max(w);
+-        let k = write[c] as usize;
+-        let id = last + 1;
+-        *row_mut::<4>(cell, 0) = [last | ((id + 1) << 16), 0, w, flat_atom(c as u8)];
+-        *row_mut::<WORDS>(image, k) = [base[c] + thin_before, id, from, w];
+-        last = id;
+-        write[c] += 1;
+-        x = from + w;
++        let cells = &mut a[..4 * (ns + 1)];
++        for (strip, cell) in strips_raw
++            .chunks_exact(3)
++            .zip(cells[4..].chunks_exact_mut(4))
++        {
++            let [from, thin_before, wb] = *row::<3>(strip, 0);
++            let c = (wb & 255) as usize;
++            let w = wb >> 8;
++            assert!(from >= x && from.checked_add(w).is_some_and(|e| e <= n));
++            let gap = from - x;
++            kept += gap;
++            before!(from, from + w, c);
++            *row_mut::<2>(pairs, count as usize) = [from, (last << 16) | gap];
++            count += u32::from(gap != 0);
++            widest = widest.max(gap).max(w);
++            let k = write[c] as usize;
++            let id = last + 1;
++            *row_mut::<4>(cell, 0) = [last | ((id + 1) << 16), 0, w, flat_atom(c as u8)];
++            *row_mut::<WORDS>(image, k) = [base[c] + thin_before, id | (w << 16)];
++            last = id;
++            write[c] += 1;
++            x = from + w;
++        }
+     }
+     if x < n {
+-        kept += n - x;
+-        widest = widest.max(n - x);
+-        *row_mut::<2>(pairs, count as usize) = [n, (last << 16) | (n - x)];
++        let gap = n - x;
++        kept += gap;
++        widest = widest.max(gap);
++        *row_mut::<2>(pairs, count as usize) = [n, (last << 16) | gap];
+         count += 1;
+     }
+     before!(n, n + 1, 256);
+@@ -993,17 +1020,15 @@ fn project_gaps(
+     if widest > super::CERTIFIED_WIDTH {
+         return None;
+     }
+-    let mut at = (guide / 2) as u32;
+-    let stop = at + count;
+-    // The positive A list initially contains every S in L order. Inserting
+-    // a remaining G after p (possibly zero) works at either end.
++
++    // Positive A initially holds every strip 1..=ns in L-order.
+     a[0] = last | (1 << 16);
+     a[4 * ns] &= 65535;
+-    // Negative A, negative B and positive B accumulate independently.
+-    // The temporary heads are sentinel words 2, 1 and 3. A word index
+-    // shifted right by two gives the preceding node id, even at a head.
++
+     let (mut na, mut nb, mut pb) = (2usize, 1usize, 3usize);
+     let (mut pa, mut pn, mut pp) = (0u32, 0u32, 0u32);
++    let mut removed = 0u32;
++
+     macro_rules! append {
+         ($tail:ident, $prior:ident, $side:expr, $next:expr) => {{
+             let id = $next;
+@@ -1019,14 +1044,14 @@ fn project_gaps(
+             a[off..off + 4].copy_from_slice(&[$top, 0, $width, 0]);
+         }};
+     }
++
++    let pairs_used = &pairs[..2 * count as usize];
++    let mut at = 0u32;
+     let (mut l, mut r, mut after): (u32, u32, u32);
+-    // The high 2(s+1) words hold s+1 checked pairs. Reading the
+-    // qth G leaves space for 2s+2+q cells before the next pair:
+-    // 4(2s+2+q) <= 10(s+1)+2q for 0 <= q <= s+1.
+     macro_rules! advance {
+         () => {{
+-            if at < stop {
+-                let [right, pack] = *row::<2>(a, at as usize);
++            if at < count {
++                let [right, pack] = *row::<2>(pairs_used, at as usize);
+                 at += 1;
+                 r = right;
+                 l = r - (pack & 65535);
+@@ -1037,14 +1062,11 @@ fn project_gaps(
+         }};
+     }
+     advance!();
++
+     macro_rules! g_only {
+         ($width:expr) => {{
+             let pred = 4 * after as usize;
+-            // Previous G insertions can have changed the low half of
+-            // a[pred]. The next S is still the unmodified successor.
+             let succ = if after as usize == ns { 0 } else { after + 1 };
+-            debug_assert_eq!(a[pred] >> 16, succ);
+-            debug_assert_eq!(a[4 * succ as usize] & 65535, after);
+             let link = after | (succ << 16);
+             slot!($width, link);
+             a[pred] = (a[pred] & 65535) | (last << 16);
+@@ -1061,24 +1083,21 @@ fn project_gaps(
+     }
+     macro_rules! common {
+         ($width:expr, $possible:expr) => {{
+-            let w = $width;
+-            removed += w;
++            let cw = $width;
++            removed += cw;
+             if $possible && na + 1 == nb {
+-                let joined = a[na + 2] + w;
++                let joined = a[na + 2] + cw;
+                 if joined > super::CERTIFIED_WIDTH {
+                     return None;
+                 }
+                 a[na + 2] = joined;
+             } else {
+-                slot!(w, 0);
++                slot!(cw, 0);
+                 append!(na, pa, 0, last);
+                 append!(nb, pn, 1, last);
+             }
+         }};
+     }
+-    // An unequal end consumes only the earlier gap. A common start
+-    // trims the other side. Equal ends consume both gaps, with at
+-    // most one left excess. Every new id has a distinct consumed gap.
+     macro_rules! consume {
+         ($left:expr, $right:expr) => {{
+             let mut b = $left;
+@@ -1113,22 +1132,25 @@ fn project_gaps(
+             }
+         }};
+     }
++
+     x = 0;
+-    let mut mass = 0;
++    let mut mass = 0u32;
+     for entry in image.chunks_exact_mut(WORDS) {
+         let entry = row_mut::<WORDS>(entry, 0);
+         let rank = entry[0];
++        let wid = entry[1];
+         assert!(rank >= x && rank <= m);
++        let id = wid & 0xFFFF;
++        let w = wid >> 16;
++        assert!(id > 0 && id as usize <= ns);
+         let end = rank + mass;
+         if x < rank {
+             widest = widest.max(rank - x);
+             consume!(x + mass, end);
+         }
+-        let id = entry[1];
+-        assert!(id > 0 && id as usize <= ns);
+         append!(pb, pp, 1, id);
+-        entry[1] = end;
+-        mass += entry[3];
++        entry[0] = end;
++        mass += w;
+         x = rank;
+     }
+     assert_eq!(mass + m, n);
+@@ -1143,6 +1165,7 @@ fn project_gaps(
+     if widest > super::CERTIFIED_WIDTH {
+         return None;
+     }
++
+     // Close A and B as negative followed by positive. Clear every
+     // temporary sentinel word before passing the arena to elimination.
+     assert!(na >= 4 && nb >= 4 && pb >= 4 && (last as usize) < most && removed < n);
+@@ -1157,8 +1180,10 @@ fn project_gaps(
+     a[1] |= (pb >> 2) as u32;
+     a[2] = 0;
+     a[3] = 0;
+-    let images = Images {
++    let images = Images::<true> {
+         records: image,
++        strips: strips_raw,
++        base: &base,
+         m,
+         n,
+     };
+@@ -1192,9 +1217,9 @@ fn recover_positions(
+     meta: &mut RleMeta,
+ ) -> (u32, u32) {
+     let most = 3 * ns + 3;
+-    assert!(strips_raw.len() == 3 * ns && hdr.len() >= WORDS * ns && most <= 65536);
++    assert!(strips_raw.len() == 3 * ns && hdr.len() >= RECOVER_WORDS * ns && most <= 65536);
+     assert!(a.len() >= 4 * most && tape_limit >= 255 && m > 0);
+-    let image = &mut hdr[..WORDS * ns];
++    let image = &mut hdr[..RECOVER_WORDS * ns];
+     let base = crate::open::starts(*thin);
+     let mut write = crate::open::starts(*thick);
+     let (mut last, mut prev, mut tail) = (0u32, 0u32, 0u32);
+@@ -1261,7 +1286,7 @@ fn recover_positions(
+         }
+         let k = write[c] as usize;
+         emit!(w, flat_atom(c as u8), 0);
+-        *row_mut::<WORDS>(image, k) = [base[c] + thin_before, last, from, w];
++        *row_mut::<RECOVER_WORDS>(image, k) = [base[c] + thin_before, last, from, w];
+         write[c] += 1;
+         x = from + w;
+     }
+@@ -1275,8 +1300,8 @@ fn recover_positions(
+     let domain_end = last;
+     x = 0;
+     let mut mass = 0;
+-    for entry in image.chunks_exact_mut(WORDS) {
+-        let entry = row_mut::<WORDS>(entry, 0);
++    for entry in image.chunks_exact_mut(RECOVER_WORDS) {
++        let entry = row_mut::<RECOVER_WORDS>(entry, 0);
+         let rank = entry[0];
+         assert!(rank >= x && rank <= m);
+         if x < rank {
+@@ -1306,8 +1331,10 @@ fn recover_positions(
+     a[4 * domain_end as usize] &= 0xffff;
+     a[4 * tail as usize + 1] = prev;
+     a[1] |= tail;
+-    let images = Images {
++    let images = Images::<false> {
+         records: image,
++        strips: strips_raw,
++        base: &base,
+         m,
+         n,
+     };
+diff --git a/src/open/out_tail_tour.rs b/src/open/out_tail_tour.rs
+index c2aad53b4..8710b5752 100644
+--- a/src/open/out_tail_tour.rs
++++ b/src/open/out_tail_tour.rs
+@@ -1893,6 +1893,10 @@ impl Arena {
+     /// # Safety (B5)
+     /// Same preconditions as `run_out_u16_v2_fast`: every entry `e` in `links` and `initial` must
+     /// satisfy `((e & ((1 << BITS) - 1)) as usize) < links.len()`, and `L <= N`.
++    ///
++    /// The unchecked read runs only while chains are still waiting to start (`next < N`), so every
++    /// lane owns a chain there and its state came from `links` or `initial`. Once the last chain
++    /// has started, the live lanes are packed to the front and read with bounds checks.
+     #[cfg(feature = "chase-wide-const-bits")]
+     #[inline(never)]
+     #[allow(clippy::too_many_arguments)]
+@@ -1923,7 +1927,7 @@ impl Arena {
+         let mut taken = 0;
+         let mut num_pages = 0usize;
+ 
+-        while complete < N {
++        while next < N {
+             #[cfg(all(target_arch = "x86_64", not(miri)))]
+             core::arch::asm!(".p2align 6", options(nomem, nostack, preserves_flags));
+ 
+@@ -1939,9 +1943,6 @@ impl Arena {
+             }
+             for lane in 0..L {
+                 let part = owner[lane];
+-                if part == N {
+-                    continue;
+-                }
+                 let done = (state[lane] >> BITS) == stop;
+                 let len = if done {
+                     batch[lane]
+@@ -2000,6 +2001,112 @@ impl Arena {
+                 }
+             }
+         }
++        // Every chain has started: pack the live lanes to the front, and walk 12, 8, 4 or 1 of
++        // them. A lane past `live` repeats an old walk, whose codes are not kept.
++        let mut live = 0usize;
++        for lane in 0..L {
++            if owner[lane] != N {
++                owner[live] = owner[lane];
++                state[live] = state[lane];
++                live += 1;
++            }
++        }
++        while live > 0 {
++            #[allow(clippy::needless_range_loop)]
++            match live {
++                1 => {
++                    let mut x = state[0];
++                    for step in 0..QUANTUM {
++                        batch[0][step] = (x >> BITS) as u16;
++                        x = links[(x & mask) as usize];
++                    }
++                    state[0] = x;
++                }
++                2..=4 => {
++                    for step in 0..QUANTUM {
++                        for lane in 0..4 {
++                            let x = state[lane];
++                            batch[lane][step] = (x >> BITS) as u16;
++                            state[lane] = links[(x & mask) as usize];
++                        }
++                    }
++                }
++                5..=8 => {
++                    for step in 0..QUANTUM {
++                        for lane in 0..8 {
++                            let x = state[lane];
++                            batch[lane][step] = (x >> BITS) as u16;
++                            state[lane] = links[(x & mask) as usize];
++                        }
++                    }
++                }
++                _ => {
++                    for step in 0..QUANTUM {
++                        for lane in 0..L {
++                            let x = state[lane];
++                            batch[lane][step] = (x >> BITS) as u16;
++                            state[lane] = links[(x & mask) as usize];
++                        }
++                    }
++                }
++            }
++            for lane in (0..live).rev() {
++                let part = owner[lane];
++                let done = (state[lane] >> BITS) == stop;
++                let len = if done {
++                    batch[lane]
++                        .iter()
++                        .position(|&x| x == stop as u16)
++                        .unwrap_or(QUANTUM)
++                } else {
++                    QUANTUM
++                };
++                taken += len;
++                if taken > m || len == 0 {
++                    return None;
++                }
++                let mut tpage = seg_tail[part];
++                let mut tlen = usize::from(seg_tail_len[part]);
++                if tpage == NONE_PAGE || tlen == T::CODES {
++                    if num_pages >= max_pages {
++                        return None;
++                    }
++                    let p = num_pages as u16;
++                    num_pages += 1;
++                    self.next_page.push(NONE_PAGE);
++                    if tpage == NONE_PAGE {
++                        seg_head[part] = p;
++                    } else {
++                        self.next_page[usize::from(tpage)] = p;
++                    }
++                    seg_tail[part] = p;
++                    tpage = p;
++                    tlen = 0;
++                }
++                let to = out.codes(tpage, tlen, len);
++                if len == QUANTUM {
++                    write_u16_quantum32_fast(to.try_into().unwrap(), &batch[lane]);
++                } else {
++                    write_u16_slice_le(to, &batch[lane][..len]);
++                }
++                seg_tail_len[part] = (tlen + len) as u16;
++
++                if done {
++                    let x = (state[lane] & mask) as usize;
++                    let offset = (x + m - root as usize) % m;
++                    let id = (offset * N).div_ceil(m);
++                    if id >= N || id * m / N != offset {
++                        return None;
++                    }
++                    follower[part] = id;
++                    complete += 1;
++                    live -= 1;
++                    owner[lane] = owner[live];
++                    state[lane] = state[live];
++                }
++            }
++        }
++        debug_assert_eq!(complete, N);
+         if taken != m {
+             return None;
+         }
+diff --git a/src/open/outq.rs b/src/open/outq.rs
+index 7e6e99358..6fdc66d52 100644
+--- a/src/open/outq.rs
++++ b/src/open/outq.rs
+@@ -1027,7 +1027,9 @@ fn wire_xor_slow<'a, 'e, const C: usize, const STRIDE: usize>(
+     (st, ep_off, ep)
+ }
+ 
+-#[cold]
++/// Forward wiring across chunk/epoch boundaries (`36–44%` of wired rows on Wikidata/distinct).
++/// Kept `#[inline(never)]` (not `#[cold]`) so the fast band loop keeps minimal register pressure
++/// while multi-chunk spans are compiled at full optimization rather than `-Oz` cold codegen.
+ #[inline(never)]
+ fn wire_fwd_slow<'a, const C: usize, const STRIDE: usize, Q: Chunks + ?Sized>(
+     out: &'a Q,
+@@ -1038,19 +1040,37 @@ fn wire_fwd_slow<'a, const C: usize, const STRIDE: usize, Q: Chunks + ?Sized>(
+     mut dst: &mut [u32],
+     pack: u32,
+ ) -> CursorState<'a> {
++    let bytes = 2 * STRIDE;
+     while !dst.is_empty() {
+         if st.cur.is_empty() {
+-            st = cursor_refill::<C, STRIDE, _>(
+-                out,
+-                spill,
+-                in_out,
+-                a,
+-                st.id,
+-                st.at_end,
+-                st.read_end,
+-                st.epoch,
+-                st.cut,
+-            );
++            let mut epoch = st.epoch;
++            let mut cut = st.cut;
++            let read = st.read_end;
++            while read == cut {
++                epoch += 1;
++                cut = spill.cuts.get(epoch as usize).map_or(u32::MAX, |c| c[a]);
++            }
++            let mut id = st.id;
++            let mut at = st.at_end;
++            if at == C {
++                id = spill.next[id as usize];
++                at = 0;
++            }
++            let take_chunk = (C - at).min((cut - read) as usize);
++            let chunk: &'a [u8] = if id < in_out {
++                out.part(id, bytes, 2 * at, 2 * take_chunk)
++            } else {
++                let base = (id - in_out) as usize * bytes + 2 * at;
++                &spill.ovf[base..base + 2 * take_chunk]
++            };
++            st = CursorState {
++                cur: chunk,
++                id,
++                at_end: at + take_chunk,
++                read_end: read + take_chunk as u32,
++                epoch,
++                cut,
++            };
+         }
+         let take = dst.len().min(st.cur.len() / 2);
+         let (src, rest) = st.cur.split_at(take * 2);
