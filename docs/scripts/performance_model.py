@@ -1205,6 +1205,11 @@ def evaluate_price_provenance(root: Path, ref: str, ref_commit: str) -> dict[str
                    "frozen_unscored": account.frozen["cells"]}
     except (OSError, ValueError, subprocess.CalledProcessError) as exc:
         pricing = {"status": "unavailable", "reason": str(exc)}
+        # The audit of the earlier prices still holds for the release it was made at, and is shown with that one.
+        try:
+            migration = cost_plan.migration_report(release_account.Account(release_account.COMMIT, root), raw_rows)
+        except (OSError, ValueError, subprocess.CalledProcessError):
+            pass
     entries = []
     counts = {"current": 0, "stale": 0, "provisional": 0, "invalidated": 0, "unknown": 0}
     registered_counts = {"current": 0, "stale": 0, "provisional": 0}
@@ -2276,6 +2281,7 @@ def build_releases(root: Path, current_version: str) -> dict[str, Any]:
         "current_version": current_version,
         "current_measured": current_version in measured,
         "default": measured[0] if measured else None,
+        "scheduling_release": next((i["version"] for i in items if "scheduling" in i), None),
         "items": items,
     }
 
@@ -2335,6 +2341,12 @@ def render_release_summary(releases: dict[str, Any]) -> list[str]:
                f"**{got['held_out']['mean_abs_pct']:.1f}%** and its worst {got['held_out']['worst_pct']:.1f}%. At ten threads its mean error was {got['held_out_ten']['mean_abs_pct']:.1f}%, where dividing processor time gave {got['old_rule_ten']['mean_abs_pct']:.1f}%. Verdict under the rule written before the run: {got['verdict']}."),
             "", "Costs it does not price well:", "",
             *(f"- {u['cost']}: {u['state']}" for u in sched["uncovered"]), "",
+        ]
+    elif releases["scheduling_release"]:
+        lines += [
+            f"Who works, who waits and the costs the model does not price well were tested at v{releases['scheduling_release']}. "
+            f"Those tests have not been repeated at v{item['version']}, so the page shows them with that release.",
+            "",
         ]
     return lines
 
