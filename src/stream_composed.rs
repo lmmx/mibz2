@@ -1692,7 +1692,7 @@ impl ComposedStream {
 
     #[inline]
     pub(crate) fn consume(&mut self, amt: usize) {
-        self.at = (self.at + amt).min(self.cur.len());
+        self.at = self.at.saturating_add(amt).min(self.cur.len());
     }
 
     pub(crate) fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
@@ -2382,12 +2382,18 @@ mod tests {
             let err = unwrap_err(s.read_to_end(&mut got).unwrap_err());
             assert!(got.is_empty(), "zero bytes before failing deferred CRC");
             assert_eq!(Err(err), want_err, "single CRC w={workers}");
-            // Empty-buf read after error replays the error.
+            // Empty-buf read and fill_buf after error both replay the error.
             assert_eq!(
                 unwrap_err(s.read(&mut []).unwrap_err()),
                 want_err.clone().unwrap_err(),
                 "empty read replays error"
             );
+            assert_eq!(
+                unwrap_err(s.fill_buf().unwrap_err()),
+                want_err.clone().unwrap_err(),
+                "fill_buf replays error"
+            );
+            s.consume(usize::MAX);
             assert_eq!(s.shared.lock().ready_bytes, 0);
         }
 
