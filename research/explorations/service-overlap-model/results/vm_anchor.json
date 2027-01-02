@@ -1,0 +1,15 @@
+{
+  "measurement_kind": "VM_MEASURED",
+  "host": "xeon-kvm-4vcpu-38.5MiB-L3",
+  "recorded_utc": "2027-01-02T14:33:36Z",
+  "corpus": "records.bz2",
+  "one_1t_wall_ms": 73.626832,
+  "one_1t_cpu_ms": 60.012403,
+  "one_1t_spread_pct": 23.93554159711774,
+  "inmem_2t_wall_ms": 35.227771,
+  "inmem_2t_cpu_ms": 62.221502,
+  "inmem_2t_spread_pct": 32.03118925690759,
+  "hash": "0b19902e641cfdd2",
+  "bytes": 2400000,
+  "rounds": 7
+}
