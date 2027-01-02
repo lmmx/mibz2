@@ -164,3 +164,77 @@ python3 -m unittest discover -s research/explorations/service-overlap-model -p "
 python3 research/explorations/service-overlap-model/freeze.py --check --file research/explorations/service-overlap-model/frozen_predictions_v2.json
 python3 research/explorations/service-overlap-model/evaluate.py --frozen research/explorations/service-overlap-model/frozen_predictions_v2.json --prefix v2_
 ```
+
+---
+
+## 8. Follow-Up: 6-Component Decoupled Interface (`v3` `NOT_SUPPORTED`, `v4` `SUPPORTED`)
+
+Prior verdicts remain untouched and append-only:
+- `v1`: **`PARTIAL`** (`frozen_predictions.json`, `results/v1_*`)
+- `v2`: **`NOT_SUPPORTED`** (`frozen_predictions_v2.json`, `results/v2_*`)
+- `v3`: **`NOT_SUPPORTED`** (`frozen_predictions_v3.json`, commit `2904c843d`, archived `24232322e`)
+- `v4`: **`SUPPORTED`** (`frozen_predictions_v4.json`, commit `329649e31`, evaluated `c6453907c`)
+
+### 8.1 Minimal 6-Component Interface (`INTERFACE.md`, `interface_v4.py`)
+`v2`'s transfer failures across workloads and consumers were structural, not curve-fitting residuals:
+1. **Worker service by exact `src/open.rs` route** (`open_outright`, `open_dense`, `seg_refused`, `seg_runs`, `seg_col`) with distinct `RunsFallback` (`f(n, records)`) vs `Column` (`f(n)`) solo laws and live scratch footprint `F_live` (`Open ~1.3 MiB` vs `Segmented ~4.1 MiB`).
+2. **Ordered delivery & physical core sharing** (`window`, `ready_cap`, `driver` handover, pinned/SMT `core_share = avail_cores / n_active_all`, `whole::assemble` parallel copiers `copiers(20) = 4`, and fixed `release-in-memory` 1..10T pinning metadata).
+3. **Actual caller byte-touch demand** priced separately for `none`, `ends`, `hash` (total L3-resident caller cost, no double-counting with `handover_pool`), and `paced`.
+4. **Copying** (`inmem_read` caller copy + write-allocate traffic vs zero-copy `inmem_lent`).
+5. **RLE1 expansion & refusal** (`max(0, out - n)`, `quads`, and `within_cap` probe on `seg_refused`).
+6. **First-touch** (fresh-page faults in `whole`/`one` vs reused pool buffers; cold per-worker scratch first-touch for `ab` full-process spans in `H3`).
+
+### 8.2 Why `v3` Scored `NOT_SUPPORTED` (Preserved Untouched)
+`v3` passed the `#4271`/`#4289` known diagnostic (`+0.13%` wall vs `-8.3%` CPU) and improved `H4_stream` (`15.05% -> 10.31%`), `H4_whole` (`24.89% -> 12.37%`), and `H4_low_1_4t` (`32.86% -> 15.53%`), but failed overall (`62.66%` unweighted LFCO family MAPE) due to four exact accounting/physics bugs:
+1. Double-counted `handover_pool` (`60 ms/GB`) on top of `c_hash_l3` (`99.4 ms/GB`).
+2. `c_read_copy` clamped to `40.0 ms/GB` by mixing in worker eviction on `x4 10T` and tiny 1-block files.
+3. Linearly extrapolating `Segmented::Column` (`r/n ~ 1.0`, `~15 ns/n`) down to `RunsFallback` (`pattern-gen`, `1.59 ns/n @ 2T`; `text8`, `3.00 ns/n @ 1T`), compounded by a `4.70x` eviction multiplier.
+4. Inflated startup `edge_ms` on 1-block files (`onebyte`: CPU exact `6.5` vs `6.85 ms`, wall `+83%`).
+
+### 8.3 `v4` Strict Leave-Family-and-Concurrency-Out (LFCO) Results (`results/v4_evaluation.json`)
+Every cell in `H1`–`H4` was predicted using parameters fitted **strictly outside both its workload family and its concurrency regime** (`assert_fold_isolation`), with `frozen_predictions_v4.json` committed before evaluation:
+
+| Metric | `additive` | `occupancy_only` | `ws_traffic` | **`decoupled_v4`** |
+|---|---:|---:|---:|---:|
+| Unweighted LFCO Family MAPE (5 families) | 63.18% | 14.57% | 16.29% | **13.45%** |
+| Unweighted LFCO Concurrency MAPE (3 regimes) | 28.42% | 12.85% | 11.48% | **9.84%** |
+| Blind `cot_c04` neighbour MAE (pp) | 18.28 | 16.67 | 5.00 | **3.31** |
+| `H1_text8` (v2: `40.63%`, v3: `85.55%`) | 36.95% | 21.59% | 20.32% | **15.10%** (`-25.53 pp` vs v2) |
+| `H3_diverse_inmem` (v2: `54.34%`, v3: `57.77%`) | 66.08% | 12.28% | 14.57% | **13.20%** (`-41.14 pp` vs v2) |
+| `H4_history_v0543` (v2: `17.68%`, v3: `23.52%`) | 17.41% | 10.70% | 9.61% | **9.36%** (`-8.32 pp` vs v2) |
+| `H4_whole` (v2: `24.89%`) | 28.42% | 15.40% | 11.94% | **12.79%** (`-12.10 pp` vs v2) |
+| `H4_inmem_lent` (v2: `15.30%`) | 12.82% | 12.82% | 9.23% | **8.80%** (`-6.50 pp` vs v2) |
+| `H4_inmem_read` (v2: `17.78%`) | 17.20% | 8.97% | 8.78% | **7.03%** (`-10.75 pp` vs v2) |
+| `H4_low_1_4t` (v2: `32.86%`) | 21.67% | 12.94% | 13.54% | **11.09%** (`-21.77 pp` vs v2) |
+
+### 8.4 `#4271` / `#4289` Known Diagnostic (`is_blind_test: false`, `results/v4_diagnostic_4271.json`)
+Explicitly evaluated as a **known diagnostic, not a blind test**:
+- Physical i9 (`#4289` LOSS record): `wikidata-x4 10T` `-11%` CPU, only `-1.8%` wall (`0.982 [0.972, 0.993]` lent, `0.980 [0.956, 1.005]` Read); `json-x16` `+3.2%..+8.1%` LOSS.
+- `v2` prior false positive: **`+9.9%` wall saving**.
+- `v4` decoupled diagnostic: **`-0.29%` wall saving** (`cpu ratio = 0.912`, i.e., `-8.8%` CPU masked by caller full-byte hash) — **PASS**.
+
+### 8.5 Preserved Counterexamples & Honest Caveats (`results/v4_counterexamples.json`, `n=202`)
+- On 3-block `F_high_entropy` (`records`/`random`), `occupancy_only` (`5.10%`) still beats `decoupled_v4` (`13.32%`) and `ws_traffic` (`22.21%`) because L3 eviction is over-penalized on tiny 3-block runs.
+- On `H4_stream`, `occupancy_only` (`5.19%`) beats `decoupled_v4` (`11.71%`).
+- `v4`'s `c_seg_evict_mult = 2.20` under-predicts the severe `10T` `Segmented` L3-thrashing cliff observed on physical i9 (`pattern-gen 10T 27.95 ms -> 2T 21.40 ms`; `text8 memory 10T 149.40 ms -> 4T 104.35 ms`). In `v4_optimization_ranking.json`, those two rows show `-54%..-57%` rather than the physical gain.
+
+### 8.6 Quiet-Host `VM_MEASURED` Probes (`results/v4_vm_interventions.json`)
+4-vCPU Intel Xeon KVM devbox, `text-x8.bz2` pinned `0,1` (7 calls, 1 warmup dropped):
+- `inmem_lent`: `ends = 217.65 ms (424.85 cpu)`, `hash = 228.10 ms (442.41 cpu)`, `slow_hash = 251.25 ms (485.86 cpu)`.
+- `inmem_read`: `ends = 221.81 ms (433.44 cpu, +8.59 ms CPU vs lent)`, `hash = 229.90 ms (448.86 cpu)`, `slow_hash = 252.12 ms (491.24 cpu)`.
+- First-touch (`whole - stream_ends`, 2T pinned): **`+28.97 ms` wall**, **`+878.9 ms/GB` CPU**.
+
+### 8.7 `v4` Optimization Ranking & Mechanism Screen (`results/v4_optimization_ranking.json`, `results/v4_mechanism_screen.json`)
+Top uncertainty-surviving exposed-time reductions (20 MC draws + empirical LFCO residual sigma + `3.0%` layout floor):
+1. `stream_scanner_accel_35pct`: `+14.0% [+9.3, +18.7]` — overlaps open PR `#4233` (`stream-critpath`).
+2. `c4_whole_first_touch_thp_extent`: `+13.4% [+8.6, +18.3]` — unconditional `MADV_HUGEPAGE` is `STOP` (`frontier/dead-ends.tsv:197`); reusable-buffer API blocked on `needs_louis`.
+3. `inmem_read_copy_reduction_60pct`: `+12.7% [+7.8, +17.6]` — zero open-PR overlap (`#![forbid(unsafe_code)]`).
+4. `worker_cut_15pct_inmem_ends`: `+11.0% [+6.3, +15.7]` — endpoint-touch consumers only.
+- All three controls properly rejected: `CTRL_stream_worker_cut_15pct` (`+1.1%`), `CTRL_inmem_hash_worker_cut_11pct_4271` (`-0.3%`, `KNOWN_DIAGNOSTIC`), `CTRL_widen_window_4x_hash` (`-5.9%`).
+
+**Concrete mechanism advanced (0 new `unsafe`, zero public API change, no i9 run queued):**
+- `Lent::recycle_cur()` (`src/pooled/par_fused.rs`) + eager release in `PoolRead::consume()` (`src/read.rs`) so fully copied-out blocks are returned immediately to the LIFO pool instead of staying pinned across caller work.
+- Bounded fallible pre-reservation (`min(4 * compressed_len, 64 MiB)`) in `BzReader::read_to_end` (`Inner::Pool`).
+- **Rust unit tests:** `cargo test --lib read` (`33 passed, 0 failed, 1 ignored`), `cargo test --lib pooled` (`34 passed, 0 failed`), including new `pool_reader_eager_recycle_and_read_to_end_parity`.
+- **`SIMULATOR_CACHEGRIND` (`20 MiB`, 20-way L3, `text-x8 inmem_read 2T hash`, NOT wall time):** `Ir` `0.99987x`, `Dw` `0.99926x`, **`DLmr` `2,270,335 -> 2,124,725` (`0.93586x`, `-6.4%`)**, **`DLmw` `5,519,064 -> 4,776,153` (`0.86539x`, `-13.5%`)**.
+- **`VM_MEASURED` (9 alternating paired rounds, KVM devbox, all hashes exact):** `text-x8 inmem_read 2T hash` wall ratio `1.0097` (CPU ratio `0.9805`), `inmem_lent 2T hash` wall ratio `0.9901` (CPU ratio `0.9704`), `records inmem_read 2T hash` wall ratio `1.0341` (CPU ratio `0.9920`). Shared-host KVM jitter prevents claiming a wall win on the devbox; no i9 workstation run is queued without independent review.
