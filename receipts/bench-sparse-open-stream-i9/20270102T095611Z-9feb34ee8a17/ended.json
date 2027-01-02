@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-sparse-open-stream-i9/20270102T095611Z-9feb34ee8a17",
+ "ended_at": "2027-01-02T10:19:08Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-sparse-open-stream-i9-20270102T100927Z.log",
+ "outcome": "passed",
+ "pin": "9feb34ee8a17356dfd45e9aa7cffd040873a77e4",
+ "recipe": "bench-sparse-open-stream-i9",
+ "schema": 1,
+ "started_at": "2027-01-02T09:56:11Z"
+}
