@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-cache-or-traffic-i9/20270102T011432Z-7d6ddeb17895",
+ "bundle": "cache-or-traffic/run-20270102T011437Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "935b6980353106241221145ac271d22961f4fe7e",
+ "head": "",
+ "outcome": "NOT SEPARATED: cache and traffic",
+ "repo": "lmmx/mibz2",
+ "run": "cache-or-traffic/run-20270102T011437Z",
+ "schema": 1,
+ "sha256": "200b8eff1323547a1ada31cc70b3dbc0d6ab21c3cd81cd39da6d11fe897ffeca",
+ "size": 46108
+}
