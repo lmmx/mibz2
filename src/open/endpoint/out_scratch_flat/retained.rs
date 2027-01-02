@@ -474,7 +474,7 @@ mod tests {
             first: crate::open::starts(rows),
             ..Default::default()
         };
-        let mut hdr = vec![u32::MAX; super::WORDS * inp.ns];
+        let mut hdr = vec![u32::MAX; 5 * inp.ns];
         let mut a = vec![u32::MAX; 65536 + 4 * (inp.ns + 2)];
         let mut thick = inp.thick;
         if let Some(id) = stale {
@@ -482,7 +482,9 @@ mod tests {
             let c = thick.iter().rposition(|&k| k > 0).unwrap();
             let b = thick[..c].iter().rposition(|&k| k > 0).unwrap();
             thick[b] -= 1;
-            hdr[super::WORDS * (inp.ns - 1)..].copy_from_slice(&[inp.m, id, 0, 17]);
+            let packed = if id <= 0xFFFF { id | (17 << 16) } else { id };
+            hdr[super::WORDS * (inp.ns - 1)..super::WORDS * inp.ns]
+                .copy_from_slice(&[inp.m, packed]);
         }
         let (slots, widest, removed) = super::project_gaps(
             inp.ns,
@@ -496,6 +498,7 @@ mod tests {
             4096,
             &mut meta,
         )?;
+        assert!(removed <= inp.m);
         let mut mass = [0u32; 2];
         for side in [0, 1] {
             let mut seen = vec![false; slots as usize];
@@ -641,7 +644,8 @@ mod tests {
     }
 }
 
-const WORDS: usize = 4;
+const WORDS: usize = 2;
+const RECOVER_WORDS: usize = 4;
 // Sparse RLE1 discovery, before the first elimination. The projections need
 // only the stable strip entries and the already-computed retained counts.
 use crate::open::interval_rle::{Hit, RleMeta};
@@ -658,29 +662,52 @@ fn row_mut<const K: usize>(table: &mut [u32], i: usize) -> &mut [u32; K] {
     (&mut table[K * i..K * i + K]).try_into().unwrap()
 }
 
-struct Images<'a> {
+struct Images<'a, const COMPACT: bool> {
     records: &'a [u32],
+    strips: &'a [u32],
+    base: &'a [u32; 256],
     n: u32,
     m: u32,
 }
 
-impl Images<'_> {
+impl<const COMPACT: bool> Images<'_, COMPACT> {
     #[inline(always)]
     fn len(&self) -> usize {
-        self.records.len() / WORDS
+        if COMPACT {
+            self.records.len() / WORDS
+        } else {
+            self.records.len() / RECOVER_WORDS
+        }
     }
     #[inline(always)]
     fn y(&self, i: usize) -> u32 {
-        row::<WORDS>(self.records, i)[1]
+        if COMPACT {
+            self.records[2 * i]
+        } else {
+            row::<RECOVER_WORDS>(self.records, i)[1]
+        }
     }
     #[inline(always)]
     fn source(&self, i: usize) -> (u32, u32) {
-        let [_, _, x, w] = *row::<WORDS>(self.records, i);
-        (x, w)
+        if COMPACT {
+            let wid = self.records[2 * i + 1];
+            let id = (wid & 0xFFFF) as usize;
+            let w = wid >> 16;
+            (self.strips[3 * (id - 1)], w)
+        } else {
+            let [_, _, x, w] = *row::<RECOVER_WORDS>(self.records, i);
+            (x, w)
+        }
     }
     #[inline(always)]
     fn rank(&self, i: usize) -> u32 {
-        row::<WORDS>(self.records, i)[0]
+        if COMPACT {
+            let id = (self.records[2 * i + 1] & 0xFFFF) as usize;
+            let s = row::<3>(self.strips, id - 1);
+            self.base[(s[2] & 255) as usize] + s[1]
+        } else {
+            row::<RECOVER_WORDS>(self.records, i)[0]
+        }
     }
 
     // Index immediately after the Y interval that can contain z.
@@ -701,14 +728,14 @@ impl Images<'_> {
     }
 }
 
-struct Project<'a> {
-    images: Images<'a>,
+struct Project<'a, const COMPACT: bool> {
+    images: Images<'a, COMPACT>,
     hits: &'a mut Vec<Hit>,
     queries: usize,
     rows: u32,
 }
 
-impl Project<'_> {
+impl<const COMPACT: bool> Project<'_, COMPACT> {
     // tag 2 = suffix-2, 1 = suffix-3, 0 = suffix-4.
     // h>0 on a projected triple means a fully interior quartet at len-h.
     #[inline]
@@ -876,7 +903,7 @@ impl Project<'_> {
 }
 
 // Same narrow emission order as retained::rank_nodes_from_edges.
-// Store ranks in the original 5s header. No access to the tape here.
+// Store compact 2-word ranks in the original 5s header. No access to the tape here.
 #[inline(always)]
 #[allow(clippy::too_many_arguments)]
 pub(super) fn position_nodes(
@@ -901,7 +928,6 @@ pub(super) fn position_nodes(
     (slots, width, 0)
 }
 
-#[inline(always)]
 #[allow(clippy::too_many_arguments)]
 fn project_gaps(
     ns: usize,
@@ -918,19 +944,19 @@ fn project_gaps(
     let most = 3 * ns + 3;
     assert!(strips_raw.len() == 3 * ns && hdr.len() >= WORDS * ns && most <= 65536);
     assert!(a.len() >= 4 * most && tape_limit >= 255 && m > 0);
-    let image = &mut hdr[..WORDS * ns];
+    if !(2..=0x7FFF).contains(&ns) || hdr.len() < 2 * ns + 2 * (ns + 1) {
+        return None;
+    }
+    let a = &mut a[..4 * most];
+    let (image, hdr_rest) = hdr.split_at_mut(WORDS * ns);
+    let pairs = &mut hdr_rest[..2 * (ns + 1)];
     let base = crate::open::starts(*thin);
     let mut write = crate::open::starts(*thick);
     let mut last = 0u32;
     let (mut x, mut widest) = (0u32, 0u32);
     let mut kept = 0u32;
     a[..4].fill(0);
-    if ns == 0 {
-        return None;
-    }
-    let mut removed = 0u32;
-    // Every crossing closes one stable F slice. Include a strip which
-    // crosses the right boundary only if its left edge is strictly below it.
+
     let mut active = [0u32; 256];
     let mut fb = 0;
     let mut begin = 0;
@@ -951,40 +977,41 @@ fn project_gaps(
             }
         };
     }
-    // Position on L is the positive A name. The initial A predecessor of
-    // S is the preceding ordinal. A later G can be inserted between them.
+
+    // Pass 1: emit strip nodes 1..=ns in L-order, record compact non-empty domain gaps into
+    // `pairs` inside `hdr[2*ns..]`, and scatter compact 8B image entries `[rank, id | (w << 16)]`
+    // into `image` (`hdr[..2*ns]`, ~26 KiB/block, L1d-resident).
     let mut count = 0u32;
-    let guide = 10 * (ns + 1);
-    let (domain, pairs) = a[..4 * most].split_at_mut(guide);
-    let cells = &mut domain[..4 * (ns + 1)];
-    for (strip, cell) in strips_raw
-        .chunks_exact(3)
-        .zip(cells[4..].chunks_exact_mut(4))
     {
-        let [from, thin_before, wb] = *row::<3>(strip, 0);
-        let c = (wb & 255) as usize;
-        let w = wb >> 8;
-        assert!(from >= x && from.checked_add(w).is_some_and(|e| e <= n));
-        let gap = from - x;
-        kept += gap;
-        before!(from, from + w, c);
-        // One candidate per strip, at most one advance. The candidate
-        // over a zero gap is overwritten at the next iteration.
-        *row_mut::<2>(pairs, count as usize) = [from, (last << 16) | gap];
-        count += u32::from(gap != 0);
-        widest = widest.max(gap).max(w);
-        let k = write[c] as usize;
-        let id = last + 1;
-        *row_mut::<4>(cell, 0) = [last | ((id + 1) << 16), 0, w, flat_atom(c as u8)];
-        *row_mut::<WORDS>(image, k) = [base[c] + thin_before, id, from, w];
-        last = id;
-        write[c] += 1;
-        x = from + w;
+        let cells = &mut a[..4 * (ns + 1)];
+        for (strip, cell) in strips_raw
+            .chunks_exact(3)
+            .zip(cells[4..].chunks_exact_mut(4))
+        {
+            let [from, thin_before, wb] = *row::<3>(strip, 0);
+            let c = (wb & 255) as usize;
+            let w = wb >> 8;
+            assert!(from >= x && from.checked_add(w).is_some_and(|e| e <= n));
+            let gap = from - x;
+            kept += gap;
+            before!(from, from + w, c);
+            *row_mut::<2>(pairs, count as usize) = [from, (last << 16) | gap];
+            count += u32::from(gap != 0);
+            widest = widest.max(gap).max(w);
+            let k = write[c] as usize;
+            let id = last + 1;
+            *row_mut::<4>(cell, 0) = [last | ((id + 1) << 16), 0, w, flat_atom(c as u8)];
+            *row_mut::<WORDS>(image, k) = [base[c] + thin_before, id | (w << 16)];
+            last = id;
+            write[c] += 1;
+            x = from + w;
+        }
     }
     if x < n {
-        kept += n - x;
-        widest = widest.max(n - x);
-        *row_mut::<2>(pairs, count as usize) = [n, (last << 16) | (n - x)];
+        let gap = n - x;
+        kept += gap;
+        widest = widest.max(gap);
+        *row_mut::<2>(pairs, count as usize) = [n, (last << 16) | gap];
         count += 1;
     }
     before!(n, n + 1, 256);
@@ -993,17 +1020,15 @@ fn project_gaps(
     if widest > super::CERTIFIED_WIDTH {
         return None;
     }
-    let mut at = (guide / 2) as u32;
-    let stop = at + count;
-    // The positive A list initially contains every S in L order. Inserting
-    // a remaining G after p (possibly zero) works at either end.
+
+    // Positive A initially holds every strip 1..=ns in L-order.
     a[0] = last | (1 << 16);
     a[4 * ns] &= 65535;
-    // Negative A, negative B and positive B accumulate independently.
-    // The temporary heads are sentinel words 2, 1 and 3. A word index
-    // shifted right by two gives the preceding node id, even at a head.
+
     let (mut na, mut nb, mut pb) = (2usize, 1usize, 3usize);
     let (mut pa, mut pn, mut pp) = (0u32, 0u32, 0u32);
+    let mut removed = 0u32;
+
     macro_rules! append {
         ($tail:ident, $prior:ident, $side:expr, $next:expr) => {{
             let id = $next;
@@ -1019,14 +1044,14 @@ fn project_gaps(
             a[off..off + 4].copy_from_slice(&[$top, 0, $width, 0]);
         }};
     }
+
+    let pairs_used = &pairs[..2 * count as usize];
+    let mut at = 0u32;
     let (mut l, mut r, mut after): (u32, u32, u32);
-    // The high 2(s+1) words hold s+1 checked pairs. Reading the
-    // qth G leaves space for 2s+2+q cells before the next pair:
-    // 4(2s+2+q) <= 10(s+1)+2q for 0 <= q <= s+1.
     macro_rules! advance {
         () => {{
-            if at < stop {
-                let [right, pack] = *row::<2>(a, at as usize);
+            if at < count {
+                let [right, pack] = *row::<2>(pairs_used, at as usize);
                 at += 1;
                 r = right;
                 l = r - (pack & 65535);
@@ -1037,14 +1062,11 @@ fn project_gaps(
         }};
     }
     advance!();
+
     macro_rules! g_only {
         ($width:expr) => {{
             let pred = 4 * after as usize;
-            // Previous G insertions can have changed the low half of
-            // a[pred]. The next S is still the unmodified successor.
             let succ = if after as usize == ns { 0 } else { after + 1 };
-            debug_assert_eq!(a[pred] >> 16, succ);
-            debug_assert_eq!(a[4 * succ as usize] & 65535, after);
             let link = after | (succ << 16);
             slot!($width, link);
             a[pred] = (a[pred] & 65535) | (last << 16);
@@ -1061,24 +1083,21 @@ fn project_gaps(
     }
     macro_rules! common {
         ($width:expr, $possible:expr) => {{
-            let w = $width;
-            removed += w;
+            let cw = $width;
+            removed += cw;
             if $possible && na + 1 == nb {
-                let joined = a[na + 2] + w;
+                let joined = a[na + 2] + cw;
                 if joined > super::CERTIFIED_WIDTH {
                     return None;
                 }
                 a[na + 2] = joined;
             } else {
-                slot!(w, 0);
+                slot!(cw, 0);
                 append!(na, pa, 0, last);
                 append!(nb, pn, 1, last);
             }
         }};
     }
-    // An unequal end consumes only the earlier gap. A common start
-    // trims the other side. Equal ends consume both gaps, with at
-    // most one left excess. Every new id has a distinct consumed gap.
     macro_rules! consume {
         ($left:expr, $right:expr) => {{
             let mut b = $left;
@@ -1113,22 +1132,25 @@ fn project_gaps(
             }
         }};
     }
+
     x = 0;
-    let mut mass = 0;
+    let mut mass = 0u32;
     for entry in image.chunks_exact_mut(WORDS) {
         let entry = row_mut::<WORDS>(entry, 0);
         let rank = entry[0];
+        let wid = entry[1];
         assert!(rank >= x && rank <= m);
+        let id = wid & 0xFFFF;
+        let w = wid >> 16;
+        assert!(id > 0 && id as usize <= ns);
         let end = rank + mass;
         if x < rank {
             widest = widest.max(rank - x);
             consume!(x + mass, end);
         }
-        let id = entry[1];
-        assert!(id > 0 && id as usize <= ns);
         append!(pb, pp, 1, id);
-        entry[1] = end;
-        mass += entry[3];
+        entry[0] = end;
+        mass += w;
         x = rank;
     }
     assert_eq!(mass + m, n);
@@ -1143,6 +1165,7 @@ fn project_gaps(
     if widest > super::CERTIFIED_WIDTH {
         return None;
     }
+
     // Close A and B as negative followed by positive. Clear every
     // temporary sentinel word before passing the arena to elimination.
     assert!(na >= 4 && nb >= 4 && pb >= 4 && (last as usize) < most && removed < n);
@@ -1157,8 +1180,10 @@ fn project_gaps(
     a[1] |= (pb >> 2) as u32;
     a[2] = 0;
     a[3] = 0;
-    let images = Images {
+    let images = Images::<true> {
         records: image,
+        strips: strips_raw,
+        base: &base,
         m,
         n,
     };
@@ -1192,9 +1217,9 @@ fn recover_positions(
     meta: &mut RleMeta,
 ) -> (u32, u32) {
     let most = 3 * ns + 3;
-    assert!(strips_raw.len() == 3 * ns && hdr.len() >= WORDS * ns && most <= 65536);
+    assert!(strips_raw.len() == 3 * ns && hdr.len() >= RECOVER_WORDS * ns && most <= 65536);
     assert!(a.len() >= 4 * most && tape_limit >= 255 && m > 0);
-    let image = &mut hdr[..WORDS * ns];
+    let image = &mut hdr[..RECOVER_WORDS * ns];
     let base = crate::open::starts(*thin);
     let mut write = crate::open::starts(*thick);
     let (mut last, mut prev, mut tail) = (0u32, 0u32, 0u32);
@@ -1261,7 +1286,7 @@ fn recover_positions(
         }
         let k = write[c] as usize;
         emit!(w, flat_atom(c as u8), 0);
-        *row_mut::<WORDS>(image, k) = [base[c] + thin_before, last, from, w];
+        *row_mut::<RECOVER_WORDS>(image, k) = [base[c] + thin_before, last, from, w];
         write[c] += 1;
         x = from + w;
     }
@@ -1275,8 +1300,8 @@ fn recover_positions(
     let domain_end = last;
     x = 0;
     let mut mass = 0;
-    for entry in image.chunks_exact_mut(WORDS) {
-        let entry = row_mut::<WORDS>(entry, 0);
+    for entry in image.chunks_exact_mut(RECOVER_WORDS) {
+        let entry = row_mut::<RECOVER_WORDS>(entry, 0);
         let rank = entry[0];
         assert!(rank >= x && rank <= m);
         if x < rank {
@@ -1306,8 +1331,10 @@ fn recover_positions(
     a[4 * domain_end as usize] &= 0xffff;
     a[4 * tail as usize + 1] = prev;
     a[1] |= tail;
-    let images = Images {
+    let images = Images::<false> {
         records: image,
+        strips: strips_raw,
+        base: &base,
         m,
         n,
     };
