@@ -1,0 +1,100 @@
+== SHUF 0 POL 1 A2 0
+in 787 pages 19 | W 10 win 40 | scratch: DRAM 19775 L3 64211 | output: L2 14460 L3 29 DRAM 46 | other core 8 | written back 31721 | spelled elsewhere 47% | programs alive 14.6 mean 21 most, 22 made | plan 0.76 finish 0.55 ms, idle 0.0%, 0.131 ms a block
+    fill L1 230 L2 0 L3 777 DRAM 2402 | chase stores L1 2460 L2 1455 L3 2590 DRAM 705
+    own scratch  plan L3   9280 DRAM   8208 other      0 | finish L3    576 DRAM    152 other      0
+    links        plan L3  46747 DRAM   5857 other      0 | finish L3      0 DRAM      0 other      0
+    tape         plan L3   3366 DRAM   3107 other      0 | finish L3   2797 DRAM   1114 other      1
+    dictionary   plan L3    170 DRAM    794 other      0 | finish L3   1214 DRAM    512 other      0
+    output       plan L3      0 DRAM      0 other      0 | finish L3     29 DRAM     46 other      7
+    input        plan L3      0 DRAM    787 other      0 | finish L3      0 DRAM      0 other      0
+    ll           plan L3      0 DRAM      0 other      0 | finish L3      0 DRAM      0 other      0
+    page list    plan L3      9 DRAM     20 other      0 | finish L3     51 DRAM     11 other      0
+== SHUF 0 POL 1 A2 1
+in 787 pages 15 | W 10 win 40 | scratch: DRAM 19059 L3 61121 | output: L2 14561 L3 31 DRAM 43 | other core 6 | written back 30919 | spelled elsewhere 34% | programs alive 14.4 mean 20 most, 22 made | plan 0.74 finish 0.55 ms, idle 0.0%, 0.130 ms a block
+    fill L1 0 L2 0 L3 0 DRAM 0 | chase stores L1 2427 L2 1209 L3 827 DRAM 2682
+    own scratch  plan L3   9505 DRAM   8087 other      0 | finish L3    575 DRAM    151 other      0
+    links        plan L3  45928 DRAM   5717 other      0 | finish L3      0 DRAM      0 other      0
+    tape         plan L3    827 DRAM   2682 other      0 | finish L3   2826 DRAM   1107 other      0
+    dictionary   plan L3    178 DRAM    799 other      0 | finish L3   1217 DRAM    486 other      0
+    output       plan L3      0 DRAM      0 other      0 | finish L3     31 DRAM     43 other      6
+    input        plan L3      0 DRAM    787 other      0 | finish L3      0 DRAM      0 other      0
+    ll           plan L3      0 DRAM      0 other      0 | finish L3      0 DRAM      0 other      0
+    page list    plan L3      9 DRAM     19 other      0 | finish L3     55 DRAM     10 other      0
+== SHUF 0 POL 0 A2 0
+in 731 pages 21 | W 10 win 40 | scratch: DRAM 15165 L3 64487 | output: L2 14525 L3 38 DRAM 1 | other core 6 | written back 29934 | spelled elsewhere 42% | programs alive 14.4 mean 21 most, 29 made | plan 0.70 finish 0.55 ms, idle 0.0%, 0.125 ms a block
+    fill L1 380 L2 0 L3 603 DRAM 2303 | chase stores L1 2340 L2 1347 L3 2741 DRAM 456
+    own scratch  plan L3   9003 DRAM   7120 other      0 | finish L3    644 DRAM     46 other      0
+    links        plan L3  46299 DRAM   4022 other      0 | finish L3      0 DRAM      0 other      0
+    tape         plan L3   3344 DRAM   2760 other      0 | finish L3   3586 DRAM    336 other      0
+    dictionary   plan L3     83 DRAM    770 other      0 | finish L3   1462 DRAM     91 other      0
+    output       plan L3      0 DRAM      0 other      0 | finish L3     38 DRAM      1 other      6
+    input        plan L3      0 DRAM    731 other      0 | finish L3      0 DRAM      0 other      0
+    ll           plan L3      0 DRAM      0 other      0 | finish L3      0 DRAM      0 other      0
+    page list    plan L3      8 DRAM     19 other      0 | finish L3     58 DRAM      1 other      0
+== SHUF 0 POL 0 A2 1
+in 792 pages 15 | W 10 win 40 | scratch: DRAM 15381 L3 64462 | output: L2 14419 L3 39 DRAM 1 | other core 6 | written back 29775 | spelled elsewhere 38% | programs alive 14.4 mean 20 most, 22 made | plan 0.74 finish 0.54 ms, idle 0.0%, 0.128 ms a block
+    fill L1 0 L2 0 L3 0 DRAM 0 | chase stores L1 2437 L2 1187 L3 742 DRAM 2831
+    own scratch  plan L3  10238 DRAM   7260 other      0 | finish L3    643 DRAM     44 other      0
+    links        plan L3  47583 DRAM   4012 other      0 | finish L3      0 DRAM      0 other      0
+    tape         plan L3    742 DRAM   2831 other      0 | finish L3   3617 DRAM    275 other      0
+    dictionary   plan L3     94 DRAM    876 other      0 | finish L3   1475 DRAM     62 other      0
+    output       plan L3      0 DRAM      0 other      0 | finish L3     39 DRAM      1 other      6
+    input        plan L3      0 DRAM    792 other      0 | finish L3      0 DRAM      0 other      0
+    ll           plan L3      0 DRAM      0 other      0 | finish L3      0 DRAM      0 other      0
+    page list    plan L3      8 DRAM     21 other      0 | finish L3     62 DRAM      1 other      0
+== SHUF 0 POL 2 A2 0
+in 787 pages 18 | W 10 win 40 | scratch: DRAM 14177 L3 70579 | output: L2 14557 L3 35 DRAM 4 | other core 8 | written back 28777 | spelled elsewhere 32% | programs alive 14.3 mean 20 most, 22 made | plan 0.75 finish 0.55 ms, idle 0.0%, 0.130 ms a block
+    fill L1 197 L2 0 L3 906 DRAM 2400 | chase stores L1 2494 L2 1423 L3 2929 DRAM 493
+    own scratch  plan L3  10343 DRAM   7267 other      0 | finish L3    647 DRAM     46 other      0
+    links        plan L3  50462 DRAM   2677 other      0 | finish L3      0 DRAM      0 other      0
+    tape         plan L3   3835 DRAM   2894 other      0 | finish L3   3642 DRAM    283 other      0
+    dictionary   plan L3    123 DRAM    872 other      0 | finish L3   1460 DRAM    116 other      0
+    output       plan L3      0 DRAM      0 other      0 | finish L3     35 DRAM      4 other      8
+    input        plan L3      0 DRAM    787 other      0 | finish L3      0 DRAM      0 other      0
+    ll           plan L3      0 DRAM      0 other      0 | finish L3      0 DRAM      0 other      0
+    page list    plan L3      9 DRAM     20 other      0 | finish L3     58 DRAM      2 other      0
+== SHUF 0 POL 2 A2 1
+in 787 pages 14 | W 10 win 40 | scratch: DRAM 13596 L3 66505 | output: L2 14336 L3 37 DRAM 3 | other core 7 | written back 27598 | spelled elsewhere 54% | programs alive 14.7 mean 23 most, 23 made | plan 0.73 finish 0.54 ms, idle 0.0%, 0.127 ms a block
+    fill L1 0 L2 0 L3 0 DRAM 0 | chase stores L1 2457 L2 1200 L3 891 DRAM 2706
+    own scratch  plan L3  10729 DRAM   6783 other      0 | finish L3    621 DRAM     44 other      0
+    links        plan L3  49289 DRAM   2562 other      0 | finish L3      0 DRAM      0 other      0
+    tape         plan L3    891 DRAM   2706 other      0 | finish L3   3380 DRAM    501 other      2
+    dictionary   plan L3    124 DRAM    845 other      0 | finish L3   1409 DRAM    133 other      0
+    output       plan L3      0 DRAM      0 other      0 | finish L3     37 DRAM      3 other      5
+    input        plan L3      0 DRAM    787 other      0 | finish L3      0 DRAM      0 other      0
+    ll           plan L3      0 DRAM      0 other      0 | finish L3      0 DRAM      0 other      0
+    page list    plan L3      9 DRAM     20 other      0 | finish L3     55 DRAM      2 other      0
+== SHUF 1 POL 1 A2 0
+in 812 pages 23 | W 10 win 40 | scratch: DRAM 20372 L3 66458 | output: L2 14531 L3 27 DRAM 44 | other core 2 | written back 31944 | spelled elsewhere 76% | programs alive 17.6 mean 28 most, 28 made | plan 0.78 finish 0.56 ms, idle 0.0%, 0.134 ms a block
+    fill L1 497 L2 0 L3 622 DRAM 2239 | chase stores L1 2475 L2 1452 L3 2576 DRAM 780
+    own scratch  plan L3   9546 DRAM   8187 other      0 | finish L3    563 DRAM    153 other      0
+    links        plan L3  49349 DRAM   5866 other      0 | finish L3      0 DRAM      0 other      0
+    tape         plan L3   3198 DRAM   3019 other      0 | finish L3   2404 DRAM   1646 other      0
+    dictionary   plan L3    177 DRAM    763 other      0 | finish L3   1159 DRAM    703 other      0
+    output       plan L3      0 DRAM      0 other      0 | finish L3     27 DRAM     44 other      2
+    input        plan L3      0 DRAM    812 other      0 | finish L3      0 DRAM      0 other      0
+    ll           plan L3      0 DRAM      0 other      0 | finish L3      0 DRAM      0 other      0
+    page list    plan L3      9 DRAM     20 other      0 | finish L3     54 DRAM     16 other      0
+== SHUF 1 POL 1 A2 1
+in 842 pages 21 | W 10 win 40 | scratch: DRAM 19669 L3 63742 | output: L2 14258 L3 26 DRAM 44 | other core 3 | written back 31155 | spelled elsewhere 68% | programs alive 18.0 mean 37 most, 37 made | plan 0.78 finish 0.55 ms, idle 0.0%, 0.133 ms a block
+    fill L1 0 L2 0 L3 0 DRAM 0 | chase stores L1 2523 L2 1597 L3 757 DRAM 2410
+    own scratch  plan L3   9690 DRAM   8392 other      0 | finish L3    543 DRAM    151 other      0
+    links        plan L3  48872 DRAM   5766 other      0 | finish L3      0 DRAM      0 other      0
+    tape         plan L3    757 DRAM   2410 other      0 | finish L3   2474 DRAM   1490 other      0
+    dictionary   plan L3    180 DRAM    777 other      0 | finish L3   1167 DRAM    649 other      0
+    output       plan L3      0 DRAM      0 other      0 | finish L3     26 DRAM     44 other      2
+    input        plan L3      0 DRAM    842 other      0 | finish L3      0 DRAM      0 other      0
+    ll           plan L3      0 DRAM      0 other      0 | finish L3      0 DRAM      0 other      0
+    page list    plan L3      9 DRAM     19 other      0 | finish L3     49 DRAM     14 other      0
+== SHUF 1 POL 0 A2 0
+in 842 pages 26 | W 10 win 40 | scratch: DRAM 16268 L3 71064 | output: L2 14367 L3 36 DRAM 0 | other core 1 | written back 30372 | spelled elsewhere 77% | programs alive 18.6 mean 33 most, 33 made | plan 0.78 finish 0.55 ms, idle 0.0%, 0.134 ms a block
+    fill L1 572 L2 0 L3 575 DRAM 2215 | chase stores L1 2534 L2 1527 L3 2810 DRAM 559
+    own scratch  plan L3  10765 DRAM   7211 other      0 | finish L3    625 DRAM     48 other      0
+    links        plan L3  51908 DRAM   3936 other      0 | finish L3      0 DRAM      0 other      0
+    tape         plan L3   3386 DRAM   2774 other      0 | finish L3   2867 DRAM   1128 other      0
+    dictionary   plan L3    127 DRAM    805 other      0 | finish L3   1316 DRAM    341 other      0
+    output       plan L3      0 DRAM      0 other      0 | finish L3     36 DRAM      0 other      1
+    input        plan L3      0 DRAM    842 other      0 | finish L3      0 DRAM      0 other      0
+    ll           plan L3      0 DRAM      0 other      0 | finish L3      0 DRAM      0 other      0
+    page list    plan L3      9 DRAM     19 other      0 | finish L3     61 DRAM      6 other      0
+== SHUF 1 POL 0 A2 1

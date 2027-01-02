@@ -1,0 +1,12 @@
+base wikidata-x4.bz2 t 10 out 838800784 hash 8ce2b0adf3117fb8 sum 2fdae9911b12ea25 beyond-output 16829 wikidata.bz2 t 10 out 209700196 hash 40382fa4613ca1ba sum c89977627ee59d53 beyond-output 14768 
+v2 wikidata-x4.bz2 t 10 out 838800784 hash 8ce2b0adf3117fb8 sum 2fdae9911b12ea25 beyond-output 16973 wikidata.bz2 t 10 out 209700196 hash 40382fa4613ca1ba sum c89977627ee59d53 beyond-output 13861 
+a2 wikidata-x4.bz2 t 10 out 838800784 hash 8ce2b0adf3117fb8 sum 2fdae9911b12ea25 beyond-output 16079 wikidata.bz2 t 10 out 209700196 hash 40382fa4613ca1ba sum c89977627ee59d53 beyond-output 13482 
+av wikidata-x4.bz2 t 10 out 838800784 hash 8ce2b0adf3117fb8 sum 2fdae9911b12ea25 beyond-output 15306 wikidata.bz2 t 10 out 209700196 hash 40382fa4613ca1ba sum c89977627ee59d53 beyond-output 13661 
+base wikidata-x4.bz2 t 10 out 838800784 hash 8ce2b0adf3117fb8 sum 2fdae9911b12ea25 beyond-output 15488 wikidata.bz2 t 10 out 209700196 hash 40382fa4613ca1ba sum c89977627ee59d53 beyond-output 14757 
+v2 wikidata-x4.bz2 t 10 out 838800784 hash 8ce2b0adf3117fb8 sum 2fdae9911b12ea25 beyond-output 15777 wikidata.bz2 t 10 out 209700196 hash 40382fa4613ca1ba sum c89977627ee59d53 beyond-output 13824 
+a2 wikidata-x4.bz2 t 10 out 838800784 hash 8ce2b0adf3117fb8 sum 2fdae9911b12ea25 beyond-output 17105 wikidata.bz2 t 10 out 209700196 hash 40382fa4613ca1ba sum c89977627ee59d53 beyond-output 13397 
+av wikidata-x4.bz2 t 10 out 838800784 hash 8ce2b0adf3117fb8 sum 2fdae9911b12ea25 beyond-output 17392 wikidata.bz2 t 10 out 209700196 hash 40382fa4613ca1ba sum c89977627ee59d53 beyond-output 13086 
+base wikidata-x4.bz2 t 10 out 838800784 hash 8ce2b0adf3117fb8 sum 2fdae9911b12ea25 beyond-output 17424 wikidata.bz2 t 10 out 209700196 hash 40382fa4613ca1ba sum c89977627ee59d53 beyond-output 13695 
+v2 wikidata-x4.bz2 t 10 out 838800784 hash 8ce2b0adf3117fb8 sum 2fdae9911b12ea25 beyond-output 16424 wikidata.bz2 t 10 out 209700196 hash 40382fa4613ca1ba sum c89977627ee59d53 beyond-output 13851 
+a2 wikidata-x4.bz2 t 10 out 838800784 hash 8ce2b0adf3117fb8 sum 2fdae9911b12ea25 beyond-output 16613 wikidata.bz2 t 10 out 209700196 hash 40382fa4613ca1ba sum c89977627ee59d53 beyond-output 14214 
+av wikidata-x4.bz2 t 10 out 838800784 hash 8ce2b0adf3117fb8 sum 2fdae9911b12ea25 beyond-output 17471 wikidata.bz2 t 10 out 209700196 hash 40382fa4613ca1ba sum c89977627ee59d53 beyond-output 14605 

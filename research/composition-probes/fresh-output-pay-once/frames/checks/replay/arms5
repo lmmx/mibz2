@@ -1,0 +1,4 @@
+tfp/lru/file/tl40 TL=40 POL=0 SHUF=0 SWEEP=1 REAL=/tmp/claude-0/s/453378708451/scratchpad/check/replay/real.txt STAGE=0 G=1,6,3,4,0,0,0,5 FRL=0 WH=0
+tfp/qlru/file/tl40 TL=40 POL=2 SHUF=0 SWEEP=1 REAL=/tmp/claude-0/s/453378708451/scratchpad/check/replay/real.txt STAGE=0 G=1,6,3,4,0,0,0,5 FRL=0 WH=0
+tfp/lru14/wsym1 L3MB=14 POL=0 SHUF=0 SWEEP=1 REAL=/tmp/claude-0/s/453378708451/scratchpad/check/replay/real.txt STAGE=0 G=1,6,3,4,0,0,0,1 FRL=0 WH=0
+tfp/lru/file/tl40wsym TL=40 POL=0 SHUF=0 SWEEP=1 REAL=/tmp/claude-0/s/453378708451/scratchpad/check/replay/real.txt STAGE=0 G=1,6,3,4,0,0,0,1 FRL=0 WH=0

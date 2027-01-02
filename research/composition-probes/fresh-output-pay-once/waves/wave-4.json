@@ -1,0 +1,613 @@
+{
+ "work": [
+  {
+   "lens": "inference",
+   "verdict": "TRAFFIC.md's main claim survives: a user-mode zero-fill on this i9 very probably takes its lines without reading them (my judgement, about 0.93). Its accounting does not survive.\n\n- **Reads:** the no-read fill explains about 61 to 102 MB (SIMULATED) of the +172 MB (OBSERVED). That leaves 70 to 111 MB with no known cause.\n- **Milliseconds:** between 0 and about 0.8 of the 0.56 ms can be credited to the fill, centre 0.4. The run cannot separate the fill from the unexplained reads.\n- **Price of a dead line:** about 24 cycles more than a line already in L3, range 12 to 33. That figure is already net of the L3 hit. The fill itself costs about 12 to 15 cycles a line.\n- **Strength of the evidence:** the main effects survive multiple-comparison correction. The counter rows are six-pair diagnostics.\n- **Cheapest clean test:** run the unchanged base binary with GLIBC_TUNABLES=glibc.cpu.x86_rep_stosb_threshold set very high. This changes only the fill's store path, with no rebuild, no second allocation and no copy. If the fill does not read, DRAM reads should rise by roughly 90 to 135 MB and instructions by about 7 M. If it does read, reads should stay flat.",
+   "findings": [
+    "PREDICTIONS, competing explanations. H1: rep stosb takes the line without reading. H2: ordinary fill that reads, with the extra traffic coming from A2's separate tape and small-block copy. H2b: rep stosb that does read. H3: prefetch over-fetch by the chase once the fill is gone. The rows below score them. Sources: counts.jsonl, my own pairing script, and an A2 arm I added to a copy of stage3.c.",
+    "DRAM READS (OBSERVED +172 MB [154, 190], 24/24 pairs). I removed the fill and gave the tape its own allocation in the replay of the real file. SIMULATED H2 and H2b: -28 (random), +9 (LRU), -22 (QLRU), -28 MB (random, one shuffle). SIMULATED H1: +66, +102, +69, +61 MB. H2 has the wrong sign or about 1/20 of the size. H1 has the right sign and reaches 35 to 59% of the size. The replay has no prefetcher.",
+    "WHY H2 STILL FAILS WITH AN UNKNOWN EXTRA. About 70% of fill lines are absent from L3 when filled (SIMULATED 0.67 to 0.70). If the fill reads, A2 can add at most about 40 MB even if every one of those lines later misses, so 130 MB of useless or repeated reads are needed. If the fill does not read, the same ceiling is about 134 MB and only about 20 to 57 MB of waste is needed. H3 alone therefore needs roughly one wasted line per tape line. H3 on top of H1 is a plausible source of the leftover, but nothing measured shows it.",
+    "L2 OWNERSHIP MISSES (OBSERVED -2.09 M [-2.33, -1.86], 6 pairs). Contended first-touch rows on the same i9 give signatures per 64-line page: kernel fast-string clear 59 to 64 misses, ordinary vector stores 18 to 37. Those imply about -1.9 to -2.1 M for a fast string and -0.6 to -1.2 M for ordinary stores, before the chase's own few extra misses (SIMULATED +0.2 to +0.5 M). Ordinary AVX stores are excluded. This row identifies the rep stosb path, not the absence of a read: H2b predicts the same number.",
+    "INSTRUCTIONS (OBSERVED -8.6 M [-11.2, -5.9], 18 pairs over three groups). An AVX fill of 133.65 MB would be 7.3 M instructions (counted from the glibc loop). Fewer faults account for -5.0 to -6.8 M (OBSERVED 1,146 fewer faults, at a BORROWED 4,400 to 5,900 instructions each), and other user code for about -2 M (COUNTED on x1, scaled). rep stosb predicts -7 to -9 M, AVX -14 to -16 M. This favours rep stosb.",
+    "LAST-LEVEL MISSES (OBSERVED +2.66 M [2.32, 3.01]) do not discriminate, and TRAFFIC.md reads them too simply. On this i9 a no-read claim is itself counted as a miss: the kernel-cleared arm shows 76 to 87 misses a page with only about 17 lines read. An ordinary sequential line counts 1.6 to 1.9 times. With those weights H1 predicts anywhere from about +0.7 to +3.1 M and H2 from about +1.6 to +4.6 M. The match between +2.66 M misses and +2.69 M lines read is not independent confirmation.",
+    "OTHER ROWS. offcore_rfo -1.93 M [-2.06, -1.80] sits between the two signatures. llc_ref -5.4 M [-7.3, -3.5] fits both. DRAM writes -21 MB [-27, -15] fits both (SIMULATED -6 to -45).",
+    "STALLS ARE MISLABELLED. The whole +57.9 M [32, 84] is stall with an L1-missing demand LOAD outstanding (stall_l1d +58.8 M). Store-buffer stall FELL by 22.6 M [-44.9, -0.2]. So a dead line does not stall its own store. My reading, not proved: its long miss holds fill buffers that the 12-lane chase needs for loads.",
+    "FILL COST, from the same rows. In the stall group, cycles outside load stalls fell by 31.4 M [22.8, 40.0]. That is 15.0 cycles a zeroed line [10.9, 19.1], or about 12 after charging the fewer faults (BORROWED 5,308 cycles each). It assumes the chase's non-load-stall cycles do not change. The store-buffer drop, 10.8 a line, agrees in size.",
+    "PRICE OF A DEAD LINE, three routes, all relative to the same line already in L3. (a) Load stall over DRAM lines read: 21.5 cycles [11.8, 31.2]. (b) Total CPU over 240 pairs, 38.3 M cycles, plus the fill's 25.8 M given back, over 2.69 M lines: 23.8. (c) Load stall per zeroed line: 27.7 [15.2, 40.2]. Best estimate 24, range 12 to 33. It applies to stores in the chase's 96-stream order only; sequential stores remain unpriced.",
+    "ARITHMETIC. TRAFFIC.md's 6 to 21 (centre 13) is reproduced: 0.5626 ms x 10 cores x 4.89 GHz / 2.088 M lines = 13.2 [5.7, 20.6]. Its 22 [12, 32] is reproduced too. But the first divides by lines zeroed and the second by last-level misses. On one denominator, zeroed lines, they are 13 and 28. Neither interval carries the denominator's own uncertainty.",
+    "PAIRING IS SOUND. Pairs are adjacent, order alternates 48/48, lag-1 correlation is -0.05 and -0.02, and trimmed means are 0.58 and 0.50 ms. A2 first gives 0.50 and A2 second 0.62 ms. Pooling all 240 x4 pairs (both layouts, all phases) gives +0.59 ms [0.36, 0.82] and +7.8 core-ms of CPU [5.6, 10.1]. The pooling is mine and was not registered.",
+    "MULTIPLE COMPARISONS. Over nine wall cells the default x4 result has p = 0.0007, Bonferroni 0.006. The other layout alone has p = 0.010, Holm about 0.08, so it supports but does not stand by itself. Reads, L2 ownership misses and last-level misses have p < 1e-5 and survive any correction here. stall_mem (p = 0.002, n = 6) survives over about eight rows. The store-buffer row (p = 0.049) does not.",
+    "SCALING. x1 (-0.04 ms [-0.41, 0.32]) and the distinct file (+1.32 ms [-0.36, 3.00]) are each consistent with x4 scaled by bytes, and each also with zero. They add no support. Whether the distinct file re-zeroes at the same rate was not counted.",
+    "CREDIT FOR THE 0.56 ms. A2 also takes about 950 to 1,100 fewer faults, worth about 0.13 ms in its favour (BORROWED fault price). The 38 to 102 MB of reads beyond what H1 explains would cost 0.27 to 0.7 ms at 22 cycles a line. If they come from the separate tape or the copy, the fill is worth 0 to 0.45 ms. If removing the fill causes them, it is worth 0.6 to 0.8. Central judgement 0.4. The small-block copy itself should be negligible: 192 blocks take that path (COUNTED), though I did not count the bytes copied.",
+    "A SEPARATE TAPE HAS A PRIOR RECORD OF RAISING TRAFFIC. frontier/dead-ends.tsv:175 records a separately allocated 512 KiB flat tape that raised i9 memory traffic by 0.475 GB (+19%). It was a different tape on an older decoder, so it is not a measurement of A2, but it is a stronger precedent for the confound than the cloud result TRAFFIC.md cites.",
+    "GLIBC 2.39 PATH (read from the disassembly of Ubuntu 2.39-0ubuntu8.13 on this VM). In the AVX2 erms memset, any size strictly above x86_rep_stosb_threshold (default 2,048) jumps straight to rep stosb. That path has no alignment step, no head or tail vector stores and no non-temporal branch. The 2.39 memset here never compares against the non-temporal threshold. A separate memset non-temporal threshold was added upstream in mid-2024, and a search result shows it carried into at least one 2.39-based distribution package. Even then the largest tape, 513,024 bytes, is below the 0xc0000 default shown in that search result. The i9 runs Linux Mint 22.0 with the erms flag. Its glibc version is not in the bundle, so 2.39 there is inferred.",
+    "INTEL'S MANUAL. The optimisation manual edition I could open (Haswell era), section 3.7.6, never mentions ownership or skipping the read. It says memset by rep stosb can beat SIMD when the destination is 16-byte aligned and loses about 20% when misaligned (Ivy Bridge). It says the variant is chosen at run time from layout, alignment and count, and that a 4,096-byte rep stosb retires as one instruction. So the no-read behaviour is not an Intel guarantee in the text I read.",
+    "INDEPENDENT EVIDENCE IS THIN. Search extracts of a Stack Overflow thread say fast strings use a no-RFO protocol, so the memory controllers only write, with a long hand-off latency on server parts. I could not open the thread, so treat that as second hand. The hardware feature that lets ordinary stores skip the read (SpecI2M) arrived with Ice Lake SP (arXiv 2311.04797), so it should not explain Comet Lake. The best independent evidence remains this i9's kernel clear, which avoids 73 to 79% of the reads (BORROWED from the CD2 check of the first-touch bundle).",
+    "LIMITS NOT ESTABLISHED. I found no source that settles page-crossing behaviour, start-up cost at 2 to 8 KiB, or what happens when the line is already in L3 rather than absent. Partial first and last lines must be read by construction, which is negligible at 200 KiB and more. About 30% of these fill lines were already in L3 (SIMULATED), and a claim saves no DRAM read on those.",
+    "CONSEQUENCE FOR NEW CLAIMS. A fill just before a random-order writer nets about 13.8 cycles a line on the wall [8.4, 19.2] at face value, and about 9 if only 0.4 ms is the fill's. Nothing here supports a gain where the next writer is sequential.",
+    "NOT DONE. The replay used the file order under three policies and one shuffle under random victims. I stopped the other shuffles. No model here includes a prefetcher, which is the first suspect for the leftover reads."
+   ],
+   "numbers": [
+    {
+     "name": "Probability that the user-mode fill takes absent lines without reading them",
+     "low": 0.85,
+     "mid": 0.93,
+     "high": 0.98,
+     "unit": "probability",
+     "basis": "ASSUMED (judgement) from OBSERVED reads, L2 ownership misses and instructions, plus SIMULATED alternatives"
+    },
+    {
+     "name": "A2 less base, DRAM reads",
+     "low": 153.9,
+     "mid": 172.1,
+     "high": 190.3,
+     "unit": "MB a call",
+     "basis": "OBSERVED (i9), 24 pairs, 95% t interval"
+    },
+    {
+     "name": "Same, predicted if the fill reads its lines",
+     "low": -28,
+     "mid": -22,
+     "high": 9,
+     "unit": "MB a call",
+     "basis": "SIMULATED, real-file replay, three policies plus one shuffle, scaled to 133.65 MB zeroed"
+    },
+    {
+     "name": "Same, predicted if the fill does not read",
+     "low": 61,
+     "mid": 69,
+     "high": 102,
+     "unit": "MB a call",
+     "basis": "SIMULATED, same runs"
+    },
+    {
+     "name": "Extra reads left unexplained by a no-read fill",
+     "low": 70,
+     "mid": 103,
+     "high": 111,
+     "unit": "MB a call",
+     "basis": "OBSERVED mean less SIMULATED range; excludes the +/-18 MB sampling interval"
+    },
+    {
+     "name": "Share of fill lines absent from L3 when filled",
+     "low": 0.67,
+     "mid": 0.7,
+     "high": 0.7,
+     "unit": "fraction",
+     "basis": "SIMULATED, LRU, QLRU, random"
+    },
+    {
+     "name": "x4 wall, A2 less base, all 240 pairs",
+     "low": 0.36,
+     "mid": 0.59,
+     "high": 0.82,
+     "unit": "ms",
+     "basis": "OBSERVED (i9), both layouts and all phases pooled; pooling not registered"
+    },
+    {
+     "name": "x4 CPU, A2 less base, all 240 pairs",
+     "low": 5.6,
+     "mid": 7.8,
+     "high": 10.1,
+     "unit": "core-ms",
+     "basis": "OBSERVED (i9), user plus system"
+    },
+    {
+     "name": "Part of the 0.56 ms creditable to the fill",
+     "low": 0,
+     "mid": 0.4,
+     "high": 0.8,
+     "unit": "ms",
+     "basis": "ASSUMED split of an OBSERVED total: faults at a BORROWED price, unexplained reads at 22 cycles a line"
+    },
+    {
+     "name": "Cost of a dead line read from DRAM instead of found in L3, chase order",
+     "low": 12,
+     "mid": 24,
+     "high": 33,
+     "unit": "core cycles a line",
+     "basis": "Derived from OBSERVED rows: load stall per DRAM line 21.5 [11.8, 31.2]; CPU plus fill given back 23.8; already net of the L3 hit"
+    },
+    {
+     "name": "Load stall per zeroed line",
+     "low": 15.2,
+     "mid": 27.7,
+     "high": 40.2,
+     "unit": "core cycles a line",
+     "basis": "OBSERVED stall_mem, 6 pairs, over 2.088 M lines COUNTED on a 4-CPU VM"
+    },
+    {
+     "name": "Cost of the fill itself",
+     "low": 9,
+     "mid": 13,
+     "high": 19,
+     "unit": "core cycles a line",
+     "basis": "Derived from OBSERVED non-load-stall cycles, -31.4 M [-40.0, -22.8]; mid is between the raw 15.0 and 12.3 after faults; assumes the chase's other cycles are unchanged"
+    },
+    {
+     "name": "Net wall value of one filled line before the chase, at face value",
+     "low": 8.4,
+     "mid": 13.8,
+     "high": 19.2,
+     "unit": "core cycles a line",
+     "basis": "OBSERVED 240 pairs over COUNTED lines; includes A2's confounds"
+    },
+    {
+     "name": "Stage pools v2 repriced at the per-read-line price without a second L3 subtraction",
+     "low": 0.45,
+     "mid": 1.2,
+     "high": 2,
+     "unit": "ms",
+     "basis": "SIMULATED random-row 2,822 to 3,488 lines x OBSERVED 12 to 31 cycles, less ASSUMED 3,000 to 10,000 cycles of locks; assumes the chase price transfers to queue, strip and link stores"
+    }
+   ],
+   "errors_in_record": [
+    "TRAFFIC.md, leftover: '0.6 M more lines are read than were zeroed, 0.3 to 0.9' understates the gap. Only about 70% of the fill's lines are absent from L3 (SIMULATED), and the replay's own H1 forecast is 61 to 102 MB. The unexplained part is about 1.1 to 1.7 M lines, some 40 to 65% of the increase.",
+    "TRAFFIC.md, 'Correcting all three for the fill gives 1.39, 1.15 and 1.01' appears to subtract the whole 133.65 MB. Only the absent 70% is read in the replay, so the correction is about 0.09 GB: 1.43, 1.19 and 1.05. Random victims still fit 1.414 best.",
+    "TRAFFIC.md, 'A dead line that must be read costs 12 to 32 cycles of stall': the counter is stall with a load outstanding, and store-buffer stall fell. The number is a difference against a line already in L3, not an absolute cost.",
+    "proto/README.md and ideas/FRONTIER.md take '12 to 32 cycles a line, less the L3 hit it becomes'. That subtracts the L3 hit twice, because A2 less base already compares a DRAM line with an L3 line. The stage-pool centre moves from about 0.9 to about 1.2 ms, if the chase price transfers.",
+    "TRAFFIC.md compares 13 cycles (over lines zeroed) with 22 (over last-level misses). The denominators differ. Over zeroed lines the pair is 13 and 28.",
+    "TRAFFIC.md treats -2.09 M misses against 2.09 M zeroed lines as an exact match. The interval is +/-11%, the zeroed count comes from ten threads on a 4-CPU VM and not from the i9, and the chase's own L2 misses should also change by 0.2 to 0.5 M (SIMULATED). The agreement to three digits is chance.",
+    "TRAFFIC.md uses the last-level-miss row as support. On this i9 a no-read claim is itself counted as a miss (76 to 87 a page with about 17 lines read), so the row cannot show that the fill read nothing.",
+    "TRAFFIC.md names model/score_traffic.py as its script, but that script never reads the count phase. The rows for L2 ownership misses, last-level misses, stall cycles and instructions are not reproduced by it or by data/traffic-score.txt.",
+    "TRAFFIC.md omits frontier/dead-ends.tsv:175, a separately allocated tape that raised i9 traffic by 19%, which is the closest precedent for the confound.",
+    "TRAFFIC.md says glibc sends 'a fill of 2 KiB or more' to rep stosb. The compare is strictly greater than 2,048 bytes. The i9's glibc version is not recorded in the bundle.",
+    "replay/README.md, 'A2 removes stores, not lines', was a simulation result under ordinary-store fills. The i9 contradicts it (+172 MB of reads)."
+   ]
+  },
+  {
+   "lens": "price",
+   "verdict": "If the inference holds, two regions are worth claiming: the link-table tail and the page tape on blocks where record() does not already refill it. Together they give about +0.5 ms of the x4 call, range -0.2 to +1.5. Claiming everything is about +0.1 ms (-1.5 to +2.1), because the regions written in sequence lose about 0.9 ms between them. With the stage pools the tail and tape claims fall to about 0 (-0.5 to +0.5), and claiming everything loses about 1.3 ms. Claims and pools are alternatives, not a sum. At eight workers the gain is about +0.4 where the direct route runs; at four or fewer, or wherever the lines are already resident, the claim is a loss of 0.5 to 1.0 ms. On the i9 the direct route needs ten threads, so claims confined to it do nothing at four or eight. A claim does not bring 83.88 ms closer in any useful way. The only cheap candidate is two fills: the tail from its known hot end to m before wiring, and the tape's reserve in record() on every block instead of only after a short block.",
+   "findings": [
+    "CALIBRATION, the replay reproduces the sign and about half the size. With today's tape fill modelled as a claim and the shipped refill rule run at the pool's own buffer lengths, A2 less base reads +1,627 lines a block (random victims, file order), +534 and +725 (two shuffles), +1,906 (LRU), +1,596 (QLRU), all SIMULATED. The i9 read +2,886 [2,581, 3,190] (OBSERVED, 2.69 M lines over 932 blocks). So it returns 18 to 66%, best about 56% under the policy that fits the i9's levels. Modelled as ordinary stores, the same replay gives about -630 (derived: base plus the 2,258 absent filled lines, not run): the wrong sign. The claim fixes the direction, not the amount.",
+    "The replay refills 1,859 to 3,058 lines a block. The census removes 2,241 (COUNTED: 153.62 MB less 19.96 MB). 54 to 76% of the replay's refilled lines were in no cache. Levels: base with the claim refetches 17,814 scratch lines a block (random, file; 16,753 to 19,139 with shuffles), against 18,416 to 19,211 on the i9 (OBSERVED less input and page clearing).",
+    "HOW LINES ARE PRICED. The i9's wall gives 13.1 [5.6, 20.6] cycles a filled tape line, net of the fill (OBSERVED, 96 pairs). The fill itself is ASSUMED at 4 to 12 cycles, centre 8. One i9 count supports that: store-buffer stalls fell by 24,197 +/- 22,382 cycles a block when the fill went, about 11 [1, 21] a line. Each region is then: lines x (order factor x its absent share relative to the refill's x (net + fill) - fill). Because regions are scaled by relative absence, the replay's missing half does not enter directly.",
+    "PRICE OF LINES WRITTEN IN SEQUENCE, i9 upper bound: in the contended first-touch rows (ten workers, paced), copying into populated pages costs about 17 to 21 cycles a line more than into pages the kernel has just cleared, and about 10 at one worker (OBSERVED, at an ASSUMED 4.9 GHz). That is a dense burst. In the decoder these regions take one new line every 150 to 260 cycles (derived from the trace's positions and an ASSUMED plan time), so the prefetcher should hide most of it. I used an order factor of 0 to 0.4 (ASSUMED).",
+    "LINK TAIL: 4,257 lines a block (COUNTED, trace of 58 full blocks). Absent: 0.59 to 0.68 random, 0.71 LRU, 0.46 QLRU. Order is not random: 87% of first stores follow the line next to them, in runs of about eight lines, one run after another. Extent exact at wiring's call (the end of the node arena to m), over-claim 0, one call. Claiming it alone removes 2,514 DRAM reads (SIMULATED). The fill is larger than L2, so 4,145 of its stores then hit L3, and roughly 1,800 other lines are pushed from L2 to L3. Ceiling: wiring's whole excess on this route is about 147,000 cycles a block, 2.8 ms (derived from i9 stage counters at an older pin). Centre about +0.35 ms.",
+    "PAGE TAPE NOT ALREADY FILLED: about 2,100 reserved lines a block on average (COUNTED: 259.06 MB reserved less what is refilled), on the 41 to 48% of tape bytes record() does not refill. Absent 0.42 to 0.63. Truly scattered: 96 lanes, 15% next-line. Extent known before the chase (max_pages x 512 bytes), over-claim 9 to 17%. It is one fill in a file that already forbids unsafe code. About +0.2 ms (0.05 to 0.45), the best supported row because it is the same region the i9 measured.",
+    "RANK-QUEUE CHUNKS: 3,660 lines written, 5,475 claimed if each 2 KiB chunk is filled when taken (over-claim 1,815 lines, 50%). Absent 0.60 to 0.66. About 200 interleaved streams; 3% of first stores are next-line. The extent of a chunk is known, its use is not. Each fill is exactly 2 KiB, at glibc's threshold. About +0.4 ms (-0.4 to +1.35), and the sign rests on an ASSUMED order factor of 0.2 to 1.",
+    "REGIONS WRITTEN IN SEQUENCE, each negative at centre. Lines a block / absent, random file order: link head (header and node arena) 2,923 / 0.47; word tape 2,316 / 0.74; decoder tables and bands 2,282 / 0.56; symbols 1,651 / 0.69; dictionary 1,008 / 0.80; strips 688 / 0.51. Word tape, symbols, strips and dictionary have no known extent before the first store, so they need 4 KiB steps (over-claim 2 to 11%). Centres: head -0.28, tables -0.19, words -0.15, symbols -0.11, dictionary -0.07, strips -0.06; together -0.86 (-1.8 to +0.05). They buy traffic, not time.",
+    "ALL TOGETHER removes 11,423 reads a block (random), 12,220 (LRU), 10,265 (QLRU), about two thirds or more of the simulated refetching (SIMULATED), for about 22,400 filled lines. At 4 to 12 cycles each that costs 1.7 to 5.1 ms before any saving.",
+    "WITH THE STAGE POOLS: the pools already keep most of these lines. The tail's absent share falls to 0.39 random, 0.23 LRU, 0.18 QLRU; queues to 0.32, 0.19, 0.17. Tail and tape claims then remove 1,496, 855 and 1,354 reads instead of 3,363, 3,622 and 2,195 (file order). Priced: tail about 0 to -0.1, tape +0.1, everything -1.3. Claims do not reduce write-backs: they change them by -1,033 to +1,213 lines a block for tail and tape, and +643 to +3,038 for everything. The pools remove about 3,000 to 4,700 (BORROWED, proto rows). If the pools go in, only the tape claim is worth keeping.",
+    "CONFOUND THAT LOWERS THE PRICE: A2 read 0.6 M more lines than it stopped zeroing, and it also gave the tape its own allocation. If the wall loss is shared in proportion to lines read, the net falls from 13.1 to about 10.2 cycles a line, and tail plus tape from +0.72 to about +0.53. The L2 displacement by the tail fill takes up to another 0.2. The centre of +0.5 is my judgement after both; the model before them gives 0.05, 0.72 and 1.63 at 5, 50 and 95%.",
+    "ADVERSE CASES. Lines already resident: pure cost, -0.6 to -1.3 ms for tail and tape, -2.3 to -4.6 for all. One worker: 0.05 of the tail is absent (SIMULATED), so about -0.9. Four workers: 0.28 of the tail absent, 1,390 fewer reads, -0.5 (-0.85 to -0.2). Eight: 0.60 absent, 3,031 fewer, +0.4 (-0.2 to +1.0). whole_output_workers takes the direct route on the i9 only with at least ten threads asked, so the four and eight rows apply to a chip with that many cores or to a claim placed in shared wiring code. It should be confined to the direct route.",
+    "SMALL BLOCKS, TEXT, RANDOM DATA (not simulated: the traces are Wikidata). The page-tape path is taken only from 65,536 bytes up, so short blocks cost nothing if the claim sits there; fills under 2 KiB go through ordinary stores and must be gated out. On the i9, removing today's fill was unresolved on text (-0.09 +/- 1.06 ms), random (-0.43 +/- 1.31) and x1 (-0.05 +/- 0.37) (OBSERVED), so these inputs neither confirm nor contradict the price. A tail of 9,497 lines (BORROWED, ClaimDead's held-out shape) would be worth about +1.5 ms per 932 full blocks if as absent as x4's, at the same assumptions. Random data was not priced.",
+    "WHAT WOULD DECIDE IT: one i9 arm with two fills, the tail before wiring and the tape reserve on every block, on the pinned source without pools. The replay predicts 2,195 to 3,622 fewer reads a block (0.13 to 0.22 GB a call; more if it again under-counts) and the price says -0.2 to +1.5 ms. The read drop is far outside the traffic run's noise (about +/- 0.02 GB); a 0.5 ms wall effect is only just resolvable at 96 pairs (+/- 0.32). Before that, check that filling a u32 slice with zero compiles to memset.",
+    "Limits. No prefetcher, no DRAM timing and no measured cost of a fill of absent lines. Random-victim base rows use 120 blocks in file order; shuffles, LRU, QLRU, worker counts and pools use 70, and rows of different length should not be compared with each other. Everything was one replay code, a copy of stage3.c that reproduces its shipped row exactly (15,872). Pools were run in file order only, and the tail alone was claimed only under random victims. Files: SCRATCH/wave4/price/claimf.c, mkclaims.py, mc2.py, tab.py, r.b, r.c."
+   ],
+   "numbers": [
+    {
+     "name": "tail + tape claims, no pools, ten workers, x4 call",
+     "low": -0.2,
+     "mid": 0.5,
+     "high": 1.5,
+     "unit": "ms saved",
+     "basis": "i9 net price OBSERVED x SIMULATED relative absence x ASSUMED order factor and fill cost; model 0.05/0.72/1.63, then lowered by judgement for A2's extra reads and L2 displacement"
+    },
+    {
+     "name": "link tail alone, no pools",
+     "low": -0.2,
+     "mid": 0.35,
+     "high": 1.2,
+     "unit": "ms saved",
+     "basis": "same; model -0.08/0.47/1.27 before the two reductions; ceiling 2.8 ms from i9 stage counters at an older pin"
+    },
+    {
+     "name": "page tape where not already refilled, no pools",
+     "low": 0.05,
+     "mid": 0.2,
+     "high": 0.45,
+     "unit": "ms saved",
+     "basis": "same region the i9 measured; about 2,100 lines a block COUNTED"
+    },
+    {
+     "name": "rank-queue chunks, no pools",
+     "low": -0.4,
+     "mid": 0.4,
+     "high": 1.35,
+     "unit": "ms saved",
+     "basis": "SIMULATED absence, order factor 0.2 to 1 ASSUMED; sign not established"
+    },
+    {
+     "name": "six sequential regions together, no pools",
+     "low": -1.8,
+     "mid": -0.86,
+     "high": 0.05,
+     "unit": "ms saved",
+     "basis": "order factor 0 to 0.4 ASSUMED, bounded above by i9 contended first-touch rows"
+    },
+    {
+     "name": "every region claimed, no pools",
+     "low": -1.5,
+     "mid": 0.1,
+     "high": 2.1,
+     "unit": "ms saved",
+     "basis": "sum of the rows; model -1.39/0.28/2.19, lowered by judgement"
+    },
+    {
+     "name": "tail + tape claims added to the stage pools",
+     "low": -0.5,
+     "mid": 0,
+     "high": 0.5,
+     "unit": "ms saved",
+     "basis": "model -0.38/0.08/0.65, lowered by judgement; SIMULATED absence with pools, three policies, file order"
+    },
+    {
+     "name": "every region claimed, added to the stage pools",
+     "low": -2.6,
+     "mid": -1.3,
+     "high": 0,
+     "unit": "ms saved",
+     "basis": "model -2.49/-1.21/0.11, lowered by judgement"
+    },
+    {
+     "name": "tail + tape, eight workers on the direct route",
+     "low": -0.2,
+     "mid": 0.4,
+     "high": 1,
+     "unit": "ms saved",
+     "basis": "SIMULATED, random victims, one order; line price scaled by 0.9 ASSUMED; the i9 does not take this route at eight threads"
+    },
+    {
+     "name": "tail + tape, four workers on the direct route",
+     "low": -0.85,
+     "mid": -0.5,
+     "high": -0.2,
+     "unit": "ms saved",
+     "basis": "SIMULATED, random victims, one order; line price scaled by 0.65 ASSUMED"
+    },
+    {
+     "name": "tail + tape, every line already resident",
+     "low": -1.3,
+     "mid": -0.96,
+     "high": -0.63,
+     "unit": "ms saved",
+     "basis": "6,300 lines at the ASSUMED fill cost"
+    },
+    {
+     "name": "every region, every line already resident",
+     "low": -4.6,
+     "mid": -3.4,
+     "high": -2.3,
+     "unit": "ms saved",
+     "basis": "22,400 lines at the ASSUMED fill cost"
+    },
+    {
+     "name": "A2 less base, reads, replay",
+     "low": 534,
+     "mid": 1627,
+     "high": 1906,
+     "unit": "lines a block",
+     "basis": "SIMULATED; mid is random victims in file order, range over three policies and two shuffles"
+    },
+    {
+     "name": "A2 less base, reads, i9",
+     "low": 2581,
+     "mid": 2886,
+     "high": 3190,
+     "unit": "lines a block",
+     "basis": "OBSERVED, 24 pairs, memory controller"
+    },
+    {
+     "name": "reads removed by tail + tape claims, no pools",
+     "low": 2195,
+     "mid": 3363,
+     "high": 3622,
+     "unit": "lines a block",
+     "basis": "SIMULATED: random 3,363 / 3,491 / 2,797, LRU 3,622, QLRU 2,195"
+    },
+    {
+     "name": "reads removed by tail + tape claims, with pools",
+     "low": 855,
+     "mid": 1354,
+     "high": 1496,
+     "unit": "lines a block",
+     "basis": "SIMULATED, file order: LRU, QLRU, random"
+    },
+    {
+     "name": "reads removed by claiming everything, no pools",
+     "low": 10265,
+     "mid": 11423,
+     "high": 12220,
+     "unit": "lines a block",
+     "basis": "SIMULATED, file order: QLRU, random, LRU"
+    },
+    {
+     "name": "cost of the fill",
+     "low": 4,
+     "mid": 8,
+     "high": 12,
+     "unit": "core cycles a line",
+     "basis": "ASSUMED; consistent with i9 store-buffer stalls, 11 [1, 21] a line when the fill was removed"
+    }
+   ],
+   "errors_in_record": [
+    "TRAFFIC.md divides by two different line counts. Its 22 [12, 32] stall cycles are per extra line read (58 M over 2.69 M). Its 6 to 21 are per line no longer zeroed (over 2.09 M). On one base, the zeroed line, the stall is 28 [15, 40]; per extra line read, the wall net is about 10 [4, 16].",
+    "TRAFFIC.md says the replay would show no change in reads once the fill is a claim only by argument. Run, it shows +534 to +1,906 lines a block, 18 to 66% of the i9's +2,886. So the replay still misses S4's size, and the note should say so before any count from it is used in absolute terms.",
+    "replay/README.md, 'Netting hosted links, and after A2': 'A2 removes stores, not lines: a tape that is zeroed and then written brings in the same lines' is wrong if the inference holds, and the sentence still stands there uncorrected.",
+    "ClaimDead (feed-feed-scratch-residency.md) calls the link tail's first stores random at band granularity. In the trace 87% of them follow the neighbouring line, in runs of about eight, so part of the miss can be covered by the prefetcher. Its 7.5 ns a tail line is an upper attribution, not a measurement of these stores.",
+    "ClaimDead charges the tape claim against 186 of 233 blocks already refilled, a VM count. At ten workers #4104's census gives 52 to 59% of reserved tape bytes refilled, so more tape is left to claim than CD1 and CD2 assumed.",
+    "PREDICTIONS R4 and R5, and any four- or eight-worker replay row, describe a route the i9 does not take below ten threads (whole_output_workers in src/parallel.rs). TRAFFIC.md marks R4 and R5 void; proto/README.md's eight- and four-worker savings carry no such note."
+   ]
+  },
+  {
+   "lens": "build",
+   "verdict": "BUILT, exact on everything tried, not timed. The smallest safe claim is two fills in two files (LT): the link table above the arena just before wiring, and the page tape at every capture. It is safe Rust, with no new unsafe and no libc or CPU assumption for correctness. On x4 it takes about 5,900 to 6,265 more lines a full block by fill (COUNTED). Predicted effect on the x4 call: -0.3 to -1.8 ms, centre -0.9. That is OBSERVED A2 milliseconds scaled by SIMULATED line counts, and it holds only if A2's loss really was the missing fill. This is not a route to 83.88 ms. About 72 i9 calls (roughly 4 minutes) would settle the premise, and about 430 more (roughly 23 minutes) the time. No branch I read plans it. The tape half touches the same lines as open PR #4109 and does the opposite; the link half touches the same lines as claude/project-thread-g7dgwk.",
+   "findings": [
+    "PATCH: SCRATCH/wave4/build/claim-LT.patch (sha256 6abb2670...), split for arms into claim-L.patch and claim-T.patch in the same folder. Each applies alone or together to 29ce1ebc.",
+    "L, src/open.rs, construct_ranks, between its last `return None` and wire_fwd_edges: `if self.rle_meta.enabled { let arena = 5*ns + 4*(stats.open_nodes+1); self.edges[arena.min(m)..m].fill(0) }`. The guard limits it to decode_parallel's deferred route: only try_program and try_program_ranks set the flag, so the settled reader route is untouched. The 4 of 932 x4 blocks that the front declines get no link fill.",
+    "T, src/open/out_tail_tour/program.rs, record: if the buffer is too short, clear, reserve and resize to full length; otherwise fill the last `bytes` bytes. The clear matters. Shipped code fills only [old length, bytes), and COUNTED 166 to 184 x4 blocks a run had a short buffer already over a quarter of the needed length, so part of their tape was never claimed.",
+    "L IS DEAD ON EVERY PATH (source). The strips, image order and arena in `edges` are last read inside induced_rank_edges, which has returned. Bands, queues, spelling and symbols are other buffers. The bands partition [0,m), so wiring stores every row, and its AA test reads only the band just stored. edited_length and the chase run after wiring. A refused capture never reads `edges`: plan() rebuilds from b.syms through front_compact, or from s.runs. The fill cannot be out of range, because edges was resized to at least max(5ns+4*nodes_most, m). A wrong start would cost speed only. Zero is also an in-range link target.",
+    "T IS DEAD ON EVERY PATH (source). Pages are numbered from the end of the buffer, so all of them lie in [len-512*max_pages, len). The chase stores each code before finish reads it, and finish reads only the stored count of each last page. The old content belongs to a finished block, since a buffer returns to the free list only after finish. A chase that refuses leaves pages over stale bytes today too, and the fallback overwrites buf.pre. The buffer length after record is the same as shipped, so page_start and the swap with s.ll do not change. No fill touches the refusal insurance: symbols, queues, s.runs and the strip list.",
+    "SMALL BLOCKS AND EDITS: blocks under 65,536 rows never reach either fill, except that a small block which passes the front's own admission gets the L fill, which is equally dead. RLE1 dictionary edits change link codes after wiring and before the chase, so neither fill sees them. A retry repeats construction and its fills. Extra cost of a hostile block is at most 4m bytes of links and one tape extent per attempt.",
+    "EXACTNESS, COUNTED on this VM: final LT equals shipped on wikidata x1 at 1, 4 and 10 workers, x4 at 10 (3 runs), text, random and records. The build before the last change to L's start also matched on 16 further valid files at 1 and 5 workers (two of those files repeat the corpora above).",
+    "POISON BUILD, COUNTED: all of `edges` set to 0xA5A5A5A5 before the strips are copied and again before wiring, and the whole tape buffer set to 0xA5 before the chase. Same outputs on the same files. REFUSE BUILD, COUNTED: the poison build with every capture refused after both fills and the chase. Same output on x1 at 1 and 10 workers, x4 and text.",
+    "DAMAGED INPUTS, COUNTED: 300 for the final LT and 340 for the earlier form, from Wikidata, text and mixed files at 1, 4 and 10 workers. Shipped, LT and poison gave the same bytes or the same error on all. Only 3 of the 640 decoded successfully, so this mostly tests error paths.",
+    "TESTS on final LT: 351 passed, 0 failed, 7 ignored. The ignored x4 test, which also bypasses every capture, passes with 932 programs accepted.",
+    "BYTES FILLED, x4, ten workers, COUNTED. L: 246.2 MB over 928 blocks, 4,128 lines a full block, with no over-fill. T: extent 259.1 MB, 4,343 lines a block. Shipped already fills 131.6 to 153.6 MB of it depending on schedule (#4104's census is 153.6), so T adds 105 to 127 MB, 1,768 to 2,137 lines a block. An interposed memset counter agrees: fills of 32 to 800 KB rise from 152.7 to 515.2 MB. The compiler does not remove the fills.",
+    "OVER-FILL, COUNTED: 16.9% of the tape extent is never stored by the chase (unused pages and unused page tails). T therefore adds about 18 to 22 MB of writes to memory. This matches the i9: A2 should have saved 22.6 MB of writes this way and read -21.1 [-27.5, -14.7].",
+    "FAULTS beyond the output, x4, 4 vCPU VM, COUNTED: 15,738 to 15,976 with LT against 15,716 to 16,057 shipped. x1: 13,114 to 13,137 against 13,050 to 13,125. No difference beyond run-to-run noise.",
+    "OTHER REGIONS WITH AN EXACT EXTENT, not in the patch. Image order plus arena, edges[3ns..17ns+12): at most 169 MB on x4, about 139 MB used. It is dead and one more line would fill it, but it is written mostly in sequence, where the price of a line is unknown, and CD2's check priced it negative. Symbol bitmaps: about 26 KB a block, two raw-store buffers, too small. Strip copy into edges[..3ns]: already a 39 KB memcpy, which glibc probably sends to rep movsb (ASSUMED).",
+    "EXTENT NOT KNOWN BEFORE THE FIRST STORE: symbols (only the 900,100 cap), strip list, word tape, bands, spelling, slots. Rank queues are known only chunk by chunk, and a chunk is exactly 2,048 bytes. glibc 2.39's memset takes rep stosb only ABOVE 2,048 (`ja` in the disassembly, tunable 0x800), so a one-chunk fill would use ordinary stores and claim nothing. Two chunks at a time would be needed.",
+    "PREDICTION. SIMULATED by the sibling price lens (random victims, file order, one run, not checked by me): scratch lines from DRAM a block are 17,814 shipped, 15,300 with L, 14,451 with L and T, 19,441 with A2. Scaling A2's OBSERVED +0.56 [0.24, 0.88] ms by A2's simulated 1,627 lines gives LT -1.16 [-1.82, -0.50]; scaling by A2's observed 2,886 lines gives -0.65 [-1.03, -0.28]. The same scaling gives L -0.49 to -0.87 and T -0.16 to -0.29.",
+    "RISK AT FEW WORKERS: when the scratch stays in cache the fills are pure cost. ASSUMED at the VM's warm 45 GB/s (BORROWED), they cost about 8 core-ms on x4, or about 2 ms of wall at four workers. The code cannot tell and has no gate, so the reading needs a four-thread guard. Text and random files take neither fill (COUNTED 0 of each).",
+    "I9 READING, STAGE A, premise, about 72 calls and 4 minutes at #4104's 3.25 s a call. x4, ten threads. Memory-controller reads and writes for base, L and LT, 12 rounds each. Then its rfo, llc and stall groups for base and LT, 6 rounds each. Reuse #4104's probe, 2 s pause, pre-spin and hashes. Predicted LT less base: reads -201 MB (range -120 to -230), writes +10 to +30 MB, L2 ownership misses up by at most 5.5 to 5.8 M, last-level misses down by about 2 to 4 M, memory stall down. STOP unless the 95% interval of the read change lies wholly below -100 MB. With #4104's paired spread of 43 MB, 12 rounds give +/-27 MB.",
+    "I9 READING, STAGE B, only if A passes, about 432 calls and 23 minutes. Base, L and LT for 96 rounds, default build; base and LT for 48 rounds with branches kept inside 32-byte lines; base and LT for 24 rounds at four threads. ADVANCE only if LT's x4 interval lies wholly below 0 with a point at or below -0.5 ms, the second layout points the same way, and four threads are not wholly above +1%. Otherwise STOP. If L passes and LT less L does not, keep L alone.",
+    "POWER from #4104's OBSERVED paired spread (1.57 ms default, 2.02 the other layout): 96 pairs give +/-0.32 ms, and resolve a true 0.5 ms 87% of the time and 0.7 ms 99%. T alone, at 0.2 to 0.3, cannot be resolved at 96 pairs (45% or less), so it is not timed separately.",
+    "WHO HOLDS THE FILES (live leases and refs as fetched about 20:12 UTC, 26 December). No live lease names a file under src/. Unmerged edits on the same lines: PR #4109, claude/project-thread-hyszx5, session f2229a419425, moves the tape out of the buffer and removes the fill T extends (lease to 27 December 02:26 UTC). claude/project-thread-g7dgwk, session e71bf22b808d, edits construct_ranks just before the wiring (lease to 27 December 16:32 UTC). research/direct-multicore-scaling edits other parts of program.rs. L also lands near the stage-pool patch.",
+    "DO THEY PLAN IT? No record found. #4104's branch had not moved since 18:24 UTC, before its run finished, and its prediction file, ledger and README do not propose claiming lines or a fill at every capture. #3936's lease was released; its registered next step is flushing finished output plus three overlays, arms R and O1 to O3, not a fill. ClaimDead's session closed on 24 December. A session may have an unpushed plan.",
+    "NOT DONE: no i9 count or time, no Miri, no 32-byte-aligned build, no independent reading of the patch, no new unit test (the poison build was a separate copy), no build on top of the stage pools. Pools and claims attack partly the same lines, so do not add their gains."
+   ],
+   "numbers": [
+    {
+     "name": "L: link-table lines newly filled, a full block, x4",
+     "low": 4128,
+     "mid": 4128,
+     "high": 4128,
+     "unit": "lines/block",
+     "basis": "COUNTED, 246.2 MB over 928 blocks"
+    },
+    {
+     "name": "T: page-tape lines newly filled beyond shipped, a full block, x4",
+     "low": 1768,
+     "mid": 1890,
+     "high": 2137,
+     "unit": "lines/block",
+     "basis": "COUNTED; range is the shipped fill's variation between runs, 131.6 to 153.6 MB"
+    },
+    {
+     "name": "Tape extent never stored by the chase",
+     "low": 16.9,
+     "mid": 16.9,
+     "high": 16.9,
+     "unit": "% of extent",
+     "basis": "COUNTED on x4"
+    },
+    {
+     "name": "LT less shipped, x4 wall, ten workers",
+     "low": -1.8,
+     "mid": -0.9,
+     "high": -0.3,
+     "unit": "ms",
+     "basis": "OBSERVED A2 wall 0.56 [0.24, 0.88] scaled by SIMULATED and OBSERVED line counts; ASSUMES A2's loss is the missing fill"
+    },
+    {
+     "name": "L alone, x4 wall",
+     "low": -1.4,
+     "mid": -0.7,
+     "high": -0.2,
+     "unit": "ms",
+     "basis": "same scaling, 2,514 SIMULATED lines a block"
+    },
+    {
+     "name": "T alone, x4 wall",
+     "low": -0.46,
+     "mid": -0.22,
+     "high": -0.07,
+     "unit": "ms",
+     "basis": "same scaling, 849 SIMULATED lines a block"
+    },
+    {
+     "name": "LT less shipped, memory reads, x4",
+     "low": -230,
+     "mid": -201,
+     "high": -120,
+     "unit": "MB",
+     "basis": "SIMULATED centre, 3,363 lines a block, sibling lens, random victims, file order; range ASSUMED"
+    },
+    {
+     "name": "LT less shipped, memory writes, x4",
+     "low": 10,
+     "mid": 20,
+     "high": 30,
+     "unit": "MB",
+     "basis": "COUNTED over-fill of 18 to 22 MB, range widened"
+    },
+    {
+     "name": "Faults beyond the output, LT less shipped, x4",
+     "low": -319,
+     "mid": 0,
+     "high": 260,
+     "unit": "faults/call",
+     "basis": "COUNTED, extremes of all runs of each arm, 4 vCPU VM"
+    },
+    {
+     "name": "Paired spread of x4 wall in #4104's rows",
+     "low": 1.57,
+     "mid": 1.57,
+     "high": 2.02,
+     "unit": "ms (standard deviation)",
+     "basis": "OBSERVED, 96 pairs in each layout"
+    },
+    {
+     "name": "Paired spread of x4 memory reads in #4104's rows",
+     "low": 43,
+     "mid": 43,
+     "high": 43,
+     "unit": "MB (standard deviation)",
+     "basis": "OBSERVED, 24 pairs"
+    },
+    {
+     "name": "i9 time, stage A then stage B",
+     "low": 4,
+     "mid": 27,
+     "high": 30,
+     "unit": "minutes",
+     "basis": "72 and 432 calls at #4104's own rate, about 1,200 calls in 65 minutes, plus builds; low end is a stop after A"
+    }
+   ],
+   "errors_in_record": [
+    "TRAFFIC.md says 0.6 M more lines were read than were zeroed. It counts every zeroed line as one the chase stores, but 16.9% of the tape extent is never stored (COUNTED on this source). Of A2's 2.09 M lines about 1.74 M are stored later, so the unexplained reads are about 0.95 M [0.67, 1.23]. More of A2's 0.56 ms may therefore belong to its other changes, and the 13-cycle centre is less secure than stated.",
+    "TRAFFIC.md does not use the write side, which supports the reading: A2's writes fell 21.1 MB [14.7, 27.5], and the over-fill it stopped is 22.6 MB.",
+    "proto/README.md says stage pools v2 'leaves every such fill in place'. True, but shipped fills are often partial: when a buffer is only a little short, just the difference is filled. COUNTED on 166 to 184 of 932 x4 blocks a run.",
+    "ClaimDead started its tail claim at the arena's real end. Its first check also required the fill after the growth resize in Kernel::finish; on the present route, construct_ranks, that resize happens before the arena is built, so the condition is met by placement.",
+    "ClaimDead CD2 priced claims on single 2,048-byte queue chunks. In glibc 2.39 a fill of exactly 2,048 bytes does not use rep stosb; the test is 'above', read from the disassembly here. The i9's libc version is not recorded in the three machine files I searched in #4104's bundle, so that rep stosb ran there is inferred from its Ubuntu-style 6.8 kernel.",
+    "bench/moonshot/README.md lists fast-string stores without a read as 'tested and kept, under 0.1 B/B'. That is an assumption inside a cache model, not a measurement of the premise, and gives no evidence either way."
+   ]
+  }
+ ],
+ "check": {
+  "verdicts": [
+   {
+    "claim": "A user-mode zero-fill on this i9 very probably takes absent lines without reading them (0.93)",
+    "verdict": "stands",
+    "reason": "It stands as an inference, not a measurement. I recomputed from counts.jsonl (OBSERVED): reads +172 MB [154, 190], 24/24 pairs; L2 ownership misses -2.09 M; x4 wall +0.59 ms [0.36, 0.82] over 240 pairs. If the fill read its lines, the replay with A2's own buffer gives about zero or fewer reads (SIMULATED). A2's memory and faults fell, so a larger footprint does not explain the rise. A caveat neither lens states: A2 stopped zeroing 2,241 lines a block and 16.9% of tape is never stored, so a no-read fill can explain at most about 1,860 lines, 111 MB. The i9 read 2,886. At least 43 MB, even at the interval's low end, has an unknown cause. I would say 0.85 to 0.9."
+   },
+   {
+    "claim": "Only part of A2's 0.56 ms belongs to the fill: 0 to 0.8, centre 0.4",
+    "verdict": "stands",
+    "reason": "The 111 MB ceiling above makes full credit unsafe. The split is ASSUMED. Any price that scales the whole 0.56 ms, as the build lens does, is an upper reading."
+   },
+   {
+    "claim": "A dead line read from DRAM costs about 24 cycles more than one in L3 (12 to 33), already net of the L3 hit",
+    "verdict": "weakened",
+    "reason": "The point about the L3 hit is right: A2 less base already compares a DRAM line with an L3 line. The centre is a little high. Route (b) converts CPU time to 38.3 M cycles, but the cycle counter in the same run reads +19.7 M [5.7, 33.7] over 24 pairs (OBSERVED, my pairing). That gives about 17 cycles by route (b). Routes (a) and (b) also share the fill-cost estimate, so they are not independent. Use about 20, range 10 to 33, for the 96-stream chase order only."
+   },
+   {
+    "claim": "The fill costs about 12 to 15 cycles a line",
+    "verdict": "weakened",
+    "reason": "The arithmetic reproduces: cycles outside memory stalls -31.4 M [-40.0, -22.8] over 2.09 M lines (OBSERVED). It rests on six pairs and on the chase's other cycles not changing. It is still the only i9 basis, and it is higher than the price lens's ASSUMED centre of 8."
+   },
+   {
+    "claim": "Running the unchanged binary with glibc's rep stosb threshold set very high is the cheapest clean test of the premise",
+    "verdict": "stands",
+    "reason": "On this VM's glibc 2.39 the tunable is accepted with no practical upper limit (checked with --list-tunables). It needs no rebuild and removes A2's confounds. It changes every fill above 2 KiB in the process, and the tape is most of those bytes. The i9's glibc version is not recorded, so log it and check the tunable there first."
+   },
+   {
+    "claim": "The stage pools should be repriced from 0.9 to about 1.2 ms because the L3 hit was subtracted twice",
+    "verdict": "weakened",
+    "reason": "The double subtraction is real. The upward move assumes the chase price transfers to symbols, words, strips and link lines, which are written mostly in sequence. About half the pools' saving is in such regions (SIMULATED). With their price discounted, and about 20 cycles for the rest, the centre stays near 0.8 to 0.9. With claims modelled, the pools still save 3,338 lines a block at N=180 under random victims (17,992 to 14,654, SIMULATED by me)."
+   },
+   {
+    "claim": "Claiming the link tail and the tape removes about 3,363 reads a block without pools",
+    "verdict": "stands",
+    "reason": "Rerun by me: 3,366 at N=180 in file order, and 3,624 in an order nobody had used (SHUF=3, N=60). The tail alone gives 2,598 and 3,032. All SIMULATED, random victims. QLRU, 2,195, was not rerun."
+   },
+   {
+    "claim": "With the stage pools, tail and tape claims remove only 855 to 1,496 reads a block",
+    "verdict": "weakened",
+    "reason": "The random row was run at N=70, before the replay settles. At N=180 the pools' base is 14,654 lines, not 11,963, and the claims remove 2,503 (SIMULATED by me). The two overlap in part: 3,338 for pools alone, 3,366 for claims alone, 5,841 for both, against 6,704 if they simply added. The price conclusion of about zero still holds, because the fill still costs about 6,000 lines."
+   },
+   {
+    "claim": "Price lens: tail plus tape claims save +0.5 ms, range -0.2 to +1.5",
+    "verdict": "weakened",
+    "reason": "The positive centre is not established. The model scales A2's net gain a filled line. A2 read 1.29 lines for each line filled, so the model credits link lines with more than one avoided read each, which A2's leftover may allow in chase order but a sequential run does not. Counting avoided reads and filled lines separately, with the inference lens's own prices (24 a read, 13 a fill), gives 3,363 x 24 - 6,018 x 13, about +0.05 ms. At 21.5 and 15 it is -0.34; at 24 and 8 it is +0.62."
+   },
+   {
+    "claim": "Build lens: LT saves 0.3 to 1.8 ms, centre 0.9",
+    "verdict": "refuted",
+    "reason": "It scales A2's milliseconds by lines read only. A2 avoided 1,627 (SIMULATED) or 2,886 (OBSERVED) reads for 2,241 filled lines; LT avoids 3,363 for about 6,018. The extra fill cost is left out. Solving A2 for the read price at a fill cost of 13 gives +0.82 ms with simulated reads and -0.19 with observed reads. That is before any discount for the tail's order, for A2's confounds, or for the 4,500 to 5,300 extra L3 hits a block that the replay shows."
+   },
+   {
+    "claim": "The link tail (L) is worth +0.35 to +0.7 ms",
+    "verdict": "refuted",
+    "reason": "The chase's price does not transfer. In the trace 88% of the tail's first stores go to the next line, in runs averaging about 12 lines (COUNTED by me, 58 blocks), so the prefetcher can cover part of the cost. The tail fill is 4,128 lines, 264 KB, larger than the 256 KiB L2, so its lines are found in L3 afterwards. At 24 and 13 cycles, with no order discount, L is +0.13 ms; with a discount of 0.75 it is about -0.16. The sign is unknown."
+   },
+   {
+    "claim": "The tape fill at every capture (T) is worth about +0.2 ms",
+    "verdict": "weakened",
+    "reason": "It is the right region and the right order, but it fills about 1,890 lines to avoid about 770 to 850 reads (SIMULATED). At 24 and 13 cycles that is about -0.1 ms; at 24 and 8 it is +0.1. It reaches +0.2 only if A2's unexplained extra reads also belong to unfilled tape. At 96 pairs the i9 cannot resolve it."
+   },
+   {
+    "claim": "Claiming regions written in sequence loses time",
+    "verdict": "stands",
+    "reason": "The six regions together come to -0.86 ms (-1.8 to +0.05). That is ASSUMED order factors over SIMULATED absence, but the direction holds at every fill cost at or above 8 cycles. The i9 bound reproduces: 31.7 less 11.9 cycles a line, paced, ten workers (OBSERVED), in dense bursts the decoder does not make."
+   },
+   {
+    "claim": "The filled ranges of LT are dead on every path",
+    "verdict": "stands",
+    "reason": "I read the source. L: induced_rank_edges has returned, the wiring takes `edges` only to write and its AA test reads only the band just stored, and both edited_length and the chase run later. The flag is set only around the two try_program calls. T: pages are numbered from the buffer's end, so all lie in the last `bytes` bytes. Poison and refuse builds matched. A later source change could break this without a test failing, since no unit test was added."
+   },
+   {
+    "claim": "LT is exact on everything tried",
+    "verdict": "stands",
+    "reason": "The logs show matching hashes on the valid files, 351 tests passed, and no differences on 640 damaged inputs. Only 3 of the 640 decoded, so they test error paths almost only. No Miri run and no independent reading beyond mine."
+   },
+   {
+    "claim": "At four workers or fewer, or with resident lines, the claim is a loss",
+    "verdict": "weakened",
+    "reason": "The direction stands, but the size is understated. At 13 cycles, LT's 5.6 M extra lines cost about 15 core-ms, not 8: about 1.5 ms of wall at ten workers and about 3.8 at four before any saving. On the i9 the direct route needs ten threads (whole_output_workers), so the four-thread arm there tests a route without the fills."
+   },
+   {
+    "claim": "No branch plans the claim; PR #4109 does the opposite on the same lines",
+    "verdict": "stands",
+    "reason": "ClaimDead is prior work for the idea and is closed. Commit 187956de74e on claude/project-thread-hyszx5 gives the tape its own buffer, in substance the A2 patch. The i9 rows read that change as 0.59 ms slower [0.36, 0.82] on x4. That is a decision input for #4109 whatever happens to claims."
+   },
+   {
+    "claim": "The two-stage i9 reading of about 500 calls is the right next step",
+    "verdict": "weakened",
+    "reason": "Stage A is sound: a fall of over 100 MB in reads is far outside the noise, +/-27 MB at 12 pairs. Stage B assumes a 0.9 ms effect. At a centre near zero it has little chance of advancing. Run the tunable test first, on the shipped binary, and read wall and reads together. It prices the existing fill without A2's confounds."
+   }
+  ],
+  "missed": [
+   "Net figures below are ms saved on the x4 call at ten workers, for LT without stage pools; negative is slower. They are my judgement around the two-part sum (avoided reads x price, less filled lines x fill cost). That sum runs from -0.3 to +1.1 before discounts. A rough random draw with the order, confound and L3 discounts gave -0.85, -0.32 and +0.36 at 5, 50 and 95% (ASSUMED distributions).",
+   "The main error common to the price and build lenses: the cost of the fill was not carried at the i9's own 12 to 15 cycles a line. LT fills about 1.8 lines for each read it avoids; A2's fill had 0.8 to 1.4.",
+   "A2 less base cannot be fully explained by a no-read fill even in principle: the ceiling is 111 MB against 172 read. Until the leftover is explained, the price of a line has an unknown bias upwards.",
+   "The cycle counter (+19.7 M, 24 pairs) and CPU time (+38.3 M cycles equivalent, 240 pairs) disagree by a factor of two, though their intervals overlap. No lens reported it.",
+   "Replay rows under random victims depend on run length. The pools' shipped-fill row is 13,649 lines at N=60, 16,136 at N=120 and 16,449 at N=180. The price lens's N=70 rows for shuffles, worker counts, LRU, QLRU and pools should be rerun at N=180 before use in absolute terms.",
+   "The useful result here is a price for not removing the existing fill. It argues against #4109's tape change on x4, and the stage pools should keep today's fill.",
+   "Nobody has measured the cost of a user-mode fill of absent lines with ten busy workers. That one number decides the sign of every claim, and the tunable test plus a fill-only probe would give it.",
+   "Not checked by me: the QLRU and LRU claim rows, the lease table, Intel's manual, the 1.0 to 1.5 ms figure for the text-like tail, and any i9 behaviour of a 264 KB fill."
+  ],
+  "net_ms_low": -0.8,
+  "net_ms_mid": 0,
+  "net_ms_high": 0.8
+ },
+ "decide": {
+  "decision": "close",
+  "x4_ms": "Tail plus tape claim (patch LT), no stage pools, ten workers: -0.1 ms saved, range -0.9 to +0.8 (negative means slower). This is my judgement around a two-part sum: reads avoided x price of a read, less lines filled x cost of the fill.\n\n- **Price of a read:** fixed so that the sum returns A2's own loss, 0.59 ms [0.36, 0.82], 240 pairs (OBSERVED, recomputed by me; the pooling was not registered). At a fill cost of 13 cycles a line it is 20.8 cycles if divided by the reads the i9 saw, or 36.9 if divided by the replay's.\n- **Reads avoided:** 3,363 a block in file order, or 2,459 in a shuffled order I ran for longer (120 blocks). SIMULATED, random victims.\n- **Lines filled:** about 6,018 a full block. COUNTED.\n- **Fill cost:** 13 cycles, taken from i9 cycles outside load stalls. Derived from six OBSERVED pairs and weak.\n- **Result before any discount:** -0.16 to +0.87 ms in file order, -0.52 to +0.24 in the shuffled order.\n- **Discount:** the tail is written mostly in runs, so its line price should be lower than the chase's. At half price the file-order result is -0.66 to -0.01.\n- **Break-even:** at 24 cycles a read the fill must cost under about 13 cycles a line in file order, and under about 10 in the shuffled order, before that discount. The i9 rows put the fill at about 12 to 15.\n\nIt does not matter to the 83.88 ms goal, which needs about 43 ms.",
+  "regions": [
+   "LINK TAIL (4,128 lines a full block, COUNTED): not worth carrying. Claiming it alone avoids 2,514 reads in file order (sibling run) but only 1,204 in the shuffled order (mine, 120 blocks), while L3 hits rise by 4,527 and 7,511. All SIMULATED. The 264 KB fill is larger than the 256 KiB L2, so about 4,150 of its lines are found in L3 afterwards. Centre about -0.2 ms, range -0.7 to +0.7; sign unknown.",
+   "LINK TAIL, FILLED BAND BY BAND to avoid the L2 overflow: no better. Only 52% of tail lines lie in runs of 33 lines or more, which is what a fill above glibc's 2,048-byte threshold needs (COUNTED by me, 58 blocks). Those long runs are where the prefetcher should already help most (ASSUMED).",
+   "PAGE TAPE NOT ALREADY REFILLED (1,768 to 2,137 lines a block, COUNTED): the right region and the right order, but too small. It avoids 789 to 849 reads (SIMULATED). Worth 0.0 ms, range -0.2 to +0.25. 96 i9 pairs resolve +/-0.32 ms, so no reasonable run can see it.",
+   "RANK-QUEUE CHUNKS: no. About half of each claim is lines never written (COUNTED). A 2,048-byte fill does not reach rep stosb in the glibc 2.39 here, where the test is strictly above 2,048, so today's chunk size would claim nothing.",
+   "WORD TAPE, SYMBOLS, STRIPS, DICTIONARY, LINK HEAD, DECODER TABLES: no. They are written in sequence, and four of them have no known extent before the first store. The price lens gives -0.86 ms together, -1.8 to +0.05 (ASSUMED order factors on SIMULATED absence). I agree with the direction, not the digits.",
+   "TODAY'S FILL OF THE TAPE ON REFILL: keep it. Removing it cost 0.59 ms [0.36, 0.82] on x4 (OBSERVED, all of A2's changes together)."
+  ],
+  "with_pools": "Do not add the claim to the stage pools. Centre -0.3 ms, range -0.9 to +0.5 (judgement on the same two-part sum).\n\n- **Reads avoided on top of the pools:** 2,417 a block for tail plus tape and 973 for the tape alone (SIMULATED by me: random victims, one shuffled order, 120 blocks). The check's file-order run gave 2,503. The price lens's 855 to 1,496 came from shorter, 70-block runs.\n- **Why it still loses:** it must fill about 6,000 lines or more to avoid them. At 24 and 13 cycles that is about -0.4 ms before the discount for the tail's order.\n- **The overlap is partial, not total,** but pools and claims must not be added as milliseconds.\n- **The pools stand on their own i9 reading.** They should keep today's fill. With it treated as ordinary stores, the pools' replay reads 1,797 more lines a block (SIMULATED).\n- **Pool price:** the L3 hit was subtracted twice, but the chase's price does not transfer to regions written in sequence. I leave the centre at about 0.9 ms, 0.1 to 1.7.",
+  "inference_status": "The premise is probable, about 0.9 by my judgement, and is not a direct measurement.\n\n- **For it:** A2 less base reads +172 MB [154, 190] in 24 of 24 pairs, and L2 ownership misses -2.09 M [-2.33, -1.86] in six pairs (OBSERVED). If the fill read its lines, the replays put the change at about zero or below (SIMULATED by the inference lens). A no-read fill gives the right sign: +1,627 lines a block in file order and +1,418 in my shuffled run, against 2,886 on the i9.\n- **What it does not explain:** a no-read fill can account for at most about 111 MB of the 172, because 16.9% of the tape extent is never stored (COUNTED). The rest has no known cause, so part of A2's 0.59 ms may not belong to the fill.\n- **What follows:** the 24 December stop lost one of its reasons, the unmeasured premise. Its other reason, price, still holds, and that is why I close it.\n- **Exactness is not the obstacle.** LT's fills are dead on every path the build and check lenses read, and its outputs matched. I did not repeat that reading or those runs.",
+  "i9_reading": "ONE READING WOULD REOPEN IT: base against LT on x4, ten threads, 96 alternating pairs, with memory-controller reads and writes recorded. That is 192 calls, about 10 minutes at #4104's rate. I would not schedule it alone. It is worth adding as one arm only if an i9 run of the stage pools happens anyway.\n\n- **Reopen** if LT's wall interval lies wholly below zero with a point of -0.5 ms or better, and reads fall by more than 100 MB.\n- **Otherwise it stays closed.** Resolution is +/-0.32 ms at #4104's paired spread (OBSERVED). I put the chance of reopening near 10% (judgement).\n- **Expected reads:** down 0.15 to 0.20 GB (SIMULATED).\n- **No four-thread arm:** below ten threads the i9 does not take the route that contains the fills.\n\nTHE GLIBC TUNABLE TEST (rep stosb threshold set very high, unchanged binary) is a good and cheap test of the premise, but it does not price a claim. It moves the read into the fill, which sweeps in sequence with the prefetcher's help. It does not move the read into the chase's scattered stores. Expected: about 2,377 more lines a block, 0.14 GB (SIMULATED by me, one order). Run it only if someone needs the premise settled, and log the i9's glibc version first, because the bundle does not record it.",
+  "corrections_to_record": [
+   "ideas/FRONTIER.md: move 'Claim dead scratch with one fill' from open to closed. Reason: built and exact, priced at -0.9 to +0.8 ms, centre about -0.1. The premise is now probable; the price is what stops it. Reopens on the LT reading.",
+   "TRAFFIC.md: state the no-read fill as an inference at about 0.9, not as what 'the i9 says'. Add that it can explain at most about 111 MB of the +172 MB, since 16.9% of the tape extent is never stored (COUNTED). The unexplained lines are about 0.95 M [0.67, 1.23], not 0.6 M.",
+   "TRAFFIC.md: the 13-cycle and 22-cycle figures use different denominators, lines zeroed and last-level misses. Per zeroed line the pair is 13 and 28.",
+   "TRAFFIC.md: '12 to 32 cycles of stall' is a difference against a line already in L3, on loads. Store-buffer stall fell by 22.6 M cycles [0.2, 44.9]. It applies only to the chase's scattered order.",
+   "TRAFFIC.md: do not use the last-level-miss row as support for a fill that reads nothing. The inference lens found that this processor counts a no-read claim as a miss too.",
+   "TRAFFIC.md: the pooled x4 figure over all 240 pairs is +0.59 ms [0.36, 0.82] (OBSERVED, pooling not registered). The cycle counter and CPU time differ by about two times, +19.7 M against +38.3 M cycles, with overlapping intervals.",
+   "TRAFFIC.md: model/score_traffic.py does not read the count phase, so it does not reproduce the ownership-miss, last-level-miss, stall or instruction rows. Add a script that does.",
+   "TRAFFIC.md: glibc uses rep stosb strictly above 2,048 bytes, not from 2 KiB, and the i9's glibc version is not in the bundle.",
+   "proto/README.md and FRONTIER.md: 'less the L3 hit it becomes' subtracts the L3 hit twice. Remove it, but keep the centre near 0.9 ms, because about half of the pools' lines are written in sequence and should cost less.",
+   "replay/README.md: 'A2 removes stores, not lines' is contradicted by the i9's +172 MB.",
+   "Replay rows under random victims depend on run length. The tail-plus-tape saving in the first shuffled order is 3,491 lines at 70 blocks and 2,459 at 120. Do not quote 70-block rows as absolute counts.",
+   "Build lens: its centre of 0.9 ms saved scales A2's loss by reads only and leaves out the cost of filling about 6,018 lines instead of 2,241. Do not carry that number."
+  ],
+  "next": [
+   "Record the claim as closed with its reopening condition. Keep claim-LT.patch and its poison and refuse builds as the evidence; do not carry it as a candidate.",
+   "Take the stage pools to their own i9 reading without any claim, keeping today's tape fill.",
+   "If that run is approved, offer LT as one optional arm with the reopening rule fixed beforehand.",
+   "Pass on to the owners of #4109, through the normal shared record, that giving the tape its own buffer, in substance A2's change, read 0.59 ms [0.36, 0.82] slower on x4.",
+   "Correct TRAFFIC.md, FRONTIER.md, proto/README.md and replay/README.md as listed, before any later price is built on them.",
+   "Do not spend i9 time on the tape claim alone or on the regions written in sequence."
+  ]
+ }
+}

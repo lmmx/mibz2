@@ -1,0 +1,165 @@
+# o1
+t3/lru/file/v2             real return points for 97 blocks
+in 780 pages 16 | W 10 win 40 | scratch: DRAM 9443 L3 73475 | output: L2 14631 L3 40 DRAM 1 | other core 13 | written back 24155 | spelled elsewhere 33% | programs alive 14.2 mean 21 most, 23 made | plan 0.73 finish 0.55 ms, idle 0.0%, 0.128 ms a block
+    pages from start 10840
+    v2 units DRAM 1:354 2:1827 3:120 4:1946 5:0
+    returned 6.6 acq 4.8 made syms 10 queues 10 strips 10 links 10 heap 0 | flushed 0 dirty 0
+    own scratch  plan L3  13754 DRAM   3491 other     44 | finish L3    637 DRAM    114 other      0
+    links        plan L3  49884 DRAM   1946 other      7 | finish L3      0 DRAM      0 other      0
+    tape         plan L3   3709 DRAM   2751 other      0 | finish L3   3728 DRAM    183 other      0
+    dictionary   plan L3    105 DRAM    896 other      0 | finish L3   1588 DRAM     44 other      0
+    output       plan L3      0 DRAM      0 other      0 | finish L3     40 DRAM      1 other      5
+    input        plan L3      0 DRAM    780 other      0 | finish L3      0 DRAM      0 other      0
+    ll           plan L3      0 DRAM      0 other      0 | finish L3      0 DRAM      0 other      0
+    page list    plan L3     12 DRAM     17 other      0 | finish L3     57 DRAM      0 other      0
+t3/lru/file/v2F            real return points for 97 blocks
+in 784 pages 17 | W 10 win 40 | scratch: DRAM 9815 L3 73487 | output: L2 14672 L3 38 DRAM 1 | other core 12 | written back 24574 | spelled elsewhere 42% | programs alive 14.4 mean 23 most, 23 made | plan 0.73 finish 0.56 ms, idle 0.0%, 0.129 ms a block
+    pages from start 10928 | gets 4.8 locks 9.6 a block | made g1 10 g2 10 g3 10 g4 10 | DRAM by unit 1:308 2:1949 3:114 4:2065
+    own scratch  plan L3  13764 DRAM   3596 other     42 | finish L3    626 DRAM    119 other      0
+    links        plan L3  49978 DRAM   2065 other      6 | finish L3      0 DRAM      0 other      0
+    tape         plan L3   3622 DRAM   2863 other      0 | finish L3   3725 DRAM    195 other      0
+    dictionary   plan L3    102 DRAM    909 other      0 | finish L3   1600 DRAM     49 other      0
+    output       plan L3      0 DRAM      0 other      0 | finish L3     38 DRAM      1 other      6
+    input        plan L3      0 DRAM    784 other      0 | finish L3      0 DRAM      0 other      0
+    ll           plan L3      0 DRAM      0 other      0 | finish L3      0 DRAM      0 other      0
+    page list    plan L3     11 DRAM     19 other      0 | finish L3     60 DRAM      1 other      0
+t3/lru/file/bound          real return points for 97 blocks
+in 778 pages 8 | W 10 win 40 | scratch: DRAM 4401 L3 78563 | output: L2 14731 L3 40 DRAM 1 | other core 171 | written back 18896 | spelled elsewhere 34% | programs alive 14.2 mean 23 most, 23 made | plan 0.71 finish 0.56 ms, idle 0.0%, 0.126 ms a block
+    pages from start 5605 | gets 25.5 locks 51.1 a block | made g1 187 | DRAM by unit 1:168 2:890 3:68 4:916 6:560
+    own scratch  plan L3  15348 DRAM   1949 other    210 | finish L3    670 DRAM     78 other      0
+    links        plan L3  50699 DRAM    916 other     87 | finish L3      0 DRAM      0 other      0
+    tape         plan L3   6175 DRAM    446 other     81 | finish L3   3822 DRAM    114 other      1
+    dictionary   plan L3    148 DRAM    853 other      0 | finish L3   1625 DRAM     30 other      0
+    output       plan L3      0 DRAM      0 other      0 | finish L3     40 DRAM      1 other      2
+    input        plan L3      0 DRAM    778 other      0 | finish L3      0 DRAM      0 other      0
+    ll           plan L3      0 DRAM      0 other      0 | finish L3      0 DRAM      0 other      0
+    page list    plan L3     14 DRAM     16 other      0 | finish L3     61 DRAM      0 other      0
+# o2
+t0/lru/file/ship           in 757 pages 16 | W 10 win 40 | scratch: DRAM 15872 L3 66006 | output: L2 14889 L3 38 DRAM 1 | other core 6 | written back 30651 | spelled elsewhere 50% | programs alive 14.4 mean 26 most, 29 made | plan 0.73 finish 0.56 ms, idle 0.0%, 0.129 ms a block
+    pages from start 11549
+t3/lru/file/tape-whole     real return points for 97 blocks
+in 777 pages 12 | W 10 win 40 | scratch: DRAM 10062 L3 72849 | output: L2 14668 L3 37 DRAM 1 | other core 11 | written back 24522 | spelled elsewhere 26% | programs alive 14.1 mean 21 most, 23 made | plan 0.72 finish 0.56 ms, idle 0.0%, 0.128 ms a block
+    pages from start 9315 | gets 6.6 locks 13.2 a block | made g1 10 g2 10 g3 10 g4 10 g5 19 | DRAM by unit 1:444 2:2195 3:140 4:2204 6:2798
+t3/lru/file/bytes          real return points for 97 blocks
+in 782 pages 19 | W 10 win 40 | scratch: DRAM 10618 L3 72732 | output: L2 14734 L3 39 DRAM 0 | other core 114 | written back 25530 | spelled elsewhere 52% | programs alive 14.9 mean 28 most, 28 made | plan 0.74 finish 0.56 ms, idle 0.0%, 0.130 ms a block
+    pages from start 10182 | gets 6.7 locks 13.4 a block | made g1 32 g2 20 | DRAM by unit 1:511 2:3809 3:133 4:2608 6:1256
+t3/lru/file/qtape          real return points for 97 blocks
+in 781 pages 14 | W 10 win 40 | scratch: DRAM 10073 L3 72971 | output: L2 14821 L3 40 DRAM 1 | other core 134 | written back 24821 | spelled elsewhere 53% | programs alive 14.7 mean 27 most, 27 made | plan 0.73 finish 0.56 ms, idle 0.0%, 0.129 ms a block
+    pages from start 9474 | gets 6.6 locks 13.3 a block | made g1 10 g2 25 g3 20 | DRAM by unit 1:393 2:3533 3:102 4:2658 6:1150
+t3/lru/file/tape512        real return points for 97 blocks
+in 782 pages 10 | W 10 win 40 | scratch: DRAM 7407 L3 75680 | output: L2 14711 L3 40 DRAM 1 | other core 12 | written back 21935 | spelled elsewhere 37% | programs alive 14.3 mean 22 most, 25 made | plan 0.71 finish 0.56 ms, idle 0.0%, 0.127 ms a block
+    pages from start 8166 | gets 539.9 locks 32.8 a block | made g1 10 g2 10 g3 10 g4 10 g5 7377 | DRAM by unit 1:289 2:1985 3:101 4:1875 6:996
+# o3
+t3/lru/file/t512-q2k       real return points for 97 blocks
+in 763 pages 10 | W 10 win 40 | scratch: DRAM 7545 L3 74444 | output: L2 14657 L3 40 DRAM 1 | other core 21 | written back 21950 | spelled elsewhere 30% | programs alive 14.1 mean 26 most, 27 made | plan 0.70 finish 0.56 ms, idle 0.0%, 0.126 ms a block
+    pages from start 7706 | gets 771.0 locks 69.2 a block | made g1 10 g2 2258 g3 10 g4 10 g5 8461 | DRAM by unit 1:430 2:1588 3:128 4:2213 6:1075
+t3/lru/file/tord2k-q2k-shared real return points for 97 blocks
+in 775 pages 8 | W 10 win 40 | scratch: DRAM 5156 L3 77346 | output: L2 14665 L3 39 DRAM 1 | other core 80 | written back 19550 | spelled elsewhere 30% | programs alive 14.0 mean 21 most, 25 made | plan 0.70 finish 0.55 ms, idle 0.0%, 0.126 ms a block
+    pages from start 6580 | gets 379.7 locks 55.7 a block | made g1 10 g2 2415 g3 10 g4 10 | DRAM by unit 1:332 2:623 3:101 4:1706 6:460
+t3/lru/file/allbytes2k     real return points for 97 blocks
+in 780 pages 7 | W 10 win 40 | scratch: DRAM 4960 L3 76866 | output: L2 14665 L3 39 DRAM 1 | other core 71 | written back 19339 | spelled elsewhere 36% | programs alive 14.3 mean 24 most, 25 made | plan 0.70 finish 0.55 ms, idle 0.0%, 0.125 ms a block
+    pages from start 6162 | gets 429.7 locks 52.8 a block | made g2 2507 g3 10 g4 10 | DRAM by unit 1:106 2:588 3:122 4:1874 6:364
+t3/lru/file/t512-heap-dict real return points for 97 blocks
+in 781 pages 9 | W 10 win 40 | scratch: DRAM 7548 L3 75658 | output: L2 14723 L3 41 DRAM 1 | other core 14 | written back 22013 | spelled elsewhere 33% | programs alive 14.2 mean 22 most, 25 made | plan 0.71 finish 0.56 ms, idle 0.0%, 0.127 ms a block
+    pages from start 7646 | gets 540.9 locks 34.9 a block | made g1 10 g2 10 g3 10 g4 10 g5 7545 g7 15 | DRAM by unit 1:447 2:2120 3:124 4:2136 5:0 6:1069 7:378
+t3/lru/file/all            real return points for 97 blocks
+in 779 pages 7 | W 10 win 40 | scratch: DRAM 4295 L3 77309 | output: L2 14580 L3 41 DRAM 1 | other core 176 | written back 18622 | spelled elsewhere 43% | programs alive 14.3 mean 23 most, 27 made | plan 0.70 finish 0.55 ms, idle 0.0%, 0.125 ms a block
+    pages from start 6129 | gets 429.6 locks 54.9 a block | made g2 2602 g3 20 g7 17 | DRAM by unit 1:70 2:433 3:122 4:2030 5:0 6:396 7:287
+t3/lru/file/tord2k         real return points for 97 blocks
+in 780 pages 12 | W 10 win 40 | scratch: DRAM 7490 L3 75768 | output: L2 14666 L3 41 DRAM 0 | other core 21 | written back 22046 | spelled elsewhere 41% | programs alive 14.3 mean 23 most, 25 made | plan 0.72 finish 0.56 ms, idle 0.0%, 0.127 ms a block
+    pages from start 8078 | gets 140.4 locks 47.8 a block | made g1 10 g2 10 g3 10 g4 10 g5 2031 | DRAM by unit 1:306 2:1895 3:92 4:1990 6:1029
+# o5
+t3/lru/file/v2             real return points for 97 blocks
+in 784 pages 17 | W 10 win 40 | scratch: DRAM 9815 L3 73487 | output: L2 14672 L3 38 DRAM 1 | other core 12 | written back 24574 | spelled elsewhere 42% | programs alive 14.4 mean 23 most, 23 made | plan 0.73 finish 0.56 ms, idle 0.0%, 0.129 ms a block
+    pages from start 10928 | gets 4.8 locks 9.6 a block | made g1 10 g2 10 g3 10 g4 10 | DRAM by unit 1:308 2:1949 3:114 4:2065
+    pages by class, short then full: 321 0 38 0 0 0 5 8 | 1218 0 3669 969 0 0 0 38 | by unit 427 1744 447 2044 0 0 0
+t3/lru/file/arena          real return points for 97 blocks
+in 778 pages 10 | W 10 win 40 | scratch: DRAM 6488 L3 76635 | output: L2 14714 L3 38 DRAM 1 | other core 85 | written back 20962 | spelled elsewhere 43% | programs alive 14.4 mean 23 most, 25 made | plan 0.71 finish 0.56 ms, idle 0.0%, 0.127 ms a block
+    pages from start 6991 | gets 413.3 locks 63.7 a block | made g1 10 g2 3141 g3 10 g4 10 | DRAM by unit 1:383 2:972 3:130 4:2217 6:706
+    pages by class, short then full: 317 0 0 0 0 0 22 10 | 1222 0 0 992 0 0 0 39 | by unit 413 1506 365 2041 0 64 0
+t3/lru/file/arenaS         real return points for 97 blocks
+t3/qlru/file/v2            real return points for 97 blocks
+t3/qlru/file/arenaS        real return points for 97 blocks
+t3/qlru/file/arena         real return points for 97 blocks
+t3/random/file/arena       real return points for 97 blocks
+t3/random/file/v2          real return points for 97 blocks
+# o6
+t3/lru/file/arenaS         real return points for 97 blocks
+in 784 pages 7 | W 10 win 40 | scratch: DRAM 5323 L3 77436 | output: L2 14697 L3 40 DRAM 1 | other core 185 | written back 19731 | spelled elsewhere 39% | programs alive 14.2 mean 21 most, 27 made | plan 0.71 finish 0.56 ms, idle 0.0%, 0.127 ms a block
+    pages from start 6337 | gets 469.7 locks 60.5 a block | made g2 2878 g3 20 g7 17 | DRAM by unit 1:184 2:762 3:134 4:2383 6:514 7:294
+    pages by class, short then full: 312 0 0 0 0 0 17 11 | 1236 0 0 0 0 0 0 40 | by unit 235 1202 110 2564 0 1 609
+t3/random/file/arena       real return points for 97 blocks
+in 779 pages 9 | W 10 win 40 | scratch: DRAM 12088 L3 71018 | output: L2 14636 L3 28 DRAM 34 | other core 69 | written back 25077 | spelled elsewhere 38% | programs alive 14.3 mean 23 most, 25 made | plan 0.72 finish 0.56 ms, idle 0.0%, 0.128 ms a block
+    pages from start 6837 | gets 411.1 locks 61.9 a block | made g1 10 g2 2857 g3 10 g4 10 | DRAM by unit 1:699 2:2165 3:228 4:4167 6:1945
+    pages by class, short then full: 317 0 0 0 0 0 22 10 | 1226 0 0 987 0 0 0 39 | by unit 397 1383 367 2044 0 45 0
+t3/qlru/file/arenaS        real return points for 97 blocks
+in 785 pages 6 | W 10 win 40 | scratch: DRAM 3918 L3 78542 | output: L2 14810 L3 40 DRAM 2 | other core 193 | written back 18392 | spelled elsewhere 37% | programs alive 14.3 mean 25 most, 27 made | plan 0.70 finish 0.56 ms, idle 0.0%, 0.126 ms a block
+    pages from start 6077 | gets 465.7 locks 59.9 a block | made g2 2839 g3 20 g7 17 | DRAM by unit 1:139 2:643 3:54 4:1619 6:333 7:269
+    pages by class, short then full: 302 0 0 0 0 0 20 11 | 1241 0 0 0 0 0 0 42 | by unit 235 1184 110 2376 0 0 556
+t3/random/file/arenaS      real return points for 97 blocks
+in 780 pages 7 | W 10 win 40 | scratch: DRAM 10318 L3 72028 | output: L2 14616 L3 32 DRAM 34 | other core 186 | written back 23603 | spelled elsewhere 40% | programs alive 14.4 mean 24 most, 27 made | plan 0.71 finish 0.56 ms, idle 0.0%, 0.127 ms a block
+    pages from start 6185 | gets 462.1 locks 59.2 a block | made g2 2729 g3 20 g7 17 | DRAM by unit 1:437 2:1771 3:203 4:3840 6:1755 7:771
+    pages by class, short then full: 319 0 0 0 0 0 20 11 | 1228 0 0 0 0 0 0 42 | by unit 235 1116 110 2518 0 13 573
+t3/qlru/s1/arena           real return points for 97 blocks
+in 802 pages 9 | W 10 win 40 | scratch: DRAM 5361 L3 78417 | output: L2 14535 L3 36 DRAM 2 | other core 60 | written back 19534 | spelled elsewhere 70% | programs alive 17.3 mean 39 most, 39 made | plan 0.71 finish 0.55 ms, idle 0.0%, 0.127 ms a block
+    pages from start 7142 | gets 412.5 locks 59.8 a block | made g1 10 g2 3136 g3 9 g4 10 | DRAM by unit 1:331 2:1004 3:103 4:1360 6:694
+    pages by class, short then full: 180 0 0 0 0 0 19 12 | 1450 0 0 1128 0 0 0 64 | by unit 400 1521 265 2057 0 46 0
+t3/lru/s1/arena            real return points for 97 blocks
+in 800 pages 7 | W 10 win 40 | scratch: DRAM 6268 L3 76731 | output: L2 14454 L3 37 DRAM 0 | other core 57 | written back 20268 | spelled elsewhere 67% | programs alive 17.0 mean 37 most, 37 made | plan 0.71 finish 0.55 ms, idle 0.0%, 0.126 ms a block
+    pages from start 6886 | gets 407.8 locks 59.4 a block | made g1 10 g2 3205 g3 9 g4 10 | DRAM by unit 1:370 2:996 3:102 4:1875 6:894
+    pages by class, short then full: 170 0 0 0 0 0 18 12 | 1342 0 0 1124 0 0 0 61 | by unit 373 1495 263 1921 0 107 0
+t3/lru/s2/arena            real return points for 97 blocks
+in 824 pages 11 | W 10 win 40 | scratch: DRAM 8217 L3 78753 | output: L2 14816 L3 36 DRAM 1 | other core 73 | written back 22614 | spelled elsewhere 74% | programs alive 18.6 mean 41 most, 41 made | plan 0.75 finish 0.56 ms, idle 0.0%, 0.132 ms a block
+    pages from start 6816 | gets 430.1 locks 65.4 a block | made g1 10 g2 3148 g3 10 g4 10 | DRAM by unit 1:503 2:1425 3:182 4:2399 6:1399
+    pages by class, short then full: 323 0 0 0 0 0 18 22 | 962 0 0 1220 0 0 0 57 | by unit 387 1539 361 1893 0 34 0
+t3/random/s1/arena         real return points for 97 blocks
+in 803 pages 6 | W 10 win 40 | scratch: DRAM 11681 L3 71504 | output: L2 14432 L3 27 DRAM 38 | other core 55 | written back 24362 | spelled elsewhere 74% | programs alive 17.3 mean 39 most, 39 made | plan 0.72 finish 0.56 ms, idle 0.0%, 0.128 ms a block
+    pages from start 6659 | gets 409.6 locks 59.5 a block | made g1 10 g2 2951 g3 9 g4 10 | DRAM by unit 1:683 2:2118 3:207 4:3670 6:2163
+    pages by class, short then full: 195 0 0 0 0 0 18 14 | 1314 0 0 1095 0 0 0 60 | by unit 394 1372 261 1833 0 103 0
+t3/qlru/s2/arena           real return points for 97 blocks
+in 828 pages 12 | W 10 win 40 | scratch: DRAM 6309 L3 79296 | output: L2 14701 L3 35 DRAM 4 | other core 74 | written back 20697 | spelled elsewhere 73% | programs alive 18.2 mean 36 most, 36 made | plan 0.74 finish 0.56 ms, idle 0.0%, 0.130 ms a block
+    pages from start 7067 | gets 426.1 locks 66.2 a block | made g1 10 g2 3424 g3 10 g4 10 | DRAM by unit 1:379 2:1160 3:109 4:1601 6:921
+    pages by class, short then full: 293 0 0 0 0 0 19 19 | 1097 0 0 1178 0 0 0 53 | by unit 387 1618 440 1870 0 93 0
+t3/random/s2/arena         real return points for 97 blocks
+in 828 pages 14 | W 10 win 40 | scratch: DRAM 13225 L3 74448 | output: L2 14810 L3 28 DRAM 37 | other core 73 | written back 26324 | spelled elsewhere 79% | programs alive 18.7 mean 41 most, 41 made | plan 0.77 finish 0.57 ms, idle 0.1%, 0.134 ms a block
+    pages from start 7261 | gets 429.0 locks 66.3 a block | made g1 10 g2 3314 g3 10 g4 10 | DRAM by unit 1:780 2:2512 3:277 4:4043 6:2607
+    pages by class, short then full: 309 0 0 0 0 0 21 20 | 1315 0 0 1219 0 0 0 61 | by unit 402 1577 284 1974 0 79 0
+# o9
+t3/lru/file/hold           real return points for 97 blocks
+in 771 pages 207 | W 10 win 40 | scratch: DRAM 5713 L3 69266 | output: L2 14647 L3 40 DRAM 1 | other core 436 | written back 32435 | spelled elsewhere 42% | programs alive 14.8 mean 22 most, 26 made | plan 0.91 finish 0.56 ms, idle 0.0%, 0.147 ms a block
+    pages from start 55325 | gets 405.0 locks 409.5 a block | made g1 10 g2 99872 g3 10 g4 10 | DRAM by unit 1:385 2:46 3:143 4:2183 6:237
+    pages by class, short then full: 309 0 0 0 0 0 21 10 | 1231 0 0 1010 0 0 0 42 | by unit 410 30217 368 2004 0 19703 0
+t3/qlru/file/arena         real return points for 97 blocks
+in 783 pages 9 | W 10 win 40 | scratch: DRAM 4875 L3 77948 | output: L2 14706 L3 36 DRAM 3 | other core 65 | written back 19328 | spelled elsewhere 41% | programs alive 14.3 mean 23 most, 25 made | plan 0.70 finish 0.56 ms, idle 0.0%, 0.126 ms a block
+    pages from start 6845 | gets 412.7 locks 62.0 a block | made g1 10 g2 2854 g3 10 g4 10 | DRAM by unit 1:310 2:709 3:104 4:1388 6:472
+    pages by class, short then full: 317 0 0 0 0 0 20 10 | 1229 0 0 984 0 0 0 39 | by unit 414 1407 366 2040 0 19 0
+t3/lru/w8/arena            real return points for 97 blocks
+in 789 pages 7 | W 8 win 32 | scratch: DRAM 4001 L3 79146 | output: L2 14547 L3 41 DRAM 0 | other core 45 | written back 18360 | spelled elsewhere 25% | programs alive 11.1 mean 17 most, 19 made | plan 0.71 finish 0.55 ms, idle 0.0%, 0.157 ms a block
+    pages from start 5663 | gets 416.0 locks 62.5 a block | made g1 8 g2 2284 g3 8 g4 8 | DRAM by unit 1:261 2:629 3:69 4:1347 6:306
+    pages by class, short then full: 255 0 0 0 0 0 19 7 | 1074 0 0 861 0 0 0 31 | by unit 345 1106 261 1668 0 36 0
+t3/qlru/file/hold          real return points for 97 blocks
+in 773 pages 208 | W 10 win 40 | scratch: DRAM 5434 L3 69829 | output: L2 14726 L3 37 DRAM 3 | other core 423 | written back 32245 | spelled elsewhere 39% | programs alive 14.4 mean 22 most, 26 made | plan 0.91 finish 0.56 ms, idle 0.0%, 0.147 ms a block
+    pages from start 55458 | gets 406.8 locks 411.3 a block | made g1 10 g2 100007 g3 10 g4 10 | DRAM by unit 1:461 2:67 3:199 4:1740 6:258
+    pages by class, short then full: 319 0 0 0 0 0 21 9 | 1225 0 0 994 0 0 0 43 | by unit 412 30033 445 2002 0 19955 0
+t3/lru/w4/arena            real return points for 97 blocks
+in 783 pages 4 | W 4 win 16 | scratch: DRAM 1014 L3 82257 | output: L2 14666 L3 51 DRAM 0 | other core 36 | written back 15334 | spelled elsewhere 36% | programs alive 5.1 mean 7 most, 8 made | plan 0.69 finish 0.55 ms, idle 0.0%, 0.311 ms a block
+    pages from start 3030 | gets 412.4 locks 60.7 a block | made g1 4 g2 1051 g3 4 g4 4 | DRAM by unit 1:51 2:127 3:14 4:453 6:63
+    pages by class, short then full: 117 0 0 0 0 0 11 3 | 783 0 0 427 0 0 0 13 | by unit 171 507 206 773 0 19 0
+# o10
+t3/lru/file/hold           real return points for 97 blocks
+in 786 pages 8 | W 10 win 40 | scratch: DRAM 6216 L3 77570 | output: L2 14701 L3 37 DRAM 1 | other core 11 | written back 20620 | spelled elsewhere 41% | programs alive 14.2 mean 22 most, 23 made | plan 0.71 finish 0.56 ms, idle 0.0%, 0.127 ms a block
+    pages from start 6561 | gets 415.4 locks 62.4 a block | made g1 10 g2 2804 g3 10 g4 10 | DRAM by unit 1:388 2:1294 3:123 4:1895 6:462
+    pages by class, short then full: 314 0 0 0 0 0 20 9 | 1225 0 0 949 0 0 0 36 | by unit 381 1367 286 1940 0 34 0
+t3/qlru/s1/hold            real return points for 97 blocks
+in 792 pages 8 | W 10 win 40 | scratch: DRAM 5507 L3 77371 | output: L2 14517 L3 36 DRAM 2 | other core 10 | written back 19559 | spelled elsewhere 71% | programs alive 17.1 mean 38 most, 38 made | plan 0.70 finish 0.55 ms, idle 0.0%, 0.125 ms a block
+    pages from start 6993 | gets 405.3 locks 59.5 a block | made g1 10 g2 3279 g3 9 g4 10 | DRAM by unit 1:319 2:1207 3:114 4:1480 6:520
+    pages by class, short then full: 170 0 0 0 0 0 17 12 | 1459 0 0 1131 0 0 0 63 | by unit 355 1591 186 1961 0 48 0
+# o11
+t3/lru/file/hold128        real return points for 97 blocks
+in 782 pages 10 | W 10 win 40 | scratch: DRAM 7407 L3 76073 | output: L2 14738 L3 39 DRAM 1 | other core 12 | written back 21926 | spelled elsewhere 42% | programs alive 14.3 mean 23 most, 23 made | plan 0.72 finish 0.56 ms, idle 0.0%, 0.127 ms a block
+    pages from start 7005 | gets 413.6 locks 19.3 a block | made g1 10 g2 3246 g3 10 g4 10 | DRAM by unit 1:422 2:1872 3:149 4:2225 6:587
+    pages by class, short then full: 311 0 0 0 0 0 17 9 | 1234 0 0 968 0 0 0 37 | by unit 414 1505 363 2030 0 117 0
+t3/lru/s2/hold128          real return points for 97 blocks
+in 828 pages 14 | W 10 win 40 | scratch: DRAM 8991 L3 79497 | output: L2 14874 L3 38 DRAM 1 | other core 11 | written back 23543 | spelled elsewhere 76% | programs alive 18.1 mean 41 most, 41 made | plan 0.77 finish 0.57 ms, idle 0.1%, 0.133 ms a block
+    pages from start 7234 | gets 434.0 locks 22.5 a block | made g1 10 g2 3784 g3 10 g4 10 | DRAM by unit 1:461 2:2373 3:181 4:2529 6:1090
+    pages by class, short then full: 321 0 0 0 0 0 23 23 | 1078 0 0 1210 0 0 0 56 | by unit 389 1745 364 1879 0 146 0

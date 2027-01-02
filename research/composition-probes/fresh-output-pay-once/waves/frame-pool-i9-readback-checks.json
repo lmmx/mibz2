@@ -1,0 +1,257 @@
+{
+ "rescore": {
+  "conclusion": "The record is valid by every INVALID condition in the registration, and my own scorer gives the same verdict, LAZY_PAGES. I wrote it from the text before reading score.py. All 351 ratios, intervals, millisecond figures and memory ratios match score.json to the digits printed.\n\nThe x4 gain of `frames` does not look like an artefact of this run. It is -9.43 ms [-9.81, -9.06], and it holds in both layouts, all three places in the order, both halves, every quarter and the quiet rounds. `frames` won 128 of 129 rounds, and 252 of its 258 calls were faster than the fastest base call. CPU time fell by 87.5 ms, about 8.7 ms for each of ten workers, which fits the wall time. The gated counters fell with it. The base was not slow: its medians are about 1% below #4111's H81.\n\nWhat remains uncertain is why the gain is so much larger than forecast, and whether it repeats in another session.\n\nThe two lost guards are real under the frozen rule but only moderately sure as effects. `records` passed the 1.015 limit by 0.0004.",
+  "findings": [
+   {
+    "claim": "The run is valid. No INVALID condition is met.",
+    "evidence": "All 2,412 planned decode records are present, none extra or twice, plus the machine record and an end record that says 2,413. The timed order equals plan.visits() exactly. All 2,412 outputs have the registered digest and size. No record carries a failure or exit code. All 54 route checks had 10 workers and no fallback. Every record's executable hash is its arm's; the six hashes differ and agree across binaries.sha256, bins.json and the machine record. All 36 counted brackets are complete, with all 72 counters enabled 100.00%. AnonHugePages is 0 everywhere. Every cell has all its rounds, and each arm has each place equally often in every cell. Both patch files and all nine input files have their registered SHA-256.",
+    "matters": "The frozen verdict stands on a complete record."
+   },
+   {
+    "claim": "The gate opened clearly.",
+    "evidence": "frames less base over 12 rounds: reads -258.2 MB [-290.0, -226.4] (needed -90), faults -5,106 [-5,334, -4,878] (needed -3,300), writes -363.1 MB [-378.9, -347.4]. Every round had the same sign. lazy-pages less base: reads +72.9 MB [+60.3, +85.5], writes -98.2 MB [-105.0, -91.3], faults -4,699 [-4,988, -4,410].",
+    "matters": "frames passed the test A2 failed. lazy-pages read more memory than the base, so by the registration its verdict does not meet the dead-ends condition."
+   },
+   {
+    "claim": "My rescoring gives LAZY_PAGES for the same reasons as the frozen scorer.",
+    "evidence": "frames meets the x4 conditions and beats lazy-pages, but loses records at 1.0154 [1.0028, 1.0280] and onebyte at 1.0288 [1.0032, 1.0550]. lazy-pages meets the x4 conditions and loses no guard. No file in either arm breaks the 1.05 memory limit; the highest ratio against base is 1.0068.",
+    "matters": "Two scorers written separately agree, so the verdict is not a scoring error."
+   },
+   {
+    "claim": "The x4 gain of frames is not explained by order, position or the preceding process.",
+    "evidence": "By place, frames less base is -9.76, -9.35 and -9.19 ms. With frames before base it is -9.48 [-9.81, -9.15]; after base, -9.39 [-10.07, -8.70]. Base averages 125.62 ms straight after an x4 frames call and 125.48 straight after an x4 lazy-pages call. frames averages 116.33 after base and 115.73 after lazy-pages.",
+    "matters": "This rules out the usual artefacts of a rotated three-arm run."
+   },
+   {
+    "claim": "The gain does not come from drift, a warm-up, outliers or one layout.",
+    "evidence": "Mean -9.43, median -9.43, 10% trimmed -9.35 ms. Default layout -9.18 [-9.70, -8.65]; jcc32 -9.69 [-10.23, -9.15]. First ten rounds -9.61, last ten -9.31. Halves -9.39 and -9.48. Quarters -9.46, -9.45, -9.55 and -9.28. The fitted trend across the run is 0.5 ms. In the 70 rounds where every call had under 0.1 CPU of other work, it is -9.08 [-9.42, -8.73].",
+    "matters": "The effect is stable over the whole run and in every split I tried."
+   },
+   {
+    "claim": "CPU time and the control files argue against a clock or thermal cause.",
+    "evidence": "On x4, frames used 66.3 ms less user time [-70.4, -62.2] and 21.2 ms less system time [-24.1, -18.2]. Together that is -87.5 ms [-91.1, -83.9], or 8.7 ms a worker over ten. In the same rotation text is 1.0003 and random 0.9941, both level with base. x1 is 0.9049 and h06 0.8668, so the gain also appears on both other Wikidata files.",
+    "matters": "A general speed difference would have moved the control files too. Clock and temperature were not recorded, so this is an inference, not a direct check."
+   },
+   {
+    "claim": "The base arm was not unusually slow.",
+    "evidence": "Base x4 medians are 124.57 ms (default) and 125.30 ms (jcc32), against 125.88 and 126.26 for H81 in #4111: 1.31 and 0.96 ms faster. x1, h06, text, records, random and onebyte were also about 1 to 6% faster than in that session; pattern was mixed. The frames x4 medians are 115.53 and 115.98 ms.",
+    "matters": "The gain is about seven to ten times the difference between the two sessions. The two sessions are not paired and used different harness programs, so this is only a sanity check."
+   },
+   {
+    "claim": "frames sometimes runs in a slower state, and this was more common in the gate than in the timed phase.",
+    "evidence": "In the gate, 3 of 12 frames calls took 121.7 to 123.5 ms; the other nine took 113.5 to 115.9. Against base, the slow three gained 2.2 ms and read 205 MB less, where the fast nine gained 9.1 ms and read 276 MB less. When timed, 13 of 258 frames calls were over 119 ms. Base has a similar tail: 14 of 258 calls more than 4 ms over its median, against 12 for frames.",
+    "matters": "It explains why the gate's own time difference is -7.39 ms rather than -9.43. The cause is unknown. The two-second pause before gate calls is one difference between the phases, but I did not test it."
+   },
+   {
+    "claim": "The two guard failures are moderately supported, not certain.",
+    "evidence": "records: slower in 18 of 24 rounds, sign-flip p 0.014; removing any one round still leaves it losing in 18 of 24 cases. onebyte: slower in 16 of 24, p 0.031; still losing in 21 of 24 cases. At this run's spread, a neutral arm would fail at least one of the eight guards about 14% of the time and two or more about 0.9%. Averaged over the six small files, frames is 1.0107 [1.0015, 1.0199] and lazy-pages 1.0028 [0.9937, 1.0120].",
+    "matters": "Chance alone is an unlikely explanation for both together. A cost of around 1% on small files is plausible, but its size is poorly known. This does not change the verdict."
+   },
+   {
+    "claim": "The lazy-pages x4 gain is also stable, and smaller.",
+    "evidence": "-2.75 ms [-3.18, -2.32], median -2.61, 121 of 129 rounds won. Default -2.42, jcc32 -3.08; halves -2.92 and -2.57. frames over lazy-pages is -6.68 ms [-7.07, -6.30].",
+    "matters": "The arm the verdict names has a real gain, though about 6.7 ms smaller than the other arm's on this file."
+   }
+  ],
+  "numbers": "Ratios to base, both layouts averaged, 95% intervals.\n\nframes:\n- x4 0.9249 [0.9222, 0.9276]; default 0.9266 [0.9227, 0.9305]; jcc32 0.9232 [0.9194, 0.9270]; -9.433 ms [-9.807, -9.060]; memory 0.978\n- x1 0.9049 [0.8990, 0.9109]; -3.417 ms; memory 0.930\n- h06 0.8668 [0.8597, 0.8740]; -4.422 ms; memory 0.923\n- text 1.0003 [0.9863, 1.0146]\n- random 0.9941 [0.9814, 1.0070]\n- records 1.0154 [1.0028, 1.0280]; default 1.0253, jcc32 1.0055\n- runs 1.0245 [0.9950, 1.0549]\n- pattern 1.0014 [0.9828, 1.0203]\n- onebyte 1.0288 [1.0032, 1.0550]; default 1.0290, jcc32 1.0285\n\nlazy-pages:\n- x4 0.9781 [0.9749, 0.9813]; default 0.9805 [0.9756, 0.9854]; jcc32 0.9757 [0.9714, 0.9801]; -2.750 ms [-3.181, -2.318]; memory 0.980\n- x1 0.9623 [0.9537, 0.9710]; -1.356 ms; memory 0.939\n- h06 0.9726 [0.9665, 0.9787]; -0.911 ms; memory 0.944\n- text 1.0048, random 0.9965, records 1.0066, runs 1.0009, pattern 1.0010, onebyte 1.0070; every interval includes 1\n\nframes over lazy-pages:\n- x4 0.9456 [0.9427, 0.9485]; -6.684 ms [-7.069, -6.299]\n- x1 0.9404 [0.9330, 0.9478]\n- h06 0.8913 [0.8827, 0.8999]\n\nx4 medians in ms, default / jcc32: base 124.57 / 125.30; lazy-pages 121.94 / 122.65; frames 115.53 / 115.98. H81 in #4111: 125.88 / 126.26.\n\nGate means, reads / writes in MB: base 1377.0 / 1833.5; lazy-pages 1449.9 / 1735.4; frames 1118.8 / 1470.4.\n\nScripts: /tmp/claude-0/s/453378708451/scratchpad/rb/rescore/myscore.py (scorer), /tmp/claude-0/s/453378708451/scratchpad/rb/rescore/brk.py and /tmp/claude-0/s/453378708451/scratchpad/rb/rescore/b2.py (attempts to break the gain), /tmp/claude-0/s/453378708451/scratchpad/rb/rescore/c.py (digests, order, small-file average).",
+  "not_checked": [
+   "Clock speed and temperature: the run recorded neither. The governor was powersave with turbo on. The case against a clock or thermal cause rests on the rotation and the control files.",
+   "Why the gain is about 9.4 ms when 1.4 was forecast. I did not look for the mechanism, and the run does not separate the shared pools from the 2 KiB frames.",
+   "Whether the gain repeats in another session. This is one run of under ten minutes on one machine, and no second attempt is allowed.",
+   "The binaries themselves: I compared recorded hashes only, and did not rebuild or disassemble anything. The src/ hashes are as run.sh printed them.",
+   "Records carry no time of day, so drift was tested by round number, not by clock.",
+   "The cause of the slower frames calls in the gate, and what in the code would slow records or onebyte.",
+   "Other work on the machine is not an INVALID condition in the registration; it is only recorded. On x4 it stayed under 1 CPU. The higher readings, up to 5.65, are nearly all on the smallest files, where I take them to be coarse tick counting but did not prove it.",
+   "I was not blind to the result. The task text gave the verdict and main figures, and I had seen the end of console.log and read plan.py before running my scorer. I had not read score.py.",
+   "Counters were read only in the gate, for x4 in the default layout. There are none for the timed calls, jcc32 or any other file."
+  ]
+ },
+ "guards": {
+  "conclusion": "**Verdict stands; the slowdown on small files is suggestive, small and unexplained.** The two guard losses follow the frozen rule and I found nothing that makes the record INVALID. This part did not re-audit the whole record.\n\n**How sure:**\n- Neither failure is strong alone. The two-sided sign-flip p is 0.014 for records and 0.028 for onebyte. Corrected for six files (Holm) that is about 0.09 and 0.14.\n- Together they are harder to dismiss. With this run's own noise, a neutral arm loses at least one of the eight guards in 14% of runs, and two or more in 0.9%.\n- After the fact, one fixed cost of about +0.07 ms a call (95% +0.02 to +0.115, p 0.006) fits all six files. Without the two failed files it is +0.034 +-0.062, so the evidence leans on them.\n- That cost would be about 2% of onebyte and 0.5% of records. On that model most of the records failure is chance.\n- lazy-pages shows no cost: +0.020 +-0.043 ms.\n- On x1 and h06 frames is far faster, by 3.4 and 4.4 ms, slower in 0 of 48 rounds each.\n\n**Cause:**\n- The frame mechanism never runs on five of the six small files, including both failures. On those files frames adds an unused slab (one more mmap and munmap), empty pool bookkeeping, 1 to 12 page faults a call on the i9, and some differently compiled code.\n- My rough price for this is 0.01 to 0.03 ms a call. That is inside the interval, but below the 0.07 ms centre and far below the 0.23 ms seen on records. No counted cost explains records.\n- The likeliest real part is the slab made on every call plus colder and re-laid-out code. The rest is probably chance, or code and address placement that I could not test.\n\n**Removal, in principle:** make the slab only when a block is first accepted by the rank front, or skip it below a block count. The first removes the slab for five of the six guards but not any effect of the changed code. These data do not place a block threshold: they have nothing between 8 blocks (text) and h06, a file more than 15 times larger.",
+  "findings": [
+   {
+    "claim": "How the 'beyond noise' test works at the pin, and how close each file came.",
+    "evidence": "score.py `losses`: per round, take ln(arm/base) in each layout and average the two layouts, then a 95% Student t over rounds (24 rounds, t = 2.069). A small file loses if the low end is above 1 AND the mean is above 1.015. x1 and h06 lose if the low end alone is above 1. Records: mean +1.536% against the +1.5% limit (0.036 points over), low end +0.284%; it still fails in 18 of 24 leave-one-round-out sets. Onebyte: mean +2.878%, low end +0.325%; still fails in 21 of 24. Runs: mean +2.450%, but its low end is -0.503%, so it passed on noise alone. Text, random and pattern were 1.4 to 2.1 points under the mean limit. lazy-pages: nearest means are onebyte +0.70% and records +0.66%, neither with a low end above 0.",
+    "matters": "Records failed by a hair on the mean limit, onebyte more clearly. Runs had a larger mean than records and passed. The pass/fail pattern should not be read as a ranking of which files are hurt."
+   },
+   {
+    "claim": "Neither failure is convincing alone, though robust estimates agree in sign and size.",
+    "evidence": "Records: +0.226 ms [+0.035, +0.416], median +0.221, Hodges-Lehmann +0.203, slower in 18 of 24 rounds, sign-flip p 0.0143, Wilcoxon p 0.0136. Its largest round (17, +1.7 ms) holds a 4.59 ms outlier in the default layout; without that round it is 1.0116 [1.0013, 1.0220], which would pass. Onebyte: +0.094 ms [+0.008, +0.180], median +0.067, HL +0.091, 16 of 24 rounds, p 0.028; without its largest round 1.0231 [0.9994, 1.0473], which would pass. Holm over six files gives about 0.09 and 0.14.",
+    "matters": "These are ordinary borderline results. Dropping rounds is an after-the-fact check and does not alter the verdict."
+   },
+   {
+    "claim": "By layout, the records loss sits mostly in one layout; the onebyte loss is in both.",
+    "evidence": "Records: default 1.0253 (t 1.83, median +0.125 ms), jcc32 1.0055 (t 0.64, median -0.038 ms). Onebyte: default 1.0290 (t 2.32), jcc32 1.0285 (t 1.42), slower in 16 of 24 rounds in each. Runs: 1.0270 and 1.0220. Pattern changes sign: 0.9760 and 1.0274.",
+    "matters": "Onebyte looks more like a real cost than records does. Pattern's swing shows how large layout or noise effects are on these files."
+   },
+   {
+    "claim": "Part of the excess may be the base arm running fast by luck, because lazy-pages leans the same way.",
+    "evidence": "Frames over lazy-pages: records 1.0087 [0.9983, 1.0193], p 0.09; onebyte 1.0216 [0.9991, 1.0447], p 0.057. Neither clears 1. Against the mean of base and lazy-pages (after the fact): records +1.20% [0.14, 2.25], onebyte +2.49% [0.49, 4.48].",
+    "matters": "The records excess shrinks from +1.5% to about +1.2% against a steadier reference."
+   },
+   {
+    "claim": "A neutral arm would rarely lose two guards in this run's noise.",
+    "evidence": "Centred per-round residuals, 200,000 trials, all eight guards: at least one loss 14.0% (bootstrap), 13.6% (sign flip), 14.1% (normal); two or more 0.86%, 0.82%, 0.88%. Six small files only: 9.0% and 0.32%. With lazy-pages' noise: 11.4% and 0.5%. The registration said 12 to 15% for at least one.",
+    "matters": "One failure would have been unremarkable. Two make a wholly neutral arm unlikely, but a very small true cost is enough: at 0.02 ms two or more small files fail in about 1.6% of runs, at 0.05 ms 12%, at 0.067 ms 27%."
+   },
+   {
+    "claim": "AFTER THE FACT: a fixed cost per call fits all six small files for frames; there is none for lazy-pages.",
+    "evidence": "Frames: +0.067 ms +-0.048, sign-flip p 0.006, misfit p 0.20. By layout +0.055 +-0.051 and +0.078 +-0.070; trimmed +0.070 +-0.041. The unweighted mean of the six is +0.055 +-0.061. Runs and onebyte carry 69% of the weight. Without records and onebyte: +0.034 +-0.062, p 0.29. A cost per block (misfit p 0.020) or a fixed percentage (misfit p 0.035) fits worse; a cost per output byte is not excluded (misfit p 0.12). lazy-pages: +0.020 +-0.043 ms, p 0.36. Four models were tried.",
+    "matters": "This is the best single description of a possible real effect: about 2% of a 3 ms call, 0.5% of a 14 ms call. It is a hypothesis for later, not a result of this run."
+   },
+   {
+    "claim": "Order within a round does not explain the failures.",
+    "evidence": "Each arm held each place 16 times per small file. On the one-block files (runs, onebyte) the first place is slower by +2.0% +-1.2, but this is balanced across arms. Adjusting for place leaves the frames differences unchanged (records +0.226, onebyte +0.094 ms).",
+    "matters": "The design did its job on this point."
+   },
+   {
+    "claim": "On the i9 itself, frames adds almost no page faults on the small files and no resolved CPU time.",
+    "evidence": "runs.jsonl `minflt`, frames less base, paired: onebyte +1.0, runs +1.8, records +3.3, random +3.3, pattern +12.2, text -198. x4's base spends about 1.14 us of system time per fault (250.5 ms over 219,342), so 1 to 3 faults is about 1 to 4 us. User plus system time: onebyte +0.103 +-0.197 ms, records -0.053 +-0.319 ms.",
+    "matters": "Faults on the slab are ruled out as the cause of a 0.09 or 0.23 ms loss."
+   },
+   {
+    "claim": "The frame mechanism is not used on onebyte, runs, records, random or pattern.",
+    "evidence": "Callgrind on this VM (direct route, 10 threads, default layout): on these five files `ranks::front`, `Frames::swap` and any program capture are never called; `Frames::dead` is called with nothing to return. Only text reaches the front. `slab()` is still made on every call in `attempt_with`, sized by blocks and workers: 2,117,632 bytes for onebyte and 6,340,608 for records in strace, with one extra mmap and munmap pair and almost none of it touched. The pools' mutexes are taken only when there is a buffer to lend or return.",
+    "matters": "On five of the six guards frames pays set-up for something it never uses, so the cost is avoidable in principle."
+   },
+   {
+    "claim": "The deterministic extra work is too small to explain the measured means, and records has essentially none.",
+    "evidence": "Whole-process instructions, default layout, base / frames / lazy-pages: onebyte 10,513,666 / 10,552,395 / 10,470,413; runs 7,783,730 / 7,764,704 / 7,753,241; records 279,805,926 / 279,817,211 / 279,775,510. Repeat runs of records vary by about as much as that gap. Onebyte's +39,000 is mostly `rle::plan` compiled out of line. Simulated last-level instruction misses rise by about 80 lines on all three files; data misses are unchanged.",
+    "matters": "My rough price for all of this is 0.01 to 0.03 ms a call (an estimate, not a measurement). Runs executes fewer instructions under frames yet measured +2.45%, so instruction count is not the driver."
+   },
+   {
+    "claim": "Code or address placement is a possible but unproven remainder.",
+    "evidence": "In the VM build the hot functions I compared (MTF, Huffman, inverse BWT, CRC, run finding) have the same normalised instructions in all three arms but start at different offsets: `mtf_avx2_compact`, 61% of records' instructions, is at 48 mod 64 in base and lazy-pages and 16 in frames (default), 0 and 32 in jcc32. The slab also shifts later mmap addresses.",
+    "matters": "If this is the cause, removing the slab would not fix it and any rebuild could move it either way. The i9 binaries were not available, so their offsets are unknown."
+   },
+   {
+    "claim": "How the cost could be removed or gated, in principle.",
+    "evidence": "(a) Make the slab on the first block the rank front accepts: this removes the mmap, munmap and slab faults on the five files that never reach it. (b) Skip it below a block count; block counts are onebyte 1, runs 1, records 3, random 3, pattern 6, text 8. (c) A gate on compressed size is weaker: pattern is 314 bytes with 6 blocks and records is 2.4 MB with 3. None of these undoes the changed code, unless small inputs keep the old path whole.",
+    "matters": "(a) follows the mechanism and needs no tuned threshold. Whether it would clear the guards is unknown and needs its own registered test; it cannot be inferred from this run."
+   }
+  ],
+  "numbers": "Frames less base, layouts pooled: ratio [95%]; mean ms, median ms; rounds slower; sign-flip p.\n- x1: 0.9049 [0.8990, 0.9109]; -3.417, -3.410; 0/48; <0.0001\n- h06: 0.8668 [0.8597, 0.8740]; -4.422, -4.332; 0/48; <0.0001\n- text: 1.0003 [0.9863, 1.0146]; +0.012, -0.029; 10/24; 0.96\n- random: 0.9941 [0.9814, 1.0070]; -0.081, -0.074; 11/24; 0.35\n- records: 1.0154 [1.0028, 1.0280]; +0.226, +0.221; 18/24; 0.014\n- runs: 1.0245 [0.9950, 1.0549]; +0.070, +0.051; 15/24; 0.095\n- pattern: 1.0014 [0.9828, 1.0203]; +0.010, +0.089; 15/24; 0.88\n- onebyte: 1.0288 [1.0032, 1.0550]; +0.094, +0.067; 16/24; 0.028\n\nlazy-pages less base: ratio; mean ms; p.\n- x1: 0.9623; -1.356; <0.0001\n- h06: 0.9726; -0.911; <0.0001\n- text: 1.0048; +0.068; 0.36\n- random: 0.9965; -0.050; 0.41\n- records: 1.0066; +0.092; 0.14\n- runs: 1.0009; +0.005; 0.95\n- pattern: 1.0010; +0.010; 0.92\n- onebyte: 1.0070; +0.024; 0.58\n\nRound-to-round spread of the frames log ratio, %: x1 2.25, h06 2.86, text 3.35, random 3.05, records 2.94, runs 6.93, pattern 4.44, onebyte 5.95.\n\nChance that a small file fails under a true fixed cost (this run's noise), any / two or more:\n- 0 ms: 8.8% / 0.3%\n- 0.02 ms: 19% / 1.6%\n- 0.05 ms: 50% / 12%\n- 0.067 ms: 70% / 27%\n- 0.09 ms: 91% / 57%\n\nScripts are in /tmp/claude-0/s/453378708451/scratchpad/rb/guards (stats.py, model.py, more.py, fn.py; callgrind output in cg and cs, strace in st).",
+  "not_checked": [
+   "The i9 binaries were not available. The VM builds have other SHA-256 values and slightly different instruction counts in machine_code.py's listing, for a reason I did not find. The VM counts describe the same source, not the same bytes.",
+   "This VM does not admit the public call to the direct route, so counts used the probe's `--route` mode with 10 threads. They cover the whole process, including reading and hashing.",
+   "Page faults were not counted systematically on the VM. The fault figures are the i9's own records.",
+   "No cost was timed: the 0.01 to 0.03 ms price for the slab, faults and cold code is an estimate. Kernel instructions, page-table work and cache-set effects of the shifted addresses were not counted.",
+   "Code placement as a cause was not tested. That needs builds with varied placement timed on the i9, which is not allowed here.",
+   "`others_busy` could not be used to filter disturbed rounds: one clock tick is larger than most of these calls.",
+   "Lock waiting and worker scheduling on ten real cores were not examined. The VM has four CPUs.",
+   "jcc32 was counted only for onebyte, runs and records; text was counted once per arm. The rank-front check used the default layout only.",
+   "Repeated small calls in one process, where the slab may come from recycled memory, were not examined. REVIEWS.md already notes that case.",
+   "I did not audit the whole record against every INVALID rule, or study x4 and the gate. I read the scorer's output and the records for the eight guards."
+  ]
+ },
+ "mech": {
+  "conclusion": "The verdict stays LAZY_PAGES. Nothing I read makes the record invalid, but I did not re-check validity myself.\n\nWHY THE TIME FORECASTS MISSED\n- The simulated line counts were good; the prices put on them were too low.\n- Writes were left out on purpose. A reviewer wrote \"nothing for saved write-backs\", and there was no write forecast.\n- frames' miss is far outside every campaign price, even with each one set at its most favourable end: 5.2 ms against 9.43 measured (near end of the interval 9.06).\n- lazy-pages' miss is only just outside on the same test: 2.17 ms against 2.75 (near end 2.32).\n- Most of frames' gain is user time in the workers (-66 of -87 core-ms), not page faults.\n- The run cannot say whether the missing cost is writes, dearer reads on a busy memory bus, fewer private-cache misses or better reuse of warm buffers. It has no core counters, and it never separates the shared pools from the 2 KiB frames.\n\nA2 (#4104)\n- Its STOP stands.\n- \"More reads, therefore slower\" is not a general rule: lazy-pages read 73 MB more and was 2.75 ms faster.\n- \"Dropping the fill repeats A2\" is wrong as a general rule: both arms drop a larger fill and both are faster.\n- A2's own loss is still unexplained.\n\nEARLIER BOUNDS\n- The written bound for this side is 10 to 20 ms; I did not find \"10 to 17\" in the files.\n- It is not broken, because the largest gain is 9.4 ms. But its line price is contradicted, so it should no longer be quoted as a ceiling.\n\nWHAT MAY HAPPEN NEXT\n- lazy-pages: Louis decides whether #3987 leaves parking. If it does, it goes through ordinary production admission. No repeat run is needed or allowed.\n- frames: it did not pass and may not be adopted on this verdict. Policy section 2a does allow a separate trade-off assessment, because the gain is large and both failed guards are small secondary losses (1.5% and 2.9%). I recommend putting that to Louis once, beside the lazy-pages question. Any changed frames patch is a new candidate with its own registration and review.\n\nMASTER SINCE b1ae85b5\n- src/ is identical, so the result applies to 0.5.39 as published.\n- #4113's `life` arm edits the same functions and also removes about 3,050 faults, so its saving partly overlaps. The gains must not be added.",
+  "findings": [
+   {
+    "claim": "The line counts were forecast well. The time per line was not.",
+    "evidence": "Converted to lines a block (932 blocks, 64 bytes): frames read 4,329 fewer; the raw replay mean said 4,587 fewer and the forecast cut that to about 3,340. lazy-pages read 1,222 more; the replay said 908 more (15,459 less 14,551, frames/README.md). Faults were -5,106 and -4,699 against forecasts of -4,800 and -4,200. The forecast price was 0.24 us a page and about 15 cycles a line (waves/frames-checks.json, first check).",
+    "matters": "The replay's differences held for two arms at the memory controller, after missing on A2. The error is in turning lines into milliseconds. The 1,250 lines a block taken off frames because of A2 were not needed."
+   },
+   {
+    "claim": "Writes were considered and priced at zero. That is the clearest hole in the forecast, but the run does not prove writes are the cause.",
+    "evidence": "waves/frames-checks.json, first check, finding on write-backs: \"A2 and affinity both fit about 20 a read with nothing left for writes\"; fix: \"nothing for saved write-backs\". PROPOSAL.md, REGISTRATION.md and score.py forecast reads, faults and time only. The replay does print write-backs (\"written back\" in frames/count/cmp.out). Measured writes fell 363 MB (6,087 lines a block) for frames and 98 MB (1,646) for lazy-pages. For frames that is more than the reads saved.",
+    "matters": "Any later forecast from this campaign needs a write term, or must say why it has none."
+   },
+   {
+    "claim": "The campaign's prices are contradicted by frames clearly, and by lazy-pages narrowly.",
+    "evidence": "With A2's centres (0.24 us a page, 22 cycles a read, 15 a filled line) frames should save 3.84 ms and lazy-pages 1.36. With every price at its friendliest end (0.30 us; 32 cycles for reads saved, 8 for reads added; 19 a filled line) they should save 5.19 and 2.17. Measured: 9.43 [9.06, 9.81] and 2.75 [2.32, 3.18]. If reads alone carried what is left, frames would need about 90 cycles a read line, against 22 [12, 32].",
+    "matters": "The price of a memory line, or the list's completeness, is wrong at ten workers. The lazy-pages margin (2.17 against 2.32) is too thin to rest much on."
+   },
+   {
+    "claim": "The price of freeing a page alone at the end of the call is supported. The kernel price of a fault looks too low, though this run cannot say why.",
+    "evidence": "My calculation from runs.jsonl, wall less CPU/10 on x4: frames -0.687 [-0.748, -0.626] ms, lazy-pages -0.602 [-0.664, -0.541], or 0.136 and 0.130 us a page; the campaign used 0.126. Kernel time fell 21.2 core-ms [18.2, 24.1] for 5,038 faults and 12.9 [10.2, 15.6] for 4,647: 4.2 and 2.8 us a fault avoided, against a price of 1.14.",
+    "matters": "One reading is that the 214,000 faults that remain got cheaper because memory was less busy. A dearer scratch fault fits equally well. The user/kernel split may be sampled by the clock tick; the CPU total does not depend on it."
+   },
+   {
+    "claim": "Most of the gain is work saved in each block, not a one-off saving per call. For frames it is mainly user time.",
+    "evidence": "x4, 129 rounds: user time -66.3 core-ms [-70.4, -62.2] for frames and -8.6 [-12.8, -4.4] for lazy-pages. Taking x1 and x4 as a fixed part plus a part per block (two equations, two unknowns, so no check on itself): frames 1.41 ms fixed and 8.02 per-block on x4; lazy-pages 0.89 and 1.86. The page price predicts 1.15 and 0.99 for the fixed part on x1.",
+    "matters": "Page faults explain roughly the fixed part. The miss is in the per-block part, where cache and memory traffic act."
+   },
+   {
+    "claim": "h06 gives an independent hint that frames' gain follows the simulated lines, at about 65 to 75 cycles a line with everything credited to them.",
+    "evidence": "User time saved a block: x4 71 us, h06 about 240 us (32.6 core-ms over about 136 blocks, from 122.4 MB of output). Simulated lines saved a block: 4,751 to 5,465 on Wikidata and 17,169 on a distinct-text window (frames/README.md). That gives 64 to 73 cycles a line on x4 and about 68 on h06.",
+    "matters": "It needs no fitting, but it is suggestive only: h06's reads were never counted on the i9, the simulated window may not be h06, and the block count is inferred from size."
+   },
+   {
+    "claim": "The run cannot separate a read price, a write price and a fill price.",
+    "evidence": "This run gives two equations. Adding A2 gives three for three unknowns, so an exact answer always exists and tests nothing. It comes out unphysical: read 101, write -53, fill 112 cycles with A2's +160 MB; 65, -7, 67 with +172 MB. Holding reads at 22 cycles and the fill at 0, the write price needed is 55 (frames), 68 (lazy-pages) and 42 to 53 (A2), which agree within error. Holding the fill at 15 gives 48, 44 and a negative number for A2.",
+    "matters": "\"About 55 cycles a written line and a free fill\" is a hypothesis chosen after the data. It must not be reported as measured or used to price anything. A2's drop in writes was too small (25 MB) to test it."
+   },
+   {
+    "claim": "This run weakens the explanation of A2 by its extra reads, and removes the general rule drawn from it. The STOP is untouched.",
+    "evidence": "A2: about 160 to 172 MB more reads, 25 MB fewer writes, about 950 fewer faults, user time +9.6 core-ms, wall +0.56 ms. lazy-pages: 73 MB more reads, 98 MB fewer writes, 4,647 fewer faults, user time -8.6, wall -2.75 ms. The gap is 3.3 ms. Pages explain about 0.9 of it and the reads about 0.5 at 22 cycles; nearly 2 ms is unexplained. TRAFFIC.md says \"Any change that gives the tape its own buffer and drops the fill repeats A2\"; both arms drop more fill than A2 (171 and 158 MB against 134) and both are faster.",
+    "matters": "It still fits that dropping a large fill raises reads, since lazy-pages also read more. It does not say why A2 lost time. A2 kept the tape in an allocation of its own and still zero-filled it when it grew; that difference is untested. The comparison is across two runs and two bases (A2 predates #4111)."
+   },
+   {
+    "claim": "The two arms stand differently against the A2 row in dead-ends.tsv.",
+    "evidence": "The row reads: \"Reopen only with a mechanism that lowers reads, shown at the memory controller first.\" frames: -258 MB [-290, -226]. lazy-pages: +73 MB [+60, +85]. REGISTRATION.md says a LAZY_PAGES verdict \"does not by itself meet that row's condition\".",
+    "matters": "The arm that won does not meet the row, and the arm that did not pass does. The lazy-pages readback must say so beside its time."
+   },
+   {
+    "claim": "The 10 to 20 ms bound is not exceeded, but its line part is contradicted and it is no longer a safe ceiling.",
+    "evidence": "BOUNDS.md item 6 prices removing all refetched scratch at 2.6 to 10.4 ms. frames removed about 24% of it (4,329 of roughly 17,800 lines a block) and gained about 8 ms beyond pages. Item 2 caps the whole scratch-page bill at about 4 ms; lazy-pages removed 32% of the 14,556 scratch pages and saved 1.9 ms in kernel time and serial freeing. I found no \"10 to 17\" in the campaign files; the text says 10 to 20.",
+    "matters": "Say that the bound rested on prices this run contradicts. Do not scale these gains up to a new bound: nothing shows they are linear. The goal is still far off: frames' mean is 116.0 ms against 83.88."
+   },
+   {
+    "claim": "LB64's STOP is consistent with this run, but its footprint explanation is neither confirmed nor completed by it.",
+    "evidence": "LB64 added 47.6 core-ms and 9.4 MB of peak memory on x4. frames took away 87 core-ms and 2.2% of peak memory. At frames' overall rate of about 33 user cycles a line moved, LB64's simulated extra (1,157 reads and 1,315 write-backs a block, waves/calibration-checks.json) is worth about 16 core-ms, a third of its loss. LB64's traffic was never measured on the i9.",
+    "matters": "Memory pressure costing more than the price list says fits both results. LB64 stays closed; its row asks for fewer stalls or less traffic to be shown first."
+   },
+   {
+    "claim": "Other campaign statements now need a correction beside them.",
+    "evidence": "PROPOSAL.md and REGISTRATION.md expected frames over lazy-pages to be about 0.4 ms; measured 6.68 [6.30, 7.07]. FRONTIER.md prices the two parts of #3987 at +0.15 to +0.4 and +0.3 to +1.0 ms; measured together 2.75. FRONTIER.md puts the stage pools at +0.1 to +1.7 ms. The compact dictionary was closed on a price from the same list.",
+    "matters": "RULES B4: corrections are recorded beside the old text, never over it. Ideas closed on that price list are not reopened by this. Each would need its own case and registration."
+   },
+   {
+    "claim": "lazy-pages next: Louis decides whether #3987 leaves parking. If he agrees, the author takes it through ordinary admission.",
+    "evidence": "The queue claim says LAZY_PAGES \"returns #3987 to its owner with its measured reads\" and \"No verdict merges anything\"; the go-ahead lifted parking \"for this comparison only\". #3987 was parked \"unless a revised scope offers a separately justified material gain\". PERFORMANCE-POLICY section 2 is met on these cells: x4 0.978, x1 0.962, h06 0.973, no guard beyond noise, x4 peak memory 0.980. The patch adds no unsafe code. Section 2c needs a physical screen before merge and allows existing evidence to be reused.",
+    "matters": "Still needed: a fresh production PR with the repaired port (the old #3987 branch is stale and has the free-list fault), output and damaged-input checks, CI's paired bench and green CI at the exact head. No new i9 registration is needed if the code is the measured code. A changed patch needs its own screen."
+   },
+   {
+    "claim": "frames next: no adoption from this verdict. A separate trade-off decision is allowed, and I recommend Louis makes it.",
+    "evidence": "Section 2a: a substantial gain with \"a disproportionate performance-only veto should attract a bounded, independent trade-off assessment or a distinct rescue\". The losses are records 1.0154 (0.23 ms) and onebyte 1.0288 (0.09 ms). Section 2 rule 3 accepts secondary losses up to 5% if listed. The 20 December clause in rule 2 says secondary losses above 1.5% \"still come to the owner\". The two do not read cleanly together. Louis also asked for #3987 to be preferred unless the pool earns a clearly resolved incremental gain; on Wikidata it did (6.68 ms on x4, 2.06 on x1, 3.51 on h06).",
+    "matters": "Taking the stricter reading, put the exact trade-off to him once through needs_louis. If he agrees, the full gates still apply: B5 review for its unsafe code, the items left for adoption in REVIEWS.md, CI bench and green CI. No rerun: section 2 says one bench run decides a secondary loss."
+   },
+   {
+    "claim": "The precedents point the same way: publish the verdict, name who decides, do not repeat.",
+    "evidence": "2026-12-27-direct-lifecycle-readback.md line 34: \"No repeat of this run. A repaired patch is a new candidate with its own registration and review.\" Line 26: OWNER came from distinct Wikidata blocks wholly above 1 and pattern's memory at 1.110. 2026-12-27-inmem-lent-gap-readback.md line 10 parks its change and adopts nothing. RULES.md B4 and C2: a result is never rewritten and a rule never relaxed after the data.",
+    "matters": "New registrations would be needed for: a frames patch repaired for small files, frames or lazy-pages combined with #4113's change, the shared pools apart from the 2 KiB frames, or a core-counter study of the mechanism. This scorer has no OWNER outcome, so do not relabel the verdict."
+   },
+   {
+    "claim": "The mechanism may be described only as far as the counters go.",
+    "evidence": "PERFORMANCE-POLICY section 4: a time gain whose stated mechanism is absent from the counters \"is unexplained, not confirmed (and must not be relied on in downstream forecasts)\". Here reads and faults moved as predicted for both arms, but the size of the time gain was not predicted. The same section says a full causal explanation is not needed to merge a measured gain.",
+    "matters": "The readback can say frames reads 258 MB and writes 363 MB less and is 9.4 ms faster. It should not say the first causes all of the second."
+   },
+   {
+    "claim": "Nothing on master since b1ae85b5 changes what was measured.",
+    "evidence": "git diff b1ae85b5 origin/master -- src is empty; only the version in Cargo.toml and Cargo.lock changed. 0.5.39 (tag at 5678c94b) therefore has the base's source, including #4111. #4119 changed nothing in the library; it concerns the in-memory reader and is parked. #4150 is a readback only.",
+    "matters": "The base arm is 0.5.39's decode_parallel source. No released figure improves from this run. The gain applies to decode_parallel's direct whole-output route only, not to BzReader."
+   },
+   {
+    "claim": "#4113's `life` overlaps with both arms. The savings must not be summed.",
+    "evidence": "From its bundle (digest matches), x4, 96 pairs, my calculation: call -2.04 +- 0.46 ms, faults -3,049 +- 86, wall less CPU/10 -1.24 +- 0.09 ms, user time -3.8 +- 5.2 core-ms. life.patch plans at most 16 blocks ahead and keeps separate small buffers for short blocks; lazy-pages also gives short blocks small buffers. On a dry run life.patch fails 3 of 10 hunks in contiguous.rs after lazy-pages, and 5 of 10 plus 1 of 5 in budget.rs after frames.",
+    "matters": "Its page saving is probably largely the same pages. About 0.8 ms of its idle-time saving looks separate, being more than its freed pages explain. frames' user-time gain has no counterpart in it. The combined gain is unknown and needs a port and its own registration. life also lost 1.6% on 3,532 distinct blocks, while both arms here gained on h06."
+   }
+  ],
+  "numbers": "x4, less base, 129 rounds, both layouts (counters: 12 rounds, default layout).\nframes: wall -9.43 ms [-9.81, -9.06]; user -66.3 core-ms; kernel -21.2; wall less CPU/10 -0.69 ms; faults -5,038 in the timed rounds (-5,106 at the gate); reads -258 MB (4.03 M lines); writes -363 MB (5.67 M lines); fill dropped about 171 MB.\nlazy-pages: wall -2.75 ms [-3.18, -2.32]; user -8.6; kernel -12.9; wall less CPU/10 -0.60 ms; faults -4,647 (-4,699 at the gate); reads +73 MB (1.14 M lines); writes -98 MB (1.53 M lines); fill dropped about 158 MB.\nA2 (#4104), from its record: wall +0.56 ms; user +9.6 core-ms; faults about -950; reads +160 to +172 MB; writes -25 MB; fill dropped 134 MB.\n\nForecast misses: frames 9.43 / 1.4 = 6.7 times; lazy-pages 2.75 / 1.0 = 2.7 times.\n\nWhat the campaign's prices give, frames / lazy-pages: A2's centres 3.84 / 1.36 ms; every price at its friendly end 5.19 / 2.17 ms; measured 9.43 / 2.75 ms.\n\nConversion used: 1 ms of wall = 48.9 M cycles over ten workers (the campaign's own). Pages at 0.24 us of wall. Scratch pages: base 14,556 (219,342 faults less 204,786 output pages), frames 9,518, lazy-pages 9,909.\n\nMean x4 time: base 125.44 ms, lazy-pages 122.69, frames 116.00. Base memory traffic is about 25.8 GB/s over the call, frames about 22.0.\n\nScripts: /tmp/claude-0/s/453378708451/scratchpad/rb/mechanism/cpu.py, solve.py, corner.py, life.py. The user, kernel and idle-time splits are my own reading of the raw records, not registered measures.",
+  "not_checked": [
+   "Validity of the record: I did not re-derive hashes, build identities, counter coverage or the scorer's output, nor this bundle's SHA-256 against its receipt.",
+   "Whether the records and onebyte guard failures are real or chance. On records the extra time is outside CPU time (wall less CPU/10 +0.23 ms [0.06, 0.41]), which I did not pursue.",
+   "Any core counter: this bundle has no cycles, cache misses, stalls or clock speed, so every cycle figure rests on the campaign's conversion.",
+   "How the kernel on the i9 splits user and kernel time. If it is sampled by tick, the split is noisier than the CPU total.",
+   "Reads and writes on x1, h06 or in the jcc32 layout: the run counted x4 in the default layout only.",
+   "h06's true block count, and whether the simulated distinct-text window is the same data.",
+   "A2's raw bundle: its figures come from the readback, TRAFFIC.md and the queue and dead-ends records. The 950 faults and 134 MB are quoted, not recounted.",
+   "Whether #4113's saved pages are the same pages as those saved here. I inferred overlap from the patches and fault counts; no combined build was made, compiled or run.",
+   "The live state and comments of #3987, #4113 and #4139 on GitHub. I read their commits and master's records only.",
+   "Whether an earlier ruling settles the conflict between section 2's 1.5% and 5% clauses for secondary files. I found none in the parts I read, and did not search the whole decisions journal.",
+   "The 0.5.39 History runs now arriving on the evidence branch.",
+   "I timed nothing on this VM."
+  ]
+ }
+}

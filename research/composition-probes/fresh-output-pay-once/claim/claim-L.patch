@@ -1,0 +1,16 @@
+--- a/src/open.rs
++++ b/src/open.rs
+@@ -792,6 +792,13 @@
+             return None;
+         }
+         stats.table_bytes = 4 * m as usize;
++        // All of `edges` is dead: the wiring stores each of its first `m` rows before anything reads
++        // one. Those past the arena were last used by the block before. One large fill can take their
++        // lines without reading them, and the wiring's scattered stores can't.
++        if self.rle_meta.enabled {
++            let arena = 5 * ns + 4 * (stats.open_nodes + 1);
++            self.edges[arena.min(m as usize)..m as usize].fill(0);
++        }
+         wire_fwd_edges::<CHUNK, STRIDE>(
+             out,
+             &r.queues.spill,

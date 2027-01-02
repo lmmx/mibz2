@@ -1,0 +1,60 @@
+    Finished `test` profile [optimized + partial debuginfo] target(s) in 0.05s
+     Running unittests src/lib.rs (/tmp/claude-0/s/453378708451/scratchpad/tgt-m-fq/miri/x86_64-unknown-linux-gnu/debug/build/mibz2/fa6111f7a713c6d2/out/mibz2-fa6111f7a713c6d2)
+warning: method `wire_with` is never used
+    --> src/open/outq.rs:1209:19
+     |
+1169 | impl<'a, const C: usize, const STRIDE: usize, Q: Chunks + ?Sized> ReaderOf<'a, C, STRIDE, Q> {
+     | -------------------------------------------------------------------------------------------- method in this implementation
+...
+1209 |     pub(super) fn wire_with<F: FnOnce(&mut [u32], &[u8], u32)>(
+     |                   ^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `ALL` is never used
+  --> src/parallel/service_unwind_tests.rs:44:7
+   |
+44 | const ALL: [OuterAt; 9] = [
+   |       ^^^
+
+warning: fields `wrote` and `pooled` are never read
+   --> src/parallel/service_unwind_tests.rs:106:5
+    |
+103 | struct Ran {
+    |        --- fields in this struct
+...
+106 |     wrote: Result<(), Stopped>,
+    |     ^^^^^
+...
+114 |     pooled: u64,
+    |     ^^^^^^
+
+warning: function `every_point` is never used
+   --> src/parallel/service_unwind_tests.rs:259:4
+    |
+259 | fn every_point(input: (Vec<u8>, Vec<u8>)) -> u64 {
+    |    ^^^^^^^^^^^
+
+warning: function `parked` is never used
+   --> src/parallel/service_unwind_tests.rs:296:4
+    |
+296 | fn parked(z: &[u8], want: &[u8], last: u64) {
+    |    ^^^^^^
+
+warning: Miri does not support optimizations: the opt-level is ignored. The only effect of selecting a Cargo profile that enables optimizations (such as --release) is to apply its remaining settings, such as whether debug assertions and overflow checks are enabled.
+
+
+running 8 tests
+test open::out_tail_tour::program::checks::miri_codes_in_frames_finish_like_codes_in_one_buffer ... ok
+test placed::contiguous::frames::tests::miri_a_frame_has_one_holder_and_the_latest_dead_goes_first ... ok
+test placed::contiguous::frames::tests::miri_no_slab_lends_nothing ... ok
+test runs::ranks::tests::miri_front_ranks_counts_a_short_blocks_rows ... ok
+test runs::ranks::tests::miri_front_ranks_counts_strips_before_it_reads_the_runs ... ok
+test runs::ranks::tests::miri_front_ranks_declines_what_it_cannot_finish ... ok
+test runs::ranks::tests::miri_front_ranks_in_frames_on_a_small_block ... ok
+test runs::ranks::tests::miri_front_ranks_stays_inside_its_buffers ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 308 filtered out; finished in 591.78s
+
+warning: 6 warnings emitted
+

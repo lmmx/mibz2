@@ -1,0 +1,17 @@
+shipped                W 10 POL 0 blocks 109.1 | scratch: L2 95568 L3 49786 DRAM 11239 | output: L2 14638 L3 22 DRAM 18 | written back 24698 | pages 225
+no-output              W 10 POL 0 blocks 109.1 | scratch: L2 91519 L3 57750 DRAM 1833 | output: L2 0 L3 0 DRAM 0 | written back 1753 | pages 5
+host-edges             W 10 POL 0 blocks 109.1 | scratch: L2 96514 L3 49045 DRAM 7308 | output: L2 15101 L3 5106 DRAM 9 | written back 20813 | pages 225
+host-rle               W 10 POL 0 blocks 109.1 | scratch: L2 97224 L3 49084 DRAM 7825 | output: L2 14068 L3 6905 DRAM 511 | written back 21825 | pages 225
+host-tape              W 10 POL 0 blocks 109.1 | scratch: L2 97812 L3 50140 DRAM 8418 | output: L2 14948 L3 2799 DRAM 17 | written back 21928 | pages 225
+host-rle-syms          W 10 POL 0 blocks 109.1 | scratch: L2 97582 L3 48502 DRAM 6942 | output: L2 13935 L3 7832 DRAM 1075 | written back 21484 | pages 224
+host-edges-syms        W 10 POL 0 blocks 109.1 | scratch: L2 96692 L3 48199 DRAM 6872 | output: L2 14964 L3 6210 DRAM 407 | written back 20733 | pages 224
+host-edges-lag1        W 10 POL 0 blocks 109.1 | scratch: L2 96505 L3 46799 DRAM 9574 | output: L2 14163 L3 1088 DRAM 5028 | written back 27915 | pages 224
+host-edges-lag4        W 10 POL 0 blocks 109.1 | scratch: L2 96508 L3 46768 DRAM 9597 | output: L2 14170 L3 19 DRAM 5964 | written back 29011 | pages 226
+shipped/random         W 10 POL 1 blocks 109.1 | scratch: L2 95109 L3 46356 DRAM 15172 | output: L2 14630 L3 19 DRAM 29 | written back 27164 | pages 225
+no-output/random       W 10 POL 1 blocks 109.1 | scratch: L2 91443 L3 55869 DRAM 3798 | output: L2 0 L3 0 DRAM 0 | written back 3589 | pages 5
+host-edges/random      W 10 POL 1 blocks 109.1 | scratch: L2 96091 L3 45357 DRAM 11462 | output: L2 15088 L3 4794 DRAM 334 | written back 24159 | pages 225
+shipped                W 10 POL 0 blocks 109.1 | scratch: L2 95568 L3 49786 DRAM 11239 | output: L2 14638 L3 22 DRAM 18 | written back 24698 | pages 225 | extents 0
+global-4k              W 10 POL 0 blocks 109.1 | scratch: L2 95569 L3 49821 DRAM 11200 | output: L2 14607 L3 37 DRAM 11 | written back 24661 | pages 5 | extents 32268
+global-64k             W 10 POL 0 blocks 109.1 | scratch: L2 95974 L3 49997 DRAM 11501 | output: L2 26801 L3 678 DRAM 203 | written back 25123 | pages 5 | extents 2020
+global-2m              W 10 POL 0 blocks 109.1 | scratch: L2 95350 L3 44112 DRAM 16927 | output: L2 13528 L3 5978 DRAM 8143 | written back 37958 | pages 5 | extents 65
+global-2m/random       W 10 POL 1 blocks 109.1 | scratch: L2 94655 L3 43362 DRAM 18433 | output: L2 13508 L3 6557 DRAM 7582 | written back 36752 | pages 5 | extents 65

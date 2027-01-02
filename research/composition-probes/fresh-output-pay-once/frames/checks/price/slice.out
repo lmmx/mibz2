@@ -1,0 +1,18 @@
+100000 W 10 1 fp median 9607 9425 10161 less stock -5965 +- 178
+100000 W 10 1 stock median 15743 15608 15886 
+100000 W 10 1 v2 median 14837 14276 15286 less stock -1000 +- 186
+100000 W 10 2 fp median 8859 8535 9595 less stock -8867 +- 299
+100000 W 10 2 stock median 17847 17372 18054 
+100000 W 10 2 v2 median 16318 15996 16518 less stock -1456 +- 105
+0 W 10 1 fp median 9641 9302 9958 less stock -6209 +- 105
+0 W 10 1 stock median 15911 15659 15970 
+0 W 10 1 v2 median 14804 14324 15494 less stock -965 +- 213
+0 W 10 2 fp median 8236 8086 8817 less stock -9215 +- 294
+0 W 10 2 stock median 17521 17144 18021 
+0 W 10 2 v2 median 15343 15132 15895 less stock -2116 +- 236
+0 W 4 1 fp median 5332 5102 5354 less stock -1676 +- 128
+0 W 4 1 stock median 6929 6754 7134 
+0 W 4 1 v2 median 7008 6818 7011 less stock 7 +- 169
+0 W 4 2 fp median 4592 4466 4775 less stock -2772 +- 95
+0 W 4 2 stock median 7425 7239 7486 
+0 W 4 2 v2 median 7066 6941 7181 less stock -321 +- 142

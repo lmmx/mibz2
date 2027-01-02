@@ -1,0 +1,88 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling libm v0.2.16
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.15
+   Compiling thiserror v2.0.21
+   Compiling cc v1.10.0
+   Compiling pkg-config v0.3.34
+   Compiling syn v3.0.9
+   Compiling libc v0.2.191
+   Compiling fearless_simd v1.2.0
+   Compiling bytemuck v1.25.2
+   Compiling bzip2-sys v0.1.13+1.0.8
+   Compiling thiserror-impl v2.0.21
+   Compiling pbz2-core v0.2.0
+   Compiling pbz2 v0.2.0
+   Compiling bzip2 v0.4.4
+   Compiling mibz2 v0.5.38 (/tmp/claude-0/s/453378708451/scratchpad/check/sound/src)
+    Finished `test` profile [optimized + partial debuginfo] target(s) in 1m 04s
+     Running unittests src/lib.rs (../tgt-miri/miri/x86_64-unknown-linux-gnu/debug/build/mibz2/c79d44da7b48d34a/out/mibz2-c79d44da7b48d34a)
+warning: method `wire_with` is never used
+    --> src/open/outq.rs:1209:19
+     |
+1169 | impl<'a, const C: usize, const STRIDE: usize, Q: Chunks + ?Sized> ReaderOf<'a, C, STRIDE, Q> {
+     | -------------------------------------------------------------------------------------------- method in this implementation
+...
+1209 |     pub(super) fn wire_with<F: FnOnce(&mut [u32], &[u8], u32)>(
+     |                   ^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `ALL` is never used
+  --> src/parallel/service_unwind_tests.rs:44:7
+   |
+44 | const ALL: [OuterAt; 9] = [
+   |       ^^^
+
+warning: fields `wrote` and `pooled` are never read
+   --> src/parallel/service_unwind_tests.rs:106:5
+    |
+103 | struct Ran {
+    |        --- fields in this struct
+...
+106 |     wrote: Result<(), Stopped>,
+    |     ^^^^^
+...
+114 |     pooled: u64,
+    |     ^^^^^^
+
+warning: function `every_point` is never used
+   --> src/parallel/service_unwind_tests.rs:259:4
+    |
+259 | fn every_point(input: (Vec<u8>, Vec<u8>)) -> u64 {
+    |    ^^^^^^^^^^^
+
+warning: function `parked` is never used
+   --> src/parallel/service_unwind_tests.rs:296:4
+    |
+296 | fn parked(z: &[u8], want: &[u8], last: u64) {
+    |    ^^^^^^
+
+warning: Miri does not support optimizations: the opt-level is ignored. The only effect of selecting a Cargo profile that enables optimizations (such as --release) is to apply its remaining settings, such as whether debug assertions and overflow checks are enabled.
+
+
+running 1 test
+test runs::ranks::tests::sound_try_front_in_small ... FAILED
+
+failures:
+
+---- runs::ranks::tests::sound_try_front_in_small stdout ----
+symbols 4982
+
+thread 'runs::ranks::tests::sound_try_front_in_small' (17527) panicked at src/runs/ranks.rs:1203:13:
+assertion `left == right` failed: 0x0
+  left: Some(65026)
+ right: None
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+note: in Miri, you may have to set `MIRIFLAGS=-Zmiri-env-forward=RUST_BACKTRACE` for the environment variable to have an effect
+
+
+failures:
+    runs::ranks::tests::sound_try_front_in_small
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 318 filtered out; finished in 44.45s
+
+error: test failed, to rerun pass `--lib`
+done 101

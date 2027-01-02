@@ -1,0 +1,5 @@
+A2 shipped                W 10 POL 0 blocks 109.4 | scratch: L2 95455 L3 49619 DRAM 11294 | output: L2 14635 L3 23 DRAM 18 | written back 24770 | pages 225 | extents 0
+A2 no-output              W 10 POL 0 blocks 109.4 | scratch: L2 91424 L3 57651 DRAM 1822 | output: L2 0 L3 0 DRAM 0 | written back 1750 | pages 5 | extents 0
+A2 host-edges             W 10 POL 0 blocks 109.4 | scratch: L2 96397 L3 48957 DRAM 7299 | output: L2 15101 L3 5105 DRAM 9 | written back 20804 | pages 225 | extents 0
+A2 shipped/random         W 10 POL 1 blocks 109.4 | scratch: L2 95025 L3 46288 DRAM 15099 | output: L2 14627 L3 19 DRAM 29 | written back 27092 | pages 225 | extents 0
+A2 host-edges/random      W 10 POL 1 blocks 109.4 | scratch: L2 95993 L3 45298 DRAM 11405 | output: L2 15085 L3 4780 DRAM 350 | written back 24107 | pages 225 | extents 0

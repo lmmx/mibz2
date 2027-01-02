@@ -1,0 +1,6 @@
+t3/lru/pf2/v2 PF=2 POL=0 SHUF=0 SWEEP=1 STAGE=30 REL=t3/b2.rel COLS=16
+tfp/lru/pf2/real1 PF=2 POL=0 SHUF=0 SWEEP=1 REAL=/tmp/claude-0/s/453378708451/scratchpad/check/replay/real.txt STAGE=0 G=1,6,3,4,0,0,0,5 FRL=0 WH=0
+t3/random/pf2/v2 PF=2 POL=1 SHUF=0 SWEEP=1 STAGE=30 REL=t3/b2.rel COLS=16
+tfp/random/pf2/real1 PF=2 POL=1 SHUF=0 SWEEP=1 REAL=/tmp/claude-0/s/453378708451/scratchpad/check/replay/real.txt STAGE=0 G=1,6,3,4,0,0,0,5 FRL=0 WH=0
+t3/random/pf8/v2 PF=8 POL=1 SHUF=0 SWEEP=1 STAGE=30 REL=t3/b2.rel COLS=16
+tfp/random/pf8/real1 PF=8 POL=1 SHUF=0 SWEEP=1 REAL=/tmp/claude-0/s/453378708451/scratchpad/check/replay/real.txt STAGE=0 G=1,6,3,4,0,0,0,5 FRL=0 WH=0

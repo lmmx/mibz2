@@ -1,0 +1,36 @@
+t-d/qlru/file/d POL=2 SHUF=0 SWEEP=1
+t-db/qlru/file/db POL=2 SHUF=0 SWEEP=1
+t-df/qlru/file/df POL=2 SHUF=0 SWEEP=0 REL=t-df/b2.rel COLS=16 STAGE=0 G=1,2,3,4,0,2,0,5 FRL=0,32 BATCH=0,16 WH=0,1,0,0,0,1
+t-dc/qlru/file/dc POL=2 SHUF=0 SWEEP=0 REL=t-dc/b2.rel COLS=16 STAGE=0 G=1,2,3,4,0,2,0,5 FRL=0,32 BATCH=0,16 WH=0,1,0,0,0,1
+t-d/qlru/s1/d POL=2 SHUF=1 SWEEP=1
+t-db/qlru/s1/db POL=2 SHUF=1 SWEEP=1
+t-df/qlru/s1/df POL=2 SHUF=1 SWEEP=0 REL=t-df/b2.rel COLS=16 STAGE=0 G=1,2,3,4,0,2,0,5 FRL=0,32 BATCH=0,16 WH=0,1,0,0,0,1
+t-dc/qlru/s1/dc POL=2 SHUF=1 SWEEP=0 REL=t-dc/b2.rel COLS=16 STAGE=0 G=1,2,3,4,0,2,0,5 FRL=0,32 BATCH=0,16 WH=0,1,0,0,0,1
+t-d/qlru/s2/d POL=2 SHUF=2 SWEEP=1
+t-db/qlru/s2/db POL=2 SHUF=2 SWEEP=1
+t-df/qlru/s2/df POL=2 SHUF=2 SWEEP=0 REL=t-df/b2.rel COLS=16 STAGE=0 G=1,2,3,4,0,2,0,5 FRL=0,32 BATCH=0,16 WH=0,1,0,0,0,1
+t-dc/qlru/s2/dc POL=2 SHUF=2 SWEEP=0 REL=t-dc/b2.rel COLS=16 STAGE=0 G=1,2,3,4,0,2,0,5 FRL=0,32 BATCH=0,16 WH=0,1,0,0,0,1
+t-d/lru/file/d POL=0 SHUF=0 SWEEP=1
+t-db/lru/file/db POL=0 SHUF=0 SWEEP=1
+t-df/lru/file/df POL=0 SHUF=0 SWEEP=0 REL=t-df/b2.rel COLS=16 STAGE=0 G=1,2,3,4,0,2,0,5 FRL=0,32 BATCH=0,16 WH=0,1,0,0,0,1
+t-dc/lru/file/dc POL=0 SHUF=0 SWEEP=0 REL=t-dc/b2.rel COLS=16 STAGE=0 G=1,2,3,4,0,2,0,5 FRL=0,32 BATCH=0,16 WH=0,1,0,0,0,1
+t-d/lru/s1/d POL=0 SHUF=1 SWEEP=1
+t-db/lru/s1/db POL=0 SHUF=1 SWEEP=1
+t-df/lru/s1/df POL=0 SHUF=1 SWEEP=0 REL=t-df/b2.rel COLS=16 STAGE=0 G=1,2,3,4,0,2,0,5 FRL=0,32 BATCH=0,16 WH=0,1,0,0,0,1
+t-dc/lru/s1/dc POL=0 SHUF=1 SWEEP=0 REL=t-dc/b2.rel COLS=16 STAGE=0 G=1,2,3,4,0,2,0,5 FRL=0,32 BATCH=0,16 WH=0,1,0,0,0,1
+t-d/lru/s2/d POL=0 SHUF=2 SWEEP=1
+t-db/lru/s2/db POL=0 SHUF=2 SWEEP=1
+t-df/lru/s2/df POL=0 SHUF=2 SWEEP=0 REL=t-df/b2.rel COLS=16 STAGE=0 G=1,2,3,4,0,2,0,5 FRL=0,32 BATCH=0,16 WH=0,1,0,0,0,1
+t-dc/lru/s2/dc POL=0 SHUF=2 SWEEP=0 REL=t-dc/b2.rel COLS=16 STAGE=0 G=1,2,3,4,0,2,0,5 FRL=0,32 BATCH=0,16 WH=0,1,0,0,0,1
+t-d/random/file/d POL=1 SHUF=0 SWEEP=1
+t-db/random/file/db POL=1 SHUF=0 SWEEP=1
+t-df/random/file/df POL=1 SHUF=0 SWEEP=0 REL=t-df/b2.rel COLS=16 STAGE=0 G=1,2,3,4,0,2,0,5 FRL=0,32 BATCH=0,16 WH=0,1,0,0,0,1
+t-dc/random/file/dc POL=1 SHUF=0 SWEEP=0 REL=t-dc/b2.rel COLS=16 STAGE=0 G=1,2,3,4,0,2,0,5 FRL=0,32 BATCH=0,16 WH=0,1,0,0,0,1
+t-d/random/s1/d POL=1 SHUF=1 SWEEP=1
+t-db/random/s1/db POL=1 SHUF=1 SWEEP=1
+t-df/random/s1/df POL=1 SHUF=1 SWEEP=0 REL=t-df/b2.rel COLS=16 STAGE=0 G=1,2,3,4,0,2,0,5 FRL=0,32 BATCH=0,16 WH=0,1,0,0,0,1
+t-dc/random/s1/dc POL=1 SHUF=1 SWEEP=0 REL=t-dc/b2.rel COLS=16 STAGE=0 G=1,2,3,4,0,2,0,5 FRL=0,32 BATCH=0,16 WH=0,1,0,0,0,1
+t-d/random/s2/d POL=1 SHUF=2 SWEEP=1
+t-db/random/s2/db POL=1 SHUF=2 SWEEP=1
+t-df/random/s2/df POL=1 SHUF=2 SWEEP=0 REL=t-df/b2.rel COLS=16 STAGE=0 G=1,2,3,4,0,2,0,5 FRL=0,32 BATCH=0,16 WH=0,1,0,0,0,1
+t-dc/random/s2/dc POL=1 SHUF=2 SWEEP=0 REL=t-dc/b2.rel COLS=16 STAGE=0 G=1,2,3,4,0,2,0,5 FRL=0,32 BATCH=0,16 WH=0,1,0,0,0,1

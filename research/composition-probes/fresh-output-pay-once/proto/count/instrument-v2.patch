@@ -1,0 +1,247 @@
+diff -ru a/src/open/out_tail_tour/program.rs b/src/open/out_tail_tour/program.rs
+--- a/src/open/out_tail_tour/program.rs	2026-12-26 19:58:55.269605591 +0000
++++ b/src/open/out_tail_tour/program.rs	2026-12-26 19:58:55.273165121 +0000
+@@ -39,6 +39,10 @@
+ }
+ 
+ impl Program {
++    pub(crate) fn where_(&self) -> Vec<usize> {
++        vec![self.slots.as_ptr() as usize, self.slots.capacity() * INLINE, self.widths.as_ptr() as usize, self.widths.capacity(), self.long.as_ptr() as usize, self.long.capacity(),
++            self.arena.next_page.as_ptr() as usize, self.arena.next_page.capacity() * 2, self.segments.as_ptr() as usize, self.segments.capacity() * 6, self.len]
++    }
+     pub(crate) fn reset(&mut self) {
+         self.len = 0;
+     }
+@@ -81,6 +85,7 @@
+         if end == 0 || end > 2 * n || o.lens.len() > stop as usize {
+             return None;
+         }
++        crate::placed::contiguous::mark(2);
+         self.record(&mut o.edges[..m], root, bits, stop, n, pages, scratch)?;
+         // Reuse the previous job's vector allocations in this decoder.
+         std::mem::swap(&mut self.slots, &mut o.inline16);
+diff -ru a/src/open.rs b/src/open.rs
+--- a/src/open.rs	2026-12-26 19:58:55.268634291 +0000
++++ b/src/open.rs	2026-12-26 19:58:55.272197541 +0000
+@@ -3778,15 +3778,9 @@
+ #[cfg(feature = "out-scratch-flat")]
+ pub(crate) use out_tail_tour::program::Program;
+ 
+-impl OpenCellsOf<false> {
+-    /// The links' storage, for a caller that lends it by the block
+-    pub(crate) fn links(&mut self) -> &mut Vec<u32> {
+-        &mut self.open.edges
+-    }
+-}
+-
+ #[cfg(feature = "out-scratch-flat")]
+ impl OpenCellsOf<false> {
++    pub(crate) fn where_(&self) -> Vec<usize> { vec![self.open.edges.as_ptr() as usize, self.open.edges.capacity() * 4] }
+     #[allow(clippy::too_many_arguments)]
+     pub(crate) fn try_program(
+         &mut self,
+@@ -3827,6 +3821,11 @@
+         captured
+     }
+ 
++    /// The links' storage, for a caller that lends it by the block
++    pub(crate) fn links(&mut self) -> &mut Vec<u32> {
++        &mut self.open.edges
++    }
++
+     /// `try_program` where the front queued the ranks in `work` (`front-ranks`)
+     #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+     #[allow(clippy::too_many_arguments)]
+diff -ru a/src/placed/contiguous.rs b/src/placed/contiguous.rs
+--- a/src/placed/contiguous.rs	2026-12-26 19:58:55.269795687 +0000
++++ b/src/placed/contiguous.rs	2026-12-26 19:58:55.273392785 +0000
+@@ -98,10 +98,6 @@
+ /// A block holds one of each kind from the first write to the last read. The one returned last is
+ /// lent next: its lines are the likeliest to be in the shared cache still, and nothing in it is read.
+ #[derive(Default)]
+-#[cfg_attr(
+-    not(all(feature = "front-ranks", target_arch = "x86_64")),
+-    allow(dead_code)
+-)]
+ pub(crate) struct Shelf {
+     symbols: Mutex<Vec<Vec<u8>>>,
+     queues: Mutex<Vec<Vec<u8>>>,
+@@ -112,29 +108,28 @@
+ }
+ 
+ /// Fill an empty `own` from the shelf, or leave it empty to be allocated by its first writer.
+-fn borrow<T>(shelf: &Mutex<Vec<Vec<T>>>, own: &mut Vec<T>) {
++pub static CT: [std::sync::atomic::AtomicUsize; 16] = [const { std::sync::atomic::AtomicUsize::new(0) }; 16];
++fn ct(i: usize) { CT[i].fetch_add(1, Relaxed); }
++fn borrow<T>(shelf: &Mutex<Vec<Vec<T>>>, own: &mut Vec<T>, k: usize) {
+     if own.capacity() == 0 {
+-        if let Some(v) = shelf.lock().unwrap_or_else(|e| e.into_inner()).pop() {
+-            *own = v;
+-        }
++        ct(k);
++        if let Some(v) = shelf.lock().unwrap_or_else(|e| e.into_inner()).pop() { *own = v; } else { ct(k + 4); }
++        mark(4 + k);
+     }
+ }
+-
+-fn give<T>(shelf: &Mutex<Vec<Vec<T>>>, own: &mut Vec<T>) {
++fn give<T>(shelf: &Mutex<Vec<Vec<T>>>, own: &mut Vec<T>, k: usize) {
+     if own.capacity() != 0 {
+         let v = mem::take(own);
+-        shelf.lock().unwrap_or_else(|e| e.into_inner()).push(v);
++        let n = { let mut g = shelf.lock().unwrap_or_else(|e| e.into_inner()); g.push(v); g.len() };
++        CT[k + 8].fetch_max(n, Relaxed);
++        mark(8 + k);
+     }
+ }
+ 
+-#[cfg_attr(
+-    not(all(feature = "front-ranks", target_arch = "x86_64")),
+-    allow(dead_code)
+-)]
+ impl Shelf {
+     /// Before a block is read
+     fn read(&self, syms: &mut SymBuf) {
+-        borrow(&self.symbols, &mut syms.bytes);
++        borrow(&self.symbols, &mut syms.bytes, 0);
+     }
+ 
+     /// Once the front has queued the block's ranks. `false` where the symbols stay with it.
+@@ -143,29 +138,29 @@
+         if self.refused.load(Relaxed) {
+             return false;
+         }
+-        give(&self.symbols, &mut syms.bytes);
++        give(&self.symbols, &mut syms.bytes, 0);
+         true
+     }
+ 
+     /// Before the front queues a block's ranks
+     pub(crate) fn front(&self, queues: &mut Vec<u8>, strips: &mut Vec<u32>) {
+-        borrow(&self.queues, queues);
+-        borrow(&self.strips, strips);
++        borrow(&self.queues, queues, 1);
++        borrow(&self.strips, strips, 2);
+     }
+ 
+     /// Before the links' first write
+     pub(crate) fn build(&self, links: &mut Vec<u32>) {
+-        borrow(&self.links, links);
++        borrow(&self.links, links, 3);
+     }
+ 
+     /// Once the strips are beside the links
+     pub(crate) fn seated(&self, strips: &mut Vec<u32>) {
+-        give(&self.strips, strips);
++        give(&self.strips, strips, 2);
+     }
+ 
+     /// Once the links are wired
+     pub(crate) fn wired(&self, queues: &mut Vec<u8>) {
+-        give(&self.queues, queues);
++        give(&self.queues, queues, 1);
+     }
+ }
+ 
+@@ -202,18 +197,13 @@
+     ) -> Option<Plan> {
+         let plan = self.plan_block(data, bit, level, buf, k, shelf);
+         // whatever the block's route left it holding
+-        give(&shelf.symbols, &mut self.syms.bytes);
+-        #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+-        give(&shelf.strips, &mut self.ranks.strips);
+-        give(&shelf.queues, &mut self.scratch.rle);
+-        give(&shelf.links, self.scratch.inverse.links());
++        give(&shelf.symbols, &mut self.syms.bytes, 0);
++        give(&shelf.strips, &mut self.ranks.strips, 2);
++        give(&shelf.queues, &mut self.scratch.rle, 1);
++        give(&shelf.links, self.scratch.inverse.links(), 3);
+         plan
+     }
+ 
+-    #[cfg_attr(
+-        not(all(feature = "front-ranks", target_arch = "x86_64")),
+-        allow(unused_mut)
+-    )]
+     fn plan_block(
+         &mut self,
+         data: &[u8],
+@@ -268,7 +258,7 @@
+                         }
+                         if away {
+                             // Another block's by now. The same bits give the same symbols.
+-                            shelf.refused.store(true, Relaxed);
++                            shelf.refused.store(true, Relaxed); ct(12);
+                             (b, br) = read(mem::take(&mut b.syms))?;
+                         }
+                     }
+@@ -283,7 +273,7 @@
+             #[cfg(feature = "out-scratch-flat")]
+             if n >= 65_536 {
+                 let program = buf.program.get_or_insert_with(Box::default);
+-                borrow(&shelf.queues, &mut s.rle);
++                borrow(&shelf.queues, &mut s.rle, 1);
+                 if let Some(len) =
+                     s.inverse
+                         .try_program(&s.runs, n, ptr, &mut s.rle, &mut buf.pre, program, k)
+@@ -422,6 +412,17 @@
+     }
+ }
+ 
++#[repr(align(64))]
++pub struct Line(pub [std::sync::atomic::AtomicU64; 8]);
++#[allow(clippy::declare_interior_mutable_const)]
++const L0: Line = Line([const { std::sync::atomic::AtomicU64::new(0) }; 8]);
++pub static MARKS: [Line; 16] = [L0; 16];
++pub static JOBS: Mutex<Vec<Vec<usize>>> = Mutex::new(Vec::new());
++#[inline(never)]
++pub fn mark(i: usize) {
++    MARKS[i].0[0].fetch_add(1, std::sync::atomic::Ordering::SeqCst);
++}
++
+ enum Work<'a> {
+     Plan(usize, Buffer),
+     Finish(Buffer, &'a mut [u8], u32),
+@@ -498,7 +499,18 @@
+         while let Some(job) = self.take() {
+             match job {
+                 Work::Plan(i, mut buf) => {
++                    let (pre0, ll0) = (buf.pre.as_ptr() as usize, decoder.scratch.ll.as_ptr() as usize);
++                    mark(0);
+                     let plan = decoder.plan(data, bits[i], levels[i], &mut buf, k, shelf)?;
++                    mark(1);
++                    let mut v = vec![i, plan.len, pre0, ll0, buf.pre.as_ptr() as usize, buf.pre.capacity(), decoder.scratch.ll.as_ptr() as usize, decoder.scratch.ll.capacity()];
++                    match buf.program.as_ref() { Some(p) => v.extend(p.where_()), None => v.extend([0; 11]) }
++                    { let g = shelf.links.lock().unwrap(); match g.last() { Some(x) => v.extend([x.as_ptr() as usize, x.capacity() * 4]), None => v.extend(decoder.scratch.inverse.where_()) } }
++                    { let g = shelf.queues.lock().unwrap(); match g.last() { Some(x) => v.extend([x.as_ptr() as usize, x.capacity()]), None => v.extend([decoder.scratch.rle.as_ptr() as usize, decoder.scratch.rle.capacity()]) } }
++                    let st = { let g = shelf.strips.lock().unwrap(); match g.last() { Some(x) => [x.as_ptr() as usize, x.capacity() * 4], None => [decoder.ranks.strips.as_ptr() as usize, decoder.ranks.strips.capacity() * 4] } };
++                    v.extend([ data.as_ptr() as usize, (bits[i] / 8) as usize, st[0], st[1]]);
++                    { let g = shelf.symbols.lock().unwrap(); match g.last() { Some(x) => v.extend([x.as_ptr() as usize, x.capacity()]), None => v.extend([0, 0]) } }
++                    JOBS.lock().unwrap().push(v);
+                     let mut st = self.state.lock().unwrap();
+                     st.plans[i] = Some(plan);
+                     st.pending[i] = Some(buf);
+@@ -510,6 +522,7 @@
+                     if buf.finish(dst, k)? != stored {
+                         return None;
+                     }
++                    mark(3);
+                     self.state.lock().unwrap().free.push(buf);
+                 }
+             }
+@@ -644,14 +657,7 @@
+             // reference to the destination survives the enclosing scope.
+             if !matches!(
+                 catch_unwind(AssertUnwindSafe(|| {
+-                    pool.worker(
+-                        self.data,
+-                        self.bits,
+-                        &self.levels,
+-                        self.k,
+-                        decoder,
+-                        &self.shelf,
+-                    )
++                    pool.worker(self.data, self.bits, &self.levels, self.k, decoder, &self.shelf)
+                 })),
+                 Ok(Some(()))
+             ) {

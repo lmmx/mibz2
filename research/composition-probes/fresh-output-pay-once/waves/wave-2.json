@@ -1,0 +1,932 @@
+{
+ "work": [
+  {
+   "lens": "audit",
+   "findings": [
+    "1. THE CORRECTED TABLE. The instrument was rebuilt from 58 real full blocks and 52 real short blocks of corpora/wikidata.bz2, bits unchanged, in one trace and replayed in the file's own order of 1,724 candidates. Scratch lines read from DRAM per full block, SIMULATED, ten workers, old -> corrected, as LRU / QLRU / random (old has no QLRU). Shipped: 11,883 / - / 16,320 -> 16,176 / 13,874 / 20,206. NOOUT floor: 3,857 / - / 6,457 -> 7,342 / 7,196 / 10,980. Displacement (shipped less floor): 8,026 / - / 9,863 -> 8,834 / 6,678 / 9,226. HOST=1 EARLY=1: 8,429 / - / 12,518 -> 10,631 / 10,895 / 15,241; output then found in L3 5,186 -> about 6,430. HUGE=15 FAR=1, scratch plus output from DRAM: 13,851 / - / 20,652 -> 17,953 / 18,561 / 25,139; output found in L3 12,767 / - / 10,197 -> 12,329 / 11,572 / 9,747. Written back, shipped: 26,224 / - / 28,811 -> 30,816 / 28,314 / 32,053. Input lines are now counted apart: 784 a block. Reproduce in SCRATCH/wave2/audit: pick.py, cut.py, pool2.c and pool3.c, run3.sh b2 < arms, tab.py; rows in res0.txt, res1.txt, res2.txt.",
+    "2. WHERE THE 36% RISE IN SHIPPED COMES FROM (LRU, SIMULATED). One address table for the four traces: 11,883 -> 10,650, and the floor 3,857 -> 1,987. Representative blocks: 10,650 -> 14,938. The file's short blocks: 14,938 -> 16,191. These steps were run at the old timing constants. Changing the constants alone moves shipped by 15 lines (16,191 against 16,176). WARM=150 instead of 60 gives 16,982, +5%.",
+    "3. THE REAL FILE IS NOT 932 EQUAL BLOCKS (COUNTED on corpora/wikidata.bz2). One copy holds 431 blocks: 233 full ones and 198 with at most 1,185 rows, most of them 6 to 24 bytes, usually one after each full block. x4 is therefore 1,724 candidates, and the window of 40 candidates covers about 22 full blocks. Recompressing with bzip2 -9 removes every short block. The four windows are also too easy: 43.4 KB compressed a block against 50.8 KB for the file's full blocks, 6,050 link lines a block against 7,180, 3,100 tape lines against 4,213. The new sample is within 1% of all 233 full blocks on retained rows, nodes, pages, symbols and compressed size.",
+    "4. SHORT BLOCKS EXPLAIN THE BUFFER COUNT. A short block pops a whole program buffer (contiguous.rs:374) and holds it until the front reaches it. 13 of the 52 traced ones also swapped the program's byte buffer with the decoder's (contiguous.rs:223). A scheduler-only simulation with ten EQUAL cores gives 37.5 tapes [36 to 40 over 20 seeds] and 27.6 buffers with the real order, but 16.5 of each without short blocks. The VM census counted 39 tapes. So 39 is not a symptom of ten threads on four CPUs, and there is no evidence that the ledger's page counts are 2,500 too high for the i9. It assumes a plan of 0.73 ms scaled by retained rows and a finish of 0.55 ms. Reproduce: sched.py.",
+    "5. L3 POLICY. uops.info lists Skylake, Kaby Lake and Coffee Lake L3 as adaptive between QLRU_H11_M1_R0_U0 and a variant that often inserts at age 3. It has no Comet Lake entry, so using it for the 10900K is ASSUMED. LRU and random do not bracket it: QLRU gives 14% fewer shipped misses than LRU. Under the age-3 variant alone (QLRU_H11_MR161, SIMULATED) hosted links go to 49,729 scratch lines a block, and 2 MiB pages lose 14,515 output lines. The ordinary variant has fewer misses in every arm, so set duelling should choose it, but whether it does on the i9 is unknown. L1 and L2 stay LRU in the model; the documented policies are Tree-PLRU and QLRU_H00_M1_R2_U1, not tested here.",
+    "6. ROBUSTNESS (SIMULATED, N=120, LRU / QLRU). Reference: shipped 16,372 / 13,858; displacement 8,793 / 6,303; hosted links save 5,704 / 2,908 DRAM lines; 2 MiB adds 1,671 / 4,055. L3MB=16: 18,535 / 18,351; 7,506 / 6,454; 4,426 / 3,978; 4,716 / 4,730. L3MB=14: 21,628 / 20,763; 7,813 / 7,441; 6,142 / 4,913; 5,381 / 5,905. Shuffles 1 and 2: shipped 15,203 to 15,288 / 14,123 to 14,386; displacement 7,670 to 7,877 / 6,768 to 7,462; saving 4,791 to 5,104 / 3,708 to 3,942; 2 MiB 2,948 to 3,525 / 3,776 to 5,549. Speed spread of 30%: 16,357 / 12,808; 9,144 / 5,377; 6,264 / 2,314; 484 / 5,210. A 2 ms pause about every 10 ms, workers in turn: 15,856 / 14,081; 8,427 / 6,566; 4,328 / 3,115; 1,919 / 4,112. One shared core: 15,277 / 13,742; 7,779 / 6,340; 4,508 / 2,805; 3,169 / 5,903. All ten workers on five cores: 16,145 / 14,265; 8,475 / 6,732; 5,493 / 3,665; 1,608 / 4,234. No sign changes. Shared workers were slowed 1.6 times, which is ASSUMED. A spread of 20% was not run.",
+    "7. HOW FAR TO TRUST ONE ARM. Reordering the same blocks moves shipped by up to 7%, displacement by up to 18%, the hosted-links saving by up to 36%, and the 2 MiB extra from 1,671 to 3,525 lines under LRU. A difference between two arms of less than about 1,000 lines a block from one order is not evidence.",
+    "8. PRICES RECOMPUTED (simulated lines times the campaign's 17 to 32 cycles a DRAM line and 5 to 7 a L3 hit, the second derived and unmeasured). Displacement: 2.2 to 5.6 ms, was 2.6 to 6.0. Hosted links with early length, before the place guess, lease and guards: 0.7 to 2.5 ms, was 0.7 to 1.8. Cache cost of 2 MiB pages: 1.7 to 4.5 ms in the base arms, was 1.9 to 4.0, and up to about 5 with a smaller L3 or another order. The campaign's ranking and its conclusion that 83.88 ms is out of reach both survive.",
+    "9. TWO SMALL CONCLUSIONS DO NOT SURVIVE. First in, first out reuse is level with the shipped order: 16,137 against 16,176 lines (LRU; not run under QLRU). The published 700 to 1,300 line penalty came from the old trace. Early length alone now costs 4% more: 16,860 against 16,176 (LRU) and 14,370 against 13,874 (QLRU). Hosted links gain nothing from it: 10,601 without, 10,631 with (LRU).",
+    "10. THE EXCHANGE RATE HOLDS. Eight workers refetch 11,589 lines (LRU) and 9,624 (QLRU). The slope from eight to ten workers is 573 and 531 lines a block for each 64 KiB of L3 share, against 630 published.",
+    "11. TIMING CONSTANTS. The finish of 0.55 ms is right for its source: stage-counters gives 444.6 + 14.6 + 51.1 = 510.3 core-ms over 932 blocks, page faults included (OBSERVED on the i9, but at 0.5.33; not re-measured at 0.5.38). The plan of 0.80 ms is too high. Process CPU is 1,314 core-ms (OBSERVED). Taking off reading 17, hashing 55 and about 34 for start, exit and the free leaves about 1,208 in the call. Less 24 for the magic scan (0.5.33) and 510 for finishes, that is about 0.72 ms a block. This is INFERRED and treats reading and hashing as pure CPU. Corrected runs use PB=1.34 FB=2.29, giving 0.74 and 0.55. No conclusion depends on it.",
+    "12. PREDICTIONS MOVE. With the campaign's allowances, the corrected replay implies for x4 at ten threads: reads 1.28 GB (LRU), 1.14 (QLRU), 1.52 (random); writes 1.84, 1.69, 1.91; both 3.12, 2.83, 3.43. Ten less eight threads: reads +0.27, +0.25, +0.21; both +0.53, +0.49, +0.36. Published centres were 1.12, 1.58 and 2.70. Random victim falls outside the published ranges for R1 and R3. PREDICTIONS.md is frozen, so add a dated second prediction beside it before #4104's run is read.",
+    "13. CHECKED AND FOUND RIGHT against the shipped source: a ready front goes before a new plan; window of four a worker; last-in-first-out buffers; the dictionary swap at capture; which worker spells; cache sizes and ways; back-invalidation; dirty bits; the shared-line path; first-touch clears of output. Small and left alone: an L1 victim missing from L2 goes straight to L3, a 2 MiB clear happens at one instant, and there is no prefetch or TLB.",
+    "14. COUNTED ON THIS VM WITH REAL CODE. Giving short blocks their own small buffers, in a scratch copy of the source, lowers faults for x4 at ten threads from about 220,620 to 217,420 (-3,200, three runs each) and for x1 from about 64,380 to 62,160 (-2,220, two runs each), with the same output hash. On top of #4104's patch it still removes about 2,500 on x4 and 1,720 on x1. Reproduce: audit/src3 with tr3, audit/src4 with tr4, SMALL=1. The copies differ from the repository only by markers, that switch and the #4104 patch.",
+    "15. LIMITS. Each condition is one simulated run, and the comparisons use the real order plus two shuffles. Nothing here was measured on the i9, and no 0.5.38 cache or memory counter exists to check it. At 0.5.35 the i9 read about 20,900 lines a block beyond output and input, where the older LRU model gave 16,439. The corrected inputs move the model towards that figure, but the sources differ, so this is not a validation."
+   ],
+   "ideas": [
+    {
+     "id": "audit-1",
+     "name": "short blocks in buffers of their own (NOT NEW: this is part of parked #3987)",
+     "mechanism": "In the direct pool a block under 65,536 rows takes a small buffer instead of popping a full program buffer, and does not swap the program's byte buffer with its decoder's. Today 792 of x4's 1,724 candidates each hold a full buffer until the front reaches them, so about 38 tapes are built where 16 would do.",
+     "removes": "About 3,200 page faults on x4 and 2,220 on x1, counted on this VM with real code; about 2,500 and 1,720 of them remain to be saved after #4104. The caller's serial free of the same pages. Simulated scratch lines from DRAM fall by about 900 to 970 a block in the file's order under all three policies, but across two shuffles and a speed spread the change runs from -1,583 to +1,153, so no saving is claimed for lines.",
+     "adds": "A second free list or a small allocation for each short block, and one comparison in take() or after the front. No unsafe code.",
+     "net_ms_low": 0.3,
+     "net_ms_high": 1.1,
+     "basis": "Fault counts from this VM times 1.14 us a fault (i9, 0.5.35) spread over ten workers: 0.29 to 0.37 ms. The serial free at 0.15 to 0.2 us a page adds 0.38 to 0.64 ms, inferred. Low end counts the faults alone after #4104. High end is both without #4104, rounded up. First call in a process only.",
+     "invariant": "The choice of buffer never affects output, plan or error. A false candidate with a short span only gets a buffer that has to grow.",
+     "nearest_closed": "#3987 call-scratch-acquisition, branch claude/project-thread-pioo0h, commit 12e56299e3c, QUEUED_WHOLE_BELOW: the same mechanism with a test, parked by Louis on 24 December. The other pool already does this in src/pooled/par_fused.rs with POOLED_FROM.",
+     "new_premise": "None for the mechanism. What is new is its size apart from the rest of #3987 and after #4104, and the finding that equal cores need it too, so the VM's tape count was not an artefact of four CPUs. FRONTIER.md credits #3987 only with the demand-zero rank queue. It stays parked unless Louis reopens it.",
+     "falsifier": "A ten-worker i9 census that finds about 16 tapes in the shipped call instead of about 38, or an i9 fault count that falls by fewer than 1,500 on x4 after #4104."
+    }
+   ],
+   "errors_in_campaign": [
+    "replay/blocks.py:30: the decoder's own memory is packed into 1 MiB pieces numbered separately in each trace. Window 2 has one piece fewer below the symbol buffer, so its symbol, rank and strip buffers sit one piece lower than in the other three. A worker moving between traces meets cold copies of its own buffers. Correct: one table for all traces, or one trace. Effect: shipped 11,883 -> 10,650, NOOUT 3,857 -> 1,987 (LRU).",
+    "replay/trace.sh:2 and replay/README.md:8: windows recompressed with bzip2 -9 are not the shipped input. They lose all 198 short blocks a copy and average 43.4 KB a block against 50.8 KB. Correct: excerpt the real blocks of corpora/wikidata.bz2 (audit/pick.py). README.md:8 mentions only the 899,981-byte difference.",
+    "replay/pool.c:86-88: only full blocks are scheduled. Correct: 1,724 candidates for x4, 932 full and 792 short; each short one takes a buffer and a window place, and about a quarter swap byte buffers with the decoder.",
+    "replay/pool.c:97 (and replay/replay.c likewise): compressed input is treated as the worker's own zeroed memory, so its first read is a fault and 64 dirty lines, not DRAM reads. Correct: about 784 lines a block read from DRAM, no clear and no write-back.",
+    "replay/pool.c:27 and replay/README.md:25: LRU and random are used as the two ends for the L3. The documented policy of this processor family is adaptive QLRU, which falls outside that range. Correct: add QLRU_H11_M1_R0_U0 (shipped 13,874) and keep the age-3 variant as a warning case.",
+    "replay/README.md:63-64 and replay/pool.c:11: a plan of 0.80 ms is about 10% high. It leaves in the magic scan and the time when not all workers run. Correct: about 0.72 to 0.75 ms (inferred). The finish of 0.55 ms matches its 0.5.33 source.",
+    "replay/README.md:79: 'The VM's 39 to 43 buffers come from ten threads on four CPUs' is wrong. Ten equal cores give 36 to 40 tapes once short blocks are included.",
+    "LEDGER.md:80-81: '14 to 17 in pool.c' and 'some 2,500 pages too high for the i9' rest on the same omission. Correct: about 28 buffers and 38 tapes expected on equal cores (simulated), so the counts should stand until the i9 says otherwise.",
+    "replay/README.md:71 and :81, and ideas/FRONTIER.md:44: 'first in, first out refetches 700 to 1,300 lines more' does not hold on the real blocks: 16,137 against 16,176 (LRU).",
+    "replay/README.md:82 and BOUNDS.md item 6: displacement of 8,000 to 9,900 lines and 2.6 to 6.0 ms becomes 6,678 to 9,226 lines and 2.2 to 5.6 ms.",
+    "PREDICTIONS.md:13-15: centres of 1.12, 1.58 and 2.70 GB come from the unrepresentative blocks. Corrected: 1.14 to 1.52 read, 1.69 to 1.91 written, 2.83 to 3.43 both. Leave the frozen text and add a dated second prediction.",
+    "ideas/FRONTIER.md:18: algebra-1 (one tape a worker) was closed partly because 'programs hardly wait', a count made without short blocks. With them about 14 to 15 programs are alive on average, 22 to 28 at most. I did not rerun that arm; its flat i9 result for arm Q3 still stands against it.",
+    "ideas/FRONTIER.md:20 and :32: #3987 is described as the demand-zero rank queue and 27% fewer faults. Its branch also gives short blocks their own buffers, which here removes about 3,200 faults on x4 by itself."
+   ]
+  },
+  {
+   "lens": "huge",
+   "findings": [
+    "F1. ARM R'S CLEARS FORM ONE SERIAL CHAIN (derived from extent.rs and stage.py, confirmed in the replay). R clears a block's new extent only once that block's first extent is ready, and that first extent is the one cleared by the block before it. In every rule-1 arm the most clears in flight was 1. The call is therefore at least 400 x CLR long: 40, 80, 102, 120, 160 ms at 100, 200, 255, 300, 400 us an extent. At a 115 ms call an extent is due every 0.29 ms. With 4 workers the period is about 0.75 ms, so the VM screen (3 waits a call) could not show it. R's 'under 1 ms of waits' does not transfer to ten workers. Reproduce: SCRATCH/wave2/huge/hpool.c, `CLR=us RULE=1 ./hpool blocks.u32 blocks.idx`, field 'clears at once'.",
+    "F2. TASK 1, simulated, ten workers, rule R, lines a block. Shipped: 11,883 scratch lines from DRAM (LRU), 16,320 (random), 10.5 programs alive. Each entry is scratch DRAM / output DRAM / output found in L3 / mean programs alive / wait in core-ms a call. LRU: 100 us 13,815/392/13,356/11.3/0; 150 us 14,132/419/13,318/12.6/0; 200 us 16,577/551/13,236/28.8/0; 300 us 15,990/637/13,120/43.5/65; 400 us 14,718/489/13,262/44.8/327. Random: 100 us 17,786/3,440/10,299/11.5/0; 150 us 18,166/3,648/10,156/12.8/0; 200 us 21,504/3,915/9,861/36.3/0.7; 300 us 20,270/3,851/9,900/43.5/62; 400 us 19,067/3,572/10,194/44.7/302. Idle was 0 in all of them. Longest wait: 280 us at 300, 584 us at 400. Above about 170 us R fills the planning window with 25 to 45 live programs. Results in .../huge/r1 and r4; arms run by .../huge/arms.sh.",
+    "F3. TASK 1, simulated, eight and four workers, rule R, LRU/random. W 8, programs alive: 8.7/8.7 at 100 us, 11.4/11.2 at 200, 34.1/33.6 at 300, 35.1/35.1 at 400; waits 0, 0, 21/21, 80/76 core-ms; scratch DRAM 9,807 to 13,561 LRU and 14,635 to 17,729 random (shipped 8,322 / 13,223). W 4, programs alive: 4.3/4.2, 4.3/4.4, 8.8/7.7, 16.8/16.8; waits 0, 0, 0, 33/34 core-ms; scratch DRAM 2,898 to 7,371 LRU and 7,317 to 9,999 random (shipped 2,554 / 6,488). Idle 0 in all. Results in .../huge/r1; random shipped rows for W 4 and 8 in .../huge/r2.",
+    "F4. A REPAIR OF THE CHAIN, simulated (hpool5.c, RULE=5). A worker that finds the front block's extents not ready clears the next unclaimed extent, at most one beyond the front's, and plans only if that is taken. Ten workers, LRU: at 200 us 14,748 scratch + 1,102 output lines from DRAM, 12,731 in L3, 11.5 programs alive, 0 waits; at 300 us 14,476 + 1,271, 12.3 alive, 0 waits; at 400 us it breaks (39.8 alive, 24 core-ms). Random: 200 us 17,899 + 4,060, 9,763 in L3, 11.2 alive; 300 us 18,211 + 4,281, 13.1 alive; 0 waits. W 8 and 4 at 200 us: 0 waits, 8.7/8.4 and 4.1/4.1 alive. Ignore 'wait' in r4 and in the first six rows of r5: it counted the worker's own clear, was fixed, and was rerun in r6 and r7.",
+    "F5. Always clearing one or two extents ahead (hpool.c RULE=3 AHEAD=1 or 2) also ends the waits but costs more lines: 3,400 to 4,100 (LRU) or 5,900 to 6,300 (random) output lines a block from DRAM for one ahead, 8,000 to 9,000 (LRU) for two. Spinning instead of planning (RULE=2, arm O) at 200 us costs 54 core-ms of waits. Simulated, ten workers, .../huge/r2.",
+    "F6. WHOLE CALL of 932 blocks with its start and end, simulated, LRU (WARM=1 N=931 END=1, .../huge/r5). Shipped: 11,661 lines, 10.6 alive, 8.6 core-ms idle. R at 80/170/255 us: 13,902/16,698/16,060 scratch lines, 11.5/25.5/41.5 alive, waits 0/3.2/39.6, idle 8.2/4.6/6.7 core-ms. Rule 5 at 80/170/255 us: 14,184/14,254/14,350 lines, 10.9/11.1/11.7 alive, waits 0/0.5/0.3, idle 7.4/4.0/7.0 core-ms. The end of the call adds no new cost.",
+    "F7. NOBODY HAS MEASURED A 2 MiB CLEAR ON THE i9. AnonHugePages is 0 in all 836 rows of the first-touch run and no i9 row used 2 MiB output. i9 rows do bracket it, because kernel 6.8 clears a huge page with the same 4 KiB clear_page_erms, 512 times. Observed on the i9: a fresh page takes 3,515 kernel cycles at one worker (5.21 GHz) and 4,270 at ten paced workers (4.90 GHz), and 4,824 - 437 = 4,387 more instructions than a populated one. Kernel memory code on the i9 runs at 2.39 instructions a cycle when freeing the output (309.7 M over 129.7 M). Derived clear for 2 MiB at 2.39 IPC: 165 us (one worker), 254 us (ten, all growth charged to the clear). At an impossible 4 IPC the ceilings are 238 and 332 us. Reproduce from ev2/first-touch counts.jsonl, cells micro-w1-shared-fresh-p0, micro-w10-shared-fresh-p4500 and insitu-10-drop.",
+    "F8. The i9 clear writes without reading: the memory controller sees 0.85 KiB read and 4.1 KiB written a fresh page at one worker, though 66 offcore RFO requests a page are counted (observed on the i9). So a 2 MiB clear should need write bandwidth only.",
+    "F9. FASTEST CLEAR, borrowed: tinymembench 'standard memset' on an i9-10900K (Gigabyte Z490 AORUS MASTER, 2 x 8 GB DDR4-3000, Ubuntu 20.04, 32 MiB buffer, n = 3) reads 35,568 MB/s, SE 505: https://openbenchmarking.org/result/2006110-NE-COREI910964. The page returned 403 to me; the figure is from the search extract. That is 59 us for 2 MiB. The same search gives 30,590 MB/s for an i9-9900K and 36,292 for an i7-9700K. The campaign's own i9 non-temporal fill, 38.77 GB/s at one thread, gives 54 us. Both are one long fill on an idle machine; the kernel clears 4 KiB at a time.",
+    "F10. THE 4 KiB CHUNK PENALTY, borrowed: on Ice Lake server REP STOSB runs at 9,444 MB/s in 4 KiB chunks and 12,355 in 2 MiB chunks (Arora v3, https://lkml.iu.edu/hypermail/linux/kernel/2206.0/05485.html). Applied to F9 it gives 77 us. L3-resident fills, borrowed: AVX2 stores on Skylake client over a 2.3 MB region run at 27.8 to 46.4 GB/s, and at 13.3 to 17.2 GB/s in memory (https://github.com/travisdowns/zero-fill-bench, results/overall.csv and results/skl/remote.csv; fill0 and fill1). These are ordinary stores, not REP STOSB, and predate the microcode that ended the zero-store shortcut.",
+    "F11. SLOW ANCHORS, borrowed from servers or unnamed machines, not used: 1 GiB pages on 'my Skylake machine' at 0.2498 s a page, 488 us for 2 MiB (https://lkml.iu.edu/2512.3/02859.html); Icelake-SP 9.21 GB/s, 228 us; CBMM reports about 10^6 cycles to allocate and zero a huge page, best case, on a Xeon Silver 4114 at 2.2 GHz, about 450 us (https://par.nsf.gov/servlets/purl/10345918; the extracted text shows '106'). I found no published THP-fault time for a Skylake or Comet Lake client part.",
+    "F12. PRICE USED: low 80 us, central 200 us, high 255 us, ceiling 330 us an extent (inferred from F7, F9, F10). Four hundred extents cost 3.2, 8.0, 10.2 and 13.2 ms of wall. What one 2 MiB clear costs beside nine decoding workers cannot be known without the i9.",
+    "F13. KERNEL 6.8, FAULT ORDER. An advised fault with defrag=madvise uses GFP_TRANSHUGE_LIGHT | __GFP_DIRECT_RECLAIM, with no NORETRY and no kswapd wake (mm/huge_memory.c vma_thp_gfp_mask). alloc_pages_mpol tries the local node with NORETRY, then again in full, so one failed fault can enter direct compaction twice and direct reclaim as well. Order: allocate, charge the cgroup, clear all 2 MiB, and only then take the lock and look for a mapping. That is why a second toucher pays a full clear. The clear runs from the far end towards the touched address. Ubuntu's 6.8.0-57 patches on top of v6.8 were not checked.",
+    "F14. CAN A FREE-BLOCK COUNT EXCLUDE DIRECT COMPACTION? Not by itself. /proc/buddyinfo prints free_area.nr_free over all migrate types (mm/vmstat.c frag_show_print), including HIGHATOMIC blocks that a movable request may not take. The kernel also subtracts the whole highatomic reserve and requires free pages above the watermark (mm/page_alloc.c:2926-3033). That reserve may grow to 1% of the zone (:1888), is released only under direct reclaim, and cannot be read without root on 6.8: pagetypeinfo is 0400 and zoneinfo does not print it. Free order-9 blocks of unmovable and reclaimable type are usable by fallback. Blocks on per-CPU lists are not counted, which errs on the safe side.",
+    "F15. THE SUFFICIENT CONDITION, from source. Count zone Normal only. ZONE_DMA32 needs an extra lowmem reserve of Normal/256 pages, about 490 MB or 245 blocks on the i9, so its blocks mislead. Advise E extents only if n9 + 2*n10 >= E + ceil(managed/100/512) + ceil((min + 511)/512) + CMA + C. Here 'min' is the zoneinfo figure, which already includes the watermark boost, and C covers other consumers and per-CPU stranding (64 assumed). For the i9 (derived from 131,798,588 KiB and default sysctls, not read there): 629 for the highatomic cap, 33 unboosted up to about 270 fully boosted, 64 for C. So 726 to 963 blocks must remain, and all 400 extents need 1,126 to 1,363 free blocks, 2.2 to 2.7 GiB. Then compaction is excluded only while others take fewer than C blocks. It is a snapshot, never a reservation.",
+    "F16. THE i9 MAY REFUSE. Observed free memory there: 3,014, 3,715, 3,789 and 5,461 MiB on 22 to 24 December and 6.2 to 8.0 GiB on 7 December, of 128,709 MiB, with 115 to 118 GiB in page cache and up to 58 days of uptime. DMA32's reserve is inside those totals. No i9 bundle among the 400 December ones scanned records buddyinfo, thp_* or compact_*. Whether 1,126 order-9 blocks exist there is unknown, and one unprivileged `cat /proc/buddyinfo /proc/zoneinfo` would say. Reproduce: .../huge/scan.py.",
+    "F17. OTHER KERNEL POINTS. (a) Splitting: counted on this VM (6.18, glibc 2.39), advising the interior gives two more mappings; a later growth of the returned Vec then fails mremap with EFAULT and glibc copies (3,339 faults and a move, against 0 and no move unadvised). mm/mremap.c:842 has the same check in 6.8. This is a new cost for callers that grow the result. (b) shrink_to_fit in mid-extent lowers RSS at once (12,068 to 9,000 KiB in the test), but the tail's frames are held until the kernel splits the page. (c) Cgroup: a 512-page charge near memory.max can reclaim up to 16 times before falling back; buddyinfo cannot see that. (d) khugepaged registers the process at the advice and sleeps 10 s by default, so it matters to the caller's Vec, not to the call. (e) Transient page isolation can still make a fault miss a listed block. Reproduce: .../huge/vma.c.",
+    "F18. MADV_POPULATE_WRITE on one advised extent makes one 2 MiB fault and changes no bytes. Counted on this VM: 1 fault and 1 thp_fault_alloc; 200 populate calls racing a writer over four extents gave 0 wrong bytes. That lets a worker clear an extent it does not own without writing to another block's slice. It needs Linux 5.14 and holds the mmap lock for reading during the clear, so scratch growth by other workers can wait behind it; that cost is unknown on the i9.",
+    "F19. OWNER'S CONDITION 1 IS NOT YET MET BY ADMISSION ALONE. The record blames the 16% loss on direct compaction. Its own rows do not support that. In 3 of R's 8 fragmented rounds there were 0 compaction stalls, 400 of 400 huge pages and 0 fallbacks, yet R/P was 1.466, 1.388 and 0.875 (geometric mean 1.21). The five rounds with 11 to 441 stalls average 1.13. The correlation of stalls with loss is -0.25. User CPU, not system CPU, rose in the slow ones: round 0 user 1,197 to 1,486 ms, system 246 to 126. The cause of the loss without stalls is unknown. Reproduce from research/composition-probes/owned-huge-first-touch/results/frag-movable.jsonl.",
+    "F20. BUDGET, ms of wall for x4 at ten workers, order low / central / high gain, design of F4.\n| item | low | central | high | basis |\n| faults removed | +17.8 | +22.3 | +23.4 | 204,786 pages at 0.871 us (paced micro) / 1.087 (perf in the call) / 1.142 (fit); i9 |\n| clearing 400 extents | -10.2 (255 us) | -8.0 (200) | -3.2 (80) | inferred, F12 |\n| extra lines from DRAM a block | -3.7 (6,144 x 32 cycles) | -2.2 (4,789 x 24.5) | -1.2 (3,584 x 17) | simulated lines, campaign price |\n| output stores that hit L3 | -1.3 | -1.3 | -1.2 | simulated 9,700 to 12,700 lines at 5 to 7 cycles, derived |\n| waits and extra idle | in next row | 0 | 0 | simulated |\n| admission reads, stepped advice, mmap lock | -1.0 | -0.3 | -0.1 | assumed |\n| net | +1.6 | +10.4 | +17.7 | |\nAt the 330 us ceiling the low case is -1.4. If admission refuses, the net is 0. The gain at the caller's free is outside the call and not counted.",
+    "F21. CROSS-CHECK on i9 rows (0.5.35, different decoder). Keeping the output saved 14.5 ms (137.9 to 123.4) and carried a refetch penalty of 0.291 us a page, 6.0 ms, so faults alone are worth about 20.5. Less 8.0 of clearing, 3.5 of cache effects and 0.3 of overhead leaves about +8.7, near the central case.",
+    "F22. DRAM. Rule 5 at 200 us moves 7,944 (LRU) to 10,384 (random) more lines a block, reads and writes, 0.47 to 0.62 GB a call (simulated). On the campaign's predicted 2.70 GB (2.40 to 3.30) the floor at the i9's 33.9 GB/s is 94 to 98 ms, and 116 ms at the top. If the traffic run reads more than about 3.3 GB for the base, bandwidth caps the gain near 10 ms.",
+    "F23. CONDITION 3. The central gain, +10.4 ms, exceeds the measured contention ceiling of 2.4 to 3.2 ms because most of it is per-fault work, not contention. It is still a projection: the clear is bracketed at 59 to 332 us, not measured. A justified budget needs one number from the i9: the time of an owned 2 MiB first touch beside nine busy workers. This campaign may not ask for it while the owner bars i9 time for the design.",
+    "F24. DRAFT SCREEN, part 1: setup. Not registered or run. Source: current master with arms P (shipped, output held to 4 KiB faults), N (null copy of P), R (as in the record), D (F4's rule with F15's admission and tripwire). Two builds (default, 32-byte aligned), fresh process a call, rotated pairs, 12 rounds a cell, 4 workers. Inputs: x4 and 1,200 distinct for the design; held out and unopened until the design is frozen: x4 of another Wikidata slice and a text file over 400 MB. Memory states, made anew before each call and verified by reading buddyinfo and zoneinfo: S0 clean; S1 at most 8 free order-9 blocks in Normal; S2 the F15 margin plus 200 blocks; S3 half the margin and no more (blocks listed but not safely usable); S4 as S2 while a second process takes 100 blocks during the call. Record per call the deltas of compact_stall, compact_fail, compact_migrate_scanned, pgmigrate_success, allocstall_*, compact_daemon_*, thp_fault_alloc, thp_fault_fallback, the faults, clears started and in flight, waits, programs alive, slowest first touch, peak RSS, steal time.",
+    "F25. DRAFT SCREEN, part 2: frozen COUNT lines, judged before any time is read. (1) Validity: in S1 R must show at least 50 stalls (median) and R/P at least 1.05; otherwise the hazard was not reproduced and the screen is INVALID. (2) Explanation: over all R calls with 0 stalls, 0 allocstall and 0 fallback in S1 to S4, the lower 95% bound of R/P must be at most 1.00 and its point at most 1.02. If R still loses there, compaction does not explain the loss and the result is STOP. At least 8 such calls are needed, else INVALID. (3) D in S0 to S3: compact_stall, compact_fail, allocstall and thp_fault_fallback all 0 in every call. One non-zero call is a STOP. (4) D in S4: at most 16 stalls in any call, then no further advice. (5) thp_fault_alloc equals the extents admitted, within 3, with no extent cleared twice; faults equal P's less 511 for each admitted extent, within 2%. (6) D advises 0 extents in S1 and S3, every whole extent in S0 and 184 to 200 in S2. (7) Mean programs alive at most P's + 2, waits at most 5 a call, peak RSS at most P's + 6 MiB. (8) Output exact, and damaged inputs give the same error, block and bit as P.",
+    "F26. DRAFT SCREEN, part 3: time lines, read only if every count line passes. S1 and S3: D/P point at most 1.02 and no call above 1.25 x P's median. S2 and S4: point at most 1.02, same slowest-call limit. S0: 95% interval of D/P wholly below 0.97 on both design inputs and both held-out inputs in the default build, points below 0.97 in the aligned build; N/P within 0.98 to 1.02. No second variant. Predictions: stalls 0 in S0 to S3, D/P 0.90 in S0, 0.96 in S2, 1.00 in S1 and S3; I expect line (2) to be the likeliest failure. A pass meets conditions 1 and 2 only. It says nothing about ten workers or a 256 KiB L2, where F1 and F4 rest on simulation.",
+    "F27. LIMITS OF THE SIMULATION. No prefetch, no memory bandwidth limit, equal cores, 60 blocks repeated, extents aligned to the output's start. The clear is spread over 64 equal steps with its time set by hand. Simulated times only order events and are not evidence of speed."
+   ],
+   "ideas": [
+    {
+     "id": "huge-1",
+     "name": "2 MiB output pages, one clear an extent, the next one cleared by whoever finds the front blocked, admitted by a reserve-aware count with a stall tripwire",
+     "mechanism": "try_zeroed as now. On Linux, take the 2 MiB-aligned interior of the output. Read /proc/buddyinfo and /proc/zoneinfo for zone Normal and admit only extents left after subtracting the highatomic cap (1% of managed pages), the boosted min watermark, CMA and 64 blocks (F15). Advise 16 extents at a time, just ahead of the front. Before each step read both files again plus compact_stall and allocstall in /proc/vmstat; any increase, a short count or a read error ends the advice for good and the rest stays on 4 KiB faults. No clock is read. Each extent is claimed once with a compare-and-swap and cleared with MADV_POPULATE_WRITE, which changes no bytes, so a worker may clear an extent whose blocks belong to others. A block that enters a new extent clears it before writing. A worker that finds an extent of the front block still being cleared clears the next unclaimed extent, at most one beyond the front's, and plans another block if that is taken. It waits only when nothing is left to plan.",
+     "removes": "About 204,000 output faults, replaced by 400: 17.8 to 23.4 ms of wall at the i9's own prices. Also R's serial chain of clears, which at 200 us an extent and ten workers left 29 to 36 programs alive against 10.5 shipped (simulated).",
+     "adds": "400 clears at an inferred 80 to 255 us each: 3.2 to 10.2 ms. 3,600 to 6,100 more lines a block from DRAM: 1.2 to 3.7 ms. 9,700 to 12,700 output stores a block that hit L3 instead of L2: 1.2 to 1.3 ms. Admission reads, about 25 madvise steps and the mmap read lock held during a clear: 0.1 to 1.0 ms, assumed. 0.47 to 0.62 GB more DRAM traffic. A few MiB more peak memory. New unsafe code: one extern madvise with a range proof, needing B5. Callers that later grow the returned Vec pay a copy that mremap avoids today.",
+     "net_ms_low": -1.4,
+     "net_ms_high": 17.7,
+     "basis": "Central +10.4 ms of 125.77. Fault prices observed on the i9; lines simulated on the pool replay with timed clears; the clear is inferred from i9 cycles and instructions a fault and a borrowed i9-10900K memset rate, never measured. The low figure uses the 330 us ceiling; at 255 us it is +1.6. If the i9's free lists do not hold about 1,126 to 1,363 order-9 blocks for all 400 extents, fewer or none are admitted and the gain falls towards 0. With 3.0 to 8.0 GiB free there, that is unknown.",
+     "invariant": "Advice and populate change page size and presence, never contents. Only the aligned interior of the Vec's own allocation is named. A block is spelled only into its own slice, after every admitted extent under it is ready. Advised but uncleared extents never exceed 16. Any failure to read, parse, advise or populate means the shipped path for what is left. Bytes, length, CRC, error kind, block and bit are unchanged.",
+     "nearest_closed": "owned-huge-first-touch arms R, G and A (dead-ends.tsv:274-275); unconditional advice (dead-ends.tsv:197); wave 1 pages-2 and outsider-1.",
+     "new_premise": "R's clears are serial and would saturate at ten workers, which no earlier record says; clearing the next extent when the front is blocked removes that in the replay. Admission subtracts the kernel reserves that a plain buddyinfo count includes. The tripwire is a kernel counter with at most 16 extents exposed, where G used a timer with the whole output already advised.",
+     "falsifier": "Before any timing: any compaction stall, direct reclaim or fallback in states S0 to S3 of the draft screen (F24, F25), or R still losing to P in calls with no stall at all, which the existing rows suggest is possible. On the i9: an owned 2 MiB first touch above about 300 us beside nine busy workers, base DRAM traffic well above 3.3 GB, or too few free order-9 blocks in zone Normal."
+    }
+   ],
+   "errors_in_campaign": [
+    "research/composition-probes/owned-huge-first-touch/PREDICTIONS.md:73-74 names direct compaction, '112 stalls a call for R', as the cause of the fragmented loss. 112 is the median of 0, 0, 0, 11, 213, 234, 316, 441. The three calls with 0 stalls average R/P 1.21, more than the five with stalls (1.13). The cause is not established.",
+    "research/composition-probes/owned-huge-first-touch/README.md:46 says frag.c leaves no free 2 MiB block. In rounds 0 to 2 of results/frag-movable.jsonl R got all 400 huge pages with no stall and no fallback, so about 400 free blocks must have existed or been freed meanwhile. The state before each call should be recorded.",
+    "research/composition-probes/owned-huge-first-touch/README.md: 'R spends under 1 [ms waiting]' holds for 4 workers only. In the replay at ten workers R waits 62 to 65 core-ms a call at 300 us an extent, and keeps 29 to 36 programs alive at 200 us.",
+    "research/composition-probes/fresh-output-pay-once/replay/pool.c:12 says a large fault costs 170 cycles more a page. The code at :66 charges 4,500 + 1,400 a page, 721,000 cycles or 147 us an extent.",
+    "research/composition-probes/fresh-output-pay-once/replay/pool.c:66: the extent counts as present at once and all its lines enter the cache in one step, so its 2 MiB rows cannot show waits or the chain of clears. With timed clears at 200 us, R's scratch lines are 16,577 (LRU) and 21,504 (random), not 13,655 to 13,755 and 17,710.",
+    "research/composition-probes/fresh-output-pay-once/BOUNDS.md:35 and ideas/FRONTIER.md:10, '+7 to +14 ms' for 2 MiB pages: with a clear bracketed by i9 rows, timed clears and the repaired rule, I get +1.6 / +10.4 / +17.7, and -1.4 at the 330 us ceiling. BOUNDS.md's 0.2 to 0.5 GB of extra traffic becomes 0.47 to 0.62 GB at 200 us.",
+    "waves/wave-1.json, idea pages-2 ('adds'): a buddyinfo read is given as 15 us on a VM. On this VM it takes 3.1 us (300 bytes), zoneinfo 24.4 us, vmstat 7.0 us. VM times, for scale only.",
+    "waves/wave-1.json, idea outsider-1: a reserve of about 64 blocks is too small to be safe on the i9. The highatomic cap alone can be 629 blocks there, and the boosted min watermark 33 to about 270 more (derived)."
+   ]
+  },
+  {
+   "lens": "mix",
+   "findings": [
+    "1. Method. All rows are SIMULATED in my copy of pool.c: SCRATCH/wave2/mix/mixpool.c, generated by mk.py then mk4.py, with every result line in log.txt and arms run by arm.sh. With new options off it reproduces the shipped row exactly (11,883 scratch lines from DRAM and 26,224 written back a block). It was not checked against i9 counters. Seed-to-seed spread of the shipped arm is about +/-360 lines (12,403 / 12,717 / 12,002).",
+    "2. pool.c leaves out runts (blocks of a few bytes). COUNTED on this VM from /home/user/mibz2/corpora/wikidata.bz2: 198 of 431 block magics are blocks under 600 compressed bytes, mostly alternating with full blocks. Each takes a window place and pops a recycled program buffer. With the real sequence (RUNT=1; assumed 6 us to plan and 0.5 us to finish a runt), ten workers have 16.3 programs alive on average, 25 at most, 27 buffers made, against 10.5 / 13 / 17. Shipped refetches rise to about 12,370 lines (LRU, three seeds) or 16,654 (random L3 victim, one seed). All 'shipped' figures below include runts.",
+    "3. Where the refetches come from (DETAIL=1, SIMULATED, shipped with runts, LRU, lines a block): rank queues 3,672, tape 2,346, links 2,254, heap and stack 1,902, dictionaries 968, symbols 828, strip list 432. Output 0. Almost all are the first write of a buffer whose old contents are dead.",
+    "4. Reuse distance (SD=1, exact distinct-line distance, SIMULATED, without runts). Few refetches lie below 14 MiB. Links, tape, symbols and strips peak at about 16 to 24 MiB, just past the 20 MiB cache. Queues are spread from 16 to beyond 44 MiB. So the shipped pool sits on the edge of the cliff, and fewer distinct lines per cycle matters more than any order inside a buffer.",
+    "5. Buffers are used for a small part of a worker's cycle (COUNTED from the trace, share of plan accesses, where plan plus finish is about 1.31): symbols 0.02-0.40, strips 0.13-0.45, queues 0.13-0.81, links 0.40-1.00, tape 0.82-1.31. SIMULATED mean number in use across ten workers: symbols 1.8, strips 1.5, queues 3.5, links 4.0, programs 5.7. The shipped decoder keeps ten of each of the first four.",
+    "6. The shipped order is NOT near the best. SIMULATED scratch lines from DRAM a block, ten workers, runts included, LRU unless marked, no idle unless marked. Shipped 12,370 (random 16,654). Program buffer taken at the chase 10,490 (15,368). Finish-backlog rule of 5: 9,370 (14,702). Decoder taken from a pool plus late program 7,990 (14,259). Stage pools plus late program 5,950 (10,779). Stage pools without symbols 6,540. Stage pools plus at most five finishing 5,075. Stage pools plus decoder pool 5,131 (10,954).",
+    "7. Outcomes that do not pay (SIMULATED, runts included). Cap of 6 planners: 12,312 with 5.7% idle. Cap of 7 planners: 12,386 with 2.1% idle. Cap of 3 finishers: 14,430 with 24.8% idle. Finish interleaved with the worker's own next plan: 14,198. Buffers filled in reverse on alternate blocks: 13,504. Early length with own-worker spelling: 13,578. Reproduce with MAXPLAN, MAXFIN, INTER=1 EARLY=1, REV=1, EARLY=1.",
+    "8. A hard cap on finishing workers helps only near the true ratio. MAXFIN=5 gives about 11,500 (three seeds). MAXFIN=4 gives 7,323 over 120 blocks and 8,537 over 300 with no idle yet, but programs alive rise to 24 and still grow, because four finishers are slightly fewer than the 4.07 the stage times need. It would idle once the window fills. A backlog rule adapts, a fixed cap does not.",
+    "9. Caps on how many queue and link buffers exist, with workers waiting (SIMULATED, stage pools plus late program). 7 of each: 5,168 lines with 0.06% idle. 6 of each: 4,662 with 0.21% (random victim 10,484 with 0.74%). 5 of each: 4,009 with 1.47%. The 5-buffer cap costs about 1.8 ms of idle for 0.5 to 1.0 ms of lines, so it loses. Caps of 6 or 7 are within the noise of the price and add a deadlock argument.",
+    "10. Two workers sharing one scratch set in turn, and stage-synchronous groups, were NOT simulated. Ruled out by argument only: a pair needs five sets where a shared last-in-first-out pool uses 3.5 to 4 on average without waiting, and workers in phase would all need the same buffer at once. Splitting one finish between workers was not simulated either; it can only shorten the life of the tape.",
+    "11. Bound for the whole class: symbols, strips, queues, links and tape as 64 KiB frames from one global last-in-first-out pool, freed at each frame's last use, refetch 2,877 lines a block (LRU, runts), with 333 lines from another core and 24 acquisitions a block. The same with private frames per worker, without runts, gives 5,539. It needs oracle last uses and segmented buffers in kernels that assume contiguous ones, so it is a bound, not a proposal.",
+    "12. Output never cached, with runts and shipped buffers, still refetches 5,159 lines. Reusing dead scratch across workers goes below that with output cached, so 'output never cached' is not a floor for scratch traffic.",
+    "13. Other shapes (SIMULATED, stage pools plus late program against shipped, runts included). Eight workers 4,906 against 9,089. Four workers 1,530 against 3,040. Wikidata x1 length (220 full blocks from a cold start) 5,812 against 11,598. With a slower finish (0.77 ms) the pooled arm reads 7,233; no matching shipped arm was run.",
+    "14. With 2 MiB output first touches: shipped buffers 14,129 lines, stage pools plus late program 8,351 (60 blocks measured, LRU). So stage pools would more than cancel the extra scratch displacement charged to 2 MiB pages.",
+    "15. Hosted links with runts: 9,802 lines; with early length 9,916. Hosted links plus pools for symbols, queues and strips plus late program: 4,674, but 5,620 output lines are then found in L3. Against stage pools alone (5,658, same seed) hosting adds only about 1,000 lines, so the two overlap almost completely.",
+    "16. Price rule: 17 to 32 cycles a DRAM line (BORROWED), 5 to 7 an L3 hit (derived, not measured), 70 for a line dirty in another core and at most 1,000 a lock operation (both ASSUMED), 52,500 cycles a block per ms. Written-back lines fall by about 6,600 a block with stage pools (0.39 GB a call) and are not priced."
+   ],
+   "ideas": [
+    {
+     "id": "mix-1",
+     "name": "Scratch belongs to the stage: typed last-in-first-out pools shared by all workers",
+     "mechanism": "Move the rank-queue area (s.rle), the strip list and the links (edges) out of the per-worker Decoder into one Mutex<Vec<_>> per type. A worker pops a buffer when the stage that first writes it starts and pushes it back when its last reader ends: queues from try_front to the end of wiring, strips until copied into the links, links from construct_ranks to the end of capture. The program buffer is popped just before capture instead of in Pool::take, so runts never hold one. The newest free buffer is always reused, so its lines are still in L3 when the next worker overwrites them. Whole Vecs move, with no aliasing and no change of type. Symbols can be pooled too (another 500 to 900 lines a block), but the fallback path reads them again if capture is refused, so leave them private at first.",
+     "removes": "SIMULATED, ten workers, runts included: 12,370 to 5,950 refetched scratch lines a block with symbols pooled (LRU), 16,654 to 10,779 with a random victim; about 6,540 without symbols. Written-back lines fall by about 6,600 a block. Simulated scratch pages fall from about 9,800 to 7,500, not priced because it depends on how workers start.",
+     "adds": "About 6,500 more L3 hits a block (LRU), about 80 lines dirty in another core, 8 to 10 short lock operations a block, and up to ten buffers of a type if all workers start in phase. No idle time in the simulation. A re-acquire on each fallback path.",
+     "net_ms_low": 0.8,
+     "net_ms_high": 3.2,
+     "basis": "Simulated line counts (three LRU seeds, one random seed) times borrowed line prices of 17 to 32 cycles, less derived L3 hits at 5 to 7, less assumed lock and cross-core costs. LRU gives 0.9 to 3.2, random 1.1 to 2.9; the low end also allows for leaving symbols private. No i9 count of this source exists.",
+     "invariant": "A buffer is owned by exactly one block from its first write to its last read. Each stage already sizes and overwrites everything it reads, and stale contents are another block's instead of the worker's own previous block's. The chase reads links unchecked, so the edges length and initialised prefix must move with the Vec and the B5 argument must be restated.",
+     "nearest_closed": "#3936 overlays O1 to O4 attack the same dead lines inside one worker by laying different buffers over each other. The savings overlap almost entirely and must not be added. Also overlaps hosted links (cache-1/order-1) and #3987, which built the late program buffer and is parked.",
+     "new_premise": "Sharing one type of buffer across workers instead of reusing one allocation for several types within a worker. In this replay a per-worker whole-buffer overlay reaches 8,974 lines (without runts), stage pools with a late program 5,992, and no type punning or lent raw memory is needed.",
+     "falsifier": "On the i9 at ten threads on x4, controller reads fall by less than 0.15 GB or writes by less than 0.2 GB against base (the model says about 0.38 and 0.39 GB). Also dead if #4104's run shows reads at ten workers less than 0.15 GB above eight, which would mean there is no cliff."
+    },
+    {
+     "id": "mix-2",
+     "name": "The decoder belongs to the plan: pop a whole Decoder with each plan job",
+     "mechanism": "Keep Decoders in a last-in-first-out list in the pool state. Pool::take pops one with Work::Plan and the worker returns it when it stores the plan. A finishing worker holds no scratch, so about six scratch sets circulate instead of ten. The program buffer is popped just before capture, not at take. The list sits under the state lock that take and the plan's store already hold.",
+     "removes": "SIMULATED, runts included: 12,370 to 7,990 refetched lines a block (LRU, two seeds), 16,654 to 14,259 with a random victim. The decoder pool alone, with the program still taken early, gives 9,469.",
+     "adds": "About 4,900 more L3 hits a block (LRU). One extra lock operation a block for the late program buffer. Decoder tables move between cores, 3 to 5 dirty lines a block in the simulation.",
+     "net_ms_low": 0.6,
+     "net_ms_high": 2.2,
+     "basis": "Same prices as mix-1. LRU gives 0.76 to 2.2, random 0.66 to 1.4.",
+     "invariant": "Exactly one worker holds a Decoder during a plan. Decoder state carried between blocks is only capacity and stale contents, as today. A cancelled or panicking worker loses its decoder, which is harmless because the call then fails or falls back.",
+     "nearest_closed": "algebra-1 (one tape a worker) and #3987's late buffer, parked. pooled-buffer-affinity-i9 (STOP) concerned output buffers in another pool. A coarser form of mix-1; do not add the two.",
+     "new_premise": "Scratch is tied to the worker today although four workers in ten are finishing and need none. No earlier record I found moves it to the job.",
+     "falsifier": "Same traffic test as mix-1 with half the size: reads fall by less than 0.1 GB at ten threads on x4."
+    },
+    {
+     "id": "mix-3",
+     "name": "Finish-backlog rule: a worker that just planned plans again unless five programs are ready",
+     "mechanism": "In Pool::take, a worker whose last job was a plan skips a ready finish unless at least five full-block programs in a row are ready at the front, or no plan may start (window full or input exhausted). A worker whose last job was a finish keeps finishing while the front is ready, then plans. Workers settle into about six planners, whose scratch is reused at once, and about four finishers. The split adapts to stage times. One condition and one bit per worker; no buffer moves.",
+     "removes": "SIMULATED, runts included: 12,370 to about 9,370 refetched lines a block (LRU, four runs between 8,037 and 9,923), 16,654 to 14,702 with a random victim.",
+     "adds": "More programs waiting: 18 to 19 alive instead of 16, 29 to 33 buffers made instead of 25 to 27, roughly 200 to 400 more tape pages a call. No idle in the simulation, but the end of the call was not simulated, and at the end the backlog must be cleared by all workers.",
+     "net_ms_low": 0.3,
+     "net_ms_high": 1.7,
+     "basis": "Simulated lines at the same prices: LRU 0.9 to 1.8, random 0.6 to 1.3, less a small page cost. The low end is widened because the seeds spread by 1,900 lines and thresholds of 2, 3, 4 and 8 gave 12,387, 10,524, 10,879 and 10,538.",
+     "invariant": "Destinations are still assigned in block order at the front, and only which worker takes a finish changes. The rule must never leave the pool with no runnable job: a full window or no remaining candidate forces the finish.",
+     "nearest_closed": "The walk-footprint admission cap for concurrent fallback walks (STOP, never built, premise failed) capped a stage by idling. pool-admission-window work changed the look-ahead, not the role.",
+     "new_premise": "Role persistence without idling. It targets the same idle scratch sets as mix-2, and with mix-2 in place adds only about 260 lines, so it is worth trying only as the cheapest test of the premise.",
+     "falsifier": "Controller reads at ten threads on x4 fall by less than 0.08 GB, or the threshold's effect changes sign across full 932-block replays with different starts."
+    },
+    {
+     "id": "mix-4",
+     "name": "Take the program buffer at the chase, and never for a runt",
+     "mechanism": "Pop the recycled program buffer inside the plan just before capture. Runts and refused blocks use small storage of their own. The newest tape is then reused straight after a finish instead of waiting through a whole plan, and runts in the window no longer hold full-size buffers.",
+     "removes": "SIMULATED, runts included: 12,370 to 10,490 refetched lines a block (LRU, three seeds), 16,654 to 15,368 with a random victim. Programs held fall from 16.3 to about 6 on average and buffers made from 25-27 to 11-16.",
+     "adds": "One lock operation a block. About 150 more L3 hits (LRU).",
+     "net_ms_low": 0.4,
+     "net_ms_high": 1.1,
+     "basis": "Same prices: LRU 0.6 to 1.1, random 0.4 to 0.8. Fewer first-touched tape pages are not included.",
+     "invariant": "The buffer is popped after the length is known and before the first tape store. The plan and its buffer are still published together.",
+     "nearest_closed": "Already built in #3987 (origin/claude/project-thread-pioo0h, src/placed/contiguous.rs) and parked by the owner on 24 December. It is part of mix-1 and mix-2, not an addition to them.",
+     "new_premise": "#3987 was justified by page faults and timed on a 4-CPU VM, where its cache effect could not show. The shared-cache saving at ten workers with runts in the window was never counted. Whether that is the 'separately justified gain' the parking note asks for is the owner's decision.",
+     "falsifier": "Reads at ten threads on x4 fall by less than 0.05 GB against base, or fewer than ten program buffers are found alive at once on the i9 today."
+    }
+   ],
+   "errors_in_campaign": [
+    "replay/pool.c:87 treats every candidate as a full block. The file has 198 runts in 431 blocks (counted), and each holds a window place and a program buffer. Corrected shipped row: about 12,370 lines from DRAM (LRU) and 16,654 (random) instead of 11,883 and 16,320, with 16.3 programs alive instead of 10.5.",
+    "replay/README.md:78 'Programs hardly wait' and LEDGER.md:80 '14 to 17 in pool.c' do not hold once runts are included: 16.3 alive on average, 25 at most, 25 to 27 buffers made (simulated). The suggestion at LEDGER.md:81 that the ten-worker page counts are some 2,500 too high for the i9 is therefore too large; the right figure is unknown.",
+    "replay/README.md:78-79 'A window of 12 changes nothing' was tested with full blocks only. In the real sequence 12 candidates hold about 6.5 full blocks, fewer than ten workers, so such a window should leave workers idle. By arithmetic; I did not simulate it.",
+    "replay/README.md:72 and :74 (early length, and early length with hosted links) change with runts. Early length alone 13,578 against about 12,370 shipped, so worse. With hosted links 9,916 against 9,802 hosted alone, so the 750-line advantage shown there disappears (one LRU seed each).",
+    "ideas/FRONTIER.md:18 closes algebra-1 partly because 'programs hardly wait on ten equal cores', and its reopening condition is 'many waiting programs'. In the corrected replay runts do create waiting programs. The early-length rows above still give no support for algebra-1, so the closure can stand, but that reason should be replaced.",
+    "replay/README.md:15 and :82 and BOUNDS.md:18-19 call 'output never cached' the floor. It is the floor only for the shipped buffer arrangement: with runts it is 5,159 lines, while sharing dead scratch between workers with output cached reaches 2,877 (bound) and 5,131 (stage pools plus decoder pool). The '2.6 to 6.0 ms' of displacement is therefore not an upper bound on what cache-directed changes can save."
+   ]
+  },
+  {
+   "lens": "edges",
+   "findings": [
+    "1. The gap, observed on the i9 at 0.5.35 (output-reuse rows, x4, first calls, paired by round, bootstrap over 12 processes). The public call's gap (wall minus CPU/10) is 5.03 ms; the staged route's is 4.27. Parts: machine admission before any thread starts (api - 0) 0.76 [0.46, 1.05]; lone teardown (0 - S) 2.04 [1.81, 2.31], which is 2.27 ms of wall because CPU/10 takes a tenth back; two waves of threads (0 - W, S - SW) 0.4 to 0.5; extra on a first call with scratch kept (S, first minus later) 0.65 [0.50, 0.80]; everything kept, later calls, 1.04 [1.00, 1.07]. Reproduce: model/serial_gap.py rows, re-paired by round.",
+    "2. Simulation of the whole call from the shipped source: 1,724 candidates in file order, block weights timed on this VM (min over 4 copies x 3 runs, variation only) scaled to the i9's stage sums, window 40, the take() rule, two thread waves, serial steps, lone teardown. Script: wave2/edges/sim.py. Simulated gap with nothing kept 3.4 ms against 4.27 observed; with all kept, later calls, 1.04 to 1.08 against 1.04. The split: teardown 2.0, thread creation 0.3, serial set-up and validity walk 0.27, tail of the pool 0.4 to 0.6, wakes 0.06. The closeness of the 1.04 is partly luck: spawn cost (18 us), serial steps (0.3 ms) and wake (30 us) are assumed. Halving or doubling them moves the gap by at most 0.2 ms.",
+    "3. The missing 0.65 ms on a first call is probably workers asleep in their first plans, not computing. Counted on this VM with 4 workers over 3 processes: 2.3 to 6.3 voluntary sleeps in each worker's first plan of the process, 0 to 0.25 in the first plan of the second call, 0.00 to 0.01 later. Fits growth of scratch by mmap, munmap and mremap while another worker unmaps. The link to the i9's 0.65 ms is an inference. Reproduce: edgeprobe FILE 4 2, log kinds 20 and 21.",
+    "4. The tail itself is small. Simulated, 0.5.38 scale: 1.32 ms from the last plan being taken to the last finish, 0.58 ms of it the last big finish. Workers that have left wait 4.4 worker-ms in all, sleepers another 1.7. No reordering, splitting or filling of today's work can save more than 0.44 to 0.61 ms. Nothing is idle at the start except about 0.3 ms around thread creation: all ten workers are planning.",
+    "5. New and decisive for pages-1: munmap is one at a time within a process. While one thread unmapped 100,000 pages, a second thread's one-page munmap waited 16.9 ms and its mmap 14.3 ms (medians of 15, this VM, kernel 6.18). A one-page MADV_DONTNEED waited 0.03 ms and a first touch 0.003 ms. When the first thread used MADV_DONTNEED nobody waited. Three threads unmapping 14,336 pages were never faster than one, and in most rounds one thread did 26 to 28 of the 28 chunks. The i9's 6.8 kernel is expected to behave the same; that was not checked. Reproduce: wave2/edges/block.c, zap3.c.",
+    "6. pages-1 settled on its own stop line (at least 80% of the scratch freed before the last finish). Simulated with munmap serialised: the version built in local-finish-schedule (workers leave, then free) gets 25 to 29% done and gains 0.6 ms, or loses 0.1 if each free costs 1.3 times as much. Letting sleepers free too gets 53 to 58% and 1.2 ms. Both miss 80%. If frees ran fully in parallel: 90 to 98% and 2.0 to 2.2 ms. So slack was never the limit, the lock was. With MADV_DONTNEED at 1.5 times one thread's rate: 73% and 1.8 ms; at 2 times: 89% and 2.1. This VM showed at most 1.3 to 1.4 times with 3 threads, under load; the i9's rate is unknown. On x1 the gains in ms are nearly the same (0.6, 1.2, 1.7) in a 36.4 ms call.",
+    "7. Is a premise of pages-1 new? Yes, one: both VM nulls used munmap, so they tested a serial free placed beside the last finish, not a parallel one. That fits their result (time after the join fell, the call did not shorten, CPU rose), but it is not proof.",
+    "8. The x4 file holds 1,724 blocks, not 932: 932 of 898,817 to 900,000 bytes and 792 runts of 1 to 1,183 bytes (median 22). Counted. The pool replay left the runts out. Each runt pops a program buffer from the shared list, so the next big block has to make a new one.",
+    "9. Program buffers alive on ten equal cores: 24 to 30, not 14 to 17. Two independent simulations agree: bufs.py gives 26.0 to 29.6, and pool.c with runts added gives 24 to 27 that held a program. The same pool.c without runts gives 17 and reproduces the campaign's shipped row exactly (11,883 lines). With runts on a list of their own it falls to 16 or 17. This answers an open item in LEDGER.md section 4.",
+    "10. A separate list for short spans was built in a copy of the tree and counted on this VM (3 rounds, equal output hashes, 4 KiB pages). x4 at ten workers: 42 to 43 buffers become 24 to 26, and faults beyond the output 19,400 to 20,100 become 15,500 to 15,700. x1: 15,600 to 15,900 become 12,900 to 13,000. Three workers: about 600 to 1,600 fewer. Later calls also fault less, by 1,900 to 4,000 at ten workers. Reproduce: probe and probe2, bin flt FILE WORKERS 2.",
+    "11. Cache effect of the same change, simulated in pool.c with the real runt order (pool2.c, RUNT=1 against 2): 1,050 to 1,420 fewer scratch lines from DRAM a block with LRU, 500 to 520 with a random victim. At 4 workers, 730 fewer (LRU).",
+    "12. Admission reads far more than the direct route uses. Counted by strace and source: on 4 CPUs about 50 file reads on a first call and 14 later; for 20 CPUs the source implies about 213 and 48. The direct route's decision uses only the affinity's topology and the quota (about 89 and 7). Observed cost on the i9: 0.42 [0.37, 0.47] ms on small-32 first calls, 0.40 [0.29, 0.51] later. That first and later cost the same suggests the common part (cgroup, mountinfo) dominates, so trimming files alone may save little.",
+    "13. Closed here. One thread wave instead of two: bounded by the i9's kept-threads arm, which made first calls 1.7 to 2.8 ms slower and later calls 0.5 faster [-0.3, 1.2] or 0.2 slower. The scan beside the first plans: the scan is evenly split, so overlap saves only the barrier and wave (the same bound); the epoch-edge record holds its cost of 1.7% as stale since the AVX2 finder. Ordering the last blocks by size: they are all 900 kB and the tail is worth at most 0.6 ms. truncate and shrink_to_fit: one mremap, 5 to 24 us on this VM. Validity walk 0.08 to 0.21 ms on this VM.",
+    "14. All edges at once, removed perfectly: about 4 to 5 ms of 125.77, of which the output's own work can fill almost nothing. The surviving ideas overlap (fewer buffers also means less to free); together 1 to 3 ms, mostly on arithmetic."
+   ],
+   "ideas": [
+    {
+     "id": "edges-1",
+     "name": "Runts keep off the shared program buffers",
+     "mechanism": "Give candidates with a short compressed span (under 4 KiB) their own free list in Pool::take and at the end of a finish. Today each of the 792 runts pops a full-size program buffer and holds it until its place is known, so big blocks make 24 to 30 buffers where 16 or 17 would do, and the tapes rotate through more memory.",
+     "removes": "11 to 13 buffers of 153 to 240 pages at ten workers: 1,700 to 2,700 faults (0.20 to 0.31 ms of wall at 1.14 us each) and as many pages of the lone teardown (0.29 to 0.45 ms at 0.166 us). Also 500 to 1,420 scratch lines a block from DRAM (0.16 to 0.87 ms at 17 to 32 cycles). On this VM, 4,100 faults fewer on x4 and 2,900 on x1.",
+     "adds": "One bool a candidate and a second small list. No unsafe code, no new wait. Highly repetitive blocks with short spans get their own recycled buffers, which costs at most the memory saved.",
+     "net_ms_low": 0.4,
+     "net_ms_high": 1.6,
+     "basis": "Buffers simulated twice; faults counted on this VM at ten threads on four CPUs, which overstates the i9; lines simulated; prices per fault, freed page and line borrowed from the i9 ledger. The pool simulation shows no change in wall from scheduling.",
+     "invariant": "A buffer is only storage: every plan resets it. Which list it came from affects neither place, bytes nor errors. Output hashes were equal on x4 and x1 at 3 and 10 workers; no B5 or test-suite run was made.",
+     "nearest_closed": "call-scratch-acquisition (#3987), item 1, on an unmerged branch: the same exemption, with two more changes, gave 27% fewer extra faults on a VM with time unresolved. Louis parked it on 24 December unless a separately justified material gain appears. Also half of algebra-1.",
+     "new_premise": "The mechanism is not new. The evidence is: runts alone explain the buffer count on ten equal cores, and the saving has a cache part and a serial-free part that #3987 did not price. It stays parked unless the owner revises its scope.",
+     "falsifier": "An i9 count at ten workers: if the shipped route makes under 20 program buffers on x4, or the change removes under 1,200 faults, stop."
+    },
+    {
+     "id": "edges-2",
+     "name": "Idle workers empty the scratch with MADV_DONTNEED, sleepers included",
+     "mechanism": "From next == len, a worker that would sleep in take() or leave takes one retired decoder or spare buffer and empties its large vectors with MADV_DONTNEED, which holds the mmap lock only for reading, so several can run at once. The later munmap then finds no pages. The worker holding the last finish never does it.",
+     "removes": "Up to the 2.27 ms of lone teardown on x4 (observed as 2.04 [1.81, 2.31] of gap at 0.5.35). Simulated share done before the last finish: 73% at 1.5 times one thread's rate, 89% at 2 times.",
+     "adds": "One madvise a large vector (some 90 vectors of 128 KiB or more were unmapped at the end here), each interrupting cores that are still spelling; the price of that is unknown. A small unsafe call that needs B5. Contention on the kernel's page-list locks, which held this VM to 1.3 to 1.4 times at 3 threads.",
+     "net_ms_low": -0.1,
+     "net_ms_high": 1.9,
+     "basis": "Event simulation with i9 stage times; teardown observed on the i9 at 0.5.35; serialisation of munmap counted on this VM. The parallel rate of MADV_DONTNEED on the i9 is unknown and decides the result.",
+     "invariant": "Only memory no later plan or finish can read is emptied: a decoder after next == len and its own last plan, a buffer after its finish returned the stored CRC. A growth epoch plans nothing more, so it needs no decoder. The vectors must have length zero before they are emptied.",
+     "nearest_closed": "epoch-edge-scratch-ownership and local-finish-schedule T (both STOP on a VM), and wave 1's pages-1.",
+     "new_premise": "Both builds freed with munmap, which is one at a time within a process, so ten idle workers were worth one. With munmap the 80% line fails (25 to 58%), and pages-1 as written should be closed.",
+     "falsifier": "A small i9 test: 14,000 pages in 100 pieces emptied by 1, 3 and 9 threads while a tenth writes fresh pages. Stop if 9 threads are under 1.7 times as fast as one, or the writer slows by more than 5%."
+    },
+    {
+     "id": "edges-3",
+     "name": "Read the machine's facts beside the scan",
+     "mechanism": "decode_parallel reads affinity, topology and quota from /proc and /sys on the caller before any thread exists. Start the candidate scan first, in small claimed tiles, and let the caller read the facts while the others scan. Also stop reading the two facts the direct route does not use (physical cores for the plan policy, whole-machine topology).",
+     "removes": "About 0.4 ms of lone time on every call. Observed on the i9 at 0.5.35 as api minus staged route: small-32 0.42 [0.37, 0.47] first and 0.40 [0.29, 0.51] later; x4 gap 0.76 [0.46, 1.05] first, 0.19 [0.07, 0.31] later. x4 wall did not resolve it.",
+     "adds": "A wasted scan (up to about 1.3 ms on up to ten cores, derived) wherever admission then refuses. Keep the cheap tests of kernels and thread count first. The scan needs claimed tiles instead of fixed stripes.",
+     "net_ms_low": 0.1,
+     "net_ms_high": 0.6,
+     "basis": "Observed on the i9 at 0.5.35; Machine::read is unchanged in 0.5.38. File reads counted by strace on 4 CPUs and derived for 20. No prototype.",
+     "invariant": "The same facts, read on every call as now, decide the same route. No output exists until they are in. No CPU identity is read.",
+     "nearest_closed": "parallel-decoder-pool-and-sysfs-cache (an idea; its fact cache has since landed in part). PROTOCOL.md assigns launch and admission work to others, so this is a handoff, not a campaign item.",
+     "new_premise": "The cost is now separated from the rest of the gap in i9 rows, first and later calls apart, and later calls pay it too.",
+     "falsifier": "Time Machine::here on the i9, first and later. If a later call takes under 0.15 ms, drop it."
+    },
+    {
+     "id": "edges-4",
+     "name": "Split the last finishes among idle workers",
+     "mechanism": "For the last two big blocks, count the bytes of half the tape, split the destination there, let two workers spell the halves, and join the two CRCs.",
+     "removes": "Part of the last 0.58 ms finish. Simulated: 0.20 ms with one block split in two, 0.23 with two or four, 0.35 with four blocks in four parts.",
+     "adds": "A prefix count of code lengths (0.03 ms a part assumed), CRC joining, and a second kind of finish job. It competes for the same idle time as edges-2: on top of that it gains nothing (-0.02 to -0.03 ms simulated).",
+     "net_ms_low": -0.05,
+     "net_ms_high": 0.3,
+     "basis": "Event simulation; part cost assumed. Ceiling 0.44 to 0.61 ms, all the idle time in the pool.",
+     "invariant": "The parts' lengths must add up to the planned length and the joined CRC must equal the stored one, or the attempt is dropped as today.",
+     "nearest_closed": "epoch-edge-scratch-ownership section 2: reordering of whole blocks bounded at 0.7% on x4.",
+     "new_premise": "It cuts a finish, which that bound did not cover, but the tail is too short to matter. Not recommended.",
+     "falsifier": "Already met on paper: under 0.3% of the call and exclusive with edges-2."
+    },
+    {
+     "id": "edges-5",
+     "name": "Retired scratch pages become the last blocks' output",
+     "mechanism": "Once no block is left to plan, move page frames of retired decoders under the still untouched pages of the last finishes with mremap, instead of freeing them and clearing new ones. The output is still fresh to the caller and every byte is written before return.",
+     "removes": "At most about 2,200 pages (some ten finishes start after the last plan is taken): up to 0.37 ms of lone freeing and up to 1.9 core-ms of faults less the dearer writes, part of it on the last finish.",
+     "adds": "mremap takes the mmap lock for writing, so moves wait for each other; the cost a page on the i9 is unknown. The Vec would sit on several mappings, so a later growth by the caller falls back to a copy. New unsafe code with a hard proof (B5).",
+     "net_ms_low": -0.3,
+     "net_ms_high": 0.5,
+     "basis": "Arithmetic on the i9's prices a fault, a write and a freed page; the number of pages from the simulated ramp. No prototype and no price for mremap.",
+     "invariant": "Only whole pages inside an assigned, unwritten slice are replaced, and the finish must write every byte of the slice, or old scratch would reach the caller.",
+     "nearest_closed": "BOUNDS.md item 1 (pages are conserved) and wave 1's order-1 and cache-1, which put scratch on output pages in the other direction.",
+     "new_premise": "Scratch frames were already paid for, so handing them on is the one way to avoid paying twice. The window in which they are free is too short to be worth it. Not recommended.",
+     "falsifier": "Count finishes that start after the first decoder retires. If they cover under 3,000 pages, stop. The simulation already says so."
+    }
+   ],
+   "errors_in_campaign": [
+    "replay/README.md:79 and LEDGER.md:80: '39 to 43 on a VM, 14 to 17 in pool.c', and 'The VM's 39 to 43 buffers come from ten threads on four CPUs'. pool.c leaves out the 792 runts. With them it makes 27 buffers at ten equal workers, 24 to 27 of which hold a program. So the i9 most likely has 24 to 30. Oversubscription explains the rest.",
+    "replay/README.md:78-79: 'A window of 12 changes nothing'. True only without runts. With them a window of 12 leaves workers idle 6.1% of the time in pool.c (0.150 against 0.141 ms a block), and in the pool simulation the call takes 131.1 ms against 122.9.",
+    "replay/pool.c, Pool::take: every candidate is a full block. The file has 1,724 candidates, 932 full and 792 of at most 1,183 bytes, and they use up window places and buffers. Shipped with runts is 12,530 (LRU) and 16,771 (random) lines a block, not 11,883 and 16,320.",
+    "ideas/FRONTIER.md, 'one tape a worker (algebra-1)': closed on +265 and -365 lines against the replay without runts. Against the replay with runts, the same rows are 382 (LRU) and 816 (random) lines fewer. That still misses the stop line of 1,000, so the closure stands, but its numbers and 'programs hardly wait' come from the wrong baseline. The early-length arm was not rerun with runts.",
+    "The task text and shorthand '932 blocks': it is right for full blocks (PREDICTIONS.md:7 may keep it), wrong for candidates, plans, finishes and window places, which are 1,724.",
+    "ideas/FRONTIER.md, pages-1 row, and wave-1.json pages-1: priced -0.3 to +2.1 as if frees by several workers ran side by side. munmap does not. With munmap the simulated gain is -0.1 to +0.6 for the version that was built and up to 1.2 with sleepers, and the 80% line is missed.",
+    "LEDGER.md section 2: the contrasts of 1.9 to 2.4 ms are differences in gap. The lone teardown behind 2.04 ms is 2.27 ms of wall, because a tenth of it also counts in CPU/10.",
+    "replay/pool.c:14 and README.md: a plan of 0.80 ms and a finish of 0.55 make 1,258 core-ms for 932 blocks. At 125.77 ms with a gap near 4, the call has about 1,215 core-ms in all, scan and teardown included, so a plan is nearer 0.74 ms (derived). The 1,314 core-ms of the release row is the whole process, with the caller's free."
+   ]
+  },
+  {
+   "lens": "outsider",
+   "findings": [
+    "1. 2 MiB PAGES ARE CLEARED TWICE ON THE I9'S KERNEL FAMILY, AND THE CAMPAIGN CHARGES ONE CLEAR. The i9 runs 6.8.0-57-generic (observed: ev2/first-touch/run-20261223T164557Z/machine.txt). Ubuntu's own configs for 6.8.0-31-generic and 6.8.0-53-generic both contain CONFIG_INIT_ON_ALLOC_DEFAULT_ON=y (read from the packages; reproduce: `apt-get download linux-modules-6.8.0-53-generic`, extract ./boot/config-*, grep INIT_ON; my copies are in wave2/outsider/deb/boot). In v6.8 mm/page_alloc.c post_alloc_hook() clears every page when that key is on (`if (init) kernel_init_pages(page, 1 << order);`, line 1530). __do_huge_pmd_anonymous_page() in mm/huge_memory.c:891 then runs clear_huge_page() again with no test. Zi Yan's RFC (https://lkml.iu.edu/hypermail/linux/kernel/2410.0/08839.html): 'For PMD folios, folio_zero_user() is called to clear the folio again ... All arch are impacted.' The guard `if (user_alloc_needs_zeroing())` is absent in v6.12 and present in v6.13 (hm_v6.12.c:1167 against hm_v6.13.c:1184). INFERRED, not observed, for build 57 and for the i9's boot line: `cat /proc/cmdline; sudo dmesg | grep auto-init` settles it, and init_on_alloc=0 there would cancel this finding.",
+    "2. The same RFC says 4 KiB faults on x86 are cleared once: 's390,arm64,x86,alpha,m68k are not impacted'. v6.8 arch/x86/include/asm/page.h:37 passes __GFP_ZERO. So the shipped price of 1.14 us a fault stands and only the 2 MiB price moves.",
+    "3. COST OF THE SECOND CLEAR. Simulated in wave2/outsider/p.c, a copy of pool.c with an ascending first pass and then clear_huge_page's order (HUGE=15 FAR=1 TWICE=1). A block's second pass finds 218 lines in L1, 1,523 in L2, 12,186 in L3 and 0 in DRAM under LRU; with random victims 222, 1,553, 12,196 and 228. Scratch refetches, write-backs and DRAM traffic do not change, so it costs core time, not bandwidth. At the campaign's derived 5 to 7 cycles per L3 store that is 1.2 to 1.6 ms of wall. The ceiling, if it costs as much as the first clear at the borrowed rate, is 5.8 to 7.1 ms. The paper price of 2 MiB output therefore falls from +7 to +14 to about 0 to +13 ms, before waits, admission and fragmentation. The first clear is also uncertain: Icelake's page-at-a-time figure is '9.21 bytes/ns' (https://lkml.iu.edu/hypermail/linux/kernel/2206.0/05485.html), slower than the 11.8 to 14.4 GB/s used in wave 1.",
+    "4. VM RESULTS FOR 2 MiB PAGES AND UFFDIO_COPY DO NOT CARRY THIS COST. Observed on this VM: kernel 6.18, 'mem auto-init: ... heap alloc:off', CONFIG_INIT_ON_ALLOC_DEFAULT_ON not set, and it is past the v6.13 fix. If the earlier VM runs used this image (likely; the journal says kernel 6.18), arm R's 0.875 on x4 is better than the i9 would give. In v6.8, UFFDIO_COPY allocates with GFP_HIGHUSER_MOVABLE (mm/userfaultfd.c:153), so on the i9 the page is zeroed and then copied over. The premise 'no kernel zero-fill' (dead-ends row 265) is false there, which strengthens that STOP.",
+    "5. FLUSH-BEHIND RECOVERS MOST OF THE DISPLACEMENT IN THE POOL REPLAY. Simulated: once an output line is 64 KiB behind the writer, its CRC is done and it is evicted from L1, L2 and L3. Scratch lines from DRAM per block: 11,883 to 4,710 (LRU), 16,320 to 7,517 (random). Written back: 26,224 to 19,165, and 28,811 to 21,626. The floor with output never cached is 3,857 (LRU). Output lines read back from DRAM: 0 (LRU), 15 (random). Extra scratch hits in L3: +6,279 and +7,288. DRAM traffic falls by about 850 MB a call. Lag hardly matters: 36 KiB gives 4,546 and 256 KiB gives 5,263. Reproduce: `LAG=1024 [POL=1] ./p blocks.u32 blocks.idx`; LAG=0 reproduces the campaign's shipped row exactly.",
+    "6. FLUSH-BEHIND AGAINST LEASED LINKS (simulated, scratch lines from DRAM, LRU / random). Links on own output alone: 9,182 / 13,307 (random from data/pool-1). Flush alone: 4,710 / 7,517. Both: 3,775 / 6,089, while about 5,200 to 5,500 output lines move from L2 hits to L3 hits. With the flush, the lease adds only 935 to 1,430 lines and keeps its unchecked-read hazard, so the flush makes it largely redundant.",
+    "7. FLUSH-BEHIND BY WORKER COUNT (simulated, LRU, scratch lines from DRAM a block). 8 workers: 8,322 to 2,466. 4 workers: 2,554 to 96, only about 2,460 lines for the same 13,860 flushes, so it needs a team-size threshold. With 2 MiB pages cleared twice: 13,655 to 7,428 (LRU) and 17,765 to 9,791 (random), so the two mechanisms add up.",
+    "8. FLUSH PRICE. The i9 lists clflushopt but not clwb or cldemote (observed: docs/journal/2026-11-06-team-size/lscpu.txt). I found no published figure for a dirty clflushopt to DRAM on a Skylake-family client part, so the per-line cost is UNKNOWN. Break-even from the replay is 5.5 cycles a line (LRU, DRAM line at 17 cycles, L3 hit at 7) to 17.4 (random, 32 and 5). A finish is about 190 cycles per output line (0.55 ms over 14,062 lines), so flushes can be spread through it instead of issued in bursts; whether that hides their latency is untested. If a DRAM line costs only 3 cycles, as wave 1 cites from #3666, the idea loses.",
+    "9. PRIOR STATUS OF FLUSH-BEHIND. shared-cache-residual registered eviction arms and wrote the hook (harness/switches.patch, fn evict: clflushopt, cldemote, clwb) but never ran them: 'No eviction arm was run'. Its P2 test could not decide, because 'a reused 900 KB buffer brings in as many new lines as a fresh one'. No row in dead-ends.tsv covers eviction. The new premise is the campaign's pool replay, which isolates displacement by output.",
+    "10. BOUND, part A (pay-once is impossible on this kernel). Assume an ordinary unprivileged process; init_on_alloc=1; no hugetlb pool; no reused or lent output; a result in private anonymous memory; blocks whose bytes are not constant. (i) New frames come from the page allocator. In v6.8 all three of its exits, lines 3311, 3541 and 4496 (fast or slow path, compaction capture, bulk), call prep_new_page and so post_alloc_hook, which clears the frame. This covers faults, MADV_POPULATE_WRITE, UFFDIO_COPY, memfd writes and io_uring rings alike. (ii) The decoded bytes must be stored after that clear. So every output line is written at least twice, and 'cleared or copied, once' is not available. With init_on_alloc=0 the count is still two: either the kernel clears the page before user code may write it, or user code stores the bytes elsewhere and the kernel copies them. The one switch that would avoid it, MAP_UNINITIALIZED, 'depends on EXPERT && !MMU' (v6.8 mm/Kconfig:373). UFFDIO_MOVE and mremap only move frames already paid for.",
+    "11. BOUND, part B (the DRAM side is already near its minimum). A fresh 4 KiB page moves 1.06 KiB in and 4.12 KiB out on the i9 (observed, LEDGER). The minimum is 0 in and 4 out, less what stays in L3. Non-temporal stores or a different clear can therefore save at most about 1.1 KiB a page of traffic, under 10% of the 0.5.35 call's 3.45 GB.",
+    "12. BOUND, part C (with 4 KiB folios). Allocation, charge, rmap, LRU and PTE work are per folio, so batching removes only the exception and the walk. On the i9, 128 KiB MADV_POPULATE_WRITE cut system CPU by 33 and 46 ms of 265 to 298 (observed, 2026-12-22-direct-prefault-128k-readback.md), 12 to 16%, and user time gave most of it back. So the output's 22.3 to 23.4 ms has an empirical floor near 19 to 20.5 ms for any 4 KiB route that runs on the ten busy cores. This is a bound from one batching method, not a theorem: a kernel path cheaper than populate would break it, and I found none.",
+    "13. WHAT THE BOUND LEAVES OPEN. Only four exits remain: (a) folios above 4 KiB, which on the i9 means 2 MiB because every other size reads [never]; (b) hardware contexts the ten workers do not use; (c) side costs, that is cache displacement, CRC read-back and scratch; (d) a changed kernel setting, outside the contract. Conclusion: no mechanism pays allocate, clear, write and checksum once with 4 KiB pages. The largest new item I found is in (c).",
+    "14. ROUTES SEARCHED AND REJECTED, from v6.8 source or published text. (a) io_uring ring memory: up to order-9 blocks from io_mem_alloc (io_uring.c:2803, __GFP_ZERO) mapped without a fault per page. Still cleared, and it is a shared kernel mapping, so fork and ordinary Vec behaviour change. (b) memfd or tmpfs: 4 KiB folios unless shmem_enabled is changed, and cleared anyway. (c) MADV_COLLAPSE: allocates with direct compaction and works on already-touched ranges. (d) Non-temporal clearing: the 2022 series disables it on Skylake because it does not win there. (e) File-backed huge pages, as in mold ('3.1x faster' output copy, https://arxiv.org/pdf/2608.23228, seen as a search excerpt): that excerpt ties it to recent kernels, and Ubuntu 6.8 has READ_ONLY_THP_FOR_FS off. (f) JVM- and Go-style pre-zeroing: moves the clear, does not remove it. The 2005 prezeroing series says it is 'only ... effective if memory is not immediately touched' (https://lwn.net/Articles/117009/, https://lwn.net/Articles/118686/; excerpt), which is the opposite of this workload.",
+    "15. WHAT I DID NOT DO. No decoder was changed or timed. Replay figures are simulated with LRU or random L3, no prefetcher and no flush latency, on 60 blocks. The SMT idea has no measurement for this decoder. Files are in SCRATCH/wave2/outsider (p.c, p, arms1, arms2, r.*.txt, k/ for kernel sources)."
+   ],
+   "ideas": [
+    {
+     "id": "outsider-flush-behind",
+     "name": "Evict each output tile from the shared cache as soon as its CRC is done",
+     "mechanism": "In Program::emit (src/open/out_tail_tour/program.rs), after crc::update_with folds a 32 KiB tile, issue clflushopt over the previous tile, one tile behind the writer. Better, spread it at one line per 64 bytes emitted, since a finish spends about 190 cycles a line. Nothing reads those lines again inside the call and they must reach DRAM anyway. Freed ways are filled first, so finished output stops pushing the ten workers' links, queues and tapes out of L3. Enable it only when CPUID reports clflushopt (a feature bit, not a CPU identity) and the team is large, about 8 workers or more. Stop once no plans remain, so the last blocks stay cached for the caller.",
+     "removes": "Simulated, ten workers, a block: 7,173 (LRU) or 8,803 (random) scratch lines refetched from DRAM and 7,059 or 7,185 write-backs, about 850 MB of traffic a call. That is 89% of the LRU displacement and about 89% of the random one.",
+     "adds": "About 14,000 clflushopt a block at an unknown cost per dirty line; 6,300 to 7,300 more scratch hits in L3; one small unsafe block (asm hint, B5); a dispatch rule. If the caller reads the tail at once and flushing is not stopped at the end, it finds up to 20 MB less in cache.",
+     "net_ms_low": -3.9,
+     "net_ms_high": 3.8,
+     "basis": "Lines are simulated (wave2/outsider/p.c, LAG=1024). Line prices are the campaign's: DRAM 17 to 32 cycles, L3 hit 5 to 7 (derived). Gross is 1.5 ms (LRU, low prices) to 4.7 ms (random, high prices). The cost per flushed line is unknown. The low end assumes 20 cycles a line and the high end 3; both are assumptions, not measurements. Break-even is 5.5 to 17.4 cycles a line.",
+     "invariant": "clflushopt changes no byte and cannot corrupt data. It may only be issued for addresses inside the worker's own slice and behind the CRC position. Output, errors and page count are unchanged.",
+     "nearest_closed": "shared-cache-residual's eviction arms (registered, never run); K2_tile_nt_stream (closed on a VM: extra tile copy plus non-temporal stores); links leased on the block's own output.",
+     "new_premise": "The pool replay separates output displacement from the scratch's own misses, which shared-cache-residual's P2 test could not do, and shows most of it is recoverable with no copy, no placement guess and no lease. The i9 has clflushopt.",
+     "falsifier": "One i9 micro-measurement: ten workers write and CRC fresh tiles at the decoder's pace, with and without flushing one tile behind. Stop if the flush costs more than 10 cycles a line. If it passes, one A/B with the memory controller read: stop if DRAM traffic falls by less than 400 MB (half the simulated 850) or the call is not shorter."
+    },
+    {
+     "id": "outsider-nt-self-rewrite",
+     "name": "Flush-behind without clflushopt: rewrite the finished tile over itself with streaming stores",
+     "mechanism": "Where clflushopt is absent, load each finished 64-byte line after its CRC and stream it back to the same address with movntdq (SSE2). A streaming store to a cached line removes it from the hierarchy. It needs no staging tile, unlike K2, because the bytes are already in place and in L2.",
+     "removes": "The same simulated displacement as outsider-flush-behind.",
+     "adds": "One load and four 16-byte streaming stores a line, a write-combining buffer a line, one sfence a block before the slice is published, and a B5 unsafe block. Cost on the i9 unknown.",
+     "net_ms_low": -5,
+     "net_ms_high": 3,
+     "basis": "Lines as for flush-behind (simulated). Both ends assume it is dearer than clflushopt, by an amount nobody has measured. Use it only as a second arm of the same micro-measurement.",
+     "invariant": "Rewrites identical bytes inside the worker's exclusive slice. sfence must precede the end of the finish.",
+     "nearest_closed": "explore--first-call-output-memory K2_tile_nt_stream, whose row leaves 'zero-extra-copy NT emission' open.",
+     "new_premise": "No extra tile copy, and the purpose is residency of other workers' scratch, not read-for-ownership traffic, which fresh pages do not have.",
+     "falsifier": "The micro-measurement for flush-behind: drop it if it costs more a line than clflushopt."
+    },
+    {
+     "id": "outsider-stall-counter-guard",
+     "name": "Guard 2 MiB pages by the kernel's own compaction counter, not a timer",
+     "mechanism": "Add to pages-2: read /proc/vmstat (world-readable, mode 0444 in v6.8 mm/vmstat.c:2145) before and after each advised stretch. compact_stall is incremented when an allocation entered direct compaction that was not skipped (mm/page_alloc.c:3537) and thp_fault_fallback when a huge fault fell back. Any rise ends the advice for the rest of the call. Arm A's 0.5 ms timer fired in 59 of 64 admitted calls because an ordinary contended touch is close to that long; the counter only moves when the feared event happens.",
+     "removes": "The false alarms that lost arm A about half the 2 MiB gain on the VM.",
+     "adds": "About 13 short procfs reads a call at an unknown cost. False alarms from other processes, since the counter is system-wide. It reacts only after a first stall, so buddyinfo admission is still needed. The second clear of 2 MiB pages (finding 3) must be charged to the whole route.",
+     "net_ms_low": -1,
+     "net_ms_high": 12.8,
+     "basis": "This is the whole 2 MiB route, not an extra gain. On paper +7 to +14 (campaign), less 1.2 to 7.1 for the second clear, gives about 0 to 12.8 before waits, admission and fragmentation. The -1.0 is an assumed allowance for those, not a measurement.",
+     "invariant": "The advice changes page size only; output, errors and ownership are unchanged. An unreadable /proc/vmstat means no advice.",
+     "nearest_closed": "owned-huge-first-touch arms G and A (timer guards); pages-2 and outsider-1 (free-block admission, open).",
+     "new_premise": "An exact, unprivileged event signal exists in 6.8. No campaign or repository record mentions vmstat.",
+     "falsifier": "On a VM with memory fragmented by frag.c: the counter must rise on the first stalled extent and must not rise in 60 unfragmented calls. Before any i9 plan, check the i9's boot line for init_on_alloc and measure its 2 MiB fault; stop if a fault takes more than about 350 us of core time, where the route's paper gain is gone."
+    },
+    {
+     "id": "outsider-smt-page-supplier",
+     "name": "Let idle hyperthreads take the output's page faults",
+     "mechanism": "Only when the caller allows more than ten threads: each worker gets a helper on its own core's sibling. When the worker receives its output slice, the helper touches one byte a page 16 to 64 KiB ahead of it. The kernel clears each page into the L1 and L2 the two threads share, so the worker finds it mapped and hot. This is the only exit from the 4 KiB bound that leaves page size alone, because it uses a hardware context the ten workers do not.",
+     "removes": "Up to 233 core-ms of output faults from the workers' own instruction streams (204,786 pages at 1.14 us, observed on the i9).",
+     "adds": "Ten threads, a hand-off a block, affinity calls, a slower worker while its sibling runs, and higher CPU time and power. In the target row, ten threads, it is outside the budget the caller gave and is worth 0.",
+     "net_ms_low": -3,
+     "net_ms_high": 7.1,
+     "basis": "If a pair does Y times one thread's work, the saving is (Y-1) x 466/Y core-ms: 0 at Y=1, 7.1 ms of wall at Y=1.18. Y=1.18 comes from dead-ends row 63, where workers sharing a core ran up to 1.7 times slower a block on an older decoder (observed, but not this pairing). Faults and user work of a finish overlap for at most about 280 core-ms, so the high end also needs helpers running ahead during plans. The low end is assumed.",
+     "invariant": "The helper only touches pages inside a slice already assigned to its worker, with an atomic no-op write (or MADV_POPULATE_WRITE), so it cannot race with or alter the worker's bytes.",
+     "nearest_closed": "whole-output-provisioning arm (b): two helpers prefaulting on a 4-vCPU VM, which lost; #3296, where the pool was slower at 20 threads.",
+     "new_premise": "Helpers paired with their worker on the same physical core and L2, not extra threads competing for busy cores or leaving pages cold. The VM could not test this. 20 threads currently gains nothing (126.02 against 125.77 ms).",
+     "falsifier": "i9 micro-benchmark: a worker spelling at the decoder's pace with a pinned sibling touching pages ahead. Stop if worker time a block falls by less than 5%."
+    }
+   ],
+   "errors_in_campaign": [
+    "BOUNDS.md:34 (repeated in BOUNDS.md:35-36, README.md:7 and ideas/FRONTIER.md:10): charges one clear of 5.8 to 7.1 ms to a 2 MiB page. On Ubuntu's 6.8 generic kernels, which default to init_on_alloc=1, the page is cleared twice. Correct value: subtract a further 1.2 to 1.6 ms (simulated L3 hits at derived prices) and at most 5.8 to 7.1, giving about 0 to +13 ms instead of +7 to +14, unless the i9 boots with init_on_alloc=0 (unchecked).",
+    "BOUNDS.md:6-7: 'filled once by the kernel (cleared, or copied into)'. With init_on_alloc=1 a page the kernel copies into (UFFDIO_COPY, memfd write) is cleared first as well. Correct: every new frame is cleared, and a copied-in page is written twice by the kernel.",
+    "BOUNDS.md:22 (and README.md:7): '10 to 17 ms' does not follow from its parts. Scratch 3.7 to 4.1, CRC 3.6 to 5.3 and displacement 2.6 to 6.0 add to about 10 to 15.4 ms.",
+    "BOUNDS.md:36: '17 to 31 ms' inherits both errors. With 10 to 15.4 and 0 to 12.8 it is about 10 to 28 ms of the 42 needed.",
+    "README.md:36: says the traffic run 'decides two of the four open ideas'; ideas/FRONTIER.md lists three open rows.",
+    "replay/README.md:39: a stray sentence fragment, 'the i9 is still unknown.', left over from an edit.",
+    "replay/pool.c:12 against pool.c:66: the comment says a large fault costs '170 more a page'; the code charges 4500 + 1400 cycles for each 4 KiB page. The code matches the borrowed clear rate (about 14 GB/s), so the comment is wrong. It affects event order only.",
+    "Outside the campaign, frontier/dead-ends.tsv:265 and docs/journal/2026-12-23-output-page-install.md:16: 'no zero-fill' for UFFDIO_COPY holds on a kernel with init_on_alloc off, like this VM, but not on the i9's kernel family with its default config. The STOP stands and is stronger."
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "check": "price and exactness",
+   "verdicts": [
+    {
+     "id": "mix-1",
+     "verdict": "stands",
+     "net_low": 0.5,
+     "net_high": 3.1,
+     "reason": "I rebuilt it independently on the audit lens's corrected trace (real blocks, file order, one address table). All counts are SIMULATED, scratch lines from DRAM a block, ten workers.\n\nReal order, shipped to pools plus late program buffer: LRU 16,176 to 8,806; QLRU 13,874 to 7,812; random 20,206 to 14,679; age-3 QLRU 14,215 to 7,582; 14 MiB L3 21,489 to 14,431.\nShuffle 1: LRU 14,946 to 9,626, QLRU 13,975 to 8,551. Shuffle 2: LRU 16,594 to 12,785, QLRU 14,631 to 11,318.\nEight workers: LRU 11,589 to 5,043, QLRU 9,624 to 4,409. Four workers: 2,842 to 1,708. One worker: no change.\nThe sign never changes. The saving is 3,300 to 7,400 lines, not a fixed 6,400. Leaving symbols private costs little (LRU 9,220, QLRU 7,859).\n\nPrice: 17 to 32 cycles a DRAM line, less 5 to 7 for each line now found in L3, less 3,000 to 10,000 cycles of locks (ASSUMED). That gives 0.5 to 1.9 ms on the worst order and 1.0 to 3.1 on the real order under QLRU. LRU alone reaches 3.7.\n\nExactness: read from source, not built. construct_ranks and the other builders size edges and the queue area before use, and stale contents already occur between blocks today. A refused capture must take the queue buffer again. The B5 argument for the chase must move with the buffer.\n\nIt is the same money as #3936's overlays O1 to O4, whose i9 recipe is registered and has not run. Do not add them. It is worth a prototype only after #4104's traffic run."
+    },
+    {
+     "id": "mix-2",
+     "verdict": "weakened",
+     "net_low": 0.3,
+     "net_high": 2.4,
+     "reason": "A coarser subset of mix-1, not additional money. My arm on the corrected trace holds symbols, queues, strips, links and decoder heap for the whole plan, with the late program buffer. SIMULATED: LRU 16,176 to 11,103, QLRU 13,874 to 9,072, random 20,206 to 16,658. At the same prices that is 0.6 to 2.5 ms on the real order. I did not run shuffles for this arm. mix-1 lost up to half its saving under them, so I lower the bottom to 0.3. It is simpler than mix-1 but always worse in the replay. Keep it only as a fallback form of mix-1."
+    },
+    {
+     "id": "mix-3",
+     "verdict": "refuted",
+     "net_low": -0.3,
+     "net_high": 1.7,
+     "reason": "Its own falsifier is met: the effect changes sign with block order. SIMULATED on the corrected trace with threshold 5, lines saved a block: real order LRU 3,417, QLRU 1,951, random 1,842. Shuffle 1: LRU 1,207, QLRU -80. Shuffle 2: LRU 474, QLRU -324. Idle rises to 0.4 to 0.6% in shuffle 2, and more programs stay alive (17.7 to 21.3 against 14.4 to 19.2). The threshold was chosen from five values whose results were not monotonic. With mix-2 in place its proposer found only about 260 lines."
+    },
+    {
+     "id": "mix-4",
+     "verdict": "weakened",
+     "net_low": -0.2,
+     "net_high": 0.8,
+     "reason": "Part of parked #3987, and contained in mix-1. SIMULATED on the corrected trace, with short blocks in small buffers: real order saves 1,541 (LRU), 1,217 (QLRU) and 1,571 (random) lines. Shuffle 1 saves 24 and 708, shuffle 2 647 and 195. After charging L3 hits and locks the line saving is about zero on other orders. The fault saving is real but is the same one as edges-1 and audit-1. It is not a new premise for reopening #3987."
+    },
+    {
+     "id": "audit-1",
+     "verdict": "weakened",
+     "net_low": 0.3,
+     "net_high": 1,
+     "reason": "Same mechanism and same money as edges-1. The parked #3987 already built it. I re-counted it on this VM with the edges lens's builds, x4 at ten threads, same output hash: 41 buffers to 25 or 26, first-call faults beyond the output 18,858 and 19,565 to 14,900 and 15,168. On ten equal cores fewer buffers are saved (26 to 30 down to 16 or 17, simulated), so about 1,700 to 2,700 faults: 0.2 to 0.3 ms, plus 0.25 to 0.55 ms of serial freeing. After #4104 only the lower part remains. No cache saving can be claimed. 'First call only' is wrong for the i9: its later calls fault as much as first ones (219,516 against 218,451, OBSERVED at 0.5.35). It stays parked unless the owner reopens it."
+    },
+    {
+     "id": "edges-1",
+     "verdict": "weakened",
+     "net_low": 0.3,
+     "net_high": 1,
+     "reason": "Merge with audit-1. The fault and buffer counts reproduce. The cache part (0.16 to 0.87 ms) must be dropped. It came from the old easy trace with short blocks added. On real blocks the change runs from about -1,580 to +1,150 lines a block across orders and speeds (audit rows, which I read), so it has no sign. What remains is 1,700 to 2,700 faults and their serial free. Exact and safe, but not new."
+    },
+    {
+     "id": "edges-2",
+     "verdict": "weakened",
+     "net_low": -0.3,
+     "net_high": 1.8,
+     "reason": "The lock premise is right and I reproduced it on this VM. While one thread unmapped 100,000 pages, another thread's one-page munmap or mmap waited 11 ms, the whole remaining time. MADV_DONTNEED waited 0.03 ms and blocked nobody. That closes pages-1 as written. The gain still rests on a parallel MADV_DONTNEED rate that nobody has measured on the i9; this VM reached 1.3 to 1.4 times one thread. Each call also interrupts cores that are still spelling, at an unknown price. It needs new unsafe code on allocator-owned memory. Fewer buffers (edges-1) shrink the same teardown, so the two do not add."
+    },
+    {
+     "id": "edges-3",
+     "verdict": "weakened",
+     "net_low": 0,
+     "net_high": 0.5,
+     "reason": "The 0.4 ms is an i9 difference between two routes at 0.5.35, not a timing of Machine::read. The x4 later-call gap is only 0.19 [0.07, 0.31] ms and x4 wall did not resolve it. Overlapping with the scan needs claimed tiles and wastes the scan wherever admission refuses. PROTOCOL.md assigns launch and admission to others, so hand it over; it is not a campaign item."
+    },
+    {
+     "id": "edges-4",
+     "verdict": "refuted",
+     "net_low": -0.05,
+     "net_high": 0.3,
+     "reason": "Its proposer does not recommend it. The simulated gain is 0.20 to 0.35 ms with assumed part costs, below what any i9 run here could resolve, and it is zero or negative beside edges-2. It adds a second finish kind and CRC joining for that."
+    },
+    {
+     "id": "edges-5",
+     "verdict": "refuted",
+     "net_low": -0.3,
+     "net_high": 0.5,
+     "reason": "Its proposer does not recommend it, and its own stop line (3,000 pages) is missed by the simulated 2,200. mremap needs the write lock, which is the serialisation found for munmap. It leaves the result on several mappings, so later growth by the caller copies. An unwritten byte would expose old scratch."
+    },
+    {
+     "id": "huge-1",
+     "verdict": "weakened",
+     "net_low": -6,
+     "net_high": 16.5,
+     "reason": "Still the only large item, but its price omits a cost and its low end is too kind.\n\n1. Ubuntu's 6.8 configs set INIT_ON_ALLOC_DEFAULT_ON=y and v6.8 calls clear_huge_page unconditionally, so a 2 MiB page is cleared twice unless the i9 boots with it off (unread). That costs a further 1.2 to 1.6 ms at derived L3 prices, and more if the second clear is as slow as the first. The central figure falls from +10.4 to about +9.\n2. The repaired rule has little margin. I ran it at 340 us: 21 to 22 programs alive. At 375 us: 38 to 39 alive and 17 to 21 core-ms of waits, under both LRU and random. The 330 us ceiling plus a second clear lands there.\n3. Rows on file show arm R losing 1.47 and 1.39 with zero stalls and all 400 huge pages, so admission by free blocks does not address the known loss.\n4. The decoder's own growth epochs would probably lose mremap on an advised output and copy it.\n\nOutput exactness looks sound; B5 is needed. No build before the i9 clearing time and boot line are known."
+    },
+    {
+     "id": "outsider-flush-behind",
+     "verdict": "refuted",
+     "net_low": -4.2,
+     "net_high": 3.7,
+     "reason": "The cache effect is real, but the premise 'never run' is false. #3936 (origin/research/output-residency, docs/journal/2026-12-23-direct-output-residency.md) built clflushopt after each 32 KiB tile. It measured the call at 1.065 [1.035, 1.097], 17 to 22 cycles a line, and stopped it. That was a VM, so it is not an i9 price, but it is the only measured one. The same mechanism is also already written as F1 on origin/research/direct-multicore-scaling and as C2 on origin/research/ten-worker-l3-residency, both with i9 plans.\n\nOn the corrected trace (SIMULATED) it saves 8,147 (LRU), 5,528 (QLRU) and 8,354 (random) lines a block for about 14,000 flushes. Under QLRU break-even is only 4 to 11 cycles a line, against 5.5 to 17.4 claimed. At 20 cycles it loses 0.1 to 4.2 ms. At an assumed 3 cycles it gains 1 to 3.7. Not a campaign item: leave it to those branches."
+    },
+    {
+     "id": "outsider-nt-self-rewrite",
+     "verdict": "refuted",
+     "net_low": -5,
+     "net_high": 3,
+     "reason": "Both ends of its price are assumptions, and it is expected to cost more than clflushopt, whose only measured cost already stopped it. It adds a load and four streaming stores a line, plus a fence. At most it is a second arm of someone else's flush micro-benchmark."
+    },
+    {
+     "id": "outsider-stall-counter-guard",
+     "verdict": "weakened",
+     "net_low": -6,
+     "net_high": 12.8,
+     "reason": "Not a separate gain: it is the tripwire inside huge-1 and carries that route's whole price. The counter is exact and readable without privilege. But it cannot catch the loss that closed the route. In fragmented rounds 0 and 1, arm R had compact_stall 0, fallback 0 and 400 huge pages, and still ran 1.466 and 1.388 of P. A guard on stalls would have stayed silent there. Keep it only together with admission, and only after that stall-free loss is explained."
+    },
+    {
+     "id": "outsider-smt-page-supplier",
+     "verdict": "refuted",
+     "net_low": -3,
+     "net_high": 0,
+     "reason": "The target is ten workers, and its own text says it is worth 0 there. It uses ten threads the caller did not ask for. The 7.1 ms high end assumes a core pair yields 1.18, taken from another pairing on an older decoder. At 20 threads the shipped call gains nothing (126.02 against 125.77 ms, OBSERVED)."
+    },
+    {
+     "id": "finding:outsider:9",
+     "verdict": "refuted",
+     "net_low": 0,
+     "net_high": 0,
+     "reason": "'No eviction arm was run' is true only of shared-cache-residual. #3936 ran one and stopped it at 1.065 [1.035, 1.097] on a VM, with its own replay of the benefit (57% of refetches removed). Two branches pushed on 26 December carry the mechanism as patches. dead-ends.tsv on master does not show this."
+    },
+    {
+     "id": "finding:mix:6",
+     "verdict": "weakened",
+     "net_low": 0.5,
+     "net_high": 3.1,
+     "reason": "The direction holds, the numbers do not transfer. The old trace numbers one window's private buffers one piece lower. That inflates shipped but not the pooled arms, which use their own keys. Use the corrected-trace rows instead: stage pools with late program save 7,370 (LRU), 6,062 (QLRU) and 5,527 (random) lines in file order, and 3,313 to 5,426 under two shuffles. The conclusion that the shipped order is not near the best stands. Its backlog-rule row does not (see mix-3)."
+    },
+    {
+     "id": "finding:edges:11",
+     "verdict": "refuted",
+     "net_low": 0,
+     "net_high": 0,
+     "reason": "The 500 to 1,420 fewer lines from giving short blocks their own list appear only with the old easy blocks or one block order. With real blocks the audit's rows change sign across two shuffles and a speed spread. No cache saving should be priced."
+    },
+    {
+     "id": "finding:audit:8",
+     "verdict": "weakened",
+     "net_low": 1.3,
+     "net_high": 5,
+     "reason": "The line counts are right (I reproduced both shipped rows exactly), but 2.2 to 5.6 ms for displacement is a gross price. A line no longer refetched is mostly found in L3 instead, at 5 to 7 cycles: the random no-output row has about 7,000 more L3 hits than shipped. The 17-cycle figure is DRAM against a line already in L1 or L2, so that hit must be charged. Net is about 1.3 to 5.0 ms. BOUNDS.md item 6 has the same fault."
+    },
+    {
+     "id": "finding:huge:4",
+     "verdict": "weakened",
+     "net_low": 0,
+     "net_high": 0,
+     "reason": "The repair works at 200 to 300 us, and the serial chain in arm R reproduces (one clear in flight, 28.8 programs alive at 200 us, 62 core-ms of waits at 300 us with a random victim). But the repaired rule degrades well before 400 us: 21 to 22 programs alive at 340 us, and 38 to 39 with 17 to 21 core-ms of waits at 375 us. A page cleared twice can reach that range."
+    },
+    {
+     "id": "finding:huge:20",
+     "verdict": "weakened",
+     "net_low": -6,
+     "net_high": 16.5,
+     "reason": "The budget charges one clear an extent. Subtract 1.2 to 1.6 ms for the second clear on Ubuntu 6.8, more at the ceiling, plus about 2 ms of waits if the total passes about 350 us. Central becomes about +9 ms. The sign at the low end is negative, not +1.6."
+    }
+   ],
+   "missed": [
+    "MERGE. mix-1, mix-2, mix-4, hosted links, flush-behind and #3936's overlays O1 to O4 all attack the same dead scratch lines. SIMULATED on the corrected trace, scratch lines from DRAM a block, LRU / QLRU: shipped 16,176 / 13,874; pools with late program 8,806 / 7,812; those with links hosted instead of pooled 5,858 / 5,942, with about 6,450 output lines moved from L2 to L3 hits; pools plus flush 3,305 / 2,996. Hosting therefore adds only about 0.3 to 1.0 ms over pools under QLRU, before its place guess and lease. Pools need no guess and no unchecked read of memory that another block may own, so they should replace leased links as the campaign's cache candidate.",
+    "THE FLOOR IS NOT A FLOOR. With output never cached and stage pools in place, QLRU refetches 2,321 lines a block, against 7,196 for the campaign's 'output never cached' row (SIMULATED). BOUNDS.md item 6 and its total of 10 to 17 ms bound only the shipped buffer layout. Scratch refetches in total are 13,874 to 20,206 lines, so the gross cache money is larger than stated, about 2.6 to 10 ms net of L3 hits. The conclusion that 83.88 ms is out of reach still holds.",
+    "AN i9 CROSS-CHECK OF THE LINE PRICE EXISTS AND NOBODY USED IT. pooled-buffer-affinity-i9 changed only which recycled buffer a worker takes. It moved 0.607 GB more at eight workers for 2.38 ms, and 0.734 GB more at nine for 3.96 ms (OBSERVED, older decoder, lent output). That is about 9.8 and 15.2 cycles for each line moved, read or written, or roughly 20 to 30 for a refetch with its write-back. It supports 17 to 32. It is also direct i9 evidence that newest-first reuse across workers beats buffers kept by one worker, which is the premise of mix-1. By that price mix-1 would be worth 1.4 to 4.4 ms, but it is a confounded comparison and I did not use it for the range.",
+    "UNMERGED WORK THE CAMPAIGN MUST READ BEFORE WAVE 3: origin/research/output-residency (#3936, clflushopt STOP, overlays built, i9 recipe registered but not run), origin/research/ten-worker-l3-residency, origin/research/direct-multicore-scaling and origin/research/decode-parallel-multicore-scaling, the last three pushed on 26 December. The last one's C1 is early length with direct emit, already coded with tests. The corrected replay does not support the cache part of that idea: early length alone reads 16,860 lines against 16,176 (audit row).",
+    "LEDGER.md section 3 says some scratch costs fall on the first call only, because later calls get recycled heap memory. The i9 rows say otherwise at ten workers on x4: 219,516 faults in later calls against 218,451 in first ones, and 205,140 when scratch is kept (OBSERVED, 0.5.35). Scratch is returned and faulted again in every call. Savings on scratch pages therefore repeat, though a VM shows some reuse in later calls.",
+    "2 MiB OUTPUT AND THE DECODER'S OWN GROWTH. contiguous.rs grow() extends the output with try_reserve_exact between epochs. The huge lens counted on this VM that a Vec with an advised interior fails mremap and is copied. That should apply inside the call whenever the size estimate is too small, not only to callers that grow the result. Every screen needs a multi-epoch input, and no 2 MiB budget charges this. INFERRED from source; I did not build it.",
+    "2 MiB OUTPUT AND STAGE POOLS TOGETHER, SIMULATED on the corrected trace: scratch lines with 2 MiB pages 17,186 (LRU) and 16,929 (QLRU); with stage pools as well 12,433 and 11,828. Pools more than repay the extra scratch displacement, but not the 11,600 to 12,500 output stores that hit L3 or the 700 to 1,400 output lines still read from DRAM.",
+    "THE BOUND ('pay once is impossible on this kernel'). I found no hole in part A within its stated assumptions: the v6.8 allocator clears every new frame when init_on_alloc is on, and a copy into a page is a second store. It bounds the number of stores, not time. It depends on a boot setting nobody has read on the i9. Part C (19 to 20.5 ms) is one batching experiment, not a proof, and should be labelled as an observation.",
+    "ORDER NOISE. A single block order is not enough for any cache claim here. Between the file's order and two shuffles the mix-1 saving moves from 7,370 to 3,809 lines (LRU) and from 6,062 to 3,313 (QLRU). Future arms should report the file's order and at least two shuffles under LRU, QLRU and random.",
+    "LIMITS OF MY CHECK. The pooled arms free each buffer at its last traced use. By stage that matches the source, but I did not build it in Rust or test malformed input or refused captures on real code. There is no prefetcher or bandwidth limit in the model, and no 0.5.38 i9 counter to test it against. Files: SCRATCH/wave2/refute-price (mk.py, rp.c, arms.sh, r1, price.py, huge.txt)."
+   ]
+  },
+  {
+   "check": "prior work",
+   "verdicts": [
+    {
+     "id": "audit-1",
+     "verdict": "weakened",
+     "net_low": 0.3,
+     "net_high": 1,
+     "reason": "Nothing in the mechanism is new. It is #3987's QUEUED_WHOLE_BELOW (commit 12e56299e3c, parked by the owner) and it was built again today as free_small in M1AB_O16 (origin/research/decode-parallel-scaling-heterogeneity, commit 2c63081a32a, span < 4096). S1b (origin/research/direct-multicore-scaling) also exempts short spans from its heavy-block window. M1AB_O16 also changes admission and merges the thread waves. It counts x4 faults 220,687 to 215,933 (-4,754) and live large buffers 42 to 16 on a VM, so the page saving is corroborated. Its Cachegrind last-level misses rose 1.2%, which supports claiming no line saving. What is new is only the split of #3987's saving and its size after #4104. It stays parked unless the owner reopens it."
+    },
+    {
+     "id": "edges-1",
+     "verdict": "weakened",
+     "net_low": 0.3,
+     "net_high": 1,
+     "reason": "Same idea as audit-1; do not count it twice. Prior builds are #3987 and M1AB_O16. The 0.16 to 0.87 ms cache part should be dropped: audit's reordered runs of the same change go from -1,583 to +1,153 lines a block, and M1AB_O16's Cachegrind run shows last-level misses up 1.2%. Faults and the serial free remain, priced from i9 rows but counted on a VM."
+    },
+    {
+     "id": "huge-1",
+     "verdict": "weakened",
+     "net_low": -9,
+     "net_high": 16,
+     "reason": "New parts: the finding that arm R's clears form a serial chain (confirmed in extent.rs, where ready() needs the first extent in state 2), the repair that clears the next extent, and an admission count that subtracts kernel reserves. I found none of these in the record. Owned extents, buddyinfo admission and MADV_POPULATE_WRITE are old (dead-ends rows 197, 256, 257, 274, 275). The budget charges one clear. In v6.8 source, post_alloc_hook clears the page when init_on_alloc is on, and __do_huge_pmd_anonymous_page then calls clear_huge_page with no test. Ubuntu's 6.8.0-31 and -53 configs default that switch on. A second clear takes off 1.2 to 1.6 ms (simulated) and at most as much again as the first (3.2 to 10.2 ms). My low end is +1.6 less about 10; the high end is 17.7 less about 1.5. The i9's boot line was not checked. The owner bars i9 time for this design until his three conditions are met."
+    },
+    {
+     "id": "mix-1",
+     "verdict": "weakened",
+     "net_low": 0.3,
+     "net_high": 3.2,
+     "reason": "I found no earlier record of one pool per buffer type shared by all workers, so that arrangement looks new. Its premise is not. #3936 (docs/journal/2026-12-23-direct-output-residency.md on origin/research/output-residency) already showed that 95% of these lines are written before they are read, with a table of each buffer's live share, and removed 38 to 56% with overlays O1 to O4. OM1 in paid-inversion-climb (a7e2fee2) already used 'fewer live scratch sets'. The savings overlap and must not be added. pooled-buffer-affinity-i9 is evidence in favour: on the i9, shared last-in-first-out reuse beat writer affinity by 0.6 to 0.7 GB a decode, though in another pool. OM1's checker quotes in-situ i9 prices of 2.7 / 6.1 / 13.4 cycles a removed line, below the 17 to 32 used here. On about 13,000 lines a block (reads plus writes) that gives about 0.7 to 3.3 ms before locks. No i9 count exists."
+    },
+    {
+     "id": "mix-2",
+     "verdict": "weakened",
+     "net_low": 0.2,
+     "net_high": 2.2,
+     "reason": "The claim that no earlier record moves idle scratch off finishing workers is only partly right. OM1 (paid-inversion-climb, synth/INV1/output-memory.md) states the same premise: a worker that only finishes has a dead scratch set, so live sets fall from ten to six. OM1 gets there by fixing roles; popping a whole Decoder with the plan is a different and simpler way, and I found no build of it. It is a coarser form of mix-1 with a smaller simulated saving, so it is a fallback and not an addition. Same price caveat as mix-1."
+    },
+    {
+     "id": "mix-3",
+     "verdict": "refuted",
+     "net_low": -1.5,
+     "net_high": 1.7,
+     "reason": "This is OM1, om-role-affine-pool: four finishers, six planners, late buffer binding. It was checked and marked STOP on 24 December (origin/claude/kind-davinci-g6kqat, a7e2fee2, dead-ends-proposed.tsv and output-memory--1--check.md). The checked figures are 9.36 ms x1 CPU ceiling, 5.0 realistic, -4.0 low. At that record's factor of 0.385 those are about 3.6, 1.9 and -1.5 ms of x4 wall. The checker called OM1 a recombination. direct-plan-finish-split also stopped fixed role splits at ten workers, and S1b, which defers a ready front, raised live buffers on text from 14 to 23. The adaptive threshold of five is the only new detail, and mix's own thresholds 2, 3, 4 and 8 gave 12,387, 10,524, 10,879 and 10,538 lines, so it is not separated from noise. One OM1 objection is void: see 'missed' on the 8-thread cell."
+    },
+    {
+     "id": "mix-4",
+     "verdict": "weakened",
+     "net_low": 0.2,
+     "net_high": 1.1,
+     "reason": "Not new. Binding the buffer at the chase is OM2 om-late-buffer (a7e2fee2, output-memory.md section 2.2): it removes 6.0 to 7.4% of induced traffic, 1.09 ms x1 CPU realistic and 1.66 ceiling, about 0.4 to 0.6 ms of x4 wall, marked below the bar. #3987 also pops late, but after the row count is known and before construction, not at the chase, so 'already built in #3987' is slightly wrong. The runt half is #3987 and M1AB_O16. New: a cache count with runts in the window."
+    },
+    {
+     "id": "edges-2",
+     "verdict": "weakened",
+     "net_low": -0.3,
+     "net_high": 1.5,
+     "reason": "Worker-side release was built and stopped twice (dead-ends row 260 and local-finish-schedule). Even an oracle free release read 1.005 on x4, though the release there was only about 1 ms or less of 288, so that null is weak for the i9. I found no record in the journal, frontier or research folders that munmap is serialised within a process, or that proposes MADV_DONTNEED for this, so the premise is new. But the measured parallel gain here, 1.3 to 1.4 times with three threads, is below the idea's own stop line of 1.7, and that line is for nine threads on an untested machine. Interrupts to cores still spelling have no price."
+    },
+    {
+     "id": "edges-3",
+     "verdict": "weakened",
+     "net_low": 0,
+     "net_high": 0.5,
+     "reason": "Already recorded. parallel-decoder-pool-and-sysfs-cache owns it, and epoch-edge-scratch-ownership/README.md already says that Machine::here() reads two sysfs files a CPU on every call for a value the direct route never uses. That record measured the whole probe at 44 us on 4 CPUs and said it 'does not explain the i9's 0.46 ms gap on small files'. So assigning 0.4 ms to these reads conflicts with the only direct timing, which was on 4 CPUs. New: first and later calls separated, and running the reads beside the scan. The campaign's protocol gives this work to others."
+    },
+    {
+     "id": "edges-4",
+     "verdict": "refuted",
+     "net_low": -0.05,
+     "net_high": 0.2,
+     "reason": "The tail is already bounded: 0.7% idle on x4 (row 260), and direct-plan-finish-split cites 0.65 to 0.82 ms for the first-in-first-out tail. The proposer does not recommend it, simulates 0.20 to 0.35 ms before costs, and finds nothing left once edges-2 is in place."
+    },
+    {
+     "id": "edges-5",
+     "verdict": "refuted",
+     "net_low": -0.3,
+     "net_high": 0.3,
+     "reason": "The proposer does not recommend it. Splicing pages by mremap was rejected in docs/journal/2026-12-17-neon-moonshots.md:83 because block lengths are not page multiples. Moving scratch frames under the output is new, but it covers at most about 2,200 pages, below the idea's own stop line of 3,000, and it leaves the returned Vec on several mappings, a trap output-page-domains already recorded (three failed mremap growths, consumption 2.84 times)."
+    },
+    {
+     "id": "outsider-flush-behind",
+     "verdict": "refuted",
+     "net_low": -8.9,
+     "net_high": 0.2,
+     "reason": "Built, run and stopped on 23 December in #3936 (origin/research/output-residency): clflushopt on each 32 KiB tile after its CRC in Program::emit. It has its own STOP row on that branch. The ten-worker replay removed 57% of 16,439 fills. The flush cost about 8 ns, 17 to 22 cycles a line, and the call read 1.065 [1.035, 1.097] over 36 pairs on a VM. The paced version is E1 EvictOutput (a7e2fee2), STOP, checked at 17.24 ceiling / -1.86 realistic ms x1. It was built twice more today: C2 (origin/research/ten-worker-l3-residency, c2-tile-evict.patch, oracle -745 MB of scratch writes) and F1 post-crc-clflushopt (origin/research/direct-multicore-scaling). At 17 to 22 cycles over about 14,000 lines the flush costs 4.5 to 5.9 ms against a gross 1.5 to 4.7, above the idea's own break-even in almost every case; if 8 ns carries over, it costs about 10.4 ms. No i9 price exists, so only an i9 micro-measurement could reopen it, and C2 and F1 already hold that question."
+    },
+    {
+     "id": "outsider-nt-self-rewrite",
+     "verdict": "refuted",
+     "net_low": -10,
+     "net_high": 0,
+     "reason": "The proposer says it is dearer than clflushopt, which #3936 stopped on cost. The i9 has clflushopt, so this arm has no role there. Close relatives also lost: arm D of deferred-tour-writer-cost (row 184, non-temporal stores on fresh output) and K2_tile_nt_stream (row 255). Rewriting in place without a staging tile is a new detail but adds a load and four stores a line. Its cost is unknown; the low end is an assumption that it costs at least as much as the flush."
+    },
+    {
+     "id": "outsider-stall-counter-guard",
+     "verdict": "weakened",
+     "net_low": -9,
+     "net_high": 12.8,
+     "reason": "'No campaign or repository record mentions vmstat' is false: owned-huge-first-touch/fragmented.py:16 reads compact_stall, compact_fail, thp_fault_alloc and thp_fault_fallback from /proc/vmstat around every call. Using the counter as the guard is new. Those same rows question whether it would help: R read 1.466 and 1.388 of P in rounds with 0 stalls and 0 fallbacks, so the guard would not have fired in two of the worst calls. Only eight noisy rounds exist, so this is a warning and not proof. It is part of huge-1 and not a separate gain, and it carries the same second clear and owner bar."
+    },
+    {
+     "id": "outsider-smt-page-supplier",
+     "verdict": "refuted",
+     "net_low": -3,
+     "net_high": 0,
+     "reason": "Worth nothing in the target row, which allows ten threads, as the proposer says. It is not new: first-touch helpers on idle hyperthreads are listed as an owner decision in paid-inversion-climb/DECISION.md (a7e2fee2), projected at 42.0 to 53.5 ms x1 CPU. direct-plan-finish-split has a compiled candidate (candidate_smt.rs) that moves the whole finish, faults included, to siblings. Helper prefaulting lost on CPU on the i9 (row 176) and on wall on a VM (row 198). Another branch today reads 162 core-ms more for unpinned than pinned workers on the streaming route at ten workers. Beyond ten threads the value is unknown."
+    },
+    {
+     "id": "finding:outsider:1",
+     "verdict": "stands",
+     "net_low": 0,
+     "net_high": 0,
+     "reason": "Checked in the v6.8 source copies (mm_page_alloc.c post_alloc_hook, mm_huge_memory.c before pmd_lock), in both Ubuntu config files and in Zi Yan's RFC, which says of PMD folios 'All arch are impacted' and lists x86 as not impacted for small folios. I found no earlier mention of init_on_alloc in the working tree's docs, research, frontier or src. It remains an inference for the i9 until its boot line is read."
+    },
+    {
+     "id": "finding:outsider:5",
+     "verdict": "weakened",
+     "net_low": 0,
+     "net_high": 0,
+     "reason": "The result is a replication, not a discovery. #3936's replay gave 16,439 to 7,134 lines with finished output retired (random victim 19,543 to 9,998), E1's model removed 82 to 87%, and C2's oracle removed 73% of scratch write misses. The new part is the same number on current source with the real pool."
+    },
+    {
+     "id": "finding:outsider:8",
+     "verdict": "refuted",
+     "net_low": 0,
+     "net_high": 0,
+     "reason": "A price for a dirty clflushopt does exist in the record: about 8 ns, 17 to 22 cycles a line, measured on a VM in #3936. It is not an i9 price, but it lies at or above the top of the stated break-even range of 5.5 to 17.4 cycles."
+    },
+    {
+     "id": "finding:outsider:9",
+     "verdict": "refuted",
+     "net_low": 0,
+     "net_high": 0,
+     "reason": "True only of shared-cache-residual and of master's dead-ends.tsv. The eviction arm was run the same day in #3936, and origin/research/output-residency carries a STOP row for exactly this mechanism. The claim that eviction is untested is wrong."
+    },
+    {
+     "id": "finding:huge:12",
+     "verdict": "refuted",
+     "net_low": 0,
+     "net_high": 0,
+     "reason": "The price an extent counts one clear. On a kernel with init_on_alloc on, which Ubuntu's 6.8 configs default to, the 2 MiB page is cleared twice. The central 200 us is too low by an unmeasured amount between the simulated L3-hit cost and a full second clear."
+    },
+    {
+     "id": "finding:huge:13",
+     "verdict": "refuted",
+     "net_low": 0,
+     "net_high": 0,
+     "reason": "The stated order 'allocate, charge the cgroup, clear all 2 MiB' misses the clear inside allocation. post_alloc_hook runs kernel_init_pages over all 512 pages first when init_on_alloc is on. The rest of the order (charge, clear, then lock and check) matches the source."
+    },
+    {
+     "id": "finding:huge:20",
+     "verdict": "weakened",
+     "net_low": -9,
+     "net_high": 16,
+     "reason": "The budget omits the second clear, so its net of +1.6 / +10.4 / +17.7 is too high in every column unless the i9 boots with init_on_alloc=0."
+    },
+    {
+     "id": "finding:huge:17",
+     "verdict": "weakened",
+     "net_low": 0,
+     "net_high": 0,
+     "reason": "Part (a) is not a new cost. output-page-domains recorded the split mapping, three failed mremap growths and consumption at 2.84 times, and dead-ends row 197 cites the same failure from #3466. Parts (b) to (e) I did not find elsewhere."
+    },
+    {
+     "id": "finding:audit:3",
+     "verdict": "weakened",
+     "net_low": 0,
+     "net_high": 0,
+     "reason": "Correct, but already on master: small-block-window/README.md says 198 of wikidata.bz2's 431 blocks are the few rows left after each chunk and take window places, and chunk-congruent-placement lists the 198 runts. OM1 and at least four branches from today use 1,724 blocks. New here is only that the campaign's replay left them out."
+    },
+    {
+     "id": "finding:audit:4",
+     "verdict": "weakened",
+     "net_low": 0,
+     "net_high": 0,
+     "reason": "The conclusion agrees with earlier work. OM1's pool model gave 28 buffers with the real order, and M1AB_O16's replay gives 28 live, falling to 16 with runts exempt. The explanation by runts was in #3987's description on 24 December. It is a confirmation, not a first finding."
+    },
+    {
+     "id": "finding:audit:5",
+     "verdict": "weakened",
+     "net_low": 0,
+     "net_high": 0,
+     "reason": "uops.info/cache.html supports the policy and has no Comet Lake entry. But it says the variant 'occasionally' inserts at age 3 when the cache is not full, not often, so an arm that nearly always inserts at age 3 overstates the warning case. E1 and OM1 had already run QLRU, duelling and SRRIP variants of a ten-worker model."
+    },
+    {
+     "id": "finding:audit:8",
+     "verdict": "weakened",
+     "net_low": 0,
+     "net_high": 0,
+     "reason": "The arithmetic is conditional on 17 to 32 cycles a line. The record also holds 2.7 / 6.1 / 13.4 in situ and about 3 from #3666, both quoted in OM1's check. Two pricing branches from today put the cost at 3 to 32 cycles depending on memory bandwidth. The low ends of displacement and of hosted links should be widened downward."
+    },
+    {
+     "id": "finding:mix:3",
+     "verdict": "weakened",
+     "net_low": 0,
+     "net_high": 0,
+     "reason": "That nearly all refetched lines are dead when rewritten was found and counted in #3936 (22,106 of 23,326 lines stored to first). The split by buffer on current source is new."
+    },
+    {
+     "id": "finding:mix:5",
+     "verdict": "weakened",
+     "net_low": 0,
+     "net_high": 0,
+     "reason": "#3936 section 4 has the same kind of table: symbols 0.00 to 0.18, queues and word tape 0.19 to 0.61, strips then links 0.19 to 0.79, tape 0.68 to 1.00 of a block. New: the mean number in use across ten workers."
+    },
+    {
+     "id": "finding:mix:8",
+     "verdict": "weakened",
+     "net_low": 0,
+     "net_high": 0,
+     "reason": "The effect of about four finishers was simulated and checked in OM1, which removed 27 to 49% of induced traffic depending on calibration. The warning that a fixed cap of four lets programs pile up is a useful addition."
+    },
+    {
+     "id": "finding:edges:9",
+     "verdict": "weakened",
+     "net_low": 0,
+     "net_high": 0,
+     "reason": "Agrees with OM1's 28 buffers and M1AB_O16's 28 live falling to 16. Correct, but not an independent first result."
+    },
+    {
+     "id": "finding:edges:10",
+     "verdict": "weakened",
+     "net_low": 0,
+     "net_high": 0,
+     "reason": "The same change was counted today in M1AB_O16 (42 to 16 live large buffers, 4,754 fewer faults on x4, 3,026 on x1) and on 24 December in #3987. The counts agree in direction and size, but nothing in the build is new."
+    },
+    {
+     "id": "finding:edges:12",
+     "verdict": "weakened",
+     "net_low": 0,
+     "net_high": 0,
+     "reason": "The unused per-CPU reads were noted in epoch-edge-scratch-ownership/README.md, with a direct timing of 44 us on 4 CPUs that it judged too small to explain the i9 gap. The file counts and the interval for later calls are new."
+    },
+    {
+     "id": "finding:edges:13",
+     "verdict": "weakened",
+     "net_low": 0,
+     "net_high": 0,
+     "reason": "'One thread wave instead of two' is not closed elsewhere. Three branches from today built it: S2 in direct-multicore-scaling, the single scope in M1AB_O16, and fused_scan in direct-plan-finish-split. They forecast 0.2 to 0.8 ms. The kept-threads arm on the i9 changes more than the second wave, so it is weak grounds for closing it. The gain is still small and unmeasured."
+    }
+   ],
+   "missed": [
+    "The most important omission by all five workers is unmerged work on the same questions. #3936 (origin/research/output-residency), paid-inversion-climb (origin/claude/kind-davinci-g6kqat, a7e2fee2) and four branches from 26 December (ten-worker-l3-residency, direct-multicore-scaling, decode-parallel-scaling-heterogeneity, direct-plan-finish-split, all under origin/research/) already contain flush-behind, fixed or adaptive finisher roles, late buffer binding, runt buffers and hyperthread finishers. The frontier file should list them, because master's dead-ends.tsv does not.",
+    "The in-situ 8-thread i9 cell that OM1 and E1 use against the cache model is not evidence about the direct route. It pins 8 workers one to a core, and whole_output_workers in src/parallel.rs returns None for one CPU a core, so the call takes the streaming decoder. Three branches from today say the same, citing 2,736 switches against 104. That removes one stated reason for those two STOPs; their price objections remain.",
+    "One non-exact i9 oracle would settle every displacement idea at once, and it is already written down as handoff H2 in paid-inversion-climb/DECISION.md: spell each block into a 64 KiB ring for each worker, keep the CRC, discard the output, and read stage cycles and memory traffic. It bounds hosted links, flush-behind, mix-1 to mix-4 and the overlays together. This campaign cannot request it.",
+    "The registered i9 recipe bench-output-residency-i9 in #3936 (arms 0, R, R+O1, R+O2, R+O3 with L3-miss counters) would test the dead-line premise under mix-1 and mix-2 without a new design. Its pull request is still open and says the recipe needs an independent review before it can be queued.",
+    "Price conflict to settle before ranking anything by lines: the campaign uses 17 to 32 cycles a DRAM line. Other records give 2.7 to 13.4 in situ and about 3 (#3666). Two pricing branches from today (whole-call-composition-model and whole-call-pricing-0538) explain the spread by memory bandwidth. Every idea priced in lines should show both ends.",
+    "The three no-stall rounds behind huge F19 are real (I recomputed 1.466, 1.388, 0.875, geometric mean 1.21, correlation -0.25). But P itself ranges from 363 to 480 ms across the eight rounds, so they show that compaction is unproven as the cause, not that something else is.",
+    "External sources checked. They say what is claimed: Zi Yan's RFC, the 2022 clear_page series (9.21 bytes/ns; 9,444 and 12,355 MB/s; the non-caching path disabled for Skylake), the 1 GiB page timing (0.2498 s), CBMM (10^6 cycles, best case), both LWN prezeroing pages, mold (3.1x) and the zero-fill CSVs. The i9-10900K memset page returns 403 to me too, but a search extract of its CSV gives 34,784, 35,407 and 36,512 MB/s, mean 35,568, matching the claim. uops.info is slightly misquoted (see finding:audit:5).",
+    "I did not rerun any replay arm, time anything, or open every branch: a search of all 1,288 remote branches was too slow, so I read the recent and named ones. An unlisted branch could still hold typed scratch pools or the clear-ahead rule. The i9's boot line, its price for clflushopt and its 2 MiB clear time remain unknown."
+   ]
+  }
+ ],
+ "rank": {
+  "ranking": [
+   {
+    "ids": [
+     "mix-1",
+     "mix-2",
+     "finding:mix:6"
+    ],
+    "name": "Scratch buffers pooled by stage and shared by all workers (mix-2 is the coarse fallback form)",
+    "x4_ms": "0 to +3.1, centre about +1.4. Simulated lines times borrowed prices (17 to 32 cycles a DRAM line, 5 to 7 an L3 hit) less an assumed 3,000 to 10,000 cycles of locks a block. If a removed line is worth only 2.7 to 13.4 cycles net, as other records say, it is 0 to +1.8.",
+    "why": "It survived both checks: 'stands' on price, 'weakened' on prior work. I found no earlier record of the arrangement.\n\nAll figures here are SIMULATED scratch lines from DRAM a block at ten workers, real blocks. I reproduced the file-order QLRU pair exactly: 13,874 shipped to 7,812 pooled.\n\nNew arms I ran, shipped to pooled:\n- shuffle 3, QLRU: 13,986 to 10,274\n- shuffle 1, random victim: 19,578 to 15,055\n- shuffle 2, random victim: 20,233 to 17,350, worth only 0.05 to 1.2 ms\n- 30% speed spread, QLRU: 13,295 to 8,194\nThe line saving never changed sign.\n\nTwo results of mine narrow the build:\n1. Most of the gain does not need the late program buffer, which belongs to parked #3987. Without it and without small buffers for short blocks: QLRU 8,785, LRU 9,426, random 16,250.\n2. The rank-queue buffer is the largest single piece. With the late buffer and small buffers, pooling queues alone gives QLRU 9,069, LRU 12,284 and random 16,959. With nothing else changed it gives QLRU 11,272 and LRU 13,344. Holding it to the end of the plan instead of the end of wiring gives 12,146, so the release point matters. Queues alone fail one case: random victim with shuffle 2 prices at -0.3 to +0.3 ms.\n\nThis is the same money as #3936's overlays O1 to O4, hosted links, flush-behind, mix-3 and mix-4. Count it once.",
+    "next_check": "In a scratch copy of the source, no i9. First pool only the rank-queue buffer (s.rle), returned after wiring; then add links, strips and symbols. Leave out the late program buffer.\n\nCount on this VM:\n- buffers of each type made and in use at ten threads\n- faults on x4 and x1\n- output hashes, damaged inputs and refused captures, including the fallback that needs the queue again\n- the built code retraced and replayed in file order plus two shuffles, under LRU, QLRU and random\n\nStop if the retraced build saves under 2,000 lines a block in file order under any policy, if any order loses lines, or if faults rise by more than 500. Repeat with #4104's patch applied. The simulator exits with an error when pools are combined with worker pauses, so that case is untested.",
+    "prototype_now": true
+   },
+   {
+    "ids": [
+     "huge-1",
+     "outsider-stall-counter-guard"
+    ],
+    "name": "2 MiB output pages: one clear an extent, the next cleared by whoever finds the front blocked, admission that subtracts kernel reserves, stall counter as tripwire",
+    "x4_ms": "-9 to +16, centre about +8. Zero if admission refuses.",
+    "why": "Still the only large item, and its sign is not known.\n\nMy arithmetic check: the proposer's three columns add to +1.6, +10.5 and +17.7. They charge one clear. The v6.8 source clears a new page in post_alloc_hook when init_on_alloc is on, then calls clear_huge_page as well. Both Ubuntu 6.8.0 configs on file default it on. The i9 runs 6.8.0-57; its boot line is unread.\n\nThe second clear costs 1.2 to 1.6 ms at derived L3 prices, or 1.8 to 3.0 ms at the borrowed fill rates of 27.8 to 46.4 GB/s. If it costs as much as the first, up to 10 ms. That moves the centre to about +8.\n\nThe repaired rule fails near 375 us an extent (simulated by a checker). The rows on file do not support compaction stalls as the cause of the earlier loss. I recomputed them: the three rounds with 0 stalls and 400 huge pages average 1.21 of P, and the five with stalls 1.13. The stall counter would have stayed silent in the two worst rounds. The decoder's own growth of an advised output is also uncharged.",
+    "next_check": "No build. On this VM, by counts, explain the stall-free loss: record the free lists before each call, and page-walk, cache-miss and interrupt counts if the VM exposes them. The i9 facts needed are its boot line, its free order-9 blocks, and the time of one owned 2 MiB first touch beside nine busy workers. Those wait for the owner's three conditions.",
+    "prototype_now": false
+   },
+   {
+    "ids": [
+     "edges-2"
+    ],
+    "name": "Idle workers empty retired scratch with MADV_DONTNEED",
+    "x4_ms": "-0.3 to +1.8, centre about +0.5",
+    "why": "The new premise is real. I reran the test: while one thread unmapped 100,000 pages, a second thread's one-page munmap waited 10.7 ms and its mmap 10.6 ms. MADV_DONTNEED waited 0.04 ms (medians on this VM). So the version of pages-1 that frees with munmap is closed.\n\nThe gain needs a parallel release rate nobody has measured on the i9. This VM showed 1.3 to 1.4 times with three threads; the idea's own stop line is 1.7 with nine. Interrupts to cores still spelling have no price. It needs unsafe code on memory the allocator owns.",
+    "next_check": "One small i9 test: 14,000 pages emptied by 1, 3 and 9 threads while a tenth writes fresh pages. Four CPUs cannot settle it.",
+    "prototype_now": false
+   },
+   {
+    "ids": [
+     "audit-1",
+     "edges-1"
+    ],
+    "name": "Short blocks keep off the full program buffers (one idea, proposed twice)",
+    "x4_ms": "+0.3 to +1.0; only the lower part remains after #4104",
+    "why": "Exact, safe and counted, but not new. It is part of #3987, which the owner parked, and it was built again in decode-parallel-scaling-heterogeneity.\n\nMy check: 1,700 to 2,700 pages at 1.14 us over ten workers, plus 0.166 us each of serial freeing, is 0.48 to 0.76 ms before #4104. No cache saving should be claimed, because its sign changes with block order.",
+    "next_check": "None here. Pass the separate price to the owner as evidence on #3987's scope.",
+    "prototype_now": false
+   },
+   {
+    "ids": [
+     "edges-3"
+    ],
+    "name": "Read the machine's facts beside the scan, and skip those the direct route does not use",
+    "x4_ms": "0 to +0.5",
+    "why": "The protocol gives launch and admission to others. The 0.4 ms is a difference between two routes at 0.5.35, not a timing of the reads. An earlier record timed the whole probe at 44 us on 4 CPUs.",
+    "next_check": "Hand over. The owner of that work should time Machine::here on the i9, first and later calls.",
+    "prototype_now": false
+   }
+  ],
+  "closed": [
+   {
+    "ids": [
+     "outsider-flush-behind",
+     "outsider-nt-self-rewrite",
+     "finding:outsider:9",
+     "finding:outsider:8"
+    ],
+    "why": "Owned elsewhere and already stopped once. #3936 built clflushopt after each 32 KiB tile and read 1.065 [1.035, 1.097] of the call, 17 to 22 cycles a line, on a VM. ten-worker-l3-residency (C2) and direct-multicore-scaling (F1) carry it as patches. About 14,000 flushed lines at that cost is 4.5 to 5.9 ms against a gross saving of 1.5 to 4.7. Rewriting with streaming stores is expected to cost more. Only an i9 price for a flushed line would reopen it, and those branches hold that question."
+   },
+   {
+    "ids": [
+     "mix-3"
+    ],
+    "why": "It met its own stop line: under QLRU the saving changes sign on two shuffles (1,951 lines in file order, -80 and -324 shuffled, simulated). It is also close to OM1, a fixed-role pool stopped on paper on 24 December."
+   },
+   {
+    "ids": [
+     "mix-4"
+    ],
+    "why": "Parked in #3987 and priced before as OM2. Alone it is worth -0.2 to +0.8 ms, near zero on shuffled orders. My arms show most of mix-1's saving does not need it."
+   },
+   {
+    "ids": [
+     "edges-4",
+     "edges-5"
+    ],
+    "why": "Neither is recommended by its proposer. Splitting the last finishes gives at most 0.2 to 0.35 ms and nothing beside edges-2. Moving scratch pages under the output covers about 2,200 pages, below its own stop line of 3,000, and leaves the returned Vec on several mappings."
+   },
+   {
+    "ids": [
+     "outsider-smt-page-supplier"
+    ],
+    "why": "Worth nothing at ten threads, which is the target. It uses ten threads the caller did not ask for, and related helpers lost before."
+   },
+   {
+    "ids": [
+     "cache-1",
+     "order-1"
+    ],
+    "why": "Hosted links from wave 1. Another session took this on 26 December at 18:32 UTC as decoder-composition--output-hosted-links-cliff. On top of the pools it adds only about 0.3 to 1.0 ms before its place guess and lease (simulated), and it keeps an unchecked read of lent memory. Give that session the corrected trace."
+   },
+   {
+    "ids": [
+     "pages-1"
+    ],
+    "why": "Closed in the form that frees with munmap. Those frees run one at a time within a process, and the simulated share done in time is 25 to 58% against a line of 80%. Its only live form is edges-2."
+   },
+   {
+    "ids": [
+     "finding:edges:11"
+    ],
+    "why": "The 500 to 1,420 lines came from the old, easier blocks. On real blocks the sign depends on order."
+   }
+  ],
+  "bounded": "Bounded against the goal: yes, on simulated lines and borrowed prices. Bounded in sign for the one large item: no.\\n\\nWITHOUT LARGER PAGES. The parts overlap little, and each is taken as removed perfectly:\\n- scratch pages: 3.7 to 4.1 ms\\n- CRC read-back: 3.6 to 5.3 ms, which cannot really vanish\\n- all scratch refetches, 13,874 to 20,206 lines a block: 2.6 to 10.4 ms net of L3 hits\\nThe sum is about 10 to 20 ms, not the 10 to 17 in BOUNDS.md. That figure treats 'output never cached' as a floor, and shared buffers go below it. One i9 observation supports the cache ceiling: at 0.5.33 the stages that never touch the output cost about 490 M cycles more on the direct route than on the streaming one, about 10 ms of wall. What survives checking is mix-1 at 0 to 3.1 ms, plus 0 to 2 for everything smaller.\\n\\nWITH 2 MiB PAGES. Add -9 to +16 ms. Even both extremes together, about 36 ms, stay under the 41.9 needed. So no fresh-output mechanism reaches 83.88 ms.\\n\\nTHE 4 KiB FLOOR. The output's faults cost 22.3 to 23.4 ms. The claimed floor of 19 to 20.5 is one batching experiment, not a proof. That each page is written at least twice holds only if the i9 boots with init_on_alloc on.\\n\\nSTILL UNBOUNDED\\n1. The 2 MiB route. One observation would settle most of it: the time of an owned 2 MiB first touch on the i9 beside nine busy workers. It includes any second clear. Above about 350 us an extent the route is finished; near 200 us in total it is worth about 10 ms, if free blocks exist and the stall-free loss is explained.\\n2. The cache items. #4104's base reads at ten threads bound the line count: reads less about 0.3 GB for output and input are the scratch refetches. They do not bound the price of a line, which ranges from about 3 to 32 cycles in the records. The oracle already written down as handoff H2 (spell into a small ring, keep the CRC, discard the output) would bound count and price together. It is not this campaign's to request.\\n\\nA FAULT IN THE PLAN. #4104's 8-thread cell cannot test R4 or R5. The recipe refuses to run unless all 20 CPUs are allowed, and whole_output_workers needs at least as many threads as physical cores. Eight threads on ten cores therefore take the streaming decoder. PREDICTIONS.md calls R4 the prediction that matters and says it is void in this case. A valid test is 8 threads on 8 whole cores (16 CPUs), which that run does not contain.",
+  "next": [
+   "Build mix-1 as a count-only prototype in a scratch copy: rank queues first, returned after wiring, without the late program buffer. Then links, strips and symbols. Use the stop lines in the ranking. Ask for nothing on the i9.",
+   "Add a dated note beside PREDICTIONS.md, leaving the frozen text, before #4104's run is read. R4 and R5 are void in that recipe. The corrected replay puts R1 at 1.14 to 1.52 GB, writes at 1.69 to 1.91 and both at 2.83 to 3.43. Judge the cache prices on R1 to R3 only.",
+   "Replace the replay's inputs with the audit's real blocks and order. From now on report file order plus at least two shuffles under LRU, QLRU and random. Do not read a difference under about 1,000 lines from one order.",
+   "Correct the record. BOUNDS.md: 10 to 20 ms, a possible second clear of 2 MiB pages, and displacement net of L3 hits. LEDGER.md: 24 to 30 program buffers on ten equal cores (simulated). FRONTIER.md: list #3936, paid-inversion-climb and the 26 December branches.",
+   "For 2 MiB pages, explain on this VM, by counts, why arm R lost in rounds with no stall and no fallback. Without that, no guard meets the owner's first condition.",
+   "Give the owner two items without acting on them: the separate price of short-block buffers for parked #3987 (0.3 to 1.0 ms), and the facts to read whenever the i9 is next open for this design (/proc/cmdline, /proc/buddyinfo, /proc/zoneinfo).",
+   "Send the corrected trace and the overlap figure to the session holding output-hosted-links-cliff, and the machine-facts finding to whoever owns launch and admission.",
+   "If mix-1's build fails its count lines and #4104's reads fall below about 0.93 GB, close the cache side and end the campaign. Nothing else left is worth more than about 1 ms at its centre except the barred 2 MiB route."
+  ]
+ }
+}

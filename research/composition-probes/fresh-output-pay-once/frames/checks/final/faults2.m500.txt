@@ -1,0 +1,6 @@
+m500.bz2 call 1 fq less stock -2760 +- 498 (base 27261.0) rss MB -10.5 +- 2.0
+m500.bz2 call 1 fph less h1 -859 +- 587 (base 27063.5) rss MB -3.2 +- 2.3
+m500.bz2 call 1 dh less fph -1563 +- 817 (base 25948.5) rss MB -6.2 +- 3.2
+m500.bz2 call 2 fq less stock -4450 +- 416 (base 26287.0) rss MB -16.6 +- 1.7
+m500.bz2 call 2 fph less h1 -5592 +- 1029 (base 27336.0) rss MB -17.8 +- 2.8
+m500.bz2 call 2 dh less fph -123 +- 816 (base 22046.5) rss MB -4.7 +- 1.9

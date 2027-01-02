@@ -1,0 +1,432 @@
+t0/qlru/file/ship          in 778 pages 13 | W 10 win 40 | scratch: DRAM 14047 L3 69088 | output: L2 14569 L3 36 DRAM 4 | other core 6 | written back 28308 | spelled elsewhere 36% | programs alive 14.2 mean 20 most, 22 made | plan 0.74 finish 0.55 ms, idle 0.0%, 0.128 ms a block
+t3/qlru/file/v2            real return points for 97 blocks
+in 781 pages 16 | W 10 win 40 | scratch: DRAM 8914 L3 74431 | output: L2 14826 L3 38 DRAM 2 | other core 14 | written back 23676 | spelled elsewhere 39% | programs alive 14.3 mean 22 most, 22 made | plan 0.73 finish 0.56 ms, idle 0.0%, 0.129 ms a block
+    returned 6.6 acq 4.8 made syms 10 queues 10 strips 10 links 10 heap 0 | flushed 0 dirty 0
+t0/qlru/s1/ship            in 796 pages 18 | W 10 win 40 | scratch: DRAM 14187 L3 68175 | output: L2 14486 L3 31 DRAM 4 | other core 1 | written back 28069 | spelled elsewhere 67% | programs alive 16.7 mean 34 most, 34 made | plan 0.74 finish 0.55 ms, idle 0.0%, 0.129 ms a block
+t3/qlru/s1/v2              real return points for 97 blocks
+in 800 pages 20 | W 10 win 40 | scratch: DRAM 9457 L3 73900 | output: L2 14475 L3 34 DRAM 3 | other core 10 | written back 23783 | spelled elsewhere 79% | programs alive 17.5 mean 38 most, 38 made | plan 0.73 finish 0.55 ms, idle 0.0%, 0.128 ms a block
+    returned 6.4 acq 4.7 made syms 10 queues 10 strips 9 links 10 heap 0 | flushed 0 dirty 0
+t0/qlru/s2/ship            in 828 pages 26 | W 10 win 40 | scratch: DRAM 14905 L3 72476 | output: L2 14715 L3 33 DRAM 4 | other core 1 | written back 29462 | spelled elsewhere 74% | programs alive 18.4 mean 39 most, 39 made | plan 0.79 finish 0.55 ms, idle 0.0%, 0.135 ms a block
+t3/qlru/s2/v2              real return points for 97 blocks
+in 817 pages 26 | W 10 win 40 | scratch: DRAM 10449 L3 76737 | output: L2 14865 L3 33 DRAM 3 | other core 9 | written back 25213 | spelled elsewhere 68% | programs alive 18.3 mean 41 most, 41 made | plan 0.77 finish 0.57 ms, idle 0.0%, 0.134 ms a block
+    returned 6.8 acq 4.9 made syms 10 queues 10 strips 10 links 10 heap 0 | flushed 0 dirty 0
+t0/random/file/ship        in 780 pages 15 | W 10 win 40 | scratch: DRAM 19774 L3 63645 | output: L2 14735 L3 29 DRAM 45 | other core 7 | written back 31772 | spelled elsewhere 45% | programs alive 14.4 mean 21 most, 22 made | plan 0.75 finish 0.56 ms, idle 0.0%, 0.131 ms a block
+t3/random/file/v2          real return points for 97 blocks
+in 785 pages 16 | W 10 win 40 | scratch: DRAM 16449 L3 66738 | output: L2 14623 L3 30 DRAM 38 | other core 11 | written back 28757 | spelled elsewhere 31% | programs alive 13.9 mean 20 most, 23 made | plan 0.74 finish 0.56 ms, idle 0.0%, 0.130 ms a block
+    returned 6.6 acq 4.8 made syms 10 queues 10 strips 10 links 10 heap 0 | flushed 0 dirty 0
+t0/random/s1/ship          in 805 pages 19 | W 10 win 40 | scratch: DRAM 19975 L3 64105 | output: L2 14569 L3 27 DRAM 44 | other core 2 | written back 31497 | spelled elsewhere 72% | programs alive 17.0 mean 30 most, 30 made | plan 0.76 finish 0.56 ms, idle 0.0%, 0.132 ms a block
+t3/random/s1/v2            real return points for 97 blocks
+in 807 pages 21 | W 10 win 40 | scratch: DRAM 16487 L3 67135 | output: L2 14338 L3 26 DRAM 40 | other core 8 | written back 28547 | spelled elsewhere 74% | programs alive 17.1 mean 33 most, 33 made | plan 0.75 finish 0.55 ms, idle 0.0%, 0.131 ms a block
+    returned 6.4 acq 4.7 made syms 10 queues 9 strips 9 links 10 heap 0 | flushed 0 dirty 0
+t0/random/s2/ship          in 829 pages 27 | W 10 win 40 | scratch: DRAM 20750 L3 67092 | output: L2 14782 L3 26 DRAM 44 | other core 2 | written back 32852 | spelled elsewhere 74% | programs alive 18.2 mean 41 most, 41 made | plan 0.81 finish 0.56 ms, idle 0.0%, 0.137 ms a block
+t3/random/s2/v2            real return points for 97 blocks
+in 819 pages 29 | W 10 win 40 | scratch: DRAM 17928 L3 70181 | output: L2 14815 L3 25 DRAM 40 | other core 9 | written back 30553 | spelled elsewhere 79% | programs alive 19.1 mean 41 most, 41 made | plan 0.80 finish 0.57 ms, idle 0.1%, 0.137 ms a block
+    returned 6.9 acq 4.9 made syms 10 queues 10 strips 10 links 10 heap 0 | flushed 0 dirty 0
+t0/lru/s1/ship             in 798 pages 20 | W 10 win 40 | scratch: DRAM 15514 L3 66370 | output: L2 14520 L3 35 DRAM 1 | other core 1 | written back 29556 | spelled elsewhere 77% | programs alive 17.3 mean 33 most, 33 made | plan 0.74 finish 0.55 ms, idle 0.0%, 0.129 ms a block
+t3/lru/s1/v2               real return points for 97 blocks
+in 804 pages 20 | W 10 win 40 | scratch: DRAM 10706 L3 72734 | output: L2 14387 L3 35 DRAM 0 | other core 9 | written back 24926 | spelled elsewhere 75% | programs alive 18.0 mean 38 most, 38 made | plan 0.74 finish 0.55 ms, idle 0.0%, 0.129 ms a block
+    returned 6.4 acq 4.7 made syms 10 queues 9 strips 9 links 10 heap 0 | flushed 0 dirty 0
+t0/lru/s2/ship             in 828 pages 28 | W 10 win 40 | scratch: DRAM 16381 L3 70763 | output: L2 14629 L3 35 DRAM 2 | other core 1 | written back 31070 | spelled elsewhere 71% | programs alive 18.0 mean 39 most, 39 made | plan 0.80 finish 0.55 ms, idle 0.0%, 0.135 ms a block
+t3/lru/s2/v2               real return points for 97 blocks
+in 821 pages 26 | W 10 win 40 | scratch: DRAM 11879 L3 74184 | output: L2 14834 L3 35 DRAM 1 | other core 9 | written back 26801 | spelled elsewhere 70% | programs alive 17.5 mean 38 most, 38 made | plan 0.77 finish 0.56 ms, idle 0.0%, 0.134 ms a block
+    returned 6.8 acq 4.9 made syms 10 queues 10 strips 10 links 10 heap 0 | flushed 0 dirty 0
+t0/random/file/ship        in 800 pages 14 | W 10 win 40 | scratch: DRAM 20381 L3 65100 | output: L2 14650 L3 28 DRAM 44 | other core 6 | written back 31714 | spelled elsewhere 51% | programs alive 14.7 mean 29 most, 29 made | plan 0.77 finish 0.56 ms, idle 0.4%, 0.133 ms a block
+    KIND dram alone 6259 pair 662 stream 13460 | l3 alone 51021 pair 450 stream 13629 | own other-core 0 | prefetched scratch DRAM 0 all 0 L3 0 | wall 124.095 ms
+t3/random/file/v2          real return points for 97 blocks
+in 800 pages 14 | W 10 win 40 | scratch: DRAM 16375 L3 69144 | output: L2 14646 L3 29 DRAM 40 | other core 13 | written back 28326 | spelled elsewhere 48% | programs alive 14.5 mean 29 most, 29 made | plan 0.75 finish 0.56 ms, idle 0.4%, 0.132 ms a block
+    KIND dram alone 5147 pair 519 stream 10709 | l3 alone 52298 pair 455 stream 16390 | own other-core 46 | prefetched scratch DRAM 0 all 0 L3 0 | wall 123.378 ms
+    returned 4.8 acq 4.8 made syms 10 queues 10 strips 10 links 10 heap 0 | flushed 0 dirty 0
+t0/random/file/ship        in 26 pages 16 | W 10 win 40 | scratch: DRAM 4643 L3 49357 | output: L2 14743 L3 3 DRAM 4 | other core 6 | written back 32062 | spelled elsewhere 53% | programs alive 14.3 mean 23 most, 23 made | plan 0.69 finish 0.55 ms, idle 0.0%, 0.124 ms a block
+    KIND dram alone 4642 pair 0 stream 1 | l3 alone 49348 pair 2 stream 6 | own other-core 0 | prefetched scratch DRAM 17102 all 31564 L3 18408 | wall 22.276 ms
+t3/random/file/v2          real return points for 97 blocks
+in 26 pages 16 | W 10 win 40 | scratch: DRAM 3964 L3 50271 | output: L2 14821 L3 3 DRAM 4 | other core 11 | written back 28712 | spelled elsewhere 34% | programs alive 14.1 mean 21 most, 21 made | plan 0.68 finish 0.56 ms, idle 0.0%, 0.124 ms a block
+    KIND dram alone 3963 pair 0 stream 1 | l3 alone 50263 pair 2 stream 6 | own other-core 34 | prefetched scratch DRAM 13725 all 28261 L3 21406 | wall 22.366 ms
+    returned 6.6 acq 4.8 made syms 10 queues 10 strips 10 links 10 heap 0 | flushed 0 dirty 0
+t0/random/h1/ship          in 785 pages 15 | W 10 win 40 | scratch: DRAM 19919 L3 63827 | output: L2 14588 L3 31 DRAM 43 | other core 7 | written back 31615 | spelled elsewhere 50% | programs alive 14.7 mean 23 most, 28 made | plan 0.75 finish 0.55 ms, idle 0.0%, 0.131 ms a block
+    KIND dram alone 6194 pair 639 stream 13087 | l3 alone 49701 pair 451 stream 13675 | own other-core 0 | prefetched scratch DRAM 0 all 0 L3 0 | wall 23.529 ms
+t3/random/h1/v2            real return points for 97 blocks
+in 782 pages 16 | W 10 win 40 | scratch: DRAM 15837 L3 67997 | output: L2 14611 L3 32 DRAM 42 | other core 13 | written back 28218 | spelled elsewhere 43% | programs alive 14.4 mean 23 most, 27 made | plan 0.74 finish 0.56 ms, idle 0.0%, 0.130 ms a block
+    KIND dram alone 5091 pair 494 stream 10252 | l3 alone 51096 pair 450 stream 16451 | own other-core 44 | prefetched scratch DRAM 0 all 0 L3 0 | wall 23.442 ms
+    returned 6.6 acq 4.8 made syms 10 queues 10 strips 10 links 10 heap 0 | flushed 0 dirty 0
+t0/random/s3h2/ship        in 764 pages 18 | W 10 win 40 | scratch: DRAM 19425 L3 60687 | output: L2 14577 L3 27 DRAM 44 | other core 2 | written back 31006 | spelled elsewhere 68% | programs alive 17.9 mean 40 most, 40 made | plan 0.73 finish 0.55 ms, idle 0.0%, 0.128 ms a block
+    KIND dram alone 6098 pair 646 stream 12682 | l3 alone 47448 pair 436 stream 12803 | own other-core 0 | prefetched scratch DRAM 0 all 0 L3 0 | wall 23.080 ms
+t3/random/s3h2/v2          real return points for 97 blocks
+in 774 pages 18 | W 10 win 40 | scratch: DRAM 16664 L3 65969 | output: L2 14802 L3 28 DRAM 43 | other core 9 | written back 28870 | spelled elsewhere 74% | programs alive 18.2 mean 37 most, 37 made | plan 0.74 finish 0.57 ms, idle 0.0%, 0.130 ms a block
+    KIND dram alone 5338 pair 558 stream 10768 | l3 alone 50181 pair 457 stream 15330 | own other-core 51 | prefetched scratch DRAM 0 all 0 L3 0 | wall 23.490 ms
+    returned 6.7 acq 4.7 made syms 10 queues 10 strips 10 links 10 heap 0 | flushed 0 dirty 0
+t3/random/shift/v2         real return points for 97 blocks
+in 782 pages 18 | W 10 win 40 | scratch: DRAM 16355 L3 67562 | output: L2 14624 L3 30 DRAM 39 | other core 11 | written back 28797 | spelled elsewhere 37% | programs alive 14.4 mean 23 most, 23 made | plan 0.75 finish 0.56 ms, idle 0.0%, 0.131 ms a block
+    KIND dram alone 5153 pair 503 stream 10699 | l3 alone 51214 pair 465 stream 15883 | own other-core 35 | prefetched scratch DRAM 0 all 0 L3 0 | wall 23.607 ms
+    returned 6.6 acq 4.8 made syms 10 queues 10 strips 10 links 10 heap 0 | flushed 0 dirty 0
+t3/random/file/v2late      real return points for 97 blocks
+in 782 pages 15 | W 10 win 40 | scratch: DRAM 16176 L3 67089 | output: L2 14834 L3 27 DRAM 39 | other core 11 | written back 28676 | spelled elsewhere 45% | programs alive 11.7 mean 21 most, 25 made | plan 0.74 finish 0.57 ms, idle 0.0%, 0.131 ms a block
+    returned 6.6 acq 4.8 made syms 10 queues 10 strips 10 links 10 heap 0 | flushed 0 dirty 0
+t3/random/file/v2small     real return points for 97 blocks
+in 782 pages 12 | W 10 win 40 | scratch: DRAM 15923 L3 68088 | output: L2 14686 L3 27 DRAM 38 | other core 9 | written back 28279 | spelled elsewhere 35% | programs alive 14.1 mean 24 most, 24 made | plan 0.74 finish 0.56 ms, idle 0.0%, 0.131 ms a block
+    returned 6.6 acq 4.8 made syms 10 queues 10 strips 10 links 10 heap 0 | flushed 0 dirty 0
+t3/random/file/v2host      real return points for 97 blocks
+in 782 pages 14 | W 10 win 40 | scratch: DRAM 13802 L3 64637 | output: L2 14690 L3 5899 DRAM 604 | other core 3 | written back 27271 | spelled elsewhere 43% | programs alive 13.4 mean 19 most, 20 made | plan 0.86 finish 0.45 ms, idle 0.0%, 0.130 ms a block
+    returned 5.2 acq 3.8 made syms 10 queues 10 strips 10 links 0 heap 0 | flushed 0 dirty 0
+t3/random/file/v2all       real return points for 97 blocks
+in 782 pages 9 | W 10 win 40 | scratch: DRAM 12694 L3 66264 | output: L2 14658 L3 5905 DRAM 589 | other core 3 | written back 26118 | spelled elsewhere 42% | programs alive 10.5 mean 22 most, 22 made | plan 0.85 finish 0.45 ms, idle 0.0%, 0.129 ms a block
+    returned 5.3 acq 3.8 made syms 10 queues 10 strips 10 links 0 heap 0 | flushed 0 dirty 0
+t3/qlru/file/v2late        real return points for 97 blocks
+in 782 pages 16 | W 10 win 40 | scratch: DRAM 9973 L3 72868 | output: L2 14711 L3 39 DRAM 3 | other core 9 | written back 24535 | spelled elsewhere 33% | programs alive 11.3 mean 23 most, 23 made | plan 0.72 finish 0.56 ms, idle 0.0%, 0.128 ms a block
+    returned 6.6 acq 4.8 made syms 10 queues 10 strips 10 links 10 heap 0 | flushed 0 dirty 0
+t3/qlru/file/v2small       real return points for 97 blocks
+in 783 pages 11 | W 10 win 40 | scratch: DRAM 7624 L3 76018 | output: L2 14666 L3 36 DRAM 4 | other core 12 | written back 21997 | spelled elsewhere 40% | programs alive 14.3 mean 23 most, 24 made | plan 0.72 finish 0.56 ms, idle 0.0%, 0.127 ms a block
+    returned 6.6 acq 4.8 made syms 10 queues 10 strips 10 links 10 heap 0 | flushed 0 dirty 0
+t3/qlru/file/v2host        real return points for 97 blocks
+in 778 pages 13 | W 10 win 40 | scratch: DRAM 8227 L3 69320 | output: L2 14692 L3 6442 DRAM 13 | other core 5 | written back 22768 | spelled elsewhere 40% | programs alive 13.3 mean 20 most, 20 made | plan 0.83 finish 0.44 ms, idle 0.0%, 0.127 ms a block
+    returned 5.2 acq 3.8 made syms 10 queues 10 strips 10 links 0 heap 0 | flushed 0 dirty 0
+t3/qlru/file/v2all         real return points for 97 blocks
+in 783 pages 9 | W 10 win 40 | scratch: DRAM 6317 L3 71557 | output: L2 14700 L3 6438 DRAM 13 | other core 6 | written back 20618 | spelled elsewhere 39% | programs alive 10.4 mean 19 most, 22 made | plan 0.82 finish 0.44 ms, idle 0.0%, 0.126 ms a block
+    returned 5.2 acq 3.8 made syms 10 queues 10 strips 10 links 0 heap 0 | flushed 0 dirty 0
+t3/lru/file/v2late         real return points for 97 blocks
+in 779 pages 16 | W 10 win 40 | scratch: DRAM 11341 L3 71277 | output: L2 14562 L3 40 DRAM 0 | other core 9 | written back 25836 | spelled elsewhere 31% | programs alive 11.4 mean 24 most, 24 made | plan 0.73 finish 0.55 ms, idle 0.0%, 0.128 ms a block
+    returned 6.6 acq 4.8 made syms 10 queues 10 strips 10 links 10 heap 0 | flushed 0 dirty 0
+t3/lru/file/v2small        real return points for 97 blocks
+in 785 pages 12 | W 10 win 40 | scratch: DRAM 9063 L3 74719 | output: L2 14760 L3 40 DRAM 1 | other core 13 | written back 23639 | spelled elsewhere 32% | programs alive 14.0 mean 21 most, 24 made | plan 0.73 finish 0.56 ms, idle 0.0%, 0.128 ms a block
+    returned 6.6 acq 4.8 made syms 10 queues 10 strips 10 links 10 heap 0 | flushed 0 dirty 0
+t3/lru/file/v2host         real return points for 97 blocks
+in 780 pages 14 | W 10 win 40 | scratch: DRAM 8336 L3 69897 | output: L2 14683 L3 6451 DRAM 17 | other core 4 | written back 23112 | spelled elsewhere 44% | programs alive 13.4 mean 19 most, 20 made | plan 0.84 finish 0.44 ms, idle 0.0%, 0.128 ms a block
+    returned 5.3 acq 3.8 made syms 10 queues 10 strips 10 links 0 heap 0 | flushed 0 dirty 0
+t3/lru/file/v2all          real return points for 97 blocks
+in 782 pages 9 | W 10 win 40 | scratch: DRAM 7000 L3 71589 | output: L2 14682 L3 6424 DRAM 46 | other core 4 | written back 21430 | spelled elsewhere 42% | programs alive 10.4 mean 21 most, 22 made | plan 0.83 finish 0.44 ms, idle 0.0%, 0.127 ms a block
+    returned 5.3 acq 3.8 made syms 10 queues 10 strips 10 links 0 heap 0 | flushed 0 dirty 0
+t0/random/file/late        in 782 pages 13 | W 10 win 40 | scratch: DRAM 19954 L3 63506 | output: L2 14770 L3 26 DRAM 42 | other core 6 | written back 31758 | spelled elsewhere 53% | programs alive 10.5 mean 22 most, 23 made | plan 0.75 finish 0.56 ms, idle 0.0%, 0.131 ms a block
+t0/random/file/small       in 780 pages 10 | W 10 win 40 | scratch: DRAM 19321 L3 64995 | output: L2 14606 L3 27 DRAM 41 | other core 6 | written back 31076 | spelled elsewhere 32% | programs alive 14.3 mean 22 most, 24 made | plan 0.75 finish 0.55 ms, idle 0.0%, 0.131 ms a block
+t0/random/file/host        in 781 pages 14 | W 10 win 40 | scratch: DRAM 15204 L3 62823 | output: L2 14704 L3 5892 DRAM 588 | other core 4 | written back 28365 | spelled elsewhere 40% | programs alive 13.3 mean 19 most, 20 made | plan 0.86 finish 0.44 ms, idle 0.0%, 0.130 ms a block
+t0/qlru/file/late          in 783 pages 13 | W 10 win 40 | scratch: DRAM 13591 L3 69277 | output: L2 14644 L3 37 DRAM 4 | other core 8 | written back 27914 | spelled elsewhere 34% | programs alive 10.1 mean 18 most, 18 made | plan 0.73 finish 0.55 ms, idle 0.0%, 0.128 ms a block
+t0/qlru/file/small         in 782 pages 10 | W 10 win 40 | scratch: DRAM 12984 L3 70509 | output: L2 14645 L3 34 DRAM 4 | other core 8 | written back 27142 | spelled elsewhere 43% | programs alive 14.6 mean 25 most, 26 made | plan 0.73 finish 0.55 ms, idle 0.0%, 0.128 ms a block
+t0/qlru/file/host          in 788 pages 13 | W 10 win 40 | scratch: DRAM 11306 L3 66547 | output: L2 14710 L3 6435 DRAM 16 | other core 4 | written back 25728 | spelled elsewhere 38% | programs alive 13.3 mean 20 most, 20 made | plan 0.85 finish 0.43 ms, idle 0.0%, 0.128 ms a block
+t0/lru/file/late           in 785 pages 14 | W 10 win 40 | scratch: DRAM 15481 L3 67574 | output: L2 14572 L3 38 DRAM 1 | other core 7 | written back 30020 | spelled elsewhere 42% | programs alive 10.4 mean 20 most, 20 made | plan 0.75 finish 0.55 ms, idle 0.0%, 0.129 ms a block
+t0/lru/file/small          in 782 pages 8 | W 10 win 40 | scratch: DRAM 15105 L3 68767 | output: L2 14720 L3 38 DRAM 1 | other core 6 | written back 29466 | spelled elsewhere 45% | programs alive 14.4 mean 22 most, 25 made | plan 0.74 finish 0.55 ms, idle 0.0%, 0.129 ms a block
+t0/lru/file/host           in 779 pages 13 | W 10 win 40 | scratch: DRAM 10716 L3 66946 | output: L2 14713 L3 6445 DRAM 10 | other core 4 | written back 25318 | spelled elsewhere 40% | programs alive 13.3 mean 19 most, 20 made | plan 0.85 finish 0.43 ms, idle 0.0%, 0.128 ms a block
+t3/random/s1/v2late        real return points for 97 blocks
+in 800 pages 20 | W 10 win 40 | scratch: DRAM 16352 L3 68517 | output: L2 14489 L3 27 DRAM 42 | other core 10 | written back 28530 | spelled elsewhere 75% | programs alive 15.4 mean 37 most, 37 made | plan 0.76 finish 0.56 ms, idle 0.0%, 0.132 ms a block
+    returned 6.4 acq 4.7 made syms 10 queues 9 strips 9 links 10 heap 0 | flushed 0 dirty 0
+t3/random/s1/v2small       real return points for 97 blocks
+in 796 pages 11 | W 10 win 40 | scratch: DRAM 16010 L3 68046 | output: L2 14437 L3 27 DRAM 39 | other core 9 | written back 27817 | spelled elsewhere 67% | programs alive 16.7 mean 32 most, 37 made | plan 0.74 finish 0.56 ms, idle 0.0%, 0.130 ms a block
+    returned 6.3 acq 4.7 made syms 10 queues 9 strips 9 links 10 heap 0 | flushed 0 dirty 0
+t3/random/s1/v2host        real return points for 97 blocks
+in 801 pages 16 | W 10 win 40 | scratch: DRAM 12369 L3 65839 | output: L2 14491 L3 5755 DRAM 845 | other core 12 | written back 26177 | spelled elsewhere 46% | programs alive 14.1 mean 28 most, 28 made | plan 0.85 finish 0.45 ms, idle 0.0%, 0.130 ms a block
+    returned 5.0 acq 3.7 made syms 10 queues 9 strips 9 links 0 heap 0 | flushed 0 dirty 0
+t3/random/s1/v2all         real return points for 97 blocks
+in 804 pages 9 | W 10 win 40 | scratch: DRAM 12262 L3 67722 | output: L2 14536 L3 5748 DRAM 937 | other core 10 | written back 25961 | spelled elsewhere 49% | programs alive 12.2 mean 27 most, 30 made | plan 0.85 finish 0.45 ms, idle 0.0%, 0.131 ms a block
+    returned 5.0 acq 3.7 made syms 10 queues 10 strips 9 links 0 heap 0 | flushed 0 dirty 0
+t3/qlru/s1/v2late          real return points for 97 blocks
+in 804 pages 17 | W 10 win 40 | scratch: DRAM 10806 L3 73763 | output: L2 14423 L3 34 DRAM 3 | other core 10 | written back 24675 | spelled elsewhere 69% | programs alive 14.1 mean 31 most, 31 made | plan 0.74 finish 0.55 ms, idle 0.0%, 0.129 ms a block
+    returned 6.4 acq 4.7 made syms 10 queues 9 strips 9 links 10 heap 0 | flushed 0 dirty 0
+t3/qlru/s1/v2small         real return points for 97 blocks
+in 792 pages 6 | W 10 win 40 | scratch: DRAM 8851 L3 74560 | output: L2 14538 L3 33 DRAM 2 | other core 12 | written back 22467 | spelled elsewhere 71% | programs alive 17.2 mean 37 most, 38 made | plan 0.71 finish 0.56 ms, idle 0.0%, 0.127 ms a block
+    returned 6.3 acq 4.6 made syms 10 queues 9 strips 9 links 10 heap 0 | flushed 0 dirty 0
+t3/qlru/s1/v2host          real return points for 97 blocks
+in 802 pages 18 | W 10 win 40 | scratch: DRAM 7353 L3 71281 | output: L2 14485 L3 6498 DRAM 80 | other core 14 | written back 22174 | spelled elsewhere 46% | programs alive 14.4 mean 28 most, 28 made | plan 0.85 finish 0.44 ms, idle 0.0%, 0.129 ms a block
+    returned 5.0 acq 3.7 made syms 10 queues 10 strips 9 links 0 heap 0 | flushed 0 dirty 0
+t3/qlru/s1/v2all           real return points for 97 blocks
+in 800 pages 9 | W 10 win 40 | scratch: DRAM 6224 L3 71921 | output: L2 14573 L3 6583 DRAM 41 | other core 11 | written back 20386 | spelled elsewhere 44% | programs alive 12.1 mean 30 most, 30 made | plan 0.83 finish 0.44 ms, idle 0.0%, 0.127 ms a block
+    returned 5.0 acq 3.7 made syms 10 queues 9 strips 9 links 0 heap 0 | flushed 0 dirty 0
+t3/lru/s1/v2late           real return points for 97 blocks
+in 788 pages 19 | W 10 win 40 | scratch: DRAM 10563 L3 72018 | output: L2 14521 L3 36 DRAM 1 | other core 11 | written back 24822 | spelled elsewhere 73% | programs alive 14.8 mean 35 most, 35 made | plan 0.73 finish 0.55 ms, idle 0.0%, 0.129 ms a block
+    returned 6.3 acq 4.6 made syms 10 queues 9 strips 9 links 10 heap 0 | flushed 0 dirty 0
+t3/lru/s1/v2small          real return points for 97 blocks
+in 798 pages 9 | W 10 win 40 | scratch: DRAM 9849 L3 73319 | output: L2 14466 L3 37 DRAM 0 | other core 13 | written back 23619 | spelled elsewhere 68% | programs alive 16.8 mean 38 most, 39 made | plan 0.72 finish 0.55 ms, idle 0.0%, 0.127 ms a block
+    returned 6.3 acq 4.7 made syms 10 queues 9 strips 9 links 10 heap 0 | flushed 0 dirty 0
+t3/lru/s1/v2host           real return points for 97 blocks
+in 800 pages 17 | W 10 win 40 | scratch: DRAM 6830 L3 70939 | output: L2 14518 L3 6531 DRAM 56 | other core 10 | written back 21612 | spelled elsewhere 45% | programs alive 14.3 mean 29 most, 29 made | plan 0.84 finish 0.44 ms, idle 0.0%, 0.128 ms a block
+    returned 5.0 acq 3.7 made syms 10 queues 9 strips 9 links 0 heap 0 | flushed 0 dirty 0
+t3/lru/s1/v2all            real return points for 97 blocks
+in 804 pages 7 | W 10 win 40 | scratch: DRAM 5961 L3 72486 | output: L2 14607 L3 6572 DRAM 29 | other core 13 | written back 20164 | spelled elsewhere 46% | programs alive 11.7 mean 24 most, 26 made | plan 0.83 finish 0.44 ms, idle 0.0%, 0.127 ms a block
+    returned 5.0 acq 3.7 made syms 10 queues 9 strips 9 links 0 heap 0 | flushed 0 dirty 0
+t3/random/s2/v2late        real return points for 97 blocks
+in 838 pages 27 | W 10 win 40 | scratch: DRAM 18196 L3 70918 | output: L2 14734 L3 26 DRAM 40 | other core 9 | written back 30692 | spelled elsewhere 77% | programs alive 15.8 mean 39 most, 39 made | plan 0.81 finish 0.57 ms, idle 0.0%, 0.138 ms a block
+    returned 6.9 acq 5.0 made syms 10 queues 10 strips 10 links 10 heap 0 | flushed 0 dirty 0
+t3/random/s2/v2small       real return points for 97 blocks
+in 833 pages 18 | W 10 win 40 | scratch: DRAM 18142 L3 70557 | output: L2 14641 L3 26 DRAM 41 | other core 8 | written back 30156 | spelled elsewhere 79% | programs alive 18.4 mean 38 most, 45 made | plan 0.80 finish 0.56 ms, idle 0.0%, 0.136 ms a block
+    returned 6.8 acq 5.0 made syms 10 queues 10 strips 10 links 10 heap 0 | flushed 0 dirty 0
+t3/random/s2/v2host        real return points for 97 blocks
+in 812 pages 21 | W 10 win 40 | scratch: DRAM 13254 L3 65293 | output: L2 14717 L3 5621 DRAM 1027 | other core 9 | written back 27469 | spelled elsewhere 50% | programs alive 15.1 mean 30 most, 30 made | plan 0.87 finish 0.45 ms, idle 0.0%, 0.132 ms a block
+    returned 5.3 acq 3.8 made syms 10 queues 10 strips 10 links 0 heap 0 | flushed 0 dirty 0
+t3/random/s2/v2all         real return points for 97 blocks
+in 812 pages 13 | W 10 win 40 | scratch: DRAM 12820 L3 66057 | output: L2 14639 L3 5610 DRAM 1019 | other core 5 | written back 26698 | spelled elsewhere 48% | programs alive 12.4 mean 28 most, 31 made | plan 0.86 finish 0.45 ms, idle 0.0%, 0.131 ms a block
+    returned 5.3 acq 3.8 made syms 10 queues 10 strips 10 links 0 heap 0 | flushed 0 dirty 0
+t3/qlru/s2/v2late          real return points for 97 blocks
+in 833 pages 27 | W 10 win 40 | scratch: DRAM 11924 L3 76786 | output: L2 14835 L3 31 DRAM 5 | other core 10 | written back 26573 | spelled elsewhere 76% | programs alive 16.1 mean 39 most, 39 made | plan 0.79 finish 0.57 ms, idle 0.0%, 0.136 ms a block
+    returned 6.9 acq 5.0 made syms 10 queues 10 strips 10 links 10 heap 0 | flushed 0 dirty 0
+t3/qlru/s2/v2small         real return points for 97 blocks
+in 836 pages 17 | W 10 win 40 | scratch: DRAM 11608 L3 77235 | output: L2 14744 L3 31 DRAM 4 | other core 10 | written back 25726 | spelled elsewhere 75% | programs alive 18.9 mean 41 most, 44 made | plan 0.78 finish 0.56 ms, idle 0.0%, 0.134 ms a block
+    returned 6.9 acq 5.0 made syms 10 queues 10 strips 10 links 10 heap 0 | flushed 0 dirty 0
+t3/qlru/s2/v2host          real return points for 97 blocks
+in 809 pages 22 | W 10 win 40 | scratch: DRAM 8076 L3 71047 | output: L2 14841 L3 6506 DRAM 217 | other core 8 | written back 23341 | spelled elsewhere 52% | programs alive 15.4 mean 40 most, 40 made | plan 0.86 finish 0.45 ms, idle 0.0%, 0.131 ms a block
+    returned 5.3 acq 3.8 made syms 10 queues 10 strips 10 links 0 heap 0 | flushed 0 dirty 0
+t3/qlru/s2/v2all           real return points for 97 blocks
+in 816 pages 14 | W 10 win 40 | scratch: DRAM 7689 L3 70998 | output: L2 14670 L3 6392 DRAM 199 | other core 5 | written back 22369 | spelled elsewhere 47% | programs alive 12.6 mean 29 most, 33 made | plan 0.85 finish 0.44 ms, idle 0.0%, 0.129 ms a block
+    returned 5.3 acq 3.8 made syms 10 queues 10 strips 10 links 0 heap 0 | flushed 0 dirty 0
+t3/lru/s2/v2late           real return points for 97 blocks
+in 832 pages 25 | W 10 win 40 | scratch: DRAM 13598 L3 74417 | output: L2 14739 L3 35 DRAM 1 | other core 10 | written back 27851 | spelled elsewhere 79% | programs alive 15.9 mean 38 most, 38 made | plan 0.79 finish 0.56 ms, idle 0.0%, 0.135 ms a block
+    returned 6.8 acq 5.0 made syms 10 queues 10 strips 10 links 10 heap 0 | flushed 0 dirty 0
+t3/lru/s2/v2small          real return points for 97 blocks
+in 818 pages 17 | W 10 win 40 | scratch: DRAM 12413 L3 73598 | output: L2 14648 L3 35 DRAM 1 | other core 7 | written back 26483 | spelled elsewhere 72% | programs alive 17.9 mean 40 most, 44 made | plan 0.76 finish 0.56 ms, idle 0.0%, 0.132 ms a block
+    returned 6.7 acq 4.9 made syms 10 queues 10 strips 10 links 10 heap 0 | flushed 0 dirty 0
+t3/lru/s2/v2host           real return points for 97 blocks
+in 820 pages 19 | W 10 win 40 | scratch: DRAM 8116 L3 69930 | output: L2 14670 L3 6363 DRAM 238 | other core 8 | written back 23202 | spelled elsewhere 50% | programs alive 15.5 mean 29 most, 29 made | plan 0.85 finish 0.44 ms, idle 0.0%, 0.129 ms a block
+    returned 5.3 acq 3.9 made syms 10 queues 10 strips 10 links 0 heap 0 | flushed 0 dirty 0
+t3/lru/s2/v2all            real return points for 97 blocks
+in 809 pages 14 | W 10 win 40 | scratch: DRAM 7648 L3 71837 | output: L2 14900 L3 6386 DRAM 316 | other core 5 | written back 22692 | spelled elsewhere 48% | programs alive 12.7 mean 36 most, 37 made | plan 0.85 finish 0.45 ms, idle 0.0%, 0.130 ms a block
+    returned 5.3 acq 3.8 made syms 10 queues 10 strips 10 links 0 heap 0 | flushed 0 dirty 0
+t0/lru/file/ship           in 757 pages 16 | W 10 win 40 | scratch: DRAM 15872 L3 66006 | output: L2 14889 L3 38 DRAM 1 | other core 6 | written back 30651 | spelled elsewhere 50% | programs alive 14.4 mean 26 most, 29 made | plan 0.73 finish 0.56 ms, idle 0.0%, 0.129 ms a block
+    KIND dram alone 3380 pair 779 stream 11713 | l3 alone 51749 pair 32 stream 14225 | own other-core 0 | prefetched scratch DRAM 0 all 0 L3 0 | wall 23.145 ms
+    kind own scratch  dram  2088   416  4958
+    kind links        dram   514   139  3397
+    kind tape         dram   623   173  2571
+    kind dictionary   dram   144    46   782
+    kind output       dram     0     0     1
+    kind input        dram    27    11   719
+    kind ll           dram     0     0     0
+    kind page list    dram    11     5     5
+    own scratch  plan L3   9388 DRAM   7414 other      0 | finish L3    661 DRAM     48 other      0
+    links        plan L3  47264 DRAM   4050 other      0 | finish L3      0 DRAM      0 other      0
+    tape         plan L3   3327 DRAM   3015 other      0 | finish L3   3618 DRAM    352 other      1
+    dictionary   plan L3     96 DRAM    869 other      0 | finish L3   1583 DRAM    104 other      0
+    output       plan L3      0 DRAM      0 other      0 | finish L3     38 DRAM      1 other      6
+    input        plan L3      0 DRAM    757 other      0 | finish L3      0 DRAM      0 other      0
+    ll           plan L3      0 DRAM      0 other      0 | finish L3      0 DRAM      0 other      0
+    page list    plan L3      8 DRAM     20 other      0 | finish L3     61 DRAM      1 other      0
+t3/lru/file/v2             real return points for 97 blocks
+in 780 pages 16 | W 10 win 40 | scratch: DRAM 9443 L3 73475 | output: L2 14631 L3 40 DRAM 1 | other core 13 | written back 24155 | spelled elsewhere 33% | programs alive 14.2 mean 21 most, 23 made | plan 0.73 finish 0.55 ms, idle 0.0%, 0.128 ms a block
+    KIND dram alone 1904 pair 509 stream 7030 | l3 alone 54000 pair 30 stream 19445 | own other-core 44 | prefetched scratch DRAM 0 all 0 L3 0 | wall 23.032 ms
+    kind own scratch  dram  1020   251  2334
+    kind links        dram   241    65  1641
+    kind tape         dram   531   149  2255
+    kind dictionary   dram   103    40   796
+    kind output       dram     0     0     0
+    kind input        dram    27    13   741
+    kind ll           dram     0     0     0
+    kind page list    dram     9     4     5
+    returned 6.6 acq 4.8 made syms 10 queues 10 strips 10 links 10 heap 0 | flushed 0 dirty 0
+    own scratch  plan L3  13754 DRAM   3491 other     44 | finish L3    637 DRAM    114 other      0
+    links        plan L3  49884 DRAM   1946 other      7 | finish L3      0 DRAM      0 other      0
+    tape         plan L3   3709 DRAM   2751 other      0 | finish L3   3728 DRAM    183 other      0
+    dictionary   plan L3    105 DRAM    896 other      0 | finish L3   1588 DRAM     44 other      0
+    output       plan L3      0 DRAM      0 other      0 | finish L3     40 DRAM      1 other      5
+    input        plan L3      0 DRAM    780 other      0 | finish L3      0 DRAM      0 other      0
+    ll           plan L3      0 DRAM      0 other      0 | finish L3      0 DRAM      0 other      0
+    page list    plan L3     12 DRAM     17 other      0 | finish L3     57 DRAM      0 other      0
+t3/lru/file/own            real return points for 97 blocks
+in 781 pages 16 | W 10 win 40 | scratch: DRAM 15601 L3 67660 | output: L2 14669 L3 38 DRAM 1 | other core 6 | written back 30190 | spelled elsewhere 46% | programs alive 14.3 mean 24 most, 24 made | plan 0.75 finish 0.56 ms, idle 0.0%, 0.131 ms a block
+    KIND dram alone 3335 pair 746 stream 11521 | l3 alone 52405 pair 39 stream 15216 | own other-core 0 | prefetched scratch DRAM 0 all 0 L3 0 | wall 23.496 ms
+    kind own scratch  dram  2117   404  4801
+    kind links        dram   500   132  3372
+    kind tape         dram   582   160  2510
+    kind dictionary   dram   126    45   832
+    kind output       dram     0     0     1
+    kind input        dram    28    12   742
+    kind ll           dram     0     0     0
+    kind page list    dram    10     5     5
+    returned 0.0 acq 0.0 made syms 0 queues 0 strips 0 links 0 heap 0 | flushed 0 dirty 0
+    own scratch  plan L3  10309 DRAM   7165 other      0 | finish L3    584 DRAM    157 other      0
+    links        plan L3  47996 DRAM   4004 other      0 | finish L3      0 DRAM      0 other      0
+    tape         plan L3   3378 DRAM   3004 other      0 | finish L3   3673 DRAM    249 other      1
+    dictionary   plan L3     84 DRAM    932 other      0 | finish L3   1566 DRAM     72 other      0
+    output       plan L3      0 DRAM      0 other      0 | finish L3     38 DRAM      1 other      4
+    input        plan L3      0 DRAM    781 other      0 | finish L3      0 DRAM      0 other      0
+    ll           plan L3      0 DRAM      0 other      0 | finish L3      0 DRAM      0 other      0
+    page list    plan L3     10 DRAM     19 other      0 | finish L3     61 DRAM      1 other      0
+t0/qlru/file/ship          in 778 pages 13 | W 10 win 40 | scratch: DRAM 14047 L3 69088 | output: L2 14569 L3 36 DRAM 4 | other core 6 | written back 28308 | spelled elsewhere 36% | programs alive 14.2 mean 20 most, 22 made | plan 0.74 finish 0.55 ms, idle 0.0%, 0.128 ms a block
+    KIND dram alone 3084 pair 694 stream 10268 | l3 alone 52587 pair 78 stream 16422 | own other-core 0 | prefetched scratch DRAM 0 all 0 L3 0 | wall 23.130 ms
+    kind own scratch  dram  1941   394  4840
+    kind links        dram   327    84  2152
+    kind tape         dram   633   164  2475
+    kind dictionary   dram   172    47   795
+    kind output       dram     0     0     3
+    kind input        dram    27    12   739
+    kind ll           dram     0     0     0
+    kind page list    dram    12     4     5
+    own scratch  plan L3  10208 DRAM   7130 other      0 | finish L3    646 DRAM     45 other      0
+    links        plan L3  49350 DRAM   2564 other      0 | finish L3      0 DRAM      0 other      0
+    tape         plan L3   3598 DRAM   2954 other      0 | finish L3   3580 DRAM    318 other      0
+    dictionary   plan L3    128 DRAM    880 other      0 | finish L3   1511 DRAM    134 other      0
+    output       plan L3      0 DRAM      0 other      0 | finish L3     36 DRAM      4 other      6
+    input        plan L3      0 DRAM    778 other      0 | finish L3      0 DRAM      0 other      0
+    ll           plan L3      0 DRAM      0 other      0 | finish L3      0 DRAM      0 other      0
+    page list    plan L3      9 DRAM     19 other      0 | finish L3     57 DRAM      2 other      0
+t3/qlru/file/v2            real return points for 97 blocks
+in 781 pages 16 | W 10 win 40 | scratch: DRAM 8914 L3 74431 | output: L2 14826 L3 38 DRAM 2 | other core 14 | written back 23676 | spelled elsewhere 39% | programs alive 14.3 mean 22 most, 22 made | plan 0.73 finish 0.56 ms, idle 0.0%, 0.129 ms a block
+    KIND dram alone 1855 pair 456 stream 6603 | l3 alone 54319 pair 64 stream 20048 | own other-core 48 | prefetched scratch DRAM 0 all 0 L3 0 | wall 23.171 ms
+    kind own scratch  dram   979   223  2351
+    kind links        dram   207    51  1352
+    kind tape         dram   516   136  2118
+    kind dictionary   dram   145    42   777
+    kind output       dram     0     0     2
+    kind input        dram    27    13   742
+    kind ll           dram     0     0     0
+    kind page list    dram     9     4     5
+    returned 6.6 acq 4.8 made syms 10 queues 10 strips 10 links 10 heap 0 | flushed 0 dirty 0
+    own scratch  plan L3  13877 DRAM   3453 other     48 | finish L3    640 DRAM    100 other      0
+    links        plan L3  50490 DRAM   1609 other      8 | finish L3      0 DRAM      0 other      0
+    tape         plan L3   3950 DRAM   2523 other      0 | finish L3   3706 DRAM    248 other      0
+    dictionary   plan L3    145 DRAM    865 other      0 | finish L3   1553 DRAM    100 other      0
+    output       plan L3      0 DRAM      0 other      0 | finish L3     38 DRAM      2 other      7
+    input        plan L3      0 DRAM    781 other      0 | finish L3      0 DRAM      0 other      0
+    ll           plan L3      0 DRAM      0 other      0 | finish L3      0 DRAM      0 other      0
+    page list    plan L3     14 DRAM     16 other      0 | finish L3     57 DRAM      1 other      0
+t3/qlru/file/own           real return points for 97 blocks
+in 782 pages 16 | W 10 win 40 | scratch: DRAM 13432 L3 70080 | output: L2 14706 L3 34 DRAM 4 | other core 7 | written back 27975 | spelled elsewhere 51% | programs alive 14.6 mean 24 most, 24 made | plan 0.74 finish 0.56 ms, idle 0.0%, 0.130 ms a block
+    KIND dram alone 2964 pair 634 stream 9834 | l3 alone 52999 pair 90 stream 16991 | own other-core 0 | prefetched scratch DRAM 0 all 0 L3 0 | wall 23.423 ms
+    kind own scratch  dram  1897   359  4560
+    kind links        dram   313    77  1989
+    kind tape         dram   579   147  2463
+    kind dictionary   dram   166    47   816
+    kind output       dram     0     0     3
+    kind input        dram    27    12   743
+    kind ll           dram     0     0     0
+    kind page list    dram     9     4     5
+    returned 0.0 acq 0.0 made syms 0 queues 0 strips 0 links 0 heap 0 | flushed 0 dirty 0
+    own scratch  plan L3  10815 DRAM   6682 other      0 | finish L3    613 DRAM    134 other      0
+    links        plan L3  49772 DRAM   2379 other      0 | finish L3      0 DRAM      0 other      0
+    tape         plan L3   3512 DRAM   2912 other      0 | finish L3   3654 DRAM    277 other      2
+    dictionary   plan L3    118 DRAM    899 other      0 | finish L3   1527 DRAM    131 other      0
+    output       plan L3      0 DRAM      0 other      0 | finish L3     34 DRAM      4 other      6
+    input        plan L3      0 DRAM    782 other      0 | finish L3      0 DRAM      0 other      0
+    ll           plan L3      0 DRAM      0 other      0 | finish L3      0 DRAM      0 other      0
+    page list    plan L3     12 DRAM     17 other      0 | finish L3     57 DRAM      1 other      0
+t0/random/file/ship        in 780 pages 15 | W 10 win 40 | scratch: DRAM 19774 L3 63645 | output: L2 14735 L3 29 DRAM 45 | other core 7 | written back 31772 | spelled elsewhere 45% | programs alive 14.4 mean 21 most, 22 made | plan 0.75 finish 0.56 ms, idle 0.0%, 0.131 ms a block
+    KIND dram alone 6064 pair 633 stream 13076 | l3 alone 49648 pair 448 stream 13548 | own other-core 0 | prefetched scratch DRAM 0 all 0 L3 0 | wall 23.616 ms
+    kind own scratch  dram  2477   314  5601
+    kind links        dram  1945   104  3710
+    kind tape         dram  1099   167  2963
+    kind dictionary   dram   519    47   795
+    kind output       dram     4     0    41
+    kind input        dram    28    12   740
+    kind ll           dram     0     0     0
+    kind page list    dram    23     1     7
+    own scratch  plan L3   9146 DRAM   8241 other      0 | finish L3    586 DRAM    152 other      0
+    links        plan L3  46288 DRAM   5760 other      0 | finish L3      0 DRAM      0 other      0
+    tape         plan L3   3267 DRAM   3117 other      0 | finish L3   2824 DRAM   1112 other      1
+    dictionary   plan L3    177 DRAM    819 other      0 | finish L3   1296 DRAM    542 other      0
+    output       plan L3      0 DRAM      0 other      0 | finish L3     29 DRAM     45 other      6
+    input        plan L3      0 DRAM    780 other      0 | finish L3      0 DRAM      0 other      0
+    ll           plan L3      0 DRAM      0 other      0 | finish L3      0 DRAM      0 other      0
+    page list    plan L3      9 DRAM     20 other      0 | finish L3     52 DRAM     11 other      0
+t3/random/file/v2          real return points for 97 blocks
+in 785 pages 16 | W 10 win 40 | scratch: DRAM 16449 L3 66738 | output: L2 14623 L3 30 DRAM 38 | other core 11 | written back 28757 | spelled elsewhere 31% | programs alive 13.9 mean 20 most, 23 made | plan 0.74 finish 0.56 ms, idle 0.0%, 0.130 ms a block
+    KIND dram alone 5269 pair 516 stream 10665 | l3 alone 50444 pair 448 stream 15846 | own other-core 48 | prefetched scratch DRAM 0 all 0 L3 0 | wall 23.431 ms
+    kind own scratch  dram  1944   232  4141
+    kind links        dram  1721    73  2782
+    kind tape         dram  1097   167  2951
+    kind dictionary   dram   485    43   784
+    kind output       dram     3     0    35
+    kind input        dram    27    13   745
+    kind ll           dram     0     0     0
+    kind page list    dram    21     1     7
+    returned 6.6 acq 4.8 made syms 10 queues 10 strips 10 links 10 heap 0 | flushed 0 dirty 0
+    own scratch  plan L3  11216 DRAM   6077 other     48 | finish L3    543 DRAM    240 other      0
+    links        plan L3  47324 DRAM   4577 other      7 | finish L3      0 DRAM      0 other      0
+    tape         plan L3   3262 DRAM   3172 other      0 | finish L3   2869 DRAM   1043 other      0
+    dictionary   plan L3    179 DRAM    813 other      0 | finish L3   1281 DRAM    499 other      0
+    output       plan L3      0 DRAM      0 other      0 | finish L3     30 DRAM     38 other      4
+    input        plan L3      0 DRAM    785 other      0 | finish L3      0 DRAM      0 other      0
+    ll           plan L3      0 DRAM      0 other      0 | finish L3      0 DRAM      0 other      0
+    page list    plan L3     10 DRAM     19 other      0 | finish L3     53 DRAM      9 other      0
+t3/random/file/own         real return points for 97 blocks
+t0/lru/s1/ship             
+t3/random/file/v2          real return points for 97 blocks
+in 785 pages 16 | W 10 win 40 | scratch: DRAM 16449 L3 66738 | output: L2 14623 L3 30 DRAM 38 | other core 11 | written back 28757 | spelled elsewhere 31% | programs alive 13.9 mean 20 most, 23 made | plan 0.74 finish 0.56 ms, idle 0.0%, 0.130 ms a block
+    KIND dram alone 5269 pair 516 stream 10665 | l3 alone 50444 pair 448 stream 15846 | own other-core 48 | prefetched scratch DRAM 0 all 0 L3 0 | wall 23.431 ms
+    kind own scratch  dram  1944   232  4141
+    kind links        dram  1721    73  2782
+    kind tape         dram  1097   167  2951
+    kind dictionary   dram   485    43   784
+    kind output       dram     3     0    35
+    kind input        dram    27    13   745
+    kind ll           dram     0     0     0
+    kind page list    dram    21     1     7
+    returned 6.6 acq 4.8 made syms 10 queues 10 strips 10 links 10 heap 0 | flushed 0 dirty 0
+    own scratch  plan L3  11216 DRAM   6077 other     48 | finish L3    543 DRAM    240 other      0
+    links        plan L3  47324 DRAM   4577 other      7 | finish L3      0 DRAM      0 other      0
+    tape         plan L3   3262 DRAM   3172 other      0 | finish L3   2869 DRAM   1043 other      0
+    dictionary   plan L3    179 DRAM    813 other      0 | finish L3   1281 DRAM    499 other      0
+    output       plan L3      0 DRAM      0 other      0 | finish L3     30 DRAM     38 other      4
+    input        plan L3      0 DRAM    785 other      0 | finish L3      0 DRAM      0 other      0
+    ll           plan L3      0 DRAM      0 other      0 | finish L3      0 DRAM      0 other      0
+    page list    plan L3     10 DRAM     19 other      0 | finish L3     53 DRAM      9 other      0
+t3/lru/s1/v2               real return points for 97 blocks
+in 804 pages 20 | W 10 win 40 | scratch: DRAM 10706 L3 72734 | output: L2 14387 L3 35 DRAM 0 | other core 9 | written back 24926 | spelled elsewhere 75% | programs alive 18.0 mean 38 most, 38 made | plan 0.74 finish 0.55 ms, idle 0.0%, 0.129 ms a block
+    KIND dram alone 2320 pair 593 stream 7794 | l3 alone 54203 pair 33 stream 18497 | own other-core 42 | prefetched scratch DRAM 0 all 0 L3 0 | wall 23.197 ms
+    kind own scratch  dram  1154   279  2751
+    kind links        dram   290    75  1934
+    kind tape         dram   664   181  2342
+    kind dictionary   dram   200    54   761
+    kind output       dram     0     0     0
+    kind input        dram    27    13   763
+    kind ll           dram     0     0     0
+    kind page list    dram    11     4     5
+    returned 6.4 acq 4.7 made syms 10 queues 9 strips 9 links 10 heap 0 | flushed 0 dirty 0
+    own scratch  plan L3  13367 DRAM   4047 other     42 | finish L3    565 DRAM    137 other      0
+    links        plan L3  50536 DRAM   2300 other      6 | finish L3      0 DRAM      0 other      0
+    tape         plan L3   3436 DRAM   2506 other      0 | finish L3   3222 DRAM    682 other      0
+    dictionary   plan L3    118 DRAM    815 other      0 | finish L3   1422 DRAM    200 other      0
+    output       plan L3      0 DRAM      0 other      0 | finish L3     35 DRAM      0 other      2
+    input        plan L3      0 DRAM    804 other      0 | finish L3      0 DRAM      0 other      0
+    ll           plan L3      0 DRAM      0 other      0 | finish L3      0 DRAM      0 other      0
+    page list    plan L3     13 DRAM     16 other      0 | finish L3     57 DRAM      3 other      0
+t3/random/file/own         real return points for 97 blocks
+in 789 pages 15 | W 10 win 40 | scratch: DRAM 19820 L3 64666 | output: L2 14729 L3 29 DRAM 42 | other core 5 | written back 31639 | spelled elsewhere 46% | programs alive 14.5 mean 22 most, 24 made | plan 0.76 finish 0.56 ms, idle 0.0%, 0.133 ms a block
+    KIND dram alone 6074 pair 612 stream 13134 | l3 alone 50243 pair 467 stream 13956 | own other-core 0 | prefetched scratch DRAM 0 all 0 L3 0 | wall 23.919 ms
+    kind own scratch  dram  2497   291  5410
+    kind links        dram  1900    99  3719
+    kind tape         dram  1125   173  3179
+    kind dictionary   dram   530    48   819
+    kind output       dram     4     0    38
+    kind input        dram    28    12   749
+    kind ll           dram     0     0     0
+    kind page list    dram    22     1     7
+    returned 0.0 acq 0.0 made syms 0 queues 0 strips 0 links 0 heap 0 | flushed 0 dirty 0
+    own scratch  plan L3   9722 DRAM   7943 other      0 | finish L3    522 DRAM    256 other      0
+    links        plan L3  46925 DRAM   5718 other      0 | finish L3      0 DRAM      0 other      0
+    tape         plan L3   3229 DRAM   3311 other      0 | finish L3   2779 DRAM   1165 other      1
+    dictionary   plan L3    169 DRAM    848 other      0 | finish L3   1259 DRAM    549 other      0
+    output       plan L3      0 DRAM      0 other      0 | finish L3     29 DRAM     42 other      4
+    input        plan L3      0 DRAM    789 other      0 | finish L3      0 DRAM      0 other      0
+    ll           plan L3      0 DRAM      0 other      0 | finish L3      0 DRAM      0 other      0
+    page list    plan L3     10 DRAM     20 other      0 | finish L3     52 DRAM     11 other      0
+t3/lru/s1/own              real return points for 97 blocks
+in 791 pages 18 | W 10 win 40 | scratch: DRAM 15006 L3 67106 | output: L2 14530 L3 36 DRAM 1 | other core 1 | written back 28942 | spelled elsewhere 73% | programs alive 17.5 mean 39 most, 39 made | plan 0.74 finish 0.56 ms, idle 0.0%, 0.129 ms a block
+    KIND dram alone 3446 pair 750 stream 10810 | l3 alone 52004 pair 37 stream 15065 | own other-core 0 | prefetched scratch DRAM 0 all 0 L3 0 | wall 23.258 ms
+    kind own scratch  dram  1949   366  4437
+    kind links        dram   482   121  3205
+    kind tape         dram   773   201  2422
+    kind dictionary   dram   231    58   742
+    kind output       dram     0     0     0
+    kind input        dram    27    12   751
+    kind ll           dram     0     0     0
+    kind page list    dram    12     4     5
+    returned 0.0 acq 0.0 made syms 0 queues 0 strips 0 links 0 heap 0 | flushed 0 dirty 0
+    own scratch  plan L3  10585 DRAM   6603 other      0 | finish L3    557 DRAM    149 other      0
+    links        plan L3  48084 DRAM   3809 other      0 | finish L3      0 DRAM      0 other      0
+    tape         plan L3   3248 DRAM   2535 other      0 | finish L3   3069 DRAM    860 other      0
+    dictionary   plan L3    103 DRAM    782 other      0 | finish L3   1390 DRAM    248 other      0
+    output       plan L3      0 DRAM      0 other      0 | finish L3     36 DRAM      1 other      1
+    input        plan L3      0 DRAM    791 other      0 | finish L3      0 DRAM      0 other      0
+    ll           plan L3      0 DRAM      0 other      0 | finish L3      0 DRAM      0 other      0
+    page list    plan L3     11 DRAM     17 other      0 | finish L3     58 DRAM      3 other      0
+t0/qlru/s1/ship            in 796 pages 18 | W 10 win 40 | scratch: DRAM 14187 L3 68175 | output: L2 14486 L3 31 DRAM 4 | other core 1 | written back 28069 | spelled elsewhere 67% | programs alive 16.7 mean 34 most, 34 made | plan 0.74 finish 0.55 ms, idle 0.0%, 0.129 ms a block
+    KIND dram alone 3356 pair 736 stream 10095 | l3 alone 52324 pair 83 stream 15768 | own other-core 0 | prefetched scratch DRAM 0 all 0 L3 0 | wall 23.159 ms
+    kind own scratch  dram  1896   379  4587
+    kind links        dram   367    93  2379
+    kind tape         dram   775   197  2401
+    kind dictionary   dram   306    64   722
+    kind output       dram     0     0     3
+    kind input        dram    28    12   756
+    kind ll           dram     0     0     0
+    kind page list    dram    14     4     5
+    own scratch  plan L3  10370 DRAM   6817 other      0 | finish L3    617 DRAM     44 other      0
+    links        plan L3  49207 DRAM   2838 other      0 | finish L3      0 DRAM      0 other      0
+    tape         plan L3   3338 DRAM   2560 other      0 | finish L3   3108 DRAM    813 other      0
+    dictionary   plan L3    155 DRAM    745 other      0 | finish L3   1317 DRAM    347 other      0
+    output       plan L3      0 DRAM      0 other      0 | finish L3     31 DRAM      4 other      1
+    input        plan L3      0 DRAM    796 other      0 | finish L3      0 DRAM      0 other      0
+    ll           plan L3      0 DRAM      0 other      0 | finish L3      0 DRAM      0 other      0
+    page list    plan L3     10 DRAM     17 other      0 | finish L3     55 DRAM      6 other      0
+t3/qlru/s1/v2              real return points for 97 blocks

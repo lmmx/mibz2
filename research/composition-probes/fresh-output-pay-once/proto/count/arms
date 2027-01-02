@@ -1,0 +1,65 @@
+t0/lru/file/ship POL=0  
+t28/lru/file/q POL=0  STAGE=4 REL=t28/b2.rel
+t28/lru/file/ql POL=0  STAGE=20 REL=t28/b2.rel
+t28/lru/file/qsl POL=0  STAGE=28 REL=t28/b2.rel
+t0/lru/s1/ship POL=0 SHUF=1 
+t28/lru/s1/q POL=0 SHUF=1 STAGE=4 REL=t28/b2.rel
+t28/lru/s1/ql POL=0 SHUF=1 STAGE=20 REL=t28/b2.rel
+t28/lru/s1/qsl POL=0 SHUF=1 STAGE=28 REL=t28/b2.rel
+t0/lru/s2/ship POL=0 SHUF=2 
+t28/lru/s2/q POL=0 SHUF=2 STAGE=4 REL=t28/b2.rel
+t28/lru/s2/ql POL=0 SHUF=2 STAGE=20 REL=t28/b2.rel
+t28/lru/s2/qsl POL=0 SHUF=2 STAGE=28 REL=t28/b2.rel
+t0/qlru/file/ship POL=2  
+t28/qlru/file/q POL=2  STAGE=4 REL=t28/b2.rel
+t28/qlru/file/ql POL=2  STAGE=20 REL=t28/b2.rel
+t28/qlru/file/qsl POL=2  STAGE=28 REL=t28/b2.rel
+t0/qlru/s1/ship POL=2 SHUF=1 
+t28/qlru/s1/q POL=2 SHUF=1 STAGE=4 REL=t28/b2.rel
+t28/qlru/s1/ql POL=2 SHUF=1 STAGE=20 REL=t28/b2.rel
+t28/qlru/s1/qsl POL=2 SHUF=1 STAGE=28 REL=t28/b2.rel
+t0/qlru/s2/ship POL=2 SHUF=2 
+t28/qlru/s2/q POL=2 SHUF=2 STAGE=4 REL=t28/b2.rel
+t28/qlru/s2/ql POL=2 SHUF=2 STAGE=20 REL=t28/b2.rel
+t28/qlru/s2/qsl POL=2 SHUF=2 STAGE=28 REL=t28/b2.rel
+t0/random/file/ship POL=1  
+t28/random/file/q POL=1  STAGE=4 REL=t28/b2.rel
+t28/random/file/ql POL=1  STAGE=20 REL=t28/b2.rel
+t28/random/file/qsl POL=1  STAGE=28 REL=t28/b2.rel
+t0/random/s1/ship POL=1 SHUF=1 
+t28/random/s1/q POL=1 SHUF=1 STAGE=4 REL=t28/b2.rel
+t28/random/s1/ql POL=1 SHUF=1 STAGE=20 REL=t28/b2.rel
+t28/random/s1/qsl POL=1 SHUF=1 STAGE=28 REL=t28/b2.rel
+t0/random/s2/ship POL=1 SHUF=2 
+t28/random/s2/q POL=1 SHUF=2 STAGE=4 REL=t28/b2.rel
+t28/random/s2/ql POL=1 SHUF=2 STAGE=20 REL=t28/b2.rel
+t28/random/s2/qsl POL=1 SHUF=2 STAGE=28 REL=t28/b2.rel
+t3/lru/file/v2 POL=0  STAGE=30 REL=t3/b2.rel COLS=16
+t3/lru/s1/v2 POL=0 SHUF=1 STAGE=30 REL=t3/b2.rel COLS=16
+t3/lru/s2/v2 POL=0 SHUF=2 STAGE=30 REL=t3/b2.rel COLS=16
+t3/qlru/file/v2 POL=2  STAGE=30 REL=t3/b2.rel COLS=16
+t3/qlru/s1/v2 POL=2 SHUF=1 STAGE=30 REL=t3/b2.rel COLS=16
+t3/qlru/s2/v2 POL=2 SHUF=2 STAGE=30 REL=t3/b2.rel COLS=16
+t3/random/file/v2 POL=1  STAGE=30 REL=t3/b2.rel COLS=16
+t3/random/s1/v2 POL=1 SHUF=1 STAGE=30 REL=t3/b2.rel COLS=16
+t3/random/s2/v2 POL=1 SHUF=2 STAGE=30 REL=t3/b2.rel COLS=16
+t0/lru/w8/ship POL=0 W=8
+t3/lru/w8/v2 POL=0 W=8 STAGE=30 REL=t3/b2.rel COLS=16
+t0/lru/w4/ship POL=0 W=4
+t3/lru/w4/v2 POL=0 W=4 STAGE=30 REL=t3/b2.rel COLS=16
+t0/lru/l3-14/ship POL=0 L3MB=14
+t3/lru/l3-14/v2 POL=0 L3MB=14 STAGE=30 REL=t3/b2.rel COLS=16
+t0/lru/spread/ship POL=0 SPREAD=0.3
+t3/lru/spread/v2 POL=0 SPREAD=0.3 STAGE=30 REL=t3/b2.rel COLS=16
+t0/lru/ht5/ship POL=0 HT=5
+t3/lru/ht5/v2 POL=0 HT=5 STAGE=30 REL=t3/b2.rel COLS=16
+t0/qlru/w8/ship POL=2 W=8
+t3/qlru/w8/v2 POL=2 W=8 STAGE=30 REL=t3/b2.rel COLS=16
+t0/qlru/w4/ship POL=2 W=4
+t3/qlru/w4/v2 POL=2 W=4 STAGE=30 REL=t3/b2.rel COLS=16
+t0/qlru/l3-14/ship POL=2 L3MB=14
+t3/qlru/l3-14/v2 POL=2 L3MB=14 STAGE=30 REL=t3/b2.rel COLS=16
+t0/qlru/spread/ship POL=2 SPREAD=0.3
+t3/qlru/spread/v2 POL=2 SPREAD=0.3 STAGE=30 REL=t3/b2.rel COLS=16
+t0/qlru/ht5/ship POL=2 HT=5
+t3/qlru/ht5/v2 POL=2 HT=5 STAGE=30 REL=t3/b2.rel COLS=16

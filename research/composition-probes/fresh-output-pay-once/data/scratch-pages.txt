@@ -1,0 +1,63 @@
+## wikidata-x4, 10 workers
+output 838800784 bytes; allocations of 32 KiB or more freed in the call
+count	pages touched	MiB reserved	growths	site
+39	4265	33.7	74	open/out_tail_tour/program.rs:118:21 < open/out_tail_tour/program.rs:84:14 < open.rs:3827:29
+10	3480	13.6	0	runs/ranks.rs:342:13 < runs/ranks.rs:211:5 < runs/ranks.rs:95:28
+10	2212	13.3	17	open.rs:765:24 < open.rs:3824:31 < placed/contiguous.rs:153:54
+14	1453	12.0	0	mtf.rs:934:8 < mtf.rs:812:29 < mtf.rs:796:9
+53	1099	5.6	56	open.rs:771:23 < open.rs:3824:31 < placed/contiguous.rs:153:54
+53	703	3.1	46	open/endpoint/out_scratch_flat.rs:136:18 < open/endpoint/out_scratch_flat.rs:726:9 < open/endpoint/out_scratch_flat.rs:470:24
+10	490	8.6	0	block.rs:732:20 < placed/contiguous.rs:127:42 < placed/contiguous.rs:392:40
+3	273	1.2	0	runs.rs:1242:12 < runs.rs:998:17 < runs.rs:942:9
+9	166	0.6	0	block.rs:164:19 < placed/contiguous.rs:99:5 < placed/contiguous/budget.rs:118:21
+10	149	6.1	0	runs/ranks.rs:348:14 < runs/ranks.rs:211:5 < runs/ranks.rs:95:28
+10	148	0.6	10	open/endpoint/out_scratch_flat.rs:859:23 < open/endpoint/out_scratch_flat.rs:470:24 < open.rs:777:28
+9	104	0.4	0	block.rs:165:21 < placed/contiguous.rs:99:5 < placed/contiguous/budget.rs:118:21
+6	64	0.3	0	runs/ranks.rs:229:11 < runs/ranks.rs:197:5 < runs/ranks.rs:95:28
+6	61	0.3	0	runs/ranks.rs:231:11 < runs/ranks.rs:197:5 < runs/ranks.rs:95:28
+4	33	0.1	0	open/interval_rle.rs:695:27 < open/out_tail_tour/program.rs:76:25 < open.rs:3827:29
+1	28	0.1	0	placed/contiguous.rs:467:47 < placed/contiguous/budget.rs:119:21 < placed/contiguous/budget.rs:84:5
+1	26	0.1	0	placed/contiguous/budget.rs:118:21 < placed/contiguous/budget.rs:84:5 < placed/contiguous/budget.rs:248:39
+total pages 14799
+## wikidata-x4, 1 workers
+output 838800784 bytes; allocations of 32 KiB or more freed in the call
+count	pages touched	MiB reserved	growths	site
+1	348	1.4	0	runs/ranks.rs:342:13 < runs/ranks.rs:211:5 < runs/ranks.rs:95:28
+1	227	1.4	2	open.rs:765:24 < open.rs:3824:31 < placed/contiguous.rs:153:54
+1	126	0.9	4	open/out_tail_tour/program.rs:118:21 < open/out_tail_tour/program.rs:84:14 < open.rs:3827:29
+1	125	0.9	0	mtf.rs:934:8 < mtf.rs:812:29 < mtf.rs:796:9
+1	91	0.4	0	runs.rs:1242:12 < runs.rs:998:17 < runs.rs:942:9
+2	68	0.4	4	open.rs:771:23 < open.rs:3824:31 < placed/contiguous.rs:153:54
+1	49	0.9	0	block.rs:732:20 < placed/contiguous.rs:127:42 < placed/contiguous.rs:392:40
+2	32	0.1	2	open/endpoint/out_scratch_flat.rs:136:18 < open/endpoint/out_scratch_flat.rs:726:9 < open/endpoint/out_scratch_flat.rs:470:24
+1	28	0.1	0	placed/contiguous.rs:467:47 < placed/contiguous/budget.rs:119:21 < placed/contiguous/budget.rs:84:5
+total pages 1202
+## wikidata, 10 workers
+output 209700196 bytes; allocations of 32 KiB or more freed in the call
+count	pages touched	MiB reserved	growths	site
+10	3480	13.6	0	runs/ranks.rs:342:13 < runs/ranks.rs:211:5 < runs/ranks.rs:95:28
+39	3413	23.6	54	open/out_tail_tour/program.rs:118:21 < open/out_tail_tour/program.rs:84:14 < open.rs:3827:29
+10	1976	9.9	13	open.rs:765:24 < open.rs:3824:31 < placed/contiguous.rs:153:54
+14	1073	12.0	0	mtf.rs:934:8 < mtf.rs:812:29 < mtf.rs:796:9
+53	804	3.9	28	open.rs:771:23 < open.rs:3824:31 < placed/contiguous.rs:153:54
+53	560	2.4	23	open/endpoint/out_scratch_flat.rs:136:18 < open/endpoint/out_scratch_flat.rs:726:9 < open/endpoint/out_scratch_flat.rs:470:24
+10	453	8.6	0	block.rs:732:20 < placed/contiguous.rs:127:42 < placed/contiguous.rs:392:40
+9	167	0.6	0	block.rs:164:19 < placed/contiguous.rs:99:5 < placed/contiguous/budget.rs:118:21
+10	140	6.1	0	runs/ranks.rs:348:14 < runs/ranks.rs:211:5 < runs/ranks.rs:95:28
+10	126	0.6	9	open/endpoint/out_scratch_flat.rs:859:23 < open/endpoint/out_scratch_flat.rs:470:24 < open.rs:777:28
+9	102	0.4	0	block.rs:165:21 < placed/contiguous.rs:99:5 < placed/contiguous/budget.rs:118:21
+1	91	0.4	0	runs.rs:1242:12 < runs.rs:998:17 < runs.rs:942:9
+1	27	0.1	0	placed/contiguous/budget.rs:118:21 < placed/contiguous/budget.rs:84:5 < placed/contiguous/budget.rs:248:39
+total pages 12484
+## wikidata, 1 workers
+output 209700196 bytes; allocations of 32 KiB or more freed in the call
+count	pages touched	MiB reserved	growths	site
+1	348	1.4	0	runs/ranks.rs:342:13 < runs/ranks.rs:211:5 < runs/ranks.rs:95:28
+1	227	1.4	2	open.rs:765:24 < open.rs:3824:31 < placed/contiguous.rs:153:54
+1	126	0.9	4	open/out_tail_tour/program.rs:118:21 < open/out_tail_tour/program.rs:84:14 < open.rs:3827:29
+1	125	0.9	0	mtf.rs:934:8 < mtf.rs:812:29 < mtf.rs:796:9
+1	91	0.4	0	runs.rs:1242:12 < runs.rs:998:17 < runs.rs:942:9
+2	59	0.4	4	open.rs:771:23 < open.rs:3824:31 < placed/contiguous.rs:153:54
+1	49	0.9	0	block.rs:732:20 < placed/contiguous.rs:127:42 < placed/contiguous.rs:392:40
+2	30	0.1	2	open/endpoint/out_scratch_flat.rs:136:18 < open/endpoint/out_scratch_flat.rs:726:9 < open/endpoint/out_scratch_flat.rs:470:24
+total pages 1151

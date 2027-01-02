@@ -1,0 +1,13 @@
+fit   F = 1.142 us of kernel time a fault (kept output, scratch and threads against none kept)
+check F = 5308 kernel cycles a fault in the call by perf, 1.087 us at its own clock
+fit   R = 0.291 us of user time to overwrite a populated page rather than one just zeroed (4.5 ns a line)
+check R = 1095 cycles a page, 17 a line, in the paced ten-worker micro-benchmark
+
+held-out arms, x4, later calls: predicted from the row that keeps nothing
+  B    predicted  120.5 ms, measured  123.4 (-2.8); kernel  20.8/ 23.8, user 1142.3/1168.8
+  S    predicted  134.0 ms, measured  132.0 (+1.9); kernel 237.7/233.8, user 1082.8/1069.6
+  BSW  predicted  116.5 ms, measured  116.3 (+0.2); kernel   3.8/  1.9, user 1142.3/1151.6
+
+v0.5.38, x4, fresh, ten workers: 125.77 ms measured. Below, inferred, not measured on the i9:
+  faults 220700: kernel 252 core-ms = 25.2 ms of wall; output pages alone 23.4
+  scratch pages 15000: first touch 1.71 ms of wall, and their serial free, 0.15 us a page, 2.25 ms

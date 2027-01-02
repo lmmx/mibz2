@@ -1,0 +1,421 @@
+[
+ {
+  "part": "lazy",
+  "verdict": "PASS_AFTER_FIXES",
+  "findings": [
+   {
+    "rank": "FIX",
+    "where": "lazy-pages.patch, src/placed/contiguous.rs: Pool::worker, Work::Finish, `if buf.pre.capacity() >= QUEUED_WHOLE_BELOW { free.push(buf) }` (patched line 438)",
+    "claim": "The recycle condition tests the buffer's capacity, but the condition for taking a recycled buffer tests the block's rows. A block of about 32,768 to 65,535 rows never takes one from the free list. It still puts one back, because its small buffer usually ends with a capacity of 65,536 bytes or more (`out.resize(n + 16)` after `reserve(n)` doubles it). So `State.free` grows by about one buffer per such block, up to MAX_BLOCKS = 16,384. The base's free list is bounded by the look-ahead window. These buffers also cover the full-size ones in the LIFO list, so a later large block gets a small one and supplies itself a new tape. That is what the constant's comment says the change avoids. Output stays correct. The same line is in PR #3987, so the port did not introduce it.",
+    "evidence": "Direct route (`decode_direct_within`), 10 workers, concatenated `bz2 -9` streams of Wikidata text, base against lazy-pages.\n- 8,000 streams of 64,000 bytes: VmHWM 559,424 against 1,092,052 KiB; live-allocation peak 701,324 against 1,517,278 KiB.\n- 1,500 of 64,000 bytes: VmHWM 116,024 against 213,712 KiB, with 1,474 buffers in the free list.\n- 1,500 of 40,000 bytes: VmHWM 76,752 against 136,556 KiB, with 1,380 in the list.\n- Control, 1,500 of 30,000 bytes: 60,844 against 67,516 KiB, with 0 in the list.\n- 60 repeats of (890,000, 40,000, 45,000 bytes) at 4 workers: 60 programs made 40 fresh tape supplies and the free list reached 121 buffers.\n\nThe registered inputs do not trigger it. On x4 the free list peaked at 26 buffers of exactly 900,000 bytes, and none of x1, h06 or the six small files showed the growth. I expect no effect on this run's numbers. A `LAZY_PAGES` verdict would hand the owner a patch that roughly doubles peak memory on such files, against the recipe's own 1.05 memory limit.",
+    "fix": "Recycle by the block's rows, not by capacity. For example, set a flag on `Buffer` in `queue()` when n >= QUEUED_WHOLE_BELOW and push only if it is set. I built that variant. VmHWM at 10 workers was 119,764 KiB on the 64,000-byte file and 84,380 KiB on the 40,000-byte file, near the base. 324 comparisons against the base had no difference. Fixing it before the run is best, because a later fix changes the measured source. Otherwise state the defect in REGISTRATION.md as a condition on any `LAZY_PAGES` verdict."
+   },
+   {
+    "rank": "NOTE",
+    "where": "REGISTRATION.md (`#3987 ported`, amendment 2); lazy-pages.patch, src/placed/contiguous.rs and src/runs/ranks.rs",
+    "claim": "The port is not all of #3987. The PR also supplied construction's work area (`s.rle`) lazily zeroed just before `try_program`. The port moves that supply into the rank front, which did not exist at the PR's base. A block the front declines before it sizes its queue still has the work area zero-filled and grown by `resize`, as in the base. `WORK_SLACK` was left unused because the code that used it was dropped. Amendment 2 is accurate about the frozen patch (one constant, no code), but neither text says this.",
+    "evidence": "The diff of the PR's src changes against the patch shows the block `if s.rle.capacity() < n + WORK_SLACK { ... try_zeroed(rows + WORK_SLACK)? }` is gone. In the frozen patch `WORK_SLACK` appears only at its definition, and it does not appear in the patched tree. Counted at 10 workers, blocks reaching `try_program` / of those, blocks that grow the work area by zero-fill: text 8/7, pattern 6/6, onebyte 1/1, x4 4/0, x1 1/0, h06 0/0. The main file is therefore unaffected. text, pattern and onebyte get less of #3987's saving than the PR's own code would give.",
+    "fix": "Add one sentence to REGISTRATION.md: on blocks the rank front declines, the port keeps the base's zero-filled work area. No code change is needed for this run."
+   },
+   {
+    "rank": "NOTE",
+    "where": "lazy-pages.patch, src/open/out_tail_tour/program.rs `record` and src/runs/ranks.rs `front`",
+    "claim": "I found no read of a tape or rank-queue byte that the current block had not written, and no memory-safety fault. The new code is safe Rust plus the existing `try_zeroed`. Every byte is initialised, and lengths are never shorter than the base's. The page origin is `scratch.len()` in both the writer and the reader. A failed zeroed allocation returns `None`, and the block is rebuilt by the shipped path.",
+    "evidence": "In an instrumented copy, the whole rank queue, the whole tape and each recycled buffer were filled with random or constant bytes just before use. It agreed with the base in every comparison listed under `did`. A positive control that poisoned the tape after it was written was detected on both files tried.",
+    "fix": "None."
+   }
+  ],
+  "did": [
+   "Trees: `git archive` of b1ae85b5 plus each patch at 24a1d05c. Base, lazy-pages and frames each gave a `src/` identical to v3/base, v3/P and v3/F; the only other difference was the added examples/fp_probe.rs. PROPOSAL.md has the same SHA-256 at 318deca9d66 and 24a1d05c. The frozen port patch has the registered hash ca52bb7e..., and the recipe's patch differs from it in code only by the removed `WORK_SLACK` constant.",
+   "Read the PR #3987 diff (`gh api`) against the port, and the patched contiguous.rs, ranks.rs and program.rs with their callers.",
+   "Full lib suite on the patched tree, rustc 1.99.1: 355 passed, 0 failed, 7 ignored.",
+   "Differential harness linking the base, the exact patched source and the poisoned copy. It compares bytes, error and fallback flag through `decode_direct_within` and `decode_parallel`. It also uses first reservations of 65,536 and 3,000,001 bytes (multi-epoch growth) for inputs up to 5 MB.",
+   "Generated files, 1/2/4/10 workers, debug assertions and overflow checks on: 42 files, 1,344 comparisons, 0 differences. They cover levels 1 to 9, blocks of exactly 32,767, 32,768, 40,000, 65,535, 65,536, 65,537 and 99,981 rows, tiny blocks, empty streams, small/large alternation, level up and down, random concatenations, lbzip2 output, trailing garbage and embedded false magics.",
+   "Listed test files (bench/files and bench/files2) at 1/2/4/10 workers: 528 comparisons, 0 differences.",
+   "Build without debug assertions, on the generated files including the 1,500-stream ones, the corpora and h06: 1,536 comparisons, 0 differences. x4 at 10 workers: 838,800,784 bytes, 4 comparisons, 0 differences.",
+   "Damage: 2,790 damaged or truncated streams (840 generated, 1,950 from 13 test files), with bit flips, cuts, insertions, deletions, 64-byte overwrites and block-header and trailer flips. Each was checked by both functions for both lazy copies: 5,580 per-arm checks, 0 differences. 9 streams still decoded Ok and 2,781 gave errors, all equal to the base.",
+   "Allocation failure: tape and rank-queue zeroed allocations forced to fail always, 1 in 2, or 2 in 3, at 1/4/10 workers: 756 comparisons, 0 differences. With trail.bz2 (trailing garbage) the first two modes aborted the harness. That was my injector failing production's existing infallible `vec![0; ROOM]`, which is also in the base. I ran the remaining files separately.",
+   "Miri with the AVX2 target features on and strict provenance, 7 existing tests under Stacked Borrows: 7 passed. They are the four `miri_front_ranks_*` tests, `miri_try_zeroed...`, `miri_reject_a_disconnected_primary_cycle` and `size_the_tape...`.",
+   "Miri, added end-to-end tests of `place` over a six-stream input (empty, large, 300 B, large at level 2, large declined after its tape, large). One worker under Stacked Borrows passed. Two workers under Tree Borrows passed. Each accepted 2 programs, and the native poisoned build showed the same 2 tapes, one fresh and one recycled. A one-bit-damaged stream also passed under Stacked Borrows.",
+   "An earlier version of my one-worker Miri test failed only on my own wrong guess of how many programs would be accepted (3 expected, 1 accepted). Its output assertions had passed, Miri reported no undefined behaviour, and the native run also gave 1.",
+   "Free-list growth measured as in finding 1, and a repaired variant built and checked.",
+   "Peak memory on text and pattern, 70 runs an arm at 10 workers, medians in KiB: pattern 46,090 and 46,150 for base against base, 46,140 for lazy-pages; text 72,828 and 72,842 against 71,952. No regression seen on these guards.",
+   "`cargo check --lib` on the base and patched trees with default features, no default features, and `out-scratch-flat,par-fused`: no new warning."
+  ],
+  "not_checked": [
+   "The public `decode_parallel` on its direct route. This VM has 4 CPUs and that route needs at least 8 physical cores, so here it took the streaming route. The direct route was run through `decode_direct_within`.",
+   "Times, memory traffic, fault counts and anything else on the i9. No timing from this VM was used.",
+   "The multi-epoch path under Miri: I stopped that test unfinished after several minutes. It passed natively in the differential runs.",
+   "The whole library suite under Miri, and the 7 ignored tests, including the Wikidata x4 program count.",
+   "Whether the suite's 7 ignored tests or 355 passes are the same on the base: I ran the suite on the patched tree only.",
+   "The jcc32 layout, non-x86 targets, and tests/ and clippy on the patched tree.",
+   "Real memory exhaustion: only the two changed allocations were made to fail.",
+   "The free-list growth at the 16,384-block limit. The largest case measured was 8,000 blocks.",
+   "frames.patch beyond confirming its tree, and the runner, gate, scorer, inputs and machine-code scripts, which belong to the other reviewers."
+  ]
+ },
+ {
+  "part": "unsafe",
+  "verdict": "PASS",
+  "findings": [
+   {
+    "rank": "NOTE",
+    "where": "frames.patch: src/runs/ranks.rs `front`, `if epoch == EPOCHS { return None; }` (F line 487), together with src/placed/contiguous/frames.rs `Frames::swap`",
+    "claim": "The frame pool makes this bound load-bearing for memory safety, and no existing library test reaches it. The guard is present and correct. A later edit that weakened it would be an out-of-bounds write that passes the suite.",
+    "evidence": "The base's fresh buffer gives at most 695 chunks (1,424,304 bytes), so 700,560 ranks. The out-of-bounds row would be written at the 15th multiple of 65,536, which is 983,040 ranks, so the base runs out of chunks first. With frames, `swap` lends `min(likely, most)` dead frames without regard to the spare frames the worker kept. I ran the real `frames.rs` stand-alone: a worker that keeps 500 spares and then asks for a likely 477 holds 977 seats, or 984,816 ranks. A malformed block with only thin runs could then reach the guard. That was shown on the frame bookkeeping and separately on `front`, not with one crafted .bz2. Fault injected: the guard moved to EPOCHS+64. The whole library suite passes with it (361 passed, 0 failed, 7 ignored). My test (thin runs only, up to 15 epochs, 1,100 frames) aborts on it (rc 134) and passes on the unmodified code.",
+    "fix": "Before adoption, not needed for the run: add a test that gives `front` more than 975 frames and more than 983,040 thin ranks and expects `None`. Say in the `cuts` part of the safety comment that the number of seats no longer implies the bound."
+   },
+   {
+    "rank": "NOTE",
+    "where": "frames.patch: src/placed/contiguous/budget/pooled_budget_tests.rs, `any_number_of_frames_gives_one_answer` and `codes_that_get_no_frames_give_one_answer`",
+    "claim": "Neither new pool test ever puts a block's codes in frames, so both cover less than their comments say. The first says it covers 'buffers that hold frames across growth', and planned buffers hold frames only for codes. The second never reaches the switch it exists to test.",
+    "evidence": "With the tests' own fixture, runs-185k.bz2, an added counter reads 0 blocks with codes in frames in each of 14 configurations (1 to 10 workers, 900 to 9,000 frames). Both tests still pass when I put a panic (a) in `Shelf::taped` where n > 0, (b) at the entry of `Shelf::wired` when queue frames are held, and (c) in the `if self.untaped` branch. They do fail with a panic in `Shelf::fronted`, so rank queues in frames are covered. In the parts of the library suite I ran, the only test shown to put codes in frames end to end is `parallel::plan_tests::direct_placement_keeps_the_measured_width`. It alone caught the short page, stale tape, reordered tape and early-returned frames.",
+    "fix": "Before adoption, not needed for the run: use an input whose blocks do get frames for their codes. The six-word text at bzip2 -1 in `direct_placement_keeps_the_measured_width` works. Assert a nonzero count of such blocks, and assert that the `untaped` branch was taken. My own tests covered these paths on the unmodified code and found no fault."
+   },
+   {
+    "rank": "NOTE",
+    "where": "src/open/out_tail_tour.rs, comments on `spell_program_page` (F 848, 871) and `chase_pages` (F 1021); src/open/out_tail_tour/program.rs line 81",
+    "claim": "The written safety argument for the trusted codes was not updated for frames. It credits `Program::capture` with having 'verified every code', but framed jobs go through `edit` and `tape_in`, and nothing verifies codes: they are in range by construction. One comment names `capture_in`, which does not exist. The `chase_pages` comment still credits `Kernel::finish` with wiring the links, although here `construct_ranks` does it, into storage lent from another block.",
+    "evidence": "`grep -rn capture_in F/src` finds only that comment. The obligation holds: `chase_pages` writes every code that `emit_pages` later reads. A page is linked onward only when it holds all 1,024 codes, and the last page is read only to its count. The frames stay in `buf.tape`, in order, until `finish_in` returns. With every dead frame, lent link, word, symbol, queue and strip buffer filled with 0xFF, no such value reached a consumer. The debug assertions `w < widths.len()` and `(e & mask) < m` were on.",
+    "fix": "Before adoption: state the rule where it is relied on, namely which codes are written, by whom, and why a recycled frame's old codes are never read."
+   },
+   {
+    "rank": "NOTE",
+    "where": "src/parallel.rs `decode_parallel_reaches_the_deferred_interval_tour` (already in the base, not caused by the patch)",
+    "claim": "This library test fails intermittently when run beside others, because it reads a process-wide counter that other tests raise without taking its lock. A single '0 fail' run of the suite can turn red without a code fault.",
+    "evidence": "Six runs each of the filter `placed:: parallel::plan_tests` at 4 threads: the base failed 3 of 6, the frames tree 0 of 6. The frames tree with my hooks failed it in a wider selection too. One message read 'captures 22 (run route false)'.",
+    "fix": "None for this recipe. Separately, use the per-thread counter or have the other decoding tests take the lock."
+   }
+  ],
+  "did": [
+   "SOURCE. Applied lazy-pages.patch and frames.patch from commit 24a1d05c to a `git archive` of b1ae85b5. Both applied. The results equal v3/base, v3/P and v3/F except for the added examples/fp_probe.rs. The checkout was not touched.",
+   "ENUMERATION. I compared every function containing `unsafe` or `target_feature`, base against frames. New non-test: `try_front_in`, `screen`. Changed non-test: `attempt`, `front`, `try_front`, `chase_pages`, `run_out_u16_v2_fast`, `run_out_u16_const_bits`, `wire_fwd_edges`, `wire_fwd_edges_plain_avx2`. New raw pointers: only `Seats(Vec<*mut u8>)` and the 512-entry cursor/end array in `front`. There is no new `unsafe impl`, `from_raw_parts` or `get_unchecked`. frames.rs, contiguous.rs and budget.rs contain no unsafe code; outq.rs and program.rs forbid it.",
+   "OBLIGATION, `front` stores: proved by reading. A byte's cursor never passes its end, which is base + 2,016, so a 32-byte store ends by base + 2,048. The const assertion CHUNK + 16 <= STRIDE enforces this, and the array type fixes each seat at 2*STRIDE bytes. A null cursor is never stored at: every run has at least 1 row, so null + 2w > null takes the slow path, where k = 0 skips the store. A seat is read only after `chunks == in_out` has been refused, with zero frames included. The new-chunk store starts at the frame's base. The row arithmetic is exact modulo 2^32 because twice the rows stays below 2^32.",
+   "OBLIGATION, `screen`/`attempt`/`try_front*`: hold. `admits` checks avx2, bmi2, lzcnt and popcnt, and `Kernels::detect` requires bmi1 for avx2. The `lend` closure cannot reach the bitmaps between `screen` and `front`.",
+   "OBLIGATION, generic wiring and chase: hold. `wire_band_avx2` loads stay inside the slice it is given, which never extends past a frame's 1,008 ranks. Page writes go through bounds-checked slices. The smaller word buffer (2^19 + 32 bytes) still meets `limit + 32 <= len`, which the elimination asserts.",
+   "OWNERSHIP AND LIFETIMES, by compiling extracts of the real `Slab`, `Frames` and `Seats` with rustc 1.99.1. Rejected: writing a frame while seated, returning a frame while seated, dropping the slab first, cutting the slab twice, a 2,047-byte seat, and sending `Seats` to another thread. Accepted: the correct use, and `Frames: Send + Sync`, which is automatic.",
+   "DIFFERENTIAL FUZZ of `front` in frames against the base's own `front` compiled into the same test binary. Compared: every byte of every chunk used, strips, row tables, mark, counts and decoded ranks. Each frame lay against an unmapped page on one side and a canary on the other; frames were shuffled and split at random between used and spare. No difference and no stray write.",
+   "  Frame edges: every distance 0 to 17 ranks before a frame's end times every run width 1 to 17, at the 1st, 2nd and 3rd frame. That is 918 blocks: 1,836 lends accepted equal, 2,754 short lends declined as they should be.",
+   "  Random symbols, 4 seeds, 105,500 blocks: 139,052 lends accepted equal, 208,578 short lends declined, 144,358 lends declined where the base declines too.",
+   "  Large blocks around 65,536-rank epochs and up to 960,000 rows, 3 completed runs: 2,148 accepted equal, 3,222 short, 2,756 declined by both, and 27 where a lend larger than the base's buffer matched the base given an equally large buffer. One earlier run stopped on a mistake in my harness (it lent more than the base's buffer held); I corrected it.",
+   "STALE CONTENTS, end to end with debug assertions on. All dead frames were filled with 0xFF, and in the later runs every other lent buffer too. Damaged files with both checksums repaired: 542 distinct valid files (247 from a 3-block file, 295 from a 12 MB Wikidata prefix), 1,084 of 1,084 decodes placed directly and equal to the serial decoder, 5,461 blocks with codes in frames. Repeated with all other lent buffers filled: 247 and 219 valid files, 932 of 932 direct and equal. 700 further damaged files left unrepaired: same error as the serial decoder on all. These runs used 0 to 6,000 frames, 1 to 6 workers, and growth with plans pending.",
+   "PANICS with frames on loan, injected after the front, on wiring, after capture and before finish: 165 fired in the two native file runs, across all four points. Each refused the attempt, with no wrong output, hang or crash.",
+   "MIRI with the requested AVX2 target features and strict provenance, under tree borrows and under stacked borrows. The author's 8 tests plus `miri_reject_a_disconnected_primary_cycle` pass under tree borrows (9 passed) and under stacked borrows. For stacked, the last test was run separately (1 passed) because I had killed the first run by mistake before it finished; the other 8 showed `ok`.",
+   "  My Miri tests pass under both models: 20 frame-edge cases with each frame its own allocation (32 accepted, 60 short), one 2,905-code segment over three frames of old codes, and the whole pool on three real 90 kB blocks with 2 workers (3 of 3 with codes in frames, then 5 injected panics). In this copy I also removed `not(miri)` from the AVX2 wiring, elimination and spelling, so Miri executed those kernels, which the repository's own Miri runs do not.",
+   "MUTATION, 23 faults, each built once in a copy. Caught by the author's library tests (19): run one rank past the chunk; no room for the wide store; one seat too many; store with k = 0; seats 16 bytes late; seats 16 bytes early; links one short; one frame used for two chunks; last page read whole; page one quantum short; stale tape frame; reordered tape; tape frames returned early; queue frames returned early; one queue frame too few; too few tape frames; program not reset; `swap` not refusing one short; k not added.",
+   "  Caught only by mine (1): no epoch bound on the cuts, confirmed on the whole library suite. Not caught by either (3), and I judge none to be a memory fault: no end check on the strips (redundant by the length argument in its comment), the chase allowed one frame more than lent (bounds-checked, never needed), and a framed job allowed to finish from the scratch buffer (its caller never does so). These 3 ran against the author's front, pool, tour, queue and whole-output tests, not the whole suite.",
+   "  The two early-return faults could be written only by adding an unsafe helper elsewhere, because contiguous.rs rejects unsafe blocks.",
+   "BUILDS. `cargo check --lib` of the frames tree succeeds in 6 feature sets: default, none, out-scratch-flat, front-ranks, program-ranks, settled-ranks. Two of them give unused-code warnings."
+  ],
+  "not_checked": [
+   "The run's own machinery: run.sh, plan.py, fp_run.py, score.py, inputs.py, machine_code.py, the .just file and the validation JSON. Also lazy-pages.patch beyond confirming that it applies and gives v3/P.",
+   "Any timing, memory traffic, page faults or peak memory.",
+   "The full x4 and x1 files. My end-to-end inputs were at most a 12 MB prefix of Wikidata h06 and small blocks made from it.",
+   "The jcc32 build, and optimised builds with debug assertions off. My native tests used the test profile with assertions on, so they check that bad codes and links do not occur, not the release machine code.",
+   "The integration tests under tests/, and a whole-library run of the unmodified frames tree. I saw 361 passed, 0 failed, 7 ignored only with the epoch fault in place, and partial runs of the unmodified tree.",
+   "Miri on full 900,000-row blocks. My 99,000-code Miri test was stopped unfinished after about 28 minutes under stacked borrows and 18 under tree borrows; the 3,000-code test with one long segment replaced it, and the 99,000-code sizes and larger pass natively.",
+   "Thread or address sanitizers. Data-race freedom rests on the type system (no new unsafe Send or Sync) and on Miri's race detector for the 2-worker case only.",
+   "A single crafted .bz2 that drives a worker to more than 975 frames and past the 15th epoch end. I showed the frame count and the guard separately.",
+   "The unchanged premises the new code inherits from the base: that the bands cover exactly each byte's retained ranks and all m links, and the correctness of the RLE1 length edit. I tested these with overwritten buffers but did not prove them.",
+   "aarch64 and other targets."
+  ]
+ },
+ {
+  "part": "pool",
+  "verdict": "PASS_AFTER_FIXES",
+  "findings": [
+   {
+    "rank": "FIX",
+    "where": "research/composition-probes/frame-pool-i9/REGISTRATION.md, table \"What is compared\", row `frames`; and the title, gate and verdict wording",
+    "claim": "The `frames` arm is described as only the rank queue and page tape lent in 2 KiB frames. The patch also contains a second mechanism that the registration does not mention: whole-buffer pools shared by all workers. A result, or a closed gate, therefore cannot be assigned to the frames alone.",
+    "evidence": "In frames.patch, `Shelf` in src/placed/contiguous.rs also pools the symbol, strip, link, word and run-record queue buffers across workers, last returned first lent. It also adds a second reading of a block's symbols (`refused`, `read` called again) when a block declines after its symbols were given away. The background frames/README.md says of the replayed reads \"The stage pools give most of it\" and that the frames add about 1,100 lines a block, or 490. PROPOSAL.md says only \"No other arm: not v2\". No arm in the run separates the two. The code is the frozen one: the proposal's own patch (sha256 cbc98c45...) applied to b1ae85b5 gives a src/ identical to the one from frames.patch.",
+    "fix": "Text only. Say in the arm table that `frames` is the stage pools (symbols, strips, links, words) plus the 2 KiB frames, measured together, and that neither FRAMES, STOP nor STOP_AT_GATE separates them."
+   },
+   {
+    "rank": "NOTE",
+    "where": "research/composition-probes/fresh-output-pay-once/frames/README.md, \"Address-space limits: ... No limit was found where it does worse\"",
+    "claim": "Such limits exist. In a band about as wide as the frame slab, base completes the decode and the frames build aborts the process. This does not affect the i9 run. It matters for adoption.",
+    "evidence": "I ran the existing release builds of fp_probe with --route under RLIMIT_AS. The file was words1.bz2, 6 blocks and 4.5 MB of output, which I generated. With 1 worker, base completes from 24 MiB (2 of 2 at every limit from 24 to 59), while frames aborts at 24 to 28 MiB (10 of 10) and completes from 29. By `frames_for`, the slab for 1 worker is about 4.6 MiB. With 10 workers at 68, 70, 72, 74, 76, 78 and 80 MiB, 10 runs each: base completed 69 of 70 directly and panicked once; frames completed 1 directly and 1 by fallback, panicked once and aborted 67 times. At 82 MiB both completed 10 of 10. Wikidata x1 with 1 worker at 254 MiB: base 2 of 2, frames 0 of 2. Wikidata x1 with 10 workers is not monotone: at 420 MiB base 8 of 12 and frames 0 of 12, but at 640, 700 and 760 MiB frames 8, 11 and 12 of 12 and base 0. The slab is reserved successfully first, and a later infallible allocation then aborts, so the slab's own fallback does not help.",
+    "fix": "Correct the sentence: the smallest address space that completes rises by about the slab, and at other limits the pool does better. For an adoption, consider reserving the destination before the slab or bounding the slab by the block count."
+   },
+   {
+    "rank": "NOTE",
+    "where": "src/placed/contiguous/frames.rs in frames.patch: \"The bytes of a call's frames: address space until a frame is written\"",
+    "claim": "This is not true for later calls in the same process on small files. There the slab appears to be served from recycled heap and filled with zeros, so its pages are resident before any frame is written. The registered run makes one call per fresh process and does not see this.",
+    "evidence": "decode_direct_within was called four times in one process with the system allocator. text.bz2 at 10 workers: peak resident memory after the fourth call 82,388 kB for base and 103,936 kB for frames (+26%), against 72,572 and 71,988 kB after the first. text.bz2 at 4 workers: 53,988 and 64,588 kB. random.bz2 at 10 workers: 25,036 and 30,536 kB. The likely cause is glibc's mmap threshold, which rises after a large block is freed, up to 32 MiB; I inferred this and did not trace it. From `frames_for`, a 10-worker slab passes 32 MiB at 29 or more blocks, so x4, x1 and h06 should be exempt.",
+    "fix": "None needed for this run. Correct the comment, and add a repeated-call memory and time check on small files to any adoption gate. The registered 1.05 peak-memory guard cannot see it."
+   }
+  ],
+  "did": [
+   "Trees. On `git archive b1ae85b5`, both patches apply with patch -p1 --fuzz=0. frames.patch gives v3/F, lazy-pages.patch gives v3/P and the plain base gives v3/base, each apart only from the added examples/fp_probe.rs. Digests equal run.sh's pins: base src fbc167b0..., frames src 6019b182..., frames.patch 99861413....",
+   "Library suite on the exact frames tree, release, rustc 1.99.1. Default layout: 360 passed, 0 failed, 7 ignored. 32-byte-aligned layout with run.sh's flags: 360 passed, 0 failed, 7 ignored.",
+   "Undamaged differential, unmodified frames source against base, at 1, 2, 3, 4, 8, 10 and 16 workers, comparing output or error, fallback flag and freed memory. First reservation was unlimited, 1 byte, or a third of the output. 36 generated files: 2,016 calls, 0 differences, 0 extra fallbacks. They cover levels 1-9 of two texts, mixed kinds and levels, 400 small streams, 3,000 tiny streams, expanding blocks, empty streams and high-distinctness text. 28 existing files, including Wikidata x1, h06 and all six guard files: 1,568 calls, 0 differences, 0 extra fallbacks.",
+   "Entry points covered: decode_direct_within, try_decode_into with exact, spare and too-short destinations, and, on a subset, decode_whole and decode_parallel. In every completed run the base's parallel result also agreed with its serial decode.",
+   "Wikidata x4 (838,800,784 bytes) with the existing release builds, --route, at 1, 2, 3, 4, 8, 10 and 16 workers: hash 0bb184f44d120804 and no fallback in all 14 runs.",
+   "Damage: 2,080 damaged streams from 6 files (bit flips, truncation, insertion, deletion, 64 random bytes, false block magics, changed primary rows, symbols and levels). 558 of them had block and stream CRCs repaired until the base decoded them. 22,400 calls at 1, 4 and 10 workers, or 2 and 10 for two of the files: same bytes or same error every time, 0 extra fallbacks, 0 unfreed memory.",
+   "Hostile frames, with an instrumented copy of the exact tree (debug assertions and overflow checks on). Every lent frame was overwritten first with one of six patterns. Each frame's holder was tracked by address, each tape was hashed at capture and again before and after spelling, and frames were counted at the end of every successful epoch. Random slab sizes from 0 to 5,000 frames, with multi-epoch growth. First run: 4,320 calls at 1, 2, 4 and 10 workers, 480 damaged streams, 136 repaired. Second run, with forced shortages: 3,150 calls at all seven worker counts, 200 damaged, 60 repaired. Results: 0 differences, 0 double holders, 0 changed tapes, 0 lost frames, 0 hangs. Reached: 3,402 fronts and 246 tapes refused for want of frames, 346 blocks read a second time, and 912 epochs that ended with frames held by waiting blocks.",
+   "Panics and refusals injected at five points (after the front, after its frames are kept, after capture, after spelling, and after the tape's frames are lent): 2,520 calls, 945 injections hit. Every call that returns bytes returned the base's, through the fallback where needed. 0 hangs, 0 double lending, 0 unfreed memory.",
+   "Slab allocation refused: 180 of 180 calls completed directly with the base's output.",
+   "All memory freed: a counting allocator returned to its earlier level after every call in every run above, once the three builds' one-time per-process allocations had been made (tolerance 4 KiB in total and none for blocks of 32 KiB or more).",
+   "Starvation at 10 workers with the default slab. x4: 1,856 fronts and 1,856 tapes lent over two calls, none refused, never fewer than 13,166 frames in stock. Nine other files: 1,038 fronts, none refused, lowest stock 1,719. By reading: no code waits for a frame. A short request takes the older buffers, the only condition variable does not depend on frames, and the frame mutex is never held together with another. I found no deadlock, starvation or output-ordering hazard.",
+   "32-byte-aligned differential at 1, 4 and 10 workers: 648 undamaged calls, and 810 hostile-frame calls with 120 damaged streams (32 repaired). 0 differences, 0 bookkeeping faults.",
+   "Negative control: a mutant that drops one tape frame per finished block was reported (7 bookkeeping faults in 36 calls).",
+   "RLIMIT_AS sweeps of base against frames on Wikidata x1 (1, 4 and 10 workers) and words1.bz2 (1 and 10 workers). See the note on address-space limits.",
+   "Peak memory in a fresh process, 10 workers through the direct route, medians of 9, frames over base: text 0.987, runs 1.000, pattern 1.000, random 1.000, records 0.998, onebyte 1.000, h06 0.910, x1 0.911. x4 was not measured. The 1.05 guard is unlikely to trip on the measured files. This VM has 4 vCPUs."
+  ],
+  "not_checked": [
+   "Real ten-core contention. This VM has 4 shared vCPUs and was heavily loaded, so the 10-worker runs were oversubscribed. No timing was used, and lock cost on the i9 is unmeasured.",
+   "decode_parallel did not take the direct route on this VM (fp_probe reports workers: 0). The direct route was exercised through decode_direct_within, decode_whole and try_decode_into, not through the public dispatch the i9 will use.",
+   "Miri, and a separate review of the unsafe front stores, beyond reading them.",
+   "The base's own library suite, which I stopped for CPU, and the 7 ignored library tests.",
+   "Failure to start a worker thread, and failure of any one allocation other than the slab except through the RLIMIT_AS sweeps.",
+   "Damage to x4-sized inputs. The damaged streams came from files with 3 to 8 blocks.",
+   "The lazy-pages arm beyond confirming its tree and its peak memory, and run.sh, plan.py, fp_run.py, score.py and their tests.",
+   "Whether the memory-controller or page-fault forecasts are right."
+  ]
+ },
+ {
+  "part": "machine",
+  "verdict": "PASS_AFTER_FIXES",
+  "findings": [
+   {
+    "rank": "BLOCKER",
+    "where": "research/composition-probes/frame-pool-i9/inputs.py main() (with run.sh validate); .github/workflows/ab-recipe-validation.yml",
+    "claim": "validate-bench-frame-pool-i9 cannot pass in CI, so the recipe cannot get the manifest that a ready signal needs.",
+    "evidence": "corpora/ is git-ignored (.gitignore:35) and the workflow's checkout does not make it. #4111's validate.py handles this explicitly ('Built by bench/corpus.sh, not tracked. Without it only the two inputs made of it go unchecked'). This inputs.py instead exits on any missing file, and test_run.py and fp_run.py also require all nine files. I ran `AB_REQUIRE_TRACE=1 python3 bench/ab_recipe_ci.py validate bench-frame-pool-i9 OUT` in a clean clone of 24a1d05c, with the bench-data commit present as it would be under fetch-depth: 0. It built all six arms, passed the scorer selftest and the machine-code check, then stopped: 'inputs.py: x4: .../inputs/wikidata-x4.bz2 is missing', 'recipe validate-bench-frame-pool-i9 failed', rc=1, status 'failed'. With corpora/wikidata.bz2 copied in, the recipe itself passed ('builds, machine code, inputs, outputs, runner and scorer valid'). At this commit the recipe has no live queue row, so CI skips it and a green check on the PR would not show the fault. exploratory-check.yml also says it needs this validator to pass.",
+    "fix": "In validate mode only, let x4 and x1 be absent and run the protocol test on the inputs that exist. Alternatively, build the corpus in validate. Keep the hard failure in run mode. Prove it by running ab_recipe_ci.py validate in a clean clone without corpora/."
+   },
+   {
+    "rank": "FIX",
+    "where": "bench/ab-validation-inputs.json, entry bench-frame-pool-i9",
+    "claim": "The declared-inputs list is incomplete, so the daily full validation would fail even with the corpus present.",
+    "evidence": "The traced run reports '::warning::bench-frame-pool-i9 read inputs its key does not hash: research/composition-probes/strip-constructor-lb64-i9/i9'. The trace shows that directory itself being opened; the entry declares only i9/arms.py, and I take the directory open to be Python listing it for `import arms`. With FULL=true, as in the scheduled run, the otherwise passing run returned rc=1 with status 'uncovered'. On a PR it is only a warning. The entry's corpora/wikidata.bz2 is untracked, so the key hashes it as 'absent' and it protects nothing.",
+    "fix": "Declare the directory research/composition-probes/strip-constructor-lb64-i9/i9 in place of the single file. Then re-run with FULL=true and expect an empty 'uncovered' list."
+   },
+   {
+    "rank": "FIX",
+    "where": "fp_run.py emit(), score.py, test_run.py",
+    "claim": "Nothing in a record or a test ties an arm's label to the binary that ran. A swapped or collapsed arm mapping would give a clean-looking wrong verdict.",
+    "evidence": "Three fp_run.py mutants survive both test files: (1) every arm runs bins['LAYOUT/base'], (2) lazy-pages and frames are swapped, (3) both layouts use the default build. test_run.py also passes when all six entries of bins.json are the same stand-in file. A row's fields are phase, layout, arm, file, round and measurements, with no executable path or digest, so score.py cannot notice. By reading, the mapping at this commit is correct, and binaries.sha256 and bins.json are in the bundle for a manual check.",
+    "fix": "Record the executable's path or SHA-256 in each row, or a digest map in the machine row. Have score.py require six distinct digests, one constant digest per (layout, arm). Add the swapped and collapsed cases to the tests."
+   },
+   {
+    "rank": "FIX",
+    "where": "fp_probe.rs maxrss_kb (getrusage ru_maxrss); score.py's 1.05 peak-memory guard",
+    "claim": "The peak-memory guard is blind on the smallest files. ru_maxrss carries over exec, so the probe reports the larger of its own peak and the Python runner's.",
+    "evidence": "The same base probe on runs.bz2 reported 8,300 kB from a shell and 14,016 kB from a small Python parent whose own peak was 13,880. For onebyte the figures were 13,528 and 13,880. With a Python parent holding 60 MB more, all six small files reported exactly 72,512 kB. The runner's modules plus about 2,400 rows came to 19.9 MB resident here. So runs (about 8.5 MB) and onebyte (about 13.7 MB) would read near 1.000 whatever an arm does, and a file just above the floor could be partly masked. x4, x1 and h06 are unaffected. Measured from a shell on this VM (median of 7), no arm exceeds 1.05 of base on any of the nine files, so I expect no wrong verdict from this. The guard as registered is simply not being tested there.",
+    "fix": "Read VmHWM from /proc/self/status in the probe. It belongs to the process's own memory map: under the same 60 MB parent, a child showed VmHWM 10,116 kB against ru_maxrss 72,172."
+   },
+   {
+    "rank": "NOTE",
+    "where": "REGISTRATION.md 'The rule' and 'Forecast'; PROPOSAL.md 'found with more than 95% power'",
+    "claim": "The 95% figure holds for the x4 interval, not for the rule. An arm that is truly neutral on the eight guards fails the rule about one time in eight through guard noise alone.",
+    "evidence": "I resampled #4111's own paired rounds, removed its arm effects, set chosen true effects and applied the registered timing rule (1,500 trials each, memory rule not included). With all guards null, the x4 part passes 100% of the time at -1.4 ms or -1.2 ms, but all guards pass in only 85% to 88%. Each of x1, h06, runs, pattern and onebyte raises a false loss in about 1.5% to 3.3% of trials. At the forecast centre (frames -1.4, lazy-pages -1.0, guards null) the verdicts were LAZY_PAGES 52%, FRAMES 39%, STOP 9%. With frames -1.2 and lazy-pages 0, FRAMES came out 84%. The +-0.4 ms claim is right: half-widths from #4111 are 0.37 to 0.43 ms at 128 rounds.",
+    "fix": "State the whole-rule power beside the rule, before data. If a one-in-eight false rejection is unwanted, that is a rule change and needs its own dated amendment."
+   },
+   {
+    "rank": "NOTE",
+    "where": "REGISTRATION.md rule 1, 'a mean of -0.5 ms or better'",
+    "claim": "The text does not say how the millisecond mean is taken, although every other time statistic is a paired log ratio.",
+    "evidence": "score.py uses the arithmetic mean of paired millisecond differences. My scorer, written first from the text alone, used the mean log ratio times the base's mean. On 6,000 synthetic runs the two readings gave different verdicts 8 times, all STOP against LAZY_PAGES. In the six I inspected, lazy-pages was within about 0.03 ms of -0.5. With score.py's definition there were 0 disagreements in 6,000.",
+    "fix": "Add one sentence: the mean of the paired differences in milliseconds, both layouts averaged by round."
+   },
+   {
+    "rank": "NOTE",
+    "where": "test_score.py and test_run.py",
+    "claim": "The tests leave several parts of the rule and the schedule unpinned. The code is right today, but a later edit could change these unnoticed.",
+    "evidence": "76 mutants were run; 38 survive both files, and 2 of those (s40, r15) are equivalent to the original. Survivors in the rule: x4 judged by its mean instead of its upper bound; the -0.5 ms test on the lower bound; a guard losing on its mean without the interval; the guard limit 1.015 changed to 1.03; x1 or h06 given the small-file limit; x4 left out of the memory guard; the memory limit 1.05 changed to 1.0; the enabled limit 99.0 changed to 98.95. Survivors in constants: gate reads -61, gate faults -3,050 or -4,500. Survivors in the schedule and runner: no reversed orders, no layout alternation, guards bunched at the start, no 100 ms spin, no 2 s pause, unrotated gate order, perf --delay=0, perf without -a, and the non-smoke gate answer never exercised. In a real run the scorer would still refuse missing gate or time rounds and timing behind a closed gate.",
+    "fix": "Add cases just either side of each threshold (reads -89 and -91, faults -3,299 and -3,301, guard mean 1.014 and 1.016 with its interval above 1). Add an x4 mean below 1 whose interval crosses 1, and a guard mean above 1 whose interval crosses 1. Assert the six orders, the layout balance, the guard spacing and the perf arguments."
+   },
+   {
+    "rank": "NOTE",
+    "where": "score.py times(), and REGISTRATION.md 'python3 score.py runs.jsonl gives the verdict again'",
+    "claim": "An interrupted run can still be given a full verdict by hand, and the output does not say how many rounds it used.",
+    "evidence": "A synthetic FRAMES run with its last 350 records cut off still scores FRAMES; at 370 cut it is INVALID. The round count appears only for the gate, not for the times. run.sh itself is safe: killed with SIGKILL and with SIGTERM it left 'no verdict: the run did not reach its scorer' and a non-zero exit.",
+    "fix": "Write a final 'end' record and require it, or print the complete rounds of each cell in the score."
+   },
+   {
+    "rank": "NOTE",
+    "where": "machine_code.py; REGISTRATION.md 'compares the builds' hot loops'",
+    "claim": "The printed line 'same hot functions, same instruction set' overstates what is checked.",
+    "evidence": "In the default build, ranks::front has 713 256-bit instructions of 2,227 in base, 715 of 2,272 in lazy-pages and 123 of 1,392 in frames. jcc32 is similar (713, 715 and 123). The check passes because it only asks whether the count is non-zero. I did not establish how much of the difference is hot code. One candidate is the 256-entry loop run once per 65,536 rows, but I did not trace it.",
+    "fix": "Say in the output and the registration that only presence is compared, and explain the 713 to 123 change before the run."
+   },
+   {
+    "rank": "NOTE",
+    "where": "plan.py order(), layouts(), visits()",
+    "claim": "No systematic favour found from place or interleaving. A small carry-over from the previous process is not balanced out, because an arm rarely follows itself.",
+    "evidence": "#4111's x4 times do depend on place: calls straight after another file ran about 1.0 ms faster than the average, the second call 0.8 ms faster. Applying that profile to this schedule gives a net bias of -0.003 ms for frames and -0.009 ms for lazy-pages against base. For carry-over, frames follows itself in 6 of 258 x4 calls and base follows itself in 16. A difference d between the after-effects of frames and base would therefore shift frames less base by roughly 0.4 to 0.5 d. In #4111 the after-effects by previous arm ranged from -0.13 to +0.42 ms, each +-0.3. Here the arms' x4 peaks were within 0.3% of each other on this VM, so I expect d to be small. The 2 s pause and the spin are the same for every arm.",
+    "fix": "None needed. Optionally report times by previous arm as a diagnostic."
+   },
+   {
+    "rank": "NOTE",
+    "where": "REGISTRATION.md 'Order of the run'; run.sh and .just comments",
+    "claim": "Three small mismatches between the text and what runs.",
+    "evidence": "The 100 ms spin also precedes the gate, check and warm calls, but the text puts it only under 'Times'. Background load is recorded only for gate calls, so nothing in the bundle would show another process running during the timed phase. From #4111's wall times and per-run overhead I estimate the timed phase at 10 to 15 minutes and the whole run at roughly 15 to 19, against the stated 'about 25'. expect=30m is safe.",
+    "fix": "Move the spin sentence so it covers every process, record busy CPUs for timed calls too, and correct the estimate if wanted."
+   }
+  ],
+  "did": [
+   "Trees: the staged base, lazy-pages and frames sources built from the commit's patches have the registered src digests (fbc167b0..., a397e54a..., 6019b182...). The v3/base, v3/P and v3/F src/ trees have the same three digests.",
+   "(a) Wrote the gate and rule from REGISTRATION.md before opening score.py, then compared verdicts on 6,000 synthetic runs aimed at the thresholds. Mix: STOP_AT_GATE 1,434, LAZY_PAGES 2,298, INVALID 1,078, STOP 596, FRAMES 594. 4,196 runs were timed, 616 had missing rounds and 428 were corrupted. 0 disagreements with score.py's definition of the millisecond mean, 8 with the other reading of that phrase.",
+   "(b) 76 mutants of score.py (43), plan.py (15) and fp_run.py (18). Every one was run through test_score.py. The 24 score.py and plan.py mutants that survived it, and all 18 fp_run.py mutants, were then run through test_run.py with an instant stand-in probe. 38 killed, 38 survive both, of which 2 are equivalent. One killed mutant (perf FIFO variables not passed) hung the test, which has no timeout, until I killed it.",
+   "(c) Read fp_probe.rs against ab.rs. api_ms and api_s span the same call: input already read, up to the returned Vec, before hashing. No harness work is inside the timer. The perf enable is acknowledged before the clock starts and disable is sent after it stops. The fault count also covers the handshake, identically in every arm. The hash is the same function, and all nine registered hashes equal those in #4111's archive.",
+   "(c) score.py reads all 78 memory-controller rows of #4104's real i9 archive: unit MiB, enabled 100.00%.",
+   "(d) Ran the whole of run.sh with stand-in cargo, objdump, perf and probe, and only the i9 and 20-CPU lines removed. Closed gate: STOP_AT_GATE, exit 0, bundle made. Counter enabled 98%: INVALID with reasons, exit 0. Open gate: FRAMES, exit 0. SIGKILL of the runner: 'no verdict', exit 137, bundle made. SIGTERM: 'no verdict', exit 143, bundle made.",
+   "(d) By reading: refusals before the run directory exists (failed build, dirty checkout, low memory) leave no bundle, as in #4104. I found no path that reuses stale source or binaries, since src digests are rechecked each run and cargo rebuilds on changed flags or compiler.",
+   "(d) Preconditions against #4104's archived machine record: i9-10900K, 20 CPUs, 'always [madvise] never', AnonHugePages 0, rustc 1.99.1 (58cf8f9c3), perf 6.8.12, memory counters readable. Nothing there would wrongly refuse. The archived huge-page readings I found in recent i9 bundles were all 0.",
+   "(e) Computed place and predecessor tables for all 2,214 timed calls and the 36 gate calls, and measured place and previous-arm effects on #4111's x4 calls.",
+   "(f) From #4104's 24 ten-worker rounds: base reads 1,413 MB, sd 12. The half-width of a 12-round difference was 27 MB for A2 and 12 MB for v0.5.38, so the '+-27 MB' claim holds. Resampled #4111 for the power of the whole timing rule.",
+   "(g) Ran bench/ab_recipe_ci.py validate three times under strace with just 1.60.0 in clean clones: without the corpus and without the bench-data commit (failed), without the corpus only (failed), and with the corpus and FULL=true (recipe passed, status 'uncovered'). The last used the six real release builds, and all 219 smoke cells gave the registered outputs.",
+   "Measured peak memory of the three default builds on all nine files from a shell, median of 7: no arm above 1.05 of base."
+  ],
+  "not_checked": [
+   "Nothing was run on the i9, and no timing from this VM is used as evidence.",
+   "The soundness and correctness of frames.patch and lazy-pages.patch beyond the output hashes: no Miri, damage tests or B5 review in this part.",
+   "Real perf with memory-controller counters. The handshake was exercised only against stand-ins, and otherwise read against #4104's archived output.",
+   "An actual GitHub Actions run. CI behaviour was reproduced locally from the workflow file and ab_recipe_ci.py.",
+   "bench/submit.sh and bench/await-submit.sh were read in part, not executed. bench/bundle.sh was executed.",
+   "Whether the i9 checkout still has corpora/wikidata.bz2 and the bench-data commit. #4111 used both on that host on 26 December.",
+   "The Podman housing path; #4104 and #4111 appear to have run natively.",
+   "Why ranks::front loses 256-bit instructions in the frames build, and what that costs.",
+   "The mutants' behaviour in test_run.py was checked with a stand-in probe, not with the real binaries.",
+   "Whether the forecast ranges themselves are well founded."
+  ]
+ },
+ {
+  "part": "frozen",
+  "verdict": "PASS_AFTER_FIXES",
+  "findings": [
+   {
+    "rank": "FIX",
+    "where": "frame-pool-i9/REGISTRATION.md, 'Amendments' (whole file); frames/PROPOSAL.md last section, 'Cost and what must come before'",
+    "claim": "The frozen proposal's conditions for registering have disappeared without being declared met or waived. It required, before registering: P's port reviewed as F was (it had had no damage or Miri run), an independent B5 review of the front's stores and of the tape's contents rule, and the owner's go-ahead. REGISTRATION.md mentions none of these.",
+    "evidence": "PROPOSAL.md: 'Before registering: P's port reviewed as F was (... but has had no damage or Miri run); an independent B5 review of the front's stores and of the tape's contents rule; ... Louis's go-ahead.' At 24a1d05c the only record for P under frames/checks/final is suite.3987-on-master.txt, a library-test log. frames/README.md says of its own pointer check: 'It is not the B5 review an adoption needs.' REGISTRATION.md mentions B5 only for adoption after the run.",
+    "fix": "Add a line to REGISTRATION.md giving, for each condition, where it was met: the damage and Miri runs of P, the B5 review of F's front and tape rule, and the owner's approval with its date and words. If one is waived, declare it as an amendment. Add no queue row before then."
+   },
+   {
+    "rank": "FIX",
+    "where": "frame-pool-i9/REGISTRATION.md, 'The rule' (INVALID paragraph) against PROPOSAL.md rule 4",
+    "claim": "The no-repeat rule was loosened and this is not declared. The frozen text is 'One attempt, no second at the same source', with no exception. The registration keeps 'One attempt' but says an INVALID run 'is not repeated without a new decision', and does not say whose. The amended validity rules also make INVALID more likely (amendment 5, plus the undeclared ones below), so this is the one difference that opens a second attempt at the same source.",
+    "evidence": "Line-by-line comparison. 'same source' and 'no second' occur in PROPOSAL.md rule 4 and nowhere in REGISTRATION.md. The owner's order is 'no repeat to chase a pass'.",
+    "fix": "Restore 'no second attempt at the same source, whatever the verdict, INVALID included'. If an invalid run may be repeated, say that only the owner decides it, and declare that as an amendment."
+   },
+   {
+    "rank": "FIX",
+    "where": "frame-pool-i9/REGISTRATION.md, 'Forecast', last sentence",
+    "claim": "'The likeliest results are a closed gate or LAZY_PAGES' is a new prediction that is not in the frozen proposal, is not declared, and contradicts the frozen forecast printed above it.",
+    "evidence": "The gate thresholds (-90 MB, -3,300 faults) equal the pessimistic ends of the frozen ranges for `frames`. The source record calls those ranges about the 5th to 95th percentile. I simulated the gate from them (200,000 draws, 43 MB read spread, 12 rounds, reads and faults independent): it closes in about 10% of draws. Given an open gate and the frozen x4 time ranges, `frames` passes and beats `lazy-pages` in 51 to 77% of draws and `lazy-pages` is returned in 3 to 43%, depending on the spread (1.25 or 2.34 ms) and on whether the two arms' errors are independent or fully correlated. These figures rest on my reading of the ranges and ignore the guards. FRAMES was the commonest result in all four cases.",
+    "fix": "Delete the sentence, or label it a later opinion of the author, outside the frozen forecast, and give its reason."
+   },
+   {
+    "rank": "FIX",
+    "where": "frame-pool-i9/REGISTRATION.md, 'What is compared' and the decision table; frontier/dead-ends.tsv:293",
+    "claim": "The registration tells the reader that only the frame pool shares A2's (#4104) stopped mechanism. `lazy-pages` shares it too, nearly in full, and the gate does not test it. So the run can return LAZY_PAGES for an arm that raises reads, although A2's STOP reopens 'only with a mechanism that lowers reads, shown at the memory controller first'.",
+    "evidence": "dead-ends.tsv:293 names A2 as 'the page tape in its own allocation, and blocks of at most 65,536 rows copied out instead of swapped'. lazy-pages.patch adds QUEUED_WHOLE_BELOW = 64 << 10, copies `s.ll` out below it, and takes the tape from `demand_zero::try_zeroed` instead of filling it. frames/README.md counts the tape filled before use at 184 MB in stock, 26 MB in #3987 and 13 MB in frames. So lazy-pages drops about 158 MB of fill, more than A2's 133.65 MB. Its own forecast is +50 MB of reads. score.py tests reads for `frames - base` only.",
+    "fix": "State that lazy-pages also drops most of the fill, that it is timed at the owner's direction as the simpler alternative and on the premise of about 4,200 fewer faults (A2 saved about 950), and that a LAZY_PAGES verdict must be reported with its measured reads and does not by itself meet the condition of dead-ends row 293."
+   },
+   {
+    "rank": "FIX",
+    "where": "frame-pool-i9/REGISTRATION.md, 'Order of the run' and amendment 1",
+    "claim": "There is no rule for the base moving before the run, and a run queued ahead of this one may lead to exactly that. The recipe would still build b1ae85b5 and give a verdict on an old decoder.",
+    "evidence": "bench-direct-lifecycle-i9 (#4113) is signalled (ready tag at 19b5a774) and is ahead in the queue. Its ADOPT opens a production change to src/placed/contiguous.rs. I ran its life.patch with patch --dry-run: it applies to base, but hunks fail on both patched trees (hunks 5 and 6 on lazy-pages; 3, 4, 6 and 8 on frames, in the part I displayed). PROPOSAL.md says that if master's src has moved, both are ported and checked again first. The #4113 claim card carries a withdrawal clause for this case; this registration has none.",
+    "fix": "Add to REGISTRATION.md and to the claim's stop_test: if a change to src/ that alters the x86-64 code merges before the run starts, the row is withdrawn and the recipe is ported, checked, registered and reviewed again."
+   },
+   {
+    "rank": "FIX",
+    "where": "frame-pool-i9/REGISTRATION.md, opening ('The five changes since') and 'Amendments'",
+    "claim": "The amendment list is presented as complete and is not. Besides the no-repeat wording, the dropped conditions and the new prediction above, I found these undeclared differences. None makes a pass easier.",
+    "evidence": "(a) A decode and route check of all 54 cells now runs before the gate; fewer than ten workers or a fallback there is INVALID. The proposal lists only a differing hash or flag. (b) A timed round counts only if all three arms are complete in both layouts; the proposal counted each cell. (c) A 100 ms pre-spin comes before every process, timed ones included. The proposal cites #4104's method for the counts only, and does not mention a pre-spin for the times. REGISTRATION.md describes it under 'Times' only, but fp_run.py does it before gate and check runs as well. (d) The estimate went from 'about 15 minutes' to about 25 (run.sh) and expect=30m, and an early stop from 'a few' to 6. (e) frames.patch has a different SHA-256 (99861413...) from the frozen one (cbc98c45...). I checked that both give identical src/ on b1ae85b5, so only the patch's format changed. (f) The proposal's expectation that h06 should not lose is missing from the forecast.",
+    "fix": "List these with the amendments and replace 'five changes'. For frames.patch, say that the file was regenerated, that the source is the same, and give both digests."
+   },
+   {
+    "rank": "FIX",
+    "where": "Admission: bench/workstation-queue.txt at the pin; bench/ab_recipe_ci.py:301-303 and 413-417; frontier/OPERATIONS.md:431",
+    "claim": "The commit cannot be admitted: it carries no live queue row for the recipe, so ab-recipe-validation would skip it and no ready signal could be issued for this pin.",
+    "evidence": "I ran ab_recipe_ci.manifest_refusal on 24a1d05c: 'bench-frame-pool-i9 has no live row in bench/workstation-queue.txt at 24a1d05c24bd: ab-recipe-validation validates only recipes with a live row, so nothing validated it'. #4104's pin carried such a row, without pin=, on its own branch.",
+    "fix": "In the recipe PR, add the row at the end of the file (recipe, branch, expect=30m, claim=...). Then ask for the heavy checks and have that exact head reviewed."
+   },
+   {
+    "rank": "FIX",
+    "where": "Admission: branch claude/loving-goodall-dg1hv3; bench/run_requests.py:914-931; hold/decoder-composition--fresh-output-pay-once",
+    "claim": "The branch and the lease in use do not suit a pinned recipe. The PR head must equal the pin when the row is signalled, but this branch is the live campaign's checkpoint branch. The campaign's lease covers neither the recipe nor an i9 run.",
+    "evidence": "lease.toml of that hold: checkpoint = 'claude/loving-goodall-dg1hv3'; owned_paths = only research/composition-probes/fresh-output-pay-once/; question ends 'Discovery only: no PR, CI, i9 or master change'. check_pr refuses unless the PR head is exactly the pin, so a further campaign push makes the pin inadmissible. The branch differs from master in 272 files; OPERATIONS.md:35-36 says GitHub starts no path-filtered run for a diff over 300 files.",
+    "fix": "Put the recipe on its own branch, with the frozen proposal and the evidence it cites, or freeze this branch until the ready tag is set. Take a new claim and hold for the recipe."
+   },
+   {
+    "rank": "FIX",
+    "where": "Admission: what is still missing. bench/run_requests.py:688-777, 797-801, 894-995, 1027-1097; frontier/OPERATIONS.md:10-17, 53-55, 262-276, 399-402; docs/ops/run-requests.md, 'Queue rows are requests'",
+    "claim": "Full list of what admission still needs beyond the two findings above.",
+    "evidence": "On 27 December I found no PR for this branch, no claim card, no hold and no tag for the recipe. Still needed: (1) A PR that is not a draft, targets master, comes from this repository and has the pin as its head (914-931). (2) A claim card on master, for example frame-pool-i9-queue: status open or review, needs_louis empty, mechanisms = [\"workstation-queue\"] or owning bench/workstation-queue.txt, and its text containing 'bench-frame-pool-i9' (964-977, 797-801). (3) A live, unreleased, unexpired hold/<claim> (894-911). (4) `coord.py ready` at the final head and no other label (OPERATIONS.md:10-17). Then green CI there, including check-commit, no-ai-attribution, pre-commit and ab-recipe-validation (688-777), with this recipe passed in the pin's manifest. (5) An independent review posted at exactly the pin, APPROVED or COMMENTED, with a body, and no change request at that head (934-949). (6) The row on master with expect=, pin=, claim=, pr= and review= (1027-1097), last in the file behind bench-inmem-lent-gap-i9 and bench-direct-lifecycle-i9. A PR touching only the queue file waits for no CI (53-55), so the claim card has to land separately or with CI. (7) No hold/<recipe>, no earlier receipt and no open flag; I found none.",
+    "fix": "Complete (1) to (6). In the claim's stop_test give: one attempt at the exact head; the owner's approval of 27 December with his words, including that it lifts #3987's 'not to be ... queued' for this comparison; the order behind #4119 and #4113; expect=30m; the withdrawal clause; and that no merge or release follows. A delta, as #4104 and #4111 had, is also missing. Existing recipe reviews open with 'FIT TO QUEUE ... at <40-hex>' and name a reviewer instance."
+   },
+   {
+    "rank": "NOTE",
+    "where": "PROPOSAL.md and plan.py FORECAST, `lazy-pages` rows",
+    "claim": "The two arms' read forecasts are not on the same footing, so #3987's look optimistic. For `frames`, A2's unexplained extra reads (about 1,250 lines a block) were taken off the replay's saving. For `lazy-pages`, which also drops most of the fill, they were not added.",
+    "evidence": "Frames: 3,340 lines x 64 B x 932 blocks = 199 MB, or 179 MB at the 3,000 lines the decision record used; both already have the residual removed. Lazy-pages: 15,459 - 14,551 = 908 lines = 54 MB, which is the +50. With the same 1,250 lines added it is 129 MB: inside the frozen range (-60 to +160) but far from its centre. The -1.0 ms is close to 4,200 pages x 0.24 us = 1.0 ms alone. PROPOSAL.md does not show how it was derived. A2 saved faults too and still lost 0.56 ms.",
+    "fix": "Leave the frozen numbers as they are; they decide nothing. Say beside them that lazy-pages' centre does not carry A2's residual, so a higher read count and a smaller gain are likelier than the table suggests."
+   },
+   {
+    "rank": "NOTE",
+    "where": "Forecast against its sources, and whether it is stale",
+    "claim": "Otherwise the forecast is copied correctly and I found no figure that the current base makes stale.",
+    "evidence": "plan.FORECAST equals PROPOSAL.md's table for every cell. The sources agree: 4,800 faults (3,300 to 5,500) and -180 MB (-290 to -90) are in waves/frames-checks.json; 1.4 ms (-0.3 to 3.2) is in waves/calibration-checks.json after #4111's result; 4,200 is 0.87 x 4,800. From d7c4a073 to b1ae85b5, src/ differs only by the cfg target_arch = \"x86_64\" on one function. The fault overlap was recounted on the new constructor (-4,949 and -5,662). The line replay was not run on it. frames/README.md calls the effect there the same, on instruction and fault counts.",
+    "fix": "None needed. If a sentence is added: the lines were replayed on the decoder before #4111."
+   },
+   {
+    "rank": "NOTE",
+    "where": "frame-pool-i9/REGISTRATION.md rule 3; score.py frames_over_lazy",
+    "claim": "No cell of the decision table contradicts the owner's order, but 'beats lazy-pages' looks only at x4, x1 and h06. FRAMES can be declared although the pool is clearly slower than #3987 on a small file, or uses over 5% more memory than it on x4.",
+    "evidence": "I passed synthetic tables through score.py. With frames -1.5 and lazy-pages -1.0 ms on x4, and text at 1.012 of base for frames, 0.985 for lazy-pages and 1.027 [1.019, 1.035] between them, the verdict is FRAMES. It is also FRAMES with an x4 peak memory of 1.08 between them. With forecast centres -1.4 and -1.0 it is LAZY_PAGES, as ordered. With frames -0.7 (passes), lazy-pages -0.45 (just misses) and nothing between them resolved, it is STOP. Amendment 4 declares that last case, and it is stricter.",
+    "fix": "Either apply the guard rule to frames over lazy-pages on every file, since the data is collected anyway, or say that such losses are reported beside a FRAMES verdict and do not decide it."
+   },
+   {
+    "rank": "NOTE",
+    "where": "Prior STOPs: LB64 and the compact dictionary",
+    "claim": "Both STOPs are preserved: neither is an arm, and neither patch reopens them. But the registration does not say so, and the dictionary's closure is recorded only on this research branch.",
+    "evidence": "REGISTRATION.md contains neither 'LB64' nor 'dictionary'. LB64 is dead-ends.tsv:294. The compact dictionary has no row there. `frontier.py evidence` finds 'compact dictionary' only in three older, unrelated journal lines. compact-dictionary/README.md says closed, worth 0.4 ms (-0.4 to +1.2).",
+    "fix": "Add one sentence to the registration that neither is tested or reopened. When the campaign's record is merged, add the dictionary's dead-ends row with its reopening condition."
+   },
+   {
+    "rank": "NOTE",
+    "where": "bench/exploratory.py; frontier/OPERATIONS.md:287-297",
+    "claim": "The faster exploratory lane is closed to this branch as it stands. The production lane, with review and full CI, is the only route.",
+    "evidence": "`exploratory.py admit --pin 24a1d05c --recipe bench-frame-pool-i9 --base origin/master` refuses: the diff contains five Cargo.toml and Cargo.lock files under fresh-output-pay-once/.",
+    "fix": "None if the production lane is intended, as the registration implies."
+   },
+   {
+    "rank": "NOTE",
+    "where": "frontier/config.toml:12",
+    "claim": "A new open claim goes further over the frontier's soft limit.",
+    "evidence": "`frontier.py check` on this commit warns '26 open claims, over max_open_claims'; the limit is 25. It also gives 23 errors in my shared clone of this shallow repository. All are 'no merge commit' errors, and I get the same count on master there, so they are not from this commit.",
+    "fix": "None required: it is a warning. Closing a finished card first would clear it."
+   }
+  ],
+  "did": [
+   "Trees: applied lazy-pages.patch and frames.patch to b1ae85b5 in fresh directories. The src/ digests are fbc167b0... (base), a397e54a... (lazy-pages) and 6019b182... (frames): the ones in run.sh, and the same as v3/base, v3/P and v3/F (diff -r of src/ empty for all three).",
+   "Frozen patches: checked both SHA-256 values named in PROPOSAL.md. The frozen frames patch on b1ae85b5 gives src/ identical to the new one. The frozen lazy-pages tree differs from the new one only by the removed WORK_SLACK constant (comment, cfg and const, three lines) and the base's one-line cfg. Amendments 1 and 2 are true.",
+   "PROPOSAL.md is unchanged from 318deca9d66 to 24a1d05c (empty diff). So is the rest of fresh-output-pay-once/.",
+   "origin/master: fetched and ls-remote both give b1ae85b5fc506e857441ca9871f6a59bf9b482ae. No commit since, so src/, Cargo.toml and Cargo.lock are unchanged.",
+   "Compared REGISTRATION.md, plan.py and score.py with PROPOSAL.md line by line. Same in all: gate (12 rounds, 95% t, wholly below zero, -90 MB, -3,300 faults); rounds 129 / 48 / 48 / 24; -0.5 ms; both layouts' means below 1; 1.015 for the other files; 1.05 peak memory; five sixths of rounds; 99% enabled; AnonHugePages zero; every forecast number.",
+   "Recomputed the frozen statistics. 12 rounds at a 43 MB spread give +-27.3 MB. 129 rounds at 2.34 ms give +-0.41 ms (+-0.58 in one layout at 3.34). The proposal's figures hold.",
+   "Recomputed #4104's spreads from its archived bundle (SHA-256 0e7f4aaf... matches; 1,281 records, 0 failed): x4 call +0.56 ms [0.24, 0.88], SD 1.57 (default); +0.54 [0.13, 0.95], SD 2.02 (jcc32); reads +172 MB [154, 190], SD 43; faults -831 [-1034, -628], SD 481 in its 24 counted rounds.",
+   "Simulated the gate and the verdict from the frozen ranges, 200,000 draws a case: gate closed 10.2%; given an open gate FRAMES / LAZY_PAGES / STOP were 55/39/6, 77/3/20, 51/43/7 and 54/22/24% in the four cases.",
+   "Ran seven synthetic ratio tables through score.py's own rule functions to test the decision table. Ran `score.py --selftest`: '22 verdicts and gates, and 54 altered runs refused'.",
+   "Admission tools on the exact commit: ab_recipe_ci lists the recipe but not as live; manifest_refusal refuses it; exploratory.py admit refuses it; run_requests.parse_row accepts a complete example row; bench/test_workstation_queue.py passes 12 tests. The attribution grep over origin/master..24a1d05c prints nothing, and the commit's author and committer are the required ones.",
+   "Read dead-ends.tsv rows 279, 293 and 294. Ran `frontier.py evidence` on 3987, lazy-page, demand-zero, frame pool, page tape, compact dictionary, call-scratch, stage pool and uncore_imc. Read the #3987 PR body, the #4104 and #4113 reviews and claim cards, the two campaign leases, and the queue, ready tags and receipts on origin.",
+   "Dry-ran #4113's life.patch on the three trees."
+  ],
+  "not_checked": [
+   "Whether the patches, probe, runner, inputs and run.sh behave correctly. I built and ran no decoder and took no timing; other reviewers have those parts.",
+   "Memory safety of either arm. I report only that the frozen B5 and P-review conditions are not recorded as met.",
+   "`run.sh validate`, and `ab_recipe_ci.py validate` with its file tracing, which in #4104 found an uncovered input.",
+   "Whether 25 to 30 minutes is a realistic duration.",
+   "The owner's orders at their source. I used the quotations in my task and found no 27 December entry in docs/journal/decisions.md on master.",
+   "The replay and VM fault counts behind the forecast. I checked arithmetic and quotations against the recorded files and did not rerun them.",
+   "#4111's raw i9 samples. I took its 2.3 and 3.3 ms spreads from waves/calibration-checks.json and i9-4111/README.md.",
+   "Every one of the 272 files in the branch's diff against master, and what CI would report on a PR, since none exists."
+  ]
+ }
+]

@@ -1,0 +1,1 @@
+cd /tmp/claude-0/s/453378708451/scratchpad/check/exact/run; CARGO_TARGET_DIR=/tmp/claude-0/s/453378708451/scratchpad/check/exact/tgt nice -n 5 cargo build --offline --release > ../build.log 2>&1; echo done $? >> ../build.log

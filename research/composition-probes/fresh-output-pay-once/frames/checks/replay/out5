@@ -1,0 +1,56 @@
+tfp/lru/file/tl40          PREFETCH 0 ahead: 0 lines read a block
+FILL a block: swept 161 of which absent 55
+in 785 pages 21 | W 10 win 40 | scratch: DRAM 7092 L3 72067 | output: L2 14619 L3 40 DRAM 1 | other core 13 | written back 22105 | spelled elsewhere 31% | programs alive 14.1 mean 27 most, 27 made | plan 0.71 finish 0.55 ms, idle 0.0%, 0.126 ms a block
+    pages from start 11013 | gets 4.8 locks 9.7 a block | made g1 10 g3 10 g4 10 g5 10 g6 4 | DRAM by unit 1:413 2:1034 3:127 4:1988 5:0 6:785 7:0 8:436
+    pages by class, short then full: 404 0 205 0 0 0 42 1 | 1364 0 1522 1628 0 0 572 51 | by unit 391 2173 131 2040 0 80 0 409
+    real pool: rest lent 7949 of 23710, taken past the likely 2576, stock 1544, oldest used as spare 0 times
+    own scratch  plan L3  14180 DRAM   3170 other     55 | finish L3    683 DRAM    124 other      0
+    links        plan L3  48788 DRAM   1988 other      7 | finish L3      0 DRAM      0 other      0
+    tape         plan L3   3035 DRAM    623 other      0 | finish L3   3364 DRAM    255 other      0
+    dictionary   plan L3    236 DRAM    862 other      0 | finish L3   1544 DRAM     57 other      0
+    output       plan L3      0 DRAM      0 other      0 | finish L3     40 DRAM      1 other      5
+    input        plan L3      0 DRAM    785 other      0 | finish L3      0 DRAM      0 other      0
+    ll           plan L3    205 DRAM      2 other      0 | finish L3      0 DRAM      0 other      0
+    page list    plan L3      8 DRAM      9 other      0 | finish L3     23 DRAM      0 other      0
+tfp/qlru/file/tl40         PREFETCH 0 ahead: 0 lines read a block
+FILL a block: swept 160 of which absent 100
+in 785 pages 19 | W 10 win 40 | scratch: DRAM 5932 L3 73257 | output: L2 14605 L3 37 DRAM 3 | other core 11 | written back 20824 | spelled elsewhere 34% | programs alive 14.0 mean 21 most, 24 made | plan 0.71 finish 0.55 ms, idle 0.0%, 0.126 ms a block
+    pages from start 10652 | gets 4.8 locks 9.6 a block | made g1 10 g3 10 g4 10 g5 10 g6 4 | DRAM by unit 1:327 2:839 3:89 4:1490 5:0 6:598 7:0 8:320
+    pages by class, short then full: 399 0 180 0 0 0 41 0 | 1356 0 1379 1511 0 0 561 42 | by unit 377 2194 127 1988 0 82 0 415
+    real pool: rest lent 8015 of 23710, taken past the likely 2617, stock 1544, oldest used as spare 0 times
+    own scratch  plan L3  14688 DRAM   2631 other     48 | finish L3    706 DRAM    107 other      0
+    links        plan L3  49230 DRAM   1490 other      6 | finish L3      0 DRAM      0 other      0
+    tape         plan L3   3146 DRAM    558 other      0 | finish L3   3417 DRAM    196 other      0
+    dictionary   plan L3    284 DRAM    853 other      0 | finish L3   1552 DRAM     85 other      1
+    output       plan L3      0 DRAM      0 other      0 | finish L3     37 DRAM      3 other      4
+    input        plan L3      0 DRAM    785 other      0 | finish L3      0 DRAM      0 other      0
+    ll           plan L3    202 DRAM      2 other      0 | finish L3      0 DRAM      0 other      0
+    page list    plan L3      8 DRAM      9 other      0 | finish L3     23 DRAM      1 other      0
+tfp/lru14/wsym1            PREFETCH 0 ahead: 0 lines read a block
+FILL a block: swept 159 of which absent 83
+in 781 pages 20 | W 10 win 40 | scratch: DRAM 12225 L3 67232 | output: L2 14660 L3 33 DRAM 6 | other core 10 | written back 26415 | spelled elsewhere 36% | programs alive 14.2 mean 22 most, 22 made | plan 0.73 finish 0.55 ms, idle 0.0%, 0.128 ms a block
+    pages from start 10407 | gets 4.8 locks 9.6 a block | made g1 10 g3 10 g4 10 g6 4 | DRAM by unit 1:607 2:1865 3:221 4:3747 5:0 6:1698 7:0 8:479
+    pages by class, short then full: 398 0 180 0 0 0 39 1 | 1363 0 1386 1534 0 0 565 43 | by unit 287 2284 132 2022 0 0 0 173
+    real pool: rest lent 8101 of 23710, taken past the likely 2796, stock 1694, oldest used as spare 0 times
+    own scratch  plan L3  12130 DRAM   5135 other     60 | finish L3    570 DRAM    246 other      0
+    links        plan L3  47249 DRAM   3747 other      5 | finish L3      0 DRAM      0 other      0
+    tape         plan L3   2680 DRAM   1024 other      0 | finish L3   2749 DRAM    873 other      1
+    dictionary   plan L3    198 DRAM    940 other      0 | finish L3   1434 DRAM    235 other      0
+    output       plan L3      0 DRAM      0 other      0 | finish L3     33 DRAM      6 other      4
+    input        plan L3      0 DRAM    781 other      0 | finish L3      0 DRAM      0 other      0
+    ll           plan L3    196 DRAM     10 other      0 | finish L3      0 DRAM      0 other      0
+    page list    plan L3      5 DRAM     12 other      0 | finish L3     21 DRAM      2 other      0
+tfp/lru/file/tl40wsym      PREFETCH 0 ahead: 0 lines read a block
+FILL a block: swept 161 of which absent 61
+in 783 pages 20 | W 10 win 40 | scratch: DRAM 6287 L3 72937 | output: L2 14630 L3 40 DRAM 0 | other core 15 | written back 21294 | spelled elsewhere 33% | programs alive 14.1 mean 25 most, 25 made | plan 0.71 finish 0.55 ms, idle 0.0%, 0.126 ms a block
+    pages from start 10541 | gets 4.8 locks 9.7 a block | made g1 10 g3 10 g4 10 g6 4 | DRAM by unit 1:233 2:959 3:121 4:1827 5:0 6:680 7:0 8:217
+    pages by class, short then full: 396 0 192 0 0 0 50 0 | 1365 0 1489 1556 0 0 575 50 | by unit 279 2173 129 2035 0 80 0 172
+    real pool: rest lent 7984 of 23710, taken past the likely 2576, stock 1546, oldest used as spare 0 times
+    own scratch  plan L3  14734 DRAM   2608 other     46 | finish L3    695 DRAM    114 other      0
+    links        plan L3  48970 DRAM   1827 other      9 | finish L3      0 DRAM      0 other      0
+    tape         plan L3   3070 DRAM    617 other      0 | finish L3   3431 DRAM    186 other      0
+    dictionary   plan L3    241 DRAM    883 other      0 | finish L3   1559 DRAM     40 other      0
+    output       plan L3      0 DRAM      0 other      0 | finish L3     40 DRAM      0 other      5
+    input        plan L3      0 DRAM    783 other      0 | finish L3      0 DRAM      0 other      0
+    ll           plan L3    204 DRAM      2 other      0 | finish L3      0 DRAM      0 other      0
+    page list    plan L3      8 DRAM      9 other      0 | finish L3     24 DRAM      0 other      0
