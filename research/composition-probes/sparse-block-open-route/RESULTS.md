@@ -199,6 +199,26 @@ At 1 thread the cause is the open kernel's fixed cost, so the route now starts a
 - The gain at 10 threads costs CPU time: 1.09x on Wikidata and 1.30x on `text`. The pattern files use 0.30x and 0.35x.
 - Wikidata's default-layout median is 6.13 GB/s, from 5.36. 8 GB/s is not reached.
 
+### CPU time, weighed under policy section 2d
+
+Section 2d asks that, where wall time falls and CPU time rises, the conservative end of the wall reduction clearly exceed the conservative end of the CPU increase. At 10 threads (`readback/cpu.py`, the frozen scorer's pairing applied to CPU time, written after the verdict):
+
+| file | threads | wall | CPU | wall reduction, conservative | CPU change, conservative |
+|---|---|---|---|---|---|
+| wikidata | 10 | 0.873 [0.846, 0.901] | 1.092 [1.066, 1.118] | 9.9% | +11.8% |
+| wikidata-x4 | 10 | 0.874 [0.866, 0.881] | 1.081 [1.067, 1.095] | 11.9% | +9.5% |
+| text | 10 | 0.842 [0.830, 0.853] | 1.308 [1.282, 1.335] | 14.7% | +33.5% |
+| runs | 10 | 0.747 [0.737, 0.758] | 0.832 [0.812, 0.853] | 24.2% | -14.7% |
+| pattern | 10 | 0.383 [0.370, 0.397] | 0.351 [0.344, 0.359] | 60.3% | -64.1% |
+| pattern-gen | 10 | 0.347 [0.343, 0.352] | 0.296 [0.294, 0.297] | 64.8% | -70.3% |
+| records | 10 | 0.860 [0.857, 0.863] | 1.015 [1.010, 1.020] | 13.7% | +2.0% |
+| random | 10 | 0.867 [0.861, 0.873] | 1.029 [1.021, 1.036] | 12.7% | +3.6% |
+| onebyte | 10 | 0.657 [0.652, 0.662] | 0.754 [0.750, 0.758] | 33.8% | -24.2% |
+
+**The comparison is not met on Wikidata or `text`, and on Wikidata x4 only by a small margin.** It is met on the other files. At 2 threads the CPU change is within noise, or lower. The frozen verdict has no CPU limit and stands; this is a separate question for adopting the change.
+
+For adopting it all the same: the reader finishes sooner because it keeps more threads busy, 7.5 on average on Wikidata where 0.5.42 keeps 6.1, and it uses less CPU time than 0.5.42's in-memory reader does on the same files at 10 threads (median 258 against 281 ms on Wikidata, 73 against 80 ms on `text`) while finishing before it. Against: a caller that runs several decoders at once on a full machine pays the extra CPU time without the gain, and that has not been measured.
+
 ## 7. The combined source, on 0.5.43
 
 The i9 timed the candidate on 0.5.42. Merged with `master` at 0.5.43, on the 4-CPU VM, default layout, ten pairs a cell against the released 0.5.43 (`vm-3/`; the intervals use the 16-pair multiplier, so they are about 6% too narrow):
