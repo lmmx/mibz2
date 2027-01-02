@@ -17,11 +17,11 @@ The format keeps four invariants explicit:
 
 ## Generated evidence summary (no-JavaScript fallback)
 
-Generated deterministically from pinned versioned artifacts against **v0.5.42** (`22958c30`, inputs digest `af7ca3adaeb7`). **Status:** 17 of 17 registered cost-map prices (v0.5.35) are invalidated on `HEAD` and 0 could not be checked; the v0.5.24 ideal-parts oracle receipt is `stale`.
+Generated deterministically from pinned versioned artifacts against **v0.5.43** (`1a74368d`, inputs digest `d44246e04dbc`). **Status:** 17 of 17 registered cost-map prices (v0.5.35) are invalidated on `HEAD` and 0 could not be checked; the v0.5.24 ideal-parts oracle receipt is `stale`.
 
 ### Latest measured release: v0.5.42
 
-v0.5.42, the current release, is **not measured**.
+v0.5.43, the current release, is **not measured**.
 
 Measured 2026-12-31 on an i9-10900K, Wikidata. The same sampling of v0.5.33 agreed with the counters read inside that release.
 
@@ -40,7 +40,7 @@ Costs it does not price well:
 
 - Starting and ending a call: Fitted to two files as 4 to 6 ms a call. What it is made of is unknown.
 - A block the fast kernel refuses: Its extra processor time is 0.8 ms on one thread and 3.8 to 9.8 ms at ten, fitted to two files' 30 such blocks. They are rare: none in 9,849 full blocks sampled across a whole dump.
-- Threads slowing each other down: Taken as a straight line from one thread to ten, which is wrong. The in-memory reader takes 16% to 22% more processor time on ten cores than on five. About 85% of that appears on five cores too when a separate decode runs on the others, and none when they only spin, so the cost is in the shared cache or memory. Which of the two is not known.
+- Threads slowing each other down: Taken as a straight line from one thread to ten, which is wrong. The in-memory reader takes 16% to 22% more processor time on ten cores than on five. About 85% of that appears on five cores too when a separate decode runs on the others, and none when they only spin, so the cost is in the shared cache or memory. A test could not separate the two. Two decodes side by side move about five times the memory of two apart, and traffic costs little until memory is nearly full.
 - The calling thread of the in-memory reader: Everything waits for it. At ten threads a caller that hashes every byte spends 86 of 109 ms hashing, and the model has no price for what a caller does with the bytes.
 - Text from another source: Processor time carries over between files of one Wikidata dump, to within 1.6% on average at ten threads. A file from another dump missed by up to 8.8% in memory, and other text by far more.
 - Memory shared between a slow block and its neighbours: Not in the model.
@@ -51,7 +51,7 @@ No reviewed predictive account matches this checkout. Older measurements remain 
 
 ### A. Forecast accuracy (five matched historical i9 CPU-ratio cells)
 
-Archived worked example from `step5-comparison.tsv` (not a claim about v0.5.42): Old R4 MAE is **30.854 pp**; the frozen distillate projector MAE is **14.876 pp** (51.8% lower). Neither correctly predicted the CPU-cost increase on 0.5.1 lazy workers. Frozen before scoring, not blind: the releases had already been measured, their ratios were known in outline when the projector's prediction was committed, and R4 is a replay of known outcomes.
+Archived worked example from `step5-comparison.tsv` (not a claim about v0.5.43): Old R4 MAE is **30.854 pp**; the frozen distillate projector MAE is **14.876 pp** (51.8% lower). Neither correctly predicted the CPU-cost increase on 0.5.1 lazy workers. Frozen before scoring, not blind: the releases had already been measured, their ratios were known in outline when the projector's prediction was committed, and R4 is a replay of known outcomes.
 
 | Cell | Workers | Measured (95% CI) | Old R4 | Projector | Direction (Projector) |
 | --- | --- | ---: | ---: | ---: | --- |

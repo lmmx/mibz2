@@ -4,10 +4,10 @@
     "name": "mibz2",
     "repo": "https://github.com/lmmx/mibz2",
     "subject": "parallel bzip2 decoder",
-    "current_version": "0.5.42",
+    "current_version": "0.5.43",
     "current_ref": "HEAD",
-    "current_commit": "22958c30c9a55bc2fb4ea4101df083fc46e982e6",
-    "inputs_digest": "af7ca3adaeb74b576d73453939d1eb6d1181e7bb6ba942bee55511a1543eb8cb"
+    "current_commit": "1a74368d1a911bf30297deda44c8d954b39f0ea5",
+    "inputs_digest": "d44246e04dbc3b39a2b2d02099db9a19e970149cccfe65e4347549c25ef4e7ec"
   },
   "kpis": {
     "forecast_error_i9_cpu_ratio": {
@@ -35,10 +35,809 @@
     }
   },
   "releases": {
-    "current_version": "0.5.42",
+    "current_version": "0.5.43",
     "current_measured": false,
     "default": "0.5.42",
     "items": [
+      {
+        "version": "0.5.43",
+        "commit": "93c87c84ec47616de57c64871d386157f8a5eba7",
+        "status": "not_measured",
+        "source": "research/cost-map/calibrations/v0.5.43/",
+        "routes": {
+          "one": {
+            "label": "decode, 1 thread",
+            "counts_exact": true,
+            "stages": [
+              {
+                "id": "rank_front",
+                "label": "Move-to-front, zero runs and ranks",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": [
+                  2.869412487339783,
+                  2.869412487339783
+                ],
+                "l1_misses_per_kb": [
+                  10.945383188864545,
+                  10.945383188864545
+                ]
+              },
+              {
+                "id": "spelling",
+                "label": "Spelling the output",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": [
+                  1.8653953332499509,
+                  1.8653953332499509
+                ],
+                "l1_misses_per_kb": [
+                  31.973146081370377,
+                  31.973146081370377
+                ]
+              },
+              {
+                "id": "huffman_scan",
+                "label": "Huffman codes",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": [
+                  1.5766703384483245,
+                  1.5766703384483245
+                ],
+                "l1_misses_per_kb": [
+                  3.1671453468741633,
+                  3.1671453468741633
+                ]
+              },
+              {
+                "id": "induction",
+                "label": "Induction",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": [
+                  1.5739928731397084,
+                  1.5739928731397084
+                ],
+                "l1_misses_per_kb": [
+                  18.344474985612315,
+                  18.344474985612315
+                ]
+              },
+              {
+                "id": "chase_or_walk",
+                "label": "Following the text",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": [
+                  1.1795254020649557,
+                  1.1795254020649557
+                ],
+                "l1_misses_per_kb": [
+                  119.78064627083134,
+                  119.78064627083134
+                ]
+              },
+              {
+                "id": "libc",
+                "label": "C library, caller unknown",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": [
+                  0.9272499487792563,
+                  0.9272499487792563
+                ],
+                "l1_misses_per_kb": [
+                  21.026351353529492,
+                  21.026351353529492
+                ]
+              },
+              {
+                "id": "wiring",
+                "label": "Wiring the output edges",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": [
+                  0.7524096782436961,
+                  0.7524096782436961
+                ],
+                "l1_misses_per_kb": [
+                  18.211528042634733,
+                  18.211528042634733
+                ]
+              },
+              {
+                "id": "crc",
+                "label": "Checksum",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": [
+                  0.4847797233341642,
+                  0.4847797233341642
+                ],
+                "l1_misses_per_kb": [
+                  15.73219321168398,
+                  15.73219321168398
+                ]
+              },
+              {
+                "id": "rle1",
+                "label": "Expanding byte runs",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": [
+                  0.4549555642761536,
+                  0.4549555642761536
+                ],
+                "l1_misses_per_kb": [
+                  31.140948480563175,
+                  31.140948480563175
+                ]
+              },
+              {
+                "id": "mtf_rle2",
+                "label": "Move-to-front and zero runs",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": [
+                  0.05314872476323294,
+                  0.05314872476323294
+                ],
+                "l1_misses_per_kb": [
+                  0.14048627784782805,
+                  0.14048627784782805
+                ]
+              },
+              {
+                "id": "pass1",
+                "label": "First pass over the runs",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": [
+                  0.04929568592296404,
+                  0.04929568592296404
+                ],
+                "l1_misses_per_kb": [
+                  0.17456826792856217,
+                  0.17456826792856217
+                ]
+              },
+              {
+                "id": "other_overhead",
+                "label": "Everything else in the decoder",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": [
+                  0.003411761236503565,
+                  0.003411761236503565
+                ],
+                "l1_misses_per_kb": [
+                  0.04016686755981859,
+                  0.04016686755981859
+                ]
+              },
+              {
+                "id": "fallback_bwt",
+                "label": "Fallback inversion",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": [
+                  0.0011677814550063654,
+                  0.0011677814550063654
+                ],
+                "l1_misses_per_kb": [
+                  0.006180251734242538,
+                  0.006180251734242538
+                ]
+              },
+              {
+                "id": "joined_front",
+                "label": "Huffman codes and ranks in one loop",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": [
+                  9.537425515806385e-09,
+                  9.537425515806385e-09
+                ],
+                "l1_misses_per_kb": [
+                  0.0,
+                  0.0
+                ]
+              }
+            ]
+          },
+          "whole": {
+            "label": "decode_parallel, 10 threads",
+            "counts_exact": false,
+            "stages": [
+              {
+                "id": "spelling",
+                "label": "Spelling the output",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": [
+                  1.874227571060544,
+                  1.874690818123985
+                ],
+                "l1_misses_per_kb": [
+                  34.79991978643644,
+                  34.83750201168148
+                ]
+              },
+              {
+                "id": "joined_front",
+                "label": "Huffman codes and ranks in one loop",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": [
+                  1.7570389013847179,
+                  1.7570389013847179
+                ],
+                "l1_misses_per_kb": [
+                  20.542284090187497,
+                  20.54360502362144
+                ]
+              },
+              {
+                "id": "induction",
+                "label": "Induction",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": [
+                  1.4478748317431234,
+                  1.447875313383112
+                ],
+                "l1_misses_per_kb": [
+                  15.525536275607486,
+                  15.53999024397669
+                ]
+              },
+              {
+                "id": "chase_or_walk",
+                "label": "Following the text",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": [
+                  1.1637145870860321,
+                  1.1638657218994684
+                ],
+                "l1_misses_per_kb": [
+                  118.62448616881598,
+                  118.63505840500025
+                ]
+              },
+              {
+                "id": "wiring",
+                "label": "Wiring the output edges",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": [
+                  0.8597284811312241,
+                  0.8597287147981493
+                ],
+                "l1_misses_per_kb": [
+                  19.07041612874792,
+                  19.072008878809058
+                ]
+              },
+              {
+                "id": "rank_front",
+                "label": "Move-to-front, zero runs and ranks",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": [
+                  0.503674970337176,
+                  0.503674970337176
+                ],
+                "l1_misses_per_kb": [
+                  10.337181563721572,
+                  10.347639350799653
+                ]
+              },
+              {
+                "id": "crc",
+                "label": "Checksum",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": [
+                  0.500090390950326,
+                  0.5001087409570185
+                ],
+                "l1_misses_per_kb": [
+                  10.788688056352603,
+                  10.815388079084103
+                ]
+              },
+              {
+                "id": "libc",
+                "label": "C library, caller unknown",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": [
+                  0.14046945382921816,
+                  0.14153176089544522
+                ],
+                "l1_misses_per_kb": [
+                  4.9917979094306615,
+                  5.041931386654498
+                ]
+              },
+              {
+                "id": "huffman_scan",
+                "label": "Huffman codes",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": [
+                  0.1011971300208036,
+                  0.10119732553802668
+                ],
+                "l1_misses_per_kb": [
+                  1.3453158622703434,
+                  1.3464412784812085
+                ]
+              },
+              {
+                "id": "pass1",
+                "label": "First pass over the runs",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": [
+                  0.05956761719001922,
+                  0.05956813221099708
+                ],
+                "l1_misses_per_kb": [
+                  0.2037527900069297,
+                  0.20427734841029904
+                ]
+              },
+              {
+                "id": "rle1",
+                "label": "Expanding byte runs",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": [
+                  0.05316480963136534,
+                  0.053165028992152204
+                ],
+                "l1_misses_per_kb": [
+                  0.8379343622549594,
+                  0.838497070360392
+                ]
+              },
+              {
+                "id": "magic_scan",
+                "label": "Finding blocks",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": [
+                  0.04438844205944376,
+                  0.04438844205944376
+                ],
+                "l1_misses_per_kb": [
+                  0.8919638778020026,
+                  0.8919686465147605
+                ]
+              },
+              {
+                "id": "mtf_rle2",
+                "label": "Move-to-front and zero runs",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": [
+                  0.029622385283798208,
+                  0.02962362991782802
+                ],
+                "l1_misses_per_kb": [
+                  0.11061506113232245,
+                  0.11127314349291309
+                ]
+              },
+              {
+                "id": "other_overhead",
+                "label": "Everything else in the decoder",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": [
+                  0.016656226682782882,
+                  0.016692235232817806
+                ],
+                "l1_misses_per_kb": [
+                  0.2645300341064059,
+                  0.2670526831553367
+                ]
+              },
+              {
+                "id": "fallback_bwt",
+                "label": "Fallback inversion",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": [
+                  0.001081887400811013,
+                  0.001081944625364108
+                ],
+                "l1_misses_per_kb": [
+                  0.0010538855194966055,
+                  0.001063422945012412
+                ]
+              }
+            ]
+          },
+          "stream": {
+            "label": "BzReader::parallel, 10 threads",
+            "counts_exact": false,
+            "stages": [
+              {
+                "id": "rank_front",
+                "label": "Move-to-front, zero runs and ranks",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": [
+                  2.869415739601884,
+                  2.869415858819703
+                ],
+                "l1_misses_per_kb": [
+                  10.986961595400702,
+                  10.989326876928622
+                ]
+              },
+              {
+                "id": "spelling",
+                "label": "Spelling the output",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": [
+                  1.8734165417756692,
+                  1.8734165417756692
+                ],
+                "l1_misses_per_kb": [
+                  34.10398338397356,
+                  34.20780779813863
+                ]
+              },
+              {
+                "id": "huffman_scan",
+                "label": "Huffman codes",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": [
+                  1.5766921314656281,
+                  1.5766921886901812
+                ],
+                "l1_misses_per_kb": [
+                  3.266420409068192,
+                  3.2748228809476174
+                ]
+              },
+              {
+                "id": "induction",
+                "label": "Induction",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": [
+                  1.573997947050083,
+                  1.573997947050083
+                ],
+                "l1_misses_per_kb": [
+                  18.361065337297063,
+                  18.363917027526288
+                ]
+              },
+              {
+                "id": "chase_or_walk",
+                "label": "Following the text",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": [
+                  1.1845724312055483,
+                  1.1845724312055483
+                ],
+                "l1_misses_per_kb": [
+                  119.11384193460648,
+                  119.34608301462913
+                ]
+              },
+              {
+                "id": "crc",
+                "label": "Checksum",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": [
+                  0.7697805346829528,
+                  0.7697805346829528
+                ],
+                "l1_misses_per_kb": [
+                  4.74222255853304,
+                  4.75689111897635
+                ]
+              },
+              {
+                "id": "wiring",
+                "label": "Wiring the output edges",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": [
+                  0.7524097450056747,
+                  0.752410488924865
+                ],
+                "l1_misses_per_kb": [
+                  18.22445602292141,
+                  18.253049224617797
+                ]
+              },
+              {
+                "id": "libc",
+                "label": "C library, caller unknown",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": [
+                  0.24048488252247507,
+                  0.24878837023118472
+                ],
+                "l1_misses_per_kb": [
+                  12.006870036497247,
+                  12.221915138314893
+                ]
+              },
+              {
+                "id": "rle1",
+                "label": "Expanding byte runs",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": [
+                  0.0687961302620814,
+                  0.0687961302620814
+                ],
+                "l1_misses_per_kb": [
+                  0.17401986596140329,
+                  0.17736273360469343
+                ]
+              },
+              {
+                "id": "mtf_rle2",
+                "label": "Move-to-front and zero runs",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": [
+                  0.0531554915666364,
+                  0.05315555832861501
+                ],
+                "l1_misses_per_kb": [
+                  0.14887444358897978,
+                  0.1511681944255312
+                ]
+              },
+              {
+                "id": "pass1",
+                "label": "First pass over the runs",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": [
+                  0.050226014094903376,
+                  0.050228174321782705
+                ],
+                "l1_misses_per_kb": [
+                  0.1695468133944901,
+                  0.17052916822261815
+                ]
+              },
+              {
+                "id": "other_overhead",
+                "label": "Everything else in the decoder",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": [
+                  0.005656623229860977,
+                  0.005663633237615095
+                ],
+                "l1_misses_per_kb": [
+                  0.16800175046092947,
+                  0.17018582090404913
+                ]
+              },
+              {
+                "id": "fallback_bwt",
+                "label": "Fallback inversion",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": [
+                  0.0011034086014874301,
+                  0.001103465826040525
+                ],
+                "l1_misses_per_kb": [
+                  0.004573195534829161,
+                  0.004907005427882385
+                ]
+              },
+              {
+                "id": "magic_scan",
+                "label": "Finding blocks",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": [
+                  1.5259880825290217e-07,
+                  1.5259880825290217e-07
+                ],
+                "l1_misses_per_kb": [
+                  0.0,
+                  0.0
+                ]
+              },
+              {
+                "id": "joined_front",
+                "label": "Huffman codes and ranks in one loop",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": [
+                  9.537425515806385e-09,
+                  9.537425515806385e-09
+                ],
+                "l1_misses_per_kb": [
+                  0.0,
+                  0.0
+                ]
+              }
+            ]
+          },
+          "memory": {
+            "label": "BzReader::parallel_in_memory, 10 threads",
+            "counts_exact": false,
+            "stages": [
+              {
+                "id": "rank_front",
+                "label": "Move-to-front, zero runs and ranks",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": [
+                  2.8724254172847794,
+                  2.872425536502598
+                ],
+                "l1_misses_per_kb": [
+                  11.019565284526486,
+                  11.025273433697697
+                ]
+              },
+              {
+                "id": "spelling",
+                "label": "Spelling the output",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": [
+                  1.8734165417756692,
+                  1.8734165417756692
+                ],
+                "l1_misses_per_kb": [
+                  34.11200435883236,
+                  34.1739976246851
+                ]
+              },
+              {
+                "id": "huffman_scan",
+                "label": "Huffman codes",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": [
+                  1.5764748593749527,
+                  1.5764748593749527
+                ],
+                "l1_misses_per_kb": [
+                  3.1848229650677102,
+                  3.1887571530929804
+                ]
+              },
+              {
+                "id": "induction",
+                "label": "Induction",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": [
+                  1.5740018383196934,
+                  1.5740019527687996
+                ],
+                "l1_misses_per_kb": [
+                  18.35233382423734,
+                  18.353669063809555
+                ]
+              },
+              {
+                "id": "chase_or_walk",
+                "label": "Following the text",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": [
+                  1.1845744817520343,
+                  1.1845744817520343
+                ],
+                "l1_misses_per_kb": [
+                  119.78927287221038,
+                  119.81232482968208
+                ]
+              },
+              {
+                "id": "crc",
+                "label": "Checksum",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": [
+                  0.7697805346829528,
+                  0.7697805346829528
+                ],
+                "l1_misses_per_kb": [
+                  4.689132479399304,
+                  4.707077145507293
+                ]
+              },
+              {
+                "id": "wiring",
+                "label": "Wiring the output edges",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": [
+                  0.7524097116246854,
+                  0.7524102028020995
+                ],
+                "l1_misses_per_kb": [
+                  18.22108931171433,
+                  18.22486613221859
+                ]
+              },
+              {
+                "id": "libc",
+                "label": "C library, caller unknown",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": [
+                  0.2797050032323289,
+                  0.28805188622713546
+                ],
+                "l1_misses_per_kb": [
+                  10.656661474937296,
+                  10.779856400324967
+                ]
+              },
+              {
+                "id": "rle1",
+                "label": "Expanding byte runs",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": [
+                  0.06879699339909058,
+                  0.06879705062364368
+                ],
+                "l1_misses_per_kb": [
+                  0.17878381000654858,
+                  0.18277045387215565
+                ]
+              },
+              {
+                "id": "mtf_rle2",
+                "label": "Move-to-front and zero runs",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": [
+                  0.053161347545903105,
+                  0.05316185302945544
+                ],
+                "l1_misses_per_kb": [
+                  0.1429612397691798,
+                  0.14556495693499494
+                ]
+              },
+              {
+                "id": "pass1",
+                "label": "First pass over the runs",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": [
+                  0.05109506430790365,
+                  0.05109785400486702
+                ],
+                "l1_misses_per_kb": [
+                  0.17515958831054215,
+                  0.17545047978877426
+                ]
+              },
+              {
+                "id": "magic_scan",
+                "label": "Finding blocks",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": [
+                  0.04438729756838186,
+                  0.04439416451475324
+                ],
+                "l1_misses_per_kb": [
+                  0.8934087977676473,
+                  0.893671076969332
+                ]
+              },
+              {
+                "id": "other_overhead",
+                "label": "Everything else in the decoder",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": [
+                  0.005525121206849039,
+                  0.005585187912747588
+                ],
+                "l1_misses_per_kb": [
+                  0.1601238369848734,
+                  0.16560785665646208
+                ]
+              },
+              {
+                "id": "fallback_bwt",
+                "label": "Fallback inversion",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": [
+                  0.0011043718814645266,
+                  0.0011043957250283162
+                ],
+                "l1_misses_per_kb": [
+                  0.0033142553667427186,
+                  0.003338098930532235
+                ]
+              },
+              {
+                "id": "joined_front",
+                "label": "Huffman codes and ranks in one loop",
+                "work_source": "Callgrind x1, simulated caches",
+                "instructions_per_byte": [
+                  9.537425515806385e-09,
+                  9.537425515806385e-09
+                ],
+                "l1_misses_per_kb": [
+                  0.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        }
+      },
       {
         "version": "0.5.42",
         "commit": "139e39d32f452fc86df4fcc0b93f2b9b2301da32",
@@ -3383,7 +4182,7 @@
             },
             {
               "cost": "Threads slowing each other down",
-              "state": "Taken as a straight line from one thread to ten, which is wrong. The in-memory reader takes 16% to 22% more processor time on ten cores than on five. About 85% of that appears on five cores too when a separate decode runs on the others, and none when they only spin, so the cost is in the shared cache or memory. Which of the two is not known."
+              "state": "Taken as a straight line from one thread to ten, which is wrong. The in-memory reader takes 16% to 22% more processor time on ten cores than on five. About 85% of that appears on five cores too when a separate decode runs on the others, and none when they only spin, so the cost is in the shared cache or memory. A test could not separate the two. Two decodes side by side move about five times the memory of two apart, and traffic costs little until memory is nearly full."
             },
             {
               "cost": "The calling thread of the in-memory reader",
@@ -9277,9 +10076,9 @@
   },
   "provenance": {
     "target_ref": "HEAD",
-    "target_version": "0.5.42",
-    "target_commit": "22958c30c9a55bc2fb4ea4101df083fc46e982e6",
-    "target_fingerprint": "381a4f61e0bb6fa95595e4b3133b07b15b16e1c914cb76b477af7450967d870a",
+    "target_version": "0.5.43",
+    "target_commit": "1a74368d1a911bf30297deda44c8d954b39f0ea5",
+    "target_fingerprint": "c48295d85a08bacaee3d75f58174d2e810ac171821f88e400d81a4c8ee0a10a9",
     "cost_map_profile_release": "0.5.35",
     "predictive_account": {
       "status": "unavailable",
@@ -9690,15 +10489,15 @@
     "missing_coverage": [
       {
         "id": "current_release_unpriced",
-        "scope": "v0.5.42 (22958c30)",
-        "missing_item": "Marginal operation prices for v0.5.42",
+        "scope": "v0.5.43 (1a74368d)",
+        "missing_item": "Marginal operation prices for v0.5.43",
         "status": "unpriced",
         "reason": "Legacy cost-map register is v0.5.35 (de62367f); 17 of 17 registered prices are INVALIDATED against HEAD and 0 could not be checked.",
         "source": "research/cost-map/price-provenance.json"
       },
       {
         "id": "oracle_matrix_stale",
-        "scope": "v0.5.42 ideal-parts oracle matrix",
+        "scope": "v0.5.43 ideal-parts oracle matrix",
         "missing_item": "Current-baseline ideal-parts oracle screen",
         "status": "unmeasured",
         "reason": "Latest validated receipt is v0.5.24 (ebaec663); status is 'stale' (performance inputs changed since the matrix).",
@@ -9740,11 +10539,11 @@
     "historical_snapshots": [
       {
         "id": "head_current",
-        "label": "v0.5.42 (HEAD)",
-        "date": "2027-01-01",
-        "commit": "22958c30",
+        "label": "v0.5.43 (HEAD)",
+        "date": "2027-01-02",
+        "commit": "1a74368d",
         "status": "unpriced",
-        "scope": "Legacy price register against v0.5.42",
+        "scope": "Legacy price register against v0.5.43",
         "summary": "17/17 registered prices invalidated, 0 unverifiable; oracle receipt stale. Rebuilding documentation does not recalibrate prices.",
         "artifacts": [
           "Cargo.toml",
@@ -9834,7 +10633,7 @@
         ]
       }
     ],
-    "rebuild_notice": "Documentation rebuilds reflect archived receipts against v0.5.42 (22958c30); rebuilding the site never recalibrates prices or clears invalidated provenance."
+    "rebuild_notice": "Documentation rebuilds reflect archived receipts against v0.5.43 (1a74368d); rebuilding the site never recalibrates prices or clears invalidated provenance."
   },
   "source_lineage": [
     {
@@ -9931,7 +10730,7 @@
       ],
       "live_state": "stale",
       "live_reason": "performance inputs changed since the matrix",
-      "current_fingerprint": "381a4f61e0bb6fa95595e4b3133b07b15b16e1c914cb76b477af7450967d870a",
+      "current_fingerprint": "c48295d85a08bacaee3d75f58174d2e810ac171821f88e400d81a4c8ee0a10a9",
       "rounds": 12,
       "cell_label": "wikidata x4 (sha256 0b820d14), i9-10900K, shipped BzReader::parallel plan on the 0.5.24 default (guarded A6a V2 output stage): 10T requested unpinned -> 8 lazy workers / 32 slots; OpenCells route 932 of 1724 blocks (4-lane walk)",
       "attestations": {
