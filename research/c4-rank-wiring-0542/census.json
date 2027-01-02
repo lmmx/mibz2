@@ -1,0 +1,227 @@
+{
+  "schema": "mibz2-c4-rank-wiring-census-v1",
+  "baseline_tag": "v0.5.42",
+  "baseline_commit": "139e39d32f452fc86df4fcc0b93f2b9b2301da32",
+  "stop_evidence_ref": "research/c4-rank-wiring-0542@7e4bb089d541ece62638f52d36c8358015aa152a",
+  "epistemic_scope": "Exact counter census of shipped v0.5.42 C4 fresh whole-output rank construction and wiring plus controlled ablations of four specific transformations (A, A1, C, A0+B+C2). The failed transformations do not prove larger safe algorithmic gains impossible.",
+  "physical_i9_10900k_wikidata_x4_10t": {
+    "source": "research/cost-map/calibrations/v0.5.42/{calibration,ledger}.json",
+    "wall_ms": 103.97,
+    "total_core_ms": 1002.01,
+    "user_core_ms": 776.08,
+    "kernel_core_ms": 225.93,
+    "rank_and_wiring_user_core_ms": 254.11,
+    "rank_and_wiring_share_of_total_cpu": 0.2536,
+    "rank_and_wiring_share_of_user_cpu": 0.3274,
+    "rank_and_wiring_share_of_branch_misses": 0.48,
+    "sub_stages": {
+      "induction_total_user_ms": 118.11,
+      "induction_elim_bm8_avx2_and_put_cold_est_ms": 88.0,
+      "induction_seal_and_assign_bottom_est_ms": 27.0,
+      "induction_project_gather_and_inverse_est_ms": 3.0,
+      "wiring_total_user_ms": 97.29,
+      "wiring_project_gaps_est_ms": 52.0,
+      "wiring_wire_fwd_edges_and_slow_est_ms": 45.0,
+      "rank_front_joined_dense_user_ms": 33.15,
+      "pass1_seat_strips_user_ms": 5.56,
+      "pass1_kernel_ms": 7.80
+    }
+  },
+  "wikidata_x1_open_block_census": {
+    "corpus": "wikidata.bz2",
+    "decoded_bytes": 209700196,
+    "total_blocks": 431,
+    "c4_open_blocks": 232,
+    "open_total_rows_n": 208800000,
+    "open_retained_rows_m": 26374974,
+    "thick_strips_ns": 754453,
+    "mean_strips_per_block": 3252,
+    "mean_strip_width_rows": 241.8,
+    "mean_domain_gap_width_rows": 35.0,
+    "project_gaps": {
+      "g_only_fragments": 213608,
+      "i_only_fragments": 243402,
+      "common_fragments": 382530,
+      "common_merged_fragments": 215703,
+      "removed_mass_rows": 18063135,
+      "removed_mass_fraction_of_m": 0.68486,
+      "active_gap_mass_rows": 8311839,
+      "pos_ok_blocks": 231,
+      "pos_hits": 959,
+      "pos_queries": 15040
+    },
+    "arena_nodes": {
+      "initial_nodes": 1378290,
+      "initial_nodes_per_block": 5941,
+      "final_surviving_nodes": 600399,
+      "final_nodes_per_block": 2588
+    },
+    "elimination": {
+      "elim_steps": 2286440,
+      "elim_self": 0,
+      "elim_wx0": 344562,
+      "elim_wx0_fraction": 0.1507,
+      "elim_wy0": 294132,
+      "elim_wy0_fraction": 0.1286,
+      "elim_put_fast": 1478409,
+      "elim_put_cold": 169337,
+      "tape_bytes_total": 32970000,
+      "tape_kib_mean_per_block": 139,
+      "tape_kib_max_per_block": 306,
+      "tape_overlay_limit_kib": 512
+    },
+    "seal": {
+      "bands_total": 613942,
+      "bands_literal": 245075,
+      "bands_short_lt_16b": 262001,
+      "bands_long_ge_16b": 106866,
+      "bands_long_duplicates_copied_then_truncated_in_v0542": 42550,
+      "bands_long_duplicate_fraction": 0.3982,
+      "spelling_bytes_total": 6850000,
+      "inline_words_total": 326317
+    },
+    "wiring": {
+      "wire_fast_rows": 16851166,
+      "wire_fast_fraction": 0.6389,
+      "wire_slow_rows": 9517226,
+      "wire_slow_fraction": 0.3608,
+      "wire_span_gt_1008_bands": 2313,
+      "wire_span_gt_1008_rows": 3966903,
+      "wire_span_gt_1008_fraction": 0.1504
+    }
+  },
+  "distinct_40blk_wiring_census": {
+    "corpus": "distinct-40blk.bz2",
+    "wire_total_rows": 4540000,
+    "wire_slow_rows": 2000000,
+    "wire_slow_fraction": 0.4405
+  },
+  "callgrind_l2_256k_2t": {
+    "wiki_w00_22_open_blocks": {
+      "v0_5_42_base": {
+        "proj_seal_ind": {"Ir": 20157072, "Bcm": 131826, "L2m": 94258},
+        "elim_bm8_avx2": {"Ir": 18980417, "Bcm": 160410, "L2m": 20278},
+        "put_cold_bm8": {"Ir": 1998058, "Bcm": 13235, "L2m": 30952},
+        "project_gather_inverse": {"Ir": 788783, "Bcm": 18547, "L2m": 248},
+        "wire_all": {"Ir": 5281340, "Bcm": 69112, "L2m": 190041},
+        "rank_wire_subtotal": {"Ir": 47205670, "Bcm": 393130, "L2m": 335777}
+      },
+      "a0_b_c2": {
+        "proj_seal_ind": {"Ir": 20419359, "Bcm": 125287, "L2m": 84575},
+        "elim_bm8_avx2": {"Ir": 18980417, "Bcm": 160238, "L2m": 20105},
+        "put_cold_bm8": {"Ir": 1998058, "Bcm": 13344, "L2m": 30883},
+        "project_gather_inverse": {"Ir": 802772, "Bcm": 19504, "L2m": 357},
+        "wire_all": {"Ir": 5243432, "Bcm": 68832, "L2m": 189624},
+        "rank_wire_subtotal": {"Ir": 47444038, "Bcm": 387205, "L2m": 325544}
+      },
+      "no_common_ablation_total_delta_vs_default": {
+        "dIr": 4280000,
+        "dBcm": 29600,
+        "dL2m": 20400
+      },
+      "elim_bm8_avx2_bcm_breakdown_base": {
+        "aw_lt_bw": 37104,
+        "aw_gt_bw": 54521,
+        "wx_eq_0": 27926,
+        "wy_eq_0": 30395,
+        "fast_tape_guard": 9502
+      }
+    },
+    "distinct_40blk": {
+      "v0_5_42_base": {
+        "proj_seal_ind": {"Ir": 22023669, "Bcm": 128176, "L2m": 98272},
+        "elim_bm8_avx2": {"Ir": 20280787, "Bcm": 187616, "L2m": 21111},
+        "put_cold_bm8": {"Ir": 1535665, "Bcm": 9910, "L2m": 22707},
+        "project_gather_inverse": {"Ir": 674375, "Bcm": 17349, "L2m": 195},
+        "wire_all": {"Ir": 9986284, "Bcm": 119950, "L2m": 423724},
+        "rank_wire_subtotal": {"Ir": 54500780, "Bcm": 463001, "L2m": 566009}
+      },
+      "a0_b_c2": {
+        "proj_seal_ind": {"Ir": 21867398, "Bcm": 121920, "L2m": 91157},
+        "elim_bm8_avx2": {"Ir": 20280787, "Bcm": 187267, "L2m": 21032},
+        "put_cold_bm8": {"Ir": 1535665, "Bcm": 10006, "L2m": 22703},
+        "project_gather_inverse": {"Ir": 678097, "Bcm": 17909, "L2m": 228},
+        "wire_all": {"Ir": 9813688, "Bcm": 119502, "L2m": 423667},
+        "rank_wire_subtotal": {"Ir": 54175635, "Bcm": 456604, "L2m": 558787}
+      }
+    }
+  },
+  "storage_lifetimes_per_open_block": [
+    {
+      "buffer": "strips_raw",
+      "typical_kib": 39,
+      "layout": "3 * ns u32s: [from, thin_before, (w << 8) | c]",
+      "live_from": "rank_front (joined::dense::strips)",
+      "live_until": "end of project_gaps + Project::gather",
+      "aliasing_and_notes": "Borrowed slice; sequential scan in Pass 1 and random read in Project::{gather,inverse} (~65 queries/blk)."
+    },
+    {
+      "buffer": "image",
+      "typical_kib_v0542": 52,
+      "typical_kib_a0": 26,
+      "layout_v0542": "4 * ns u32s in hdr[0..4*ns]",
+      "layout_a0": "2 * ns u32s in hdr[0..2*ns]: [rank, id|(w<<16)] -> [y_F, id|(w<<16)]",
+      "live_from": "project_gaps Pass 1 (256-way scatter)",
+      "live_until": "end of Project::gather (dead before elimination)",
+      "aliasing_and_notes": "Halving to 8B keeps 256-way scatter inside 32 KiB L1d (-50% image L2mw)."
+    },
+    {
+      "buffer": "pairs",
+      "typical_kib": 26,
+      "layout_v0542": "2 * (ns+1) u32s at arena[10*(ns+1)..12*(ns+1)] (cold tail)",
+      "layout_a0": "2 * (ns+1) u32s in hdr[2*ns..4*ns+2]",
+      "live_from": "project_gaps Pass 1",
+      "live_until": "end of project_gaps Pass 2",
+      "aliasing_and_notes": "Non-empty domain gaps; dead before Project::gather."
+    },
+    {
+      "buffer": "arena",
+      "typical_kib": 140,
+      "layout": "4 * slots u32s in edges[hdr_words .. hdr_words + 4*most]",
+      "live_from": "project_gaps Pass 1",
+      "live_until": "end of seal (overwritten by edges[0..m] during wire_fwd_edges)",
+      "aliasing_and_notes": "Aliasing with edges[0..m] is why bands is materialized instead of keeping a separate arena (separate arena regressed +1.75%/+2.09% in atlas-fused-seal-wire)."
+    },
+    {
+      "buffer": "tape (syms.bytes overlay)",
+      "typical_kib_mean": 139,
+      "typical_kib_max": 306,
+      "layout": "512 KiB flat append-only byte slice",
+      "live_from": "eliminate_narrow_bm8_avx2",
+      "live_until": "end of seal",
+      "aliasing_and_notes": "Holds concatenated run-compressed thick-strip words; mostly L2-resident except long words (>32 B)."
+    },
+    {
+      "buffer": "bands",
+      "typical_kib": 32,
+      "layout": "Vec<Band> (12 B/band; ~2,646 bands/blk)",
+      "live_from": "seal (F-order append)",
+      "live_until": "end of wire_fwd_edges (F-order sequential read)",
+      "aliasing_and_notes": "L2-resident bridge between arena-in-edges and wired edges[0..m]."
+    },
+    {
+      "buffer": "inline16 + lens + spelling",
+      "typical_kib": 52,
+      "layout": "inline16 (~22 KiB), lens (~1.4 KiB), spelling (~29.5 KiB)",
+      "live_from": "seal",
+      "live_until": "end of walk/spelling",
+      "aliasing_and_notes": "First 256 literal slots in inline16/lens are static across blocks."
+    },
+    {
+      "buffer": "OutQ16 (in out buffer)",
+      "typical_kib": 225,
+      "layout": "m * 2 B in 1008-rank / 2048-B chunks linked by Spill::next",
+      "live_from": "rank_front (F-order per-byte chunk append)",
+      "live_until": "end of wire_fwd_edges (overwritten by walk output bytes)",
+      "aliasing_and_notes": "Sequential per-byte read in wire_fwd_edges (~78k unique 64B cache lines across 22 w00 blocks)."
+    },
+    {
+      "buffer": "edges",
+      "typical_kib": 450,
+      "layout": "m * 4 B: (code << bits) | next_rank",
+      "live_from": "wire_fwd_edges (random L-order dst writes per F-order band)",
+      "live_until": "end of walk (random cycle chase)",
+      "aliasing_and_notes": "~156k unique 64B cache lines across 22 w00 blocks; compulsory RFO footprint exceeds 256 KiB L2."
+    }
+  ]
+}

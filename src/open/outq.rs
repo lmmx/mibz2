@@ -1027,7 +1027,9 @@ fn wire_xor_slow<'a, 'e, const C: usize, const STRIDE: usize>(
     (st, ep_off, ep)
 }
 
-#[cold]
+/// Forward wiring across chunk/epoch boundaries (`36–44%` of wired rows on Wikidata/distinct).
+/// Kept `#[inline(never)]` (not `#[cold]`) so the fast band loop keeps minimal register pressure
+/// while multi-chunk spans are compiled at full optimization rather than `-Oz` cold codegen.
 #[inline(never)]
 fn wire_fwd_slow<'a, const C: usize, const STRIDE: usize, Q: Chunks + ?Sized>(
     out: &'a Q,
@@ -1038,19 +1040,37 @@ fn wire_fwd_slow<'a, const C: usize, const STRIDE: usize, Q: Chunks + ?Sized>(
     mut dst: &mut [u32],
     pack: u32,
 ) -> CursorState<'a> {
+    let bytes = 2 * STRIDE;
     while !dst.is_empty() {
         if st.cur.is_empty() {
-            st = cursor_refill::<C, STRIDE, _>(
-                out,
-                spill,
-                in_out,
-                a,
-                st.id,
-                st.at_end,
-                st.read_end,
-                st.epoch,
-                st.cut,
-            );
+            let mut epoch = st.epoch;
+            let mut cut = st.cut;
+            let read = st.read_end;
+            while read == cut {
+                epoch += 1;
+                cut = spill.cuts.get(epoch as usize).map_or(u32::MAX, |c| c[a]);
+            }
+            let mut id = st.id;
+            let mut at = st.at_end;
+            if at == C {
+                id = spill.next[id as usize];
+                at = 0;
+            }
+            let take_chunk = (C - at).min((cut - read) as usize);
+            let chunk: &'a [u8] = if id < in_out {
+                out.part(id, bytes, 2 * at, 2 * take_chunk)
+            } else {
+                let base = (id - in_out) as usize * bytes + 2 * at;
+                &spill.ovf[base..base + 2 * take_chunk]
+            };
+            st = CursorState {
+                cur: chunk,
+                id,
+                at_end: at + take_chunk,
+                read_end: read + take_chunk as u32,
+                epoch,
+                cut,
+            };
         }
         let take = dst.len().min(st.cur.len() / 2);
         let (src, rest) = st.cur.split_at(take * 2);
