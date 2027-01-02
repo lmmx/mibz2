@@ -72,14 +72,62 @@ const POOLED_FROM: usize = 64 << 10;
 /// Maximum capacity retained in the recycled output pool (prevents 46 MiB run bombs staying resident).
 const MAX_POOLED_CAP: usize = 4 << 20;
 /// Maximum total capacity bytes retained in `free_out`.
-const MAX_FREE_OUT_BYTES: usize = 16 << 20;
+const MAX_FREE_OUT_BYTES: usize = 20 << 20;
 /// Maximum recycled compressed input buffers.
 const MAX_FREE_IN: usize = 6;
+/// Maximum total capacity bytes retained in the recycled input-slab pool.
+const MAX_FREE_IN_BYTES: usize = 28 << 20;
+/// Maximum capacity retained per recycled input slab (accommodates carry + one 2 MiB grow step).
+const MAX_SLAB_CAP: usize = MAX_STEADY_CHUNK + (4 << 20);
 /// Coalesce consecutive tiny ready blocks in `Read::read` up to this threshold (`64 KiB`).
 const COALESCE_MIN: usize = 64 << 10;
 /// Minimum compressed span in bits to attempt `joined::Front`.
 #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
 const FRONT_MIN_BITS: u64 = 4096;
+
+/// Leaf-mutex pool of reusable compressed input slabs. Never locks `State`, so `Drop for Segment`
+/// deterministically returns a slab from whichever thread drops the final `Arc<Segment>`.
+struct SlabPool {
+    free: Mutex<Vec<Vec<u8>>>,
+    max_count: usize,
+    max_bytes: usize,
+}
+
+impl SlabPool {
+    fn new(max_count: usize, max_bytes: usize) -> Self {
+        Self {
+            free: Mutex::new(Vec::with_capacity(max_count)),
+            max_count,
+            max_bytes,
+        }
+    }
+
+    fn take(&self, target_len: usize) -> Vec<u8> {
+        let popped = self.free.lock().unwrap_or_else(|e| e.into_inner()).pop();
+        match popped {
+            Some(mut v) => {
+                if v.capacity() < target_len {
+                    v.reserve_exact(target_len - v.len());
+                }
+                v.resize(target_len, 0);
+                v
+            }
+            None => vec![0u8; target_len],
+        }
+    }
+
+    fn put(&self, bytes: Vec<u8>) {
+        let cap = bytes.capacity();
+        if !(FIRST_CHUNK..=MAX_SLAB_CAP).contains(&cap) {
+            return;
+        }
+        let mut f = self.free.lock().unwrap_or_else(|e| e.into_inner());
+        let cur_bytes: usize = f.iter().map(Vec::capacity).sum();
+        if f.len() < self.max_count && cur_bytes.saturating_add(cap) <= self.max_bytes {
+            f.push(bytes);
+        }
+    }
+}
 
 struct Segment {
     /// Absolute byte offset of `bytes[0]` in the input stream.
@@ -87,6 +135,15 @@ struct Segment {
     bytes: Vec<u8>,
     len: usize,
     last: bool,
+    pool: Option<Arc<SlabPool>>,
+}
+
+impl Drop for Segment {
+    fn drop(&mut self) {
+        if let Some(pool) = self.pool.take() {
+            pool.put(mem::take(&mut self.bytes));
+        }
+    }
 }
 
 impl Segment {
@@ -108,7 +165,7 @@ struct Done {
 
 enum Slot {
     Open,
-    Claimed,
+    Claimed(usize),
     Ready(Option<Done>),
 }
 
@@ -232,9 +289,10 @@ struct State {
     /// Set immediately if `R::read` panicked (cancels decode immediately per `reader_panic` contract)
     source_panicked: bool,
     ready_bytes: usize,
+    in_flight_bytes: usize,
+    est_block_bytes: usize,
     free_out: Vec<Vec<u8>>,
     free_out_bytes: usize,
-    free_in: Vec<Vec<u8>>,
     caller_waits: bool,
     workers_waiting: usize,
     /// Whether workers have been spawned for the current stream
@@ -244,7 +302,7 @@ struct State {
 struct Shared {
     max_workers: usize,
     window: usize,
-    floor: usize,
+    min_active: usize,
     ready_byte_cap: usize,
     free_out_cap: usize,
     free_out_bytes_cap: usize,
@@ -253,6 +311,7 @@ struct Shared {
     pulling: AtomicBool,
     puller_tid: Mutex<Option<ThreadId>>,
     source: Mutex<SourceSlot>,
+    slab_pool: Arc<SlabPool>,
     shelf: Shelf,
     state: Mutex<State>,
     caller_cv: Condvar,
@@ -283,14 +342,15 @@ impl Shared {
     fn new(r: Box<dyn Read + Send>, max_workers: usize, k: Kernels) -> Self {
         let total_cores = max_workers + 1;
         let window = (WINDOW_PER_CORE * total_cores).max(16);
-        let floor = (total_cores + 2).min(window);
-        let ready_byte_cap = READY_BYTE_CAP;
-        let free_out_cap = total_cores + 2;
-        let free_out_bytes_cap = MAX_FREE_OUT_BYTES;
+        let min_active = total_cores.min(window);
+        let ready_byte_cap = READY_BYTE_CAP.max(total_cores << 20);
+        let free_out_cap = total_cores + 6;
+        let free_out_bytes_cap = (ready_byte_cap + (8 << 20)).max(MAX_FREE_OUT_BYTES);
+        let slab_pool = Arc::new(SlabPool::new(MAX_FREE_IN, MAX_FREE_IN_BYTES));
         Self {
             max_workers,
             window,
-            floor,
+            min_active,
             ready_byte_cap,
             free_out_cap,
             free_out_bytes_cap,
@@ -308,6 +368,7 @@ impl Shared {
                 eof: false,
                 started: false,
             }),
+            slab_pool,
             shelf: Shelf::new(total_cores, total_cores),
             state: Mutex::new(State {
                 segs: VecDeque::new(),
@@ -321,9 +382,10 @@ impl Shared {
                 source_error: None,
                 source_panicked: false,
                 ready_bytes: 0,
+                in_flight_bytes: 0,
+                est_block_bytes: 900_000,
                 free_out: Vec::with_capacity(free_out_cap),
                 free_out_bytes: 0,
-                free_in: Vec::with_capacity(MAX_FREE_IN),
                 caller_waits: false,
                 workers_waiting: 0,
                 workers_spawned: false,
@@ -390,31 +452,7 @@ impl Shared {
     }
 
     fn take_in_buf(&self, target_len: usize) -> Vec<u8> {
-        let popped = {
-            let mut st = self.lock();
-            st.free_in.pop()
-        };
-        match popped {
-            Some(mut v) => {
-                if v.capacity() < target_len {
-                    v.reserve(target_len - v.len());
-                }
-                v.resize(target_len, 0);
-                v
-            }
-            None => vec![0u8; target_len],
-        }
-    }
-
-    fn recycle_seg_locked(&self, st: &mut State, seg: Arc<Segment>) {
-        if let Ok(seg) = Arc::try_unwrap(seg) {
-            if seg.bytes.capacity() >= FIRST_CHUNK
-                && seg.bytes.capacity() <= MAX_STEADY_CHUNK + (1 << 20)
-                && st.free_in.len() < MAX_FREE_IN
-            {
-                st.free_in.push(seg.bytes);
-            }
-        }
+        self.slab_pool.take(target_len)
     }
 
     /// Whether a thread should pull another chunk from `R` right now.
@@ -537,6 +575,7 @@ impl Shared {
             if add == 0 {
                 break;
             }
+            buf.reserve_exact((len + add).saturating_sub(buf.len()));
             buf.resize(len + add, 0);
         }
 
@@ -625,6 +664,7 @@ impl Shared {
             bytes: buf,
             len,
             last: hit_eof,
+            pool: Some(Arc::clone(&self.slab_pool)),
         });
 
         let mut st = self.lock();
@@ -666,7 +706,13 @@ impl Shared {
         if ahead >= st.cands.len() || ahead >= self.window {
             return false;
         }
-        ahead < self.floor || st.ready_bytes < self.ready_byte_cap
+        // Always allow claiming the head block for ordered delivery and progress.
+        if st.next == st.first {
+            return true;
+        }
+        let committed = st.ready_bytes.saturating_add(st.in_flight_bytes);
+        committed < self.ready_byte_cap
+            || (ahead < self.min_active && st.ready_bytes < self.ready_byte_cap / 2)
     }
 
     /// Whether to wake waiting workers after a block of `len` bytes has left the window. Behind a
@@ -677,9 +723,11 @@ impl Shared {
     fn wakes(&self, st: &State, len: usize) -> bool {
         let ahead = st.next.saturating_sub(st.first) as usize;
         let cap = self.ready_byte_cap;
+        let committed = st.ready_bytes.saturating_add(st.in_flight_bytes);
         len >= COALESCE_MIN
             || ahead * 2 <= self.window
-            || st.ready_bytes < cap && st.ready_bytes + len >= cap
+            || (committed < cap && committed + len >= cap)
+            || (st.ready_bytes < cap && st.ready_bytes + len >= cap)
             || self.should_pull(st) && !self.pulling.load(Ordering::Acquire)
     }
 
@@ -697,9 +745,11 @@ impl Shared {
         if !self.can_claim_locked(st) {
             return None;
         }
+        let est = st.est_block_bytes;
         let idx = (st.next - st.first) as usize;
         let c = &mut st.cands[idx];
-        c.slot = Slot::Claimed;
+        c.slot = Slot::Claimed(est);
+        st.in_flight_bytes = st.in_flight_bytes.saturating_add(est);
         let id = st.next;
         st.next += 1;
         Some(Job {
@@ -713,9 +763,11 @@ impl Shared {
 
     /// Calling thread: claim head block if `Open`, or steal a future block if ready bytes are low.
     fn claim_caller_locked(&self, st: &mut State) -> Option<Job> {
+        let est = st.est_block_bytes;
         if let Some(front) = st.cands.front_mut() {
             if matches!(front.slot, Slot::Open) {
-                front.slot = Slot::Claimed;
+                front.slot = Slot::Claimed(est);
+                st.in_flight_bytes = st.in_flight_bytes.saturating_add(est);
                 let id = st.first;
                 if st.next <= id {
                     st.next = id + 1;
@@ -750,14 +802,27 @@ impl Shared {
             }
             return;
         }
-        if let Some(ref d) = res {
-            st.ready_bytes = st.ready_bytes.saturating_add(d.bytes.len());
+        let was_capped = st.ready_bytes.saturating_add(st.in_flight_bytes) >= self.ready_byte_cap;
+        if let Slot::Claimed(est) = st.cands[at].slot {
+            st.in_flight_bytes = st.in_flight_bytes.saturating_sub(est);
         }
+        if let Some(ref d) = res {
+            let blen = d.bytes.len();
+            st.ready_bytes = st.ready_bytes.saturating_add(blen);
+            let sample = blen.min(1_500_000);
+            st.est_block_bytes = (st.est_block_bytes * 3 + sample) / 4;
+        }
+        let freed_budget =
+            was_capped && st.ready_bytes.saturating_add(st.in_flight_bytes) < self.ready_byte_cap;
         st.cands[at].slot = Slot::Ready(res);
         let wake_caller = at == 0 && st.caller_waits;
+        let wake_workers = freed_budget && st.workers_waiting > 0;
         drop(st);
         if wake_caller {
             self.caller_cv.notify_one();
+        }
+        if wake_workers {
+            self.work_cv.notify_all();
         }
     }
 
@@ -826,7 +891,7 @@ impl Shared {
             if front.end() <= upto {
                 let seg = st.segs.pop_front().unwrap();
                 st.held = st.held.saturating_sub(seg.len);
-                self.recycle_seg_locked(st, seg);
+                drop(seg);
                 freed = true;
             } else {
                 break;
@@ -1460,10 +1525,17 @@ impl ComposedStream {
                                     if st.next < st.first {
                                         st.next = st.first;
                                     }
-                                    if let Slot::Ready(Some(d)) = old.slot {
-                                        st.ready_bytes =
-                                            st.ready_bytes.saturating_sub(d.bytes.len());
-                                        self.shared.recycle_out_locked(&mut st, d.bytes);
+                                    match old.slot {
+                                        Slot::Claimed(est) => {
+                                            st.in_flight_bytes =
+                                                st.in_flight_bytes.saturating_sub(est);
+                                        }
+                                        Slot::Ready(Some(d)) => {
+                                            st.ready_bytes =
+                                                st.ready_bytes.saturating_sub(d.bytes.len());
+                                            self.shared.recycle_out_locked(&mut st, d.bytes);
+                                        }
+                                        _ => {}
                                     }
                                     woke = true;
                                 } else {
@@ -1502,7 +1574,7 @@ impl ComposedStream {
                                         }
                                         Action::Repair
                                     }
-                                    Slot::Open | Slot::Claimed => {
+                                    Slot::Open | Slot::Claimed(_) => {
                                         if let Some(job) = self.shared.claim_caller_locked(&mut st)
                                         {
                                             Action::Assist(job)
@@ -1525,10 +1597,17 @@ impl ComposedStream {
                                     if st.next < st.first {
                                         st.next = st.first;
                                     }
-                                    if let Slot::Ready(Some(d)) = old.slot {
-                                        st.ready_bytes =
-                                            st.ready_bytes.saturating_sub(d.bytes.len());
-                                        self.shared.recycle_out_locked(&mut st, d.bytes);
+                                    match old.slot {
+                                        Slot::Claimed(est) => {
+                                            st.in_flight_bytes =
+                                                st.in_flight_bytes.saturating_sub(est);
+                                        }
+                                        Slot::Ready(Some(d)) => {
+                                            st.ready_bytes =
+                                                st.ready_bytes.saturating_sub(d.bytes.len());
+                                            self.shared.recycle_out_locked(&mut st, d.bytes);
+                                        }
+                                        _ => {}
                                     }
                                     Action::Repair
                                 }
@@ -2091,5 +2170,144 @@ mod tests {
         );
         drop(tx);
         let _ = h.join();
+    }
+
+    #[test]
+    fn slab_pool_recycles_on_final_drop_across_threads() {
+        let pool = Arc::new(SlabPool::new(4, 16 << 20));
+        let buf = pool.take(FIRST_CHUNK);
+        let ptr = buf.as_ptr();
+        let seg = Arc::new(Segment {
+            base: 0,
+            bytes: buf,
+            len: FIRST_CHUNK,
+            last: false,
+            pool: Some(Arc::clone(&pool)),
+        });
+        let worker_ref = Arc::clone(&seg);
+        // Simulate release_segs_locked dropping its ref while a worker still holds one.
+        drop(seg);
+        assert!(pool.free.lock().unwrap().is_empty());
+
+        // Worker drops the final ref on a different thread: slab returns deterministically.
+        std::thread::spawn(move || drop(worker_ref)).join().unwrap();
+        let f = pool.free.lock().unwrap();
+        assert_eq!(f.len(), 1);
+        assert_eq!(f[0].as_ptr(), ptr);
+        drop(f);
+
+        // Oversized (> MAX_SLAB_CAP) slab is dropped rather than retained.
+        let huge = Arc::new(Segment {
+            base: 0,
+            bytes: vec![0u8; MAX_SLAB_CAP + 4096],
+            len: MAX_SLAB_CAP + 4096,
+            last: false,
+            pool: Some(Arc::clone(&pool)),
+        });
+        drop(huge);
+        assert_eq!(pool.free.lock().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn in_flight_bytes_stays_exact_on_publish_and_discard() {
+        let shared = Shared::new(
+            Box::new(Cursor::new(Vec::<u8>::new())),
+            4,
+            Kernels::detect(),
+        );
+        let seg = Arc::new(Segment {
+            base: 0,
+            bytes: vec![0u8; FIRST_CHUNK],
+            len: FIRST_CHUNK,
+            last: true,
+            pool: Some(Arc::clone(&shared.slab_pool)),
+        });
+        {
+            let mut st = shared.lock();
+            for i in 0..3u64 {
+                st.cands.push_back(Cand {
+                    bit: i * 100,
+                    until: (i + 1) * 100,
+                    level: 9,
+                    seg: Arc::clone(&seg),
+                    slot: Slot::Open,
+                });
+            }
+            let j0 = shared.claim_worker_locked(&mut st).unwrap();
+            let j1 = shared.claim_worker_locked(&mut st).unwrap();
+            assert_eq!(j0.id, 0);
+            assert_eq!(j1.id, 1);
+            assert_eq!(st.in_flight_bytes, 2 * st.est_block_bytes);
+            drop(st);
+            // Publish None on id 0 -> frees est_block_bytes cleanly.
+            shared.publish(0, None);
+            assert_eq!(shared.lock().in_flight_bytes, 900_000);
+            // Publish Some on id 1 -> frees est_block_bytes and adds real ready_bytes.
+            shared.publish(
+                1,
+                Some(Done {
+                    end: 200,
+                    bytes: vec![1u8; 4096],
+                    crc: 0,
+                }),
+            );
+            let st = shared.lock();
+            assert_eq!(st.in_flight_bytes, 0);
+            assert_eq!(st.ready_bytes, 4096);
+        }
+        // Claim and discard a claimed head (simulating false-magic / wrong-level pop).
+        let mut st = shared.lock();
+        let j2 = shared.claim_worker_locked(&mut st).unwrap();
+        assert_eq!(j2.id, 2);
+        let est = st.in_flight_bytes;
+        assert!(est > 0);
+        let old = st.cands.pop_back().unwrap();
+        if let Slot::Claimed(e) = old.slot {
+            st.in_flight_bytes = st.in_flight_bytes.saturating_sub(e);
+        }
+        assert_eq!(st.in_flight_bytes, 0);
+    }
+
+    #[test]
+    fn worker_sweep_1_to_20_and_error_parity() {
+        let mut raw = Vec::with_capacity(1_100_000);
+        for i in 0..1_100_000u32 {
+            raw.push(((i.wrapping_mul(31) ^ (i >> 3)) & 0x7f) as u8);
+        }
+        let z1 = compress(&raw, "-2");
+        let z2 = compress(&raw[..300_000], "-9");
+        let mut joined = Vec::with_capacity(z1.len() + z2.len());
+        joined.extend_from_slice(&z1);
+        joined.extend_from_slice(&z2);
+        let mut expected = raw.clone();
+        expected.extend_from_slice(&raw[..300_000]);
+
+        for w in [1usize, 2, 4, 8, 10, 16, 20] {
+            let (out, res) = decode_composed(joined.clone(), w);
+            assert!(res.is_ok(), "w={w}: {res:?}");
+            assert_eq!(out, expected, "w={w}: output mismatch");
+
+            // Truncated input error parity
+            let mut trunc = z1.clone();
+            trunc.truncate(trunc.len() - 5);
+            let (_, tres) = decode_composed(trunc, w);
+            assert!(
+                matches!(
+                    tres,
+                    Err(Error {
+                        kind: ErrorKind::Truncated,
+                        ..
+                    })
+                ),
+                "w={w}: expected Truncated, got {tres:?}"
+            );
+
+            // Corrupt trailing stream CRC / magic parity
+            let mut bad = joined.clone();
+            let last = bad.len() - 1;
+            bad[last] ^= 0xff;
+            let (_, bres) = decode_composed(bad, w);
+            assert!(bres.is_err(), "w={w}: expected error on corrupt tail");
+        }
     }
 }
