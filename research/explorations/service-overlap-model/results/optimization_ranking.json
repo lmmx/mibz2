@@ -1,0 +1,335 @@
+{
+  "schema": 1,
+  "measurement_kind": "MODEL_PROJECTION_WITH_UNCERTAINTY",
+  "source_eval_verdict": "NOT_SUPPORTED",
+  "h4_residual_mape_pct": 17.68,
+  "paired_residual_sigma_pct": 4.42,
+  "layout_floor_pct": 3.0,
+  "mc_draws": 20,
+  "ranked": [
+    {
+      "id": "c4_first_touch_extent_admission",
+      "title": "C4 whole-output 2 MiB extent admission (-60% kernel first-touch)",
+      "is_control": false,
+      "target": "x4 / whole @ 10T (sink=none)",
+      "base_wall_ms": 108.02,
+      "new_wall_ms": 91.42,
+      "saving_ms": 16.6,
+      "saving_pct": 15.37,
+      "mc_ci90_pct": [
+        15.14,
+        15.74
+      ],
+      "total_ci90_pct": [
+        7.5,
+        23.24
+      ],
+      "survives_uncertainty": true,
+      "prob_win": 0.999,
+      "bucket_deltas_ms": {
+        "delta_useful_work_ms": -136.0,
+        "delta_hidden_latency_ms": -0.57,
+        "delta_exposed_stall_ms": -29.47,
+        "delta_queue_wait_ms": -0.52
+      },
+      "falsification": "10T decode_parallel x4 kernel sys time drops >50% and wall ratio < 0.92."
+    },
+    {
+      "id": "stream_scanner_accel_35pct",
+      "title": "Streaming scanner acceleration (-35% serial scan work)",
+      "is_control": false,
+      "target": "x4 / stream @ 10T (sink=hash)",
+      "base_wall_ms": 139.4,
+      "new_wall_ms": 121.37,
+      "saving_ms": 18.02,
+      "saving_pct": 12.93,
+      "mc_ci90_pct": [
+        12.79,
+        13.07
+      ],
+      "total_ci90_pct": [
+        5.06,
+        20.8
+      ],
+      "survives_uncertainty": true,
+      "prob_win": 0.997,
+      "bucket_deltas_ms": {
+        "delta_useful_work_ms": -44.49,
+        "delta_hidden_latency_ms": 3.58,
+        "delta_exposed_stall_ms": 5.44,
+        "delta_queue_wait_ms": -105.12
+      },
+      "falsification": "10T stream x4 wall ratio < 0.90 and scanner busy share falls."
+    },
+    {
+      "id": "worker_cut_15pct_inmem_ends",
+      "title": "Worker CPU cut (-15%) on light-consumer 10T inmem-lent",
+      "is_control": false,
+      "target": "x4 / inmem_lent @ 10T (sink=ends)",
+      "base_wall_ms": 107.58,
+      "new_wall_ms": 96.94,
+      "saving_ms": 10.64,
+      "saving_pct": 9.89,
+      "mc_ci90_pct": [
+        9.27,
+        10.85
+      ],
+      "total_ci90_pct": [
+        1.99,
+        17.8
+      ],
+      "survives_uncertainty": true,
+      "prob_win": 0.98,
+      "bucket_deltas_ms": {
+        "delta_useful_work_ms": -100.66,
+        "delta_hidden_latency_ms": -9.13,
+        "delta_exposed_stall_ms": -16.65,
+        "delta_queue_wait_ms": 10.89
+      },
+      "falsification": "10T inmem-lent (ends) wall follows CPU drop (unlike hashed caller)."
+    },
+    {
+      "id": "compact_refused_admission_c02",
+      "title": "Raise refusal limit 27% -> 29% on c02 (whole-output)",
+      "is_control": false,
+      "target": "c02 / whole @ 10T (sink=none)",
+      "base_wall_ms": 71.86,
+      "new_wall_ms": 64.68,
+      "saving_ms": 7.18,
+      "saving_pct": 9.99,
+      "mc_ci90_pct": [
+        5.8,
+        12.58
+      ],
+      "total_ci90_pct": [
+        1.42,
+        18.55
+      ],
+      "survives_uncertainty": true,
+      "prob_win": 0.972,
+      "bucket_deltas_ms": {
+        "delta_useful_work_ms": -19.8,
+        "delta_hidden_latency_ms": -0.32,
+        "delta_exposed_stall_ms": -16.64,
+        "delta_queue_wait_ms": -35.34
+      },
+      "falsification": "c02 10T whole wall drops on its 11 refused blocks with 0 regression on c05."
+    },
+    {
+      "id": "CTRL_inmem_hash_worker_cut_15pct",
+      "title": "[CONTROL] Worker-only -15% CPU cut on hashed 10T inmem-lent (#4243/#4289)",
+      "is_control": true,
+      "target": "x4 / inmem_lent @ 10T (sink=hash)",
+      "base_wall_ms": 111.29,
+      "new_wall_ms": 100.29,
+      "saving_ms": 11.0,
+      "saving_pct": 9.89,
+      "mc_ci90_pct": [
+        -0.64,
+        10.63
+      ],
+      "total_ci90_pct": [
+        0.21,
+        19.56
+      ],
+      "survives_uncertainty": true,
+      "prob_win": 0.954,
+      "bucket_deltas_ms": {
+        "delta_useful_work_ms": -100.66,
+        "delta_hidden_latency_ms": -6.08,
+        "delta_exposed_stall_ms": -8.66,
+        "delta_queue_wait_ms": -0.7
+      },
+      "falsification": "Expected MASKED by caller full-byte hash (turns into window_unread_consumer wait)."
+    },
+    {
+      "id": "compact_refused_admission_text8",
+      "title": "Compact fallback working set (-50% WS on refused blocks, text8)",
+      "is_control": false,
+      "target": "text8 / memory @ 10T (sink=ends)",
+      "base_wall_ms": 92.35,
+      "new_wall_ms": 84.63,
+      "saving_ms": 7.73,
+      "saving_pct": 8.36,
+      "mc_ci90_pct": [
+        2.76,
+        14.43
+      ],
+      "total_ci90_pct": [
+        -1.43,
+        18.16
+      ],
+      "survives_uncertainty": false,
+      "prob_win": 0.92,
+      "bucket_deltas_ms": {
+        "delta_useful_work_ms": 0.0,
+        "delta_hidden_latency_ms": 0.0,
+        "delta_exposed_stall_ms": -76.39,
+        "delta_queue_wait_ms": -0.86
+      },
+      "falsification": "10T pool text8 CPU falls from 4.5x toward <2.5x solo."
+    },
+    {
+      "id": "open_live_scratch_cut_35pct",
+      "title": "Open per-worker live scratch cut (-35% live working set)",
+      "is_control": false,
+      "target": "x4 / whole @ 10T (sink=none)",
+      "base_wall_ms": 108.02,
+      "new_wall_ms": 102.06,
+      "saving_ms": 5.96,
+      "saving_pct": 5.52,
+      "mc_ci90_pct": [
+        4.28,
+        6.55
+      ],
+      "total_ci90_pct": [
+        -2.43,
+        13.46
+      ],
+      "survives_uncertainty": false,
+      "prob_win": 0.873,
+      "bucket_deltas_ms": {
+        "delta_useful_work_ms": -0.0,
+        "delta_hidden_latency_ms": -23.94,
+        "delta_exposed_stall_ms": -60.97,
+        "delta_queue_wait_ms": 1.37
+      },
+      "falsification": "10T C4 x4 LLC misses and DRAM GB/s fall alongside CPU."
+    },
+    {
+      "id": "open_live_scratch_cut_35pct_inmem_ends",
+      "title": "Open per-worker live scratch cut (-35% WS) on light-consumer lent",
+      "is_control": false,
+      "target": "x4 / inmem_lent @ 10T (sink=ends)",
+      "base_wall_ms": 107.58,
+      "new_wall_ms": 103.65,
+      "saving_ms": 3.93,
+      "saving_pct": 3.65,
+      "mc_ci90_pct": [
+        2.37,
+        4.22
+      ],
+      "total_ci90_pct": [
+        -4.27,
+        11.57
+      ],
+      "survives_uncertainty": false,
+      "prob_win": 0.776,
+      "bucket_deltas_ms": {
+        "delta_useful_work_ms": 0.0,
+        "delta_hidden_latency_ms": -29.25,
+        "delta_exposed_stall_ms": -37.76,
+        "delta_queue_wait_ms": -1.54
+      },
+      "falsification": "10T inmem-lent (ends) CPU and wall drop together with LLC misses."
+    },
+    {
+      "id": "CTRL_stream_worker_cut_15pct",
+      "title": "[CONTROL] Worker-only -15% CPU cut on ordinary 10T stream",
+      "is_control": true,
+      "target": "x4 / stream @ 10T (sink=hash)",
+      "base_wall_ms": 139.4,
+      "new_wall_ms": 137.95,
+      "saving_ms": 1.45,
+      "saving_pct": 1.04,
+      "mc_ci90_pct": [
+        0.88,
+        1.14
+      ],
+      "total_ci90_pct": [
+        -6.83,
+        8.9
+      ],
+      "survives_uncertainty": false,
+      "prob_win": 0.586,
+      "bucket_deltas_ms": {
+        "delta_useful_work_ms": -98.13,
+        "delta_hidden_latency_ms": -6.11,
+        "delta_exposed_stall_ms": -12.56,
+        "delta_queue_wait_ms": 99.11
+      },
+      "falsification": "Expected MASKED by serial scanner (wall saving < 3% layout floor)."
+    },
+    {
+      "id": "read_copy_reduction_60pct",
+      "title": "Streaming/fused Read copy (-60% Read copy cost & extra WS)",
+      "is_control": false,
+      "target": "x4 / inmem_read @ 10T (sink=hash)",
+      "base_wall_ms": 114.94,
+      "new_wall_ms": 113.5,
+      "saving_ms": 1.44,
+      "saving_pct": 1.25,
+      "mc_ci90_pct": [
+        -2.9,
+        7.83
+      ],
+      "total_ci90_pct": [
+        -8.27,
+        10.77
+      ],
+      "survives_uncertainty": false,
+      "prob_win": 0.586,
+      "bucket_deltas_ms": {
+        "delta_useful_work_ms": -9.56,
+        "delta_hidden_latency_ms": -2.16,
+        "delta_exposed_stall_ms": -6.08,
+        "delta_queue_wait_ms": 1.24
+      },
+      "falsification": "10T inmem-Read (hash) closes gap to inmem-lent by >=50%."
+    },
+    {
+      "id": "CTRL_widen_window_4x_hash",
+      "title": "[CONTROL] Widen ready-queue window 4x on hashed 10T inmem-lent (wait-reasons)",
+      "is_control": true,
+      "target": "x4 / inmem_lent @ 10T (sink=hash)",
+      "base_wall_ms": 111.29,
+      "new_wall_ms": 110.24,
+      "saving_ms": 1.05,
+      "saving_pct": 0.94,
+      "mc_ci90_pct": [
+        -15.67,
+        2.95
+      ],
+      "total_ci90_pct": [
+        -11.25,
+        13.13
+      ],
+      "survives_uncertainty": false,
+      "prob_win": 0.551,
+      "bucket_deltas_ms": {
+        "delta_useful_work_ms": -0.0,
+        "delta_hidden_latency_ms": 2.5,
+        "delta_exposed_stall_ms": 5.02,
+        "delta_queue_wait_ms": -15.53
+      },
+      "falsification": "Expected NEGATIVE/ZERO saving due to consumer L3 eviction."
+    },
+    {
+      "id": "l3_bounded_ready_frontier_8mib",
+      "title": "L3-bounded consumer-coupled ready frontier (cap 8 MiB on hashed Read)",
+      "is_control": false,
+      "target": "x4 / inmem_read @ 10T (sink=hash)",
+      "base_wall_ms": 114.94,
+      "new_wall_ms": 121.36,
+      "saving_ms": -6.43,
+      "saving_pct": -5.59,
+      "mc_ci90_pct": [
+        -9.82,
+        5.04
+      ],
+      "total_ci90_pct": [
+        -16.41,
+        5.23
+      ],
+      "survives_uncertainty": false,
+      "prob_win": 0.198,
+      "bucket_deltas_ms": {
+        "delta_useful_work_ms": -0.0,
+        "delta_hidden_latency_ms": -5.22,
+        "delta_exposed_stall_ms": -14.22,
+        "delta_queue_wait_ms": 78.48
+      },
+      "falsification": "10T inmem-Read (hash) caller DRAM miss time falls without starving workers."
+    }
+  ]
+}

@@ -1,0 +1,976 @@
+{
+  "measurement_kind": "SIMULATOR_CACHEGRIND",
+  "disclaimer": "Deterministic single-core LRU cache simulation via Valgrind Cachegrind. Ignores hardware prefetchers, OoO/MLP overlap, MSHR queueing, shared-L3 ring contention, DRAM bandwidth saturation, and multi-core interference. Comparison against physical i9 PMU misses (#4269) is directional only.",
+  "physical_i9_ref_4269_x4": {
+    "measurement_kind": "PHYSICAL_I9",
+    "alone_llc_misses": 316246,
+    "decode_beside_decode_llc_misses": 3842237,
+    "note": "5-core x4 demand loads missing shared L3 (LONGEST_LAT_CACHE / MEM_LOAD_RETIRED.L3_MISS)."
+  },
+  "runs": {
+    "i9_ll_20mib_20way": {
+      "text-one-block": {
+        "measurement_kind": "SIMULATOR_CACHEGRIND",
+        "summary": {
+          "Ir": 27825047,
+          "I1mr": 4877,
+          "ILmr": 2858,
+          "Dr": 5069954,
+          "D1mr": 793369,
+          "DLmr": 3344,
+          "Dw": 3781883,
+          "D1mw": 131664,
+          "DLmw": 66169
+        },
+        "top_functions": [
+          {
+            "symbol": "mibz2::bwt::room_segments::<32, 1, true>",
+            "Ir": 7363227,
+            "Dr": 1735695,
+            "Dw": 1502823,
+            "D1mr": 685042,
+            "D1mw": 16183,
+            "DLmr": 0,
+            "DLmw": 841
+          },
+          {
+            "symbol": "mibz2::runs::front_avx2_u8::<false>",
+            "Ir": 5958825,
+            "Dr": 1312461,
+            "Dw": 454935,
+            "D1mr": 12139,
+            "D1mw": 7908,
+            "DLmr": 36,
+            "DLmw": 3791
+          },
+          {
+            "symbol": "mibz2::runs::fill_avx2_trusted",
+            "Ir": 4570596,
+            "Dr": 417735,
+            "Dw": 454644,
+            "D1mr": 6623,
+            "D1mw": 43128,
+            "DLmr": 2,
+            "DLmw": 28749
+          },
+          {
+            "symbol": "mibz2::block::decode_runs_bmi2::<mibz2::block::SymBuf>",
+            "Ir": 3769140,
+            "Dr": 423471,
+            "Dw": 284847,
+            "D1mr": 7657,
+            "D1mw": 65,
+            "DLmr": 760,
+            "DLmw": 0
+          },
+          {
+            "symbol": "mibz2::rle::unrle_avx2_2load",
+            "Ir": 1014762,
+            "Dr": 122460,
+            "Dw": 66495,
+            "D1mr": 10402,
+            "D1mw": 12289,
+            "DLmr": 0,
+            "DLmw": 8265
+          },
+          {
+            "symbol": "mibz2::runs::ranks::short_of_rows::{closure#0}",
+            "Ir": 552264,
+            "Dr": 59781,
+            "Dw": 48,
+            "D1mr": 634,
+            "D1mw": 3,
+            "DLmr": 0,
+            "DLmw": 0
+          },
+          {
+            "symbol": "__memcpy_avx_unaligned_erms",
+            "Ir": 451605,
+            "Dr": 282417,
+            "Dw": 267822,
+            "D1mr": 14423,
+            "D1mw": 26218,
+            "DLmr": 2,
+            "DLmw": 12372
+          },
+          {
+            "symbol": "mibz2::crc::clmul_update",
+            "Ir": 381390,
+            "Dr": 49362,
+            "Dw": 3,
+            "D1mr": 12481,
+            "D1mw": 0,
+            "DLmr": 60,
+            "DLmw": 0
+          }
+        ]
+      },
+      "records": {
+        "measurement_kind": "SIMULATOR_CACHEGRIND",
+        "summary": {
+          "Ir": 825036830,
+          "I1mr": 7270,
+          "ILmr": 2720,
+          "Dr": 125395736,
+          "D1mr": 8370695,
+          "DLmr": 40072,
+          "Dw": 91422707,
+          "D1mw": 1270166,
+          "DLmw": 242156
+        },
+        "top_functions": [
+          {
+            "symbol": "mibz2::mtf::mtf_avx2_compact",
+            "Ir": 515931024,
+            "Dr": 72885426,
+            "Dw": 46269663,
+            "D1mr": 116529,
+            "D1mw": 112530,
+            "DLmr": 36,
+            "DLmw": 22399
+          },
+          {
+            "symbol": "mibz2::block::decode_runs_bmi2::<mibz2::block::SymBuf>",
+            "Ir": 145948551,
+            "Dr": 14248134,
+            "Dw": 10339074,
+            "D1mr": 241534,
+            "D1mw": 2024,
+            "DLmr": 37133,
+            "DLmw": 0
+          },
+          {
+            "symbol": "mibz2::bwt::room_segments::<32, 1, true>",
+            "Ir": 73737612,
+            "Dr": 17458752,
+            "Dw": 15417081,
+            "D1mr": 7224351,
+            "D1mw": 118774,
+            "DLmr": 0,
+            "DLmw": 3654
+          },
+          {
+            "symbol": "mibz2::bwt::build_lf",
+            "Ir": 59415960,
+            "Dr": 14403576,
+            "Dw": 14404713,
+            "D1mr": 112554,
+            "D1mw": 450041,
+            "DLmr": 2,
+            "DLmw": 112497
+          },
+          {
+            "symbol": "mibz2::block::read_item_compact_with_scratch",
+            "Ir": 9072111,
+            "Dr": 1269465,
+            "Dw": 783555,
+            "D1mr": 1377,
+            "D1mw": 7157,
+            "DLmr": 368,
+            "DLmw": 0
+          },
+          {
+            "symbol": "__memcpy_avx_unaligned_erms",
+            "Ir": 3631220,
+            "Dr": 1883106,
+            "Dw": 1786767,
+            "D1mr": 191888,
+            "D1mw": 329616,
+            "DLmr": 2,
+            "DLmw": 60720
+          },
+          {
+            "symbol": "mibz2::crc::clmul_update",
+            "Ir": 3488793,
+            "Dr": 450618,
+            "Dw": 9,
+            "D1mr": 113102,
+            "D1mw": 0,
+            "DLmr": 139,
+            "DLmw": 0
+          },
+          {
+            "symbol": "<vm_probe::Hash>::add",
+            "Ir": 3375084,
+            "Dr": 900015,
+            "Dw": 900003,
+            "D1mr": 112506,
+            "D1mw": 0,
+            "DLmr": 0,
+            "DLmw": 0
+          }
+        ]
+      },
+      "random": {
+        "measurement_kind": "SIMULATOR_CACHEGRIND",
+        "summary": {
+          "Ir": 616916090,
+          "I1mr": 7587,
+          "ILmr": 2778,
+          "Dr": 94037512,
+          "D1mr": 7002672,
+          "DLmr": 30337,
+          "Dw": 67158924,
+          "D1mw": 1087147,
+          "DLmw": 240201
+        },
+        "top_functions": [
+          {
+            "symbol": "mibz2::mtf::mtf_avx2_compact",
+            "Ir": 361723482,
+            "Dr": 49870704,
+            "Dw": 28847772,
+            "D1mr": 94841,
+            "D1mw": 93783,
+            "DLmr": 36,
+            "DLmw": 18727
+          },
+          {
+            "symbol": "mibz2::block::decode_runs_bmi2::<mibz2::block::SymBuf>",
+            "Ir": 118712121,
+            "Dr": 11218161,
+            "Dw": 8166249,
+            "D1mr": 204820,
+            "D1mw": 343,
+            "DLmr": 27372,
+            "DLmw": 0
+          },
+          {
+            "symbol": "mibz2::bwt::room_segments::<32, 1, true>",
+            "Ir": 62378193,
+            "Dr": 14766297,
+            "Dw": 12903039,
+            "D1mr": 6016500,
+            "D1mw": 103137,
+            "DLmr": 0,
+            "DLmw": 3769
+          },
+          {
+            "symbol": "mibz2::bwt::build_lf",
+            "Ir": 49515957,
+            "Dr": 12003570,
+            "Dw": 12004707,
+            "D1mr": 93802,
+            "D1mw": 375042,
+            "DLmr": 2,
+            "DLmw": 112497
+          },
+          {
+            "symbol": "mibz2::block::read_item_compact_with_scratch",
+            "Ir": 4875024,
+            "Dr": 675816,
+            "Dw": 412827,
+            "D1mr": 999,
+            "D1mw": 3846,
+            "DLmr": 222,
+            "DLmw": 0
+          },
+          {
+            "symbol": "__memcpy_avx_unaligned_erms",
+            "Ir": 4223207,
+            "Dr": 2709209,
+            "Dw": 2628720,
+            "D1mr": 182666,
+            "D1mw": 302130,
+            "DLmr": 2,
+            "DLmw": 64609
+          },
+          {
+            "symbol": "mibz2::crc::clmul_update",
+            "Ir": 2907543,
+            "Dr": 375618,
+            "Dw": 9,
+            "D1mr": 94328,
+            "D1mw": 0,
+            "DLmr": 135,
+            "DLmw": 0
+          },
+          {
+            "symbol": "<vm_probe::Hash>::add",
+            "Ir": 2812584,
+            "Dr": 750015,
+            "Dw": 750003,
+            "D1mr": 93756,
+            "D1mw": 0,
+            "DLmr": 0,
+            "DLmw": 0
+          }
+        ]
+      },
+      "runs": {
+        "measurement_kind": "SIMULATOR_CACHEGRIND",
+        "summary": {
+          "Ir": 17721467,
+          "I1mr": 3853,
+          "ILmr": 2577,
+          "Dr": 2790017,
+          "D1mr": 419428,
+          "DLmr": 2684,
+          "Dw": 2582619,
+          "D1mw": 151935,
+          "DLmw": 95300
+        },
+        "top_functions": [
+          {
+            "symbol": "mibz2::crc::clmul_update",
+            "Ir": 3633879,
+            "Dr": 469038,
+            "Dw": 3,
+            "D1mr": 117388,
+            "D1mw": 0,
+            "DLmr": 56,
+            "DLmw": 0
+          },
+          {
+            "symbol": "<vm_probe::Hash>::add",
+            "Ir": 3516462,
+            "Dr": 937704,
+            "Dw": 937692,
+            "D1mr": 117211,
+            "D1mw": 0,
+            "DLmr": 0,
+            "DLmw": 0
+          },
+          {
+            "symbol": "mibz2::bwt::walk_back",
+            "Ir": 2471706,
+            "Dr": 190155,
+            "Dw": 190152,
+            "D1mr": 167563,
+            "D1mw": 2947,
+            "DLmr": 0,
+            "DLmw": 0
+          },
+          {
+            "symbol": "mibz2::rle::unrle_avx2_2load",
+            "Ir": 2245725,
+            "Dr": 125700,
+            "Dw": 280956,
+            "D1mr": 2965,
+            "D1mw": 117092,
+            "DLmr": 0,
+            "DLmw": 78041
+          },
+          {
+            "symbol": "mibz2::runs::front_avx2_u8::<false>",
+            "Ir": 1662465,
+            "Dr": 286557,
+            "Dw": 160302,
+            "D1mr": 1276,
+            "D1mw": 1310,
+            "DLmr": 41,
+            "DLmw": 857
+          },
+          {
+            "symbol": "mibz2::runs::fill_avx2_trusted",
+            "Ir": 822654,
+            "Dr": 70641,
+            "Dw": 86859,
+            "D1mr": 1113,
+            "D1mw": 11889,
+            "DLmr": 2,
+            "DLmw": 7921
+          },
+          {
+            "symbol": "mibz2::block::decode_runs_bmi2::<mibz2::block::SymBuf>",
+            "Ir": 746127,
+            "Dr": 73599,
+            "Dw": 51264,
+            "D1mr": 1386,
+            "D1mw": 57,
+            "DLmr": 145,
+            "DLmw": 0
+          },
+          {
+            "symbol": "<mibz2::open::OpenCellsOf<false> as mibz2::bwt::InverseBwt>::invert_runs",
+            "Ir": 721614,
+            "Dr": 97947,
+            "Dw": 33,
+            "D1mr": 786,
+            "D1mw": 6,
+            "DLmr": 0,
+            "DLmw": 0
+          }
+        ]
+      },
+      "pattern": {
+        "measurement_kind": "SIMULATOR_CACHEGRIND",
+        "summary": {
+          "Ir": 195784800,
+          "I1mr": 11255,
+          "ILmr": 2698,
+          "Dr": 43822133,
+          "D1mr": 3308307,
+          "DLmr": 2580,
+          "Dw": 40151110,
+          "D1mw": 2048032,
+          "DLmw": 301673
+        },
+        "top_functions": [
+          {
+            "symbol": "mibz2::bwt::room_segments::<32, 1, true>",
+            "Ir": 150594255,
+            "Dr": 35668203,
+            "Dw": 31472745,
+            "D1mr": 2043246,
+            "D1mw": 212215,
+            "DLmr": 0,
+            "DLmw": 3567
+          },
+          {
+            "symbol": "mibz2::runs::fill_avx2_trusted",
+            "Ir": 11114334,
+            "Dr": 231906,
+            "Dw": 1967994,
+            "D1mr": 3657,
+            "D1mw": 918781,
+            "DLmr": 2,
+            "DLmw": 104163
+          },
+          {
+            "symbol": "mibz2::crc::clmul_update",
+            "Ir": 7122945,
+            "Dr": 919992,
+            "Dw": 18,
+            "D1mr": 230836,
+            "D1mw": 0,
+            "DLmr": 160,
+            "DLmw": 0
+          },
+          {
+            "symbol": "<vm_probe::Hash>::add",
+            "Ir": 6890709,
+            "Dr": 1837515,
+            "Dw": 1837503,
+            "D1mr": 229692,
+            "D1mw": 0,
+            "DLmr": 0,
+            "DLmw": 0
+          },
+          {
+            "symbol": "mibz2::rle::unrle_avx2_2load",
+            "Ir": 6638478,
+            "Dr": 948438,
+            "Dw": 474252,
+            "D1mr": 227655,
+            "D1mw": 229657,
+            "DLmr": 0,
+            "DLmw": 115846
+          },
+          {
+            "symbol": "__memcpy_avx_unaligned_erms",
+            "Ir": 5205466,
+            "Dr": 2998030,
+            "Dw": 2856568,
+            "D1mr": 308767,
+            "D1mw": 434067,
+            "DLmr": 5,
+            "DLmw": 45352
+          },
+          {
+            "symbol": "mibz2::bwt::reverse_copy_avx2",
+            "Ir": 3673296,
+            "Dr": 577398,
+            "Dw": 554760,
+            "D1mr": 235371,
+            "D1mw": 229670,
+            "DLmr": 1,
+            "DLmw": 28119
+          },
+          {
+            "symbol": "mibz2::runs::front_avx2_u8::<false>",
+            "Ir": 947664,
+            "Dr": 4533,
+            "Dw": 117303,
+            "D1mr": 282,
+            "D1mw": 3696,
+            "DLmr": 15,
+            "DLmw": 254
+          }
+        ]
+      }
+    },
+    "vm_approx_ll_32mib_16way": {
+      "text-one-block": {
+        "measurement_kind": "SIMULATOR_CACHEGRIND",
+        "summary": {
+          "Ir": 27825143,
+          "I1mr": 4879,
+          "ILmr": 2859,
+          "Dr": 5069970,
+          "D1mr": 793369,
+          "DLmr": 3344,
+          "Dw": 3781887,
+          "D1mw": 131664,
+          "DLmw": 66169
+        },
+        "top_functions": [
+          {
+            "symbol": "mibz2::bwt::room_segments::<32, 1, true>",
+            "Ir": 7363227,
+            "Dr": 1735695,
+            "Dw": 1502823,
+            "D1mr": 685042,
+            "D1mw": 16183,
+            "DLmr": 0,
+            "DLmw": 841
+          },
+          {
+            "symbol": "mibz2::runs::front_avx2_u8::<false>",
+            "Ir": 5958825,
+            "Dr": 1312461,
+            "Dw": 454935,
+            "D1mr": 12139,
+            "D1mw": 7908,
+            "DLmr": 36,
+            "DLmw": 3791
+          },
+          {
+            "symbol": "mibz2::runs::fill_avx2_trusted",
+            "Ir": 4570596,
+            "Dr": 417735,
+            "Dw": 454644,
+            "D1mr": 6623,
+            "D1mw": 43128,
+            "DLmr": 2,
+            "DLmw": 28749
+          },
+          {
+            "symbol": "mibz2::block::decode_runs_bmi2::<mibz2::block::SymBuf>",
+            "Ir": 3769140,
+            "Dr": 423471,
+            "Dw": 284847,
+            "D1mr": 7657,
+            "D1mw": 65,
+            "DLmr": 760,
+            "DLmw": 0
+          },
+          {
+            "symbol": "mibz2::rle::unrle_avx2_2load",
+            "Ir": 1014762,
+            "Dr": 122460,
+            "Dw": 66495,
+            "D1mr": 10402,
+            "D1mw": 12289,
+            "DLmr": 0,
+            "DLmw": 8265
+          },
+          {
+            "symbol": "mibz2::runs::ranks::short_of_rows::{closure#0}",
+            "Ir": 552264,
+            "Dr": 59781,
+            "Dw": 48,
+            "D1mr": 634,
+            "D1mw": 3,
+            "DLmr": 0,
+            "DLmw": 0
+          },
+          {
+            "symbol": "__memcpy_avx_unaligned_erms",
+            "Ir": 451605,
+            "Dr": 282417,
+            "Dw": 267822,
+            "D1mr": 14423,
+            "D1mw": 26218,
+            "DLmr": 2,
+            "DLmw": 12372
+          },
+          {
+            "symbol": "mibz2::crc::clmul_update",
+            "Ir": 381390,
+            "Dr": 49362,
+            "Dw": 3,
+            "D1mr": 12481,
+            "D1mw": 0,
+            "DLmr": 60,
+            "DLmw": 0
+          }
+        ]
+      },
+      "records": {
+        "measurement_kind": "SIMULATOR_CACHEGRIND",
+        "summary": {
+          "Ir": 825036848,
+          "I1mr": 7270,
+          "ILmr": 2720,
+          "Dr": 125395742,
+          "D1mr": 8370695,
+          "DLmr": 40072,
+          "Dw": 91422707,
+          "D1mw": 1270166,
+          "DLmw": 242156
+        },
+        "top_functions": [
+          {
+            "symbol": "mibz2::mtf::mtf_avx2_compact",
+            "Ir": 515931024,
+            "Dr": 72885426,
+            "Dw": 46269663,
+            "D1mr": 116529,
+            "D1mw": 112530,
+            "DLmr": 36,
+            "DLmw": 22399
+          },
+          {
+            "symbol": "mibz2::block::decode_runs_bmi2::<mibz2::block::SymBuf>",
+            "Ir": 145948551,
+            "Dr": 14248134,
+            "Dw": 10339074,
+            "D1mr": 241534,
+            "D1mw": 2024,
+            "DLmr": 37133,
+            "DLmw": 0
+          },
+          {
+            "symbol": "mibz2::bwt::room_segments::<32, 1, true>",
+            "Ir": 73737612,
+            "Dr": 17458752,
+            "Dw": 15417081,
+            "D1mr": 7224351,
+            "D1mw": 118774,
+            "DLmr": 0,
+            "DLmw": 3654
+          },
+          {
+            "symbol": "mibz2::bwt::build_lf",
+            "Ir": 59415960,
+            "Dr": 14403576,
+            "Dw": 14404713,
+            "D1mr": 112554,
+            "D1mw": 450041,
+            "DLmr": 2,
+            "DLmw": 112497
+          },
+          {
+            "symbol": "mibz2::block::read_item_compact_with_scratch",
+            "Ir": 9072111,
+            "Dr": 1269465,
+            "Dw": 783555,
+            "D1mr": 1377,
+            "D1mw": 7157,
+            "DLmr": 368,
+            "DLmw": 0
+          },
+          {
+            "symbol": "__memcpy_avx_unaligned_erms",
+            "Ir": 3631220,
+            "Dr": 1883106,
+            "Dw": 1786767,
+            "D1mr": 191888,
+            "D1mw": 329616,
+            "DLmr": 2,
+            "DLmw": 60720
+          },
+          {
+            "symbol": "mibz2::crc::clmul_update",
+            "Ir": 3488793,
+            "Dr": 450618,
+            "Dw": 9,
+            "D1mr": 113102,
+            "D1mw": 0,
+            "DLmr": 139,
+            "DLmw": 0
+          },
+          {
+            "symbol": "<vm_probe::Hash>::add",
+            "Ir": 3375084,
+            "Dr": 900015,
+            "Dw": 900003,
+            "D1mr": 112506,
+            "D1mw": 0,
+            "DLmr": 0,
+            "DLmw": 0
+          }
+        ]
+      },
+      "random": {
+        "measurement_kind": "SIMULATOR_CACHEGRIND",
+        "summary": {
+          "Ir": 616916069,
+          "I1mr": 7587,
+          "ILmr": 2778,
+          "Dr": 94037513,
+          "D1mr": 7002672,
+          "DLmr": 30337,
+          "Dw": 67158922,
+          "D1mw": 1087147,
+          "DLmw": 240201
+        },
+        "top_functions": [
+          {
+            "symbol": "mibz2::mtf::mtf_avx2_compact",
+            "Ir": 361723482,
+            "Dr": 49870704,
+            "Dw": 28847772,
+            "D1mr": 94841,
+            "D1mw": 93783,
+            "DLmr": 36,
+            "DLmw": 18727
+          },
+          {
+            "symbol": "mibz2::block::decode_runs_bmi2::<mibz2::block::SymBuf>",
+            "Ir": 118712121,
+            "Dr": 11218161,
+            "Dw": 8166249,
+            "D1mr": 204820,
+            "D1mw": 343,
+            "DLmr": 27372,
+            "DLmw": 0
+          },
+          {
+            "symbol": "mibz2::bwt::room_segments::<32, 1, true>",
+            "Ir": 62378193,
+            "Dr": 14766297,
+            "Dw": 12903039,
+            "D1mr": 6016500,
+            "D1mw": 103137,
+            "DLmr": 0,
+            "DLmw": 3769
+          },
+          {
+            "symbol": "mibz2::bwt::build_lf",
+            "Ir": 49515957,
+            "Dr": 12003570,
+            "Dw": 12004707,
+            "D1mr": 93802,
+            "D1mw": 375042,
+            "DLmr": 2,
+            "DLmw": 112497
+          },
+          {
+            "symbol": "mibz2::block::read_item_compact_with_scratch",
+            "Ir": 4875024,
+            "Dr": 675816,
+            "Dw": 412827,
+            "D1mr": 999,
+            "D1mw": 3846,
+            "DLmr": 222,
+            "DLmw": 0
+          },
+          {
+            "symbol": "__memcpy_avx_unaligned_erms",
+            "Ir": 4223207,
+            "Dr": 2709209,
+            "Dw": 2628720,
+            "D1mr": 182666,
+            "D1mw": 302130,
+            "DLmr": 2,
+            "DLmw": 64609
+          },
+          {
+            "symbol": "mibz2::crc::clmul_update",
+            "Ir": 2907543,
+            "Dr": 375618,
+            "Dw": 9,
+            "D1mr": 94328,
+            "D1mw": 0,
+            "DLmr": 135,
+            "DLmw": 0
+          },
+          {
+            "symbol": "<vm_probe::Hash>::add",
+            "Ir": 2812584,
+            "Dr": 750015,
+            "Dw": 750003,
+            "D1mr": 93756,
+            "D1mw": 0,
+            "DLmr": 0,
+            "DLmw": 0
+          }
+        ]
+      },
+      "runs": {
+        "measurement_kind": "SIMULATOR_CACHEGRIND",
+        "summary": {
+          "Ir": 17721446,
+          "I1mr": 3853,
+          "ILmr": 2577,
+          "Dr": 2790018,
+          "D1mr": 419428,
+          "DLmr": 2684,
+          "Dw": 2582617,
+          "D1mw": 151935,
+          "DLmw": 95300
+        },
+        "top_functions": [
+          {
+            "symbol": "mibz2::crc::clmul_update",
+            "Ir": 3633879,
+            "Dr": 469038,
+            "Dw": 3,
+            "D1mr": 117388,
+            "D1mw": 0,
+            "DLmr": 56,
+            "DLmw": 0
+          },
+          {
+            "symbol": "<vm_probe::Hash>::add",
+            "Ir": 3516462,
+            "Dr": 937704,
+            "Dw": 937692,
+            "D1mr": 117211,
+            "D1mw": 0,
+            "DLmr": 0,
+            "DLmw": 0
+          },
+          {
+            "symbol": "mibz2::bwt::walk_back",
+            "Ir": 2471706,
+            "Dr": 190155,
+            "Dw": 190152,
+            "D1mr": 167563,
+            "D1mw": 2947,
+            "DLmr": 0,
+            "DLmw": 0
+          },
+          {
+            "symbol": "mibz2::rle::unrle_avx2_2load",
+            "Ir": 2245725,
+            "Dr": 125700,
+            "Dw": 280956,
+            "D1mr": 2965,
+            "D1mw": 117092,
+            "DLmr": 0,
+            "DLmw": 78041
+          },
+          {
+            "symbol": "mibz2::runs::front_avx2_u8::<false>",
+            "Ir": 1662465,
+            "Dr": 286557,
+            "Dw": 160302,
+            "D1mr": 1276,
+            "D1mw": 1310,
+            "DLmr": 41,
+            "DLmw": 857
+          },
+          {
+            "symbol": "mibz2::runs::fill_avx2_trusted",
+            "Ir": 822654,
+            "Dr": 70641,
+            "Dw": 86859,
+            "D1mr": 1113,
+            "D1mw": 11889,
+            "DLmr": 2,
+            "DLmw": 7921
+          },
+          {
+            "symbol": "mibz2::block::decode_runs_bmi2::<mibz2::block::SymBuf>",
+            "Ir": 746127,
+            "Dr": 73599,
+            "Dw": 51264,
+            "D1mr": 1386,
+            "D1mw": 57,
+            "DLmr": 145,
+            "DLmw": 0
+          },
+          {
+            "symbol": "<mibz2::open::OpenCellsOf<false> as mibz2::bwt::InverseBwt>::invert_runs",
+            "Ir": 721614,
+            "Dr": 97947,
+            "Dw": 33,
+            "D1mr": 786,
+            "D1mw": 6,
+            "DLmr": 0,
+            "DLmw": 0
+          }
+        ]
+      },
+      "pattern": {
+        "measurement_kind": "SIMULATOR_CACHEGRIND",
+        "summary": {
+          "Ir": 195784818,
+          "I1mr": 11255,
+          "ILmr": 2684,
+          "Dr": 43822139,
+          "D1mr": 3308307,
+          "DLmr": 2572,
+          "Dw": 40151110,
+          "D1mw": 2048032,
+          "DLmw": 301503
+        },
+        "top_functions": [
+          {
+            "symbol": "mibz2::bwt::room_segments::<32, 1, true>",
+            "Ir": 150594255,
+            "Dr": 35668203,
+            "Dw": 31472745,
+            "D1mr": 2043246,
+            "D1mw": 212215,
+            "DLmr": 0,
+            "DLmw": 3567
+          },
+          {
+            "symbol": "mibz2::runs::fill_avx2_trusted",
+            "Ir": 11114334,
+            "Dr": 231906,
+            "Dw": 1967994,
+            "D1mr": 3657,
+            "D1mw": 918781,
+            "DLmr": 2,
+            "DLmw": 104163
+          },
+          {
+            "symbol": "mibz2::crc::clmul_update",
+            "Ir": 7122945,
+            "Dr": 919992,
+            "Dw": 18,
+            "D1mr": 230836,
+            "D1mw": 0,
+            "DLmr": 160,
+            "DLmw": 0
+          },
+          {
+            "symbol": "<vm_probe::Hash>::add",
+            "Ir": 6890709,
+            "Dr": 1837515,
+            "Dw": 1837503,
+            "D1mr": 229692,
+            "D1mw": 0,
+            "DLmr": 0,
+            "DLmw": 0
+          },
+          {
+            "symbol": "mibz2::rle::unrle_avx2_2load",
+            "Ir": 6638478,
+            "Dr": 948438,
+            "Dw": 474252,
+            "D1mr": 227655,
+            "D1mw": 229657,
+            "DLmr": 0,
+            "DLmw": 115716
+          },
+          {
+            "symbol": "__memcpy_avx_unaligned_erms",
+            "Ir": 5205466,
+            "Dr": 2998030,
+            "Dw": 2856568,
+            "D1mr": 308767,
+            "D1mw": 434067,
+            "DLmr": 5,
+            "DLmw": 45312
+          },
+          {
+            "symbol": "mibz2::bwt::reverse_copy_avx2",
+            "Ir": 3673296,
+            "Dr": 577398,
+            "Dw": 554760,
+            "D1mr": 235371,
+            "D1mw": 229670,
+            "DLmr": 1,
+            "DLmw": 28119
+          },
+          {
+            "symbol": "mibz2::runs::front_avx2_u8::<false>",
+            "Ir": 947664,
+            "Dr": 4533,
+            "Dw": 117303,
+            "D1mr": 282,
+            "D1mw": 3696,
+            "DLmr": 15,
+            "DLmw": 254
+          }
+        ]
+      }
+    }
+  }
+}

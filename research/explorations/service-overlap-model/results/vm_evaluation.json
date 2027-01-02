@@ -1,0 +1,2260 @@
+{
+  "measurement_kind": "VM_MEASURED",
+  "host": "xeon-kvm-4vcpu-38.5MiB-L3",
+  "disclaimer": "Shared KVM virtual machine (4 vCPU, 38.5 MiB L3). Subject to hypervisor scheduling jitter and shared host DRAM traffic; NEVER mixed with PHYSICAL_I9 figures.",
+  "neighbours": {
+    "none": {
+      "measured": {
+        "wall_ms": 267.3211,
+        "cpu_ms": 497.6018,
+        "wall_spread_pct": 46.69,
+        "cpu_spread_pct": 47.61,
+        "rss_kb": 0,
+        "bytes": 63501400,
+        "hash": "9c7e22980dacdedd",
+        "rounds": 5
+      },
+      "pred_overlap_aware": {
+        "wall_ms": 354.2437,
+        "cpu_ms": 890.1314
+      },
+      "wall_err_pct": 32.52,
+      "cpu_err_pct": 78.88
+    },
+    "spin": {
+      "measured": {
+        "wall_ms": 363.138,
+        "cpu_ms": 723.5036,
+        "wall_spread_pct": 23.49,
+        "cpu_spread_pct": 28.7,
+        "rss_kb": 0,
+        "bytes": 63501400,
+        "hash": "9c7e22980dacdedd",
+        "rounds": 5
+      },
+      "pred_overlap_aware": {
+        "wall_ms": 354.2437,
+        "cpu_ms": 890.1314
+      },
+      "wall_err_pct": -2.45,
+      "cpu_err_pct": 23.03
+    },
+    "hold_1": {
+      "measured": {
+        "wall_ms": 348.1923,
+        "cpu_ms": 664.2222,
+        "wall_spread_pct": 33.82,
+        "cpu_spread_pct": 29.05,
+        "rss_kb": 0,
+        "bytes": 63501400,
+        "hash": "9c7e22980dacdedd",
+        "rounds": 5
+      },
+      "pred_overlap_aware": {
+        "wall_ms": 367.5308,
+        "cpu_ms": 929.4111
+      },
+      "wall_err_pct": 5.55,
+      "cpu_err_pct": 39.92
+    },
+    "hold_8": {
+      "measured": {
+        "wall_ms": 255.7342,
+        "cpu_ms": 491.3164,
+        "wall_spread_pct": 26.77,
+        "cpu_spread_pct": 20.74,
+        "rss_kb": 0,
+        "bytes": 63501400,
+        "hash": "9c7e22980dacdedd",
+        "rounds": 5
+      },
+      "pred_overlap_aware": {
+        "wall_ms": 373.4195,
+        "cpu_ms": 946.96
+      },
+      "wall_err_pct": 46.02,
+      "cpu_err_pct": 92.74
+    },
+    "hold_24": {
+      "measured": {
+        "wall_ms": 256.9857,
+        "cpu_ms": 481.2933,
+        "wall_spread_pct": 35.26,
+        "cpu_spread_pct": 18.84,
+        "rss_kb": 0,
+        "bytes": 63501400,
+        "hash": "9c7e22980dacdedd",
+        "rounds": 5
+      },
+      "pred_overlap_aware": {
+        "wall_ms": 401.9667,
+        "cpu_ms": 1031.9018
+      },
+      "wall_err_pct": 56.42,
+      "cpu_err_pct": 114.4
+    },
+    "hold_48": {
+      "measured": {
+        "wall_ms": 269.3994,
+        "cpu_ms": 510.4673,
+        "wall_spread_pct": 74.05,
+        "cpu_spread_pct": 63.17,
+        "rss_kb": 0,
+        "bytes": 63501400,
+        "hash": "9c7e22980dacdedd",
+        "rounds": 5
+      },
+      "pred_overlap_aware": {
+        "wall_ms": 483.5452,
+        "cpu_ms": 1274.6141
+      },
+      "wall_err_pct": 79.49,
+      "cpu_err_pct": 149.7
+    },
+    "move": {
+      "measured": {
+        "wall_ms": 244.1797,
+        "cpu_ms": 456.9816,
+        "wall_spread_pct": 58.42,
+        "cpu_spread_pct": 38.47,
+        "rss_kb": 0,
+        "bytes": 63501400,
+        "hash": "9c7e22980dacdedd",
+        "rounds": 5
+      },
+      "pred_overlap_aware": {
+        "wall_ms": 651.2883,
+        "cpu_ms": 1776.8071
+      },
+      "wall_err_pct": 166.72,
+      "cpu_err_pct": 288.81
+    },
+    "decode": {
+      "measured": {
+        "wall_ms": 315.8208,
+        "cpu_ms": 531.2401,
+        "wall_spread_pct": 41.12,
+        "cpu_spread_pct": 35.82,
+        "rss_kb": 0,
+        "bytes": 63501400,
+        "hash": "9c7e22980dacdedd",
+        "rounds": 5
+      },
+      "pred_overlap_aware": {
+        "wall_ms": 370.5647,
+        "cpu_ms": 938.5879
+      },
+      "wall_err_pct": 17.33,
+      "cpu_err_pct": 76.68
+    }
+  },
+  "consumer": {
+    "stream_ends": {
+      "measured": {
+        "wall_ms": 260.0556,
+        "cpu_ms": 494.3262,
+        "wall_spread_pct": 2.68,
+        "cpu_spread_pct": 6.6,
+        "rss_kb": 0,
+        "bytes": 63501400,
+        "hash": "9c7e22980dacdedd",
+        "rounds": 5
+      },
+      "pred_overlap_aware": {
+        "wall_ms": 371.1972,
+        "cpu_ms": 763.1442
+      },
+      "wall_err_pct": 42.74,
+      "cpu_err_pct": 54.38
+    },
+    "stream_hash": {
+      "measured": {
+        "wall_ms": 264.8275,
+        "cpu_ms": 487.7917,
+        "wall_spread_pct": 25.94,
+        "cpu_spread_pct": 30.38,
+        "rss_kb": 0,
+        "bytes": 63501400,
+        "hash": "9c7e22980dacdedd",
+        "rounds": 5
+      },
+      "pred_overlap_aware": {
+        "wall_ms": 371.4459,
+        "cpu_ms": 773.378
+      },
+      "wall_err_pct": 40.26,
+      "cpu_err_pct": 58.55
+    },
+    "stream_slow_hash": {
+      "measured": {
+        "wall_ms": 286.9417,
+        "cpu_ms": 521.8039,
+        "wall_spread_pct": 46.77,
+        "cpu_spread_pct": 44.99,
+        "rss_kb": 0,
+        "bytes": 63501400,
+        "hash": "9c7e22980dacdedd",
+        "rounds": 5
+      },
+      "pred_overlap_aware": {
+        "wall_ms": 372.2471,
+        "cpu_ms": 798.9816
+      },
+      "wall_err_pct": 29.73,
+      "cpu_err_pct": 53.12
+    },
+    "inmem_lent_ends": {
+      "measured": {
+        "wall_ms": 256.7836,
+        "cpu_ms": 474.7176,
+        "wall_spread_pct": 18.32,
+        "cpu_spread_pct": 14.5,
+        "rss_kb": 0,
+        "bytes": 63501400,
+        "hash": "9c7e22980dacdedd",
+        "rounds": 5
+      },
+      "pred_overlap_aware": {
+        "wall_ms": 354.2437,
+        "cpu_ms": 890.1314
+      },
+      "wall_err_pct": 37.95,
+      "cpu_err_pct": 87.51
+    },
+    "inmem_lent_hash": {
+      "measured": {
+        "wall_ms": 230.3972,
+        "cpu_ms": 451.9272,
+        "wall_spread_pct": 14.7,
+        "cpu_spread_pct": 4.99,
+        "rss_kb": 0,
+        "bytes": 63501400,
+        "hash": "9c7e22980dacdedd",
+        "rounds": 5
+      },
+      "pred_overlap_aware": {
+        "wall_ms": 357.701,
+        "cpu_ms": 899.8589
+      },
+      "wall_err_pct": 55.25,
+      "cpu_err_pct": 99.12
+    },
+    "inmem_lent_slow_hash": {
+      "measured": {
+        "wall_ms": 383.2934,
+        "cpu_ms": 709.2081,
+        "wall_spread_pct": 21.87,
+        "cpu_spread_pct": 26.83,
+        "rss_kb": 0,
+        "bytes": 63501400,
+        "hash": "9c7e22980dacdedd",
+        "rounds": 5
+      },
+      "pred_overlap_aware": {
+        "wall_ms": 365.5573,
+        "cpu_ms": 924.1586
+      },
+      "wall_err_pct": -4.63,
+      "cpu_err_pct": 30.31
+    },
+    "inmem_read_ends": {
+      "measured": {
+        "wall_ms": 318.2061,
+        "cpu_ms": 587.1409,
+        "wall_spread_pct": 41.07,
+        "cpu_spread_pct": 35.0,
+        "rss_kb": 0,
+        "bytes": 63501400,
+        "hash": "9c7e22980dacdedd",
+        "rounds": 5
+      },
+      "pred_overlap_aware": {
+        "wall_ms": 355.611,
+        "cpu_ms": 894.2088
+      },
+      "wall_err_pct": 11.75,
+      "cpu_err_pct": 52.3
+    },
+    "inmem_read_hash": {
+      "measured": {
+        "wall_ms": 243.1448,
+        "cpu_ms": 470.287,
+        "wall_spread_pct": 36.09,
+        "cpu_spread_pct": 33.61,
+        "rss_kb": 0,
+        "bytes": 63501400,
+        "hash": "9c7e22980dacdedd",
+        "rounds": 5
+      },
+      "pred_overlap_aware": {
+        "wall_ms": 359.105,
+        "cpu_ms": 906.8286
+      },
+      "wall_err_pct": 47.69,
+      "cpu_err_pct": 92.82
+    },
+    "inmem_read_slow_hash": {
+      "measured": {
+        "wall_ms": 341.8702,
+        "cpu_ms": 663.2976,
+        "wall_spread_pct": 33.04,
+        "cpu_spread_pct": 39.23,
+        "rss_kb": 0,
+        "bytes": 63501400,
+        "hash": "9c7e22980dacdedd",
+        "rounds": 5
+      },
+      "pred_overlap_aware": {
+        "wall_ms": 367.6023,
+        "cpu_ms": 931.1054
+      },
+      "wall_err_pct": 7.53,
+      "cpu_err_pct": 40.38
+    }
+  },
+  "concurrency": {
+    "text-x8_stream_1t": {
+      "measured": {
+        "wall_ms": 463.4311,
+        "cpu_ms": 452.9839,
+        "wall_spread_pct": 20.98,
+        "cpu_spread_pct": 8.44,
+        "rss_kb": 0,
+        "bytes": 63501400,
+        "hash": "9c7e22980dacdedd",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 419.8729,
+        "occupancy_only": 749.4279,
+        "ws_traffic": 754.6624,
+        "overlap_aware": 748.5528
+      },
+      "pred_wall_ms": {
+        "additive": 419.8729,
+        "occupancy_only": 701.1279,
+        "ws_traffic": 708.6341,
+        "overlap_aware": 701.9637
+      },
+      "cpu_err_pct": {
+        "additive": -7.31,
+        "occupancy_only": 65.44,
+        "ws_traffic": 66.6,
+        "overlap_aware": 65.25
+      }
+    },
+    "text-x8_stream_2t": {
+      "measured": {
+        "wall_ms": 318.096,
+        "cpu_ms": 594.535,
+        "wall_spread_pct": 31.74,
+        "cpu_spread_pct": 32.26,
+        "rss_kb": 0,
+        "bytes": 63501400,
+        "hash": "9c7e22980dacdedd",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 419.8729,
+        "occupancy_only": 784.28,
+        "ws_traffic": 766.7638,
+        "overlap_aware": 763.1442
+      },
+      "pred_wall_ms": {
+        "additive": 158.4426,
+        "occupancy_only": 380.112,
+        "ws_traffic": 373.3968,
+        "overlap_aware": 371.1972
+      },
+      "cpu_err_pct": {
+        "additive": -29.38,
+        "occupancy_only": 31.91,
+        "ws_traffic": 28.97,
+        "overlap_aware": 28.36
+      }
+    },
+    "text-x8_stream_3t": {
+      "measured": {
+        "wall_ms": 232.4712,
+        "cpu_ms": 601.7814,
+        "wall_spread_pct": 11.01,
+        "cpu_spread_pct": 22.29,
+        "rss_kb": 0,
+        "bytes": 63501400,
+        "hash": "9c7e22980dacdedd",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 419.8729,
+        "occupancy_only": 823.5859,
+        "ws_traffic": 785.5913,
+        "overlap_aware": 784.8553
+      },
+      "pred_wall_ms": {
+        "additive": 115.0337,
+        "occupancy_only": 277.1209,
+        "ws_traffic": 266.5476,
+        "overlap_aware": 265.757
+      },
+      "cpu_err_pct": {
+        "additive": -30.23,
+        "occupancy_only": 36.86,
+        "ws_traffic": 30.54,
+        "overlap_aware": 30.42
+      }
+    },
+    "text-x8_stream_4t": {
+      "measured": {
+        "wall_ms": 215.2698,
+        "cpu_ms": 680.0878,
+        "wall_spread_pct": 16.95,
+        "cpu_spread_pct": 22.56,
+        "rss_kb": 0,
+        "bytes": 63501400,
+        "hash": "9c7e22980dacdedd",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 419.8729,
+        "occupancy_only": 862.4141,
+        "ws_traffic": 842.266,
+        "overlap_aware": 835.4646
+      },
+      "pred_wall_ms": {
+        "additive": 90.2952,
+        "occupancy_only": 224.258,
+        "ws_traffic": 220.5654,
+        "overlap_aware": 217.5555
+      },
+      "cpu_err_pct": {
+        "additive": -38.26,
+        "occupancy_only": 26.81,
+        "ws_traffic": 23.85,
+        "overlap_aware": 22.85
+      }
+    },
+    "text-x8_whole_1t": {
+      "measured": {
+        "wall_ms": 509.5979,
+        "cpu_ms": 499.8631,
+        "wall_spread_pct": 7.77,
+        "cpu_spread_pct": 2.1,
+        "rss_kb": 0,
+        "bytes": 63501400,
+        "hash": "9c7e22980dacdedd",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 419.8729,
+        "occupancy_only": 748.0325,
+        "ws_traffic": 753.4716,
+        "overlap_aware": 747.3993
+      },
+      "pred_wall_ms": {
+        "additive": 419.8729,
+        "occupancy_only": 701.1186,
+        "ws_traffic": 708.8109,
+        "overlap_aware": 702.156
+      },
+      "cpu_err_pct": {
+        "additive": -16.0,
+        "occupancy_only": 49.65,
+        "ws_traffic": 50.74,
+        "overlap_aware": 49.52
+      }
+    },
+    "text-x8_whole_2t": {
+      "measured": {
+        "wall_ms": 270.3572,
+        "cpu_ms": 519.3341,
+        "wall_spread_pct": 8.21,
+        "cpu_spread_pct": 5.58,
+        "rss_kb": 0,
+        "bytes": 63501400,
+        "hash": "9c7e22980dacdedd",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 419.8729,
+        "occupancy_only": 782.8846,
+        "ws_traffic": 765.774,
+        "overlap_aware": 762.3056
+      },
+      "pred_wall_ms": {
+        "additive": 158.4426,
+        "occupancy_only": 380.0781,
+        "ws_traffic": 373.5483,
+        "overlap_aware": 371.4062
+      },
+      "cpu_err_pct": {
+        "additive": -19.15,
+        "occupancy_only": 50.75,
+        "ws_traffic": 47.45,
+        "overlap_aware": 46.79
+      }
+    },
+    "text-x8_whole_3t": {
+      "measured": {
+        "wall_ms": 203.1084,
+        "cpu_ms": 546.9653,
+        "wall_spread_pct": 26.0,
+        "cpu_spread_pct": 21.69,
+        "rss_kb": 0,
+        "bytes": 63501400,
+        "hash": "9c7e22980dacdedd",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 419.8729,
+        "occupancy_only": 822.1905,
+        "ws_traffic": 784.9257,
+        "overlap_aware": 784.5036
+      },
+      "pred_wall_ms": {
+        "additive": 115.0337,
+        "occupancy_only": 277.087,
+        "ws_traffic": 266.7399,
+        "overlap_aware": 266.0322
+      },
+      "cpu_err_pct": {
+        "additive": -23.24,
+        "occupancy_only": 50.32,
+        "ws_traffic": 43.51,
+        "overlap_aware": 43.43
+      }
+    },
+    "text-x8_whole_4t": {
+      "measured": {
+        "wall_ms": 191.4097,
+        "cpu_ms": 631.4638,
+        "wall_spread_pct": 10.87,
+        "cpu_spread_pct": 17.52,
+        "rss_kb": 0,
+        "bytes": 63501400,
+        "hash": "9c7e22980dacdedd",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 419.8729,
+        "occupancy_only": 861.0187,
+        "ws_traffic": 842.1843,
+        "overlap_aware": 835.954
+      },
+      "pred_wall_ms": {
+        "additive": 90.2952,
+        "occupancy_only": 224.2007,
+        "ws_traffic": 220.8161,
+        "overlap_aware": 217.9213
+      },
+      "cpu_err_pct": {
+        "additive": -33.51,
+        "occupancy_only": 36.35,
+        "ws_traffic": 33.37,
+        "overlap_aware": 32.38
+      }
+    },
+    "text-x8_inmem_lent_1t": {
+      "measured": {
+        "wall_ms": 467.6725,
+        "cpu_ms": 441.6924,
+        "wall_spread_pct": 9.7,
+        "cpu_spread_pct": 4.25,
+        "rss_kb": 0,
+        "bytes": 63501400,
+        "hash": "9c7e22980dacdedd",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 419.8729,
+        "occupancy_only": 749.4279,
+        "ws_traffic": 754.6624,
+        "overlap_aware": 748.5528
+      },
+      "pred_wall_ms": {
+        "additive": 419.8729,
+        "occupancy_only": 701.1279,
+        "ws_traffic": 708.6341,
+        "overlap_aware": 701.9637
+      },
+      "cpu_err_pct": {
+        "additive": -4.94,
+        "occupancy_only": 69.67,
+        "ws_traffic": 70.86,
+        "overlap_aware": 69.47
+      }
+    },
+    "text-x8_inmem_lent_2t": {
+      "measured": {
+        "wall_ms": 257.0085,
+        "cpu_ms": 488.4815,
+        "wall_spread_pct": 53.21,
+        "cpu_spread_pct": 57.28,
+        "rss_kb": 0,
+        "bytes": 63501400,
+        "hash": "9c7e22980dacdedd",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 475.2932,
+        "occupancy_only": 924.9509,
+        "ws_traffic": 881.2976,
+        "overlap_aware": 890.1314
+      },
+      "pred_wall_ms": {
+        "additive": 158.4311,
+        "occupancy_only": 365.8459,
+        "ws_traffic": 351.4651,
+        "overlap_aware": 354.2437
+      },
+      "cpu_err_pct": {
+        "additive": -2.7,
+        "occupancy_only": 89.35,
+        "ws_traffic": 80.42,
+        "overlap_aware": 82.22
+      }
+    },
+    "text-x8_inmem_lent_3t": {
+      "measured": {
+        "wall_ms": 185.184,
+        "cpu_ms": 520.4857,
+        "wall_spread_pct": 21.32,
+        "cpu_spread_pct": 18.47,
+        "rss_kb": 0,
+        "bytes": 63501400,
+        "hash": "9c7e22980dacdedd",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 475.2932,
+        "occupancy_only": 965.8921,
+        "ws_traffic": 903.3619,
+        "overlap_aware": 918.3641
+      },
+      "pred_wall_ms": {
+        "additive": 118.8233,
+        "occupancy_only": 298.3608,
+        "ws_traffic": 282.7594,
+        "overlap_aware": 286.3969
+      },
+      "cpu_err_pct": {
+        "additive": -8.68,
+        "occupancy_only": 85.58,
+        "ws_traffic": 73.56,
+        "overlap_aware": 76.44
+      }
+    },
+    "text-x8_inmem_lent_4t": {
+      "measured": {
+        "wall_ms": 227.0075,
+        "cpu_ms": 890.3369,
+        "wall_spread_pct": 16.33,
+        "cpu_spread_pct": 18.25,
+        "rss_kb": 0,
+        "bytes": 63501400,
+        "hash": "9c7e22980dacdedd",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 419.8729,
+        "occupancy_only": 862.4141,
+        "ws_traffic": 842.266,
+        "overlap_aware": 835.4646
+      },
+      "pred_wall_ms": {
+        "additive": 90.2952,
+        "occupancy_only": 224.258,
+        "ws_traffic": 220.5654,
+        "overlap_aware": 217.5555
+      },
+      "cpu_err_pct": {
+        "additive": -52.84,
+        "occupancy_only": -3.14,
+        "ws_traffic": -5.4,
+        "overlap_aware": -6.16
+      }
+    },
+    "text-x8_inmem_read_1t": {
+      "measured": {
+        "wall_ms": 506.3365,
+        "cpu_ms": 470.1287,
+        "wall_spread_pct": 14.88,
+        "cpu_spread_pct": 11.78,
+        "rss_kb": 0,
+        "bytes": 63501400,
+        "hash": "9c7e22980dacdedd",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 419.8729,
+        "occupancy_only": 749.4279,
+        "ws_traffic": 755.7562,
+        "overlap_aware": 749.8778
+      },
+      "pred_wall_ms": {
+        "additive": 419.8729,
+        "occupancy_only": 701.1279,
+        "ws_traffic": 709.629,
+        "overlap_aware": 703.1505
+      },
+      "cpu_err_pct": {
+        "additive": -10.69,
+        "occupancy_only": 59.41,
+        "ws_traffic": 60.76,
+        "overlap_aware": 59.5
+      }
+    },
+    "text-x8_inmem_read_2t": {
+      "measured": {
+        "wall_ms": 310.2189,
+        "cpu_ms": 589.5702,
+        "wall_spread_pct": 32.64,
+        "cpu_spread_pct": 34.24,
+        "rss_kb": 0,
+        "bytes": 63501400,
+        "hash": "9c7e22980dacdedd",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 475.2932,
+        "occupancy_only": 924.9509,
+        "ws_traffic": 883.5826,
+        "overlap_aware": 894.2088
+      },
+      "pred_wall_ms": {
+        "additive": 158.4311,
+        "occupancy_only": 365.8459,
+        "ws_traffic": 352.2384,
+        "overlap_aware": 355.611
+      },
+      "cpu_err_pct": {
+        "additive": -19.38,
+        "occupancy_only": 56.89,
+        "ws_traffic": 49.87,
+        "overlap_aware": 51.67
+      }
+    },
+    "text-x8_inmem_read_3t": {
+      "measured": {
+        "wall_ms": 202.9197,
+        "cpu_ms": 571.5042,
+        "wall_spread_pct": 16.91,
+        "cpu_spread_pct": 21.24,
+        "rss_kb": 0,
+        "bytes": 63501400,
+        "hash": "9c7e22980dacdedd",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 475.2932,
+        "occupancy_only": 965.8921,
+        "ws_traffic": 906.9458,
+        "overlap_aware": 924.983
+      },
+      "pred_wall_ms": {
+        "additive": 118.8233,
+        "occupancy_only": 298.3608,
+        "ws_traffic": 283.6695,
+        "overlap_aware": 288.0641
+      },
+      "cpu_err_pct": {
+        "additive": -16.83,
+        "occupancy_only": 69.01,
+        "ws_traffic": 58.69,
+        "overlap_aware": 61.85
+      }
+    },
+    "text-x8_inmem_read_4t": {
+      "measured": {
+        "wall_ms": 168.7844,
+        "cpu_ms": 622.6713,
+        "wall_spread_pct": 10.64,
+        "cpu_spread_pct": 3.29,
+        "rss_kb": 0,
+        "bytes": 63501400,
+        "hash": "9c7e22980dacdedd",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 419.8729,
+        "occupancy_only": 862.4141,
+        "ws_traffic": 846.5948,
+        "overlap_aware": 841.4117
+      },
+      "pred_wall_ms": {
+        "additive": 90.2952,
+        "occupancy_only": 224.258,
+        "ws_traffic": 221.5799,
+        "overlap_aware": 218.9115
+      },
+      "cpu_err_pct": {
+        "additive": -32.57,
+        "occupancy_only": 38.5,
+        "ws_traffic": 35.96,
+        "overlap_aware": 35.13
+      }
+    },
+    "random_stream_1t": {
+      "measured": {
+        "wall_ms": 61.8221,
+        "cpu_ms": 53.1276,
+        "wall_spread_pct": 19.34,
+        "cpu_spread_pct": 10.83,
+        "rss_kb": 0,
+        "bytes": 2000000,
+        "hash": "e33f7034826f50ee",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 36.6022,
+        "occupancy_only": 70.8067,
+        "ws_traffic": 71.5301,
+        "overlap_aware": 70.8746
+      },
+      "pred_wall_ms": {
+        "additive": 36.6022,
+        "occupancy_only": 90.4645,
+        "ws_traffic": 91.3116,
+        "overlap_aware": 90.6228
+      },
+      "cpu_err_pct": {
+        "additive": -31.11,
+        "occupancy_only": 33.28,
+        "ws_traffic": 34.64,
+        "overlap_aware": 33.4
+      }
+    },
+    "random_stream_2t": {
+      "measured": {
+        "wall_ms": 36.4791,
+        "cpu_ms": 51.2471,
+        "wall_spread_pct": 87.41,
+        "cpu_spread_pct": 19.02,
+        "rss_kb": 0,
+        "bytes": 2000000,
+        "hash": "e33f7034826f50ee",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 36.6022,
+        "occupancy_only": 65.1924,
+        "ws_traffic": 64.6082,
+        "overlap_aware": 63.9304
+      },
+      "pred_wall_ms": {
+        "additive": 13.8121,
+        "occupancy_only": 58.5318,
+        "ws_traffic": 58.3676,
+        "overlap_aware": 57.922
+      },
+      "cpu_err_pct": {
+        "additive": -28.58,
+        "occupancy_only": 27.21,
+        "ws_traffic": 26.07,
+        "overlap_aware": 24.75
+      }
+    },
+    "random_stream_3t": {
+      "measured": {
+        "wall_ms": 35.2872,
+        "cpu_ms": 53.154,
+        "wall_spread_pct": 9.44,
+        "cpu_spread_pct": 11.02,
+        "rss_kb": 0,
+        "bytes": 2000000,
+        "hash": "e33f7034826f50ee",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 36.6022,
+        "occupancy_only": 66.046,
+        "ws_traffic": 66.0781,
+        "overlap_aware": 64.3467
+      },
+      "pred_wall_ms": {
+        "additive": 10.028,
+        "occupancy_only": 55.8841,
+        "ws_traffic": 56.2026,
+        "overlap_aware": 55.1967
+      },
+      "cpu_err_pct": {
+        "additive": -31.14,
+        "occupancy_only": 24.25,
+        "ws_traffic": 24.31,
+        "overlap_aware": 21.06
+      }
+    },
+    "random_stream_4t": {
+      "measured": {
+        "wall_ms": 35.5569,
+        "cpu_ms": 56.2304,
+        "wall_spread_pct": 28.3,
+        "cpu_spread_pct": 20.13,
+        "rss_kb": 0,
+        "bytes": 2000000,
+        "hash": "e33f7034826f50ee",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 36.6022,
+        "occupancy_only": 66.046,
+        "ws_traffic": 70.661,
+        "overlap_aware": 64.3467
+      },
+      "pred_wall_ms": {
+        "additive": 7.8714,
+        "occupancy_only": 55.8841,
+        "ws_traffic": 58.4743,
+        "overlap_aware": 55.1967
+      },
+      "cpu_err_pct": {
+        "additive": -34.91,
+        "occupancy_only": 17.46,
+        "ws_traffic": 25.66,
+        "overlap_aware": 14.43
+      }
+    },
+    "random_whole_1t": {
+      "measured": {
+        "wall_ms": 62.5732,
+        "cpu_ms": 56.5404,
+        "wall_spread_pct": 6.09,
+        "cpu_spread_pct": 5.86,
+        "rss_kb": 0,
+        "bytes": 2000000,
+        "hash": "e33f7034826f50ee",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 36.6022,
+        "occupancy_only": 70.7628,
+        "ws_traffic": 71.5053,
+        "overlap_aware": 70.8517
+      },
+      "pred_wall_ms": {
+        "additive": 36.6022,
+        "occupancy_only": 90.4601,
+        "ws_traffic": 91.3254,
+        "overlap_aware": 90.6373
+      },
+      "cpu_err_pct": {
+        "additive": -35.26,
+        "occupancy_only": 25.15,
+        "ws_traffic": 26.47,
+        "overlap_aware": 25.31
+      }
+    },
+    "random_whole_2t": {
+      "measured": {
+        "wall_ms": 38.8932,
+        "cpu_ms": 66.9886,
+        "wall_spread_pct": 37.5,
+        "cpu_spread_pct": 29.19,
+        "rss_kb": 0,
+        "bytes": 2000000,
+        "hash": "e33f7034826f50ee",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 36.6022,
+        "occupancy_only": 65.1484,
+        "ws_traffic": 64.5973,
+        "overlap_aware": 63.9244
+      },
+      "pred_wall_ms": {
+        "additive": 13.8121,
+        "occupancy_only": 58.5274,
+        "ws_traffic": 58.3811,
+        "overlap_aware": 57.937
+      },
+      "cpu_err_pct": {
+        "additive": -45.36,
+        "occupancy_only": -2.75,
+        "ws_traffic": -3.57,
+        "overlap_aware": -4.57
+      }
+    },
+    "random_whole_3t": {
+      "measured": {
+        "wall_ms": 46.0303,
+        "cpu_ms": 67.3439,
+        "wall_spread_pct": 50.28,
+        "cpu_spread_pct": 31.28,
+        "rss_kb": 0,
+        "bytes": 2000000,
+        "hash": "e33f7034826f50ee",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 36.6022,
+        "occupancy_only": 66.002,
+        "ws_traffic": 66.0912,
+        "overlap_aware": 64.3493
+      },
+      "pred_wall_ms": {
+        "additive": 10.028,
+        "occupancy_only": 55.8599,
+        "ws_traffic": 56.2067,
+        "overlap_aware": 55.193
+      },
+      "cpu_err_pct": {
+        "additive": -45.65,
+        "occupancy_only": -1.99,
+        "ws_traffic": -1.86,
+        "overlap_aware": -4.45
+      }
+    },
+    "random_whole_4t": {
+      "measured": {
+        "wall_ms": 43.7678,
+        "cpu_ms": 68.9935,
+        "wall_spread_pct": 24.38,
+        "cpu_spread_pct": 14.59,
+        "rss_kb": 0,
+        "bytes": 2000000,
+        "hash": "e33f7034826f50ee",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 36.6022,
+        "occupancy_only": 66.002,
+        "ws_traffic": 70.7132,
+        "overlap_aware": 64.3493
+      },
+      "pred_wall_ms": {
+        "additive": 7.8714,
+        "occupancy_only": 55.8599,
+        "ws_traffic": 58.4978,
+        "overlap_aware": 55.193
+      },
+      "cpu_err_pct": {
+        "additive": -46.95,
+        "occupancy_only": -4.34,
+        "ws_traffic": 2.49,
+        "overlap_aware": -6.73
+      }
+    },
+    "random_inmem_lent_1t": {
+      "measured": {
+        "wall_ms": 45.2484,
+        "cpu_ms": 44.4283,
+        "wall_spread_pct": 6.02,
+        "cpu_spread_pct": 1.85,
+        "rss_kb": 0,
+        "bytes": 2000000,
+        "hash": "e33f7034826f50ee",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 36.6022,
+        "occupancy_only": 70.8067,
+        "ws_traffic": 71.5301,
+        "overlap_aware": 70.8746
+      },
+      "pred_wall_ms": {
+        "additive": 36.6022,
+        "occupancy_only": 90.4645,
+        "ws_traffic": 91.3116,
+        "overlap_aware": 90.6228
+      },
+      "cpu_err_pct": {
+        "additive": -17.62,
+        "occupancy_only": 59.37,
+        "ws_traffic": 61.0,
+        "overlap_aware": 59.53
+      }
+    },
+    "random_inmem_lent_2t": {
+      "measured": {
+        "wall_ms": 27.4699,
+        "cpu_ms": 50.9619,
+        "wall_spread_pct": 11.32,
+        "cpu_spread_pct": 7.1,
+        "rss_kb": 0,
+        "bytes": 2000000,
+        "hash": "e33f7034826f50ee",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 41.3753,
+        "occupancy_only": 73.6968,
+        "ws_traffic": 72.271,
+        "overlap_aware": 71.7216
+      },
+      "pred_wall_ms": {
+        "additive": 13.7918,
+        "occupancy_only": 86.4838,
+        "ws_traffic": 85.9654,
+        "overlap_aware": 85.6646
+      },
+      "cpu_err_pct": {
+        "additive": -18.81,
+        "occupancy_only": 44.61,
+        "ws_traffic": 41.81,
+        "overlap_aware": 40.74
+      }
+    },
+    "random_inmem_lent_3t": {
+      "measured": {
+        "wall_ms": 29.8595,
+        "cpu_ms": 56.9382,
+        "wall_spread_pct": 11.21,
+        "cpu_spread_pct": 8.85,
+        "rss_kb": 0,
+        "bytes": 2000000,
+        "hash": "e33f7034826f50ee",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 41.3753,
+        "occupancy_only": 73.6968,
+        "ws_traffic": 73.913,
+        "overlap_aware": 71.7216
+      },
+      "pred_wall_ms": {
+        "additive": 10.3438,
+        "occupancy_only": 86.3828,
+        "ws_traffic": 86.6007,
+        "overlap_aware": 85.5635
+      },
+      "cpu_err_pct": {
+        "additive": -27.33,
+        "occupancy_only": 29.43,
+        "ws_traffic": 29.81,
+        "overlap_aware": 25.96
+      }
+    },
+    "random_inmem_lent_4t": {
+      "measured": {
+        "wall_ms": 30.1891,
+        "cpu_ms": 54.3441,
+        "wall_spread_pct": 42.83,
+        "cpu_spread_pct": 42.31,
+        "rss_kb": 0,
+        "bytes": 2000000,
+        "hash": "e33f7034826f50ee",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 36.6022,
+        "occupancy_only": 66.046,
+        "ws_traffic": 70.661,
+        "overlap_aware": 64.3467
+      },
+      "pred_wall_ms": {
+        "additive": 7.8714,
+        "occupancy_only": 55.8841,
+        "ws_traffic": 58.4743,
+        "overlap_aware": 55.1967
+      },
+      "cpu_err_pct": {
+        "additive": -32.65,
+        "occupancy_only": 21.53,
+        "ws_traffic": 30.03,
+        "overlap_aware": 18.41
+      }
+    },
+    "random_inmem_read_1t": {
+      "measured": {
+        "wall_ms": 48.8275,
+        "cpu_ms": 45.5543,
+        "wall_spread_pct": 8.57,
+        "cpu_spread_pct": 5.88,
+        "rss_kb": 0,
+        "bytes": 2000000,
+        "hash": "e33f7034826f50ee",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 36.6022,
+        "occupancy_only": 70.8067,
+        "ws_traffic": 71.6241,
+        "overlap_aware": 70.9956
+      },
+      "pred_wall_ms": {
+        "additive": 36.6022,
+        "occupancy_only": 90.4645,
+        "ws_traffic": 91.4008,
+        "overlap_aware": 90.7364
+      },
+      "cpu_err_pct": {
+        "additive": -19.65,
+        "occupancy_only": 55.43,
+        "ws_traffic": 57.23,
+        "overlap_aware": 55.85
+      }
+    },
+    "random_inmem_read_2t": {
+      "measured": {
+        "wall_ms": 30.2791,
+        "cpu_ms": 53.9633,
+        "wall_spread_pct": 8.39,
+        "cpu_spread_pct": 7.45,
+        "rss_kb": 0,
+        "bytes": 2000000,
+        "hash": "e33f7034826f50ee",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 41.3753,
+        "occupancy_only": 73.6968,
+        "ws_traffic": 72.4288,
+        "overlap_aware": 71.9435
+      },
+      "pred_wall_ms": {
+        "additive": 13.7918,
+        "occupancy_only": 86.4838,
+        "ws_traffic": 86.0362,
+        "overlap_aware": 85.7621
+      },
+      "cpu_err_pct": {
+        "additive": -23.33,
+        "occupancy_only": 36.57,
+        "ws_traffic": 34.22,
+        "overlap_aware": 33.32
+      }
+    },
+    "random_inmem_read_3t": {
+      "measured": {
+        "wall_ms": 31.393,
+        "cpu_ms": 57.5241,
+        "wall_spread_pct": 15.15,
+        "cpu_spread_pct": 8.04,
+        "rss_kb": 0,
+        "bytes": 2000000,
+        "hash": "e33f7034826f50ee",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 41.3753,
+        "occupancy_only": 73.6968,
+        "ws_traffic": 74.1498,
+        "overlap_aware": 71.9435
+      },
+      "pred_wall_ms": {
+        "additive": 10.3438,
+        "occupancy_only": 86.3828,
+        "ws_traffic": 86.7069,
+        "overlap_aware": 85.661
+      },
+      "cpu_err_pct": {
+        "additive": -28.07,
+        "occupancy_only": 28.11,
+        "ws_traffic": 28.9,
+        "overlap_aware": 25.07
+      }
+    },
+    "random_inmem_read_4t": {
+      "measured": {
+        "wall_ms": 35.0578,
+        "cpu_ms": 59.1006,
+        "wall_spread_pct": 70.0,
+        "cpu_spread_pct": 27.56,
+        "rss_kb": 0,
+        "bytes": 2000000,
+        "hash": "e33f7034826f50ee",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 36.6022,
+        "occupancy_only": 66.046,
+        "ws_traffic": 70.949,
+        "overlap_aware": 64.5349
+      },
+      "pred_wall_ms": {
+        "additive": 7.8714,
+        "occupancy_only": 55.8841,
+        "ws_traffic": 58.617,
+        "overlap_aware": 55.2829
+      },
+      "cpu_err_pct": {
+        "additive": -38.07,
+        "occupancy_only": 11.75,
+        "ws_traffic": 20.05,
+        "overlap_aware": 9.19
+      }
+    },
+    "runs_stream_1t": {
+      "measured": {
+        "wall_ms": 2.1993,
+        "cpu_ms": 2.163,
+        "wall_spread_pct": 408.12,
+        "cpu_spread_pct": 369.73,
+        "rss_kb": 0,
+        "bytes": 2500444,
+        "hash": "9545ab4477194817",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 0.9075,
+        "occupancy_only": 0.6123,
+        "ws_traffic": 0.6196,
+        "overlap_aware": 0.6131
+      },
+      "pred_wall_ms": {
+        "additive": 0.9075,
+        "occupancy_only": 24.0583,
+        "ws_traffic": 24.0655,
+        "overlap_aware": 24.059
+      },
+      "cpu_err_pct": {
+        "additive": -58.04,
+        "occupancy_only": -71.69,
+        "ws_traffic": -71.35,
+        "overlap_aware": -71.66
+      }
+    },
+    "runs_stream_2t": {
+      "measured": {
+        "wall_ms": 6.6748,
+        "cpu_ms": 6.236,
+        "wall_spread_pct": 113.32,
+        "cpu_spread_pct": 114.52,
+        "rss_kb": 0,
+        "bytes": 2500444,
+        "hash": "9545ab4477194817",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 0.9075,
+        "occupancy_only": 0.8212,
+        "ws_traffic": 0.8459,
+        "overlap_aware": 0.8216
+      },
+      "pred_wall_ms": {
+        "additive": 0.3425,
+        "occupancy_only": 24.2671,
+        "ws_traffic": 24.2919,
+        "overlap_aware": 24.2675
+      },
+      "cpu_err_pct": {
+        "additive": -85.45,
+        "occupancy_only": -86.83,
+        "ws_traffic": -86.44,
+        "overlap_aware": -86.82
+      }
+    },
+    "runs_stream_3t": {
+      "measured": {
+        "wall_ms": 4.5169,
+        "cpu_ms": 4.8027,
+        "wall_spread_pct": 143.36,
+        "cpu_spread_pct": 134.42,
+        "rss_kb": 0,
+        "bytes": 2500444,
+        "hash": "9545ab4477194817",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 0.9075,
+        "occupancy_only": 0.8212,
+        "ws_traffic": 0.861,
+        "overlap_aware": 0.8216
+      },
+      "pred_wall_ms": {
+        "additive": 0.2486,
+        "occupancy_only": 24.2671,
+        "ws_traffic": 24.3069,
+        "overlap_aware": 24.2675
+      },
+      "cpu_err_pct": {
+        "additive": -81.1,
+        "occupancy_only": -82.9,
+        "ws_traffic": -82.07,
+        "overlap_aware": -82.89
+      }
+    },
+    "runs_stream_4t": {
+      "measured": {
+        "wall_ms": 5.3386,
+        "cpu_ms": 5.6754,
+        "wall_spread_pct": 185.02,
+        "cpu_spread_pct": 156.36,
+        "rss_kb": 0,
+        "bytes": 2500444,
+        "hash": "9545ab4477194817",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 0.9075,
+        "occupancy_only": 0.8212,
+        "ws_traffic": 0.913,
+        "overlap_aware": 0.8216
+      },
+      "pred_wall_ms": {
+        "additive": 0.1952,
+        "occupancy_only": 24.2671,
+        "ws_traffic": 24.3589,
+        "overlap_aware": 24.2675
+      },
+      "cpu_err_pct": {
+        "additive": -84.01,
+        "occupancy_only": -85.53,
+        "ws_traffic": -83.91,
+        "overlap_aware": -85.52
+      }
+    },
+    "runs_whole_1t": {
+      "measured": {
+        "wall_ms": 5.5391,
+        "cpu_ms": 5.4692,
+        "wall_spread_pct": 44.21,
+        "cpu_spread_pct": 44.79,
+        "rss_kb": 0,
+        "bytes": 2500444,
+        "hash": "9545ab4477194817",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 0.9075,
+        "occupancy_only": 0.5574,
+        "ws_traffic": 0.5647,
+        "overlap_aware": 0.5582
+      },
+      "pred_wall_ms": {
+        "additive": 0.9075,
+        "occupancy_only": 24.0033,
+        "ws_traffic": 24.0107,
+        "overlap_aware": 24.0042
+      },
+      "cpu_err_pct": {
+        "additive": -83.41,
+        "occupancy_only": -89.81,
+        "ws_traffic": -89.67,
+        "overlap_aware": -89.79
+      }
+    },
+    "runs_whole_2t": {
+      "measured": {
+        "wall_ms": 5.5458,
+        "cpu_ms": 6.0081,
+        "wall_spread_pct": 34.85,
+        "cpu_spread_pct": 31.14,
+        "rss_kb": 0,
+        "bytes": 2500444,
+        "hash": "9545ab4477194817",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 0.9075,
+        "occupancy_only": 0.7662,
+        "ws_traffic": 0.7913,
+        "overlap_aware": 0.7667
+      },
+      "pred_wall_ms": {
+        "additive": 0.3425,
+        "occupancy_only": 24.2122,
+        "ws_traffic": 24.2372,
+        "overlap_aware": 24.2126
+      },
+      "cpu_err_pct": {
+        "additive": -84.9,
+        "occupancy_only": -87.25,
+        "ws_traffic": -86.83,
+        "overlap_aware": -87.24
+      }
+    },
+    "runs_whole_3t": {
+      "measured": {
+        "wall_ms": 9.8344,
+        "cpu_ms": 8.8542,
+        "wall_spread_pct": 57.14,
+        "cpu_spread_pct": 16.77,
+        "rss_kb": 0,
+        "bytes": 2500444,
+        "hash": "9545ab4477194817",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 0.9075,
+        "occupancy_only": 0.7662,
+        "ws_traffic": 0.8065,
+        "overlap_aware": 0.7667
+      },
+      "pred_wall_ms": {
+        "additive": 0.2486,
+        "occupancy_only": 24.2122,
+        "ws_traffic": 24.2525,
+        "overlap_aware": 24.2126
+      },
+      "cpu_err_pct": {
+        "additive": -89.75,
+        "occupancy_only": -91.35,
+        "ws_traffic": -90.89,
+        "overlap_aware": -91.34
+      }
+    },
+    "runs_whole_4t": {
+      "measured": {
+        "wall_ms": 8.181,
+        "cpu_ms": 8.9427,
+        "wall_spread_pct": 33.39,
+        "cpu_spread_pct": 12.15,
+        "rss_kb": 0,
+        "bytes": 2500444,
+        "hash": "9545ab4477194817",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 0.9075,
+        "occupancy_only": 0.7662,
+        "ws_traffic": 0.8587,
+        "overlap_aware": 0.7667
+      },
+      "pred_wall_ms": {
+        "additive": 0.1952,
+        "occupancy_only": 24.2122,
+        "ws_traffic": 24.3046,
+        "overlap_aware": 24.2126
+      },
+      "cpu_err_pct": {
+        "additive": -89.85,
+        "occupancy_only": -91.43,
+        "ws_traffic": -90.4,
+        "overlap_aware": -91.43
+      }
+    },
+    "runs_inmem_lent_1t": {
+      "measured": {
+        "wall_ms": 1.8763,
+        "cpu_ms": 1.8794,
+        "wall_spread_pct": 101.89,
+        "cpu_spread_pct": 102.23,
+        "rss_kb": 0,
+        "bytes": 2500444,
+        "hash": "9545ab4477194817",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 0.9075,
+        "occupancy_only": 0.6123,
+        "ws_traffic": 0.6196,
+        "overlap_aware": 0.6131
+      },
+      "pred_wall_ms": {
+        "additive": 0.9075,
+        "occupancy_only": 24.0583,
+        "ws_traffic": 24.0655,
+        "overlap_aware": 24.059
+      },
+      "cpu_err_pct": {
+        "additive": -51.71,
+        "occupancy_only": -67.42,
+        "ws_traffic": -67.03,
+        "overlap_aware": -67.38
+      }
+    },
+    "runs_inmem_lent_2t": {
+      "measured": {
+        "wall_ms": 2.4088,
+        "cpu_ms": 2.597,
+        "wall_spread_pct": 76.97,
+        "cpu_spread_pct": 69.01,
+        "rss_kb": 0,
+        "bytes": 2500444,
+        "hash": "9545ab4477194817",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 1.2375,
+        "occupancy_only": 0.8088,
+        "ws_traffic": 0.8374,
+        "overlap_aware": 0.8092
+      },
+      "pred_wall_ms": {
+        "additive": 0.4125,
+        "occupancy_only": 54.4745,
+        "ws_traffic": 54.503,
+        "overlap_aware": 54.4749
+      },
+      "cpu_err_pct": {
+        "additive": -52.35,
+        "occupancy_only": -68.86,
+        "ws_traffic": -67.76,
+        "overlap_aware": -68.84
+      }
+    },
+    "runs_inmem_lent_3t": {
+      "measured": {
+        "wall_ms": 2.2191,
+        "cpu_ms": 2.9318,
+        "wall_spread_pct": 83.28,
+        "cpu_spread_pct": 62.72,
+        "rss_kb": 0,
+        "bytes": 2500444,
+        "hash": "9545ab4477194817",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 1.2375,
+        "occupancy_only": 0.8088,
+        "ws_traffic": 0.8521,
+        "overlap_aware": 0.8092
+      },
+      "pred_wall_ms": {
+        "additive": 0.3094,
+        "occupancy_only": 54.4739,
+        "ws_traffic": 54.5172,
+        "overlap_aware": 54.4743
+      },
+      "cpu_err_pct": {
+        "additive": -57.79,
+        "occupancy_only": -72.41,
+        "ws_traffic": -70.94,
+        "overlap_aware": -72.4
+      }
+    },
+    "runs_inmem_lent_4t": {
+      "measured": {
+        "wall_ms": 3.5692,
+        "cpu_ms": 4.8304,
+        "wall_spread_pct": 125.12,
+        "cpu_spread_pct": 53.78,
+        "rss_kb": 0,
+        "bytes": 2500444,
+        "hash": "9545ab4477194817",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 0.9075,
+        "occupancy_only": 0.8212,
+        "ws_traffic": 0.913,
+        "overlap_aware": 0.8216
+      },
+      "pred_wall_ms": {
+        "additive": 0.1952,
+        "occupancy_only": 24.2671,
+        "ws_traffic": 24.3589,
+        "overlap_aware": 24.2675
+      },
+      "cpu_err_pct": {
+        "additive": -81.21,
+        "occupancy_only": -83.0,
+        "ws_traffic": -81.1,
+        "overlap_aware": -82.99
+      }
+    },
+    "runs_inmem_read_1t": {
+      "measured": {
+        "wall_ms": 2.0814,
+        "cpu_ms": 2.0191,
+        "wall_spread_pct": 94.84,
+        "cpu_spread_pct": 96.64,
+        "rss_kb": 0,
+        "bytes": 2500444,
+        "hash": "9545ab4477194817",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 0.9075,
+        "occupancy_only": 0.6123,
+        "ws_traffic": 0.6201,
+        "overlap_aware": 0.6138
+      },
+      "pred_wall_ms": {
+        "additive": 0.9075,
+        "occupancy_only": 24.0583,
+        "ws_traffic": 24.066,
+        "overlap_aware": 24.0597
+      },
+      "cpu_err_pct": {
+        "additive": -55.05,
+        "occupancy_only": -69.67,
+        "ws_traffic": -69.29,
+        "overlap_aware": -69.6
+      }
+    },
+    "runs_inmem_read_2t": {
+      "measured": {
+        "wall_ms": 2.4759,
+        "cpu_ms": 2.6548,
+        "wall_spread_pct": 88.18,
+        "cpu_spread_pct": 85.82,
+        "rss_kb": 0,
+        "bytes": 2500444,
+        "hash": "9545ab4477194817",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 1.2375,
+        "occupancy_only": 0.8088,
+        "ws_traffic": 0.8383,
+        "overlap_aware": 0.8096
+      },
+      "pred_wall_ms": {
+        "additive": 0.4125,
+        "occupancy_only": 54.4745,
+        "ws_traffic": 54.504,
+        "overlap_aware": 54.4753
+      },
+      "cpu_err_pct": {
+        "additive": -53.39,
+        "occupancy_only": -69.53,
+        "ws_traffic": -68.42,
+        "overlap_aware": -69.5
+      }
+    },
+    "runs_inmem_read_3t": {
+      "measured": {
+        "wall_ms": 5.7563,
+        "cpu_ms": 3.6021,
+        "wall_spread_pct": 87.25,
+        "cpu_spread_pct": 66.74,
+        "rss_kb": 0,
+        "bytes": 2500444,
+        "hash": "9545ab4477194817",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 1.2375,
+        "occupancy_only": 0.8088,
+        "ws_traffic": 0.8533,
+        "overlap_aware": 0.8096
+      },
+      "pred_wall_ms": {
+        "additive": 0.3094,
+        "occupancy_only": 54.4739,
+        "ws_traffic": 54.5184,
+        "overlap_aware": 54.4747
+      },
+      "cpu_err_pct": {
+        "additive": -65.65,
+        "occupancy_only": -77.55,
+        "ws_traffic": -76.31,
+        "overlap_aware": -77.52
+      }
+    },
+    "runs_inmem_read_4t": {
+      "measured": {
+        "wall_ms": 4.4749,
+        "cpu_ms": 4.8445,
+        "wall_spread_pct": 97.13,
+        "cpu_spread_pct": 60.7,
+        "rss_kb": 0,
+        "bytes": 2500444,
+        "hash": "9545ab4477194817",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 0.9075,
+        "occupancy_only": 0.8212,
+        "ws_traffic": 0.9144,
+        "overlap_aware": 0.822
+      },
+      "pred_wall_ms": {
+        "additive": 0.1952,
+        "occupancy_only": 24.2671,
+        "ws_traffic": 24.3603,
+        "overlap_aware": 24.2679
+      },
+      "cpu_err_pct": {
+        "additive": -81.27,
+        "occupancy_only": -83.05,
+        "ws_traffic": -81.12,
+        "overlap_aware": -83.03
+      }
+    },
+    "pattern-gen_stream_1t": {
+      "measured": {
+        "wall_ms": 113.3759,
+        "cpu_ms": 106.4763,
+        "wall_spread_pct": 19.05,
+        "cpu_spread_pct": 8.58,
+        "rss_kb": 0,
+        "bytes": 39200000,
+        "hash": "054cc3c09b9bc705",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 11.9306,
+        "occupancy_only": 1.0747,
+        "ws_traffic": 1.0776,
+        "overlap_aware": 1.0753
+      },
+      "pred_wall_ms": {
+        "additive": 11.9306,
+        "occupancy_only": 24.3123,
+        "ws_traffic": 24.3122,
+        "overlap_aware": 24.3122
+      },
+      "cpu_err_pct": {
+        "additive": -88.8,
+        "occupancy_only": -98.99,
+        "ws_traffic": -98.99,
+        "overlap_aware": -98.99
+      }
+    },
+    "pattern-gen_stream_2t": {
+      "measured": {
+        "wall_ms": 102.6892,
+        "cpu_ms": 186.8706,
+        "wall_spread_pct": 21.76,
+        "cpu_spread_pct": 24.95,
+        "rss_kb": 0,
+        "bytes": 39200000,
+        "hash": "054cc3c09b9bc705",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 11.9306,
+        "occupancy_only": 11.2192,
+        "ws_traffic": 11.0424,
+        "overlap_aware": 10.9164
+      },
+      "pred_wall_ms": {
+        "additive": 4.5021,
+        "occupancy_only": 28.6822,
+        "ws_traffic": 28.5968,
+        "overlap_aware": 28.5321
+      },
+      "cpu_err_pct": {
+        "additive": -93.62,
+        "occupancy_only": -94.0,
+        "ws_traffic": -94.09,
+        "overlap_aware": -94.16
+      }
+    },
+    "pattern-gen_stream_3t": {
+      "measured": {
+        "wall_ms": 74.7556,
+        "cpu_ms": 181.4705,
+        "wall_spread_pct": 25.93,
+        "cpu_spread_pct": 27.4,
+        "rss_kb": 0,
+        "bytes": 39200000,
+        "hash": "054cc3c09b9bc705",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 11.9306,
+        "occupancy_only": 11.6967,
+        "ws_traffic": 11.2357,
+        "overlap_aware": 11.0988
+      },
+      "pred_wall_ms": {
+        "additive": 3.2687,
+        "occupancy_only": 27.1831,
+        "ws_traffic": 27.0344,
+        "overlap_aware": 26.9838
+      },
+      "cpu_err_pct": {
+        "additive": -93.43,
+        "occupancy_only": -93.55,
+        "ws_traffic": -93.81,
+        "overlap_aware": -93.88
+      }
+    },
+    "pattern-gen_stream_4t": {
+      "measured": {
+        "wall_ms": 72.6053,
+        "cpu_ms": 200.8407,
+        "wall_spread_pct": 24.88,
+        "cpu_spread_pct": 3.67,
+        "rss_kb": 0,
+        "bytes": 39200000,
+        "hash": "054cc3c09b9bc705",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 11.9306,
+        "occupancy_only": 12.1989,
+        "ws_traffic": 11.9037,
+        "overlap_aware": 11.3072
+      },
+      "pred_wall_ms": {
+        "additive": 2.5657,
+        "occupancy_only": 26.3659,
+        "ws_traffic": 26.2935,
+        "overlap_aware": 26.1419
+      },
+      "cpu_err_pct": {
+        "additive": -94.06,
+        "occupancy_only": -93.93,
+        "ws_traffic": -94.07,
+        "overlap_aware": -94.37
+      }
+    },
+    "pattern-gen_whole_1t": {
+      "measured": {
+        "wall_ms": 179.2684,
+        "cpu_ms": 177.6008,
+        "wall_spread_pct": 15.28,
+        "cpu_spread_pct": 12.72,
+        "rss_kb": 0,
+        "bytes": 39200000,
+        "hash": "054cc3c09b9bc705",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 11.9306,
+        "occupancy_only": 0.2172,
+        "ws_traffic": 0.2163,
+        "overlap_aware": 0.2154
+      },
+      "pred_wall_ms": {
+        "additive": 11.9306,
+        "occupancy_only": 23.6178,
+        "ws_traffic": 23.6184,
+        "overlap_aware": 23.6171
+      },
+      "cpu_err_pct": {
+        "additive": -93.28,
+        "occupancy_only": -99.88,
+        "ws_traffic": -99.88,
+        "overlap_aware": -99.88
+      }
+    },
+    "pattern-gen_whole_2t": {
+      "measured": {
+        "wall_ms": 125.9784,
+        "cpu_ms": 220.2991,
+        "wall_spread_pct": 23.19,
+        "cpu_spread_pct": 34.94,
+        "rss_kb": 0,
+        "bytes": 39200000,
+        "hash": "054cc3c09b9bc705",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 11.9306,
+        "occupancy_only": 10.3578,
+        "ws_traffic": 10.185,
+        "overlap_aware": 10.0565
+      },
+      "pred_wall_ms": {
+        "additive": 4.5021,
+        "occupancy_only": 28.6514,
+        "ws_traffic": 28.5681,
+        "overlap_aware": 28.5021
+      },
+      "cpu_err_pct": {
+        "additive": -94.58,
+        "occupancy_only": -95.3,
+        "ws_traffic": -95.38,
+        "overlap_aware": -95.44
+      }
+    },
+    "pattern-gen_whole_3t": {
+      "measured": {
+        "wall_ms": 95.8034,
+        "cpu_ms": 264.5179,
+        "wall_spread_pct": 10.76,
+        "cpu_spread_pct": 17.57,
+        "rss_kb": 0,
+        "bytes": 39200000,
+        "hash": "054cc3c09b9bc705",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 11.9306,
+        "occupancy_only": 10.8353,
+        "ws_traffic": 10.3804,
+        "overlap_aware": 10.2396
+      },
+      "pred_wall_ms": {
+        "additive": 3.2687,
+        "occupancy_only": 27.1524,
+        "ws_traffic": 27.0056,
+        "overlap_aware": 26.9538
+      },
+      "cpu_err_pct": {
+        "additive": -95.49,
+        "occupancy_only": -95.9,
+        "ws_traffic": -96.08,
+        "overlap_aware": -96.13
+      }
+    },
+    "pattern-gen_whole_4t": {
+      "measured": {
+        "wall_ms": 70.3937,
+        "cpu_ms": 215.4563,
+        "wall_spread_pct": 28.12,
+        "cpu_spread_pct": 24.35,
+        "rss_kb": 0,
+        "bytes": 39200000,
+        "hash": "054cc3c09b9bc705",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 11.9306,
+        "occupancy_only": 11.3375,
+        "ws_traffic": 11.0506,
+        "overlap_aware": 10.4488
+      },
+      "pred_wall_ms": {
+        "additive": 2.5657,
+        "occupancy_only": 26.2977,
+        "ws_traffic": 26.2275,
+        "overlap_aware": 26.0744
+      },
+      "cpu_err_pct": {
+        "additive": -94.46,
+        "occupancy_only": -94.74,
+        "ws_traffic": -94.87,
+        "overlap_aware": -95.15
+      }
+    },
+    "pattern-gen_inmem_lent_1t": {
+      "measured": {
+        "wall_ms": 93.1635,
+        "cpu_ms": 92.3045,
+        "wall_spread_pct": 45.05,
+        "cpu_spread_pct": 35.95,
+        "rss_kb": 0,
+        "bytes": 39200000,
+        "hash": "054cc3c09b9bc705",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 11.9306,
+        "occupancy_only": 1.0747,
+        "ws_traffic": 1.0776,
+        "overlap_aware": 1.0753
+      },
+      "pred_wall_ms": {
+        "additive": 11.9306,
+        "occupancy_only": 24.3123,
+        "ws_traffic": 24.3122,
+        "overlap_aware": 24.3122
+      },
+      "cpu_err_pct": {
+        "additive": -87.07,
+        "occupancy_only": -98.84,
+        "ws_traffic": -98.83,
+        "overlap_aware": -98.84
+      }
+    },
+    "pattern-gen_inmem_lent_2t": {
+      "measured": {
+        "wall_ms": 102.6493,
+        "cpu_ms": 202.6728,
+        "wall_spread_pct": 33.79,
+        "cpu_spread_pct": 36.05,
+        "rss_kb": 0,
+        "bytes": 39200000,
+        "hash": "054cc3c09b9bc705",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 16.5972,
+        "occupancy_only": 11.1058,
+        "ws_traffic": 10.6105,
+        "overlap_aware": 10.582
+      },
+      "pred_wall_ms": {
+        "additive": 5.5324,
+        "occupancy_only": 57.4477,
+        "ws_traffic": 57.282,
+        "overlap_aware": 57.2654
+      },
+      "cpu_err_pct": {
+        "additive": -91.81,
+        "occupancy_only": -94.52,
+        "ws_traffic": -94.76,
+        "overlap_aware": -94.78
+      }
+    },
+    "pattern-gen_inmem_lent_3t": {
+      "measured": {
+        "wall_ms": 61.5144,
+        "cpu_ms": 175.4269,
+        "wall_spread_pct": 20.04,
+        "cpu_spread_pct": 22.46,
+        "rss_kb": 0,
+        "bytes": 39200000,
+        "hash": "054cc3c09b9bc705",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 16.5972,
+        "occupancy_only": 11.5274,
+        "ws_traffic": 10.7949,
+        "overlap_aware": 10.7437
+      },
+      "pred_wall_ms": {
+        "additive": 4.1493,
+        "occupancy_only": 56.6482,
+        "ws_traffic": 56.4573,
+        "overlap_aware": 56.439
+      },
+      "cpu_err_pct": {
+        "additive": -90.54,
+        "occupancy_only": -93.43,
+        "ws_traffic": -93.85,
+        "overlap_aware": -93.88
+      }
+    },
+    "pattern-gen_inmem_lent_4t": {
+      "measured": {
+        "wall_ms": 57.4073,
+        "cpu_ms": 207.0373,
+        "wall_spread_pct": 6.39,
+        "cpu_spread_pct": 6.8,
+        "rss_kb": 0,
+        "bytes": 39200000,
+        "hash": "054cc3c09b9bc705",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 11.9306,
+        "occupancy_only": 12.1989,
+        "ws_traffic": 11.9037,
+        "overlap_aware": 11.3072
+      },
+      "pred_wall_ms": {
+        "additive": 2.5657,
+        "occupancy_only": 26.3659,
+        "ws_traffic": 26.2935,
+        "overlap_aware": 26.1419
+      },
+      "cpu_err_pct": {
+        "additive": -94.24,
+        "occupancy_only": -94.11,
+        "ws_traffic": -94.25,
+        "overlap_aware": -94.54
+      }
+    },
+    "pattern-gen_inmem_read_1t": {
+      "measured": {
+        "wall_ms": 93.9197,
+        "cpu_ms": 93.6732,
+        "wall_spread_pct": 10.22,
+        "cpu_spread_pct": 9.9,
+        "rss_kb": 0,
+        "bytes": 39200000,
+        "hash": "054cc3c09b9bc705",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 11.9306,
+        "occupancy_only": 1.0747,
+        "ws_traffic": 1.078,
+        "overlap_aware": 1.0757
+      },
+      "pred_wall_ms": {
+        "additive": 11.9306,
+        "occupancy_only": 24.3123,
+        "ws_traffic": 24.3122,
+        "overlap_aware": 24.3122
+      },
+      "cpu_err_pct": {
+        "additive": -87.26,
+        "occupancy_only": -98.85,
+        "ws_traffic": -98.85,
+        "overlap_aware": -98.85
+      }
+    },
+    "pattern-gen_inmem_read_2t": {
+      "measured": {
+        "wall_ms": 66.5748,
+        "cpu_ms": 123.2732,
+        "wall_spread_pct": 37.51,
+        "cpu_spread_pct": 26.49,
+        "rss_kb": 0,
+        "bytes": 39200000,
+        "hash": "054cc3c09b9bc705",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 16.5972,
+        "occupancy_only": 11.1058,
+        "ws_traffic": 10.6226,
+        "overlap_aware": 10.5878
+      },
+      "pred_wall_ms": {
+        "additive": 5.5324,
+        "occupancy_only": 57.4477,
+        "ws_traffic": 57.2864,
+        "overlap_aware": 57.2674
+      },
+      "cpu_err_pct": {
+        "additive": -86.54,
+        "occupancy_only": -90.99,
+        "ws_traffic": -91.38,
+        "overlap_aware": -91.41
+      }
+    },
+    "pattern-gen_inmem_read_3t": {
+      "measured": {
+        "wall_ms": 60.7619,
+        "cpu_ms": 170.2534,
+        "wall_spread_pct": 20.8,
+        "cpu_spread_pct": 25.01,
+        "rss_kb": 0,
+        "bytes": 39200000,
+        "hash": "054cc3c09b9bc705",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 16.5972,
+        "occupancy_only": 11.5274,
+        "ws_traffic": 10.8098,
+        "overlap_aware": 10.7508
+      },
+      "pred_wall_ms": {
+        "additive": 4.1493,
+        "occupancy_only": 56.6482,
+        "ws_traffic": 56.4614,
+        "overlap_aware": 56.441
+      },
+      "cpu_err_pct": {
+        "additive": -90.25,
+        "occupancy_only": -93.23,
+        "ws_traffic": -93.65,
+        "overlap_aware": -93.69
+      }
+    },
+    "pattern-gen_inmem_read_4t": {
+      "measured": {
+        "wall_ms": 52.4866,
+        "cpu_ms": 181.9284,
+        "wall_spread_pct": 27.35,
+        "cpu_spread_pct": 36.27,
+        "rss_kb": 0,
+        "bytes": 39200000,
+        "hash": "054cc3c09b9bc705",
+        "rounds": 4
+      },
+      "pred_cpu_ms": {
+        "additive": 11.9306,
+        "occupancy_only": 12.1989,
+        "ws_traffic": 11.9216,
+        "overlap_aware": 11.3148
+      },
+      "pred_wall_ms": {
+        "additive": 2.5657,
+        "occupancy_only": 26.3659,
+        "ws_traffic": 26.298,
+        "overlap_aware": 26.1439
+      },
+      "cpu_err_pct": {
+        "additive": -93.44,
+        "occupancy_only": -93.29,
+        "ws_traffic": -93.45,
+        "overlap_aware": -93.78
+      }
+    }
+  },
+  "concurrency_cpu_mape_pct": {
+    "additive": 54.28,
+    "occupancy_only": 63.2,
+    "ws_traffic": 62.47,
+    "overlap_aware": 62.03
+  },
+  "v2_score": {
+    "frozen_file": "frozen_predictions_v2.json",
+    "vm_solo_time_scale": 3.297331452829394,
+    "concurrency_cpu_mape_pct": {
+      "additive": 45.29,
+      "occupancy_only": 63.66,
+      "ws_traffic": 62.93,
+      "overlap_aware": 63.03
+    },
+    "neighbours_cpu_mape_pct": {
+      "additive": 21.36,
+      "occupancy_only": 83.62,
+      "ws_traffic": 95.52,
+      "overlap_aware": 111.82
+    },
+    "note": "Re-scored existing VM_MEASURED runs against frozen v2 H6 predictions; KVM jitter (23.5%-74.0% wall spread) unchanged."
+  }
+}
