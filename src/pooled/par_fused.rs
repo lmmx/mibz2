@@ -10,12 +10,14 @@
 //!    is still in flight);
 //! 3. **L1-tiled fused `spell_settle`** (`decode_owned` with `OpenCells::invert_and_unrle_runs`,
 //!    avoiding separate RLE1 and CRC passes over cold buffers), after the lazy per-thread joined
-//!    front end (`joined::Front`) on `cores >= JOINED_FROM_CORES`;
+//!    front end (`joined::Front`) on `cores >= JOINED_FROM_CORES`, sharing `Scratch::settled`
+//!    (`ranks`/`queues` with in-place word-tape reuse) to avoid per-thread buffer duplication;
 //! 4. **Frontier-split L3-bounded admission and `POOLED_FROM`-guarded shared LIFO recycled output
-//!    buffers**: decouples the block-count lookahead window (large enough for runs of tiny blocks)
-//!    from a physical-L3-derived output byte budget (`hot_cap`) so unread output stays warm in L3
-//!    while the frontier block is ready, expanding to `hol_cap` without in-flight throttling when
-//!    the frontier block is still being decoded;
+//!    buffers**: keeps unread output inside a physical-L3-derived hot budget (`hot_cap`) while the
+//!    frontier block is ready and the caller is consuming (with a bounded `trickle` active-worker
+//!    floor up to `hol_cap` so post-HOL drain never idles all workers), expands to `hol_cap`
+//!    within `stock_window` during head-of-line stalls without exceeding stock peak RSS, and lets
+//!    bursts of tiny blocks look ahead up to `MIN_BLOCK_WINDOW` while below `hot_cap`;
 //! 5. **Fused ordered handover and targeted condition-variable wakeups** (`try_take` recycles the
 //!    previous output buffer and takes the next in one lock acquisition; `PoolRead::read` recycles
 //!    drained blocks before returning to the caller; `front_cv` wakes only when the awaited
@@ -102,9 +104,11 @@ struct Decoder {
     /// The joined front end, where this pool uses it
     #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
     joined: Lazy,
-    /// Consecutive blocks declined by `invert_joined` on this thread; after two consecutive
-    /// declines, skip `read_joined` for 8 blocks before probing again so non-run streams (such
-    /// as short-record JSON) avoid writing unused rank queues into L3.
+    /// Consecutive full-size blocks declined by `invert_joined` on this thread; after two
+    /// consecutive declines, skip `invert_joined` (while keeping `read_joined`'s fast Huffman
+    /// lane) for 14 blocks before probing again (matching `queue_ranks`'s `PAUSE = 2,
+    /// RESUME = 16` cadence) so non-run streams avoid redundant rank-front probes and fallback
+    /// `queue_ranks` retries.
     #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
     joined_declines: u8,
     #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
@@ -129,8 +133,11 @@ impl Lazy {
             *self = Front::new(k).map_or(Lazy::Off, |front| {
                 Lazy::Built(Box::new(Joined {
                     front,
+                    #[cfg(not(feature = "settled-ranks"))]
                     ranks: Default::default(),
+                    #[cfg(not(feature = "settled-ranks"))]
                     queues: Vec::new(),
+                    #[cfg(not(feature = "settled-ranks"))]
                     words: Vec::new(),
                 }))
             });
@@ -147,12 +154,17 @@ impl Lazy {
 }
 
 /// `joined::Front`, which reads a block's Huffman codes and queues its retained ranks as it
-/// goes, with what it fills
+/// goes. Under `settled-ranks` (default), shares `Scratch::settled`'s `ranks` and `queues` and
+/// reuses `queues`'s unused tail for the word tape via `invert_ranks` — zero duplicate 1.4 MiB
+/// queue buffer and zero separate 512 KiB word tape per thread.
 #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
 struct Joined {
     front: Front,
+    #[cfg(not(feature = "settled-ranks"))]
     ranks: crate::runs::ranks::Ranks,
+    #[cfg(not(feature = "settled-ranks"))]
     queues: Vec<u8>,
+    #[cfg(not(feature = "settled-ranks"))]
     words: Vec<u8>,
 }
 
@@ -192,6 +204,15 @@ impl Decoder {
             until,
             level,
         };
+        #[cfg(feature = "settled-ranks")]
+        let to = {
+            let q = self.scratch.settled.get_or_insert_with(Box::default);
+            joined::Place {
+                queues: &mut q.queues,
+                ranks: &mut q.ranks,
+            }
+        };
+        #[cfg(not(feature = "settled-ranks"))]
         let to = joined::Place {
             queues: &mut j.queues,
             ranks: &mut j.ranks,
@@ -219,30 +240,60 @@ impl Decoder {
         if b.max_len < 65_536 || !crate::runs::takes_runs_compact(b) {
             return None;
         }
-        let n = j.front.front(b, &mut j.ranks, &mut j.queues, k)?;
-        if n < 65_536 || b.orig_ptr as usize >= n {
-            return None;
-        }
-        if j.words.is_empty() {
-            j.words = vec![0; crate::placed::contiguous::WORDS];
-        }
-        let (syms, rle_runs) = (&mut self.syms, &mut self.scratch.rle_runs);
-        let (mut out, settled) = self.scratch.inverse.invert_ranks_with_words(
-            &j.ranks,
-            &j.queues,
-            &mut j.words,
-            rle_runs,
-            k,
-            true,
-            &mut |rows| {
-                // (asked only once the table stands, and nothing after that declines)
-                *syms = mem::take(&mut b.syms);
-                take_buf(rows)
-            },
-        )?;
+        #[cfg(feature = "settled-ranks")]
+        let (mut out, settled) = {
+            use crate::bwt::InverseBwt;
+            let q = self.scratch.settled.get_or_insert_with(Box::default);
+            let n = j.front.front(b, &mut q.ranks, &mut q.queues, k)?;
+            if n < 65_536 || b.orig_ptr as usize >= n {
+                return None;
+            }
+            let (syms, rle_runs) = (&mut self.syms, &mut self.scratch.rle_runs);
+            self.scratch.inverse.invert_ranks(
+                &q.ranks,
+                &mut q.queues,
+                rle_runs,
+                k,
+                true,
+                &mut |rows| {
+                    // (asked only once the table stands, and nothing after that declines)
+                    *syms = mem::take(&mut b.syms);
+                    take_buf(rows)
+                },
+            )?
+        };
+        #[cfg(not(feature = "settled-ranks"))]
+        let (mut out, settled) = {
+            let n = j.front.front(b, &mut j.ranks, &mut j.queues, k)?;
+            if n < 65_536 || b.orig_ptr as usize >= n {
+                return None;
+            }
+            if j.words.is_empty() {
+                j.words = vec![0; crate::placed::contiguous::WORDS];
+            }
+            let (syms, rle_runs) = (&mut self.syms, &mut self.scratch.rle_runs);
+            self.scratch.inverse.invert_ranks_with_words(
+                &j.ranks,
+                &j.queues,
+                &mut j.words,
+                rle_runs,
+                k,
+                true,
+                &mut |rows| {
+                    // (asked only once the table stands, and nothing after that declines)
+                    *syms = mem::take(&mut b.syms);
+                    take_buf(rows)
+                },
+            )?
+        };
         let crc = match settled {
             Some(crc) => Ok(crc),
-            None => crate::rle::unrle_in_place(&mut out, rle_runs, &mut self.scratch.ll, k),
+            None => crate::rle::unrle_in_place(
+                &mut out,
+                &mut self.scratch.rle_runs,
+                &mut self.scratch.ll,
+                k,
+            ),
         };
         Some((crc.ok() == Some(b.crc)).then_some(out))
     }
@@ -318,45 +369,64 @@ fn decode_candidate(
     let _ = until;
     let res = catch_unwind(AssertUnwindSafe(|| {
         #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
-        let try_joined = if dec.joined_skip > 0 {
-            dec.joined_skip -= 1;
-            false
-        } else {
-            true
-        };
-        #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
-        if try_joined {
-            if let Some((mut b, end)) = dec.read_joined(item_window(data, bit), bit, until, level) {
-                let crc = b.crc;
-                let bytes = match dec.invert_joined(&mut b, k, &mut take_buf) {
+        if let Some((mut b, end)) = dec.read_joined(item_window(data, bit), bit, until, level) {
+            let crc = b.crc;
+            let try_ranks = if dec.joined_skip > 0 {
+                dec.joined_skip -= 1;
+                false
+            } else {
+                true
+            };
+            let bytes = if try_ranks {
+                match dec.invert_joined(&mut b, k, &mut take_buf) {
                     Some(bytes) => {
                         dec.joined_declines = 0;
+                        #[cfg(feature = "settled-ranks")]
+                        if let Some(q) = dec.scratch.settled.as_mut() {
+                            q.refused = 0;
+                        }
                         bytes
                     }
                     None => {
                         if b.max_len >= 65_536 {
                             dec.joined_declines = dec.joined_declines.saturating_add(1);
                             if dec.joined_declines >= 2 {
-                                dec.joined_skip = 8;
+                                dec.joined_skip = 14;
+                            }
+                            #[cfg(feature = "settled-ranks")]
+                            if let Some(q) = dec.scratch.settled.as_mut() {
+                                q.refused = q.refused.saturating_add(1);
                             }
                         }
-                        let bytes = decode_owned(&mut b, k, &mut dec.scratch, |n, s| {
-                            dec.syms = s;
-                            take_buf(n)
-                        });
+                        let bytes = crate::decode_owned_without_ranks(
+                            &mut b,
+                            k,
+                            &mut dec.scratch,
+                            |n, s| {
+                                dec.syms = s;
+                                take_buf(n)
+                            },
+                        );
                         bytes.ok()
                     }
-                };
-                if dec.syms.bytes.capacity() == 0 {
-                    dec.syms = mem::take(&mut b.syms);
                 }
-                return bytes.map(|bytes| Done {
-                    end,
-                    level,
-                    bytes,
-                    crc,
-                });
+            } else {
+                let bytes =
+                    crate::decode_owned_without_ranks(&mut b, k, &mut dec.scratch, |n, s| {
+                        dec.syms = s;
+                        take_buf(n)
+                    });
+                bytes.ok()
+            };
+            if dec.syms.bytes.capacity() == 0 {
+                dec.syms = mem::take(&mut b.syms);
             }
+            return bytes.map(|bytes| Done {
+                end,
+                level,
+                bytes,
+                crc,
+            });
         }
         let mut br = Bits::at(item_window(data, bit), bit);
         let item = block::read_item_compact_with_scratch(
@@ -423,10 +493,14 @@ struct State {
     results: Vec<Option<Option<Done>>>,
     /// Sum of `bytes.len()` currently held in `results`.
     ready_bytes: usize,
+    /// Number of background workers currently decoding a claimed candidate.
+    in_flight: usize,
     /// Shared LIFO pool of hot recycled output buffers (`len >= POOLED_FROM`, `cap <= MAX_POOLED_CAP`).
     free: Vec<Vec<u8>>,
     /// Candidate index the calling thread is blocked waiting for on `front_cv`, if any.
     wait_for: Option<usize>,
+    /// True while the calling thread is cooperatively decoding a non-frontier candidate.
+    caller_decoding: bool,
     /// Number of background workers currently parked on `work_cv`.
     workers_waiting: usize,
     stats: Stats,
@@ -438,9 +512,17 @@ struct Pool<D> {
     levels: Vec<u32>,
     /// Whether this pool's threads read blocks with the lazy joined front end.
     join: bool,
+    /// Block-count cap for full-size blocks (`4 * cores`, matching stock RSS bounds).
+    stock_window: usize,
+    /// Extended block-count cap when `ready_bytes < hot_cap` (bursts of tiny blocks).
     window: usize,
+    /// Front-ready L3-warm unread output budget (`40%` of physical L3, clamped 4–8 MiB).
     hot_cap: usize,
+    /// Head-of-line unread output budget (`3 * hot_cap`, capped at `READY_BYTE_CAP`).
     hol_cap: usize,
+    /// Minimum active background workers permitted to continue during post-HOL drain
+    /// (`hot_cap <= ready_bytes < hol_cap`) so occupancy never crashes to zero.
+    trickle: usize,
     free_cap: usize,
     stop: AtomicBool,
     state: Mutex<State>,
@@ -482,18 +564,21 @@ impl<D: AsRef<[u8]>> Pool<D> {
         let n = cands.len();
         let l3 = l3_bytes_here().unwrap_or(DEFAULT_L3_BYTES as u64) as usize;
         let hot_cap = (l3 * 2 / 5).clamp(MIN_HOT_CAP, MAX_HOT_CAP);
-        let hol_cap = (hot_cap * 2).min(READY_BYTE_CAP);
+        let hol_cap = (hot_cap * 3).min(READY_BYTE_CAP);
         let stock_window = (WINDOW_PER_CORE * cores).max(4);
         let window = stock_window.max(MIN_BLOCK_WINDOW);
-        let free_cap = ((hot_cap / (512 << 10)) + 2).min(stock_window).max(4);
+        let trickle = (cores / 2).max(1);
+        let free_cap = stock_window;
         Some(Pool {
             data,
             cands,
             levels,
             join,
+            stock_window,
             window,
             hot_cap,
             hol_cap,
+            trickle,
             free_cap,
             stop: AtomicBool::new(false),
             state: Mutex::new(State {
@@ -501,8 +586,10 @@ impl<D: AsRef<[u8]>> Pool<D> {
                 base: 0,
                 results: (0..n).map(|_| None).collect(),
                 ready_bytes: 0,
+                in_flight: 0,
                 free: Vec::with_capacity(free_cap),
                 wait_for: None,
+                caller_decoding: false,
                 workers_waiting: 0,
                 stats: Stats::default(),
             }),
@@ -531,19 +618,26 @@ impl<D: AsRef<[u8]>> Pool<D> {
         if ahead == 0 {
             return true;
         }
-        if ahead >= self.window {
-            return false;
-        }
-        // Frontier-split L3 budget: keep unread output inside `hot_cap` while the frontier
-        // block is already ready for the caller, and expand to `hol_cap` while the frontier
-        // block is still being decoded so head-of-line stalls clear at full concurrency.
-        let front_ready = st.base < self.cands.len() && st.results[st.base].is_some();
-        let budget = if front_ready {
-            self.hot_cap
+        // Frontier-split L3 admission: keep unread output within `hot_cap` while the frontier
+        // block is ready and the caller is consuming, keeping a bounded trickle (`trickle`)
+        // active during post-HOL drain up to `hol_cap` so workers never drop to zero occupancy;
+        // expand to `hol_cap` (bounded by `stock_window` on full-size blocks) during HOL stalls
+        // so workers clear stalls without exceeding stock peak RSS.
+        let front_ready =
+            !st.caller_decoding && st.base < self.cands.len() && st.results[st.base].is_some();
+        if front_ready {
+            if st.ready_bytes < self.hot_cap {
+                ahead < self.window
+            } else {
+                st.in_flight < self.trickle
+                    && ahead < self.stock_window
+                    && st.ready_bytes < self.hol_cap
+            }
+        } else if st.ready_bytes < self.hot_cap {
+            ahead < self.window
         } else {
-            self.hol_cap
-        };
-        st.ready_bytes < budget
+            ahead < self.stock_window && st.ready_bytes < self.hol_cap
+        }
     }
 
     /// Background worker: claim the next eligible candidate, sleeping on `work_cv` if throttled.
@@ -562,6 +656,7 @@ impl<D: AsRef<[u8]>> Pool<D> {
             if self.can_claim(&st) {
                 let i = st.next;
                 st.next += 1;
+                st.in_flight += 1;
                 return Some(i);
             }
             st.workers_waiting += 1;
@@ -582,6 +677,7 @@ impl<D: AsRef<[u8]>> Pool<D> {
         if self.can_claim(&st) {
             let i = st.next;
             st.next += 1;
+            st.caller_decoding = true;
             Some(i)
         } else {
             None
@@ -644,8 +740,10 @@ impl<D: AsRef<[u8]>> Pool<D> {
         let mut st = self.lock();
         if from_main {
             st.stats.main_decoded += 1;
+            st.caller_decoding = false;
         } else {
             st.stats.worker_decoded += 1;
+            st.in_flight = st.in_flight.saturating_sub(1);
         }
         let mut drop_buf = None;
         let wake_front = if i >= st.base {
@@ -660,10 +758,14 @@ impl<D: AsRef<[u8]>> Pool<D> {
             }
             false
         };
+        let wake_worker = !from_main && st.workers_waiting > 0 && self.can_claim(&st);
         drop(st);
         drop(drop_buf);
         if wake_front {
             self.front_cv.notify_one();
+        }
+        if wake_worker {
+            self.work_cv.notify_one();
         }
     }
 

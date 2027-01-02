@@ -478,7 +478,7 @@ pub struct Scratch<I: bwt::InverseBwt = bwt::Segmented> {
     /// What `settled-ranks` keeps, from the first block it tries. Boxed: its totals take 4 KiB,
     /// and every route's scratch would otherwise be laid out around them.
     #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
-    settled: Option<Box<Settled>>,
+    pub(crate) settled: Option<Box<Settled>>,
     #[cfg(any(test, feature = "trace"))]
     allocation_history: Vec<trace::AllocationSample>,
 }
@@ -486,13 +486,13 @@ pub struct Scratch<I: bwt::InverseBwt = bwt::Segmented> {
 /// `settled-ranks`: a worker's own state (`queue_ranks`)
 #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
 #[derive(Default)]
-struct Settled {
-    ranks: runs::ranks::Ranks,
+pub(crate) struct Settled {
+    pub(crate) ranks: runs::ranks::Ranks,
     /// the retained ranks the front queues (`runs::ranks`), apart from the block's output buffer,
     /// so that a block it declines has taken none
-    queues: Vec<u8>,
+    pub(crate) queues: Vec<u8>,
     /// the late refusals in a row, then the blocks let past
-    refused: u8,
+    pub(crate) refused: u8,
 }
 
 impl<I: bwt::InverseBwt> Scratch<I> {
@@ -909,6 +909,30 @@ pub(crate) fn decode_owned<I: bwt::InverseBwt>(
     s: &mut Scratch<I>,
     take: impl FnOnce(usize, block::SymBuf) -> Vec<u8>,
 ) -> Result<Vec<u8>, ErrorKind> {
+    decode_owned_inner(b, k, s, true, take)
+}
+
+/// [`decode_owned`] when the caller's rank front (`joined::Front`) has already tried and declined
+/// this block, skipping a redundant second `runs::ranks::try_front` pass over the same symbols.
+#[cfg(all(feature = "par-fused", feature = "front-ranks", target_arch = "x86_64"))]
+pub(crate) fn decode_owned_without_ranks<I: bwt::InverseBwt>(
+    b: &mut block::CompactSymbols,
+    k: Kernels,
+    s: &mut Scratch<I>,
+    take: impl FnOnce(usize, block::SymBuf) -> Vec<u8>,
+) -> Result<Vec<u8>, ErrorKind> {
+    decode_owned_inner(b, k, s, false, take)
+}
+
+fn decode_owned_inner<I: bwt::InverseBwt>(
+    b: &mut block::CompactSymbols,
+    k: Kernels,
+    s: &mut Scratch<I>,
+    try_ranks: bool,
+    take: impl FnOnce(usize, block::SymBuf) -> Vec<u8>,
+) -> Result<Vec<u8>, ErrorKind> {
+    #[cfg(not(all(feature = "settled-ranks", target_arch = "x86_64")))]
+    let _ = try_ranks;
     #[cfg(feature = "mtf-fold")]
     let take = {
         let mut take = Some(take);
@@ -923,7 +947,7 @@ pub(crate) fn decode_owned<I: bwt::InverseBwt>(
     #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
     let take = {
         let mut take = Some(take);
-        if queue_ranks(b, k, s) {
+        if try_ranks && queue_ranks(b, k, s) {
             #[cfg(any(test, feature = "trace"))]
             let rows = s.settled.as_ref().map_or(0, |q| q.ranks.n);
             let done = invert_queued(s, k, true, &mut |n| {
