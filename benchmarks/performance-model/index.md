@@ -17,11 +17,11 @@ The format keeps four invariants explicit:
 
 ## Generated evidence summary (no-JavaScript fallback)
 
-Generated deterministically from pinned versioned artifacts against **v0.5.42** (`66b7e279`, inputs digest `d4dbbda69d07`). **Status:** 17 of 17 registered cost-map prices (v0.5.35) are invalidated on `HEAD` and 0 could not be checked; the v0.5.24 ideal-parts oracle receipt is `stale`.
+Generated deterministically from pinned versioned artifacts against **v0.5.43** (`ab7aaf6c`, inputs digest `218e3c3a5f92`). **Status:** 17 of 17 registered cost-map prices (v0.5.35) are invalidated on `HEAD` and 0 could not be checked; the v0.5.24 ideal-parts oracle receipt is `stale`.
 
 ### Latest measured release: v0.5.42
 
-v0.5.42, the current release, is **not measured**.
+v0.5.43, the current release, is **not measured**.
 
 Measured 2026-12-31 on an i9-10900K, Wikidata. The same sampling of v0.5.33 agreed with the counters read inside that release.
 
@@ -51,7 +51,7 @@ No reviewed predictive account matches this checkout. Older measurements remain 
 
 ### A. Forecast accuracy (five matched historical i9 CPU-ratio cells)
 
-Archived worked example from `step5-comparison.tsv` (not a claim about v0.5.42): Old R4 MAE is **30.854 pp**; the frozen distillate projector MAE is **14.876 pp** (51.8% lower). Neither correctly predicted the CPU-cost increase on 0.5.1 lazy workers. Frozen before scoring, not blind: the releases had already been measured, their ratios were known in outline when the projector's prediction was committed, and R4 is a replay of known outcomes.
+Archived worked example from `step5-comparison.tsv` (not a claim about v0.5.43): Old R4 MAE is **30.854 pp**; the frozen distillate projector MAE is **14.876 pp** (51.8% lower). Neither correctly predicted the CPU-cost increase on 0.5.1 lazy workers. Frozen before scoring, not blind: the releases had already been measured, their ratios were known in outline when the projector's prediction was committed, and R4 is a replay of known outcomes.
 
 | Cell | Workers | Measured (95% CI) | Old R4 | Projector | Direction (Projector) |
 | --- | --- | ---: | ---: | ---: | --- |
