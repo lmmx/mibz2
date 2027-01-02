@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build pinned baseline/candidate ab binaries in D and JCC32 layouts for bench-sparse-open-long-i9.
+"""Build pinned baseline/candidate ab binaries for bench-sparse-open-long-i9.
 
 Every build gets the same one change to its harness, never to the library: with `AB_PAUSE_MS` set,
 `drain` in examples/ab.rs sleeps that long after each read."""
@@ -41,12 +41,12 @@ DIVISION = ROOT / "research/pooled-division/corpora"
 # name: (file repeated, times, SHA-256 of the result, ab's hash of its output)
 INPUTS = {
     "wikidata-x4": (WIKIDATA, 4, "0b820d14299af637bf7f644d172f5efe91ad59e169cf2a50bd0962f5c89ce08e", "0bb184f44d120804"),
-    "text-x20": (SHIP / "text.bz2", 20, "66f6754a732e735e5f40a5ee06a8311a5296e5af7257274eb97f7a20a04ded67", "17825e19ab91ea59"),
     "text-x100": (SHIP / "text.bz2", 100, "346df0648b99d5633e081cfa4e1cf40014bcba9c43a7a2ccfd91a81a50b00c36", "7189320184c91dfe"),
-    "records-x20": (DIVISION / "records.bz2", 20, "a3a4d95ffee283a93aca8b53f56b25f074ae2bb64863d61edd1d5a719322b1a5", "c9ab5230ef0e92c0"),
+    "text-x400": (SHIP / "text.bz2", 400, "f661cdb97fc54ccb23dd7b75a577596d8f7bfeabdd7f35d8a86168b0eee64717", "b4976ea0b8b39b1e"),
     "records-x100": (DIVISION / "records.bz2", 100, "6c381ec77ecaf709d7689b4f723405b2473927a09f4135af03cfe8b07e8b0997", "d5f0f0e8c13f0017"),
-    "random-x20": (DIVISION / "random.bz2", 20, "6f1953fe400a8631d22912ee5f5a34d7db907dab95999452907bb49c31c8e99c", "c6adc2f520fc1a60"),
+    "records-x200": (DIVISION / "records.bz2", 200, "9e4910d38e94a7a64d2cd03ee00657c8699f3e19f081a6154d639f3743849295", "5b657587af1db00b"),
     "random-x100": (DIVISION / "random.bz2", 100, "3af7b0d18aba798812327a26bfb0605d283bc3e63add83347b0d782709e9dd1b", "47609962403fe347"),
+    "random-x200": (DIVISION / "random.bz2", 200, "df453ab6a810cb3cae1681b58a1c410da9d3daa19ac12ebbedbca112b339b4fe", "4439b86ccb18f405"),
 }
 
 

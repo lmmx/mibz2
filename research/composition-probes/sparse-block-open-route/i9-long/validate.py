@@ -1,5 +1,5 @@
 """Dry validation of bench-sparse-open-long-i9, without a clock: pinned files, the plan and the frozen
-scorer on synthetic grids. With `--dry`, also the four binaries, `ab validate run` on the exact
+scorer on synthetic grids. With `--dry`, also the two binaries, `ab validate run` on the exact
 batch, and one decode of every input by every arm, whose paused arms must take longer than their
 pauses add up to."""
 
@@ -13,7 +13,9 @@ import sys
 import arms
 import score
 
-TEXT, RECORDS, RANDOM = "text-x100", "records-x100", "random-x100"
+OTHER = {}  # the other length of each kind
+for _k, (_a, _b) in score.LENGTHS.items():
+    OTHER[f"{_k}-x{_a}"], OTHER[f"{_k}-x{_b}"] = f"{_k}-x{_b}", f"{_k}-x{_a}"
 
 
 def grid(plan, wall={}, cpu={}, rss={}, noise=0.0, only=None):
@@ -54,21 +56,26 @@ def cases(plan):
         if not primary:
             run("CLEAR", wall={s: 1.02})
         run("COSTS" if s == score.PRIMARY else "CLEAR", wall={s: 1.02}, noise=0.05)
-        # section 2d: 10% less wall pays for 5% more CPU and not for 12%
+        # section 2d: 10% less wall clearly pays for 5% more CPU, and not for 8% or 12%
         run("CLEAR", cpu={s: 1.05})
+        run("COSTS", f"{s} CPU", cpu={s: 1.08})
         run("COSTS", f"{s} CPU", cpu={s: 1.12})
+        both = lambda p, mib: {(s, p): mib, (OTHER.get(s, s), p): mib}
         for p in (False, True):
-            run("CLEAR", rss={(s, p): 63})
-            run("COSTS", "peak RSS", rss={(s, p): 65} if "x100" not in s else {(s, p): 65, (s[:-3] + "20", p): 30})
-            run("LOSS", "not 5% faster", wall={s: 0.97}, rss={(s, p): 65, (s.replace("x100", "x20"), p): 65})
-            run("LOSS", "above 160", rss={(s, p): 161, (s.replace("x100", "x20"), p): 161})
+            run("CLEAR", rss=both(p, 63))
+            run("COSTS", "peak RSS", rss=both(p, 65))
+            run("LOSS", "not 5% faster", wall={s: 0.97}, rss=both(p, 65))
+            run("LOSS", "above 160", rss=both(p, 161))
         # one round's spike is enough, in any round that arm has
-        run("COSTS", "peak RSS", rss={(s, False): 65, (s.replace("x100", "x20"), False): 65}, only=40)
-        run("COSTS", "peak RSS", rss={(s, True): 65, (s.replace("x100", "x20"), True): 65}, only=5)
-    for k in score.KINDS:
+        run("COSTS", "peak RSS", rss=both(False, 65), only=30)
+        run("COSTS", "peak RSS", rss=both(True, 65), only=3)
+    for k, (a, b) in score.LENGTHS.items():
         for p in (False, True):
-            run("LOSS", "from x20 to x100", rss={(f"{k}-x100", p): 100, (f"{k}-x20", p): 30})
-            run("COSTS", rss={(f"{k}-x100", p): 100, (f"{k}-x20", p): 40})
+            most = score.RSS_LENGTH_MIB[k]
+            run("LOSS", f"from x{a} to x{b}", rss={(f"{k}-x{b}", p): most + 1})
+            run("LOSS", f"from x{a} to x{b}", rss={(f"{k}-x{b}", p): most + 1, (f"{k}-x{a}", p): -20})
+            run("CLEAR", rss={(f"{k}-x{b}", p): most - 1})
+            run("COSTS", rss={(f"{k}-x{b}", p): 100, (f"{k}-x{a}", p): 101 - most})
     run("COSTS", "not 5% faster", wall={score.PRIMARY: 0.97})
 
     whole = grid(plan)
@@ -83,7 +90,7 @@ def cases(plan):
         except ValueError:
             continue
         raise AssertionError(f"scored a run whose {key} is {bad}")
-    for batches in (whole[:1], [whole[0]] * 3, [{**b, "machine": {}} for b in whole]):
+    for batches in (whole[:1], [whole[0]] * 4, [{**b, "machine": {}} for b in whole]):
         try:
             score.score(plan, batches)
         except ValueError:

@@ -1,32 +1,35 @@
 """Frozen reading of bench-sparse-open-long-i9: what the candidate costs, and gains, on long files.
 
-`score.py EVIDENCE_DIR PIN` reads one final cooperative attempt at 10 threads: 0.5.43 (`stock`) against
-PR #4250's source (`cand`) through `BzReader::parallel`, over Wikidata x4 and `text`, `records` and
-`random` joined 20 and 100 times. Wall and CPU time come from `stock-D`, `cand-D`, `stock-J` and
-`cand-J` in 4 balanced 12-round cycles (48 paired rounds, df = 3). `stock-pause-D` and `cand-pause-D`
-sleep 3 ms after each read, in the first 12 rounds, and are read for peak RSS alone.
+`score.py EVIDENCE_DIR PIN` reads one final cooperative attempt at 10 threads, default code layout:
+0.5.43 (`stock`) against PR #4250's source (`cand`) through `BzReader::parallel`, over Wikidata x4,
+`text` joined 100 and 400 times, and `records` and `random` joined 100 and 200 times. Wall and CPU
+time come from `stock-D` and `cand-D` in 4 balanced 8-round cycles (32 paired rounds, df = 3).
+`stock-pause-D` and `cand-pause-D` sleep 3 ms after each read, in the first 4 rounds, and are read
+for peak RSS alone.
 
 This run does not re-judge bench-sparse-open-stream-i9, whose PASS stands. It answers what that run did
 not measure, and it has three answers.
 
 LOSS, any of:
-- Wikidata x4 or a `text` file slower beyond noise (pooled 95% interval above 1);
+- Wikidata x4 or a `text` file slower beyond noise (95% interval above 1);
 - a `records` or `random` file more than 3% slower beyond noise;
 - peak RSS up by more than 10% and more than 64 MiB on a file, paused or not, that is not at least 5%
   faster beyond noise: memory spent with nothing to show for it on that file;
 - peak RSS up by more than 160 MiB on any file;
-- peak RSS growth on a file's x100 more than 64 MiB above that on its x20, paused or not: growth that
-  follows the input's length.
+- peak RSS growth on a kind's longer file above that on its shorter one, paused or not, by more than
+  32 MiB for `text` (2.4 GB more output) or 48 MiB for `records` and `random` (240 and 200 MB more):
+  growth that follows the input's length. `text` is the strict test; the other two are weaker, because
+  the run has no time for files as long.
 COSTS, where nothing above holds, any of:
 - peak RSS up by more than 10% and more than 64 MiB (PERFORMANCE-POLICY.md section 2 rule 4);
 - a file whose CPU time rises beyond noise and whose wall reduction, at the conservative end of its
-  interval, does not exceed the CPU increase at its conservative end (section 2d);
+  interval, is less than 1.5 times the CPU increase at its conservative end. Section 2d says "clearly
+  exceeds" and gives no number; 1.5 is this run's reading of it;
 - Wikidata x4 not at least 5% faster beyond noise, which both rules lean on.
   The owner decides. The verdict never becomes an acceptance by itself.
 CLEAR otherwise: every cost on long files is inside the policy's rules.
 
-Growth is the larger of the medians' and of the maxima's difference, over both layouts; for the paused
-arms, over the one layout they have.
+Growth is the larger of the medians' and of the maxima's difference.
 """
 
 import json
@@ -42,22 +45,21 @@ import cooperative as coop
 
 PLAN = ROOT / "bench/cooperative/bench-sparse-open-long-i9.json"
 PRIMARY = "wikidata-x4"
-KINDS = ("text", "records", "random")
-LENGTHS = (20, 100)
+LENGTHS = {"text": (100, 400), "records": (100, 200), "random": (100, 200)}
 OUTPUT = {
     "wikidata-x4": "0bb184f44d120804",
-    "text-x20": "17825e19ab91ea59",
     "text-x100": "7189320184c91dfe",
-    "records-x20": "c9ab5230ef0e92c0",
+    "text-x400": "b4976ea0b8b39b1e",
     "records-x100": "d5f0f0e8c13f0017",
-    "random-x20": "c6adc2f520fc1a60",
+    "records-x200": "5b657587af1db00b",
     "random-x100": "47609962403fe347",
+    "random-x200": "4439b86ccb18f405",
 }
-ARMS = ("stock-D", "cand-D", "stock-J", "cand-J", "stock-pause-D", "cand-pause-D")
+ARMS = ("stock-D", "cand-D", "stock-pause-D", "cand-pause-D")
 THREADS = (10,)
-CYCLE = 12  # rounds in which each of the six arms takes every position forward and reversed
+CYCLE = 8  # rounds in which each of the four arms takes every position forward and reversed
 CYCLES = 4
-PAUSED_ROUNDS = 12
+PAUSED_ROUNDS = 4
 T95 = 3.182446  # Student's t, 97.5%, 3 degrees of freedom: four balanced cycles
 
 SECONDARY_MAX = 1.030
@@ -65,7 +67,8 @@ PAYING = 0.95
 RSS_FREE = 1.10
 RSS_LINE_MIB = 64.0
 RSS_MOST_MIB = 160.0
-RSS_LENGTH_MIB = 64.0
+RSS_LENGTH_MIB = {"text": 32.0, "records": 48.0, "random": 48.0}
+CLEARLY = 1.5
 
 
 def interval(logs):
@@ -97,23 +100,17 @@ def table(plan, batches):
 
 
 def ratio(cells, stem, field):
-    """cand over stock in each layout, and pooled."""
-    logs = {}
-    for layout in "DJ":
-        a, b = cells[stem, f"stock-{layout}"], cells[stem, f"cand-{layout}"]
-        if [s["round"] for s in a] != [s["round"] for s in b]:
-            raise ValueError("unpaired rounds")
-        logs[layout] = [math.log(y[field] / x[field]) for x, y in zip(a, b)]
-    return {
-        **{x: interval(v) for x, v in logs.items()},
-        "pooled": interval([fmean(v) for v in zip(*logs.values())]),
-    }
+    """cand over stock, paired by round."""
+    a, b = cells[stem, "stock-D"], cells[stem, "cand-D"]
+    if [s["round"] for s in a] != [s["round"] for s in b]:
+        raise ValueError("unpaired rounds")
+    return interval([math.log(y[field] / x[field]) for x, y in zip(a, b)])
 
 
 def growth(cells, stem, paused):
     """Peak RSS of both builds, and the worse growth of the medians' and the maxima's."""
-    ends = ("pause-D",) if paused else ("D", "J")
-    rss = {k: [s["rss_kb"] / 1024 for x in ends for s in cells[stem, f"{k}-{x}"]] for k in ("stock", "cand")}
+    end = "pause-D" if paused else "D"
+    rss = {k: [s["rss_kb"] / 1024 for s in cells[stem, f"{k}-{end}"]] for k in ("stock", "cand")}
     if paused and {len(v) for v in rss.values()} != {PAUSED_ROUNDS}:
         raise ValueError("not the registered paused rounds")
     pairs = [(f(rss["stock"]), f(rss["cand"])) for f in (median, max)]
@@ -137,28 +134,28 @@ def score(plan, batches):
     losses, costs, weighed = [], [], {}
 
     for s in stems:
-        w, c = wall[s]["pooled"], cpu[s]["pooled"]
+        w, c = wall[s], cpu[s]
         most = 1.0 if s == PRIMARY or s.startswith("text") else SECONDARY_MAX
         if w[1] > 1.0 and w[0] > most:
             losses.append(f"{s} wall {w[0]:.3f} [{w[1]:.3f}, {w[2]:.3f}]")
         less, more = 1.0 - w[2], c[2] - 1.0
-        weighed[s] = {"wall_reduction": less, "cpu_increase": more, "met": not (c[1] > 1.0 and less <= more)}
+        weighed[s] = {"wall_reduction": less, "cpu_increase": more, "met": not (c[1] > 1.0 and less < CLEARLY * more)}
         if not weighed[s]["met"]:
             costs.append(f"{s} CPU: {100 * less:.1f}% less wall for {100 * more:.1f}% more CPU, conservative ends")
 
     for (s, p), g in rss.items():
         what = f"{name(s, p)} peak RSS {g['ratio']:.3f}x ({g['mib']:+.1f} MiB)"
-        pays = wall[s]["pooled"][0] <= PAYING and wall[s]["pooled"][2] < 1.0
+        pays = wall[s][0] <= PAYING and wall[s][2] < 1.0
         if g["mib"] > RSS_MOST_MIB:
             losses.append(f"{what}: above {RSS_MOST_MIB:.0f} MiB")
         elif g["mib"] > RSS_LINE_MIB and g["ratio"] > RSS_FREE:
             (costs if pays else losses).append(what if pays else f"{what}: the file is not 5% faster")
-    for k in KINDS:
+    for k, (short, long) in LENGTHS.items():
         for p in (False, True):
-            a, b = (rss[f"{k}-x{n}", p]["mib"] for n in LENGTHS)
-            if b - max(a, 0.0) > RSS_LENGTH_MIB:
-                losses.append(f"{name(k, p)} peak RSS growth rises {b - max(a, 0.0):.1f} MiB from x20 to x100")
-    w = wall[PRIMARY]["pooled"]
+            a, b = (rss[f"{k}-x{n}", p]["mib"] for n in (short, long))
+            if b - max(a, 0.0) > RSS_LENGTH_MIB[k]:
+                losses.append(f"{name(k, p)} peak RSS growth rises {b - max(a, 0.0):.1f} MiB from x{short} to x{long}")
+    w = wall[PRIMARY]
     if not (w[0] <= PAYING and w[2] < 1.0):
         costs.append(f"{PRIMARY} is not 5% faster beyond noise: {w[0]:.3f} [{w[1]:.3f}, {w[2]:.3f}]")
 

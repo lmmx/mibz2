@@ -12,7 +12,7 @@ esac
 cache="$root/target/sparse-open-long-i9"
 unset AB_PAUSE_MS AB_READ_BUF
 case $arm in
-    stock-D | cand-D | stock-J | cand-J) build=$arm ;;
+    stock-D | cand-D) build=$arm ;;
     stock-pause-D | cand-pause-D) build=${arm/-pause/}; export AB_PAUSE_MS=3 AB_READ_BUF=1048576 ;;
     *) exit 2 ;;
 esac
