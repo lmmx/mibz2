@@ -1,0 +1,32 @@
+{
+ "about": "bench-cache-or-traffic-i9: the in-memory pool on five cores beside neighbours that hold shared cache, and beside neighbours that move memory. README.md says what each outcome means.",
+ "release": "v0.5.42",
+ "commit": "139e39d32f452fc86df4fcc0b93f2b9b2301da32",
+ "rounds": 8,
+ "calls": 4,
+ "threads": 5,
+ "route": "pool 4",
+ "cpus": "0-4",
+ "files": ["x4", "c04"],
+ "arms": {
+  "alone": {"kind": null, "dose": 0},
+  "decode": {"kind": "decode", "dose": 0},
+  "hold 1": {"kind": "hold", "dose": 1},
+  "hold 4": {"kind": "hold", "dose": 4},
+  "hold 8": {"kind": "hold", "dose": 8},
+  "hold 12": {"kind": "hold", "dose": 12},
+  "hold 16": {"kind": "hold", "dose": 16},
+  "move 5": {"kind": "move", "dose": 5},
+  "move 10": {"kind": "move", "dose": 10},
+  "move 20": {"kind": "move", "dose": 20},
+  "move 30": {"kind": "move", "dose": 30}
+ },
+ "beside_cpus": [5, 6, 7, 8, 9],
+ "probe_ms": 200,
+ "least_busy": 4.2,
+ "least_rise_pct": 5.0,
+ "hold_traffic_gb_s": 2.0,
+ "cover_mib": 64,
+ "least_cover": 0.5,
+ "bounds": [0.3333, 0.6667]
+}

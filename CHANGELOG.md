@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+## [0.5.43](https://github.com/lmmx/mibz2/compare/v0.5.42...v0.5.43) - 2027-01-02
+
+### Performance
+
+- `BzReader::parallel_in_memory` is faster on Wikidata at 2 and 3 threads on x86-64 machines with AVX2 and at least 8 physical cores, and at 3 and 4 threads pinned one a core. On an i9-10900K it takes 0.854 of the time at 2 threads (0.847 to 0.861) and 0.864 at 3 (0.856 to 0.872), against 0.5.42.
+- **Checked before release against 0.5.42,** on an i9-10900K: `BzReader::parallel` shows no Wikidata or *text* difference beyond noise at 1 to 20 threads, and takes 2.8% longer on `runs` at 10 threads (0.5% to 5.0%, under 1 ms). At 10 threads, where this release does not change how `BzReader::parallel_in_memory` works, that reader shows no Wikidata or *text* difference beyond noise either. Reading it through `fill_buf` takes 4.8% longer on random data (0.8% to 9.0%). The cause is not known. Through `Read` that file shows no difference beyond noise.
+- **Measured on the released versions,** on an i9-10900K: reading one Wikidata copy through `BzReader::parallel_in_memory` takes 21% less time than through `BzReader::parallel` at 4 threads pinned one to a core (19% to 23%), where 0.5.42's own run measured 7% (6% to 8%). At 1 and 2 pinned threads it takes 41% and 6% less. Against 0.5.42, a `decode_parallel` call and `BzReader::parallel` show no Wikidata difference beyond noise at any thread count.
+
+### Fixes
+
+- Reading on from `BzReader::parallel_in_memory` after catching a panic from the input's own `as_ref` could wait for ever. It now comes to an end.
+- `BzReader::new(..).read_to_end` no longer reallocates a buffer that already has room for the decoded bytes. It used to double a buffer of exactly the decoded size, which could abort the process where memory is limited.
 ## [0.5.42](https://github.com/lmmx/mibz2/compare/v0.5.41...v0.5.42) - 2026-12-31
 
 ### Performance

@@ -1,0 +1,16 @@
+layout	function	instructions in 0.5.42	in the candidate
+D	<mibz2::open::out_tail_tour::PageSettlement<true>>::settle	567	583
+D	<mibz2::placed::contiguous::Decode>::new	none	388
+D	ab::decode_routed	4729	4070
+D	mibz2::decode	none	724
+D	mibz2::decode_parallel	3601	2531
+D	mibz2::placed::contiguous::candidates	none	782
+D	(1916 other functions match)		
+J	<mibz2::placed::contiguous::Decode>::new	none	411
+J	ab::decode_routed	4749	4071
+J	core::ptr::drop_glue::<((alloc::string::String, alloc::string::String), alloc::collections::btree::set_val::SetValZST)>	37	21
+J	core::ptr::drop_glue::<mibz2::stream::Scanner<mibz2::stream::SliceSource>>	30	46
+J	mibz2::decode	none	716
+J	mibz2::decode_parallel	3613	2552
+J	mibz2::placed::contiguous::candidates	none	794
+J	(1915 other functions match)		

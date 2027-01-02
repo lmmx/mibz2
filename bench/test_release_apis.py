@@ -54,6 +54,20 @@ def test_secondary_small_loss_needs_primary_gain():
     assert res["verdict"] == "FAIL"
 
 
+def test_only_judges_the_named_arms():
+    arms = ("mibz2-inmem", "mibz2-inmem-lent")
+    timed = [x for x in rows() if x["arm"].split("@")[0] in arms]
+    kw = dict(threads=10, rounds=12, unreadable=[], only=arms)
+    res = release_apis.judge(timed, **kw)
+    assert res["verdict"] == "PASS" and [a["arm"] for a in res["apis"]] == list(arms)
+    assert verdict(timed)["verdict"] == "VOID"
+    slow = [x for x in rows({(arms[1], "wikidata-x4"): 1.03}) if x["arm"].split("@")[0] in arms]
+    assert release_apis.judge(slow, **kw)["verdict"] == "FAIL"
+    short = [x for x in timed if not (x["arm"] == arms[0] and x["corpus"] == "text" and x["round"] == 3)]
+    assert release_apis.judge(short, **kw)["verdict"] == "VOID"
+    assert release_apis.judge(timed, **{**kw, "only": (*arms, "mibz2-typo")})["verdict"] == "VOID"
+
+
 def test_incomplete_is_void():
     rs = [r for r in rows() if not (r["arm"] == "mibz2-file" and r["round"] == 11 and r["corpus"] == "text")]
     assert verdict(rs)["verdict"] == "VOID"

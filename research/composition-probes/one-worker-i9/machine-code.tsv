@@ -1,0 +1,7 @@
+instruction	count
+%ymm	4973
+vpshufb	56
+pclmul	36
+pext	99
+vpmovmskb	97
+shlx	184

@@ -45,8 +45,8 @@ per block, and no scheduling rule is changed to hide this. The refused blocks ar
 | streaming, 10 threads | streaming decoder | 853 (6.2) | 548 (5.8) |
 
 That is 20% on x4 and 27% on c04. The number of busy processors and the size of the pool change together, so the cause is not shown. Finished output waiting in the shared cache was one guess. The [wait-reasons](../wait-reasons/README.md) run bounds it:
-with hashing many finished blocks wait and without it almost none do, and 0.5.42's decoding of x4 costs 0.8% [-0.3, 1.9] more. Clock speed, memory bandwidth and the shared cache are not told apart here. The [next run](../busy-neighbours/README.md) changes the number of busy
-processors on purpose, with the decoder held still.
+with hashing many finished blocks wait and without it almost none do, and 0.5.42's decoding of x4 costs 0.8% [-0.3, 1.9] more. Clock speed, memory bandwidth and the shared cache are not told apart here. The [next run](../busy-neighbours/README.md) held the decoder still and changed the number of busy
+processors on purpose: about 85% of the rise above five cores comes with other cores decoding, and none with cores that only spin.
 
 **Corrected 1 January 2027.** This section first said that streaming and the in-memory reader take the same processor time with the same number of processors busy, from their cells at 4 threads. 0.5.42 gives the in-memory reader the streaming decoder there, so those cells are one decoder timed twice and show nothing
 about the two. `decode_parallel` at 4 threads, and at 2, is that decoder too, with a copy into its output added, which a price fitted to open-kernel stages has no term for. The verdict and every number above this section are unchanged.

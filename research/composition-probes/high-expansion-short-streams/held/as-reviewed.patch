@@ -1,0 +1,2881 @@
+diff --git a/src/crc.rs b/src/crc.rs
+index 017c374a38..3d8451dee9 100644
+--- a/src/crc.rs
++++ b/src/crc.rs
+@@ -562,6 +562,173 @@ unsafe fn clmul_update_clean_rle1_v6_avx2(state: u32, data: &[u8]) -> CleanRle1R
+     CleanRle1Result::Clean(update(s, &data[done..]))
+ }
+ 
++/// Multiplies two degree-<32 polynomials in GF(2)[x] modulo `x^32 + POLY` (branchless, safe).
++#[inline]
++const fn gf2_mul_mod_p(mut a: u32, mut b: u32) -> u32 {
++    let mut res = 0u32;
++    let mut i = 0;
++    while i < 32 {
++        let mask = 0u32.wrapping_sub(b & 1);
++        res ^= a & mask;
++        let carry = 0u32.wrapping_sub(a >> 31);
++        a = (a << 1) ^ (POLY & carry);
++        b >>= 1;
++        i += 1;
++    }
++    res
++}
++
++/// Precomputed GF(2) run-CRC tables (4.4 KiB total, L1-resident):
++/// - `lo`: `(x^(8*L) mod P, sum_{j=0..L-1} x^(8*j) mod P)` for `L = 0..256`
++/// - `hi`: same for `L = 256 * k`, `k = 0..256`
++/// - `pow2`: same for `L = 2^(16 + bit)`, `bit = 0..48`
++struct RunCrcTables {
++    lo_p: [u32; 256],
++    lo_u: [u32; 256],
++    hi_p: [u32; 256],
++    hi_u: [u32; 256],
++    pow2_p: [u32; 48],
++    pow2_u: [u32; 48],
++}
++
++const fn run_crc_tables() -> RunCrcTables {
++    const X8: u32 = 1 << 8;
++    let mut lo_p = [0u32; 256];
++    let mut lo_u = [0u32; 256];
++    let mut p = 1u32;
++    let mut u = 0u32;
++    let mut i = 0;
++    while i < 256 {
++        lo_p[i] = p;
++        lo_u[i] = u;
++        u = gf2_mul_mod_p(u, X8) ^ 1;
++        p = gf2_mul_mod_p(p, X8);
++        i += 1;
++    }
++    let step_p = p;
++    let step_u = u;
++
++    let mut hi_p = [0u32; 256];
++    let mut hi_u = [0u32; 256];
++    p = 1;
++    u = 0;
++    i = 0;
++    while i < 256 {
++        hi_p[i] = p;
++        hi_u[i] = u;
++        u = gf2_mul_mod_p(u, step_p) ^ step_u;
++        p = gf2_mul_mod_p(p, step_p);
++        i += 1;
++    }
++
++    let mut pow2_p = [0u32; 48];
++    let mut pow2_u = [0u32; 48];
++    i = 0;
++    while i < 48 {
++        pow2_p[i] = p;
++        pow2_u[i] = u;
++        u = gf2_mul_mod_p(u, p ^ 1);
++        p = gf2_mul_mod_p(p, p);
++        i += 1;
++    }
++
++    RunCrcTables {
++        lo_p,
++        lo_u,
++        hi_p,
++        hi_u,
++        pow2_p,
++        pow2_u,
++    }
++}
++
++static RUN_CRC: RunCrcTables = run_crc_tables();
++
++#[inline]
++fn apply_repeat_scalar(s: u32, t0: u32, p: u32, u: u32) -> u32 {
++    gf2_mul_mod_p(s, p) ^ gf2_mul_mod_p(t0, u)
++}
++
++#[cfg(target_arch = "x86_64")]
++#[target_feature(enable = "pclmulqdq,sse4.1")]
++#[inline]
++unsafe fn apply_repeat_clmul(s: u32, t0: u32, p: u32, u: u32) -> u32 {
++    use std::arch::x86_64::*;
++    let va = _mm_set_epi64x(t0 as i64, s as i64);
++    let vb = _mm_set_epi64x(u as i64, p as i64);
++    let p_lo = _mm_clmulepi64_si128(va, vb, 0x00);
++    let p_hi = _mm_clmulepi64_si128(va, vb, 0x11);
++    let prod = _mm_cvtsi128_si64(_mm_xor_si128(p_lo, p_hi)) as u64;
++    let hi = (prod >> 32) as u32;
++    (prod as u32)
++        ^ TABLES[3][(hi >> 24) as usize]
++        ^ TABLES[2][((hi >> 16) & 0xff) as usize]
++        ^ TABLES[1][((hi >> 8) & 0xff) as usize]
++        ^ TABLES[0][(hi & 0xff) as usize]
++}
++
++#[cfg(target_arch = "x86_64")]
++#[target_feature(enable = "pclmulqdq,sse4.1")]
++unsafe fn update_repeat_clmul(mut s: u32, byte: u8, len: usize) -> u32 {
++    let t0 = TABLES[0][byte as usize];
++    let lo = len & 0xff;
++    if lo != 0 {
++        s = apply_repeat_clmul(s, t0, RUN_CRC.lo_p[lo], RUN_CRC.lo_u[lo]);
++    }
++    let hi = (len >> 8) & 0xff;
++    if hi != 0 {
++        s = apply_repeat_clmul(s, t0, RUN_CRC.hi_p[hi], RUN_CRC.hi_u[hi]);
++    }
++    let mut rem = (len as u64) >> 16;
++    while rem != 0 {
++        let bit = rem.trailing_zeros() as usize;
++        s = apply_repeat_clmul(s, t0, RUN_CRC.pow2_p[bit], RUN_CRC.pow2_u[bit]);
++        rem &= rem - 1;
++    }
++    s
++}
++
++/// Advances the CRC-32/BZIP2 register `s` (without initial or final xor) by `len`
++/// copies of `byte`, in O(1) for `len < 65536` and O(popcount(len >> 16)) above.
++///
++/// Algebraic identity in GF(2)[x] mod `(x^32 + POLY)`:
++/// `s' = s * x^(8*len) + (byte * x^32) * sum_{j=0..len-1} x^(8*j)`.
++#[inline]
++pub(crate) fn update_repeat(mut s: u32, byte: u8, len: usize) -> u32 {
++    let t0 = TABLES[0][byte as usize];
++    let lo = len & 0xff;
++    if lo != 0 {
++        s = apply_repeat_scalar(s, t0, RUN_CRC.lo_p[lo], RUN_CRC.lo_u[lo]);
++    }
++    let hi = (len >> 8) & 0xff;
++    if hi != 0 {
++        s = apply_repeat_scalar(s, t0, RUN_CRC.hi_p[hi], RUN_CRC.hi_u[hi]);
++    }
++    let mut rem = (len as u64) >> 16;
++    while rem != 0 {
++        let bit = rem.trailing_zeros() as usize;
++        s = apply_repeat_scalar(s, t0, RUN_CRC.pow2_p[bit], RUN_CRC.pow2_u[bit]);
++        rem &= rem - 1;
++    }
++    s
++}
++
++/// Like [`update_repeat`], dispatching to PCLMULQDQ on x86_64 when `k.clmul` is set.
++#[inline]
++pub(crate) fn update_repeat_with(s: u32, byte: u8, len: usize, k: Kernels) -> u32 {
++    #[cfg(target_arch = "x86_64")]
++    {
++        if k.clmul {
++            // SAFETY: `k.clmul` is set only when PCLMULQDQ and SSE4.1 were detected
++            // (a `Kernels` invariant); `update_repeat_clmul` uses pure register intrinsics
++            // and bounds-checked static table lookups.
++            return unsafe { update_repeat_clmul(s, byte, len) };
++        }
++    }
++    let _ = k;
++    update_repeat(s, byte, len)
++}
++
+ #[cfg(test)]
+ mod tests {
+     use super::*;
+@@ -841,4 +1008,59 @@ mod tests {
+             }
+         }
+     }
++
++    #[test]
++    fn update_repeat_matches_bytewise() {
++        let states = [0u32, !0u32, 0x1234_5678, 0xdead_beef, 0x8000_0001];
++        let kernels = [Kernels::scalar(), Kernels::detect()];
++        // Exhaustive check across all 256 byte values and lengths 0..=300 for initial state !0.
++        for b in 0..=255u8 {
++            let mut want = !0u32;
++            for len in 0..=300usize {
++                for &k in &kernels {
++                    assert_eq!(
++                        update_repeat_with(!0u32, b, len, k),
++                        want,
++                        "b={b} len={len} k={k:?}"
++                    );
++                }
++                want = (want << 8) ^ TABLES[0][((want >> 24) as u8 ^ b) as usize];
++            }
++        }
++        // Multiple initial states across radix-256, pow2, and coalesced run boundaries.
++        let lens = [
++            0usize, 1, 2, 3, 4, 5, 255, 256, 257, 258, 259, 260, 511, 512, 518, 1_000, 4_096,
++            65_535, 65_536, 65_537, 100_000, 1_000_000,
++        ];
++        for &s in &states {
++            for &b in &[0u8, 1, b'a', b'x', b'z', 0x7f, 0xff] {
++                let mut want = s;
++                let mut cur = 0usize;
++                for &len in &lens {
++                    let step = len - cur;
++                    if step >= 1024 {
++                        let chunk = vec![b; step];
++                        want = update_with(want, &chunk, Kernels::detect());
++                    } else {
++                        for _ in 0..step {
++                            want = (want << 8) ^ TABLES[0][((want >> 24) as u8 ^ b) as usize];
++                        }
++                    }
++                    cur = len;
++                    for &k in &kernels {
++                        assert_eq!(
++                            update_repeat_with(s, b, len, k),
++                            want,
++                            "s={s:#x} b={b} len={len} k={k:?}"
++                        );
++                    }
++                    assert_eq!(
++                        update_repeat(s, b, len),
++                        want,
++                        "scalar s={s:#x} b={b} len={len}"
++                    );
++                }
++            }
++        }
++    }
+ }
+diff --git a/src/lib.rs b/src/lib.rs
+index ddb379583a..a61cf5e141 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -665,6 +665,153 @@ pub(crate) fn decode_routed_block_compact(
+     decode_block_compact(b, k, s, out)
+ }
+ 
++/// Result of decoding one block for the sequential streaming reader (`Seq`).
++pub(crate) enum SeqBlock {
++    /// Block bytes appended to `out`.
++    Appended,
++    /// High-expansion block left compact with `RunUnfinished` and `BlockCrc` verified.
++    /// `from_rle` records whether the buffer came from `s.rle` (else `s.ll`) so it returns there.
++    Deferred(rle::DeferredRle, bool),
++}
++
++/// Like [`decode_routed_block_compact`], keeping high-expansion blocks compact (`DeferredRle`)
++/// for direct streaming expansion into caller buffers.
++pub(crate) fn decode_routed_block_compact_or_defer(
++    b: &block::CompactSymbols,
++    k: Kernels,
++    s: &mut Scratch<open::SeqRouted>,
++    out: &mut Vec<u8>,
++) -> Result<SeqBlock, ErrorKind> {
++    use bwt::InverseBwt;
++    s.inverse.route_block_compact(b);
++    let cooperative = s.inverse.wants_checkpoints();
++    #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
++    if queue_ranks(b, k, s) {
++        let mut ll = std::mem::take(&mut s.ll);
++        match invert_queued(s, k, false, &mut |_| std::mem::take(&mut ll)) {
++            Some((rows, _)) => {
++                s.ll = rows;
++                #[cfg(any(test, feature = "trace"))]
++                s.record_allocation(trace::OutputRoute::Cells, s.ll.len(), b.max_len, k);
++                return finish_or_defer_buf(&mut s.ll, &mut s.rle_runs, b.crc, k, out, false);
++            }
++            None => s.ll = ll,
++        }
++    }
++    if s.inverse.reads_runs() && runs::takes_runs_compact(b) {
++        let n = runs::front_compact(b, &mut s.runs, k)?;
++        if b.orig_ptr as usize >= n {
++            return Err(ErrorKind::BadOrigPtr);
++        }
++        #[cfg(feature = "trace")]
++        trace::mark_sized(
++            trace::Kind::InvertStart,
++            trace::NONE,
++            n as u64,
++            trace::UNREAD,
++        );
++        let done = s.inverse.invert_runs(&s.runs, n, b.orig_ptr, &mut s.ll, k);
++        #[cfg(feature = "trace")]
++        trace::mark(trace::Kind::InvertEnd, trace::NONE);
++        if done {
++            #[cfg(any(test, feature = "trace"))]
++            s.record_allocation(
++                if s.inverse.took_cells() {
++                    trace::OutputRoute::Cells
++                } else {
++                    trace::OutputRoute::Runs
++                },
++                n,
++                b.max_len,
++                k,
++            );
++            return finish_or_defer_buf(&mut s.ll, &mut s.rle_runs, b.crc, k, out, false);
++        }
++        debug_assert!(false, "the run records don't tile the block");
++    }
++    let n = if cooperative {
++        mtf::mtf_checkpoints_compact(b, &mut s.ll, &mut s.counts, &mut s.checkpoints, k)?
++    } else {
++        mtf::mtf_compact(b, &mut s.ll, &mut s.counts, k)?
++    };
++    if b.orig_ptr as usize >= n {
++        return Err(ErrorKind::BadOrigPtr);
++    }
++    #[cfg(feature = "trace")]
++    trace::mark_sized(
++        trace::Kind::InvertStart,
++        trace::NONE,
++        n as u64,
++        trace::UNREAD,
++    );
++    let in_place = !cooperative && s.inverse.invert_in_place(&mut s.ll, &s.counts, b.orig_ptr);
++    if cooperative {
++        let cps = &s.checkpoints;
++        s.inverse
++            .invert_checkpointed(&s.ll, &s.counts, cps, b.orig_ptr, &mut s.rle);
++    } else if !in_place {
++        s.inverse.invert(&s.ll, &s.counts, b.orig_ptr, &mut s.rle);
++    }
++    #[cfg(feature = "trace")]
++    trace::mark(trace::Kind::InvertEnd, trace::NONE);
++    #[cfg(any(test, feature = "trace"))]
++    s.record_allocation(
++        if in_place {
++            trace::OutputRoute::ColumnInPlace
++        } else {
++            trace::OutputRoute::ColumnSeparate
++        },
++        n,
++        b.max_len,
++        k,
++    );
++    #[cfg(not(any(test, feature = "trace")))]
++    let _ = n;
++    if in_place {
++        finish_or_defer_buf(&mut s.ll, &mut s.rle_runs, b.crc, k, out, false)
++    } else {
++        finish_or_defer_buf(&mut s.rle, &mut s.rle_runs, b.crc, k, out, true)
++    }
++}
++
++fn finish_or_defer_buf(
++    buf: &mut Vec<u8>,
++    rle_runs: &mut Vec<rle::Run>,
++    stored: u32,
++    k: Kernels,
++    out: &mut Vec<u8>,
++    from_rle: bool,
++) -> Result<SeqBlock, ErrorKind> {
++    let start = out.len();
++    let limit = rle::high_exp_limit(buf.len());
++    match rle::unrle_bounded(buf, out, k, limit) {
++        Ok(true) => {
++            let computed = crc::crc32(&out[start..], k);
++            if computed != stored {
++                out.truncate(start);
++                return Err(ErrorKind::BlockCrc { stored, computed });
++            }
++            Ok(SeqBlock::Appended)
++        }
++        Ok(false) => {
++            let (expanded_len, computed) = rle::plan_and_crc(buf, rle_runs, k)?;
++            if computed != stored {
++                return Err(ErrorKind::BlockCrc { stored, computed });
++            }
++            let rle_buf = std::mem::take(buf);
++            let runs = std::mem::take(rle_runs);
++            Ok(SeqBlock::Deferred(
++                rle::DeferredRle::new(rle_buf, runs, expanded_len),
++                from_rle,
++            ))
++        }
++        Err(kind) => {
++            out.truncate(start);
++            Err(kind)
++        }
++    }
++}
++
+ /// Internal compact-symbol twin of [`decode_block`], used by calling-thread entry points
+ /// (`decode`, `decode_with`, `decode_blocks`, sequential `BzReader`).
+ pub(crate) fn decode_block_compact<I: bwt::InverseBwt>(
+@@ -903,18 +1050,70 @@ fn decode_folded<I: bwt::InverseBwt, T: FnOnce(usize, block::SymBuf) -> Vec<u8>>
+ /// instead. The symbols have been handed back by then. `runs::front_compact`'s records tile the
+ /// block by construction (its rows are their sum, and each byte's count its records' sum),
+ /// so no input reaches it.
++/// Output of a worker decoding one block: either already expanded bytes, or a CRC-verified
++/// high-expansion block kept compact until consumed (`DeferredRle`).
++#[cfg_attr(test, derive(Clone, Debug, PartialEq, Eq))]
++pub(crate) enum BlockOutput {
++    Expanded(Vec<u8>),
++    Deferred(rle::DeferredRle),
++}
++
++impl BlockOutput {
++    #[cfg(feature = "trace")]
++    #[inline]
++    pub(crate) fn len(&self) -> usize {
++        match self {
++            BlockOutput::Expanded(v) => v.len(),
++            BlockOutput::Deferred(d) => d.remaining(),
++        }
++    }
++
++    #[cfg(feature = "trace")]
++    #[inline]
++    pub(crate) fn capacity(&self) -> usize {
++        match self {
++            BlockOutput::Expanded(v) => v.capacity(),
++            BlockOutput::Deferred(d) => d.mem_bytes(),
++        }
++    }
++
++    #[inline]
++    pub(crate) fn mem_bytes(&self) -> usize {
++        match self {
++            BlockOutput::Expanded(v) => v.len(),
++            BlockOutput::Deferred(d) => d.mem_bytes(),
++        }
++    }
++}
++
+ pub(crate) fn decode_owned<I: bwt::InverseBwt>(
+     b: &mut block::CompactSymbols,
+     k: Kernels,
+     s: &mut Scratch<I>,
+     take: impl FnOnce(usize, block::SymBuf) -> Vec<u8>,
+ ) -> Result<Vec<u8>, ErrorKind> {
++    match decode_owned_output(b, k, s, take)? {
++        BlockOutput::Expanded(v) => Ok(v),
++        BlockOutput::Deferred(mut d) => {
++            let mut out = Vec::new();
++            d.expand_rest_into(&mut out);
++            Ok(out)
++        }
++    }
++}
++
++pub(crate) fn decode_owned_output<I: bwt::InverseBwt>(
++    b: &mut block::CompactSymbols,
++    k: Kernels,
++    s: &mut Scratch<I>,
++    take: impl FnOnce(usize, block::SymBuf) -> Vec<u8>,
++) -> Result<BlockOutput, ErrorKind> {
+     #[cfg(feature = "mtf-fold")]
+     let take = {
+         let mut take = Some(take);
+         if s.inverse.folds() && runs::fold::wants_compact(b) && runs::takes_runs_compact(b) {
+             if let Some(res) = decode_folded(b, k, s, &mut take) {
+-                return res;
++                return res.map(BlockOutput::Expanded);
+             }
+         }
+         take.expect("not taken: the fold handed nothing over")
+@@ -932,9 +1131,9 @@ pub(crate) fn decode_owned<I: bwt::InverseBwt>(
+             if let Some((mut out, settled)) = done {
+                 #[cfg(any(test, feature = "trace"))]
+                 let ll_before = s.ll.as_ptr();
+-                let computed = match settled {
+-                    Some(crc) => Ok(crc),
+-                    None => rle::unrle_in_place(&mut out, &mut s.rle_runs, &mut s.ll, k),
++                let rle_res = match settled {
++                    Some(c) => Ok(rle::InPlaceRle::Done(c)),
++                    None => rle::unrle_in_place_or_defer(&mut out, &mut s.rle_runs, &mut s.ll, k),
+                 };
+                 #[cfg(any(test, feature = "trace"))]
+                 {
+@@ -943,14 +1142,34 @@ pub(crate) fn decode_owned<I: bwt::InverseBwt>(
+                     let route = trace::OutputRoute::Cells;
+                     s.record_owned(route, rows, b.max_len, k, Some(&out), staged);
+                 }
+-                let computed = computed?;
+-                if computed != crc {
+-                    return Err(ErrorKind::BlockCrc {
+-                        stored: crc,
+-                        computed,
+-                    });
+-                }
+-                return Ok(out);
++                return match rle_res? {
++                    rle::InPlaceRle::Done(computed) => {
++                        if computed != crc {
++                            return Err(ErrorKind::BlockCrc {
++                                stored: crc,
++                                computed,
++                            });
++                        }
++                        Ok(BlockOutput::Expanded(out))
++                    }
++                    rle::InPlaceRle::Deferred {
++                        expanded_len,
++                        crc: computed,
++                    } => {
++                        if computed != crc {
++                            return Err(ErrorKind::BlockCrc {
++                                stored: crc,
++                                computed,
++                            });
++                        }
++                        let runs = std::mem::take(&mut s.rle_runs);
++                        Ok(BlockOutput::Deferred(rle::DeferredRle::new(
++                            out,
++                            runs,
++                            expanded_len,
++                        )))
++                    }
++                };
+             }
+         }
+         take.expect("declined before a buffer was taken")
+@@ -989,7 +1208,7 @@ pub(crate) fn decode_owned<I: bwt::InverseBwt>(
+                             computed,
+                         });
+                     }
+-                    return Ok(out);
++                    return Ok(BlockOutput::Expanded(out));
+                 }
+                 bwt::RunsInvertResult::Inverted => {
+                     #[cfg(feature = "trace")]
+@@ -1001,7 +1220,7 @@ pub(crate) fn decode_owned<I: bwt::InverseBwt>(
+                             computed,
+                         });
+                     }
+-                    return Ok(out);
++                    return Ok(BlockOutput::Expanded(out));
+                 }
+                 bwt::RunsInvertResult::NotHandled => {
+                     // Rare fallback (tiny <8 KiB block, short cycle, >2n RLE1, or terminal quartet):
+@@ -1022,7 +1241,7 @@ pub(crate) fn decode_owned<I: bwt::InverseBwt>(
+                             computed,
+                         });
+                     }
+-                    return Ok(out);
++                    return Ok(BlockOutput::Expanded(out));
+                 }
+             }
+         }
+@@ -1135,7 +1354,7 @@ pub(crate) fn decode_owned<I: bwt::InverseBwt>(
+                     computed,
+                 });
+             }
+-            return Ok(out);
++            return Ok(BlockOutput::Expanded(out));
+         }
+         #[cfg(feature = "ideal-rle1")]
+         if ideal::rle1::mode() == ideal::Mode::Replay {
+@@ -1150,10 +1369,10 @@ pub(crate) fn decode_owned<I: bwt::InverseBwt>(
+                         };
+                         s.record_owned(route, n, b.max_len, k, Some(&out), false);
+                     }
+-                    return Ok(out);
++                    return Ok(BlockOutput::Expanded(out));
+                 }
+                 match ideal::rle1::summary_in_place(idx, &mut out, &mut s.ll, crc, k) {
+-                    Some(Ok(())) => return Ok(out),
++                    Some(Ok(())) => return Ok(BlockOutput::Expanded(out)),
+                     Some(Err(e)) => return Err(e),
+                     None => {}
+                 }
+@@ -1163,7 +1382,11 @@ pub(crate) fn decode_owned<I: bwt::InverseBwt>(
+         ideal::rle1::count_executed();
+         #[cfg(any(test, feature = "trace"))]
+         let ll_before = s.ll.as_ptr();
+-        let computed = rle::unrle_in_place(&mut out, &mut s.rle_runs, &mut s.ll, k);
++        #[cfg(not(feature = "ideal-rle1"))]
++        let rle_res = rle::unrle_in_place_or_defer(&mut out, &mut s.rle_runs, &mut s.ll, k);
++        #[cfg(feature = "ideal-rle1")]
++        let rle_res =
++            rle::unrle_in_place(&mut out, &mut s.rle_runs, &mut s.ll, k).map(rle::InPlaceRle::Done);
+         // (the footprint ledger's sample, after the RLE1, so that it sees the buffers the
+         // block leaves: its own, and `ll` if its inverted bytes were staged there)
+         #[cfg(any(test, feature = "trace"))]
+@@ -1176,21 +1399,41 @@ pub(crate) fn decode_owned<I: bwt::InverseBwt>(
+             let staged = s.ll.as_ptr() != ll_before;
+             s.record_owned(route, n, b.max_len, k, Some(&out), staged);
+         }
+-        let computed = computed?;
+-        if computed != crc {
+-            return Err(ErrorKind::BlockCrc {
+-                stored: crc,
+-                computed,
+-            });
+-        }
+-        #[cfg(feature = "ideal-rle1")]
+-        if ideal::rle1::mode() == ideal::Mode::Record {
+-            if let Some(idx) = ideal::current_block() {
+-                ideal::rle1::record(idx, &out);
+-                ideal::rle1::record_summary(idx, &s.rle_runs, computed);
++        return match rle_res? {
++            rle::InPlaceRle::Done(computed) => {
++                if computed != crc {
++                    return Err(ErrorKind::BlockCrc {
++                        stored: crc,
++                        computed,
++                    });
++                }
++                #[cfg(feature = "ideal-rle1")]
++                if ideal::rle1::mode() == ideal::Mode::Record {
++                    if let Some(idx) = ideal::current_block() {
++                        ideal::rle1::record(idx, &out);
++                        ideal::rle1::record_summary(idx, &s.rle_runs, computed);
++                    }
++                }
++                Ok(BlockOutput::Expanded(out))
+             }
+-        }
+-        return Ok(out);
++            rle::InPlaceRle::Deferred {
++                expanded_len,
++                crc: computed,
++            } => {
++                if computed != crc {
++                    return Err(ErrorKind::BlockCrc {
++                        stored: crc,
++                        computed,
++                    });
++                }
++                let runs = std::mem::take(&mut s.rle_runs);
++                Ok(BlockOutput::Deferred(rle::DeferredRle::new(
++                    out,
++                    runs,
++                    expanded_len,
++                )))
++            }
++        };
+     }
+     let cooperative = s.inverse.wants_checkpoints();
+     let n = {
+@@ -1227,8 +1470,7 @@ pub(crate) fn decode_owned<I: bwt::InverseBwt>(
+     }
+     let mut out = take(n, std::mem::take(&mut b.syms));
+     out.clear();
+-    column(s, n, orig_ptr, crc, b.max_len, k, &mut out)?;
+-    Ok(out)
++    column_owned_output(s, n, orig_ptr, crc, b.max_len, k, out)
+ }
+ 
+ /// Where `decode_inverted` left a block's inverted bytes (RLE1 not yet undone)
+@@ -1340,6 +1582,94 @@ fn column<I: bwt::InverseBwt>(
+     finish(inverted, crc, k, out)
+ }
+ 
++/// Column route for `decode_owned_output`: returns `BlockOutput::Deferred` when a block is
++/// high-expansion (zero large intermediate allocation, algebraic CRC checked before delivery).
++fn column_owned_output<I: bwt::InverseBwt>(
++    s: &mut Scratch<I>,
++    n: usize,
++    orig_ptr: u32,
++    stored: u32,
++    _block_bound: usize,
++    k: Kernels,
++    mut out: Vec<u8>,
++) -> Result<BlockOutput, ErrorKind> {
++    let cooperative = s.inverse.wants_checkpoints();
++    #[cfg(feature = "trace")]
++    trace::mark_sized(
++        trace::Kind::InvertStart,
++        trace::NONE,
++        n as u64,
++        trace::UNREAD,
++    );
++    let in_place = !cooperative && s.inverse.invert_in_place(&mut s.ll, &s.counts, orig_ptr);
++    if cooperative {
++        let cps = &s.checkpoints;
++        s.inverse
++            .invert_checkpointed(&s.ll, &s.counts, cps, orig_ptr, &mut s.rle);
++    } else if !in_place {
++        s.inverse.invert(&s.ll, &s.counts, orig_ptr, &mut s.rle);
++    }
++    #[cfg(feature = "trace")]
++    trace::mark(trace::Kind::InvertEnd, trace::NONE);
++    #[cfg(any(test, feature = "trace"))]
++    s.record_allocation(
++        if in_place {
++            trace::OutputRoute::ColumnInPlace
++        } else {
++            trace::OutputRoute::ColumnSeparate
++        },
++        n,
++        _block_bound,
++        k,
++    );
++    #[cfg(not(any(test, feature = "trace")))]
++    let _ = n;
++    let inverted_len = if in_place { s.ll.len() } else { s.rle.len() };
++    let limit = rle::high_exp_limit(inverted_len);
++    let fits = {
++        let inverted: &[u8] = if in_place { &s.ll } else { &s.rle };
++        rle::unrle_bounded(inverted, &mut out, k, limit)?
++    };
++    if fits {
++        let computed = crc::crc32(&out, k);
++        if computed != stored {
++            return Err(ErrorKind::BlockCrc { stored, computed });
++        }
++        return Ok(BlockOutput::Expanded(out));
++    }
++    out.clear();
++    let src_buf = if in_place {
++        std::mem::replace(&mut s.ll, out)
++    } else {
++        std::mem::replace(&mut s.rle, out)
++    };
++    let (expanded_len, computed) = match rle::plan_and_crc(&src_buf, &mut s.rle_runs, k) {
++        Ok(pair) => pair,
++        Err(e) => {
++            if in_place {
++                s.ll = src_buf;
++            } else {
++                s.rle = src_buf;
++            }
++            return Err(e);
++        }
++    };
++    if computed != stored {
++        if in_place {
++            s.ll = src_buf;
++        } else {
++            s.rle = src_buf;
++        }
++        return Err(ErrorKind::BlockCrc { stored, computed });
++    }
++    let runs = std::mem::take(&mut s.rle_runs);
++    Ok(BlockOutput::Deferred(rle::DeferredRle::new(
++        src_buf,
++        runs,
++        expanded_len,
++    )))
++}
++
+ /// RLE1 undone into `out` and the block's CRC checked against `stored` (`decode_block`'s
+ /// last steps): the CRC, or the error with `out` as it was
+ fn finish(inverted: &[u8], stored: u32, k: Kernels, out: &mut Vec<u8>) -> Result<u32, ErrorKind> {
+@@ -1357,24 +1687,53 @@ fn finish(inverted: &[u8], stored: u32, k: Kernels, out: &mut Vec<u8>) -> Result
+     #[cfg(feature = "ideal-rle1")]
+     ideal::rle1::count_executed();
+     let start = out.len();
+-    if let Err(kind) = rle::unrle(inverted, out, k) {
+-        out.truncate(start);
+-        return Err(kind);
+-    }
+-    let computed = crc::crc32(&out[start..], k);
+-    if computed != stored {
+-        out.truncate(start);
+-        return Err(ErrorKind::BlockCrc { stored, computed });
++    #[cfg(not(feature = "ideal-rle1"))]
++    {
++        let limit = rle::high_exp_limit(inverted.len());
++        match rle::unrle_bounded(inverted, out, k, limit) {
++            Ok(true) => {
++                let computed = crc::crc32(&out[start..], k);
++                if computed != stored {
++                    out.truncate(start);
++                    return Err(ErrorKind::BlockCrc { stored, computed });
++                }
++                Ok(computed)
++            }
++            Ok(false) => {
++                let mut runs = Vec::new();
++                let (expanded_len, computed) = rle::plan_and_crc(inverted, &mut runs, k)?;
++                if computed != stored {
++                    return Err(ErrorKind::BlockCrc { stored, computed });
++                }
++                rle::expand_all_into(inverted, &runs, out, expanded_len);
++                Ok(computed)
++            }
++            Err(kind) => {
++                out.truncate(start);
++                Err(kind)
++            }
++        }
+     }
+     #[cfg(feature = "ideal-rle1")]
+-    if ideal::rle1::mode() == ideal::Mode::Record {
+-        if let Some(idx) = ideal::current_block() {
+-            ideal::rle1::record(idx, &out[start..]);
+-            let runs = ideal::rle1::find_runs_for_record(inverted)?;
+-            ideal::rle1::record_summary(idx, &runs, computed);
++    {
++        if let Err(kind) = rle::unrle(inverted, out, k) {
++            out.truncate(start);
++            return Err(kind);
+         }
++        let computed = crc::crc32(&out[start..], k);
++        if computed != stored {
++            out.truncate(start);
++            return Err(ErrorKind::BlockCrc { stored, computed });
++        }
++        if ideal::rle1::mode() == ideal::Mode::Record {
++            if let Some(idx) = ideal::current_block() {
++                ideal::rle1::record(idx, &out[start..]);
++                let runs = ideal::rle1::find_runs_for_record(inverted)?;
++                ideal::rle1::record_summary(idx, &runs, computed);
++            }
++        }
++        Ok(computed)
+     }
+-    Ok(computed)
+ }
+ 
+ /// A whole .bz2 (its streams one after another) decoded on this thread, every block's and
+@@ -1408,14 +1767,68 @@ pub fn decode(data: &[u8]) -> Result<Vec<u8>, Error> {
+     }
+ }
+ 
++/// Fast path for compact single-block streams (independent of file name or source):
++/// returns `Some(res)` iff `data` is a single-block stream whose end marker and combined
++/// CRC match EOF, decoding it on the calling thread with zero worker/scanner/copier threads.
++/// Returns `None` for multi-block streams or any error so the caller keeps exact parity.
++fn decode_single_block_if_exact(data: &[u8]) -> Option<Result<Vec<u8>, Error>> {
++    let mut sc = stream::Scanner::new(stream::SliceSource(data));
++    let stream::CompactEvent::Block {
++        index,
++        bit,
++        end,
++        symbols,
++        ..
++    } = sc.next_compact(block::SymBuf::default()).ok()?
++    else {
++        return None;
++    };
++    let total_bits = (data.len() as u64).saturating_mul(8);
++    if total_bits < end.saturating_add(80) || total_bits > end.saturating_add(87) {
++        return None;
++    }
++    if !matches!(
++        sc.next_compact(block::SymBuf::default()),
++        Ok(stream::CompactEvent::Done)
++    ) {
++        return None;
++    }
++    let k = Kernels::detect();
++    let mut s = Scratch::<open::SeqRouted>::default();
++    let mut out = Vec::new();
++    Some(
++        decode_routed_block_compact(&symbols, k, &mut s, &mut out)
++            .map(|_| out)
++            .map_err(|kind| Error {
++                kind,
++                block: Some(index),
++                bit: Some(bit),
++            }),
++    )
++}
++
+ /// A whole .bz2 decoded on `threads` threads (at least 1), in order, spent as
+ /// `StreamDecoder::new` plans them. The output is assembled on the calling thread while a
+ /// helper thread first-touches it ahead of the copies (`whole`)
+ pub fn decode_parallel(data: &[u8], threads: usize) -> Result<Vec<u8>, Error> {
++    if !parallel::is_forced() {
++        if threads <= 1 {
++            return decode(data);
++        }
++        if data.len() <= (128 << 10) {
++            if let Some(res) = decode_single_block_if_exact(data) {
++                return res;
++            }
++        }
++    }
+     if let Some((out, _)) = decode_parallel_direct(data, threads) {
+         return Ok(out);
+     }
+-    decode_parallel_shaped(data, threads, whole::Shape::for_input(data.len()))
++    decode_parallel_shaped(
++        data,
++        threads,
++        whole::Shape::for_input_threads(data.len(), threads),
++    )
+ }
+ 
+ /// Where the general dispatch admits the whole-block routes (`parallel::whole_output_workers`:
+@@ -1455,8 +1868,8 @@ pub(crate) fn decode_parallel_shaped(
+             }
+             dec.close();
+         });
+-        // each block copied in as it comes, whole, its buffer given back for the next
+-        let res = whole::assemble(shape, |spent| dec.read_block(spent).transpose());
++        // each block copied or expanded directly into `out`, its buffer given back for the next
++        let res = whole::assemble_output(shape, |spent| dec.read_block_output(spent).transpose());
+         dec.cancel();
+         res
+     })
+diff --git a/src/parallel.rs b/src/parallel.rs
+index 5e442e77da..880a23fe85 100644
+--- a/src/parallel.rs
++++ b/src/parallel.rs
+@@ -91,7 +91,7 @@ struct Cap {
+ }
+ 
+ /// A decoded block (or its error)
+-type Res = Result<Vec<u8>, Error>;
++type Res = Result<crate::BlockOutput, Error>;
+ 
+ /// The decoded blocks (or errors) not yet read, by their place in the stream: a ring of
+ /// the window's slots (place p in slot p mod its length) and, for a place whose slot is
+@@ -122,7 +122,7 @@ impl Ready {
+     }
+ 
+     fn size(r: &Res) -> usize {
+-        r.as_ref().map_or(0, Vec::len)
++        r.as_ref().map_or(0, crate::BlockOutput::mem_bytes)
+     }
+ 
+     /// `place`'s block in (replacing any it had, as a map's insert does)
+@@ -606,7 +606,7 @@ pub struct StreamDecoder {
+ 
+ #[derive(Default)]
+ struct Reader {
+-    cur: Vec<u8>,
++    cur: Option<crate::BlockOutput>,
+     at: usize,
+     failed: Option<Error>,
+     done: bool,
+@@ -1017,13 +1017,26 @@ impl StreamDecoder {
+             if let Some(e) = &r.failed {
+                 return Err(e.clone());
+             }
+-            if r.at < r.cur.len() {
+-                let n = buf.len().min(r.cur.len() - r.at);
+-                buf[..n].copy_from_slice(&r.cur[r.at..r.at + n]);
+-                r.at += n;
+-                #[cfg(feature = "ideal-delivery")]
+-                crate::ideal::delivery::count_copied(n as u64);
+-                return Ok(n);
++            let at = r.at;
++            match &mut r.cur {
++                Some(crate::BlockOutput::Expanded(cur)) if at < cur.len() => {
++                    let n = buf.len().min(cur.len() - at);
++                    buf[..n].copy_from_slice(&cur[at..at + n]);
++                    r.at = at + n;
++                    #[cfg(feature = "ideal-delivery")]
++                    crate::ideal::delivery::count_copied(n as u64);
++                    return Ok(n);
++                }
++                Some(crate::BlockOutput::Deferred(d)) if !d.is_finished() => {
++                    if buf.is_empty() {
++                        return Ok(0);
++                    }
++                    let n = d.expand_into_slice(buf);
++                    #[cfg(feature = "ideal-delivery")]
++                    crate::ideal::delivery::count_copied(n as u64);
++                    return Ok(n);
++                }
++                _ => {}
+             }
+             if r.done || buf.is_empty() {
+                 return Ok(0);
+@@ -1071,6 +1084,25 @@ impl StreamDecoder {
+     /// buffer back (a forgotten one costs a fresh, page-faulted buffer a block).
+     #[doc(hidden)]
+     pub fn read_block(&self, spent: Vec<u8>) -> Result<Option<Vec<u8>>, Error> {
++        match self.read_block_output(spent)? {
++            None => Ok(None),
++            Some(crate::BlockOutput::Expanded(v)) => Ok(Some(v)),
++            Some(crate::BlockOutput::Deferred(mut d)) => {
++                let mut v = Vec::new();
++                d.expand_rest_into(&mut v);
++                self.recycle(d.into_rle());
++                Ok(Some(v))
++            }
++        }
++    }
++
++    /// Like [`StreamDecoder::read_block`], keeping high-expansion blocks in compact
++    /// `DeferredRle` form so callers can stream them directly or expand into a single
++    /// destination buffer.
++    pub(crate) fn read_block_output(
++        &self,
++        spent: Vec<u8>,
++    ) -> Result<Option<crate::BlockOutput>, Error> {
+         let mut r = self.reader.lock().unwrap_or_else(|e| e.into_inner());
+         self.check_cancelled(&mut r);
+         #[cfg(feature = "ideal-delivery")]
+@@ -1087,18 +1119,38 @@ impl StreamDecoder {
+             if let Some(e) = &r.failed {
+                 return Err(e.clone());
+             }
+-            if r.at < r.cur.len() {
+-                let v = if r.at == 0 {
+-                    std::mem::take(&mut r.cur)
+-                } else {
+-                    let rest = r.cur[r.at..].to_vec();
+-                    r.at = r.cur.len();
+-                    rest
+-                };
+-                if let Some(b) = spent.take() {
+-                    self.recycle(b);
++            match r.cur.take() {
++                Some(crate::BlockOutput::Expanded(mut cur)) if r.at < cur.len() => {
++                    let v = if r.at == 0 {
++                        cur
++                    } else {
++                        let rest = cur[r.at..].to_vec();
++                        cur.clear();
++                        self.recycle(cur);
++                        rest
++                    };
++                    r.at = 0;
++                    if let Some(b) = spent.take() {
++                        self.recycle(b);
++                    }
++                    return Ok(Some(crate::BlockOutput::Expanded(v)));
+                 }
+-                return Ok(Some(v));
++                Some(crate::BlockOutput::Deferred(d)) if !d.is_finished() => {
++                    r.at = 0;
++                    if let Some(b) = spent.take() {
++                        self.recycle(b);
++                    }
++                    return Ok(Some(crate::BlockOutput::Deferred(d)));
++                }
++                Some(other) => {
++                    let old = match other {
++                        crate::BlockOutput::Expanded(v) => v,
++                        crate::BlockOutput::Deferred(d) => d.into_rle(),
++                    };
++                    self.recycle(old);
++                    r.at = 0;
++                }
++                None => {}
+             }
+             if r.done {
+                 return Ok(None);
+@@ -1115,9 +1167,20 @@ impl StreamDecoder {
+             if let Some(e) = &r.failed {
+                 return Err(e.clone());
+             }
+-            if r.at < r.cur.len() {
+-                crate::ideal::delivery::record_discarded(&r.cur[r.at..], mode);
+-                r.at = r.cur.len();
++            let at = r.at;
++            match &mut r.cur {
++                Some(crate::BlockOutput::Expanded(cur)) if at < cur.len() => {
++                    crate::ideal::delivery::record_discarded(&cur[at..], mode);
++                    r.at = cur.len();
++                }
++                Some(crate::BlockOutput::Deferred(d)) if !d.is_finished() => {
++                    let mut tmp = vec![0u8; 64 << 10];
++                    while !d.is_finished() {
++                        let n = d.expand_into_slice(&mut tmp);
++                        crate::ideal::delivery::record_discarded(&tmp[..n], mode);
++                    }
++                }
++                _ => {}
+             }
+             if r.done {
+                 return Ok(());
+@@ -1148,7 +1211,7 @@ impl StreamDecoder {
+ 
+     /// A block's buffer the reader is done with, into the pool (a block of few rows takes
+     /// none from it, so a small buffer is not kept)
+-    fn recycle(&self, spent: Vec<u8>) {
++    pub(crate) fn recycle(&self, spent: Vec<u8>) {
+         if spent.capacity() >= POOLED_FROM {
+             let mut st = self.shared.lock();
+             self.shared.push_free_out(&mut st, spent);
+@@ -1159,7 +1222,12 @@ impl StreamDecoder {
+     /// end or the error: `r.cur`'s buffer and `extra` go to the pool
+     fn advance(&self, r: &mut Reader, extra: Vec<u8>) {
+         let mut st = self.shared.lock();
+-        for spent in [std::mem::take(&mut r.cur), extra] {
++        let prev = match r.cur.take() {
++            Some(crate::BlockOutput::Expanded(v)) => v,
++            Some(crate::BlockOutput::Deferred(d)) => d.into_rle(),
++            None => Vec::new(),
++        };
++        for spent in [prev, extra] {
+             self.shared.push_free_out(&mut st, spent);
+         }
+         r.at = 0;
+@@ -1190,7 +1258,7 @@ impl StreamDecoder {
+                     self.shared.worker_cv.notify_all();
+                 }
+                 match res {
+-                    Ok(v) => r.cur = v,
++                    Ok(v) => r.cur = Some(v),
+                     Err(e) => r.failed = Some(e),
+                 }
+                 return;
+@@ -1779,7 +1847,7 @@ fn worker<I: super::bwt::InverseBwt>(shared: &Shared, jobs: &Jobs, k: Kernels) {
+                 feature = "ideal-rle1",
+             ))]
+             let _ideal_block = crate::ideal::enter_block(place);
+-            super::decode_owned(&mut symbols, k, &mut scratch, |n, syms| {
++            super::decode_owned_output(&mut symbols, k, &mut scratch, |n, syms| {
+                 let mut st = shared.lock();
+                 if syms.bytes.capacity() > 0 && st.free_syms.len() < slots {
+                     st.free_syms.push(syms);
+@@ -1800,9 +1868,10 @@ fn worker<I: super::bwt::InverseBwt>(shared: &Shared, jobs: &Jobs, k: Kernels) {
+         mark!(
+             DecodeEnd,
+             place,
+-            res.as_ref().map_or(0, |r| r.as_ref().map_or(0, Vec::len)),
+             res.as_ref()
+-                .map_or(0, |r| r.as_ref().map_or(0, Vec::capacity))
++                .map_or(0, |r| r.as_ref().map_or(0, crate::BlockOutput::len)),
++            res.as_ref()
++                .map_or(0, |r| r.as_ref().map_or(0, crate::BlockOutput::capacity))
+         );
+         let res = match res {
+             Ok(r) => r,
+@@ -2081,7 +2150,7 @@ fn finish_block(inverted: &[u8], crc: u32, k: Kernels, out: &mut Vec<u8>) -> Res
+ /// A block's result (or error, with its place and bit) into `ready`, and its symbols'
+ /// buffer recycled: the worker's own last steps
+ fn publish(shared: &Shared, place: u64, bit: u64, res: Result<Vec<u8>, ErrorKind>, syms: SymBuf) {
+-    let res = res.map_err(|kind| Error {
++    let res = res.map(crate::BlockOutput::Expanded).map_err(|kind| Error {
+         kind,
+         block: Some(place),
+         bit: Some(bit),
+@@ -3442,6 +3511,12 @@ pub fn with_plan<T>(plan: Plan, f: impl FnOnce() -> T) -> T {
+     f()
+ }
+ 
++/// Whether `with_plan` is currently overriding plan dispatch on this thread.
++#[inline]
++pub(crate) fn is_forced() -> bool {
++    FORCED.with(|c| c.get()).is_some()
++}
++
+ impl Plan {
+     /// The cooperative decoder's policy for a caller's `threads`, on this machine, and the
+     /// default (`StreamDecoder::new`, so `BzReader::parallel` and `decode_parallel`), as
+@@ -4717,7 +4792,9 @@ mod service_tests {
+             let r = published(&sh, 5);
+             match (cancelled, want) {
+                 (true, _) => assert!(r.is_none(), "{what}"),
+-                (false, Some(bytes)) => assert_eq!(r, Some(Ok(bytes)), "{what}"),
++                (false, Some(bytes)) => {
++                    assert_eq!(r, Some(Ok(crate::BlockOutput::Expanded(bytes))), "{what}")
++                }
+                 (false, None) => {
+                     let e = r.expect(what).unwrap_err();
+                     assert_eq!((e.block, e.bit), (Some(5), Some(40)), "{what}");
+@@ -7888,9 +7965,9 @@ mod plan_tests {
+     /// public dispatch builds the general rule's decoder at every budget: `Plan::for_threads`'s
+     /// plan or its cell (`trimmed_workers`), pipelined exactly at `PIPELINED_PLAN`, its threads
+     /// and its window (`window`), never the service core, through `StreamDecoder::new`,
+-    /// `BzReader::parallel` and `decode_parallel` (which builds no stream decoder where the
+-    /// direct route takes the whole output, `whole_output_workers`). The facts read are
+-    /// printed, so each runner's log records them.
++    /// `BzReader::parallel` and `decode_parallel` (which builds no stream decoder at `t <= 1`,
++    /// on compact single-block inputs, or where the direct route takes the whole output,
++    /// `whole_output_workers`). The facts read are printed, so each runner's log records them.
+     #[test]
+     fn here_builds_the_general_plan() {
+         let here = Machine::here();
+@@ -7921,7 +7998,7 @@ mod plan_tests {
+             assert_eq!(b[0].window, window as u64, "{t}: the window");
+             let (out, b) = observe_builds(|| crate::decode_parallel(service_tests::Z, t).unwrap());
+             assert_eq!(out, service_tests::want(), "decode_parallel at {t}");
+-            if b.is_empty() && whole_output_workers(t, k, &here).is_some() {
++            if b.is_empty() && (t <= 1 || whole_output_workers(t, k, &here).is_some()) {
+                 continue;
+             }
+             assert_eq!(b.len(), 1, "{t}");
+diff --git a/src/parallel/plateau_tests.rs b/src/parallel/plateau_tests.rs
+index 10e848786c..99780d24c8 100644
+--- a/src/parallel/plateau_tests.rs
++++ b/src/parallel/plateau_tests.rs
+@@ -456,7 +456,10 @@ fn miri_the_ready_ring() {
+                 let v: Res = if x.below(5) == 0 {
+                     Err(Error::new(ErrorKind::BadOrigPtr))
+                 } else {
+-                    Ok(vec![step as u8; x.below(9) as usize])
++                    Ok(crate::BlockOutput::Expanded(vec![
++                        step as u8;
++                        x.below(9) as usize
++                    ]))
+                 };
+                 r.insert(place, v.clone());
+                 m.insert(place, v);
+@@ -698,7 +701,11 @@ fn worker_cap_parks_on_worker_cv_and_wakes_on_cancel() {
+     let shared = Arc::new(Shared::new(32, Some(cap)));
+     {
+         let mut st = shared.lock();
+-        shared.insert_locked(&mut st, 0, Ok(vec![0u8; 2 << 20]));
++        shared.insert_locked(
++            &mut st,
++            0,
++            Ok(crate::BlockOutput::Expanded(vec![0u8; 2 << 20])),
++        );
+     }
+     let s2 = shared.clone();
+     let handle = std::thread::spawn(move || s2.wait_worker_cap(6, cap));
+diff --git a/src/parallel/unwind_tests.rs b/src/parallel/unwind_tests.rs
+index 47be5c678a..9058ac2a8b 100644
+--- a/src/parallel/unwind_tests.rs
++++ b/src/parallel/unwind_tests.rs
+@@ -328,10 +328,16 @@ fn check(
+     let st = dec.shared.lock();
+     for (at, r) in st.ready.iter() {
+         if let Ok(v) = r {
+-            assert!(
+-                *v == chunks[*at as usize],
+-                "{what}: block {at}'s bytes after the reset"
+-            );
++            let matches = match v {
++                crate::BlockOutput::Expanded(bytes) => *bytes == chunks[*at as usize],
++                crate::BlockOutput::Deferred(d) => {
++                    let mut d = d.clone();
++                    let mut out = Vec::new();
++                    d.expand_rest_into(&mut out);
++                    out == chunks[*at as usize]
++                }
++            };
++            assert!(matches, "{what}: block {at}'s bytes after the reset");
+         }
+     }
+     let after = st.ready.iter().filter(|(_, r)| r.is_ok()).count();
+diff --git a/src/read.rs b/src/read.rs
+index f89b386005..c2b1cfb509 100644
+--- a/src/read.rs
++++ b/src/read.rs
+@@ -5,7 +5,10 @@
+ use crate::block::SymBuf;
+ use crate::parallel::{Plan, SLOTS_PER_THREAD};
+ use crate::stream::{CompactEvent, Scanner, SliceSource, Source};
+-use crate::{decode_routed_block_compact, Error, ErrorKind, Kernels, Scratch, StreamDecoder};
++use crate::{
++    decode_routed_block_compact, decode_routed_block_compact_or_defer, Error, ErrorKind, Kernels,
++    Scratch, SeqBlock, StreamDecoder,
++};
+ use std::io::{self, BufRead, Read};
+ use std::sync::{Arc, Mutex};
+ use std::thread::JoinHandle;
+@@ -113,6 +116,9 @@ impl PoolRead {
+     }
+ }
+ 
++/// Chunk size for lending deferred high-expansion blocks through `BufRead::fill_buf`.
++const DEFERRED_CHUNK: usize = 256 << 10;
++
+ struct Seq<R> {
+     scanner: Scanner<ReadSource<R>>,
+     kernels: Kernels,
+@@ -120,6 +126,7 @@ struct Seq<R> {
+     syms: SymBuf,
+     out: Vec<u8>,
+     at: usize,
++    deferred: Option<(crate::rle::DeferredRle, bool)>,
+     done: bool,
+     failed: Option<Error>,
+ }
+@@ -131,6 +138,7 @@ struct Par {
+     /// the block `fill_buf` lends (`StreamDecoder::read_block`), and how much of it is read
+     cur: Vec<u8>,
+     at: usize,
++    deferred: Option<crate::rle::DeferredRle>,
+ }
+ 
+ impl<R: Read> BzReader<R> {
+@@ -157,6 +165,7 @@ impl<R: Read> BzReader<R> {
+                 syms: SymBuf::default(),
+                 out: Vec::new(),
+                 at: 0,
++                deferred: None,
+                 done: false,
+                 failed: None,
+             })),
+@@ -395,6 +404,7 @@ impl<R: Read + Send + 'static> BzReader<R> {
+                 read_error,
+                 cur: Vec::new(),
+                 at: 0,
++                deferred: None,
+             }),
+         }
+     }
+@@ -441,6 +451,18 @@ impl<R: Read> Read for BzReader<R> {
+                     p.at += n;
+                     return Ok(n);
+                 }
++                if let Some(d) = &mut p.deferred {
++                    if buf.is_empty() {
++                        return Ok(0);
++                    }
++                    let n = d.expand_into_slice(buf);
++                    if d.is_finished() {
++                        if let Some(done) = p.deferred.take() {
++                            p.dec.recycle(done.into_rle());
++                        }
++                    }
++                    return Ok(n);
++                }
+                 p.dec.read(buf).map_err(|e| p.error(e))
+             }
+             Inner::Pool(p) => {
+@@ -509,12 +531,33 @@ impl<R: Read> BufRead for BzReader<R> {
+                 Ok(&s.out[s.at..])
+             }
+             Inner::Par(p) => {
+-                if p.at >= p.cur.len() {
+-                    let spent = std::mem::take(&mut p.cur);
++                while p.at >= p.cur.len() {
+                     p.at = 0;
+-                    match p.dec.read_block(spent) {
+-                        Ok(Some(v)) => p.cur = v,
+-                        Ok(None) => {}
++                    if let Some(d) = &mut p.deferred {
++                        let chunk = d.remaining().min(DEFERRED_CHUNK);
++                        p.cur.resize(chunk, 0);
++                        let n = d.expand_into_slice(&mut p.cur[..chunk]);
++                        p.cur.truncate(n);
++                        if d.is_finished() {
++                            if let Some(done) = p.deferred.take() {
++                                p.dec.recycle(done.into_rle());
++                            }
++                        }
++                        if n > 0 {
++                            break;
++                        }
++                        continue;
++                    }
++                    let spent = std::mem::take(&mut p.cur);
++                    match p.dec.read_block_output(spent) {
++                        Ok(Some(crate::BlockOutput::Expanded(v))) => {
++                            p.cur = v;
++                            break;
++                        }
++                        Ok(Some(crate::BlockOutput::Deferred(d))) => {
++                            p.deferred = Some(d);
++                        }
++                        Ok(None) => break,
+                         Err(e) => return Err(p.error(e)),
+                     }
+                 }
+@@ -547,10 +590,14 @@ impl Par {
+             }
+         }
+         self.at = 0;
++        if let Some(mut d) = self.deferred.take() {
++            d.expand_rest_into(buf);
++            self.dec.recycle(d.into_rle());
++        }
+         let mut spent = std::mem::take(&mut self.cur);
+         loop {
+-            match self.dec.read_block(spent) {
+-                Ok(Some(v)) => {
++            match self.dec.read_block_output(spent) {
++                Ok(Some(crate::BlockOutput::Expanded(v))) => {
+                     if buf.is_empty() && buf.capacity() == 0 {
+                         *buf = v;
+                         spent = Vec::new();
+@@ -559,6 +606,10 @@ impl Par {
+                         spent = v;
+                     }
+                 }
++                Ok(Some(crate::BlockOutput::Deferred(mut d))) => {
++                    d.expand_rest_into(buf);
++                    spent = d.into_rle();
++                }
+                 Ok(None) => return Ok(buf.len() - start),
+                 Err(e) => return Err(self.error(e)),
+             }
+@@ -580,6 +631,16 @@ impl Par {
+ }
+ 
+ impl<R: Read> Seq<R> {
++    fn reclaim_deferred(&mut self, d: crate::rle::DeferredRle, from_rle: bool) {
++        let (buf, runs) = d.into_parts();
++        if from_rle {
++            self.scratch.rle = buf;
++        } else {
++            self.scratch.ll = buf;
++        }
++        self.scratch.rle_runs = runs;
++    }
++
+     fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+         if let Some(e) = &self.failed {
+             return Err(e.clone().into());
+@@ -587,11 +648,31 @@ impl<R: Read> Seq<R> {
+         if buf.is_empty() {
+             return Ok(0);
+         }
+-        self.fill()?;
+-        let n = buf.len().min(self.out.len() - self.at);
+-        buf[..n].copy_from_slice(&self.out[self.at..self.at + n]);
+-        self.at += n;
+-        Ok(n)
++        loop {
++            if self.at < self.out.len() {
++                let n = buf.len().min(self.out.len() - self.at);
++                buf[..n].copy_from_slice(&self.out[self.at..self.at + n]);
++                self.at += n;
++                return Ok(n);
++            }
++            if let Some((d, from_rle)) = &mut self.deferred {
++                let n = d.expand_into_slice(buf);
++                if d.is_finished() {
++                    let from_rle = *from_rle;
++                    if let Some((done, _)) = self.deferred.take() {
++                        self.reclaim_deferred(done, from_rle);
++                    }
++                }
++                if n > 0 {
++                    return Ok(n);
++                }
++                continue;
++            }
++            if self.done {
++                return Ok(0);
++            }
++            self.fill_next_block()?;
++        }
+     }
+ 
+     /// Decode every remaining block directly into `buf`, eliminating both
+@@ -606,6 +687,10 @@ impl<R: Read> Seq<R> {
+             self.out.clear();
+             self.at = 0;
+         }
++        if let Some((mut d, from_rle)) = self.deferred.take() {
++            d.expand_rest_into(buf);
++            self.reclaim_deferred(d, from_rle);
++        }
+         while !self.done {
+             match self.scanner.next_compact(std::mem::take(&mut self.syms)) {
+                 Ok(CompactEvent::Block {
+@@ -642,13 +727,13 @@ impl<R: Read> Seq<R> {
+         Ok(buf.len() - start)
+     }
+ 
+-    /// Decode until a block's bytes are unread (`out[at..]`), or the end, or the error
+-    fn fill(&mut self) -> io::Result<()> {
++    /// Decode the next block into `self.out` or `self.deferred` (for `read`).
++    fn fill_next_block(&mut self) -> io::Result<()> {
+         loop {
+             if let Some(e) = &self.failed {
+                 return Err(e.clone().into());
+             }
+-            if self.at < self.out.len() || self.done {
++            if self.at < self.out.len() || self.deferred.is_some() || self.done {
+                 return Ok(());
+             }
+             self.out.clear();
+@@ -660,17 +745,23 @@ impl<R: Read> Seq<R> {
+                     symbols,
+                     ..
+                 }) => {
+-                    if let Err(kind) = decode_routed_block_compact(
++                    match decode_routed_block_compact_or_defer(
+                         &symbols,
+                         self.kernels,
+                         &mut self.scratch,
+                         &mut self.out,
+                     ) {
+-                        self.failed = Some(Error {
+-                            kind,
+-                            block: Some(index),
+-                            bit: Some(bit),
+-                        });
++                        Ok(SeqBlock::Appended) => {}
++                        Ok(SeqBlock::Deferred(d, from_rle)) => {
++                            self.deferred = Some((d, from_rle));
++                        }
++                        Err(kind) => {
++                            self.failed = Some(Error {
++                                kind,
++                                block: Some(index),
++                                bit: Some(bit),
++                            });
++                        }
+                     }
+                     self.syms = symbols.syms;
+                 }
+@@ -684,6 +775,38 @@ impl<R: Read> Seq<R> {
+             }
+         }
+     }
++
++    /// Decode until a block's bytes are unread (`out[at..]`), or the end, or the error
++    /// (for `BufRead::fill_buf`, expanding deferred blocks in bounded `DEFERRED_CHUNK` pieces).
++    fn fill(&mut self) -> io::Result<()> {
++        loop {
++            if let Some(e) = &self.failed {
++                return Err(e.clone().into());
++            }
++            if self.at < self.out.len() || self.done {
++                return Ok(());
++            }
++            self.out.clear();
++            self.at = 0;
++            if let Some((d, from_rle)) = &mut self.deferred {
++                let chunk = d.remaining().min(DEFERRED_CHUNK);
++                self.out.resize(chunk, 0);
++                let n = d.expand_into_slice(&mut self.out[..chunk]);
++                self.out.truncate(n);
++                if d.is_finished() {
++                    let from_rle = *from_rle;
++                    if let Some((done, _)) = self.deferred.take() {
++                        self.reclaim_deferred(done, from_rle);
++                    }
++                }
++                if n > 0 {
++                    return Ok(());
++                }
++                continue;
++            }
++            self.fill_next_block()?;
++        }
++    }
+ }
+ 
+ impl<R> Drop for BzReader<R> {
+diff --git a/src/rle.rs b/src/rle.rs
+index 473459e95d..d36e715bbd 100644
+--- a/src/rle.rs
++++ b/src/rle.rs
+@@ -4,46 +4,111 @@
+ 
+ use super::{ErrorKind, Kernels};
+ 
++/// Minimum expanded block size (bytes) to trigger high-expansion deferred RLE1 / algebraic CRC.
++pub(crate) const HIGH_EXP_MIN_BYTES: usize = 256 << 10;
++
++/// General structural predicate for high-expansion blocks (independent of input source or name).
++#[inline]
++pub(crate) fn is_high_expansion(raw_len: usize, expanded_len: usize) -> bool {
++    expanded_len > raw_len.saturating_mul(2) && expanded_len >= HIGH_EXP_MIN_BYTES
++}
++
++/// Expansion ceiling above which `unrle_bounded` yields to the algebraic/deferred path.
++#[inline]
++pub(crate) fn high_exp_limit(raw_len: usize) -> usize {
++    raw_len.saturating_mul(2).max(HIGH_EXP_MIN_BYTES)
++}
++
+ /// `rle` with its runs undone, appended to `out`. Err if it ends with a run's 4 bytes and
+ /// no count: libbzip2 then reads a count past the block's end and refuses the block
+ pub fn unrle(rle: &[u8], out: &mut Vec<u8>, k: Kernels) -> Result<(), ErrorKind> {
++    unrle_inner::<false>(rle, out, k, usize::MAX).map(|_| ())
++}
++
++/// Like [`unrle`], but aborts cleanly (truncating `out` back to its starting length and
++/// returning `Ok(false)`) if expanding the block would exceed `max_produced` bytes.
++/// Ordinary blocks that stay within `max_produced` take the exact same hot loop as [`unrle`].
++pub(crate) fn unrle_bounded(
++    rle: &[u8],
++    out: &mut Vec<u8>,
++    k: Kernels,
++    max_produced: usize,
++) -> Result<bool, ErrorKind> {
++    let start = out.len();
++    let ok = unrle_inner::<true>(rle, out, k, max_produced)?;
++    if ok && out.len().saturating_sub(start) > max_produced {
++        out.truncate(start);
++        return Ok(false);
++    }
++    Ok(ok)
++}
++
++#[inline]
++fn unrle_inner<const BOUNDED: bool>(
++    rle: &[u8],
++    out: &mut Vec<u8>,
++    k: Kernels,
++    max_produced: usize,
++) -> Result<bool, ErrorKind> {
+     #[cfg(target_arch = "x86_64")]
+     {
+         if k.avx2 {
+             // SAFETY: `k.avx2` is set only when AVX2 was detected (a `Kernels` invariant)
+-            return unsafe { unrle_avx2_2load(rle, out) };
++            return unsafe { unrle_avx2_2load::<BOUNDED>(rle, out, max_produced) };
+         }
+     }
+     #[cfg(target_arch = "aarch64")]
+     {
+         if k.neon {
+             // SAFETY: `k.neon` is set only when ARMv8 NEON was detected (a `Kernels` invariant)
+-            return unsafe { unrle_neon(rle, out) };
++            return unsafe { unrle_neon::<BOUNDED>(rle, out, max_produced) };
+         }
+     }
+     let _ = k;
+-    unrle_scalar(rle, out, 0)
++    let start = out.len();
++    unrle_scalar_inner::<BOUNDED>(rle, out, 0, start, max_produced)
+ }
+ 
+ /// From `rle[i..]` (i at a run's start or a literal, never inside a run)
+-pub fn unrle_scalar(rle: &[u8], out: &mut Vec<u8>, mut i: usize) -> Result<(), ErrorKind> {
++pub fn unrle_scalar(rle: &[u8], out: &mut Vec<u8>, i: usize) -> Result<(), ErrorKind> {
++    unrle_scalar_inner::<false>(rle, out, i, 0, usize::MAX).map(|_| ())
++}
++
++fn unrle_scalar_inner<const BOUNDED: bool>(
++    rle: &[u8],
++    out: &mut Vec<u8>,
++    mut i: usize,
++    start: usize,
++    max_produced: usize,
++) -> Result<bool, ErrorKind> {
+     let n = rle.len();
+-    out.reserve(n - i.min(n));
++    if !BOUNDED || (n - i.min(n)) <= max_produced.saturating_sub(out.len().saturating_sub(start)) {
++        out.reserve(n - i.min(n));
++    }
+     while i < n {
+         let c = rle[i];
+         if i + 3 < n && rle[i + 1] == c && rle[i + 2] == c && rle[i + 3] == c {
+             let Some(&extra) = rle.get(i + 4) else {
+                 return Err(ErrorKind::RunUnfinished);
+             };
++            let add = 4 + extra as usize;
++            if BOUNDED && out.len().saturating_sub(start).saturating_add(add) > max_produced {
++                out.truncate(start);
++                return Ok(false);
++            }
+             out.extend_from_slice(&[c, c, c, c]);
+             out.resize(out.len() + extra as usize, c);
+             i += 5;
+         } else {
++            if BOUNDED && out.len().saturating_sub(start) >= max_produced {
++                out.truncate(start);
++                return Ok(false);
++            }
+             out.push(c);
+             i += 1;
+         }
+     }
+-    Ok(())
++    Ok(true)
+ }
+ 
+ #[cfg(target_arch = "x86_64")]
+@@ -102,9 +167,14 @@ unsafe fn avx2_fill_run(dst: *mut u8, c: u8, run: usize) {
+ /// - CPU supports AVX2 and BMI1 (enforced by `Kernels::avx2`).
+ #[cfg(target_arch = "x86_64")]
+ #[target_feature(enable = "avx2,bmi1")]
+-unsafe fn unrle_avx2_2load(rle: &[u8], out: &mut Vec<u8>) -> Result<(), ErrorKind> {
++unsafe fn unrle_avx2_2load<const BOUNDED: bool>(
++    rle: &[u8],
++    out: &mut Vec<u8>,
++    max_produced: usize,
++) -> Result<bool, ErrorKind> {
+     use std::arch::x86_64::*;
+     let n = rle.len();
++    let start = out.len();
+     // The same reservation as the 4-load kernel this replaced: the output never holds a byte
+     // more than it did (the worker ledger in `trace.rs` counts `n + 64`). The loop's stores
+     // overshoot the committed length by up to 64 bytes, so it keeps `HEAD` bytes spare; when
+@@ -114,7 +184,7 @@ unsafe fn unrle_avx2_2load(rle: &[u8], out: &mut Vec<u8>) -> Result<(), ErrorKin
+     let p = rle.as_ptr();
+     let mut out_ptr = out.as_mut_ptr();
+     let mut out_cap = out.capacity();
+-    let mut out_len = out.len();
++    let mut out_len = start;
+     let mut i = 0usize;
+     const HEAD: usize = 384;
+     // Ensures `$need` spare bytes at input position `$at` (a clean position: everything
+@@ -127,7 +197,13 @@ unsafe fn unrle_avx2_2load(rle: &[u8], out: &mut Vec<u8>) -> Result<(), ErrorKin
+         ($need:expr, $at:expr) => {
+             if out_cap - out_len < $need {
+                 let r = n - $at;
+-                if out_len + (r - r / 5) > out_cap {
++                let min_final = out_len + (r - r / 5);
++                if min_final > out_cap {
++                    if BOUNDED && min_final.saturating_sub(start) > max_produced {
++                        out.set_len(out_len);
++                        out.truncate(start);
++                        return Ok(false);
++                    }
+                     // SAFETY: `out_ptr[..out_len]` is initialized and `out_len <= out_cap`.
+                     let (np, nc) = grow_out(out, out_len, HEAD);
+                     out_ptr = np;
+@@ -135,7 +211,7 @@ unsafe fn unrle_avx2_2load(rle: &[u8], out: &mut Vec<u8>) -> Result<(), ErrorKin
+                 } else {
+                     // SAFETY: `out_ptr[..out_len]` is initialized and `out_len <= out_cap`.
+                     out.set_len(out_len);
+-                    return unrle_scalar(rle, out, $at);
++                    return unrle_scalar_inner::<BOUNDED>(rle, out, $at, start, max_produced);
+                 }
+             }
+         };
+@@ -194,6 +270,11 @@ unsafe fn unrle_avx2_2load(rle: &[u8], out: &mut Vec<u8>) -> Result<(), ErrorKin
+             let c = *p.add(j);
+             let extra = *p.add(j + 4);
+             let run = 4 + extra as usize;
++            if BOUNDED && out_len.saturating_sub(start).saturating_add(run) > max_produced {
++                out.set_len(out_len);
++                out.truncate(start);
++                return Ok(false);
++            }
+             // SAFETY: `4 <= run <= 259`, and after `out_len += lit` (`lit <= 61`) remaining
+             // spare capacity is at least `HEAD - 61 = 323 >= run.max(32)`.
+             avx2_fill_run(out_ptr.add(out_len), c, run);
+@@ -224,7 +305,7 @@ unsafe fn unrle_avx2_2load(rle: &[u8], out: &mut Vec<u8>) -> Result<(), ErrorKin
+     }
+     // SAFETY: `out_ptr[..out_len]` is initialized and `out_len <= out_cap`.
+     out.set_len(out_len);
+-    unrle_scalar(rle, out, i)
++    unrle_scalar_inner::<BOUNDED>(rle, out, i, start, max_produced)
+ }
+ 
+ /// ARMv8 NEON counterpart of `unrle_avx2_2load` (same output, same `n + 64` reservation;
+@@ -238,9 +319,14 @@ unsafe fn unrle_avx2_2load(rle: &[u8], out: &mut Vec<u8>) -> Result<(), ErrorKin
+ /// ARMv8 NEON must be available.
+ #[cfg(target_arch = "aarch64")]
+ #[target_feature(enable = "neon")]
+-unsafe fn unrle_neon(rle: &[u8], out: &mut Vec<u8>) -> Result<(), ErrorKind> {
++unsafe fn unrle_neon<const BOUNDED: bool>(
++    rle: &[u8],
++    out: &mut Vec<u8>,
++    max_produced: usize,
++) -> Result<bool, ErrorKind> {
+     use std::arch::aarch64::*;
+     let n = rle.len();
++    let start = out.len();
+     out.reserve(n + 64);
+     let p = rle.as_ptr();
+     let mut i = 0;
+@@ -278,11 +364,17 @@ unsafe fn unrle_neon(rle: &[u8], out: &mut Vec<u8>) -> Result<(), ErrorKind> {
+         let p0123 = vpaddq_u8(p01, p23);
+         let m = vgetq_lane_u64::<0>(vreinterpretq_u64_u8(vpaddq_u8(p0123, p0123)));
+         let j = i + m.trailing_zeros() as usize;
+-        out.extend_from_slice(&rle[i..j]);
++        let lit = j - i;
+         let c = rle[j];
+         let Some(&extra) = rle.get(j + 4) else {
+             return Err(ErrorKind::RunUnfinished);
+         };
++        let run = 4 + extra as usize;
++        if BOUNDED && out.len().saturating_sub(start).saturating_add(lit + run) > max_produced {
++            out.truncate(start);
++            return Ok(false);
++        }
++        out.extend_from_slice(&rle[i..j]);
+         out.extend_from_slice(&[c, c, c, c]);
+         out.resize(out.len() + extra as usize, c);
+         i = j + 5;
+@@ -310,16 +402,22 @@ unsafe fn unrle_neon(rle: &[u8], out: &mut Vec<u8>) -> Result<(), ErrorKind> {
+         let p2 = vpaddq_u8(p1, p1);
+         let m = vgetq_lane_u16::<0>(vreinterpretq_u16_u8(vpaddq_u8(p2, p2)));
+         let j = i + m.trailing_zeros() as usize;
+-        out.extend_from_slice(&rle[i..j]);
++        let lit = j - i;
+         let c = rle[j];
+         let Some(&extra) = rle.get(j + 4) else {
+             return Err(ErrorKind::RunUnfinished);
+         };
++        let run = 4 + extra as usize;
++        if BOUNDED && out.len().saturating_sub(start).saturating_add(lit + run) > max_produced {
++            out.truncate(start);
++            return Ok(false);
++        }
++        out.extend_from_slice(&rle[i..j]);
+         out.extend_from_slice(&[c, c, c, c]);
+         out.resize(out.len() + extra as usize, c);
+         i = j + 5;
+     }
+-    unrle_scalar(rle, out, i)
++    unrle_scalar_inner::<BOUNDED>(rle, out, i, start, max_produced)
+ }
+ 
+ /// A run in a block's inverted bytes, as `unrle` reads them: its first byte's offset, the
+@@ -346,6 +444,15 @@ const TILE: usize = 64 << 10;
+ /// run the output's end is at most the input's next byte (the prefix's growth is at most
+ /// `shift`), so no byte is written before it is read, and the bytes below the output's end
+ /// are final.
++#[cfg_attr(
++    not(any(
++        test,
++        feature = "mtf-fold",
++        feature = "split-flatq",
++        feature = "ideal-rle1"
++    )),
++    allow(dead_code)
++)]
+ pub(crate) fn unrle_in_place(
+     buf: &mut Vec<u8>,
+     runs: &mut Vec<Run>,
+@@ -378,6 +485,23 @@ pub(crate) fn unrle_in_place(
+         return Ok(super::crc::crc32(buf, k));
+     }
+     let first = first as usize;
++    unrle_in_place_after_runs(buf, runs, k, n, first, shift, len)
++}
++
++pub(crate) enum InPlaceRle {
++    Done(u32),
++    Deferred { expanded_len: usize, crc: u32 },
++}
++
++fn unrle_in_place_after_runs(
++    buf: &mut Vec<u8>,
++    runs: &[Run],
++    k: Kernels,
++    n: usize,
++    first: usize,
++    shift: usize,
++    len: usize,
++) -> Result<u32, ErrorKind> {
+     if shift > 0 {
+         buf.reserve_exact(shift);
+         buf.resize(n + shift, 0);
+@@ -415,6 +539,46 @@ pub(crate) fn unrle_in_place(
+     Ok(!s)
+ }
+ 
++/// Like [`unrle_in_place`], but leaves high-expansion blocks compact (`runs` populated and
++/// `buf` untouched) with their algebraic CRC verified so consumers can stream RLE1 directly.
++pub(crate) fn unrle_in_place_or_defer(
++    buf: &mut Vec<u8>,
++    runs: &mut Vec<Run>,
++    stage: &mut Vec<u8>,
++    k: Kernels,
++) -> Result<InPlaceRle, ErrorKind> {
++    let n = buf.len();
++    if n > u32::MAX as usize {
++        std::mem::swap(buf, stage);
++        buf.clear();
++        unrle(stage, buf, k)?;
++        return Ok(InPlaceRle::Done(super::crc::crc32(buf, k)));
++    }
++    find_runs(buf, runs, k)?;
++    let Some(&(first, _, _)) = runs.first() else {
++        return Ok(InPlaceRle::Done(super::crc::crc32(buf, k)));
++    };
++    let (mut grown, mut shift) = (0isize, 0isize);
++    for &(_, _, extra) in runs.iter() {
++        grown += extra as isize - 1;
++        shift = shift.max(grown);
++    }
++    let (shift, len) = (shift as usize, (n as isize + grown) as usize);
++    if is_high_expansion(n, len) {
++        let (expanded_len, crc) = crc_and_len_from_runs(buf, runs, k);
++        debug_assert_eq!(expanded_len, len);
++        return Ok(InPlaceRle::Deferred { expanded_len, crc });
++    }
++    if shift > n {
++        std::mem::swap(buf, stage);
++        buf.clear();
++        unrle(stage, buf, k)?;
++        return Ok(InPlaceRle::Done(super::crc::crc32(buf, k)));
++    }
++    let first = first as usize;
++    unrle_in_place_after_runs(buf, runs, k, n, first, shift, len).map(InPlaceRle::Done)
++}
++
+ /// The length of `unrle`'s output for
+ /// `rle`, its runs found into `runs` (`find_runs`); Err where `unrle` errs
+ pub(crate) fn plan(rle: &[u8], runs: &mut Vec<Run>, k: Kernels) -> Result<usize, ErrorKind> {
+@@ -488,6 +652,295 @@ impl<'a> Expand<'a> {
+     }
+ }
+ 
++/// Computes the exact expanded length and CRC-32/BZIP2 of `rle` from its parsed `runs`
++/// without allocating or writing the expanded output. Consecutive adjacent runs of the
++/// same byte are coalesced into a single algebraic `crc::update_repeat` call.
++pub(crate) fn crc_and_len_from_runs(rle: &[u8], runs: &[Run], k: Kernels) -> (usize, u32) {
++    let mut s = !0u32;
++    let mut src = 0usize;
++    let mut total = 0usize;
++    let mut r = 0usize;
++    while r < runs.len() {
++        let (j, c, extra) = runs[r];
++        let j = j as usize;
++        if j > src {
++            let lit = &rle[src..j];
++            s = super::crc::update_with(s, lit, k);
++            total += lit.len();
++        }
++        let mut run_len = 4 + extra as usize;
++        let mut end = j + 5;
++        r += 1;
++        while r < runs.len() {
++            let (nj, nc, nextra) = runs[r];
++            if nj as usize == end && nc == c {
++                run_len += 4 + nextra as usize;
++                end += 5;
++                r += 1;
++            } else {
++                break;
++            }
++        }
++        s = super::crc::update_repeat_with(s, c, run_len, k);
++        total += run_len;
++        src = end;
++    }
++    if src < rle.len() {
++        let lit = &rle[src..];
++        s = super::crc::update_with(s, lit, k);
++        total += lit.len();
++    }
++    (total, !s)
++}
++
++/// Finds all RLE1 runs in `rle` (verifying no `RunUnfinished`) and computes the exact
++/// expanded length and CRC-32/BZIP2 without materializing the expanded output.
++pub(crate) fn plan_and_crc(
++    rle: &[u8],
++    runs: &mut Vec<Run>,
++    k: Kernels,
++) -> Result<(usize, u32), ErrorKind> {
++    if rle.len() > u32::MAX as usize {
++        return Err(ErrorKind::Internal("block longer than a run offset".into()));
++    }
++    find_runs(rle, runs, k)?;
++    Ok(crc_and_len_from_runs(rle, runs, k))
++}
++
++/// Expands `rle` using pre-parsed `runs` into `out` with a single `reserve(expanded_len)`,
++/// coalescing consecutive adjacent same-byte runs into single `resize(..., c)` fills (`memset`).
++pub(crate) fn expand_all_into(rle: &[u8], runs: &[Run], out: &mut Vec<u8>, expanded_len: usize) {
++    out.reserve(expanded_len);
++    let mut src = 0usize;
++    let mut r = 0usize;
++    while r < runs.len() {
++        let (j, c, extra) = runs[r];
++        let j = j as usize;
++        if j > src {
++            out.extend_from_slice(&rle[src..j]);
++        }
++        let mut run_len = 4 + extra as usize;
++        let mut end = j + 5;
++        r += 1;
++        while r < runs.len() {
++            let (nj, nc, nextra) = runs[r];
++            if nj as usize == end && nc == c {
++                run_len += 4 + nextra as usize;
++                end += 5;
++                r += 1;
++            } else {
++                break;
++            }
++        }
++        out.resize(out.len() + run_len, c);
++        src = end;
++    }
++    if src < rle.len() {
++        out.extend_from_slice(&rle[src..]);
++    }
++}
++
++/// A verified high-expansion block kept in compact unexpanded form (`<= 900 KiB`) until
++/// the consumer pulls its bytes. `RunUnfinished` and `BlockCrc` have already been verified.
++#[cfg_attr(test, derive(Clone, Debug, PartialEq, Eq))]
++pub(crate) struct DeferredRle {
++    rle: Vec<u8>,
++    runs: Vec<Run>,
++    expanded_len: usize,
++    delivered: usize,
++    src: usize,
++    r: usize,
++    fill: u8,
++    left: usize,
++}
++
++impl DeferredRle {
++    pub(crate) fn new(rle: Vec<u8>, runs: Vec<Run>, expanded_len: usize) -> Self {
++        Self {
++            rle,
++            runs,
++            expanded_len,
++            delivered: 0,
++            src: 0,
++            r: 0,
++            fill: 0,
++            left: 0,
++        }
++    }
++
++    #[inline]
++    pub(crate) fn remaining(&self) -> usize {
++        self.expanded_len.saturating_sub(self.delivered)
++    }
++
++    #[inline]
++    pub(crate) fn is_finished(&self) -> bool {
++        self.delivered >= self.expanded_len
++    }
++
++    #[inline]
++    pub(crate) fn mem_bytes(&self) -> usize {
++        self.rle
++            .len()
++            .saturating_add(self.runs.len().saturating_mul(std::mem::size_of::<Run>()))
++    }
++
++    /// Expands as many bytes as fit into `dst`, coalescing adjacent same-byte runs into
++    /// a single `fill` (`memset`), and returns the number of bytes written.
++    pub(crate) fn expand_into_slice(&mut self, dst: &mut [u8]) -> usize {
++        let mut d = 0usize;
++        while d < dst.len() {
++            if self.left > 0 {
++                let m = self.left.min(dst.len() - d);
++                dst[d..d + m].fill(self.fill);
++                d += m;
++                self.left -= m;
++                continue;
++            }
++            let next = self
++                .runs
++                .get(self.r)
++                .map_or(self.rle.len(), |&(j, _, _)| j as usize);
++            if self.src < next {
++                let m = (next - self.src).min(dst.len() - d);
++                dst[d..d + m].copy_from_slice(&self.rle[self.src..self.src + m]);
++                d += m;
++                self.src += m;
++                continue;
++            }
++            let Some(&(j, c, extra)) = self.runs.get(self.r) else {
++                break;
++            };
++            let mut run_len = 4 + extra as usize;
++            let mut end = j as usize + 5;
++            self.r += 1;
++            while self.r < self.runs.len() {
++                let (nj, nc, nextra) = self.runs[self.r];
++                if nj as usize == end && nc == c {
++                    run_len += 4 + nextra as usize;
++                    end += 5;
++                    self.r += 1;
++                } else {
++                    break;
++                }
++            }
++            self.fill = c;
++            self.left = run_len;
++            self.src = end;
++        }
++        self.delivered += d;
++        d
++    }
++
++    /// Safe direct expansion into uninitialized spare capacity (for `whole::assemble`),
++    /// returning the exact number of initialized bytes written from the start of `dst`.
++    pub(crate) fn expand_into_uninit(&mut self, dst: &mut [std::mem::MaybeUninit<u8>]) -> usize {
++        use std::mem::MaybeUninit;
++        let mut d = 0usize;
++        while d < dst.len() {
++            if self.left > 0 {
++                let m = self.left.min(dst.len() - d);
++                dst[d..d + m].fill(MaybeUninit::new(self.fill));
++                d += m;
++                self.left -= m;
++                continue;
++            }
++            let next = self
++                .runs
++                .get(self.r)
++                .map_or(self.rle.len(), |&(j, _, _)| j as usize);
++            if self.src < next {
++                let m = (next - self.src).min(dst.len() - d);
++                for (slot, &b) in dst[d..d + m]
++                    .iter_mut()
++                    .zip(&self.rle[self.src..self.src + m])
++                {
++                    *slot = MaybeUninit::new(b);
++                }
++                d += m;
++                self.src += m;
++                continue;
++            }
++            let Some(&(j, c, extra)) = self.runs.get(self.r) else {
++                break;
++            };
++            let mut run_len = 4 + extra as usize;
++            let mut end = j as usize + 5;
++            self.r += 1;
++            while self.r < self.runs.len() {
++                let (nj, nc, nextra) = self.runs[self.r];
++                if nj as usize == end && nc == c {
++                    run_len += 4 + nextra as usize;
++                    end += 5;
++                    self.r += 1;
++                } else {
++                    break;
++                }
++            }
++            self.fill = c;
++            self.left = run_len;
++            self.src = end;
++        }
++        self.delivered += d;
++        d
++    }
++
++    /// Expands all remaining bytes into `out` with a single exact `reserve`.
++    pub(crate) fn expand_rest_into(&mut self, out: &mut Vec<u8>) {
++        let rem = self.remaining();
++        if rem == 0 {
++            return;
++        }
++        out.reserve(rem);
++        if self.left > 0 {
++            out.resize(out.len() + self.left, self.fill);
++            self.delivered += self.left;
++            self.left = 0;
++        }
++        while self.r < self.runs.len() {
++            let (j, c, extra) = self.runs[self.r];
++            let j = j as usize;
++            if j > self.src {
++                let lit = &self.rle[self.src..j];
++                out.extend_from_slice(lit);
++                self.delivered += lit.len();
++            }
++            let mut run_len = 4 + extra as usize;
++            let mut end = j + 5;
++            self.r += 1;
++            while self.r < self.runs.len() {
++                let (nj, nc, nextra) = self.runs[self.r];
++                if nj as usize == end && nc == c {
++                    run_len += 4 + nextra as usize;
++                    end += 5;
++                    self.r += 1;
++                } else {
++                    break;
++                }
++            }
++            out.resize(out.len() + run_len, c);
++            self.delivered += run_len;
++            self.src = end;
++        }
++        if self.src < self.rle.len() {
++            let lit = &self.rle[self.src..];
++            out.extend_from_slice(lit);
++            self.delivered += lit.len();
++            self.src = self.rle.len();
++        }
++    }
++
++    /// Reclaims the compact unexpanded buffer and parsed runs vec for reuse.
++    pub(crate) fn into_parts(self) -> (Vec<u8>, Vec<Run>) {
++        (self.rle, self.runs)
++    }
++
++    /// Reclaims the compact unexpanded buffer for reuse.
++    pub(crate) fn into_rle(self) -> Vec<u8> {
++        self.rle
++    }
++}
++
+ /// The runs of `rle`, in order, as `unrle` reads them (from the start, a run's 5 bytes taken
+ /// whole), into `runs`; Err where `unrle` errs (a run's 4 bytes at the end, with no count)
+ pub(crate) fn find_runs(rle: &[u8], runs: &mut Vec<Run>, k: Kernels) -> Result<(), ErrorKind> {
+@@ -740,6 +1193,104 @@ mod tests {
+         }
+     }
+ 
++    /// The bounded, planned and deferred expansions against the plain one: every limit, every
++    /// destination size, runs of one byte end to end, and an unfinished last run. Under Miri it
++    /// checks that `expand_into_uninit` initialises the prefix `whole::assemble_output` relies on.
++    #[test]
++    fn miri_high_expansion_paths_match_plain() {
++        let k = Kernels::detect();
++        let mut x = 7u64;
++        let mut rnd = |m: u64| {
++            x ^= x << 13;
++            x ^= x >> 7;
++            x ^= x << 17;
++            x % m
++        };
++        for case in 0..14u64 {
++            let mut v = Vec::new();
++            for _ in 0..(1 + rnd(40)) {
++                let c = rnd(3) as u8 + 65;
++                if rnd(3) > 0 {
++                    v.extend([c, c, c, c, [0, 1, 255, 200][rnd(4) as usize]]);
++                } else {
++                    v.push(c + 9);
++                    v.push(c);
++                    v.push(c + 12);
++                }
++            }
++            if case % 5 == 4 {
++                v.extend([90, 90, 90, 90]);
++            }
++            let mut want = Vec::new();
++            let w = unrle(&v, &mut want, Kernels::scalar());
++            let mut runs = Vec::new();
++            let got = plan_and_crc(&v, &mut runs, k);
++            assert_eq!(w.is_err(), got.is_err(), "case {case}");
++            for lim in [
++                0,
++                1,
++                v.len(),
++                want.len().saturating_sub(1),
++                want.len(),
++                want.len() + 1,
++            ] {
++                let mut o = vec![1u8, 2, 3];
++                let r = unrle_bounded(&v, &mut o, k, lim);
++                match r {
++                    Ok(true) => {
++                        assert!(w.is_ok() && want.len() <= lim);
++                        assert_eq!(&o[3..], &want[..]);
++                    }
++                    Ok(false) => {
++                        assert_eq!(o, [1, 2, 3]);
++                    }
++                    Err(_) => assert!(w.is_err()),
++                }
++            }
++            let Ok((len, crc)) = got else { continue };
++            assert_eq!(
++                (len, crc),
++                (want.len(), crate::crc::crc32(&want, Kernels::scalar()))
++            );
++            for step in [1usize, 7, 300, 5000] {
++                let mut d = DeferredRle::new(v.clone(), runs.clone(), len);
++                let mut o: Vec<u8> = Vec::with_capacity(len + 9);
++                let mut odd = false;
++                while !d.is_finished() {
++                    odd = !odd;
++                    if odd {
++                        let at = o.len();
++                        let spare = o.spare_capacity_mut();
++                        let m = step.min(spare.len());
++                        let n = d.expand_into_uninit(&mut spare[..m]);
++                        // SAFETY: `expand_into_uninit` initialised the first `n` bytes of the spare capacity.
++                        unsafe { o.set_len(at + n) };
++                    } else {
++                        let mut b = vec![0u8; step];
++                        let n = d.expand_into_slice(&mut b);
++                        o.extend_from_slice(&b[..n]);
++                    }
++                    if o.len() > len / 2 && step == 7 {
++                        d.expand_rest_into(&mut o);
++                    }
++                }
++                assert_eq!(o, want, "case {case} step {step}");
++            }
++        }
++    }
++
++    /// The size rule: more than twice the inverted length, and at least 256 KiB
++    #[test]
++    fn high_expansion_starts_past_twice_the_block() {
++        let n = HIGH_EXP_MIN_BYTES;
++        assert!(!is_high_expansion(n, 2 * n));
++        assert!(is_high_expansion(n, 2 * n + 1));
++        assert!(!is_high_expansion(10, HIGH_EXP_MIN_BYTES - 1));
++        assert!(is_high_expansion(10, HIGH_EXP_MIN_BYTES));
++        assert_eq!(high_exp_limit(n), 2 * n);
++        assert_eq!(high_exp_limit(10), HIGH_EXP_MIN_BYTES);
++    }
++
+     /// Runs at the start, at the end, back to back, of counts 0 (the block shrinks), 1 (the
+     /// same length) and 255; 4 equal bytes at the very end with no count (the error); runs
+     /// across the AVX2 scan's 32/62/64/96/128-byte windows; and 5 or more equal bytes, of
+diff --git a/src/whole.rs b/src/whole.rs
+index f3ce1f3563..4b30de9517 100644
+--- a/src/whole.rs
++++ b/src/whole.rs
+@@ -57,10 +57,19 @@ impl Shape {
+     /// copier); at most 16 MiB of blocks shared with the copiers (the order of the decoder's
+     /// own 12 MiB `READY_BYTES`, and inside the i9's 20 MiB L3); and [`copiers`] copiers
+     pub(crate) fn for_input(input_len: usize) -> Self {
++        Self::for_input_threads(input_len, usize::MAX)
++    }
++
++    pub(crate) fn for_input_threads(input_len: usize, threads: usize) -> Self {
++        let avail = std::thread::available_parallelism().map_or(1, |n| n.get());
+         Shape {
+             first: input_len.saturating_mul(4).max(1 << 20),
+             piece: 1 << 20,
+-            copiers: copiers(std::thread::available_parallelism().map_or(1, |n| n.get())),
++            copiers: if threads <= 1 {
++                0
++            } else {
++                copiers(avail).min(threads)
++            },
+             inflight: 16 << 20,
+         }
+     }
+@@ -97,10 +106,25 @@ fn place(piece: Piece<'_>) -> Option<Vec<u8>> {
+     Arc::into_inner(b)
+ }
+ 
++/// The block crossing an epoch's end
++enum Carry {
++    Expanded(Arc<Vec<u8>>, usize),
++    Deferred(crate::rle::DeferredRle),
++}
++
++impl Carry {
++    fn remaining(&self) -> usize {
++        match self {
++            Carry::Expanded(b, at) => b.len().saturating_sub(*at),
++            Carry::Deferred(d) => d.remaining(),
++        }
++    }
++}
++
+ /// The assembly's state across epochs
+ struct Asm {
+-    /// the block crossing an epoch's end, and how much of it is written
+-    carry: Option<(Arc<Vec<u8>>, usize)>,
++    /// the block crossing an epoch's end
++    carry: Option<Carry>,
+     /// buffers whose blocks are written, to give back to the decoder
+     free: Vec<Vec<u8>>,
+     /// bytes of the blocks not yet given back (carried, or shared with copiers)
+@@ -119,9 +143,22 @@ impl Asm {
+ /// The blocks, in order, as `next(spent)` yields them (`spent` is a block this returned
+ /// before, given back for reuse, or an empty `Vec`), assembled into one `Vec`. `None` ends the
+ /// output; an error ends it and is returned, with no bytes.
++#[cfg(test)]
+ pub(crate) fn assemble(
+     shape: Shape,
+     mut next: impl FnMut(Vec<u8>) -> Option<Result<Vec<u8>, Error>>,
++) -> Result<Vec<u8>, Error> {
++    assemble_output(shape, |spent| {
++        next(spent).map(|r| r.map(crate::BlockOutput::Expanded))
++    })
++}
++
++/// Like [`assemble`], accepting [`crate::BlockOutput`] so CRC-verified high-expansion blocks
++/// expand straight into the output's spare capacity with exact-size reservation and no
++/// intermediate 10-46 MiB allocation.
++pub(crate) fn assemble_output(
++    shape: Shape,
++    mut next: impl FnMut(Vec<u8>) -> Option<Result<crate::BlockOutput, Error>>,
+ ) -> Result<Vec<u8>, Error> {
+     let mut out: Vec<u8> = Vec::new();
+     let mut a = Asm {
+@@ -132,11 +169,15 @@ pub(crate) fn assemble(
+     };
+     loop {
+         // (an epoch ends full, len == capacity, or at the end of the output)
+-        let want = if out.capacity() == 0 {
++        let base_want = if out.capacity() == 0 {
+             shape.first.max(1)
+         } else {
+             out.capacity()
+         };
++        let want = match &a.carry {
++            Some(c) => base_want.max(c.remaining()),
++            None => base_want,
++        };
+         out.reserve(want);
+         let len = out.len();
+         let n = fill_epoch(out.spare_capacity_mut(), &mut next, &mut a, shape);
+@@ -145,11 +186,12 @@ pub(crate) fn assemble(
+         // allocation, has been written: it carves destinations from the start of that spare
+         // capacity in order with no gap (`split_at_mut` of the unwritten rest), adding each
+         // carved length to `n` (`n` is the length of the carved prefix); each carved
+-        // destination is written in full, by the reader (`place` inline, or the head of a
+-        // block crossing the epoch's end) or by a copier (`place`), and every copier has been
+-        // joined by `fill_epoch`'s scope before it returns, so no write is outstanding and no
+-        // borrow of the spare capacity remains. So `n <= capacity - len`, and the elements
+-        // `len..len + n` are initialised.
++        // destination is written in full, by the reader (`place` inline, `expand_into_uninit`
++        // for a deferred high-expansion block, or the head of a block crossing the epoch's
++        // end) or by a copier (`place`), and every copier has been joined by `fill_epoch`'s
++        // scope before it returns, so no write is outstanding and no borrow of the spare
++        // capacity remains. So `n <= capacity - len`, and the elements `len..len + n` are
++        // initialised.
+         unsafe { out.set_len(len + n) };
+         if let Some(r) = a.end.take() {
+             r?;
+@@ -167,7 +209,7 @@ pub(crate) fn assemble(
+ /// epoch is full.
+ fn fill_epoch(
+     spare: &mut [MaybeUninit<u8>],
+-    next: &mut dyn FnMut(Vec<u8>) -> Option<Result<Vec<u8>, Error>>,
++    next: &mut dyn FnMut(Vec<u8>) -> Option<Result<crate::BlockOutput, Error>>,
+     a: &mut Asm,
+     shape: Shape,
+ ) -> usize {
+@@ -200,7 +242,7 @@ fn fill_epoch(
+                     a.back(b);
+                 }
+             }
+-            let (b, mut at) = match a.carry.take() {
++            let item = match a.carry.take() {
+                 Some(c) => c,
+                 None => {
+                     // bounded sharing: wait for a copier while too much is held
+@@ -220,45 +262,63 @@ fn fill_epoch(
+                             a.end = Some(Err(e));
+                             break 'epoch;
+                         }
+-                        Some(Ok(b)) => {
++                        Some(Ok(crate::BlockOutput::Expanded(b))) => {
+                             a.held += b.len();
+-                            (Arc::new(b), 0)
++                            Carry::Expanded(Arc::new(b), 0)
+                         }
++                        Some(Ok(crate::BlockOutput::Deferred(d))) => Carry::Deferred(d),
+                     }
+                 }
+             };
+-            while at < b.len() {
+-                if rest.is_empty() {
+-                    // the epoch is full: the rest of the block is carried
+-                    a.carry = Some((b, at));
+-                    break 'epoch;
+-                }
+-                let k = piece.min(b.len() - at).min(rest.len());
+-                let (dst, r) = std::mem::take(&mut rest).split_at_mut(k);
+-                rest = r;
+-                carved += k;
+-                let p = (Arc::clone(&b), at, dst);
+-                at += k;
+-                if shape.copiers == 0 {
+-                    if let Some(v) = place(p) {
+-                        a.back(v);
++            match item {
++                Carry::Deferred(mut d) => {
++                    while !d.is_finished() {
++                        if rest.is_empty() {
++                            a.carry = Some(Carry::Deferred(d));
++                            break 'epoch;
++                        }
++                        let k = d.expand_into_uninit(rest);
++                        let (_, r) = std::mem::take(&mut rest).split_at_mut(k);
++                        rest = r;
++                        carved += k;
+                     }
+-                } else {
+-                    outstanding += 1;
+-                    if let Err(e) = tx.send(p) {
+-                        // (unreachable while the scope runs, the receiver being alive; kept so
+-                        // that no piece could go unwritten)
+-                        outstanding -= 1;
+-                        if let Some(v) = place(e.0) {
+-                            a.back(v);
++                    a.free.push(d.into_rle());
++                }
++                Carry::Expanded(b, mut at) => {
++                    while at < b.len() {
++                        if rest.is_empty() {
++                            // the epoch is full: the rest of the block is carried
++                            a.carry = Some(Carry::Expanded(b, at));
++                            break 'epoch;
+                         }
++                        let k = piece.min(b.len() - at).min(rest.len());
++                        let (dst, r) = std::mem::take(&mut rest).split_at_mut(k);
++                        rest = r;
++                        carved += k;
++                        let p = (Arc::clone(&b), at, dst);
++                        at += k;
++                        if shape.copiers == 0 {
++                            if let Some(v) = place(p) {
++                                a.back(v);
++                            }
++                        } else {
++                            outstanding += 1;
++                            if let Err(e) = tx.send(p) {
++                                // (unreachable while the scope runs, the receiver being alive; kept so
++                                // that no piece could go unwritten)
++                                outstanding -= 1;
++                                if let Some(v) = place(e.0) {
++                                    a.back(v);
++                                }
++                            }
++                        }
++                    }
++                    // the reader's own share, the last one if every piece is already written
++                    if let Some(v) = Arc::into_inner(b) {
++                        a.back(v);
+                     }
+                 }
+             }
+-            // the reader's own share, the last one if every piece is already written
+-            if let Some(v) = Arc::into_inner(b) {
+-                a.back(v);
+-            }
+         }
+         drop(tx); // the copiers end once the pieces queued are written
+     });
+@@ -426,6 +486,44 @@ mod b5 {
+     fn miri_whole_output_assembly() {
+         sweep(if cfg!(miri) { 60 } else { 600 }, 0x2545f4914f6cdd1d, 40);
+     }
++    /// Deferred blocks between expanded ones, on shapes where both cross epochs: the bytes
++    /// written by `expand_into_uninit` are the ones `set_len` takes as initialised
++    #[test]
++    fn miri_deferred_blocks_cross_epochs() {
++        let k = crate::Kernels::detect();
++        let rle = [b"xy".as_slice(), b"aaaa\xffaaaa\x07", b"z", b"bbbb\x00"].concat();
++        let mut runs = Vec::new();
++        let (len, _) = crate::rle::plan_and_crc(&rle, &mut runs, k).unwrap();
++        let mut plain = Vec::new();
++        crate::rle::unrle(&rle, &mut plain, k).unwrap();
++        for (first, piece, copiers) in [(0, 1, 0), (100, 7, 1), (len, 64, 2), (3 * len, 9, 0)] {
++            let shape = Shape {
++                first,
++                piece,
++                copiers,
++                inflight: 50,
++            };
++            let mut i = 0;
++            let mut want = Vec::new();
++            let got = assemble_output(shape, |_| {
++                i += 1;
++                if i > 7 {
++                    return None;
++                }
++                Some(Ok(if i % 3 == 0 {
++                    want.extend_from_slice(&[i as u8; 90]);
++                    crate::BlockOutput::Expanded(vec![i as u8; 90])
++                } else {
++                    want.extend_from_slice(&plain);
++                    let d = crate::rle::DeferredRle::new(rle.clone(), runs.clone(), len);
++                    crate::BlockOutput::Deferred(d)
++                }))
++            })
++            .unwrap();
++            assert_eq!(got, want, "{first} {piece} {copiers}");
++        }
++    }
++
+     fn bz2(data: &[u8], level: u32) -> Vec<u8> {
+         use std::io::Write;
+         let mut e = bzip2::write::BzEncoder::new(Vec::new(), bzip2::Compression::new(level));
+diff --git a/tests/high_expansion.rs b/tests/high_expansion.rs
+new file mode 100644
+index 0000000000..d5a83cd51a
+--- /dev/null
++++ b/tests/high_expansion.rs
+@@ -0,0 +1,349 @@
++//! High-expansion deferred-RLE1, algebraic run-CRC, and short-stream parity tests:
++//! exact byte equality vs libbzip2 across all public APIs, exact error equality
++//! (`Error { kind, block, bit }`) with zero bytes delivered from a failing block,
++//! and caller buffer-size / BufRead interleaving sweeps.
++
++mod common;
++use common::{compress, craft, oracle, Rng, Spec};
++use mibz2::{BzReader, Error, ErrorKind};
++use std::io::{self, BufRead, Cursor, Read};
++
++fn extract_mibz2_error(err: io::Error) -> Error {
++    assert_eq!(
++        err.kind(),
++        io::ErrorKind::InvalidData,
++        "unexpected io kind: {err}"
++    );
++    *err.into_inner()
++        .expect("missing inner mibz2::Error")
++        .downcast::<Error>()
++        .expect("inner error is not mibz2::Error")
++}
++
++fn flip_block_crc_bit(z: &[u8], block_index: usize) -> Vec<u8> {
++    // Flip 1 bit inside the stored 32-bit block CRC (bits 48..80 after each 48-bit block magic).
++    // For streams produced by bzip2, locate the `block_index`-th occurrence of 0x314159265359.
++    const MAGIC: u64 = 0x3141_5926_5359;
++    let total_bits = z.len() * 8;
++    let get_bit = |i: usize| -> u64 { ((z[i >> 3] >> (7 - (i & 7))) & 1) as u64 };
++    let mut seen = 0usize;
++    let mut pos = 0usize;
++    let mut acc = 0u64;
++    let mut crc_bit = None;
++    while pos < total_bits {
++        acc = ((acc << 1) | get_bit(pos)) & 0xFFFF_FFFF_FFFF;
++        pos += 1;
++        if pos >= 48 && acc == MAGIC {
++            if seen == block_index {
++                crc_bit = Some(pos + 31); // LSB of 32-bit stored block CRC
++                break;
++            }
++            seen += 1;
++        }
++    }
++    let b = crc_bit.expect("block magic not found");
++    let mut out = z.to_vec();
++    out[b >> 3] ^= 1 << (7 - (b & 7));
++    out
++}
++
++fn gen_varied_runs(seed: u64, target_len: usize) -> Vec<u8> {
++    let mut rng = Rng(seed);
++    let mut out = Vec::with_capacity(target_len);
++    while out.len() < target_len {
++        let len = 1 + (rng.below(4096) as usize);
++        let byte = rng.below(256) as u8;
++        let take = len.min(target_len - out.len());
++        out.resize(out.len() + take, byte);
++    }
++    out
++}
++
++fn gen_sparse_mixed(target_len: usize) -> Vec<u8> {
++    let text = b"fn sample(x: usize) -> usize { x.wrapping_mul(2654435761) }\n";
++    let mut out = Vec::with_capacity(target_len);
++    let mut i = 0usize;
++    while out.len() < target_len {
++        if i % 2 == 0 {
++            let hole = (64 << 10).min(target_len - out.len());
++            out.resize(out.len() + hole, 0);
++        } else {
++            let take = 1024.min(target_len - out.len());
++            for j in 0..take {
++                out.push(text[(i * 13 + j) % text.len()]);
++            }
++        }
++        i += 1;
++    }
++    out
++}
++
++fn assert_all_apis_match(label: &str, z: &[u8], expected: &[u8]) {
++    assert_eq!(oracle(z).unwrap(), expected, "{label}: oracle mismatch");
++
++    assert_eq!(mibz2::decode(z).unwrap(), expected, "{label}: decode");
++    for t in [1usize, 2, 4] {
++        assert_eq!(
++            mibz2::decode_parallel(z, t).unwrap(),
++            expected,
++            "{label}: decode_parallel T={t}"
++        );
++    }
++
++    // Read::read_to_end
++    let mut buf = Vec::new();
++    BzReader::new(Cursor::new(z.to_vec()))
++        .read_to_end(&mut buf)
++        .unwrap();
++    assert_eq!(buf, expected, "{label}: BzReader::new read_to_end");
++    for t in [1usize, 2, 4] {
++        let mut buf = Vec::new();
++        BzReader::parallel(Cursor::new(z.to_vec()), t)
++            .read_to_end(&mut buf)
++            .unwrap();
++        assert_eq!(
++            buf, expected,
++            "{label}: BzReader::parallel({t}) read_to_end"
++        );
++    }
++
++    // Read::read with 64 KiB buffer
++    let mut buf = Vec::new();
++    let mut chunk = vec![0u8; 64 << 10];
++    let mut r = BzReader::new(Cursor::new(z.to_vec()));
++    loop {
++        let n = r.read(&mut chunk).unwrap();
++        if n == 0 {
++            break;
++        }
++        buf.extend_from_slice(&chunk[..n]);
++    }
++    assert_eq!(buf, expected, "{label}: BzReader::new read(64K)");
++    for t in [1usize, 2, 4] {
++        let mut buf = Vec::new();
++        let mut r = BzReader::parallel(Cursor::new(z.to_vec()), t);
++        loop {
++            let n = r.read(&mut chunk).unwrap();
++            if n == 0 {
++                break;
++            }
++            buf.extend_from_slice(&chunk[..n]);
++        }
++        assert_eq!(buf, expected, "{label}: BzReader::parallel({t}) read(64K)");
++    }
++
++    // BufRead::fill_buf / consume
++    for (name, mut r) in [
++        ("seq", BzReader::new(Cursor::new(z.to_vec()))),
++        ("par1", BzReader::parallel(Cursor::new(z.to_vec()), 1)),
++        ("par2", BzReader::parallel(Cursor::new(z.to_vec()), 2)),
++        ("par4", BzReader::parallel(Cursor::new(z.to_vec()), 4)),
++    ] {
++        let mut buf = Vec::new();
++        loop {
++            let b = r.fill_buf().unwrap();
++            if b.is_empty() {
++                break;
++            }
++            let n = b.len();
++            buf.extend_from_slice(b);
++            r.consume(n);
++        }
++        assert_eq!(buf, expected, "{label}: {name} fill_buf/consume");
++    }
++}
++
++#[test]
++fn high_expansion_exact_byte_parity_all_apis() {
++    let single_onebyte = vec![0x41u8; 2 << 20];
++    let z_onebyte = compress(&single_onebyte, 9);
++    assert_all_apis_match("single_onebyte_2m", &z_onebyte, &single_onebyte);
++
++    let varied_runs = gen_varied_runs(0x5EED_1234, 2 << 20);
++    let z_runs = compress(&varied_runs, 9);
++    assert_all_apis_match("single_varied_runs_2m", &z_runs, &varied_runs);
++
++    // Level-1 (100k blocks) with 2.5 MiB varied runs -> multiple high-expansion blocks.
++    let multi_runs = gen_varied_runs(0xCAFE_BABE, (2 << 20) + (512 << 10));
++    let z_multi_runs = compress(&multi_runs, 1);
++    assert_all_apis_match("multi_block_runs_l1", &z_multi_runs, &multi_runs);
++
++    // Sparse mixed text + 64 KiB zero holes across multiple blocks.
++    let sparse = gen_sparse_mixed(3 << 20);
++    let z_sparse = compress(&sparse, 1);
++    assert_all_apis_match("sparse_mixed_3m_l1", &z_sparse, &sparse);
++
++    // Multi-stream concatenated high-expansion + normal text + high-expansion.
++    let text = "ordinary text line for boundary check\n".repeat(4_000);
++    let mut concat_raw = single_onebyte[..1 << 20].to_vec();
++    concat_raw.extend_from_slice(text.as_bytes());
++    concat_raw.extend_from_slice(&varied_runs[..1 << 20]);
++    let mut z_concat = compress(&single_onebyte[..1 << 20], 9);
++    z_concat.extend_from_slice(&compress(text.as_bytes(), 1));
++    z_concat.extend_from_slice(&compress(&varied_runs[..1 << 20], 9));
++    assert_all_apis_match("concat_highexp_text_highexp", &z_concat, &concat_raw);
++}
++
++#[test]
++fn buffer_size_sweep_and_interleaved_bufread() {
++    let raw = gen_sparse_mixed((1 << 20) + (256 << 10));
++    let z = compress(&raw, 9);
++    assert_eq!(oracle(&z).unwrap(), raw);
++
++    for cap in [1usize, 7, 64, 4096, 65_536, 4 << 20] {
++        for (name, mut r) in [
++            ("seq", BzReader::new(Cursor::new(z.clone()))),
++            ("par2", BzReader::parallel(Cursor::new(z.clone()), 2)),
++        ] {
++            let mut got = Vec::with_capacity(raw.len());
++            let mut buf = vec![0u8; cap];
++            loop {
++                let n = r.read(&mut buf).unwrap();
++                if n == 0 {
++                    break;
++                }
++                got.extend_from_slice(&buf[..n]);
++            }
++            assert_eq!(got, raw, "{name} cap={cap}");
++        }
++    }
++
++    // Interleaved fill_buf/consume + read + read_to_end.
++    for (name, mut r) in [
++        ("seq", BzReader::new(Cursor::new(z.clone()))),
++        ("par1", BzReader::parallel(Cursor::new(z.clone()), 1)),
++        ("par4", BzReader::parallel(Cursor::new(z.clone()), 4)),
++    ] {
++        let mut got = Vec::new();
++        let b1 = r.fill_buf().unwrap();
++        assert!(!b1.is_empty(), "{name}: first fill_buf empty");
++        let take1 = 19.min(b1.len());
++        got.extend_from_slice(&b1[..take1]);
++        r.consume(take1);
++
++        let mut mid = [0u8; 777];
++        let n_mid = r.read(&mut mid).unwrap();
++        got.extend_from_slice(&mid[..n_mid]);
++
++        let b2 = r.fill_buf().unwrap();
++        let take2 = 4097.min(b2.len());
++        got.extend_from_slice(&b2[..take2]);
++        r.consume(take2);
++
++        r.read_to_end(&mut got).unwrap();
++        assert_eq!(got, raw, "{name}: interleaved");
++    }
++}
++
++#[test]
++fn bad_crc_high_expansion_delivers_zero_bytes() {
++    let raw = vec![0x5Au8; 2 << 20];
++    let z = flip_block_crc_bit(&compress(&raw, 9), 0);
++    assert!(oracle(&z).is_err());
++
++    let want = mibz2::decode(&z).unwrap_err();
++    assert!(
++        matches!(want.kind, ErrorKind::BlockCrc { .. }),
++        "got {want}"
++    );
++    assert_eq!(want.block, Some(0));
++
++    for t in [1usize, 2, 4] {
++        let got = mibz2::decode_parallel(&z, t).unwrap_err();
++        assert_eq!(got, want, "decode_parallel T={t}");
++    }
++
++    for (name, mut r) in [
++        ("seq", BzReader::new(Cursor::new(z.clone()))),
++        ("par2", BzReader::parallel(Cursor::new(z.clone()), 2)),
++        ("par4", BzReader::parallel(Cursor::new(z.clone()), 4)),
++    ] {
++        let mut out = Vec::new();
++        let err = extract_mibz2_error(r.read_to_end(&mut out).unwrap_err());
++        assert_eq!(err, want, "{name}: read_to_end error");
++        assert!(
++            out.is_empty(),
++            "{name}: leaked {} bytes before BlockCrc",
++            out.len()
++        );
++    }
++
++    // Small-buffer read loop must also deliver 0 bytes before returning BlockCrc.
++    for (name, mut r) in [
++        ("seq", BzReader::new(Cursor::new(z.clone()))),
++        ("par2", BzReader::parallel(Cursor::new(z.clone()), 2)),
++    ] {
++        let mut buf = [0u8; 64];
++        let err = extract_mibz2_error(r.read(&mut buf).unwrap_err());
++        assert_eq!(err, want, "{name}: read error");
++    }
++}
++
++#[test]
++fn good_high_expansion_then_bad_high_expansion_keeps_prefix_only() {
++    let good = vec![0x33u8; 1 << 20];
++    let bad = vec![0x77u8; 1 << 20];
++    let mut z = compress(&good, 9);
++    let bad_z = flip_block_crc_bit(&compress(&bad, 9), 0);
++    z.extend_from_slice(&bad_z);
++
++    let want = mibz2::decode(&z).unwrap_err();
++    assert!(
++        matches!(want.kind, ErrorKind::BlockCrc { .. }),
++        "got {want}"
++    );
++    assert_eq!(want.block, Some(1));
++
++    for t in [1usize, 2, 4] {
++        let got = mibz2::decode_parallel(&z, t).unwrap_err();
++        assert_eq!(got, want, "decode_parallel T={t}");
++    }
++
++    for (name, mut r) in [
++        ("seq", BzReader::new(Cursor::new(z.clone()))),
++        ("par2", BzReader::parallel(Cursor::new(z.clone()), 2)),
++    ] {
++        let mut out = Vec::new();
++        let err = extract_mibz2_error(r.read_to_end(&mut out).unwrap_err());
++        assert_eq!(err, want, "{name}: error mismatch");
++        assert_eq!(
++            out, good,
++            "{name}: must deliver exact good block 0 and 0 bytes of block 1"
++        );
++    }
++}
++
++#[test]
++fn run_unfinished_high_expansion_delivers_zero_bytes() {
++    // All-0xFF last column of length 5*2000 + 4 = 10_004:
++    // inverted bytes are [0xFF; 10_004], so 2000 runs of (4 + 255 = 259) bytes -> 518_004 bytes
++    // (> 2x raw and >= 256 KiB -> triggers deferred high-expansion path), ending on 4x 0xFF
++    // with no count byte (RunUnfinished).
++    let ll = vec![0xFFu8; 5 * 2000 + 4];
++    let spec = Spec::of(ll, 0);
++    let z = craft(9, &[spec], None);
++    assert!(oracle(&z).is_err(), "oracle must reject RunUnfinished");
++
++    let want = mibz2::decode(&z).unwrap_err();
++    assert_eq!(want.kind, ErrorKind::RunUnfinished, "got {want}");
++    assert_eq!(want.block, Some(0));
++
++    for t in [1usize, 2, 4] {
++        let got = mibz2::decode_parallel(&z, t).unwrap_err();
++        assert_eq!(got, want, "decode_parallel T={t}");
++    }
++
++    for (name, mut r) in [
++        ("seq", BzReader::new(Cursor::new(z.clone()))),
++        ("par2", BzReader::parallel(Cursor::new(z.clone()), 2)),
++    ] {
++        let mut out = Vec::new();
++        let err = extract_mibz2_error(r.read_to_end(&mut out).unwrap_err());
++        assert_eq!(err, want, "{name}: error mismatch");
++        assert!(
++            out.is_empty(),
++            "{name}: leaked {} bytes before RunUnfinished",
++            out.len()
++        );
++    }
++}
