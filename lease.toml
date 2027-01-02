@@ -1,0 +1,14 @@
+id = "decoder-composition--composed-deferred-output"
+holder = "antigravity"
+instance = "5f877cc7546a14ab"
+session = "f0c0729fbbb4"
+claimed_at = "2027-01-02T14:32:07+00:00"
+expires = "2027-01-02T17:32:07+00:00"
+owned_paths = ["research/composition-probes/composed-deferred-output/"]
+mechanisms = ["composed-stream-deferred-output-charging"]
+programmes = ["decoder-composition"]
+question = "When #4252 (safe DeferredRle) and #4250 (sparse-block Open route + ComposedStream) are composed on 0.5.43, which routes across 1-20 workers actually retain compact output vs materialising Done Vec via decode_owned, and does a compact BlockOutput ownership/charging scheme in ComposedStream compose both PRs' gains without expansion copies, starvation, new unsafe, or parity regressions?"
+draws_on = ["decoder-composition--safe-deferred-runs@d7b9d22d27a2efeaddbdb4d78809c6951e17dc7f", "decoder-composition--sparse-block-open-route@b2053ff8ef34bebf832a781b0c306a3eefb18adf"]
+checkpoint = "research/composed-deferred-output"
+base = "1da4e7955de70fcdbbe2e39356bdfddb2004a7ea"
+released = false
