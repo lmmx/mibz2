@@ -76,5 +76,5 @@ that bug.
 
 The plan, inputs, rounds and rule are those of `bench-v0541-c4-i9`, whose pooled interval on x4 was 0.28% either
 side. Forecast for x4: 0.990 to 0.998. At 0.995 the plan would find the gain in more than nine runs of
-ten. It runs after the 0.5.43 History runs, PR 4244's second batch, PR 4250 and PR 4271. If one of them
+ten. It runs after the 0.5.43 History runs, PR 4250 and PR 4271. If one of them
 changes `src/open`, the patch is rebased and reviewed again before the run.
