@@ -39,6 +39,8 @@ pub(crate) struct Program {
     pub(crate) len: usize,
     /// the pages are frames, `next_page.len()` of them, and not in the scratch buffer
     framed: bool,
+    /// the pages are forward 2 KiB (`FRAME_CODES`) pages in the fallback buffer
+    forward: bool,
     arena: Arena,
     // Each descriptor is a segment in final order. The page links already
     // exist. Keeping the first, last and tail count avoids a page rescan.
@@ -194,8 +196,62 @@ impl Program {
         record: impl FnOnce(&mut Self, &mut [u32], u32) -> Option<()>,
     ) -> Option<usize> {
         let stop = (u32::MAX >> bits).min(u16::MAX as u32);
+        self.forward = false;
         record(self, &mut o.edges[..m], stop)?;
         // Reuse the previous job's vector allocations in this decoder.
+        std::mem::swap(&mut self.slots, &mut o.inline16);
+        std::mem::swap(&mut self.widths, &mut o.lens);
+        std::mem::swap(&mut self.long, &mut o.spelling);
+        self.len = end;
+        #[cfg(test)]
+        {
+            witness::ACCEPTED.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+            witness::ACCEPTED_HERE.with(|c| c.set(c.get() + 1));
+        }
+        Some(end)
+    }
+
+    /// Capture an already-chased forward 2 KiB page tour (`setup` in `scratch`) into `frames`
+    /// (exact `num_pages` frames) or `fallback_buf` when the slab is short. Zero re-chase.
+    #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+    #[allow(clippy::too_many_arguments)]
+    pub(in crate::open) fn capture_from_forward(
+        &mut self,
+        setup: &super::Phase1Setup,
+        scratch: &[u8],
+        o: &mut Kernel,
+        end: usize,
+        frames: Option<&mut [&mut Frame]>,
+        fallback_buf: &mut Vec<u8>,
+    ) -> Option<usize> {
+        const FRAME_BYTES: usize = 2 * FRAME_CODES;
+        let (path, num_pages, seg_head, seg_tail, seg_tail_len) = setup;
+        let np = *num_pages;
+        let bytes = np.checked_mul(FRAME_BYTES)?;
+        let src = scratch.get(..bytes)?;
+        if let Some(frames) = frames {
+            if frames.len() < np {
+                return None;
+            }
+            for (dst, chunk) in frames[..np].iter_mut().zip(src.chunks_exact(FRAME_BYTES)) {
+                dst.copy_from_slice(chunk);
+            }
+            self.framed = true;
+            self.forward = false;
+        } else {
+            if fallback_buf.len() < bytes {
+                fallback_buf.reserve_exact(bytes - fallback_buf.len());
+                fallback_buf.resize(bytes, 0);
+            }
+            fallback_buf[..bytes].copy_from_slice(src);
+            self.framed = false;
+            self.forward = true;
+        }
+        self.arena.next_page.clear();
+        self.arena.next_page.extend_from_slice(&o.tour.next_page[..np]);
+        self.segments.clear();
+        self.segments
+            .extend(path.iter().map(|&s| (seg_head[s], seg_tail[s], seg_tail_len[s])));
         std::mem::swap(&mut self.slots, &mut o.inline16);
         std::mem::swap(&mut self.widths, &mut o.lens);
         std::mem::swap(&mut self.long, &mut o.spelling);
@@ -283,6 +339,14 @@ impl Program {
     }
 
     fn emit(&self, scratch: &[u8], dst: &mut [u8], k: Kernels) -> Option<u32> {
+        if self.forward {
+            const FRAME_BYTES: usize = 2 * FRAME_CODES;
+            let page = |p: u16, words: usize| {
+                let start = usize::from(p) * FRAME_BYTES;
+                scratch.get(start..start + words * 2)
+            };
+            return self.emit_pages(FRAME_CODES, page, dst, k);
+        }
         let page = |p: u16, words: usize| {
             let start = page_start(scratch.len(), p, U16_PAGE_BYTES);
             scratch.get(start..start + words * 2)

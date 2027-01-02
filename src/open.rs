@@ -706,15 +706,22 @@ impl Kernel {
     ) -> Option<(Counts, u32, u32)> {
         self.elim_avx2 = avx2;
         // the walk's buffer, `n` bytes and its copies' 16: the queues' until the walk
-        out.resize(n as usize + INLINE, 0);
+        let want = n as usize + INLINE;
+        if out.len() < want {
+            if out.is_empty() && out.capacity() < want {
+                *out = vec![0u8; want];
+            } else {
+                out.resize(want, 0);
+            }
+        }
         #[cfg(feature = "ideal-construction")]
         if let Some((lo, hi)) = crate::ideal::construction::keep_interval(records, n, p) {
-            return self.construct_in::<INDUCE, QUEUE>(records, n, p, limit, lo, hi, &mut out[..]);
+            return self.construct_in::<INDUCE, QUEUE>(records, n, p, limit, lo, hi, &mut out[..want]);
         }
         let (f, ns, heads, over) = if QUEUE && injective && limit == LIMIT {
-            self.construct_first_slot8(records, p, cap, &mut out[..], avx2)
+            self.construct_first_slot8(records, p, cap, &mut out[..want], avx2)
         } else {
-            let mut pass = self.begin(&mut out[..], cap.m, cap.strips);
+            let mut pass = self.begin(&mut out[..want], cap.m, cap.strips);
             maximal(records, |c, pos, width| {
                 pass.take::<QUEUE>(c, pos, width, p, limit)
             });
@@ -732,9 +739,9 @@ impl Kernel {
         #[cfg(feature = "trace")]
         crate::trace::mark(crate::trace::Kind::OpenPass1End, crate::trace::NONE);
         #[cfg(feature = "out-scratch-flat")]
-        let queues = &mut out[..];
+        let queues = &mut out[..want];
         #[cfg(not(feature = "out-scratch-flat"))]
-        let queues = &out[..];
+        let queues = &out[..want];
         Some(self.finish::<INDUCE, QUEUE>(&f, ns, records, n, p, limit, queues, &heads))
     }
 
@@ -748,14 +755,18 @@ impl Kernel {
         }
         let need = (5 * ns + 4 * Self::nodes_most(ns)).max(r.m as usize);
         if self.edges.len() < need {
-            // A slightly bigger successive block need not double the
-            // retained arena. Keep geometric growth past 64K words.
-            let cap = self.edges.capacity();
-            if cap >= 65_536 && need > cap {
-                let target = need.max(cap + cap / 8);
-                self.edges.reserve_exact(target - self.edges.len());
+            if self.edges.is_empty() && self.edges.capacity() < need {
+                self.edges = vec![0u32; need];
+            } else {
+                // A slightly bigger successive block need not double the
+                // retained arena. Keep geometric growth past 64K words.
+                let cap = self.edges.capacity();
+                if cap >= 65_536 && need > cap {
+                    let target = need.max(cap + cap / 8);
+                    self.edges.reserve_exact(target - self.edges.len());
+                }
+                self.edges.resize(need, 0);
             }
-            self.edges.resize(need, 0);
         }
         if !self.rle_meta.enabled {
             self.edges[..3 * ns].copy_from_slice(&r.strips);
@@ -4122,6 +4133,8 @@ impl<const FORCED: bool> OpenCellsOf<FORCED> {
         k: Kernels,
         shelf: &crate::placed::contiguous::Shelf<'f>,
         mut claim_dst: impl FnMut(usize) -> Option<&'a mut [u8]>,
+        mut publish_plan: impl FnMut(usize),
+        mut take_carved: impl FnMut() -> Option<&'a mut [u8]>,
     ) -> RanksPlan {
         shelf.build(&mut self.open.edges);
         self.open.rle_meta.enabled = true;
@@ -4157,6 +4170,67 @@ impl<const FORCED: bool> OpenCellsOf<FORCED> {
         else {
             return RanksPlan::Refused;
         };
+        if out_tail_tour::Arena::can_forward_frames(m, queues_buf.len()) {
+            publish_plan(end);
+            let Some(setup) = self.open.tour.chase_forward_frames(
+                &mut self.open.edges[..m],
+                root,
+                bits,
+                &mut queues_buf[..],
+            ) else {
+                shelf.queues_done(queues_buf);
+                return RanksPlan::DirectFailed;
+            };
+            if let Some(dst) = take_carved() {
+                shelf.release_direct(lent);
+                let crc = self.open.tour.spell_forward_frames_crc(
+                    &setup,
+                    &queues_buf[..],
+                    &self.open.inline16,
+                    &self.open.lens,
+                    &self.open.spelling,
+                    dst,
+                    k,
+                );
+                shelf.queues_done(queues_buf);
+                let Some(crc) = crc else {
+                    return RanksPlan::DirectFailed;
+                };
+                Program::record_accepted();
+                kernel_hit!(ProgramCaptured);
+                return RanksPlan::Direct(crc);
+            }
+            let num_pages = setup.1;
+            let captured = if shelf.wired(lent, tape, num_pages) {
+                let c = plan.capture_from_forward(
+                    &setup,
+                    &queues_buf[..],
+                    &mut self.open,
+                    end,
+                    Some(&mut tape[..]),
+                    scratch,
+                );
+                shelf.taped(lent, tape, plan.framed());
+                c
+            } else {
+                plan.capture_from_forward(
+                    &setup,
+                    &queues_buf[..],
+                    &mut self.open,
+                    end,
+                    None,
+                    scratch,
+                )
+            };
+            shelf.queues_done(queues_buf);
+            return match captured {
+                Some(len) => {
+                    kernel_hit!(ProgramCaptured);
+                    RanksPlan::Pending(len)
+                }
+                None => RanksPlan::DirectFailed,
+            };
+        }
         shelf.queues_done(queues_buf);
         if out_tail_tour::Arena::can_direct_into(m, end) {
             if let Some(dst) = claim_dst(end) {
