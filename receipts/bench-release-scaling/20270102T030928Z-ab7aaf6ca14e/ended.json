@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-release-scaling/20270102T030928Z-ab7aaf6ca14e",
+ "ended_at": "2027-01-02T03:20:46Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-release-scaling-20270102T030917Z.log",
+ "outcome": "passed",
+ "pin": "ab7aaf6ca14e19b377f9434e3cf08d7fe355c75d",
+ "recipe": "bench-release-scaling",
+ "schema": 1,
+ "started_at": "2027-01-02T03:09:28Z"
+}
