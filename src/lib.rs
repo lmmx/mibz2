@@ -1408,29 +1408,10 @@ pub fn decode(data: &[u8]) -> Result<Vec<u8>, Error> {
     }
 }
 
-/// The longest input [`is_short_single_block`] scans
-const SHORT_INPUT: usize = 128 << 10;
-
-/// Whether `data` is at most [`SHORT_INPUT`] long and holds at most one block marker, at any bit:
-/// there is then at most one block, and nothing for a second thread to decode. A false marker
-/// only sends the input to the threads, which decode the same bytes.
-fn is_short_single_block(data: &[u8]) -> bool {
-    if data.len() > SHORT_INPUT {
-        return false;
-    }
-    let mut at = Vec::new();
-    pooled::find_blocks(data, 0, pooled::last_probe(data.len()), &mut at);
-    at.len() <= 1
-}
-
 /// A whole .bz2 decoded on `threads` threads (at least 1), in order, spent as
 /// `StreamDecoder::new` plans them. The output is assembled on the calling thread while a
-/// helper thread first-touches it ahead of the copies (`whole`). One thread, or a short input
-/// of a single block, is decoded on the calling thread, as [`decode`] does
+/// helper thread first-touches it ahead of the copies (`whole`)
 pub fn decode_parallel(data: &[u8], threads: usize) -> Result<Vec<u8>, Error> {
-    if !parallel::is_forced() && (threads <= 1 || is_short_single_block(data)) {
-        return decode(data);
-    }
     if let Some((out, _)) = decode_parallel_direct(data, threads) {
         return Ok(out);
     }

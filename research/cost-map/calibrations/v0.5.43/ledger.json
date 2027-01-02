@@ -1,0 +1,1645 @@
+{
+ "schema": 1,
+ "release": "v0.5.43",
+ "commit": "93c87c84ec47616de57c64871d386157f8a5eba7",
+ "file": "x1",
+ "input": {
+  "bytes": 11854933,
+  "blocks": 431,
+  "bits": 94838120,
+  "syms": 24978868,
+  "records": 16327418,
+  "n": 209706557,
+  "m": 26576374,
+  "strips": 755019,
+  "quads": 12029,
+  "out": 209700196
+ },
+ "tools": {
+  "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "valgrind": "valgrind-3.22.0"
+ },
+ "stages_sha256": "6d1950c74c4e4af10ab67df47c5752c7ee62bc9f9614304ab4830d5132f7703a",
+ "modes": {
+  "one": {
+   "exact": true,
+   "unmapped_instructions": 253,
+   "stages": {
+    "huffman_scan": {
+     "instructions": [
+      330628079,
+      330628079
+     ],
+     "reads": [
+      36595950,
+      36595950
+     ],
+     "writes": [
+      25924787,
+      25924787
+     ],
+     "l1_misses": [
+      664151,
+      664151
+     ],
+     "l2_misses": [
+      319235,
+      319235
+     ]
+    },
+    "joined_front": {
+     "instructions": [
+      2,
+      2
+     ],
+     "reads": [
+      0,
+      0
+     ],
+     "writes": [
+      0,
+      0
+     ],
+     "l1_misses": [
+      0,
+      0
+     ],
+     "l2_misses": [
+      0,
+      0
+     ]
+    },
+    "mtf_rle2": {
+     "instructions": [
+      11145298,
+      11145298
+     ],
+     "reads": [
+      2000663,
+      2000663
+     ],
+     "writes": [
+      1207478,
+      1207478
+     ],
+     "l1_misses": [
+      29460,
+      29460
+     ],
+     "l2_misses": [
+      19584,
+      19584
+     ]
+    },
+    "rank_front": {
+     "instructions": [
+      601716361,
+      601716361
+     ],
+     "reads": [
+      122203700,
+      122203700
+     ],
+     "writes": [
+      41515628,
+      41515628
+     ],
+     "l1_misses": [
+      2295249,
+      2295249
+     ],
+     "l2_misses": [
+      1465003,
+      1465003
+     ]
+    },
+    "pass1": {
+     "instructions": [
+      10337315,
+      10337315
+     ],
+     "reads": [
+      1993177,
+      1993177
+     ],
+     "writes": [
+      602358,
+      602358
+     ],
+     "l1_misses": [
+      36607,
+      36607
+     ],
+     "l2_misses": [
+      29508,
+      29508
+     ]
+    },
+    "induction": {
+     "instructions": [
+      330066614,
+      330066614
+     ],
+     "reads": [
+      63512600,
+      63512600
+     ],
+     "writes": [
+      49419357,
+      49419357
+     ],
+     "l1_misses": [
+      3846840,
+      3846840
+     ],
+     "l2_misses": [
+      923840,
+      923840
+     ]
+    },
+    "wiring": {
+     "instructions": [
+      157780457,
+      157780457
+     ],
+     "reads": [
+      25733150,
+      25733150
+     ],
+     "writes": [
+      21627375,
+      21627375
+     ],
+     "l1_misses": [
+      3818961,
+      3818961
+     ],
+     "l2_misses": [
+      2806226,
+      2806226
+     ]
+    },
+    "chase_or_walk": {
+     "instructions": [
+      247346708,
+      247346708
+     ],
+     "reads": [
+      51392939,
+      51392939
+     ],
+     "writes": [
+      41716027,
+      41716027
+     ],
+     "l1_misses": [
+      25118025,
+      25118025
+     ],
+     "l2_misses": [
+      10517411,
+      10517411
+     ]
+    },
+    "fallback_bwt": {
+     "instructions": [
+      244884,
+      244884
+     ],
+     "reads": [
+      35151,
+      35151
+     ],
+     "writes": [
+      40706,
+      40706
+     ],
+     "l1_misses": [
+      1296,
+      1296
+     ],
+     "l2_misses": [
+      1290,
+      1290
+     ]
+    },
+    "spelling": {
+     "instructions": [
+      391173767,
+      391173767
+     ],
+     "reads": [
+      102723912,
+      102723912
+     ],
+     "writes": [
+      36208004,
+      36208004
+     ],
+     "l1_misses": [
+      6704775,
+      6704775
+     ],
+     "l2_misses": [
+      4251565,
+      4251565
+     ]
+    },
+    "rle1": {
+     "instructions": [
+      95404271,
+      95404271
+     ],
+     "reads": [
+      13733680,
+      13733680
+     ],
+     "writes": [
+      6791123,
+      6791123
+     ],
+     "l1_misses": [
+      6530263,
+      6530263
+     ],
+     "l2_misses": [
+      6528272,
+      6528272
+     ]
+    },
+    "crc": {
+     "instructions": [
+      101658403,
+      101658403
+     ],
+     "reads": [
+      13146122,
+      13146122
+     ],
+     "writes": [
+      1970,
+      1970
+     ],
+     "l1_misses": [
+      3299044,
+      3299044
+     ],
+     "l2_misses": [
+      3298873,
+      3298873
+     ]
+    },
+    "other_overhead": {
+     "instructions": [
+      715447,
+      715447
+     ],
+     "reads": [
+      222125,
+      222125
+     ],
+     "writes": [
+      35908,
+      35908
+     ],
+     "l1_misses": [
+      8423,
+      8423
+     ],
+     "l2_misses": [
+      7475,
+      7475
+     ]
+    },
+    "libc": {
+     "instructions": [
+      194444496,
+      194444496
+     ],
+     "reads": [
+      13846933,
+      13846933
+     ],
+     "writes": [
+      186299125,
+      186299125
+     ],
+     "l1_misses": [
+      4409230,
+      4409230
+     ],
+     "l2_misses": [
+      4135883,
+      4135883
+     ]
+    }
+   },
+   "files": {
+    "huffman_scan": [
+     "src/bits.rs",
+     "src/block.rs",
+     "src/huff.rs",
+     "src/stream.rs"
+    ],
+    "joined_front": [
+     "src/joined/fused.rs",
+     "src/joined/fused.s",
+     "src/joined/lanes.s"
+    ],
+    "mtf_rle2": [
+     "src/mtf.rs",
+     "src/runs.rs"
+    ],
+    "rank_front": [
+     "src/joined/dense.rs",
+     "src/runs/ranks.rs"
+    ],
+    "pass1": [
+     "src/cells_lazy.rs",
+     "src/cells_lazy_induce.rs",
+     "src/open.rs",
+     "src/open/outq.rs"
+    ],
+    "induction": [
+     "src/open.rs",
+     "src/open/endpoint.rs",
+     "src/open/endpoint/out_scratch_flat.rs",
+     "src/open/endpoint/out_scratch_flat/retained.rs"
+    ],
+    "wiring": [
+     "src/open.rs",
+     "src/open/endpoint/out_scratch_flat/retained.rs",
+     "src/open/outq.rs"
+    ],
+    "chase_or_walk": [
+     "src/open.rs",
+     "src/open/lanes.rs",
+     "src/open/out_tail_tour.rs"
+    ],
+    "fallback_bwt": [
+     "src/bwt.rs",
+     "src/cells.rs",
+     "src/cells_lazy.rs",
+     "src/cells_lazy_induce.rs",
+     "src/cells_lever.rs",
+     "src/cells_owned.rs",
+     "src/cells_replay.rs",
+     "src/cells_w12.rs",
+     "src/lib.rs"
+    ],
+    "spelling": [
+     "src/open.rs",
+     "src/open/out_tail_tour.rs"
+    ],
+    "rle1": [
+     "src/open/interval_rle.rs",
+     "src/rle.rs"
+    ],
+    "crc": [
+     "src/crc.rs"
+    ],
+    "other_overhead": [
+     "src/lib.rs",
+     "src/open.rs",
+     "src/pooled/par_fused.rs"
+    ],
+    "libc": []
+   }
+  },
+  "whole": {
+   "exact": false,
+   "unmapped_instructions": 284,
+   "stages": {
+    "magic_scan": {
+     "instructions": [
+      9308265,
+      9308265
+     ],
+     "reads": [
+      847733,
+      847733
+     ],
+     "writes": [
+      65708,
+      65708
+     ],
+     "l1_misses": [
+      187045,
+      187046
+     ],
+     "l2_misses": [
+      185442,
+      185445
+     ]
+    },
+    "huffman_scan": {
+     "instructions": [
+      21221058,
+      21221099
+     ],
+     "reads": [
+      3650154,
+      3650167
+     ],
+     "writes": [
+      2612765,
+      2612775
+     ],
+     "l1_misses": [
+      282113,
+      282349
+     ],
+     "l2_misses": [
+      211590,
+      211661
+     ]
+    },
+    "joined_front": {
+     "instructions": [
+      368451402,
+      368451402
+     ],
+     "reads": [
+      93564995,
+      93564995
+     ],
+     "writes": [
+      59116462,
+      59116462
+     ],
+     "l1_misses": [
+      4307721,
+      4307998
+     ],
+     "l2_misses": [
+      1415582,
+      1416440
+     ]
+    },
+    "mtf_rle2": {
+     "instructions": [
+      6211820,
+      6212081
+     ],
+     "reads": [
+      1167141,
+      1167212
+     ],
+     "writes": [
+      730790,
+      730839
+     ],
+     "l1_misses": [
+      23196,
+      23334
+     ],
+     "l2_misses": [
+      19262,
+      19940
+     ]
+    },
+    "rank_front": {
+     "instructions": [
+      105620740,
+      105620740
+     ],
+     "reads": [
+      22475028,
+      22475028
+     ],
+     "writes": [
+      16099222,
+      16099222
+     ],
+     "l1_misses": [
+      2167709,
+      2169902
+     ],
+     "l2_misses": [
+      325414,
+      326307
+     ]
+    },
+    "pass1": {
+     "instructions": [
+      12491341,
+      12491449
+     ],
+     "reads": [
+      2539839,
+      2539846
+     ],
+     "writes": [
+      889378,
+      889380
+     ],
+     "l1_misses": [
+      42727,
+      42837
+     ],
+     "l2_misses": [
+      37247,
+      37586
+     ]
+    },
+    "induction": {
+     "instructions": [
+      303619636,
+      303619737
+     ],
+     "reads": [
+      56359402,
+      56359440
+     ],
+     "writes": [
+      43602888,
+      43602908
+     ],
+     "l1_misses": [
+      3255708,
+      3258739
+     ],
+     "l2_misses": [
+      876424,
+      904832
+     ]
+    },
+    "wiring": {
+     "instructions": [
+      180285231,
+      180285280
+     ],
+     "reads": [
+      37337862,
+      37337865
+     ],
+     "writes": [
+      30614614,
+      30614616
+     ],
+     "l1_misses": [
+      3999070,
+      3999404
+     ],
+     "l2_misses": [
+      3079095,
+      3085940
+     ]
+    },
+    "chase_or_walk": {
+     "instructions": [
+      244031177,
+      244062870
+     ],
+     "reads": [
+      50682563,
+      50690048
+     ],
+     "writes": [
+      41509856,
+      41510418
+     ],
+     "l1_misses": [
+      24875578,
+      24877795
+     ],
+     "l2_misses": [
+      10461737,
+      10471573
+     ]
+    },
+    "fallback_bwt": {
+     "instructions": [
+      226872,
+      226884
+     ],
+     "reads": [
+      31328,
+      31328
+     ],
+     "writes": [
+      37514,
+      37516
+     ],
+     "l1_misses": [
+      221,
+      223
+     ],
+     "l2_misses": [
+      215,
+      219
+     ]
+    },
+    "spelling": {
+     "instructions": [
+      393025889,
+      393123032
+     ],
+     "reads": [
+      103254599,
+      103281407
+     ],
+     "writes": [
+      37312890,
+      37339816
+     ],
+     "l1_misses": [
+      7297550,
+      7305431
+     ],
+     "l2_misses": [
+      4608425,
+      4615280
+     ]
+    },
+    "rle1": {
+     "instructions": [
+      11148671,
+      11148717
+     ],
+     "reads": [
+      4167865,
+      4167876
+     ],
+     "writes": [
+      1024880,
+      1024885
+     ],
+     "l1_misses": [
+      175715,
+      175833
+     ],
+     "l2_misses": [
+      114466,
+      114581
+     ]
+    },
+    "crc": {
+     "instructions": [
+      104869053,
+      104872901
+     ],
+     "reads": [
+      14647422,
+      14649663
+     ],
+     "writes": [
+      72055,
+      72074
+     ],
+     "l1_misses": [
+      2262390,
+      2267989
+     ],
+     "l2_misses": [
+      160026,
+      163236
+     ]
+    },
+    "other_overhead": {
+     "instructions": [
+      3492814,
+      3500365
+     ],
+     "reads": [
+      974698,
+      976742
+     ],
+     "writes": [
+      678666,
+      680248
+     ],
+     "l1_misses": [
+      55472,
+      56001
+     ],
+     "l2_misses": [
+      49221,
+      49860
+     ]
+    },
+    "libc": {
+     "instructions": [
+      29456472,
+      29679238
+     ],
+     "reads": [
+      6606841,
+      6660346
+     ],
+     "writes": [
+      21956498,
+      22171682
+     ],
+     "l1_misses": [
+      1046781,
+      1057294
+     ],
+     "l2_misses": [
+      852031,
+      864097
+     ]
+    }
+   },
+   "files": {
+    "magic_scan": [
+     "src/magic_avx2.rs",
+     "src/placed/contiguous.rs",
+     "src/pooled.rs"
+    ],
+    "huffman_scan": [
+     "src/bits.rs",
+     "src/block.rs",
+     "src/huff.rs",
+     "src/joined.rs",
+     "src/joined/fast.rs",
+     "src/joined/front.rs",
+     "src/joined/head.rs",
+     "src/joined/lanes.rs",
+     "src/joined/lanes.s",
+     "src/joined/layout.rs",
+     "src/joined/quick.rs",
+     "src/joined/tree.rs"
+    ],
+    "joined_front": [
+     "src/joined/fused.rs",
+     "src/joined/fused.s",
+     "src/joined/lanes.s"
+    ],
+    "mtf_rle2": [
+     "src/mtf.rs",
+     "src/runs.rs"
+    ],
+    "rank_front": [
+     "src/joined/dense.rs",
+     "src/joined/front.rs",
+     "src/runs/ranks.rs"
+    ],
+    "pass1": [
+     "src/cells_lazy.rs",
+     "src/cells_lazy_induce.rs",
+     "src/open.rs",
+     "src/open/outq.rs"
+    ],
+    "induction": [
+     "src/open.rs",
+     "src/open/endpoint.rs",
+     "src/open/endpoint/out_scratch_flat.rs",
+     "src/open/endpoint/out_scratch_flat/retained.rs"
+    ],
+    "wiring": [
+     "src/open.rs",
+     "src/open/endpoint/out_scratch_flat/retained.rs",
+     "src/open/outq.rs"
+    ],
+    "chase_or_walk": [
+     "src/open/lanes.rs",
+     "src/open/out_tail_tour.rs",
+     "src/open/out_tail_tour/program.rs"
+    ],
+    "fallback_bwt": [
+     "src/bwt.rs"
+    ],
+    "spelling": [
+     "src/open.rs",
+     "src/open/out_tail_tour.rs",
+     "src/open/out_tail_tour/program.rs"
+    ],
+    "rle1": [
+     "src/open.rs",
+     "src/open/interval_rle.rs",
+     "src/open/out_tail_tour/program.rs",
+     "src/placed/contiguous.rs",
+     "src/rle.rs"
+    ],
+    "crc": [
+     "src/crc.rs"
+    ],
+    "other_overhead": [
+     "src/demand_zero.rs",
+     "src/lib.rs",
+     "src/open.rs",
+     "src/parallel.rs",
+     "src/placed/contiguous.rs",
+     "src/placed/contiguous/budget.rs",
+     "src/placed/contiguous/frames.rs",
+     "src/pooled.rs",
+     "src/pooled/par_fused.rs"
+    ],
+    "libc": []
+   }
+  },
+  "stream": {
+   "exact": false,
+   "unmapped_instructions": 253,
+   "stages": {
+    "magic_scan": {
+     "instructions": [
+      32,
+      32
+     ],
+     "reads": [
+      16,
+      16
+     ],
+     "writes": [
+      16,
+      16
+     ],
+     "l1_misses": [
+      0,
+      0
+     ],
+     "l2_misses": [
+      0,
+      0
+     ]
+    },
+    "huffman_scan": {
+     "instructions": [
+      330632649,
+      330632661
+     ],
+     "reads": [
+      36601825,
+      36601827
+     ],
+     "writes": [
+      25924508,
+      25924510
+     ],
+     "l1_misses": [
+      684969,
+      686731
+     ],
+     "l2_misses": [
+      338201,
+      340375
+     ]
+    },
+    "joined_front": {
+     "instructions": [
+      2,
+      2
+     ],
+     "reads": [
+      0,
+      0
+     ],
+     "writes": [
+      0,
+      0
+     ],
+     "l1_misses": [
+      0,
+      0
+     ],
+     "l2_misses": [
+      0,
+      0
+     ]
+    },
+    "mtf_rle2": {
+     "instructions": [
+      11146717,
+      11146731
+     ],
+     "reads": [
+      2000880,
+      2000880
+     ],
+     "writes": [
+      1207751,
+      1207752
+     ],
+     "l1_misses": [
+      31219,
+      31700
+     ],
+     "l2_misses": [
+      23563,
+      23697
+     ]
+    },
+    "rank_front": {
+     "instructions": [
+      601717043,
+      601717068
+     ],
+     "reads": [
+      122203745,
+      122203745
+     ],
+     "writes": [
+      41515710,
+      41515712
+     ],
+     "l1_misses": [
+      2303968,
+      2304464
+     ],
+     "l2_misses": [
+      1776711,
+      1781361
+     ]
+    },
+    "pass1": {
+     "instructions": [
+      10532405,
+      10532858
+     ],
+     "reads": [
+      1996620,
+      1996699
+     ],
+     "writes": [
+      604198,
+      604273
+     ],
+     "l1_misses": [
+      35554,
+      35760
+     ],
+     "l2_misses": [
+      31020,
+      31159
+     ]
+    },
+    "induction": {
+     "instructions": [
+      330067678,
+      330067678
+     ],
+     "reads": [
+      63513065,
+      63513065
+     ],
+     "writes": [
+      49419601,
+      49419601
+     ],
+     "l1_misses": [
+      3850319,
+      3850917
+     ],
+     "l2_misses": [
+      1017678,
+      1050663
+     ]
+    },
+    "wiring": {
+     "instructions": [
+      157780471,
+      157780627
+     ],
+     "reads": [
+      25733155,
+      25733176
+     ],
+     "writes": [
+      21627409,
+      21627439
+     ],
+     "l1_misses": [
+      3821672,
+      3827668
+     ],
+     "l2_misses": [
+      2862591,
+      2875211
+     ]
+    },
+    "chase_or_walk": {
+     "instructions": [
+      248405071,
+      248405071
+     ],
+     "reads": [
+      51695047,
+      51695047
+     ],
+     "writes": [
+      42008894,
+      42008894
+     ],
+     "l1_misses": [
+      24978196,
+      25026897
+     ],
+     "l2_misses": [
+      10375548,
+      10383320
+     ]
+    },
+    "fallback_bwt": {
+     "instructions": [
+      231385,
+      231397
+     ],
+     "reads": [
+      32527,
+      32527
+     ],
+     "writes": [
+      38105,
+      38107
+     ],
+     "l1_misses": [
+      959,
+      1029
+     ],
+     "l2_misses": [
+      944,
+      996
+     ]
+    },
+    "spelling": {
+     "instructions": [
+      392855816,
+      392855816
+     ],
+     "reads": [
+      103401339,
+      103401339
+     ],
+     "writes": [
+      36607781,
+      36607781
+     ],
+     "l1_misses": [
+      7151612,
+      7173384
+     ],
+     "l2_misses": [
+      4480138,
+      4500485
+     ]
+    },
+    "rle1": {
+     "instructions": [
+      14426562,
+      14426562
+     ],
+     "reads": [
+      3054229,
+      3054229
+     ],
+     "writes": [
+      429064,
+      429064
+     ],
+     "l1_misses": [
+      36492,
+      37193
+     ],
+     "l2_misses": [
+      6811,
+      7575
+     ]
+    },
+    "crc": {
+     "instructions": [
+      161423129,
+      161423129
+     ],
+     "reads": [
+      15692870,
+      15692870
+     ],
+     "writes": [
+      301318,
+      301318
+     ],
+     "l1_misses": [
+      994445,
+      997521
+     ],
+     "l2_misses": [
+      190262,
+      201187
+     ]
+    },
+    "other_overhead": {
+     "instructions": [
+      1186195,
+      1187665
+     ],
+     "reads": [
+      360357,
+      360557
+     ],
+     "writes": [
+      152375,
+      152392
+     ],
+     "l1_misses": [
+      35230,
+      35688
+     ],
+     "l2_misses": [
+      32817,
+      32941
+     ]
+    },
+    "libc": {
+     "instructions": [
+      50429727,
+      52170970
+     ],
+     "reads": [
+      20581014,
+      21540551
+     ],
+     "writes": [
+      39451278,
+      41188484
+     ],
+     "l1_misses": [
+      2517843,
+      2562938
+     ],
+     "l2_misses": [
+      2299799,
+      2342854
+     ]
+    }
+   },
+   "files": {
+    "magic_scan": [
+     "src/pooled.rs"
+    ],
+    "huffman_scan": [
+     "src/bits.rs",
+     "src/block.rs",
+     "src/huff.rs",
+     "src/stream.rs"
+    ],
+    "joined_front": [
+     "src/joined/fused.rs",
+     "src/joined/fused.s",
+     "src/joined/lanes.s"
+    ],
+    "mtf_rle2": [
+     "src/mtf.rs",
+     "src/runs.rs"
+    ],
+    "rank_front": [
+     "src/joined/dense.rs",
+     "src/runs/ranks.rs"
+    ],
+    "pass1": [
+     "src/cells_lazy.rs",
+     "src/cells_lazy_induce.rs",
+     "src/open.rs",
+     "src/open/outq.rs"
+    ],
+    "induction": [
+     "src/open.rs",
+     "src/open/endpoint.rs",
+     "src/open/endpoint/out_scratch_flat.rs",
+     "src/open/endpoint/out_scratch_flat/retained.rs"
+    ],
+    "wiring": [
+     "src/open.rs",
+     "src/open/endpoint/out_scratch_flat/retained.rs",
+     "src/open/outq.rs"
+    ],
+    "chase_or_walk": [
+     "src/open/lanes.rs",
+     "src/open/out_tail_tour.rs"
+    ],
+    "fallback_bwt": [
+     "src/bwt.rs",
+     "src/lib.rs"
+    ],
+    "spelling": [
+     "src/open.rs",
+     "src/open/out_tail_tour.rs"
+    ],
+    "rle1": [
+     "src/open/interval_rle.rs",
+     "src/open/out_tail_tour.rs",
+     "src/rle.rs"
+    ],
+    "crc": [
+     "src/crc.rs"
+    ],
+    "other_overhead": [
+     "src/lib.rs",
+     "src/open.rs",
+     "src/parallel.rs",
+     "src/read.rs"
+    ],
+    "libc": []
+   }
+  },
+  "memory": {
+   "exact": false,
+   "unmapped_instructions": 253,
+   "stages": {
+    "magic_scan": {
+     "instructions": [
+      9308025,
+      9309465
+     ],
+     "reads": [
+      847430,
+      847526
+     ],
+     "writes": [
+      64427,
+      64523
+     ],
+     "l1_misses": [
+      187348,
+      187403
+     ],
+     "l2_misses": [
+      185728,
+      185755
+     ]
+    },
+    "huffman_scan": {
+     "instructions": [
+      330587087,
+      330587087
+     ],
+     "reads": [
+      36584312,
+      36584360
+     ],
+     "writes": [
+      25912560,
+      25912560
+     ],
+     "l1_misses": [
+      667858,
+      668683
+     ],
+     "l2_misses": [
+      334895,
+      337501
+     ]
+    },
+    "joined_front": {
+     "instructions": [
+      2,
+      2
+     ],
+     "reads": [
+      0,
+      0
+     ],
+     "writes": [
+      0,
+      0
+     ],
+     "l1_misses": [
+      0,
+      0
+     ],
+     "l2_misses": [
+      0,
+      0
+     ]
+    },
+    "mtf_rle2": {
+     "instructions": [
+      11147945,
+      11148051
+     ],
+     "reads": [
+      2001167,
+      2001185
+     ],
+     "writes": [
+      1207966,
+      1207976
+     ],
+     "l1_misses": [
+      29979,
+      30525
+     ],
+     "l2_misses": [
+      19806,
+      19936
+     ]
+    },
+    "rank_front": {
+     "instructions": [
+      602348173,
+      602348198
+     ],
+     "reads": [
+      122203781,
+      122203781
+     ],
+     "writes": [
+      41875984,
+      41875986
+     ],
+     "l1_misses": [
+      2310805,
+      2312002
+     ],
+     "l2_misses": [
+      1553749,
+      1555794
+     ]
+    },
+    "pass1": {
+     "instructions": [
+      10714645,
+      10715230
+     ],
+     "reads": [
+      2177204,
+      2177330
+     ],
+     "writes": [
+      604696,
+      604787
+     ],
+     "l1_misses": [
+      36731,
+      36792
+     ],
+     "l2_misses": [
+      31504,
+      31697
+     ]
+    },
+    "induction": {
+     "instructions": [
+      330068494,
+      330068518
+     ],
+     "reads": [
+      63513417,
+      63513431
+     ],
+     "writes": [
+      49419789,
+      49419797
+     ],
+     "l1_misses": [
+      3848488,
+      3848768
+     ],
+     "l2_misses": [
+      974717,
+      975797
+     ]
+    },
+    "wiring": {
+     "instructions": [
+      157780464,
+      157780567
+     ],
+     "reads": [
+      25733158,
+      25733164
+     ],
+     "writes": [
+      21627437,
+      21627451
+     ],
+     "l1_misses": [
+      3820966,
+      3821758
+     ],
+     "l2_misses": [
+      2844370,
+      2849355
+     ]
+    },
+    "chase_or_walk": {
+     "instructions": [
+      248405501,
+      248405501
+     ],
+     "reads": [
+      51695262,
+      51695262
+     ],
+     "writes": [
+      42009081,
+      42009081
+     ],
+     "l1_misses": [
+      25119834,
+      25124668
+     ],
+     "l2_misses": [
+      10405233,
+      10406960
+     ]
+    },
+    "fallback_bwt": {
+     "instructions": [
+      231587,
+      231592
+     ],
+     "reads": [
+      32611,
+      32618
+     ],
+     "writes": [
+      38167,
+      38172
+     ],
+     "l1_misses": [
+      695,
+      700
+     ],
+     "l2_misses": [
+      658,
+      667
+     ]
+    },
+    "spelling": {
+     "instructions": [
+      392855816,
+      392855816
+     ],
+     "reads": [
+      103401339,
+      103401339
+     ],
+     "writes": [
+      36607781,
+      36607781
+     ],
+     "l1_misses": [
+      7153294,
+      7166294
+     ],
+     "l2_misses": [
+      4429997,
+      4432840
+     ]
+    },
+    "rle1": {
+     "instructions": [
+      14426743,
+      14426755
+     ],
+     "reads": [
+      3054298,
+      3054307
+     ],
+     "writes": [
+      429120,
+      429124
+     ],
+     "l1_misses": [
+      37491,
+      38327
+     ],
+     "l2_misses": [
+      7244,
+      7415
+     ]
+    },
+    "crc": {
+     "instructions": [
+      161423129,
+      161423129
+     ],
+     "reads": [
+      15692870,
+      15692870
+     ],
+     "writes": [
+      301318,
+      301318
+     ],
+     "l1_misses": [
+      983312,
+      987075
+     ],
+     "l2_misses": [
+      169784,
+      174697
+     ]
+    },
+    "other_overhead": {
+     "instructions": [
+      1158619,
+      1171215
+     ],
+     "reads": [
+      323719,
+      327271
+     ],
+     "writes": [
+      124995,
+      126082
+     ],
+     "l1_misses": [
+      33578,
+      34728
+     ],
+     "l2_misses": [
+      31507,
+      32626
+     ]
+    },
+    "libc": {
+     "instructions": [
+      58654194,
+      60404537
+     ],
+     "reads": [
+      16798928,
+      16821904
+     ],
+     "writes": [
+      48541790,
+      50284643
+     ],
+     "l1_misses": [
+      2234704,
+      2260538
+     ],
+     "l2_misses": [
+      1984353,
+      2006837
+     ]
+    }
+   },
+   "files": {
+    "magic_scan": [
+     "src/magic_avx2.rs",
+     "src/pooled.rs",
+     "src/pooled/par_fused.rs"
+    ],
+    "huffman_scan": [
+     "src/bits.rs",
+     "src/block.rs",
+     "src/huff.rs",
+     "src/joined.rs"
+    ],
+    "joined_front": [
+     "src/joined/fused.rs",
+     "src/joined/fused.s",
+     "src/joined/lanes.s"
+    ],
+    "mtf_rle2": [
+     "src/mtf.rs",
+     "src/runs.rs"
+    ],
+    "rank_front": [
+     "src/joined/dense.rs",
+     "src/runs/ranks.rs"
+    ],
+    "pass1": [
+     "src/cells_lazy.rs",
+     "src/cells_lazy_induce.rs",
+     "src/open.rs",
+     "src/open/outq.rs"
+    ],
+    "induction": [
+     "src/open.rs",
+     "src/open/endpoint.rs",
+     "src/open/endpoint/out_scratch_flat.rs",
+     "src/open/endpoint/out_scratch_flat/retained.rs"
+    ],
+    "wiring": [
+     "src/open.rs",
+     "src/open/endpoint/out_scratch_flat/retained.rs",
+     "src/open/outq.rs"
+    ],
+    "chase_or_walk": [
+     "src/open/lanes.rs",
+     "src/open/out_tail_tour.rs"
+    ],
+    "fallback_bwt": [
+     "src/bwt.rs",
+     "src/lib.rs"
+    ],
+    "spelling": [
+     "src/open.rs",
+     "src/open/out_tail_tour.rs"
+    ],
+    "rle1": [
+     "src/open/interval_rle.rs",
+     "src/open/out_tail_tour.rs",
+     "src/rle.rs"
+    ],
+    "crc": [
+     "src/crc.rs"
+    ],
+    "other_overhead": [
+     "src/lib.rs",
+     "src/open.rs",
+     "src/parallel.rs",
+     "src/pooled.rs",
+     "src/pooled/par_fused.rs",
+     "src/read.rs"
+    ],
+    "libc": []
+   }
+  }
+ }
+}

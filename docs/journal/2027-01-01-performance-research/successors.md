@@ -3,7 +3,8 @@
 A STOP or LOSS ends one implementation, not every finding inside it. Each entry names what follows, what would prove
 it wrong, and when to look again. The records it cites keep their verdicts. Written 1 January 2027, 13:45 UTC.
 Gains are forecasts unless an interval follows. What happened to each entry afterwards is in the
-[14:45 readback](readback-2027-01-01-3.md).
+[14:45 readback](readback-2027-01-01-3.md) and the [2 January readback](readback-2027-01-02.md). Entries added on
+2 January are [at the end](#added-on-2-january-2027).
 
 | Finding | From | Successor | Owner's record |
 |---|---|---|---|
@@ -94,3 +95,42 @@ today's wiring price leaves 1.72 to 4.06 ms of saving. A successor has to remove
 - **Falsified if** leave-one-file-out processor time is off by more than 3% on average, or 6% at worst, at any worker count. Then no scheduling formula is built.
 - **Exposed gain:** none in the decoder. It decides who owns c02's missing 15.6 of 75.6 ms.
 - **Reassess:** at 60 minutes, a VM pilot at 2 and 4 threads. At 90, a frozen i9 plan that includes B1's demand recipe, or stop.
+
+## Added on 2 January 2027
+
+Every entry needs its own forecast, review and registration. None is queued.
+
+### Calling-thread decode, inside a faster candidate
+
+- **Evidence:** the i9 LOSS of #4244: 0.754 at one worker, 1.004 [1.001, 1.007] at ten.
+- **Defect:** the loss at ten workers, whose cause is not known. Running the same source again would only draw again.
+- **Mechanism:** the same change, judged as part of a candidate that makes Wikidata faster at ten workers.
+- **Falsified if** the whole is not faster than its base at ten workers in both layouts.
+- **Exposed gain:** a quarter of the one-worker call, and half of a short one-block call at ten.
+- **Only if** the owner declines the loss as it stands. *Reassess:* when such a candidate is ready to register.
+
+### C4: the trims and drain compaction together
+
+- **Evidence:** [#4274](https://github.com/lmmx/mibz2/pull/4274) at `6d92b017`: A0, B and C2 as separate commits. `c4-l2drain` at `1deead7ce0`: on one
+  four-block file, 3.9% fewer chase instructions and 30.6% fewer branch misses in that loop.
+- **Defect:** each is too small alone, at 0.3 to 0.8% and 0.5 to 1.5% by their authors' forecasts. VM timings do not settle either: for the trims,
+  `distinct-40blk` at four workers was 1.078 [1.009, 1.157]; for the drain, x4 at four was 1.009, both in the default layout.
+- **Mechanism:** less memory touched in rank and wiring, and a chase that stops stepping finished chains.
+- **Falsified if** the whole is not faster than 0.5.43 on x4 at ten workers in both layouts.
+- **Exposed gain:** 0.8 to 2.3% of fresh whole output, if the two add up.
+- **Reassess:** 60 minutes after both are built together. By 90, registered or held.
+
+### C4: publish a block's length before its chase
+
+- **Evidence:** `c4-l3d` at `1deead7ce0`. At four workers the blocks written straight to their destination rose from 50.0 to 97.8% on x1,
+  and from 0.6 to 96.5% on `distinct-c00`.
+- **Defect:** no speed: 1.032 and 1.008 there. The author's account is that the direct route touches the destination's tail twice and then moves codes out of it.
+- **Mechanism:** the same early length, with a direct route that does neither.
+- **Falsified if** the direct share rises and processor time does not fall on both files.
+- **Exposed gain:** not priced. Count the bytes that route copies at ten workers first, and stop under 1% of the call.
+- **Reassess:** 60 minutes after that count, 90 at most.
+
+### In-memory delivery at ten workers
+
+- **Evidence:** #4243's LOSS and the wait reasons: the caller's hash sets the pace.
+- **Mechanism, forecast and review:** [#4271](https://github.com/lmmx/mibz2/pull/4271) holds them.

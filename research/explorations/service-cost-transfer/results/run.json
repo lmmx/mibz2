@@ -1,0 +1,24 @@
+{
+ "schema": 1,
+ "release": "v0.5.42",
+ "commit": "139e39d32f452fc86df4fcc0b93f2b9b2301da32",
+ "recipe_commit": "382b6d858ecd293d0fa365f6ba4caa609cee14db",
+ "rehearsal": false,
+ "started": "2027-01-01T18:39:43Z",
+ "machine": {
+  "cpu": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+  "cpus_allowed": 20,
+  "kernel": "6.8.0-57-generic",
+  "governor": "powersave",
+  "smt": "1",
+  "thp": "always [madvise] never",
+  "perf_event_paranoid": "0"
+ },
+ "binary_sha256": "dd1f5218fbee43912c8413929ba3f03d4c0a2bbd9a850354f5d96025aaea8fe7",
+ "passes": [
+  "clock",
+  "core"
+ ],
+ "plan_sha256": "133a5cb4a5913553b08601dae12d682ca84527fce482b954e8b92b319a4c2410",
+ "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)"
+}

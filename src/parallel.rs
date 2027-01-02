@@ -3442,11 +3442,6 @@ pub fn with_plan<T>(plan: Plan, f: impl FnOnce() -> T) -> T {
     f()
 }
 
-/// Whether [`with_plan`] overrides the plan on this thread
-pub(crate) fn is_forced() -> bool {
-    FORCED.with(|c| c.get()).is_some()
-}
-
 impl Plan {
     /// The cooperative decoder's policy for a caller's `threads`, on this machine, and the
     /// default (`StreamDecoder::new`, so `BzReader::parallel` and `decode_parallel`), as
@@ -7893,9 +7888,9 @@ mod plan_tests {
     /// public dispatch builds the general rule's decoder at every budget: `Plan::for_threads`'s
     /// plan or its cell (`trimmed_workers`), pipelined exactly at `PIPELINED_PLAN`, its threads
     /// and its window (`window`), never the service core, through `StreamDecoder::new`,
-    /// `BzReader::parallel` and `decode_parallel` (which builds no stream decoder at one
-    /// thread, or where the direct route takes the whole output, `whole_output_workers`). The
-    /// facts read are printed, so each runner's log records them.
+    /// `BzReader::parallel` and `decode_parallel` (which builds no stream decoder where the
+    /// direct route takes the whole output, `whole_output_workers`). The facts read are
+    /// printed, so each runner's log records them.
     #[test]
     fn here_builds_the_general_plan() {
         let here = Machine::here();
@@ -7926,7 +7921,7 @@ mod plan_tests {
             assert_eq!(b[0].window, window as u64, "{t}: the window");
             let (out, b) = observe_builds(|| crate::decode_parallel(service_tests::Z, t).unwrap());
             assert_eq!(out, service_tests::want(), "decode_parallel at {t}");
-            if b.is_empty() && (t <= 1 || whole_output_workers(t, k, &here).is_some()) {
+            if b.is_empty() && whole_output_workers(t, k, &here).is_some() {
                 continue;
             }
             assert_eq!(b.len(), 1, "{t}");

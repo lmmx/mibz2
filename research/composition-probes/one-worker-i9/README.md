@@ -3,6 +3,10 @@
 **Question.** `decode_parallel` starts a scanner, workers and copiers even at one worker, or for an input with a
 single block. Does calling `decode` there shorten it on the i9?
 
+**Answer: LOSS.** One worker takes 0.754 of the time on Wikidata, and a short one-block file at ten takes 0.483. But Wikidata
+at ten workers is slower beyond noise, 1.004 [1.001, 1.007], and the rule allows no such loss. The source is not merged. See
+[the result](#the-result).
+
 **What changes.** `decode_parallel` calls `decode` at one worker, and for an input of at most 128 KiB that holds at
 most one block marker. Nothing else changes, and there is no new `unsafe`. The marker search is the one that
 `decode_parallel` already runs on larger inputs. Source: `ca49f7d997`.
@@ -52,3 +56,38 @@ same worker count. Either is reported. Wikidata is not in this container. The br
 
 `bench-one-worker-i9`: one attempt, 48 paired rounds, ten files at 1 and 10 workers. The rule is the docstring of
 `i9/score.py`, and the forecast is in the registration.
+
+## The result
+
+One attempt on the i9 on 2 January, `bench-one-worker-i9/20270102T012523Z-ecd310362e94`, two batches, 3,840 samples, every output hash
+right. `readback/verdict.json` is the frozen scorer's output. Wall time of the whole process, candidate over 0.5.42, both layouts pooled:
+
+| file | 1 worker | 10 workers |
+|---|---|---|
+| **wikidata** | **0.754 [0.747, 0.761]** | **1.004 [1.001, 1.007]** |
+| text | 0.994 [0.991, 0.998] | 0.996 [0.990, 1.002] |
+| one block of text | 0.637 [0.624, 0.650] | 0.483 [0.480, 0.486] |
+| two blocks of text | 0.764 [0.750, 0.779] | 0.999 [0.984, 1.014] |
+| runs | 0.464 [0.459, 0.470] | 0.512 [0.505, 0.520] |
+| onebyte | 0.446 [0.440, 0.452] | 0.594 [0.581, 0.608] |
+| pattern | 0.929 [0.914, 0.945] | 1.013 [0.996, 1.029] |
+| **pattern-gen** | **1.095 [1.083, 1.108]** | 1.002 [0.997, 1.008] |
+| records | 1.034 [1.026, 1.042] | 1.000 [0.991, 1.009] |
+| random | 1.009 [1.003, 1.016] | 0.999 [0.994, 1.004] |
+
+- **The loss.** Wikidata at ten workers is 1.0073 [1.0005, 1.0141] in the default layout and 1.0008 [0.9944, 1.0072] in the other. That
+  is about 0.24 ms of 58.6 pooled.
+- **Against the forecast.** Wikidata at one worker was forecast at 0.50 to 0.64 and took 0.754, 340 to 260 ms. The time inside
+  `decode` was as expected, 234 ms. 0.5.42's was 309 ms, where the forecast used an earlier 402 ms. That difference is not explained.
+  `random` was forecast at 0.98 to 1.07 and is inside.
+- **Processor time and memory at one worker, Wikidata:** 447 to 263 ms, and 240 to 218 MiB at the peak. No file's peak grew by 1 MiB.
+- **`pattern-gen` at one worker** is 4.4 ms slower. The policy would accept that, because Wikidata gains 2.6 times as much there.
+
+**Is the loss real?** The verdict does not depend on it, and the run cannot say. At ten workers Wikidata takes the same route in both
+builds, after two added tests of the arguments. `readback/functions.tsv` compares the two builds made on the VM, not the i9's own binaries, which
+the bundle does not hold. Apart from `decode_parallel` and the new calls out of it, one decoding function differs in the default layout,
+`PageSettlement::settle`, by 16 instructions, and none in the other. The remaining decoding functions match and have moved by 448 bytes. So placement, or that one
+function, could explain it. A false loss of this kind was expected in about 6% of attempts. Neither is shown.
+
+**Not recorded:** the i9's vector-instruction counts. `arms.py` checked them and passed, but writes them out only when it refuses. CI's
+higher `%ymm` count stays unexplained, and the cause given in its docstring is a guess.

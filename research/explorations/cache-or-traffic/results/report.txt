@@ -1,0 +1,35 @@
+NOT SEPARATED: cache and traffic
+
+x4: NOT SEPARATED: cache and traffic
+  alone      839.8 ms of processor time, +0.0% [+0.0, +0.0] over alone;   0.32 million shared-cache misses,   2.5 GB/s in all,   0.0 of it read by the neighbour,   0.0 GB/s before it starts
+  decode     955.4 ms of processor time, +13.8% [+12.9, +14.6] over alone;   3.84 million shared-cache misses,  24.9 GB/s in all,  12.0 of it read by the neighbour,   2.2 GB/s before it starts
+  hold 1     917.0 ms of processor time, +9.2% [+8.7, +9.6] over alone;   0.40 million shared-cache misses,   2.7 GB/s in all,   0.0 of it read by the neighbour,   0.0 GB/s before it starts
+  hold 4     938.7 ms of processor time, +11.8% [+10.4, +13.1] over alone;   0.97 million shared-cache misses,   5.2 GB/s in all,   0.1 of it read by the neighbour,   0.1 GB/s before it starts
+  hold 8     955.5 ms of processor time, +13.8% [+12.7, +14.8] over alone;   2.61 million shared-cache misses,  11.7 GB/s in all,   0.6 of it read by the neighbour,   0.0 GB/s before it starts
+  hold 12    992.9 ms of processor time, +18.2% [+17.0, +19.6] over alone;   5.34 million shared-cache misses,  22.3 GB/s in all,   5.5 of it read by the neighbour,   0.8 GB/s before it starts
+  hold 16   1070.6 ms of processor time, +27.5% [+26.6, +28.2] over alone;   7.54 million shared-cache misses,  30.2 GB/s in all,  14.0 of it read by the neighbour,   4.3 GB/s before it starts
+  move 5     851.2 ms of processor time, +1.4% [+0.7, +2.0] over alone;   0.57 million shared-cache misses,   8.8 GB/s in all,   3.8 of it read by the neighbour,   5.1 GB/s before it starts
+  move 10    862.7 ms of processor time, +2.7% [+1.9, +3.6] over alone;   0.86 million shared-cache misses,  14.9 GB/s in all,   7.5 of it read by the neighbour,  10.1 GB/s before it starts
+  move 20    935.1 ms of processor time, +11.4% [+9.1, +15.1] over alone;   1.88 million shared-cache misses,  26.9 GB/s in all,  14.6 of it read by the neighbour,  20.1 GB/s before it starts
+  move 30   1413.4 ms of processor time, +68.3% [+67.3, +69.4] over alone;   4.32 million shared-cache misses,  33.8 GB/s in all,  18.8 of it read by the neighbour,  30.2 GB/s before it starts
+  of the decode's rise, with the leaks taken out: cache space 38.8% [32.8, 43.7], traffic 26.7% [15.8, 46.3]
+  as measured: holding cache 114.7% [108.9, 121.2] at the decode's misses (between hold 8 and hold 12), moving memory 71.9% [59.6, 93.1] at its traffic (between move 10 and move 20)
+  leaks: 1 MiB held gives 66.7% [63.3, 70.4] of the rise; the holders fetch back 12.7% [8.2, 18.7] of the decode's added traffic; the movers give 39.5% [37.8, 41.6] of its added misses
+  the whole machine's added traffic at the holders' match is 62.4% [59.1, 66.5] of the decode's, the measured decode's own included
+
+c04: NOT SEPARATED: cache and traffic
+  alone      546.9 ms of processor time, +0.0% [+0.0, +0.0] over alone;   0.27 million shared-cache misses,   3.0 GB/s in all,   0.0 of it read by the neighbour,   0.0 GB/s before it starts
+  decode     652.3 ms of processor time, +19.3% [+18.1, +20.3] over alone;   2.68 million shared-cache misses,  27.2 GB/s in all,  13.5 of it read by the neighbour,   2.7 GB/s before it starts
+  hold 1     603.6 ms of processor time, +10.4% [+9.4, +11.1] over alone;   0.35 million shared-cache misses,   3.5 GB/s in all,   0.0 of it read by the neighbour,   0.0 GB/s before it starts
+  hold 4     610.2 ms of processor time, +11.6% [+10.3, +12.6] over alone;   0.74 million shared-cache misses,   6.6 GB/s in all,   0.1 of it read by the neighbour,   0.0 GB/s before it starts
+  hold 8     625.4 ms of processor time, +14.3% [+13.0, +15.8] over alone;   1.80 million shared-cache misses,  14.0 GB/s in all,   1.8 of it read by the neighbour,   0.1 GB/s before it starts
+  hold 12    650.9 ms of processor time, +19.0% [+18.1, +19.9] over alone;   3.17 million shared-cache misses,  23.0 GB/s in all,   6.6 of it read by the neighbour,   0.7 GB/s before it starts
+  hold 16    700.2 ms of processor time, +28.0% [+26.2, +29.3] over alone;   3.91 million shared-cache misses,  29.9 GB/s in all,  15.8 of it read by the neighbour,   9.8 GB/s before it starts
+  move 5     548.4 ms of processor time, +0.3% [-0.5, +0.9] over alone;   0.47 million shared-cache misses,   9.9 GB/s in all,   3.8 of it read by the neighbour,   5.1 GB/s before it starts
+  move 10    560.8 ms of processor time, +2.5% [+1.6, +3.5] over alone;   0.67 million shared-cache misses,  16.2 GB/s in all,   7.5 of it read by the neighbour,  10.2 GB/s before it starts
+  move 20    624.8 ms of processor time, +14.3% [+12.1, +16.3] over alone;   1.37 million shared-cache misses,  28.0 GB/s in all,  14.5 of it read by the neighbour,  20.2 GB/s before it starts
+  move 30    992.3 ms of processor time, +81.4% [+79.5, +83.3] over alone;   2.56 million shared-cache misses,  33.7 GB/s in all,  18.5 of it read by the neighbour,  30.2 GB/s before it starts
+  of the decode's rise, with the leaks taken out: cache space 22.2% [13.6, 29.0], traffic 30.4% [22.2, 38.1]
+  as measured: holding cache 90.0% [86.7, 93.5] at the decode's misses (between hold 8 and hold 12), moving memory 69.7% [59.1, 80.1] at its traffic (between move 10 and move 20)
+  leaks: 1 MiB held gives 53.9% [48.4, 59.4] of the rise; the holders fetch back 20.0% [14.8, 25.6] of the decode's added traffic; the movers give 43.7% [41.7, 46.3] of its added misses
+  the whole machine's added traffic at the holders' match is 69.5% [67.3, 71.8] of the decode's, the measured decode's own included

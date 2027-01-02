@@ -1,0 +1,37 @@
+id = "release-0-5-43"
+title = "Release 0.5.43: faster in-memory reading at two to four threads"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write", "rust", "workflow-dispatch"]
+priority = 1      # a release is P1, always, once recognised (Louis, 27 November 2026)
+status = "open"
+candidate_pin = "c83763d5afe365fd4de2025862cad387a7c0258f"
+previous_release = "139e39d32f452fc86df4fcc0b93f2b9b2301da32"
+owned_paths = ["bench/release-chain.toml"]
+mechanisms = ["release-0543"]
+needs_louis = ""
+question = """
+Release mibz2 0.5.43 by docs/RELEASING.md (owner direction, 1 January 2027: qualify or integrate the strong candidates, and publish release and History updates whenever the normal gates pass).
+
+The candidate is c83763d5afe365fd4de2025862cad387a7c0258f, the merge of #4258. Since v0.5.42 src/ has two changes: #4258 (the in-memory reader at low thread counts) and #4248 (filling a buffer of exactly the decoded size without reallocating it).
+
+The holder's steps:
+1. Every check on the candidate finishes without failure, or has an equivalent pass under section 2b.
+2. Read the paired Benchmark of v0.5.42 against it.
+3. Run the section 5c sweep registered in docs/journal/2027-01-01-recalibration-0543-registration.md, one attempt.
+4. If it adopts nothing, signal the section 3.5 preflight by hand, one attempt. Beside it, the in-memory reader at ten threads, which the preflight does not time and #4258's review asked for: docs/journal/2027-01-01-release-0543-inmem-registration.md, one attempt.
+5. On a valid pass of both, publish, verify, and queue the released-tag History runs, the in-memory reader's among them.
+
+No new optimisation and no change to the qualified decoder. The exceptions Louis made for 0.5.41 and 0.5.42 do not apply.
+"""
+why = """
+On the i9-10900K BzReader::parallel_in_memory takes about 14% less time than 0.5.42 on Wikidata at two to four threads, with no input slower beyond noise (verdict PASS, evidence bench-inmem-low-threads-i9/20270101T192733Z-3cdd79ec3841).
+"""
+stop_test = """
+A failed or missing section 3 gate stops publication: an adoption or VOID in the sweep, a VALID FAIL in the preflight or the in-memory comparison, or a loss in the paired Benchmark outside PERFORMANCE-POLICY section 2. Record it; never re-run to chase a pass.
+"""
+done_when = """
+0.5.43 is on crates.io, PyPI and docs.rs with every section 3 gate recorded, and the released-tag History runs are read back; or a documented hold or revert.
+"""
+premises = ["docs/RELEASING.md", "docs/journal/2027-01-01-release-0543-inmem-registration.md", "docs/journal/2027-01-01-recalibration-0543-registration.md", "frontier/deltas/2027-01-01-inmem-low-threads.md"]
+links = ["https://github.com/lmmx/mibz2/pull/4258", "https://github.com/lmmx/mibz2/pull/4248"]

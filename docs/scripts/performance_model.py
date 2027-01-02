@@ -2158,10 +2158,13 @@ def _release_routes(plan: dict[str, Any], docs: dict[str, dict[str, Any]]) -> di
 SCHEDULING = "research/explorations/critical-path-model"
 SCHEDULING_UNCOVERED = [
     {"cost": "Starting and ending a call", "state": "Fitted to two files as 4 to 6 ms a call. What it is made of is unknown."},
-    {"cost": "A block the fast kernel refuses", "state": "Fitted to one file's eleven such blocks. Not measured on its own."},
+    {"cost": "A block the fast kernel refuses", "state": "Its extra processor time is 0.8 ms on one thread and 3.8 to 9.8 ms at ten, fitted to two files' 30 such blocks. They are rare: none in 9,849 full blocks sampled across a whole dump."},
+    {"cost": "Threads slowing each other down", "state": "Taken as a straight line from one thread to ten, which is wrong. The in-memory reader takes 16% to 22% more processor time on ten cores than on five. About 85% of that appears on five cores too when a separate decode runs on the others, and none when they only spin, so the cost is in the shared cache or memory. A test could not separate the two. Two decodes side by side move about five times the memory of two apart, and traffic costs little until memory is nearly full."},
+    {"cost": "The calling thread of the in-memory reader", "state": "Everything waits for it. At ten threads a caller that hashes every byte spends 86 of 109 ms hashing, and the model has no price for what a caller does with the bytes."},
+    {"cost": "Text from another source", "state": "Processor time carries over between files of one Wikidata dump, to within 1.6% on average at ten threads. A file from another dump missed by up to 8.8% in memory, and other text by far more."},
     {"cost": "Memory shared between a slow block and its neighbours", "state": "Not in the model."},
     {"cost": "Copying and fresh memory in decode_parallel below ten threads", "state": "Not in the model."},
-    {"cost": "One requested worker", "state": "Runs an older kernel, whose price is borrowed from an earlier release's run."},
+    {"cost": "One requested worker", "state": "Runs an older kernel, whose price is borrowed from an earlier release's run. Predictions were 31% too slow on average."},
 ]
 
 
@@ -2329,7 +2332,7 @@ def render_release_summary(releases: dict[str, Any]) -> list[str]:
             "A second model replays how each route shares its blocks among threads, instead of dividing processor time. "
             + ("Its predictions for three more files are frozen and **not yet measured**." if got is None else
                f"On three more files at 2 to 20 threads its bias was {got['held_out']['bias_pct']:+.1f}%, its mean absolute error "
-               f"**{got['held_out']['mean_abs_pct']:.1f}%** and its worst {got['held_out']['worst_pct']:.1f}%. Verdict under the rule written before the run: {got['verdict']}."),
+               f"**{got['held_out']['mean_abs_pct']:.1f}%** and its worst {got['held_out']['worst_pct']:.1f}%. At ten threads its mean error was {got['held_out_ten']['mean_abs_pct']:.1f}%, where dividing processor time gave {got['old_rule_ten']['mean_abs_pct']:.1f}%. Verdict under the rule written before the run: {got['verdict']}."),
             "", "Costs it does not price well:", "",
             *(f"- {u['cost']}: {u['state']}" for u in sched["uncovered"]), "",
         ]
