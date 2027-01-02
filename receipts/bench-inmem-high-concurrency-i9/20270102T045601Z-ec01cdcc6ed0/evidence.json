@@ -1,0 +1,21 @@
+{
+ "attempt": "bench-inmem-high-concurrency-i9/20270102T045601Z-ec01cdcc6ed0",
+ "batches": 3,
+ "bundle": "bench-inmem-high-concurrency-i9/20270102T045601Z-ec01cdcc6ed0-batch-0002.tar.gz",
+ "completeness": "final",
+ "event": "evidence",
+ "evidence_commit": "cef3608261a27b507561aec193d132c68cc35094",
+ "head": "ec01cdcc6ed0680162a6dd343b0b9e96f469584d",
+ "outcome": "COMPLETE registered grid; no acceptance verdict",
+ "published_at": "2027-01-02T06:13:48Z",
+ "registration": "ab27fa3d1cb58bc4af26bbc77ec6e85ca2f5a9fa0a2b919fb8dc65fbec20437a",
+ "repo": "lmmx/mibz2",
+ "roles": {
+  "baseline": "66b7e2799e7786248da6f815b08188cbe3723860",
+  "candidate": "b5ea7637c303896b1799540e22b551772da8fa31"
+ },
+ "run": "bench-inmem-high-concurrency-i9/20270102T045601Z-ec01cdcc6ed0-batch-0002",
+ "schema": 1,
+ "sha256": "a1b9b0c7808d12bf09bbf4a866903526be34e3be8222c77a767d79eccc5bb250",
+ "size": 481578
+}
