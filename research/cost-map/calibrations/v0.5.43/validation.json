@@ -1,0 +1,117 @@
+{
+ "schema": 1,
+ "release": "v0.5.43",
+ "commit": "93c87c84ec47616de57c64871d386157f8a5eba7",
+ "kind": "held-out files, predicted before they were timed",
+ "same_run": true,
+ "cells": [
+  {
+   "mode": "one",
+   "file": "c02",
+   "wall_ms": 532.0418356223901,
+   "by_bytes_ms": 355.74331615240834,
+   "measured_ms": 541.8125924999999,
+   "measured_interval": [
+    535.599224,
+    542.520141
+   ],
+   "error_pct": -1.8033462146987422,
+   "by_bytes_error_pct": -34.341999230590346
+  },
+  {
+   "mode": "one",
+   "file": "c05",
+   "wall_ms": 546.7930796015436,
+   "by_bytes_ms": 381.36471842377296,
+   "measured_ms": 546.6363859999999,
+   "measured_interval": [
+    544.0228465,
+    551.742189
+   ],
+   "error_pct": 0.02866505149616838,
+   "by_bytes_error_pct": -30.234296839549746
+  },
+  {
+   "mode": "whole",
+   "file": "c02",
+   "wall_ms": 59.955841770735056,
+   "by_bytes_ms": 40.24044704678054,
+   "measured_ms": 75.8126485,
+   "measured_interval": [
+    75.190437,
+    76.062901
+   ],
+   "error_pct": -20.915779943059153,
+   "by_bytes_error_pct": -46.92119607616591
+  },
+  {
+   "mode": "whole",
+   "file": "c05",
+   "wall_ms": 61.62905237945278,
+   "by_bytes_ms": 43.13865098920794,
+   "measured_ms": 64.72246050000001,
+   "measured_interval": [
+    64.394043,
+    64.8231045
+   ],
+   "error_pct": -4.779497096757057,
+   "by_bytes_error_pct": -33.348252436713324
+  },
+  {
+   "mode": "stream",
+   "file": "c02",
+   "wall_ms": 86.01592061952793,
+   "by_bytes_ms": 53.49673502349755,
+   "measured_ms": 96.854167,
+   "measured_interval": [
+    96.390248,
+    97.4774175
+   ],
+   "error_pct": -11.190273703424724,
+   "by_bytes_error_pct": -44.76568568960224
+  },
+  {
+   "mode": "stream",
+   "file": "c05",
+   "wall_ms": 87.79564515760853,
+   "by_bytes_ms": 57.34968546840319,
+   "measured_ms": 95.2388645,
+   "measured_interval": [
+    95.039594,
+    95.38474149999999
+   ],
+   "error_pct": -7.815317183240323,
+   "by_bytes_error_pct": -39.78331664338229
+  },
+  {
+   "mode": "memory",
+   "file": "c02",
+   "wall_ms": 64.13043628400524,
+   "by_bytes_ms": 40.10012372782904,
+   "measured_ms": 79.513273,
+   "measured_interval": [
+    79.04938150000001,
+    80.2227175
+   ],
+   "error_pct": -19.346250173848023,
+   "by_bytes_error_pct": -49.56801271678371
+  },
+  {
+   "mode": "memory",
+   "file": "c05",
+   "wall_ms": 65.38650244679157,
+   "by_bytes_ms": 42.988221281633905,
+   "measured_ms": 69.9877425,
+   "measured_interval": [
+    69.78118850000001,
+    70.262613
+   ],
+   "error_pct": -6.574351291882907,
+   "by_bytes_error_pct": -38.57749979343325
+  }
+ ],
+ "mean_abs_error_pct": 9.056685082300888,
+ "by_bytes_mean_abs_error_pct": 39.6925324282776,
+ "evidence": "recalibrate-model/run-20270102T063438Z.tar.gz@4476063c32e1c151ccaecb238d362495eb60d8c6",
+ "predictions_sha256": "860fab8a40496137e671d3221ac8fb150d490f8a83275be6a421326442fa532a"
+}
