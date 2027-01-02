@@ -6,8 +6,8 @@
     "subject": "parallel bzip2 decoder",
     "current_version": "0.5.42",
     "current_ref": "HEAD",
-    "current_commit": "7d6ddeb17895faf680d0e0bfae3737561a1f0075",
-    "inputs_digest": "1997f84d624892a1c9c7b07435f4c07472db5b82698b013eeb0aac7d56762f6d"
+    "current_commit": "ca91be48d43755df7db29a912ba5e14c985fca29",
+    "inputs_digest": "3cbe62163a09f10e931e0728106206b0361a0f48ff09caffa0988b9b13b916e1"
   },
   "kpis": {
     "forecast_error_i9_cpu_ratio": {
@@ -9278,7 +9278,7 @@
   "provenance": {
     "target_ref": "HEAD",
     "target_version": "0.5.42",
-    "target_commit": "7d6ddeb17895faf680d0e0bfae3737561a1f0075",
+    "target_commit": "ca91be48d43755df7db29a912ba5e14c985fca29",
     "target_fingerprint": "000a2d1df1b772987c0a872ec3ca2392353f4b38911e6c38cde0f0f6a25a8375",
     "cost_map_profile_release": "0.5.35",
     "predictive_account": {
@@ -9689,7 +9689,7 @@
     "missing_coverage": [
       {
         "id": "current_release_unpriced",
-        "scope": "v0.5.42 (7d6ddeb1)",
+        "scope": "v0.5.42 (ca91be48)",
         "missing_item": "Marginal operation prices for v0.5.42",
         "status": "unpriced",
         "reason": "Legacy cost-map register is v0.5.35 (de62367f); 17 of 17 registered prices are INVALIDATED against HEAD and 0 could not be checked.",
@@ -9740,8 +9740,8 @@
       {
         "id": "head_current",
         "label": "v0.5.42 (HEAD)",
-        "date": "2027-01-01",
-        "commit": "7d6ddeb1",
+        "date": "2027-01-02",
+        "commit": "ca91be48",
         "status": "unpriced",
         "scope": "Legacy price register against v0.5.42",
         "summary": "17/17 registered prices invalidated, 0 unverifiable; oracle receipt stale. Rebuilding documentation does not recalibrate prices.",
@@ -9833,7 +9833,7 @@
         ]
       }
     ],
-    "rebuild_notice": "Documentation rebuilds reflect archived receipts against v0.5.42 (7d6ddeb1); rebuilding the site never recalibrates prices or clears invalidated provenance."
+    "rebuild_notice": "Documentation rebuilds reflect archived receipts against v0.5.42 (ca91be48); rebuilding the site never recalibrates prices or clears invalidated provenance."
   },
   "source_lineage": [
     {
