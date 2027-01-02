@@ -102,6 +102,13 @@ struct Decoder {
     /// The joined front end, where this pool uses it
     #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
     joined: Lazy,
+    /// Consecutive blocks declined by `invert_joined` on this thread; after two consecutive
+    /// declines, skip `read_joined` for 8 blocks before probing again so non-run streams (such
+    /// as short-record JSON) avoid writing unused rank queues into L3.
+    #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+    joined_declines: u8,
+    #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+    joined_skip: u8,
 }
 
 /// A thread's joined front end, built at the first block that is for it: its tables cost a small
@@ -311,27 +318,45 @@ fn decode_candidate(
     let _ = until;
     let res = catch_unwind(AssertUnwindSafe(|| {
         #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
-        if let Some((mut b, end)) = dec.read_joined(item_window(data, bit), bit, until, level) {
-            let crc = b.crc;
-            let bytes = match dec.invert_joined(&mut b, k, &mut take_buf) {
-                Some(bytes) => bytes,
-                None => {
-                    let bytes = decode_owned(&mut b, k, &mut dec.scratch, |n, s| {
-                        dec.syms = s;
-                        take_buf(n)
-                    });
-                    bytes.ok()
+        let try_joined = if dec.joined_skip > 0 {
+            dec.joined_skip -= 1;
+            false
+        } else {
+            true
+        };
+        #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+        if try_joined {
+            if let Some((mut b, end)) = dec.read_joined(item_window(data, bit), bit, until, level) {
+                let crc = b.crc;
+                let bytes = match dec.invert_joined(&mut b, k, &mut take_buf) {
+                    Some(bytes) => {
+                        dec.joined_declines = 0;
+                        bytes
+                    }
+                    None => {
+                        if b.max_len >= 65_536 {
+                            dec.joined_declines = dec.joined_declines.saturating_add(1);
+                            if dec.joined_declines >= 2 {
+                                dec.joined_skip = 8;
+                            }
+                        }
+                        let bytes = decode_owned(&mut b, k, &mut dec.scratch, |n, s| {
+                            dec.syms = s;
+                            take_buf(n)
+                        });
+                        bytes.ok()
+                    }
+                };
+                if dec.syms.bytes.capacity() == 0 {
+                    dec.syms = mem::take(&mut b.syms);
                 }
-            };
-            if dec.syms.bytes.capacity() == 0 {
-                dec.syms = mem::take(&mut b.syms);
+                return bytes.map(|bytes| Done {
+                    end,
+                    level,
+                    bytes,
+                    crc,
+                });
             }
-            return bytes.map(|bytes| Done {
-                end,
-                level,
-                bytes,
-                crc,
-            });
         }
         let mut br = Bits::at(item_window(data, bit), bit);
         let item = block::read_item_compact_with_scratch(
@@ -398,11 +423,6 @@ struct State {
     results: Vec<Option<Option<Done>>>,
     /// Sum of `bytes.len()` currently held in `results`.
     ready_bytes: usize,
-    /// Background-worker blocks currently claimed and not yet published.
-    in_flight: usize,
-    /// Running count and byte sum of published blocks for intrinsic average-block-size tracking.
-    pub_blocks: u64,
-    pub_bytes: u64,
     /// Shared LIFO pool of hot recycled output buffers (`len >= POOLED_FROM`, `cap <= MAX_POOLED_CAP`).
     free: Vec<Vec<u8>>,
     /// Candidate index the calling thread is blocked waiting for on `front_cv`, if any.
@@ -428,36 +448,6 @@ struct Pool<D> {
     front_cv: Condvar,
     /// Woken only when `workers_waiting > 0` and `can_claim` is open or `stop` is set.
     work_cv: Condvar,
-}
-
-/// Panic-safe RAII guard ensuring `State::in_flight` is decremented if a worker unwinds.
-struct ClaimGuard<'a, D> {
-    pool: &'a Pool<D>,
-    active: bool,
-}
-
-impl<'a, D> ClaimGuard<'a, D> {
-    fn new(pool: &'a Pool<D>) -> Self {
-        ClaimGuard { pool, active: true }
-    }
-
-    fn disarm(&mut self) {
-        self.active = false;
-    }
-}
-
-impl<D> Drop for ClaimGuard<'_, D> {
-    fn drop(&mut self) {
-        if self.active {
-            let mut st = self.pool.state.lock().unwrap_or_else(|e| e.into_inner());
-            st.in_flight = st.in_flight.saturating_sub(1);
-            let wake_work = st.workers_waiting > 0;
-            drop(st);
-            if wake_work {
-                self.pool.work_cv.notify_all();
-            }
-        }
-    }
 }
 
 impl<D: AsRef<[u8]>> Pool<D> {
@@ -511,9 +501,6 @@ impl<D: AsRef<[u8]>> Pool<D> {
                 base: 0,
                 results: (0..n).map(|_| None).collect(),
                 ready_bytes: 0,
-                in_flight: 0,
-                pub_blocks: 0,
-                pub_bytes: 0,
                 free: Vec::with_capacity(free_cap),
                 wait_for: None,
                 workers_waiting: 0,
@@ -535,16 +522,6 @@ impl<D: AsRef<[u8]>> Pool<D> {
         (self.cands[i], self.cands.get(i + 1).map_or(end, |&c| c))
     }
 
-    /// Running average block output size, clamped to `[64 KiB, 900 KiB]`.
-    #[inline]
-    fn avg_block_bytes(st: &State) -> usize {
-        if st.pub_blocks < 4 {
-            512 << 10
-        } else {
-            ((st.pub_bytes / st.pub_blocks) as usize).clamp(64 << 10, 900 << 10)
-        }
-    }
-
     #[inline]
     fn can_claim(&self, st: &State) -> bool {
         if st.next >= self.cands.len() {
@@ -557,21 +534,16 @@ impl<D: AsRef<[u8]>> Pool<D> {
         if ahead >= self.window {
             return false;
         }
+        // Frontier-split L3 budget: keep unread output inside `hot_cap` while the frontier
+        // block is already ready for the caller, and expand to `hol_cap` while the frontier
+        // block is still being decoded so head-of-line stalls clear at full concurrency.
         let front_ready = st.base < self.cands.len() && st.results[st.base].is_some();
-        if front_ready {
-            // Frontier block is already waiting for the caller: charge unread bytes plus
-            // half-weight in-flight blocks (average Phase-2 residency) against `hot_cap` so
-            // unread output stays within L3 without overshoot waves.
-            let half_avg = Self::avg_block_bytes(st) / 2;
-            let projected = st
-                .ready_bytes
-                .saturating_add(st.in_flight.saturating_mul(half_avg));
-            projected < self.hot_cap
+        let budget = if front_ready {
+            self.hot_cap
         } else {
-            // Frontier block is still in flight: never throttle workers on `in_flight`; allow
-            // full concurrency up to `hol_cap` so head-of-line stalls clear promptly.
-            st.ready_bytes < self.hol_cap
-        }
+            self.hol_cap
+        };
+        st.ready_bytes < budget
     }
 
     /// Background worker: claim the next eligible candidate, sleeping on `work_cv` if throttled.
@@ -590,7 +562,6 @@ impl<D: AsRef<[u8]>> Pool<D> {
             if self.can_claim(&st) {
                 let i = st.next;
                 st.next += 1;
-                st.in_flight += 1;
                 return Some(i);
             }
             st.workers_waiting += 1;
@@ -668,19 +639,13 @@ impl<D: AsRef<[u8]>> Pool<D> {
         drop(drop_buf);
     }
 
-    /// Publish candidate `i`'s result, waking `front_cv` if the calling thread waits on `i` and
-    /// waking `work_cv` if finishing a worker block re-opened `can_claim`.
+    /// Publish candidate `i`'s result, waking `front_cv` only if the calling thread waits on `i`.
     fn publish(&self, i: usize, res: Option<Done>, from_main: bool) {
         let mut st = self.lock();
         if from_main {
             st.stats.main_decoded += 1;
         } else {
-            st.in_flight = st.in_flight.saturating_sub(1);
             st.stats.worker_decoded += 1;
-        }
-        if let Some(ref d) = res {
-            st.pub_blocks += 1;
-            st.pub_bytes += d.bytes.len() as u64;
         }
         let mut drop_buf = None;
         let wake_front = if i >= st.base {
@@ -695,14 +660,10 @@ impl<D: AsRef<[u8]>> Pool<D> {
             }
             false
         };
-        let wake_work = !from_main && st.workers_waiting > 0 && self.can_claim(&st);
         drop(st);
         drop(drop_buf);
         if wake_front {
             self.front_cv.notify_one();
-        }
-        if wake_work {
-            self.work_cv.notify_all();
         }
     }
 
@@ -774,12 +735,10 @@ impl<D: AsRef<[u8]>> Pool<D> {
         let mut dec = Decoder::new(self.join, k);
         let data = self.data.as_ref();
         while let Some(i) = self.claim_work_blocking() {
-            let mut guard = ClaimGuard::new(self);
             let res =
                 decode_candidate(data, self.span(i, data), self.levels[i], k, &mut dec, |n| {
                     self.take_buf(n)
                 });
-            guard.disarm();
             self.publish(i, res, false);
         }
     }
