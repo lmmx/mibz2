@@ -135,6 +135,15 @@ impl<'a> FlatSlice<'a> {
 
 #[inline]
 fn begin_inline_reset(reserve: usize, inline16: &mut Vec<[u8; INLINE]>, lens: &mut Vec<u8>) {
+    if inline16.len() >= 256 && lens.len() >= 256 {
+        inline16.truncate(256);
+        lens.truncate(256);
+        if reserve > inline16.capacity() {
+            inline16.reserve_exact(reserve - 256);
+            lens.reserve_exact(reserve - 256);
+        }
+        return;
+    }
     inline16.clear();
     lens.clear();
     if reserve > inline16.capacity() {
@@ -161,7 +170,6 @@ fn long_hash(bytes: &[u8]) -> u64 {
     h ^ (h >> 30)
 }
 
-#[cfg(feature = "atlas-fused-seal-wire")]
 #[inline(always)]
 fn long_hash_tape_plus_byte(base: &[u8], last_byte: u8) -> u64 {
     // Hash `base || [last_byte]` directly from the tape without copying into `spelling`.
@@ -787,83 +795,151 @@ impl Kernel {
         let mut id = L::next(live, 0, 0);
         let mut in_node = 0;
         let mut k = 0;
-        for a in 0..256 {
-            cursors[a] = bands.len();
-            let end = k + thin[a];
-            while k < end {
-                let node_width = live[id as usize * L::STRIDE + L::STRIDE - 2];
-                let node_word = live[id as usize * L::STRIDE + L::STRIDE - 1];
-                let width = (end - k).min(node_width - in_node);
-                assert!(width > 0);
-                let dst = live[id as usize * L::STRIDE + L::BOTTOM] + in_node;
-                let (p, wlen) = tape.get(node_word);
-                if collect_meta {
-                    rle_meta.raw_mass += (width as usize) * (wlen + 1);
-                }
-                let code = if wlen == 0 {
-                    a as u32
-                } else if wlen < INLINE {
-                    let mut arr = tape.short_array(p);
-                    arr[wlen] = a as u8;
-                    let code = lens.len() as u32;
-                    if collect_flags {
-                        let ab = a as u8;
-                        if arr[wlen - 1] == ab {
-                            let mut max_j = 2u8;
-                            if wlen >= 2 && arr[wlen - 2] == ab {
-                                max_j = 3;
-                                if wlen >= 3 && arr[wlen - 3] == ab {
-                                    max_j = 4;
-                                }
-                            }
-                            rle_meta
-                                .suffix_bands
-                                .push(super::super::interval_rle::SuffixBand {
-                                    dst,
-                                    span: width,
-                                    a: ab,
-                                    max_j,
-                                });
-                        }
-                        if wlen >= 4
-                            && super::super::interval_rle::swar_u128_has_interior_quartet(
-                                arr,
-                                wlen + 1,
-                            )
-                        {
-                            rle_meta.interior_bands.push(
-                                super::super::interval_rle::InteriorBand {
-                                    dst,
-                                    span: width,
-                                    code,
-                                },
-                            );
-                        }
-                    }
-                    inline16.push(arr);
-                    lens.push((wlen + 1) as u8);
-                    code
-                } else {
-                    let start = spelling.len();
-                    spelling.extend_from_slice(tape.bytes(p, wlen));
-                    spelling.push(a as u8);
-                    let (code, long_flags) = if !long_table.is_empty() {
-                        let bytes = &spelling[start..];
-                        let idx = long_hash(bytes) as usize & (LONG_TABLE - 1);
-                        let old_raw = long_table[idx];
-                        let old = if collect_meta {
-                            (old_raw & 0xFFFF) as usize
+        if !collect_flags && !long_table.is_empty() {
+            let mut extra_mass = 0usize;
+            for a in 0..256 {
+                cursors[a] = bands.len();
+                let end = k + thin[a];
+                while k < end {
+                    let base = id as usize * L::STRIDE;
+                    let node_width = live[base + L::STRIDE - 2];
+                    let node_word = live[base + L::STRIDE - 1];
+                    let width = (end - k).min(node_width - in_node);
+                    assert!(width > 0);
+                    let dst = live[base + L::BOTTOM] + in_node;
+                    let code = if node_word == 0 {
+                        a as u32
+                    } else {
+                        let (p, wlen) = tape.get(node_word);
+                        extra_mass += (width as usize) * wlen;
+                        if wlen < INLINE {
+                            let mut arr = tape.short_array(p);
+                            arr[wlen] = a as u8;
+                            let code = lens.len() as u32;
+                            inline16.push(arr);
+                            lens.push((wlen + 1) as u8);
+                            code
                         } else {
-                            old_raw as usize
-                        };
-                        if old != 0
-                            && lens[old] == LONG
-                            && super::super::long_word(&inline16[old], spelling) == bytes
-                        {
-                            spelling.truncate(start);
-                            (old as u32, (old_raw >> 16) as u8)
+                            seal_long_word_into_dict(
+                                tape.bytes(p, wlen),
+                                a as u8,
+                                long_table,
+                                inline16,
+                                lens,
+                                spelling,
+                            )
+                        }
+                    };
+                    bands.push(Band::new(k + width, dst, code));
+                    in_node += width;
+                    k += width;
+                    if in_node == node_width {
+                        id = L::next(live, id, 0);
+                        in_node = 0;
+                    }
+                }
+            }
+            if collect_meta {
+                rle_meta.raw_mass += k as usize + extra_mass;
+            }
+        } else {
+            for a in 0..256 {
+                cursors[a] = bands.len();
+                let end = k + thin[a];
+                while k < end {
+                    let node_width = live[id as usize * L::STRIDE + L::STRIDE - 2];
+                    let node_word = live[id as usize * L::STRIDE + L::STRIDE - 1];
+                    let width = (end - k).min(node_width - in_node);
+                    assert!(width > 0);
+                    let dst = live[id as usize * L::STRIDE + L::BOTTOM] + in_node;
+                    let (p, wlen) = tape.get(node_word);
+                    if collect_meta {
+                        rle_meta.raw_mass += (width as usize) * (wlen + 1);
+                    }
+                    let code = if wlen == 0 {
+                        a as u32
+                    } else if wlen < INLINE {
+                        let mut arr = tape.short_array(p);
+                        arr[wlen] = a as u8;
+                        let code = lens.len() as u32;
+                        if collect_flags {
+                            let ab = a as u8;
+                            if arr[wlen - 1] == ab {
+                                let mut max_j = 2u8;
+                                if wlen >= 2 && arr[wlen - 2] == ab {
+                                    max_j = 3;
+                                    if wlen >= 3 && arr[wlen - 3] == ab {
+                                        max_j = 4;
+                                    }
+                                }
+                                rle_meta.suffix_bands.push(
+                                    super::super::interval_rle::SuffixBand {
+                                        dst,
+                                        span: width,
+                                        a: ab,
+                                        max_j,
+                                    },
+                                );
+                            }
+                            if wlen >= 4
+                                && super::super::interval_rle::swar_u128_has_interior_quartet(
+                                    arr,
+                                    wlen + 1,
+                                )
+                            {
+                                rle_meta.interior_bands.push(
+                                    super::super::interval_rle::InteriorBand {
+                                        dst,
+                                        span: width,
+                                        code,
+                                    },
+                                );
+                            }
+                        }
+                        inline16.push(arr);
+                        lens.push((wlen + 1) as u8);
+                        code
+                    } else {
+                        let start = spelling.len();
+                        spelling.extend_from_slice(tape.bytes(p, wlen));
+                        spelling.push(a as u8);
+                        let (code, long_flags) = if !long_table.is_empty() {
+                            let bytes = &spelling[start..];
+                            let idx = long_hash(bytes) as usize & (LONG_TABLE - 1);
+                            let old_raw = long_table[idx];
+                            let old = if collect_meta {
+                                (old_raw & 0xFFFF) as usize
+                            } else {
+                                old_raw as usize
+                            };
+                            if old != 0
+                                && lens[old] == LONG
+                                && super::super::long_word(&inline16[old], spelling) == bytes
+                            {
+                                spelling.truncate(start);
+                                (old as u32, (old_raw >> 16) as u8)
+                            } else {
+                                let flags = if collect_flags {
+                                    super::super::interval_rle::scan_long_word_flags(bytes)
+                                } else {
+                                    0
+                                };
+                                let code = lens.len() as u32;
+                                inline16.push(super::super::long_slot(
+                                    start as u32,
+                                    spelling.len() as u32,
+                                ));
+                                lens.push(LONG);
+                                if !collect_meta {
+                                    long_table[idx] = code;
+                                } else if code < 65_536 {
+                                    long_table[idx] = (u32::from(flags) << 16) | code;
+                                }
+                                (code, flags)
+                            }
                         } else {
                             let flags = if collect_flags {
+                                let bytes = &spelling[start..];
                                 super::super::interval_rle::scan_long_word_flags(bytes)
                             } else {
                                 0
@@ -872,55 +948,39 @@ impl Kernel {
                             inline16
                                 .push(super::super::long_slot(start as u32, spelling.len() as u32));
                             lens.push(LONG);
-                            if !collect_meta {
-                                long_table[idx] = code;
-                            } else if code < 65_536 {
-                                long_table[idx] = (u32::from(flags) << 16) | code;
-                            }
                             (code, flags)
-                        }
-                    } else {
-                        let flags = if collect_flags {
-                            let bytes = &spelling[start..];
-                            super::super::interval_rle::scan_long_word_flags(bytes)
-                        } else {
-                            0
                         };
-                        let code = lens.len() as u32;
-                        inline16.push(super::super::long_slot(start as u32, spelling.len() as u32));
-                        lens.push(LONG);
-                        (code, flags)
+                        if collect_flags {
+                            let suff = long_flags & 7;
+                            if suff >= 2 {
+                                rle_meta.suffix_bands.push(
+                                    super::super::interval_rle::SuffixBand {
+                                        dst,
+                                        span: width,
+                                        a: a as u8,
+                                        max_j: suff,
+                                    },
+                                );
+                            }
+                            if (long_flags >> 3) != 0 {
+                                rle_meta.interior_bands.push(
+                                    super::super::interval_rle::InteriorBand {
+                                        dst,
+                                        span: width,
+                                        code,
+                                    },
+                                );
+                            }
+                        }
+                        code
                     };
-                    if collect_flags {
-                        let suff = long_flags & 7;
-                        if suff >= 2 {
-                            rle_meta
-                                .suffix_bands
-                                .push(super::super::interval_rle::SuffixBand {
-                                    dst,
-                                    span: width,
-                                    a: a as u8,
-                                    max_j: suff,
-                                });
-                        }
-                        if (long_flags >> 3) != 0 {
-                            rle_meta.interior_bands.push(
-                                super::super::interval_rle::InteriorBand {
-                                    dst,
-                                    span: width,
-                                    code,
-                                },
-                            );
-                        }
+                    bands.push(Band::new(k + width, dst, code));
+                    in_node += width;
+                    k += width;
+                    if in_node == node_width {
+                        id = L::next(live, id, 0);
+                        in_node = 0;
                     }
-                    code
-                };
-                bands.push(Band::new(k + width, dst, code));
-                in_node += width;
-                k += width;
-                if in_node == node_width {
-                    id = L::next(live, id, 0);
-                    in_node = 0;
                 }
             }
         }
@@ -1282,9 +1342,7 @@ impl Kernel {
     }
 }
 
-#[cfg(feature = "atlas-fused-seal-wire")]
-#[cold]
-#[inline(never)]
+#[inline]
 fn seal_long_word_into_dict(
     base: &[u8],
     ab: u8,
