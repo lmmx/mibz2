@@ -1,5 +1,5 @@
 {
- "at": "2027-01-02T09:46:34+00:00",
+ "at": "2027-01-02T14:38:53+00:00",
  "blocked": [
   {
    "fix": "a read failed; the next pass retries (check the Run signal workflow if it persists)",
@@ -10,7 +10,7 @@
    "since": null
   }
  ],
- "default_head": "a669ecc6afd064634438bd28265fed5277ed4871",
+ "default_head": "18f05d8e55c209239e888fa55a7c1e30fccc7b38",
  "rows": [
   {
    "gate": "",
@@ -125,12 +125,6 @@
    "outcome": "done",
    "pin": "9ef35679f15a8d3fa713fa2bc0d9cb0b274b556c",
    "recipe": "bench-safe-runs-i9"
-  },
-  {
-   "gate": "",
-   "outcome": "done",
-   "pin": "ec01cdcc6ed0680162a6dd343b0b9e96f469584d",
-   "recipe": "bench-inmem-high-concurrency-i9"
   },
   {
    "gate": "",
