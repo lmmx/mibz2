@@ -17,38 +17,30 @@ The format keeps four invariants explicit:
 
 ## Generated evidence summary (no-JavaScript fallback)
 
-Generated deterministically from pinned versioned artifacts against **v0.5.42** (`d6311646`, inputs digest `ccb80f61b804`). **Status:** 17 of 17 registered cost-map prices (v0.5.35) are invalidated on `HEAD` and 0 could not be checked; the v0.5.24 ideal-parts oracle receipt is `stale`.
+Generated deterministically from pinned versioned artifacts against **v0.5.43** (`c0884991`, inputs digest `2285bc5fe7f2`). **Status:** 17 of 17 registered cost-map prices (v0.5.35) are invalidated on `HEAD` and 0 could not be checked; the v0.5.24 ideal-parts oracle receipt is `stale`.
 
-### Latest measured release: v0.5.42
+### Latest measured release: v0.5.43
 
-v0.5.42, the current release, is **not measured**.
+v0.5.43, the current release, is **not measured**.
 
-Measured 2026-12-31 on an i9-10900K, Wikidata. The same sampling of v0.5.33 agreed with the counters read inside that release.
+Measured 2027-01-02 on an i9-10900K, Wikidata. The same sampling of v0.5.33 agreed with the counters read inside that release.
 
 | Route | Time (ms) | GB/s | Processors busy | Largest stage |
 | --- | ---: | ---: | ---: | --- |
-| decode, 1 thread | 228.3 | 0.92 | 1.00 | Expanding byte runs (20%) |
-| decode\_parallel, 10 threads | 104.0 | 8.07 | 9.64 | Spelling the output (34%) |
-| BzReader::parallel, 10 threads | 137.9 | 6.08 | 6.21 | Move-to-front, zero runs and ranks (20%) |
-| BzReader::parallel\_in\_memory, 10 threads | 104.2 | 8.05 | 9.47 | Move-to-front, zero runs and ranks (17%) |
+| decode, 1 thread | 229.6 | 0.91 | 1.00 | Expanding byte runs (20%) |
+| decode\_parallel, 10 threads | 103.9 | 8.07 | 9.64 | Spelling the output (34%) |
+| BzReader::parallel, 10 threads | 138.1 | 6.07 | 6.13 | Move-to-front, zero runs and ranks (19%) |
+| BzReader::parallel\_in\_memory, 10 threads | 103.5 | 8.10 | 9.34 | Move-to-front, zero runs and ranks (17%) |
 
-Two files from another Wikidata dump were predicted before they were timed. The mean absolute error was **9.0%** and the worst 20.6%. Assuming the same speed for every file gives 39.7%. Signed bias was -9.0% (prediction minus observation). Same machine, day and release.
+Two files from another Wikidata dump were predicted before they were timed. The mean absolute error was **9.1%** and the worst 20.9%. Assuming the same speed for every file gives 39.7%. Signed bias was -9.0% (prediction minus observation). Same machine, day and release.
 
-A second model replays how each route shares its blocks among threads, instead of dividing processor time. Its predictions for three more files are frozen and **not yet measured**.
-
-Costs it does not price well:
-
-- Starting and ending a call: Fitted to two files as 4 to 6 ms a call. What it is made of is unknown.
-- A block the fast kernel refuses: Fitted to one file's eleven such blocks. Not measured on its own.
-- Memory shared between a slow block and its neighbours: Not in the model.
-- Copying and fresh memory in decode\_parallel below ten threads: Not in the model.
-- One requested worker: Runs an older kernel, whose price is borrowed from an earlier release's run.
+Who works, who waits and the costs the model does not price well were tested at v0.5.42. Those tests have not been repeated at v0.5.43, so the page shows them with that release.
 
 No reviewed predictive account matches this checkout. Older measurements remain historical.
 
 ### A. Forecast accuracy (five matched historical i9 CPU-ratio cells)
 
-Archived worked example from `step5-comparison.tsv` (not a claim about v0.5.42): Old R4 MAE is **30.854 pp**; the frozen distillate projector MAE is **14.876 pp** (51.8% lower). Neither correctly predicted the CPU-cost increase on 0.5.1 lazy workers. Frozen before scoring, not blind: the releases had already been measured, their ratios were known in outline when the projector's prediction was committed, and R4 is a replay of known outcomes.
+Archived worked example from `step5-comparison.tsv` (not a claim about v0.5.43): Old R4 MAE is **30.854 pp**; the frozen distillate projector MAE is **14.876 pp** (51.8% lower). Neither correctly predicted the CPU-cost increase on 0.5.1 lazy workers. Frozen before scoring, not blind: the releases had already been measured, their ratios were known in outline when the projector's prediction was committed, and R4 is a replay of known outcomes.
 
 | Cell | Workers | Measured (95% CI) | Old R4 | Projector | Direction (Projector) |
 | --- | --- | ---: | ---: | ---: | --- |
