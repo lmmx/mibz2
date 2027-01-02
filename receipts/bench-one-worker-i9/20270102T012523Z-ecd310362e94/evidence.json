@@ -1,0 +1,21 @@
+{
+ "attempt": "bench-one-worker-i9/20270102T012523Z-ecd310362e94",
+ "batches": 2,
+ "bundle": "bench-one-worker-i9/20270102T012523Z-ecd310362e94-batch-0001.tar.gz",
+ "completeness": "final",
+ "event": "evidence",
+ "evidence_commit": "5f609638103e5a05800314c9cfc00636946bebc9",
+ "head": "ecd310362e947b8bf7151d11f6eff01d375ad856",
+ "outcome": "COMPLETE registered grid; no acceptance verdict",
+ "published_at": "2027-01-02T03:08:48Z",
+ "registration": "ad8b57a53c3e5316d2617c25bf2b1fc0514941995a57b4e43ee3b7b76a1597bd",
+ "repo": "lmmx/mibz2",
+ "roles": {
+  "baseline": "f08bbb9ce5a356815563b69ca782af39efb44417",
+  "candidate": "ca49f7d997d2cba6ec602e4e6a3834ed95b7afca"
+ },
+ "run": "bench-one-worker-i9/20270102T012523Z-ecd310362e94-batch-0001",
+ "schema": 1,
+ "sha256": "1d8621ba92caca53dd0c95d96d6d045f2d45b245dc639bb0f9abb687108a3531",
+ "size": 94133
+}
