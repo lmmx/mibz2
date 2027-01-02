@@ -35,6 +35,16 @@
    ],
    "builds": true
   },
+  "bench-inmem-high-concurrency-i9": {
+   "paths": [
+    "research/composition-probes/a6b-aos6fp-ship-i9/corpora",
+    "research/composition-probes/inmem-high-concurrency-delivery",
+    "research/composition-probes/inmem-low-threads/i9/pattern-gen.bz2",
+    "research/composition-probes/middle-workers-open/onebyte.bz2",
+    "research/pooled-division/corpora"
+   ],
+   "builds": true
+  },
   "bench-inmem-low-threads-i9": {
    "paths": [
     "research/composition-probes/a6b-aos6fp-ship-i9/corpora",

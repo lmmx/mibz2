@@ -387,7 +387,19 @@
       }
     }
     if (item.scheduling) renderScheduling(root, item.scheduling, state.route, route.label.replace(/, \d+ threads?$/, ""));
-    if (item.version === releases.current_version && timed) {
+    else if (timed && releases.scheduling_release) {
+      const at = releases.scheduling_release;
+      root.appendChild(pmCard("pm-s6-title", `Tested at v${at}`, "Who works, who waits, and what the model misses",
+        `These tests and the audit of earlier prices were made at v${at}. They have not been run at v${item.version}.`,
+        el("div", { class: "pm-filters" }, [segSwitch([{ id: at, label: `See them at v${at}` }], null, (id) => {
+          state.release = id;
+          rerender();
+          const first = root.querySelector("#pm-s2-title, #pm-s1-title, #pm-s3-title");
+          if (first) first.scrollIntoView({ block: "center" });
+        }, true)])));
+    }
+    const audited = data.provenance.price_entries.find((e) => e.migration);
+    if (timed && audited && audited.migration.release === `v${item.version}`) {
       renderOldPrices(root, data.provenance, Object.fromEntries(Object.values(item.routes).flatMap((r) => r.stages.map((s) => [s.id, s.label]))));
     }
     root.appendChild(el("p", {
