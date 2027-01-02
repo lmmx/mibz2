@@ -269,18 +269,20 @@ def build_frozen() -> dict[str, Any]:
                 })
     preds["H3_diverse_inmem"] = h3
 
-    # H4: 0.5.43 History concurrency sweeps (1, 2, 4, 8, 10, 12, 16, 20)
+    # H4: 0.5.43 History concurrency sweeps (1, 2, 4, 8, 10 pinned; 12, 16, 20 unpinned per runs.jsonl)
     h4: list[dict[str, Any]] = []
     for contract, sink in [("stream", "hash"), ("whole", "none"), ("inmem_lent", "hash"), ("inmem_read", "hash")]:
         corps = ("wikidata", "wikidata-x4") if contract.startswith("inmem") else ("wikidata",)
         for corp in corps:
             for t in (1, 2, 4, 8, 10, 12, 16, 20):
+                is_pin = (t <= 10) and not contract.startswith("inmem")
                 h4.append({
                     "file": corp,
                     "contract": contract,
                     "threads": t,
+                    "pinned": is_pin,
                     "sink": sink,
-                    "models": _pred_entry(counts_cache["x1" if corp == "wikidata" else "x4"], contract, t, i9_mp, sink=sink),
+                    "models": _pred_entry(counts_cache["x1" if corp == "wikidata" else "x4"], contract, t, i9_mp, sink=sink, pinned=is_pin),
                 })
     preds["H4_history_v0543"] = h4
 
@@ -385,18 +387,24 @@ def build_frozen() -> dict[str, Any]:
 
 
 def main() -> None:
-    check = "--check" in sys.argv[1:]
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--check", action="store_true")
+    ap.add_argument("--out", type=Path, default=OUT_PATH)
+    ap.add_argument("--file", type=Path, default=None)
+    args = ap.parse_args()
+    target = args.file or args.out
     frozen = build_frozen()
     rendered = json.dumps(frozen, indent=1) + "\n"
-    if check:
-        if not OUT_PATH.exists():
-            raise SystemExit(f"Missing {OUT_PATH}")
-        if OUT_PATH.read_text() != rendered:
-            raise SystemExit("frozen_predictions.json DOES NOT MATCH current code and training inputs")
-        print("frozen_predictions.json: OK (exact deterministic match)")
+    if args.check:
+        if not target.exists():
+            raise SystemExit(f"Missing {target}")
+        if target.read_text() != rendered:
+            raise SystemExit(f"{target.name} DOES NOT MATCH current code and training inputs")
+        print(f"{target.name}: OK (exact deterministic match)")
         return
-    OUT_PATH.write_text(rendered)
-    print(f"Wrote {OUT_PATH} ({len(rendered)} bytes, sha256={dl.sha256_file(OUT_PATH)[:16]}...)")
+    target.write_text(rendered)
+    print(f"Wrote {target} ({len(rendered)} bytes, sha256={dl.sha256_file(target)[:16]}...)")
     print("Fit info:", json.dumps(frozen["fit_info"], indent=2))
     print("Retrospective checks:", json.dumps(frozen["predictions"]["H5_interventions"]["retrospective"], indent=2))
 

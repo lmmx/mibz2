@@ -31,7 +31,7 @@ EVAL_PATH = HERE / "results/evaluation.json"
 OUT_PATH = HERE / "results/optimization_ranking.json"
 SEED = 20270103
 LAYOUT_FLOOR_PCT = 3.0
-MC_DRAWS = 64  # exact uncoarsened draws (effective uncertainty widened with empirical residual sigma)
+MC_DRAWS = 20  # exact uncoarsened draws (combined with empirical residual sigma + 3% layout floor)
 
 
 def _ci90(vals: list[float]) -> tuple[float, float]:

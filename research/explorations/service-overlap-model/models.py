@@ -88,30 +88,45 @@ def is_refused_block(b: dict[str, int], limit_pct: int = LIMIT_PCT) -> bool:
 def topology_v0543(contract: str, threads: int, pinned: bool = False) -> tuple[str, int, bool]:
     """Return (engine, workers, joined_front) for unmodified v0.5.43 on a 10C/20T i9.
 
-    Reflects #4258 (src/pooled/par_fused.rs JOINED_ON_CORES = 3..=4):
-      - inmem_lent / inmem_read / memory at 2..3 threads unpinned, or 3..4 pinned: pool with joined front.
-      - memory / inmem_* at >=8 threads: pool with 9 workers (+ caller = 10 threads), unjoined front.
-      - whole at >=10 threads: direct (C4) with 10 workers.
-      - stream: 1..4 -> threads, 8 -> 6, 10 -> 6, 12 -> 7, 16/20 -> 8.
+    Matches src/parallel.rs & 0.5.43 History runs.jsonl `observed_threads`:
+      - whole: `direct` (10 workers) ONLY when unpinned (shared_cores) and threads >= 10
+        (e.g. 12/16/20T in release-decode-parallel). Pinned 1..10T and unpinned <10T use `stream`
+        (pinned 1T=1 Open, 2T=2, 4T=3 [TRIMMED_AT_FOUR], 6T=5, 8T=6, 10T=6).
+      - stream: pinned 1T=1 Open (unpinned 1T runs Cells), pinned 4T=3, pinned 6T=5, 8/10T=6,
+        unpinned 12T=7, unpinned 16/20T=8.
+      - memory / inmem_*: pinned 1..10T uses `pool` with max(0, threads-1) workers + caller
+        (`joined_front=True` at 3, 4 pinned); unpinned 2..3T uses `pool` (`joined_front=True`);
+        unpinned 8T=7, unpinned >=10T=9 workers + caller.
     """
     if contract == "one":
         return "one", 1, False
     if contract == "whole":
-        if threads >= 10:
+        if (not pinned) and threads >= 10:
             return "direct", 10, True
-        spread = {1: 1, 2: 2, 3: 3, 4: 4, 8: 6, 10: 6, 12: 7}.get(threads, 8 if threads > 10 else threads)
-        return "stream", spread, False
+        if pinned:
+            w = {1: 1, 2: 2, 3: 3, 4: 3, 5: 4, 6: 5, 8: 6, 10: 6}.get(threads, min(6, max(1, threads)))
+        else:
+            w = {1: 1, 2: 2, 3: 3, 4: 4, 8: 6, 10: 6, 12: 7}.get(threads, 8 if threads > 10 else threads)
+        return "stream", w, False
     if contract in ("memory", "inmem_lent", "inmem_read"):
-        if threads >= 8:
+        if pinned:
+            if threads <= 1:
+                return "stream", 1, False
+            return "pool", max(1, threads - 1), threads in (3, 4)
+        if threads >= 10:
             return "pool", 9, False
-        if (not pinned and threads in (2, 3)) or (pinned and threads in (3, 4)):
-            # #4258: pool with joined front end at low thread counts
+        if threads >= 8:
+            return "pool", 7, False
+        if threads in (2, 3):
             return "pool", threads, True
-        spread = {1: 1, 2: 2, 3: 3, 4: 4, 8: 6}.get(threads, threads)
+        spread = {1: 1, 4: 4, 5: 5, 6: 6, 7: 7}.get(threads, threads)
         return "stream", spread, False
     # stream
-    spread = {1: 1, 2: 2, 3: 3, 4: 4, 8: 6, 10: 6, 12: 7}.get(threads, 8 if threads > 10 else threads)
-    return "stream", spread, False
+    if pinned:
+        w = {1: 1, 2: 2, 3: 3, 4: 3, 5: 4, 6: 5, 8: 6, 10: 6}.get(threads, min(6, max(1, threads)))
+    else:
+        w = {1: 1, 2: 2, 3: 3, 4: 4, 8: 6, 10: 6, 12: 7}.get(threads, 8 if threads > 10 else threads)
+    return "stream", w, False
 
 
 @dataclass
@@ -170,6 +185,9 @@ class MachineParams:
     ws_uniform_mem_frac: float = 0.55
     # Non-linear SMT / oversubscription tax beyond physical cores
     smt_tax_per_extra: float = 0.025
+    # Size-scaled startup/teardown edge (prevents 8ms x4 edge from breaking 2.5MB files)
+    spawn_ms_per_thread: float = 0.15
+    edge_ms_per_gb: dict[str, float] = field(default_factory=lambda: {"one": 0.0, "stream": 2.0, "memory": 7.0, "whole": 1.0})
 
 
 @dataclass
@@ -347,8 +365,8 @@ def _build_solo_blocks(
     # Handle #4258 joined-front in pool (saves separate huffman_scan + rank_front overhead ~14% solo)
     joined_front_discount = 0.72 if (engine == "pool" and joined) else 1.0
 
-    # One-worker Cells fallback on stream/memory/whole @ 1T (per critical-path-model / SCT)
-    is_cells_1t = (engine == "stream" and workers == 1)
+    # One-worker Cells fallback ONLY when unpinned (pinned 1T runs Open per src/parallel.rs)
+    is_cells_1t = (engine == "stream" and workers == 1 and not pinned)
     cells_ms_per_sym = 0.0
     if is_cells_1t:
         # 0.5.42/43 Cells 1T on x1: ~317.7 ms - 3.8 ms edge = 313.9 ms / 24.98M syms = 12.56 ns/sym
@@ -370,11 +388,8 @@ def _build_solo_blocks(
         total_bits += bits
         is_full = n >= FULL_ROWS
         refused = is_refused_block(b, limit_pct=limit_pct)
-        # Scale refused extra gently with row count so small/huge blocks behave physically
+        # Scale refused extra gently with row count only (no ad-hoc m/n blowup)
         ref_solo_extra = ref_solo_base * max(0.25, n / 850_000.0)
-        # For high-m (records/random) refused blocks, fallback work scales with thin density m/n
-        if refused and n > 0 and (m / n) > 0.35:
-            ref_solo_extra *= 1.0 + 3.5 * ((m / n) - 0.35)
 
         if engine == "one":
             # Single-thread decode() uses one_stages directly (includes kernel page-fault time in rle1)
@@ -480,10 +495,15 @@ def _build_solo_blocks(
 
         # Consumer work per block (base L3-resident speed; DRAM penalty applied dynamically)
         if contract == "whole":
-            c_ms = 0.0
+            if engine == "stream":
+                # Non-direct whole-output copies blocks into a fresh Vec<u8> (fresh page first-touch ~0.16 ns/B)
+                c_ms = (out * 0.16 * mp.solo_time_scale) / 1e6
+            else:
+                c_ms = 0.0
         elif sink == "ends":
-            # Touch 1 byte per cache line (~5-12 ms/GB L3 speed)
-            c_ms = (out / 1e9) * (mp.hash_l3_ms_per_gb * 0.12) * mp.solo_time_scale
+            # Use v0.5.43 calibrated `driver` user_ns_per_unit directly (memory ~0.060 ns/B, stream ~0.017 ns/B)
+            drv_ns = stages["driver"]["user_ns_per_unit"] if "driver" in stages else (mp.hash_l3_ms_per_gb * 0.12)
+            c_ms = (out * drv_ns * mp.solo_time_scale) / 1e6
         elif sink == "hash":
             c_ms = (out / 1e9) * mp.hash_l3_ms_per_gb * mp.solo_time_scale
             if contract == "inmem_read":
@@ -657,9 +677,9 @@ def _compute_ws_traffic_rates(
         nb_refetch_bw_gbs = (nb.decode_footprint_mib / max(1.0, l3_eff)) * evict_frac * 14.0 * (nb.threads / 5.0)
 
     total_bw_gbs = (self_base_bw_gbs + self_evict_bw_gbs + nb_bw_gbs + nb_refetch_bw_gbs) * bw_scale
-    u = min(0.95, total_bw_gbs / max(1.0, mp.bw_max_gbs))
-    # Non-linear DRAM queueing latency (M/M/1-style knee calibrated on #4269 move 5..30)
-    dram_q_ns = mp.dram_lq_ns * (u / max(0.05, 1.0 - u))
+    # Finite-MSHR closed-queueing cap (avoids unbounded M/M/1 pole at saturation wall)
+    u = min(0.89, total_bw_gbs / max(1.0, mp.bw_max_gbs))
+    dram_q_ns = mp.dram_lq_ns * (u / max(0.08, 1.0 - u))
     dram_total_ns = mp.dram_l0_ns + dram_q_ns
     dram_queue_ratio = dram_q_ns / max(1.0, mp.dram_l0_ns)
 
@@ -742,7 +762,12 @@ def _simulate_discrete_event(
         worker_scale=worker_scale,
     )
     route_key = {"one": "one", "stream": "stream", "pool": "memory", "direct": "whole"}[engine]
-    edge_ms = mp.edge_ms[route_key] * mp.solo_time_scale
+    out_gb = sum(b.out for b in blocks) / 1e9
+    os_t_edge = 1 if engine == "one" else (workers + 2 if engine == "stream" else (workers + 1 if engine == "pool" else workers))
+    if route_key == "one":
+        edge_ms = 0.0
+    else:
+        edge_ms = (mp.spawn_ms_per_thread * os_t_edge + mp.edge_ms_per_gb.get(route_key, 0.0) * out_gb) * mp.solo_time_scale
 
     # One-thread decode(): no concurrency, single thread runs sequentially
     if engine == "one":
@@ -1489,20 +1514,31 @@ def _fit_params_from_training(training: dict[str, Any]) -> tuple[MachineParams, 
     base_mp.cal_modes = new_modes
     # Note: raw_cal_modes stays 100% untouched for Model A (additive)!
 
-    # Fit edge_ms cleanly on training files ONLY (x4 calibration + c05 validation, 0 refused blocks)
+    # Fit size-scaled edge_ms_per_gb cleanly on training files ONLY (x4 + c05, 0 refused blocks)
+    # edge_ms = spawn_ms_per_thread * os_threads + edge_ms_per_gb[route] * out_gb
     cal_walls = {
         "stream": raw_modes["stream"]["wall_ms"],
         "memory": raw_modes["memory"]["wall_ms"],
         "whole": raw_modes["whole"]["wall_ms"],
     }
     c05_walls = training["c05_v0543_walls"]
+    x4_gb = sum(b["out"] for b in x4_blocks) / 1e9
+    c05_gb = sum(b["out"] for b in c05_blocks) / 1e9
+    spawn = 0.15
+    base_mp.spawn_ms_per_thread = spawn
     for contract, route_key in [("stream", "stream"), ("memory", "memory"), ("whole", "whole")]:
-        p_zero = MachineParams(**(base_mp.__dict__ | {"edge_ms": base_mp.edge_ms | {route_key: 0.0}}))
+        p_zero = MachineParams(**(base_mp.__dict__ | {
+            "spawn_ms_per_thread": 0.0,
+            "edge_ms_per_gb": base_mp.edge_ms_per_gb | {route_key: 0.0},
+        }))
         sink_cal = "none" if contract == "whole" else "ends"
         r_x4 = predict_model("overlap_aware", contract, 10, x4_blocks, p_zero, sink=sink_cal)
         r_c05 = predict_model("overlap_aware", contract, 10, c05_blocks, p_zero, sink=sink_cal)
-        fit_edge = statistics.mean([cal_walls[contract] - r_x4.wall_ms, c05_walls[contract] - r_c05.wall_ms])
-        base_mp.edge_ms[route_key] = max(0.0, fit_edge)
+        res_x4 = (cal_walls[contract] - r_x4.wall_ms) - spawn * r_x4.os_threads
+        res_c05 = (c05_walls[contract] - r_c05.wall_ms) - spawn * r_c05.os_threads
+        per_gb = statistics.mean([res_x4 / max(0.01, x4_gb), res_c05 / max(0.01, c05_gb)])
+        base_mp.edge_ms_per_gb[route_key] = max(0.0, per_gb)
+        base_mp.edge_ms[route_key] = max(0.0, spawn * r_x4.os_threads + max(0.0, per_gb) * x4_gb)
 
     fit_info = {
         "occ_fit": {"slope": best_occ[0], "power": best_occ[1], "sse": round(best_occ[2], 6)},
@@ -1516,14 +1552,15 @@ def _fit_params_from_training(training: dict[str, Any]) -> tuple[MachineParams, 
             "loss": round(best_cot[5], 6),
         },
         "deinflation_ratios": deinflation_ratios,
-        "edges_ms": {k: round(v, 4) for k, v in base_mp.edge_ms.items()},
+        "spawn_ms_per_thread": spawn,
+        "edge_ms_per_gb": {k: round(v, 4) for k, v in base_mp.edge_ms_per_gb.items()},
+        "edges_ms_at_x4": {k: round(v, 4) for k, v in base_mp.edge_ms.items()},
     }
     return base_mp, fit_info
 
 
 def make_vm_params(i9_mp: MachineParams, vm_anchor: dict[str, Any]) -> MachineParams:
     """Adapt i9 parameters to the 4-core Xeon KVM devbox using ONLY records.bz2 anchor."""
-    # records.bz2 1T decode on i9 vs VM
     import data_loader as dl
     rec_blocks = dl.load_block_counts("records")
     i9_rec_1t = predict_model("overlap_aware", "one", 1, rec_blocks, i9_mp).wall_ms
@@ -1557,6 +1594,8 @@ def draw_uncertain_params(mp: MachineParams, rng: random.Random) -> MachineParam
         "hash_l3_ms_per_gb": mp.hash_l3_ms_per_gb * rng.uniform(0.88, 1.14),
         "hash_dram_extra_ms_per_gb": mp.hash_dram_extra_ms_per_gb * rng.uniform(0.80, 1.25),
         "solo_time_scale": mp.solo_time_scale * rng.gauss(1.0, 0.02),
+        "spawn_ms_per_thread": max(0.0, mp.spawn_ms_per_thread * rng.uniform(0.65, 1.45)),
+        "edge_ms_per_gb": {k: max(0.0, v * rng.uniform(0.70, 1.35)) for k, v in mp.edge_ms_per_gb.items()},
         "edge_ms": {k: max(0.0, v * rng.uniform(0.70, 1.35)) for k, v in mp.edge_ms.items()},
         "refused_solo_extra_ms": {k: v * rng.uniform(0.75, 1.28) for k, v in mp.refused_solo_extra_ms.items()},
     }))

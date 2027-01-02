@@ -351,14 +351,25 @@ def format_report(res: dict[str, Any], ce: list[dict[str, Any]]) -> str:
 
 
 def main() -> None:
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--frozen", type=Path, default=FROZEN_PATH)
+    ap.add_argument("--prefix", type=str, default="")
+    args = ap.parse_args()
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    frozen = json.loads(FROZEN_PATH.read_text())
+    frozen = json.loads(args.frozen.read_text())
     holdouts = dl.load_holdouts_i9()
     res, ce = evaluate(frozen, holdouts)
-    (OUT_DIR / "evaluation.json").write_text(json.dumps(res, indent=2) + "\n")
-    (OUT_DIR / "counterexamples.json").write_text(json.dumps(ce, indent=2) + "\n")
+    res["frozen_file"] = args.frozen.name
+    res["frozen_sha256"] = dl.sha256_file(args.frozen)
+    (OUT_DIR / f"{args.prefix}evaluation.json").write_text(json.dumps(res, indent=2) + "\n")
+    (OUT_DIR / f"{args.prefix}counterexamples.json").write_text(json.dumps(ce, indent=2) + "\n")
     report = format_report(res, ce)
-    (OUT_DIR / "report.txt").write_text(report)
+    (OUT_DIR / f"{args.prefix}report.txt").write_text(report)
+    if args.prefix:
+        (OUT_DIR / "evaluation.json").write_text(json.dumps(res, indent=2) + "\n")
+        (OUT_DIR / "counterexamples.json").write_text(json.dumps(ce, indent=2) + "\n")
+        (OUT_DIR / "report.txt").write_text(report)
     print(report)
 
 

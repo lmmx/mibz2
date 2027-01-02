@@ -1,0 +1,66 @@
+VERDICT (frozen falsification rules): PARTIAL
+frozen_predictions.json sha256: 9ebc0e32da4b0d41...
+
+=== Wall-Time MAPE% (bias%) across Holdout Groups (PHYSICAL_I9) ===
+Group                     n |      additive |     occupancy |    ws_traffic | overlap_aware |  CI90
+--------------------------------------------------------------------------------------------------
+H1_text8                 16 |  37.0% (-31.5) |  51.6% (+36.8) |  49.4% (+33.4) |  46.5% (+39.3) |  0.50
+H1_text8_1t_cells         3 |  14.6% (+14.6) |  86.1% (+86.1) |  87.8% (+87.8) |  86.7% (+86.7) |   -  
+H1_text8_main            13 |  42.1% (-42.1) |  43.6% (+25.4) |  40.5% (+20.9) |  37.3% (+28.4) |  0.50
+H2_cpm_ge2               36 |  10.1% ( -7.7) |  11.0% (+10.9) |   4.8% ( -4.6) |   2.8% ( -2.7) |  0.67
+H2_december             123 |   9.6% ( -7.3) |  12.6% (+12.5) |   6.2% ( -1.1) |   4.6% ( +0.2) |  0.67
+H2_sct_ge2               72 |   8.9% ( -6.5) |  12.0% (+11.9) |   4.1% ( -3.8) |   2.5% ( -2.3) |   -  
+H2_v43_c02                4 |  13.3% (-13.3) |   8.1% ( +8.1) |   7.8% ( -7.8) |   3.6% ( -3.6) |   -  
+H3_diverse_inmem         84 |  83.2% (-83.2) |  72.8% (+58.6) |  75.0% (+61.9) |  71.8% (+58.2) |   -  
+H3_inmem_lent            42 |  82.9% (-82.9) |  82.6% (+68.3) |  84.6% (+71.3) |  81.4% (+67.7) |   -  
+H3_inmem_read            42 |  83.5% (-83.5) |  63.0% (+49.0) |  65.4% (+52.4) |  62.3% (+48.8) |   -  
+H4_high_smt_12_20t       18 |  16.4% (-16.4) |  14.8% (+14.8) |   9.6% ( -4.0) |   8.9% ( -2.3) |   -  
+H4_history_v0543         48 |  17.5% (-16.0) |  22.0% (+11.3) |  18.5% ( -1.9) |  18.1% ( -1.1) |   -  
+H4_inmem_lent            16 |  10.4% ( -7.8) |  28.4% (+23.1) |  16.7% ( +9.0) |  16.9% ( +9.3) |   -  
+H4_inmem_read            16 |  16.6% (-14.9) |  19.6% (+13.9) |  15.2% ( +2.3) |  15.2% ( +3.3) |   -  
+H4_low_1_4t              18 |  18.3% (-14.3) |  31.2% ( +7.0) |  31.9% ( +2.2) |  32.2% ( +1.8) |   -  
+H4_mid_8_10t             12 |  18.1% (-18.1) |  19.2% (+12.5) |  11.5% ( -4.8) |  11.0% ( -3.5) |   -  
+H4_stream                 8 |  18.4% (-18.1) |  15.9% ( +6.3) |  19.0% ( -5.7) |  18.8% ( -5.5) |   -  
+H4_whole                  8 |  32.5% (-32.5) |  20.2% (-12.6) |  28.0% (-28.0) |  25.9% (-25.9) |   -  
+
+=== CPU-Time MAPE% (bias%) where measured (PHYSICAL_I9) ===
+H1_text8                 16 |  34.6% (-34.6) |  40.6% (+29.9) |  40.0% (+26.2) |  41.2% (+33.2)
+H1_text8_1t_cells         3 |   8.7% ( -8.7) |  62.9% (+62.9) |  63.8% (+63.8) |  62.9% (+62.9)
+H1_text8_main            13 |  40.6% (-40.6) |  35.5% (+22.2) |  34.5% (+17.6) |  36.2% (+26.4)
+H2_december              78 |   9.3% ( -6.9) |  10.1% ( +6.3) |   8.8% ( -8.5) |   7.9% ( -7.1)
+H2_sct_ge2               72 |  10.1% ( -7.5) |  10.9% ( +6.8) |   9.5% ( -9.3) |   8.4% ( -7.8)
+H3_diverse_inmem         84 |  73.7% (-73.7) |  56.2% (-53.5) |  55.8% (-51.6) |  56.6% (-54.2)
+H3_inmem_lent            42 |  73.4% (-73.4) |  56.1% (-53.2) |  55.7% (-51.6) |  56.6% (-54.2)
+H3_inmem_read            42 |  74.1% (-74.1) |  56.2% (-53.7) |  55.8% (-51.5) |  56.6% (-54.2)
+H4_high_smt_12_20t        6 |  17.5% (-17.5) |   6.3% ( +6.3) |  15.9% (-15.9) |  13.6% (-13.6)
+H4_history_v0543         16 |  20.0% (-19.9) |  15.5% ( +2.4) |  21.7% (-12.6) |  20.5% (-11.4)
+H4_low_1_4t               6 |  21.4% (-21.3) |  25.6% ( +1.2) |  28.4% ( -4.1) |  28.3% ( -4.2)
+H4_mid_8_10t              4 |  21.7% (-21.7) |  14.3% ( -1.9) |  20.3% (-20.3) |  19.0% (-19.0)
+H4_stream                 8 |  10.8% (-10.7) |  14.6% (+14.6) |  16.9% ( +1.2) |  16.6% ( +1.5)
+H4_whole                  8 |  29.2% (-29.2) |  16.5% ( -9.9) |  26.4% (-26.4) |  24.3% (-24.3)
+
+=== H2_bn_c04 (standby vs active neighbour rise over five cores) ===
+  five beside spinning  : meas= -0.8% | pred={'additive': 0.0, 'occupancy_only': 0.0, 'ws_traffic': 0.0, 'overlap_aware': 0.0}
+  five beside a decode  : meas=+18.9% | pred={'additive': 0.0, 'occupancy_only': 20.83, 'ws_traffic': 15.33, 'overlap_aware': 16.39}
+
+=== H2_cot_c04 MAE (percentage points of rise over alone) ===
+  {'additive': 20.11, 'occupancy_only': 18.34, 'ws_traffic': 4.8, 'overlap_aware': 12.83}
+
+=== H5 Causal Interventions MAE (ms) ===
+  {'additive': 14.596, 'occupancy_only': 3.719, 'ws_traffic': 3.229, 'overlap_aware': 2.669}
+  consume+100us memory improved over old replay: False
+  Retrospective checks: {'pr4258_2t_joined_ratio': 0.9136, 'pr4243_10t_hash_worker_cut_ratio': 0.9339, 'pr4243_10t_ends_worker_cut_ratio': 0.9181}
+
+=== Top 12 Counterexamples (319 total logged to counterexamples.json) ===
+  [H3_diverse_inmem] runs inmem_lent 3T(pin)            meas=   2.50ms OA=   8.77 (+250.9%) best_rival=additive( -95.1%)
+  [H3_inmem_lent] runs inmem_lent 3T(pin)            meas=   2.50ms OA=   8.77 (+250.9%) best_rival=additive( -95.1%)
+  [H3_diverse_inmem] runs inmem_lent 4T(pin)            meas=   2.60ms OA=   8.77 (+237.4%) best_rival=additive( -96.3%)
+  [H3_inmem_lent] runs inmem_lent 4T(pin)            meas=   2.60ms OA=   8.77 (+237.4%) best_rival=additive( -96.3%)
+  [H3_diverse_inmem] runs inmem_lent 2T                 meas=   2.95ms OA=   8.77 (+197.4%) best_rival=additive( -94.5%)
+  [H3_inmem_lent] runs inmem_lent 2T                 meas=   2.95ms OA=   8.77 (+197.4%) best_rival=additive( -94.5%)
+  [H3_diverse_inmem] runs inmem_lent 2T                 meas=   3.00ms OA=   8.77 (+192.4%) best_rival=additive( -94.6%)
+  [H3_inmem_lent] runs inmem_lent 2T                 meas=   3.00ms OA=   8.77 (+192.4%) best_rival=additive( -94.6%)
+  [H3_diverse_inmem] runs inmem_lent 3T                 meas=   3.00ms OA=   8.77 (+192.4%) best_rival=additive( -96.0%)
+  [H3_inmem_lent] runs inmem_lent 3T                 meas=   3.00ms OA=   8.77 (+192.4%) best_rival=additive( -96.0%)
+  [H3_diverse_inmem] onebyte inmem_lent 3T(pin)         meas=   3.20ms OA=   9.05 (+183.0%) best_rival=additive( -94.3%)
+  [H3_inmem_lent] onebyte inmem_lent 3T(pin)         meas=   3.20ms OA=   9.05 (+183.0%) best_rival=additive( -94.3%)

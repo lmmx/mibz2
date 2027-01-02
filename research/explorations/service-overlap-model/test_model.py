@@ -82,10 +82,22 @@ class TestServiceOverlapModel(unittest.TestCase):
         self.assertEqual(ev.decide_verdict(degraded, {"consume_100us_memory_improved": False}), "NOT_SUPPORTED")
 
     def test_freeze_check_reproducible(self) -> None:
-        if not (HERE / "frozen_predictions.json").exists():
-            self.skipTest("frozen_predictions.json not yet generated")
-        p = subprocess.run([sys.executable, str(HERE / "freeze.py"), "--check"], capture_output=True, text=True)
+        v2 = HERE / "frozen_predictions_v2.json"
+        if not v2.exists():
+            self.skipTest("frozen_predictions_v2.json not yet generated")
+        self.assertTrue((HERE / "frozen_predictions.json").exists(), "v1 frozen artifact must be preserved")
+        p = subprocess.run(
+            [sys.executable, str(HERE / "freeze.py"), "--check", "--file", str(v2)],
+            capture_output=True, text=True,
+        )
         self.assertEqual(p.returncode, 0, msg=p.stderr + p.stdout)
+
+    def test_pinned_dispatch_matches_0543_source(self) -> None:
+        self.assertEqual(M.topology_v0543("whole", 10, pinned=True), ("stream", 6, False))
+        self.assertEqual(M.topology_v0543("whole", 12, pinned=False), ("direct", 10, True))
+        self.assertEqual(M.topology_v0543("stream", 4, pinned=True), ("stream", 3, False))
+        self.assertEqual(M.topology_v0543("inmem_lent", 3, pinned=True), ("pool", 2, True))
+        self.assertEqual(M.topology_v0543("inmem_lent", 2, pinned=False), ("pool", 2, True))
 
     def test_simulator_artifact_labeled_honestly(self) -> None:
         cg = HERE / "results/cachegrind_simulator.json"
