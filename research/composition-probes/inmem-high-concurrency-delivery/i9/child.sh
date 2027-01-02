@@ -25,4 +25,9 @@ case $file in
     *.made) file="$cache/$(basename "$file" .made).bz2" ;;
 esac
 [[ -f $file ]] || exit 2
-exec "$cache/$build/ab" child "$ab_arm" "$threads" "$file"
+# 13 and 14 are three and four threads pinned one a core (CPUs 0 to 9 are ten cores on the i9)
+pin=()
+case $threads in
+    13 | 14) threads=$((threads - 10)) pin=(taskset -c "0-$((threads - 1))") ;;
+esac
+exec "${pin[@]}" "$cache/$build/ab" child "$ab_arm" "$threads" "$file"

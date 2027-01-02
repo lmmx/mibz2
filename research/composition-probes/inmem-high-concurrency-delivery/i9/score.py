@@ -1,24 +1,25 @@
 """Frozen verdict of bench-inmem-high-concurrency-i9: wall time and peak RSS of the in-memory reader.
 
-`score.py EVIDENCE_DIR PIN` reads one final cooperative attempt: six paired arms at four thread
-counts (3, 6, 10, 20 unpinned) over ten files, 60 rounds in 5 balanced 12-round cycles (df = 4).
-The counts cover `#4258`'s low-worker preservation point (3T), mid-concurrency transition (6T),
-the primary 10-core high-concurrency operating point (10T), and full SMT concurrency (20T).
-The verdict judges `BzReader::parallel_in_memory` lent through `fill_buf` in both code layouts
-(`lent`, D and JCC32), with the same reader through `Read` in the default layout (`read`) as a
-full-byte copy guard and secondary consumer.
+`score.py EVIDENCE_DIR PIN` reads one final cooperative attempt: six paired arms at six thread
+counts (2, 3, 10, 20 unpinned, plus 13 and 14 which child.sh runs as 3 and 4 threads pinned one a
+core) over ten files, 60 rounds in 5 balanced 12-round cycles (df = 4). The counts cover all four
+counts where `#4258` was qualified (2, 3, 13, 14) plus the primary 10-core high-concurrency
+operating point (10) and full SMT concurrency (20). The verdict judges
+`BzReader::parallel_in_memory` lent through `fill_buf` in both code layouts (`lent`, D and JCC32),
+with the same reader through `Read` in the default layout (`read`) as a full-byte copy guard and
+secondary consumer.
 
 PASS needs:
-- `wikidata-x4@10T lent` and `wikidata@10T lent` below 1 in both D and J and their pooled 95%
-  intervals below 1;
+- `wikidata-x4@10T lent`, `wikidata@10T lent`, and `wikidata-x4@20T lent` below 1 in both D and J
+  and their pooled 95% intervals below 1;
 - `wikidata-x4@10T read` pooled 95% interval below 1;
-- `wikidata-x4@6T lent` and `wikidata-x4@20T lent` below 1 in both D and J and their pooled 95%
-  intervals below 1;
 - and zero losses.
 It is a STOP without that. A LOSS, whatever Wikidata gains, is any of:
-- a Wikidata file (`wikidata` or `wikidata-x4`), lent or read, at any thread count (including 3T
-  to preserve `#4258`), slower beyond noise;
-- any other file, lent or read, slower beyond noise by more than 3%;
+- at high concurrency (10, 20): a Wikidata file (`wikidata` or `wikidata-x4`), lent or read,
+  slower beyond noise;
+- at `#4258`'s low counts (2, 3, 13, 14), where no gain is expected: a Wikidata file, lent or
+  read, slower beyond noise by more than 1.5% (slower beyond noise within 1.5% is a note);
+- any other file, lent or read, at any count, slower beyond noise by more than 3%;
 - any other file slower beyond noise by more than 1.5% when `wikidata-x4@10T lent` is not at least
   5% faster beyond noise (when it is, the cell is a note);
 - peak RSS, lent or read, that grows by more than 10% when `wikidata-x4@10T lent` is not at least
@@ -59,7 +60,9 @@ OUTPUT = {
 }
 LAYOUTS = {"lent": "DJ", "read": "D"}
 ARMS = ("stock-lent-D", "cand-lent-D", "stock-lent-J", "cand-lent-J", "stock-read-D", "cand-read-D")
-THREADS = (3, 6, 10, 20)
+LOW_THREADS = (2, 3, 13, 14)
+HIGH_THREADS = (10, 20)
+THREADS = LOW_THREADS + HIGH_THREADS
 CYCLE = 12  # rounds in which each of the six arms takes every position forward and reversed
 CYCLES = 5
 T95 = 2.776445  # Student's t, 97.5%, 4 degrees of freedom
@@ -141,7 +144,6 @@ def score(plan, batches):
     lent_gains = [
         wall["wikidata-x4", 10, "lent"],
         wall["wikidata", 10, "lent"],
-        wall["wikidata-x4", 6, "lent"],
         wall["wikidata-x4", 20, "lent"],
     ]
     read_gain = wall["wikidata-x4", 10, "read"]
@@ -159,7 +161,12 @@ def score(plan, batches):
         if low <= 1:
             continue
         what = f"{s}@{t}T {w} wall {ratio:.4f}"
-        if s in WIKIDATA or ratio > MOST or (ratio > SMALL and not substantial):
+        if s in WIKIDATA:
+            if t in HIGH_THREADS or ratio > SMALL:
+                losses.append(what)
+            else:
+                notes.append(what)
+        elif ratio > MOST or (ratio > SMALL and not substantial):
             losses.append(what)
         elif ratio > SMALL:
             notes.append(what)

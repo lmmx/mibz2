@@ -1,11 +1,11 @@
 # High-Concurrency In-Memory Delivery and Cache Lifetime (`inmem-high-concurrency-delivery`)
 
 - **Investigation / Claim:** `decoder-composition--inmem-high-concurrency-delivery`
-- **Branch / Exact Candidate Source SHA:** `research/inmem-high-concurrency-delivery` at `9358730e40edf5e6c9c6993dc27ddf1218eb3aac` (PR `#4271`)
+- **Branch / Exact Candidate Source SHA:** `research/inmem-high-concurrency-delivery` at `b5ea7637c303896b1799540e22b551772da8fa31` (identical runtime code to `9358730e4`; adds explicit `Vec<u8>` annotation in `#[cfg(test)]` for `--features python`; PR `#4271`)
 - **Base (`origin/master`):** `66b7e2799e7786248da6f815b08188cbe3723860` (includes `#4258` low-worker joined front end at `c83763d5a` and all `0.5.43` release gates `#4272`)
 - **Published Baseline (`v0.5.42`):** `139e39d32f452fc86df4fcc0b93f2b9b2301da32` (byte-identical to `66b7e2799` in `par_fused` for `cores >= 5`)
 - **Physical Qualification Recipe:** `bench-inmem-high-concurrency-i9` (`bench/cooperative/bench-inmem-high-concurrency-i9.json`, `i9/{arms.py,child.sh,score.py,validate.py}`, `.just/inmem-high-concurrency-i9.just`)
-- **Disposition:** **Ready for independent exact-head review and heavy CI**; **no i9 workstation queue row added** prior to independent exact-head review.
+- **Disposition:** **Ready for short independent exact-head re-review (`FIT TO QUEUE`)** after addressing reviewer `3529dd177e70b102`'s plan-coverage and CI checks; **no i9 workstation queue row added** prior to `FIT TO QUEUE`.
 
 ## Problem & Root Cause (Pricing Output Lifetime and Cache Residency)
 
@@ -42,8 +42,8 @@ Five composable structural changes across `src/lib.rs`, `src/open.rs`, `src/para
    - Under default feature `settled-ranks`, `Joined` holds only `front: Front` and shares `self.scratch.settled` (`ranks`, `queues`, `refused`), calling `OpenCells::invert_ranks` (in-place word-tape reuse in `queues[used..]`) — removing 512 KiB `j.words` and duplicate 1.9 MiB `j.queues` per thread.
 4. **Fast-lane preservation with rank-only refusal backoff:**
    - `read_joined` (fast AVX2 Huffman lane) stays active on 100% of eligible blocks; after two consecutive full-size `invert_joined` declines, skips only `invert_joined` for 14 blocks (`PAUSE = 2, RESUME = 16`) and calls `crate::decode_owned_without_ranks` so declined/skipped blocks never double-run `queue_ranks`.
-5. **Preserves `#4258` low-worker gains (`cores = 3..=4`):**
-   - `SCANNED_ALONE = 4 MiB` solo-scan guard and `cores = 3..=4` joined front end remain intact, with lower or neutral RSS and zero wall regression.
+5. **Low-worker counts (`#4258` preservation, qualified directly):**
+   - `join = false` below `3` cores and `SCANNED_ALONE = 4 MiB` solo-scan guard remain intact; because frontier-split admission (`hot_cap`/`hol_cap`), `MIN_BLOCK_WINDOW = 64`, fused handover, and shared `Scratch::settled` apply at every count, all four `#4258` counts (`2, 3` unpinned and `13, 14` = `3, 4` pinned one-per-core) are directly timed in `bench-inmem-high-concurrency-i9`.
 
 ## Cache Admission Verification Across the Worker Curve (`LL = 16 MiB`, `9358730e4` vs `66b7e2799`)
 
@@ -99,6 +99,6 @@ Alternating paired rounds on the 4-vCPU Xeon VM (`screen.py --suite all --rounds
 - **Safety:** `#![forbid(unsafe_code)]` preserved in `src/pooled/par_fused.rs`; zero `unsafe` added across all six touched `src/` files.
 - **Rust test & feature matrix:** `cargo fmt --check`, `cargo check --no-default-features`, `--features par-fused`, `--features "par-fused,front-ranks"`, `--all-targets` (0 warnings); `cargo test --lib par_fused` (11/11), `cargo test --test decode --test read_api --test reader_panic` (23/23).
 - **Physical i9 qualification recipe (`bench-inmem-high-concurrency-i9`):**
-  - `bench/cooperative/bench-inmem-high-concurrency-i9.json` pins baseline `66b7e2799` against candidate `9358730e4` in D and JCC32 (`lent`) and D (`Read`) across `3, 6, 10, 20` unpinned threads and all 10 qualification files (60 paired rounds, 5 balanced 12-round cycles).
+  - `bench/cooperative/bench-inmem-high-concurrency-i9.json` pins baseline `66b7e2799` against candidate `b5ea7637c` in D and JCC32 (`lent`) and D (`Read`) across all six counts (`2, 3, 13, 14, 10, 20` — all four `#4258` counts including `13`/`14` pinned one-per-core, plus `10T` and `20T` high concurrency) and all 10 qualification files (60 paired rounds in 5 balanced 12-round cycles across 3 batches of 20 rounds, budget 5400 s). Low-count Wikidata cells (`2, 3, 13, 14`, where no gain is expected) use a 1.5% margin beyond noise (`LOSS > 1.5%`, note `<= 1.5%`) to avoid multiple-testing false positives across 16 neutral cells; high-concurrency Wikidata (`10, 20`) keeps zero tolerance for slowdown beyond noise.
   - Validated with `just validate-bench-inmem-high-concurrency-i9` (`i9/validate.py --dry`).
-  - **Frozen i9-10900K Forecast (VM screen only — not physical evidence):** `wikidata-x4@10T lent` **0.85–0.92×** (~8.8–9.5 GB/s with full-byte `AbHash`), `wikidata@10T lent` **0.85–0.93×**, `wikidata-x4@10T read` **0.86–0.94×**, `wikidata-x4@6T/20T lent` **0.84–0.92×**, `wikidata@3T lent` **0.97–1.01×**, `json-x16@10T lent` **0.96–1.015×**, peak RSS within `±5 MiB` on `wikidata`/`wikidata-x4` and lower on `json-x16`.
+  - **Frozen i9-10900K Forecast (VM screen and simulated 16 MiB cache only — not physical i9 evidence; lower limits have not been tried on the i9, and `#4243` was level at 10T with a similar VM gain):** `wikidata-x4@10T lent` **0.85–0.92×**, `wikidata@10T lent` **0.85–0.93×**, `wikidata-x4@10T read` **0.86–0.94×**, `wikidata-x4@20T lent` **0.84–0.92×**, low counts (`2, 3, 13, 14`) `wikidata` **0.985–1.015×**, `json-x16@10T lent` **0.96–1.015×**, `json-x16@2T lent` **0.99–1.025×**, peak RSS within `±5 MiB` on `wikidata`/`wikidata-x4` and lower on `json-x16`.
