@@ -1,0 +1,98 @@
+{
+  "schema": 1,
+  "role": "KNOWN_DIAGNOSTIC",
+  "is_blind_test": false,
+  "physical_i9_reference": {
+    "source": "PR #4289 (MERGED LOSS record for PR #4271)",
+    "wikidata_x4_10t_lent_wall_ratio": 0.982,
+    "wikidata_x4_10t_lent_ci95": [
+      0.972,
+      0.993
+    ],
+    "wikidata_x4_10t_read_wall_ratio": 0.98,
+    "wikidata_x4_10t_read_ci95": [
+      0.956,
+      1.005
+    ],
+    "wikidata_x4_10t_cpu_drop_pct": -11.0,
+    "wikidata_x4_10t_wall_drop_pct": -1.8,
+    "json_x16_10t_lent_wall_ratio": 1.032,
+    "json_x16_10t_read_wall_ratio": 1.081,
+    "json_x16_note": "No json-x16 block counts checked into repo; excluded from numerical sim."
+  },
+  "v2_prior_false_positive": {
+    "verdict": "NOT_SUPPORTED (preserved untouched)",
+    "predicted_worker_cut_saving_pct": 9.9,
+    "failure_reason": "hash priced at 72 ms/GB without consumer L3 pressure caused false-positive wall win."
+  },
+  "v3_decoupled_diagnostic": {
+    "max_false_pos_threshold_pct": 4.0,
+    "passed": true,
+    "cells": {
+      "x4_inmem_lent_hash_10t_pin": {
+        "base_wall_ms": 159.736,
+        "cut11_wall_ms": 159.533,
+        "wall_ratio": 0.9987,
+        "wall_saving_pct": 0.13,
+        "cpu_ratio": 0.917,
+        "base_wait_window_ms": 509.879,
+        "cut11_wait_window_ms": 593.659
+      },
+      "x4_inmem_lent_hash_10t_unpin": {
+        "base_wall_ms": 159.736,
+        "cut11_wall_ms": 159.533,
+        "wall_ratio": 0.9987,
+        "wall_saving_pct": 0.13,
+        "cpu_ratio": 0.917
+      },
+      "x4_inmem_read_hash_10t_pin": {
+        "base_wall_ms": 202.866,
+        "cut11_wall_ms": 202.6,
+        "wall_ratio": 0.9987,
+        "wall_saving_pct": 0.13,
+        "cpu_ratio": 0.9211,
+        "base_wait_window_ms": 896.318,
+        "cut11_wait_window_ms": 978.19
+      },
+      "x4_inmem_read_hash_10t_unpin": {
+        "base_wall_ms": 202.866,
+        "cut11_wall_ms": 202.6,
+        "wall_ratio": 0.9987,
+        "wall_saving_pct": 0.13,
+        "cpu_ratio": 0.9211
+      },
+      "x4_inmem_lent_ends_10t_pin": {
+        "base_wall_ms": 99.227,
+        "cut11_wall_ms": 91.718,
+        "wall_ratio": 0.9243,
+        "wall_saving_pct": 7.57,
+        "cpu_ratio": 0.9123,
+        "base_wait_window_ms": 3.734,
+        "cut11_wait_window_ms": 10.037
+      },
+      "x4_inmem_lent_ends_10t_unpin": {
+        "base_wall_ms": 99.227,
+        "cut11_wall_ms": 91.718,
+        "wall_ratio": 0.9243,
+        "wall_saving_pct": 7.57,
+        "cpu_ratio": 0.9123
+      },
+      "x4_inmem_read_ends_10t_pin": {
+        "base_wall_ms": 101.309,
+        "cut11_wall_ms": 93.082,
+        "wall_ratio": 0.9188,
+        "wall_saving_pct": 8.12,
+        "cpu_ratio": 0.9122,
+        "base_wait_window_ms": 6.556,
+        "cut11_wait_window_ms": 10.016
+      },
+      "x4_inmem_read_ends_10t_unpin": {
+        "base_wall_ms": 101.309,
+        "cut11_wall_ms": 93.082,
+        "wall_ratio": 0.9188,
+        "wall_saving_pct": 8.12,
+        "cpu_ratio": 0.9122
+      }
+    }
+  }
+}

@@ -1,0 +1,47 @@
+=== v3 LFCO Evaluation Report — VERDICT: NOT_SUPPORTED ===
+Prior verdicts preserved untouched: v1=PARTIAL, v2=NOT_SUPPORTED
+
+--- Unweighted LFCO Family MAPE (%) ---
+  additive: 63.18%, occupancy_only: 37.58%, ws_traffic: 64.69%, decoupled_v3: 62.66%
+--- Unweighted LFCO Concurrency MAPE (%) ---
+  additive: 28.42%, occupancy_only: 19.54%, ws_traffic: 26.84%, decoupled_v3: 26.22%
+
+--- Per-Family LFCO MAPE (%) ---
+  F_wikidata_dec   (n=191): additive=11.45%  occupancy_only=12.87%  ws_traffic=12.99%  decoupled_v3=12.80%
+  F_prose          (n= 26): additive=45.54%  occupancy_only=36.33%  ws_traffic=50.13%  decoupled_v3=66.37%
+  F_high_entropy   (n= 20): additive=68.31%  occupancy_only=21.88%  ws_traffic=67.94%  decoupled_v3=55.54%
+  F_sparse         (n= 20): additive=94.77%  occupancy_only=76.57%  ws_traffic=115.29%  decoupled_v3=132.17%
+  F_high_expand    (n= 20): additive=95.82%  occupancy_only=40.27%  ws_traffic=77.08%  decoupled_v3=46.41%
+
+--- Per-Concurrency LFCO MAPE (%) ---
+  C_low        (n=169): additive=33.40%  occupancy_only=26.04%  ws_traffic=39.79%  decoupled_v3=39.90%
+  C_mid        (n= 60): additive=34.57%  occupancy_only=17.64%  ws_traffic=25.88%  decoupled_v3=20.69%
+  C_high_smt   (n= 48): additive=17.29%  occupancy_only=14.95%  ws_traffic=14.86%  decoupled_v3=18.08%
+
+--- Group Wall MAPE (%) ---
+  H1_text8             (n= 16): additive=36.95%  occupancy_only=53.33%  ws_traffic=65.43%  decoupled_v3=85.55%
+  H1_text8_1t          (n=  4): additive=11.08%  occupancy_only=89.51%  ws_traffic=98.15%  decoupled_v3=95.55%
+  H1_text8_ge2         (n= 12): additive=45.57%  occupancy_only=41.27%  ws_traffic=54.52%  decoupled_v3=82.22%
+  H2_sct_ge2           (n= 72): additive= 8.92%  occupancy_only=12.17%  ws_traffic= 7.54%  decoupled_v3= 8.00%
+  H2_cpm_ge2           (n= 36): additive=10.10%  occupancy_only=11.59%  ws_traffic= 6.62%  decoupled_v3= 8.63%
+  H3_diverse_inmem     (n= 90): additive=66.08%  occupancy_only=32.45%  ws_traffic=62.95%  decoupled_v3=57.77%
+  H3_non_wikidata      (n= 70): additive=82.44%  occupancy_only=40.94%  ws_traffic=78.04%  decoupled_v3=71.99%
+  H3_inmem_lent        (n= 45): additive=65.78%  occupancy_only=36.85%  ws_traffic=66.59%  decoupled_v3=60.21%
+  H3_inmem_read        (n= 45): additive=66.38%  occupancy_only=28.05%  ws_traffic=59.31%  decoupled_v3=55.33%
+  H4_history_v0543     (n= 48): additive=17.41%  occupancy_only=17.53%  ws_traffic=25.62%  decoupled_v3=23.52%
+  H4_stream            (n=  8): additive=16.00%  occupancy_only= 5.07%  ws_traffic= 5.67%  decoupled_v3=10.31%
+  H4_whole             (n=  8): additive=28.42%  occupancy_only=15.23%  ws_traffic=11.33%  decoupled_v3=12.37%
+  H4_inmem_lent        (n= 16): additive=12.82%  occupancy_only=19.08%  ws_traffic=29.16%  decoupled_v3=23.36%
+  H4_inmem_read        (n= 16): additive=17.20%  occupancy_only=23.35%  ws_traffic=39.20%  decoupled_v3=35.85%
+  H4_low_1_4t          (n= 18): additive=21.67%  occupancy_only=17.29%  ws_traffic=21.41%  decoupled_v3=15.53%
+  H4_mid_8_10t         (n= 12): additive=12.59%  occupancy_only=19.31%  ws_traffic=29.84%  decoupled_v3=28.28%
+  H4_high_smt_12_20t   (n= 18): additive=16.37%  occupancy_only=16.57%  ws_traffic=27.01%  decoupled_v3=28.34%
+
+--- v2 (NOT_SUPPORTED) vs v3 (LFCO) Comparison ---
+  H1_text8            : v2=40.63% -> v3=85.55% (delta=+44.92 pp)
+  H3_diverse_inmem    : v2=54.34% -> v3=57.77% (delta=+3.43 pp)
+  H4_history_v0543    : v2=17.68% -> v3=23.52% (delta=+5.84 pp)
+
+--- #4271/#4289 KNOWN DIAGNOSTIC (NOT blind test) ---
+  v2 false-positive saving: 9.9% | v3 x4 lent hash 10T pin: +0.13% wall (cpu ratio 0.917) | pass=True
+  Counterexamples logged: 214

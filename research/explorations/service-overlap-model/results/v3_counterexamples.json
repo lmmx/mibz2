@@ -1,0 +1,6640 @@
+{
+  "schema": 3,
+  "count": 214,
+  "items": [
+    {
+      "group": "H1_text8",
+      "label": "text8 one 1T",
+      "family": "F_prose",
+      "concurrency": "C_low",
+      "fold": "F_prose__C_low",
+      "actual_wall_ms": 318.686,
+      "actual_cpu_ms": 318.697,
+      "pred_wall_ms": {
+        "additive": 317.277,
+        "occupancy_only": 582.101,
+        "ws_traffic": 582.101,
+        "decoupled_v3": 582.101
+      },
+      "pred_cpu_ms": {
+        "additive": 317.277,
+        "occupancy_only": 582.101,
+        "ws_traffic": 582.101,
+        "decoupled_v3": 582.101
+      },
+      "pct_err": {
+        "additive": -0.44,
+        "occupancy_only": 82.66,
+        "ws_traffic": 82.66,
+        "decoupled_v3": 82.66
+      },
+      "engine": "one",
+      "workers": 1,
+      "copiers": 0,
+      "segmented_blocks": 128
+    },
+    {
+      "group": "H1_text8",
+      "label": "text8 stream 1T",
+      "family": "F_prose",
+      "concurrency": "C_low",
+      "fold": "F_prose__C_low",
+      "actual_wall_ms": 285.333,
+      "actual_cpu_ms": 346.397,
+      "pred_wall_ms": {
+        "additive": 330.177,
+        "occupancy_only": 531.372,
+        "ws_traffic": 581.471,
+        "decoupled_v3": 566.411
+      },
+      "pred_cpu_ms": {
+        "additive": 330.177,
+        "occupancy_only": 588.631,
+        "ws_traffic": 641.369,
+        "decoupled_v3": 625.15
+      },
+      "pct_err": {
+        "additive": 15.72,
+        "occupancy_only": 86.23,
+        "ws_traffic": 103.79,
+        "decoupled_v3": 98.51
+      },
+      "engine": "stream",
+      "workers": 1,
+      "copiers": 0,
+      "segmented_blocks": 128
+    },
+    {
+      "group": "H1_text8",
+      "label": "text8 stream 2T",
+      "family": "F_prose",
+      "concurrency": "C_low",
+      "fold": "F_prose__C_low",
+      "actual_wall_ms": 159.684,
+      "actual_cpu_ms": 380.126,
+      "pred_wall_ms": {
+        "additive": 124.595,
+        "occupancy_only": 281.369,
+        "ws_traffic": 321.013,
+        "decoupled_v3": 321.873
+      },
+      "pred_cpu_ms": {
+        "additive": 330.177,
+        "occupancy_only": 620.209,
+        "ws_traffic": 705.014,
+        "decoupled_v3": 707.421
+      },
+      "pct_err": {
+        "additive": -21.97,
+        "occupancy_only": 76.2,
+        "ws_traffic": 101.03,
+        "decoupled_v3": 101.57
+      },
+      "engine": "stream",
+      "workers": 2,
+      "copiers": 0,
+      "segmented_blocks": 128
+    },
+    {
+      "group": "H1_text8",
+      "label": "text8 stream 4T",
+      "family": "F_prose",
+      "concurrency": "C_low",
+      "fold": "F_prose__C_low",
+      "actual_wall_ms": 103.599,
+      "actual_cpu_ms": 463.547,
+      "pred_wall_ms": {
+        "additive": 71.006,
+        "occupancy_only": 157.093,
+        "ws_traffic": 195.481,
+        "decoupled_v3": 220.852
+      },
+      "pred_cpu_ms": {
+        "additive": 330.177,
+        "occupancy_only": 682.968,
+        "ws_traffic": 847.338,
+        "decoupled_v3": 962.188
+      },
+      "pct_err": {
+        "additive": -31.46,
+        "occupancy_only": 51.64,
+        "ws_traffic": 88.69,
+        "decoupled_v3": 113.18
+      },
+      "engine": "stream",
+      "workers": 4,
+      "copiers": 0,
+      "segmented_blocks": 128
+    },
+    {
+      "group": "H1_text8",
+      "label": "text8 stream 10T",
+      "family": "F_prose",
+      "concurrency": "C_mid",
+      "fold": "F_prose__C_mid",
+      "actual_wall_ms": 107.0,
+      "actual_cpu_ms": 674.736,
+      "pred_wall_ms": {
+        "additive": 53.824,
+        "occupancy_only": 143.419,
+        "ws_traffic": 177.352,
+        "decoupled_v3": 225.266
+      },
+      "pred_cpu_ms": {
+        "additive": 330.177,
+        "occupancy_only": 897.154,
+        "ws_traffic": 1102.641,
+        "decoupled_v3": 1424.062
+      },
+      "pct_err": {
+        "additive": -49.7,
+        "occupancy_only": 34.04,
+        "ws_traffic": 65.75,
+        "decoupled_v3": 110.53
+      },
+      "engine": "stream",
+      "workers": 6,
+      "copiers": 0,
+      "segmented_blocks": 128
+    },
+    {
+      "group": "H1_text8",
+      "label": "text8 stream 20T",
+      "family": "F_prose",
+      "concurrency": "C_high_smt",
+      "fold": "F_prose__C_high_smt",
+      "actual_wall_ms": 133.495,
+      "actual_cpu_ms": 1089.248,
+      "pred_wall_ms": {
+        "additive": 53.824,
+        "occupancy_only": 116.897,
+        "ws_traffic": 133.68,
+        "decoupled_v3": 211.1
+      },
+      "pred_cpu_ms": {
+        "additive": 330.177,
+        "occupancy_only": 968.187,
+        "ws_traffic": 1099.185,
+        "decoupled_v3": 1773.353
+      },
+      "pct_err": {
+        "additive": -59.68,
+        "occupancy_only": -12.43,
+        "ws_traffic": 0.14,
+        "decoupled_v3": 58.13
+      },
+      "engine": "stream",
+      "workers": 8,
+      "copiers": 0,
+      "segmented_blocks": 128
+    },
+    {
+      "group": "H1_text8",
+      "label": "text8 memory 1T",
+      "family": "F_prose",
+      "concurrency": "C_low",
+      "fold": "F_prose__C_low",
+      "actual_wall_ms": 283.517,
+      "actual_cpu_ms": 345.228,
+      "pred_wall_ms": {
+        "additive": 330.177,
+        "occupancy_only": 593.465,
+        "ws_traffic": 593.465,
+        "decoupled_v3": 593.465
+      },
+      "pred_cpu_ms": {
+        "additive": 330.177,
+        "occupancy_only": 593.465,
+        "ws_traffic": 593.465,
+        "decoupled_v3": 593.465
+      },
+      "pct_err": {
+        "additive": 16.46,
+        "occupancy_only": 109.32,
+        "ws_traffic": 109.32,
+        "decoupled_v3": 109.32
+      },
+      "engine": "pool_1t",
+      "workers": 1,
+      "copiers": 0,
+      "segmented_blocks": 128
+    },
+    {
+      "group": "H1_text8",
+      "label": "text8 memory 2T",
+      "family": "F_prose",
+      "concurrency": "C_low",
+      "fold": "F_prose__C_low",
+      "actual_wall_ms": 137.007,
+      "actual_cpu_ms": 404.045,
+      "pred_wall_ms": {
+        "additive": 124.586,
+        "occupancy_only": 219.089,
+        "ws_traffic": 245.883,
+        "decoupled_v3": 284.102
+      },
+      "pred_cpu_ms": {
+        "additive": 373.758,
+        "occupancy_only": 650.562,
+        "ws_traffic": 729.763,
+        "decoupled_v3": 845.169
+      },
+      "pct_err": {
+        "additive": -9.07,
+        "occupancy_only": 59.91,
+        "ws_traffic": 79.47,
+        "decoupled_v3": 107.36
+      },
+      "engine": "pool",
+      "workers": 2,
+      "copiers": 0,
+      "segmented_blocks": 128
+    },
+    {
+      "group": "H1_text8",
+      "label": "text8 memory 4T",
+      "family": "F_prose",
+      "concurrency": "C_low",
+      "fold": "F_prose__C_low",
+      "actual_wall_ms": 104.354,
+      "actual_cpu_ms": 464.01,
+      "pred_wall_ms": {
+        "additive": 71.006,
+        "occupancy_only": 171.946,
+        "ws_traffic": 204.007,
+        "decoupled_v3": 247.046
+      },
+      "pred_cpu_ms": {
+        "additive": 330.177,
+        "occupancy_only": 679.007,
+        "ws_traffic": 804.556,
+        "decoupled_v3": 977.477
+      },
+      "pct_err": {
+        "additive": -31.96,
+        "occupancy_only": 64.77,
+        "ws_traffic": 95.49,
+        "decoupled_v3": 136.74
+      },
+      "engine": "pool",
+      "workers": 3,
+      "copiers": 0,
+      "segmented_blocks": 128
+    },
+    {
+      "group": "H1_text8",
+      "label": "text8 memory 10T",
+      "family": "F_prose",
+      "concurrency": "C_mid",
+      "fold": "F_prose__C_mid",
+      "actual_wall_ms": 149.402,
+      "actual_cpu_ms": 1424.4,
+      "pred_wall_ms": {
+        "additive": 39.998,
+        "occupancy_only": 106.566,
+        "ws_traffic": 142.85,
+        "decoupled_v3": 186.655
+      },
+      "pred_cpu_ms": {
+        "additive": 373.758,
+        "occupancy_only": 1025.739,
+        "ws_traffic": 1370.015,
+        "decoupled_v3": 1813.622
+      },
+      "pct_err": {
+        "additive": -73.23,
+        "occupancy_only": -28.67,
+        "ws_traffic": -4.39,
+        "decoupled_v3": 24.94
+      },
+      "engine": "pool",
+      "workers": 9,
+      "copiers": 0,
+      "segmented_blocks": 128
+    },
+    {
+      "group": "H1_text8",
+      "label": "text8 memory 20T",
+      "family": "F_prose",
+      "concurrency": "C_high_smt",
+      "fold": "F_prose__C_high_smt",
+      "actual_wall_ms": 149.319,
+      "actual_cpu_ms": 1419.835,
+      "pred_wall_ms": {
+        "additive": 39.998,
+        "occupancy_only": 106.233,
+        "ws_traffic": 142.398,
+        "decoupled_v3": 186.074
+      },
+      "pred_cpu_ms": {
+        "additive": 373.758,
+        "occupancy_only": 1022.552,
+        "ws_traffic": 1365.75,
+        "decoupled_v3": 1807.972
+      },
+      "pct_err": {
+        "additive": -73.21,
+        "occupancy_only": -28.86,
+        "ws_traffic": -4.64,
+        "decoupled_v3": 24.61
+      },
+      "engine": "pool",
+      "workers": 9,
+      "copiers": 0,
+      "segmented_blocks": 128
+    },
+    {
+      "group": "H1_text8",
+      "label": "text8 whole 1T",
+      "family": "F_prose",
+      "concurrency": "C_low",
+      "fold": "F_prose__C_low",
+      "actual_wall_ms": 295.613,
+      "actual_cpu_ms": 397.674,
+      "pred_wall_ms": {
+        "additive": 330.177,
+        "occupancy_only": 531.597,
+        "ws_traffic": 581.82,
+        "decoupled_v3": 566.752
+      },
+      "pred_cpu_ms": {
+        "additive": 330.177,
+        "occupancy_only": 656.633,
+        "ws_traffic": 712.76,
+        "decoupled_v3": 696.542
+      },
+      "pct_err": {
+        "additive": 11.69,
+        "occupancy_only": 79.83,
+        "ws_traffic": 96.82,
+        "decoupled_v3": 91.72
+      },
+      "engine": "stream",
+      "workers": 1,
+      "copiers": 4,
+      "segmented_blocks": 128
+    },
+    {
+      "group": "H1_text8",
+      "label": "text8 whole 2T",
+      "family": "F_prose",
+      "concurrency": "C_low",
+      "fold": "F_prose__C_low",
+      "actual_wall_ms": 163.337,
+      "actual_cpu_ms": 425.261,
+      "pred_wall_ms": {
+        "additive": 124.595,
+        "occupancy_only": 281.649,
+        "ws_traffic": 321.472,
+        "decoupled_v3": 322.34
+      },
+      "pred_cpu_ms": {
+        "additive": 330.177,
+        "occupancy_only": 688.211,
+        "ws_traffic": 777.216,
+        "decoupled_v3": 779.641
+      },
+      "pct_err": {
+        "additive": -23.72,
+        "occupancy_only": 72.43,
+        "ws_traffic": 96.82,
+        "decoupled_v3": 97.35
+      },
+      "engine": "stream",
+      "workers": 2,
+      "copiers": 4,
+      "segmented_blocks": 128
+    },
+    {
+      "group": "H1_text8",
+      "label": "text8 whole 4T",
+      "family": "F_prose",
+      "concurrency": "C_low",
+      "fold": "F_prose__C_low",
+      "actual_wall_ms": 109.369,
+      "actual_cpu_ms": 523.67,
+      "pred_wall_ms": {
+        "additive": 71.006,
+        "occupancy_only": 157.373,
+        "ws_traffic": 196.266,
+        "decoupled_v3": 221.754
+      },
+      "pred_cpu_ms": {
+        "additive": 330.177,
+        "occupancy_only": 750.97,
+        "ws_traffic": 921.371,
+        "decoupled_v3": 1036.712
+      },
+      "pct_err": {
+        "additive": -35.08,
+        "occupancy_only": 43.89,
+        "ws_traffic": 79.45,
+        "decoupled_v3": 102.76
+      },
+      "engine": "stream",
+      "workers": 4,
+      "copiers": 4,
+      "segmented_blocks": 128
+    },
+    {
+      "group": "H1_text8",
+      "label": "text8 whole 10T",
+      "family": "F_prose",
+      "concurrency": "C_mid",
+      "fold": "F_prose__C_mid",
+      "actual_wall_ms": 118.821,
+      "actual_cpu_ms": 905.722,
+      "pred_wall_ms": {
+        "additive": 37.014,
+        "occupancy_only": 103.975,
+        "ws_traffic": 139.363,
+        "decoupled_v3": 181.51
+      },
+      "pred_cpu_ms": {
+        "additive": 356.981,
+        "occupancy_only": 994.77,
+        "ws_traffic": 1329.549,
+        "decoupled_v3": 1758.138
+      },
+      "pct_err": {
+        "additive": -68.85,
+        "occupancy_only": -12.49,
+        "ws_traffic": 17.29,
+        "decoupled_v3": 52.76
+      },
+      "engine": "direct",
+      "workers": 10,
+      "copiers": 0,
+      "segmented_blocks": 128
+    },
+    {
+      "group": "H1_text8",
+      "label": "text8 whole 20T",
+      "family": "F_prose",
+      "concurrency": "C_high_smt",
+      "fold": "F_prose__C_high_smt",
+      "actual_wall_ms": 119.265,
+      "actual_cpu_ms": 911.588,
+      "pred_wall_ms": {
+        "additive": 37.014,
+        "occupancy_only": 107.429,
+        "ws_traffic": 144.406,
+        "decoupled_v3": 186.933
+      },
+      "pred_cpu_ms": {
+        "additive": 356.981,
+        "occupancy_only": 1022.433,
+        "ws_traffic": 1367.128,
+        "decoupled_v3": 1804.976
+      },
+      "pct_err": {
+        "additive": -68.97,
+        "occupancy_only": -9.92,
+        "ws_traffic": 21.08,
+        "decoupled_v3": 56.74
+      },
+      "engine": "direct",
+      "workers": 10,
+      "copiers": 0,
+      "segmented_blocks": 128
+    },
+    {
+      "group": "H2_sct_ge2",
+      "label": "c00 stream 2T (sct)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 223.589,
+      "actual_cpu_ms": 545.385,
+      "pred_wall_ms": {
+        "additive": 200.241,
+        "occupancy_only": 243.792,
+        "ws_traffic": 233.282,
+        "decoupled_v3": 238.404
+      },
+      "pred_cpu_ms": {
+        "additive": 530.638,
+        "occupancy_only": 583.745,
+        "ws_traffic": 556.129,
+        "decoupled_v3": 565.547
+      },
+      "pct_err": {
+        "additive": -10.44,
+        "occupancy_only": 9.04,
+        "ws_traffic": 4.34,
+        "decoupled_v3": 6.63
+      },
+      "engine": "stream",
+      "workers": 2,
+      "copiers": 0,
+      "segmented_blocks": 94
+    },
+    {
+      "group": "H2_sct_ge2",
+      "label": "c00 stream 4T (sct)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 121.757,
+      "actual_cpu_ms": 574.765,
+      "pred_wall_ms": {
+        "additive": 114.116,
+        "occupancy_only": 138.189,
+        "ws_traffic": 122.89,
+        "decoupled_v3": 134.561
+      },
+      "pred_cpu_ms": {
+        "additive": 530.638,
+        "occupancy_only": 644.814,
+        "ws_traffic": 571.327,
+        "decoupled_v3": 605.967
+      },
+      "pct_err": {
+        "additive": -6.28,
+        "occupancy_only": 13.5,
+        "ws_traffic": 0.93,
+        "decoupled_v3": 10.52
+      },
+      "engine": "stream",
+      "workers": 4,
+      "copiers": 0,
+      "segmented_blocks": 94
+    },
+    {
+      "group": "H2_sct_ge2",
+      "label": "c00 stream 10T (sct)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_mid",
+      "fold": "F_wikidata_dec__C_mid",
+      "actual_wall_ms": 98.811,
+      "actual_cpu_ms": 618.077,
+      "pred_wall_ms": {
+        "additive": 86.502,
+        "occupancy_only": 114.926,
+        "ws_traffic": 98.424,
+        "decoupled_v3": 121.378
+      },
+      "pred_cpu_ms": {
+        "additive": 530.638,
+        "occupancy_only": 699.498,
+        "ws_traffic": 594.991,
+        "decoupled_v3": 663.317
+      },
+      "pct_err": {
+        "additive": -12.46,
+        "occupancy_only": 16.31,
+        "ws_traffic": -0.39,
+        "decoupled_v3": 22.84
+      },
+      "engine": "stream",
+      "workers": 6,
+      "copiers": 0,
+      "segmented_blocks": 94
+    },
+    {
+      "group": "H2_sct_ge2",
+      "label": "c00 stream 20T (sct)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_high_smt",
+      "fold": "F_wikidata_dec__C_high_smt",
+      "actual_wall_ms": 100.059,
+      "actual_cpu_ms": 678.073,
+      "pred_wall_ms": {
+        "additive": 86.502,
+        "occupancy_only": 112.377,
+        "ws_traffic": 95.506,
+        "decoupled_v3": 121.402
+      },
+      "pred_cpu_ms": {
+        "additive": 530.638,
+        "occupancy_only": 708.799,
+        "ws_traffic": 594.991,
+        "decoupled_v3": 675.722
+      },
+      "pct_err": {
+        "additive": -13.55,
+        "occupancy_only": 12.31,
+        "ws_traffic": -4.55,
+        "decoupled_v3": 21.33
+      },
+      "engine": "stream",
+      "workers": 8,
+      "copiers": 0,
+      "segmented_blocks": 94
+    },
+    {
+      "group": "H2_sct_ge2",
+      "label": "c00 memory 2T (sct)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 183.612,
+      "actual_cpu_ms": 545.787,
+      "pred_wall_ms": {
+        "additive": 200.891,
+        "occupancy_only": 194.119,
+        "ws_traffic": 182.717,
+        "decoupled_v3": 194.561
+      },
+      "pred_cpu_ms": {
+        "additive": 602.673,
+        "occupancy_only": 572.511,
+        "ws_traffic": 537.401,
+        "decoupled_v3": 563.697
+      },
+      "pct_err": {
+        "additive": 9.41,
+        "occupancy_only": 5.72,
+        "ws_traffic": -0.49,
+        "decoupled_v3": 5.96
+      },
+      "engine": "pool",
+      "workers": 2,
+      "copiers": 0,
+      "segmented_blocks": 94
+    },
+    {
+      "group": "H2_sct_ge2",
+      "label": "c00 memory 4T (sct)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 121.749,
+      "actual_cpu_ms": 574.357,
+      "pred_wall_ms": {
+        "additive": 114.116,
+        "occupancy_only": 166.212,
+        "ws_traffic": 150.65,
+        "decoupled_v3": 162.317
+      },
+      "pred_cpu_ms": {
+        "additive": 530.638,
+        "occupancy_only": 653.838,
+        "ws_traffic": 595.984,
+        "decoupled_v3": 636.01
+      },
+      "pct_err": {
+        "additive": -6.27,
+        "occupancy_only": 36.52,
+        "ws_traffic": 23.74,
+        "decoupled_v3": 33.32
+      },
+      "engine": "pool",
+      "workers": 3,
+      "copiers": 0,
+      "segmented_blocks": 94
+    },
+    {
+      "group": "H2_sct_ge2",
+      "label": "c00 memory 10T (sct)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_mid",
+      "fold": "F_wikidata_dec__C_mid",
+      "actual_wall_ms": 89.144,
+      "actual_cpu_ms": 830.099,
+      "pred_wall_ms": {
+        "additive": 64.495,
+        "occupancy_only": 88.824,
+        "ws_traffic": 73.176,
+        "decoupled_v3": 99.143
+      },
+      "pred_cpu_ms": {
+        "additive": 602.673,
+        "occupancy_only": 824.025,
+        "ws_traffic": 678.47,
+        "decoupled_v3": 797.603
+      },
+      "pct_err": {
+        "additive": -27.65,
+        "occupancy_only": -0.36,
+        "ws_traffic": -17.91,
+        "decoupled_v3": 11.22
+      },
+      "engine": "pool",
+      "workers": 9,
+      "copiers": 0,
+      "segmented_blocks": 94
+    },
+    {
+      "group": "H2_sct_ge2",
+      "label": "c00 memory 20T (sct)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_high_smt",
+      "fold": "F_wikidata_dec__C_high_smt",
+      "actual_wall_ms": 88.284,
+      "actual_cpu_ms": 826.221,
+      "pred_wall_ms": {
+        "additive": 64.495,
+        "occupancy_only": 88.824,
+        "ws_traffic": 73.176,
+        "decoupled_v3": 99.143
+      },
+      "pred_cpu_ms": {
+        "additive": 602.673,
+        "occupancy_only": 824.025,
+        "ws_traffic": 678.47,
+        "decoupled_v3": 797.603
+      },
+      "pct_err": {
+        "additive": -26.95,
+        "occupancy_only": 0.61,
+        "ws_traffic": -17.11,
+        "decoupled_v3": 12.3
+      },
+      "engine": "pool",
+      "workers": 9,
+      "copiers": 0,
+      "segmented_blocks": 94
+    },
+    {
+      "group": "H2_sct_ge2",
+      "label": "c00 whole 2T (sct)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 227.505,
+      "actual_cpu_ms": 650.563,
+      "pred_wall_ms": {
+        "additive": 200.241,
+        "occupancy_only": 244.091,
+        "ws_traffic": 233.661,
+        "decoupled_v3": 238.776
+      },
+      "pred_cpu_ms": {
+        "additive": 530.638,
+        "occupancy_only": 697.68,
+        "ws_traffic": 675.554,
+        "decoupled_v3": 685.401
+      },
+      "pct_err": {
+        "additive": -11.98,
+        "occupancy_only": 7.29,
+        "ws_traffic": 2.71,
+        "decoupled_v3": 4.95
+      },
+      "engine": "stream",
+      "workers": 2,
+      "copiers": 4,
+      "segmented_blocks": 94
+    },
+    {
+      "group": "H2_sct_ge2",
+      "label": "c00 whole 10T (sct)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_mid",
+      "fold": "F_wikidata_dec__C_mid",
+      "actual_wall_ms": 83.846,
+      "actual_cpu_ms": 776.008,
+      "pred_wall_ms": {
+        "additive": 60.308,
+        "occupancy_only": 91.07,
+        "ws_traffic": 75.285,
+        "decoupled_v3": 96.238
+      },
+      "pred_cpu_ms": {
+        "additive": 581.643,
+        "occupancy_only": 857.069,
+        "ws_traffic": 698.134,
+        "decoupled_v3": 823.899
+      },
+      "pct_err": {
+        "additive": -28.07,
+        "occupancy_only": 8.61,
+        "ws_traffic": -10.21,
+        "decoupled_v3": 14.78
+      },
+      "engine": "direct",
+      "workers": 10,
+      "copiers": 0,
+      "segmented_blocks": 94
+    },
+    {
+      "group": "H2_sct_ge2",
+      "label": "c00 whole 20T (sct)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_high_smt",
+      "fold": "F_wikidata_dec__C_high_smt",
+      "actual_wall_ms": 84.275,
+      "actual_cpu_ms": 777.642,
+      "pred_wall_ms": {
+        "additive": 60.308,
+        "occupancy_only": 91.07,
+        "ws_traffic": 75.285,
+        "decoupled_v3": 96.238
+      },
+      "pred_cpu_ms": {
+        "additive": 581.643,
+        "occupancy_only": 857.069,
+        "ws_traffic": 698.134,
+        "decoupled_v3": 823.899
+      },
+      "pct_err": {
+        "additive": -28.44,
+        "occupancy_only": 8.06,
+        "ws_traffic": -10.67,
+        "decoupled_v3": 14.2
+      },
+      "engine": "direct",
+      "workers": 10,
+      "copiers": 0,
+      "segmented_blocks": 94
+    },
+    {
+      "group": "H2_sct_ge2",
+      "label": "c01 stream 4T (sct)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 111.886,
+      "actual_cpu_ms": 534.474,
+      "pred_wall_ms": {
+        "additive": 113.379,
+        "occupancy_only": 120.992,
+        "ws_traffic": 106.453,
+        "decoupled_v3": 105.651
+      },
+      "pred_cpu_ms": {
+        "additive": 527.214,
+        "occupancy_only": 583.281,
+        "ws_traffic": 512.154,
+        "decoupled_v3": 508.473
+      },
+      "pct_err": {
+        "additive": 1.33,
+        "occupancy_only": 8.14,
+        "ws_traffic": -4.86,
+        "decoupled_v3": -5.57
+      },
+      "engine": "stream",
+      "workers": 4,
+      "copiers": 0,
+      "segmented_blocks": 0
+    },
+    {
+      "group": "H2_sct_ge2",
+      "label": "c01 memory 2T (sct)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 176.744,
+      "actual_cpu_ms": 524.479,
+      "pred_wall_ms": {
+        "additive": 199.74,
+        "occupancy_only": 171.534,
+        "ws_traffic": 160.868,
+        "decoupled_v3": 160.784
+      },
+      "pred_cpu_ms": {
+        "additive": 599.221,
+        "occupancy_only": 510.323,
+        "ws_traffic": 478.558,
+        "decoupled_v3": 478.527
+      },
+      "pct_err": {
+        "additive": 13.01,
+        "occupancy_only": -2.95,
+        "ws_traffic": -8.98,
+        "decoupled_v3": -9.03
+      },
+      "engine": "pool",
+      "workers": 2,
+      "copiers": 0,
+      "segmented_blocks": 0
+    },
+    {
+      "group": "H2_sct_ge2",
+      "label": "c01 memory 4T (sct)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 111.6,
+      "actual_cpu_ms": 533.702,
+      "pred_wall_ms": {
+        "additive": 113.379,
+        "occupancy_only": 149.806,
+        "ws_traffic": 136.333,
+        "decoupled_v3": 136.308
+      },
+      "pred_cpu_ms": {
+        "additive": 527.214,
+        "occupancy_only": 592.63,
+        "ws_traffic": 539.017,
+        "decoupled_v3": 538.659
+      },
+      "pct_err": {
+        "additive": 1.59,
+        "occupancy_only": 34.23,
+        "ws_traffic": 22.16,
+        "decoupled_v3": 22.14
+      },
+      "engine": "pool",
+      "workers": 3,
+      "copiers": 0,
+      "segmented_blocks": 0
+    },
+    {
+      "group": "H2_sct_ge2",
+      "label": "c01 memory 10T (sct)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_mid",
+      "fold": "F_wikidata_dec__C_mid",
+      "actual_wall_ms": 68.801,
+      "actual_cpu_ms": 648.726,
+      "pred_wall_ms": {
+        "additive": 64.125,
+        "occupancy_only": 76.087,
+        "ws_traffic": 61.793,
+        "decoupled_v3": 62.075
+      },
+      "pred_cpu_ms": {
+        "additive": 599.221,
+        "occupancy_only": 735.48,
+        "ws_traffic": 595.253,
+        "decoupled_v3": 598.272
+      },
+      "pct_err": {
+        "additive": -6.8,
+        "occupancy_only": 10.59,
+        "ws_traffic": -10.19,
+        "decoupled_v3": -9.78
+      },
+      "engine": "pool",
+      "workers": 9,
+      "copiers": 0,
+      "segmented_blocks": 0
+    },
+    {
+      "group": "H2_sct_ge2",
+      "label": "c01 memory 20T (sct)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_high_smt",
+      "fold": "F_wikidata_dec__C_high_smt",
+      "actual_wall_ms": 68.89,
+      "actual_cpu_ms": 651.987,
+      "pred_wall_ms": {
+        "additive": 64.125,
+        "occupancy_only": 76.087,
+        "ws_traffic": 61.793,
+        "decoupled_v3": 62.075
+      },
+      "pred_cpu_ms": {
+        "additive": 599.221,
+        "occupancy_only": 735.48,
+        "ws_traffic": 595.253,
+        "decoupled_v3": 598.272
+      },
+      "pct_err": {
+        "additive": -6.92,
+        "occupancy_only": 10.45,
+        "ws_traffic": -10.3,
+        "decoupled_v3": -9.89
+      },
+      "engine": "pool",
+      "workers": 9,
+      "copiers": 0,
+      "segmented_blocks": 0
+    },
+    {
+      "group": "H2_sct_ge2",
+      "label": "c01 whole 2T (sct)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 213.24,
+      "actual_cpu_ms": 622.641,
+      "pred_wall_ms": {
+        "additive": 198.948,
+        "occupancy_only": 215.589,
+        "ws_traffic": 205.608,
+        "decoupled_v3": 204.256
+      },
+      "pred_cpu_ms": {
+        "additive": 527.214,
+        "occupancy_only": 648.16,
+        "ws_traffic": 626.27,
+        "decoupled_v3": 623.313
+      },
+      "pct_err": {
+        "additive": -6.7,
+        "occupancy_only": 1.1,
+        "ws_traffic": -3.58,
+        "decoupled_v3": -4.21
+      },
+      "engine": "stream",
+      "workers": 2,
+      "copiers": 4,
+      "segmented_blocks": 0
+    },
+    {
+      "group": "H2_sct_ge2",
+      "label": "c01 whole 4T (sct)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 113.3,
+      "actual_cpu_ms": 646.973,
+      "pred_wall_ms": {
+        "additive": 113.379,
+        "occupancy_only": 121.249,
+        "ws_traffic": 106.797,
+        "decoupled_v3": 105.988
+      },
+      "pred_cpu_ms": {
+        "additive": 527.214,
+        "occupancy_only": 704.754,
+        "ws_traffic": 639.21,
+        "decoupled_v3": 635.518
+      },
+      "pct_err": {
+        "additive": 0.07,
+        "occupancy_only": 7.02,
+        "ws_traffic": -5.74,
+        "decoupled_v3": -6.45
+      },
+      "engine": "stream",
+      "workers": 4,
+      "copiers": 4,
+      "segmented_blocks": 0
+    },
+    {
+      "group": "H2_sct_ge2",
+      "label": "c01 whole 10T (sct)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_mid",
+      "fold": "F_wikidata_dec__C_mid",
+      "actual_wall_ms": 61.862,
+      "actual_cpu_ms": 586.004,
+      "pred_wall_ms": {
+        "additive": 60.279,
+        "occupancy_only": 80.385,
+        "ws_traffic": 64.795,
+        "decoupled_v3": 65.539
+      },
+      "pred_cpu_ms": {
+        "additive": 581.367,
+        "occupancy_only": 774.835,
+        "ws_traffic": 618.522,
+        "decoupled_v3": 626.99
+      },
+      "pct_err": {
+        "additive": -2.56,
+        "occupancy_only": 29.94,
+        "ws_traffic": 4.74,
+        "decoupled_v3": 5.94
+      },
+      "engine": "direct",
+      "workers": 10,
+      "copiers": 0,
+      "segmented_blocks": 0
+    },
+    {
+      "group": "H2_sct_ge2",
+      "label": "c01 whole 20T (sct)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_high_smt",
+      "fold": "F_wikidata_dec__C_high_smt",
+      "actual_wall_ms": 61.929,
+      "actual_cpu_ms": 587.441,
+      "pred_wall_ms": {
+        "additive": 60.279,
+        "occupancy_only": 80.385,
+        "ws_traffic": 64.795,
+        "decoupled_v3": 65.539
+      },
+      "pred_cpu_ms": {
+        "additive": 581.367,
+        "occupancy_only": 774.835,
+        "ws_traffic": 618.522,
+        "decoupled_v3": 626.99
+      },
+      "pct_err": {
+        "additive": -2.66,
+        "occupancy_only": 29.8,
+        "ws_traffic": 4.63,
+        "decoupled_v3": 5.83
+      },
+      "engine": "direct",
+      "workers": 10,
+      "copiers": 0,
+      "segmented_blocks": 0
+    },
+    {
+      "group": "H2_sct_ge2",
+      "label": "c02 stream 10T (sct)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_mid",
+      "fold": "F_wikidata_dec__C_mid",
+      "actual_wall_ms": 97.567,
+      "actual_cpu_ms": 580.727,
+      "pred_wall_ms": {
+        "additive": 86.016,
+        "occupancy_only": 111.559,
+        "ws_traffic": 107.172,
+        "decoupled_v3": 108.542
+      },
+      "pred_cpu_ms": {
+        "additive": 527.655,
+        "occupancy_only": 657.267,
+        "ws_traffic": 628.088,
+        "decoupled_v3": 600.658
+      },
+      "pct_err": {
+        "additive": -11.84,
+        "occupancy_only": 14.34,
+        "ws_traffic": 9.84,
+        "decoupled_v3": 11.25
+      },
+      "engine": "stream",
+      "workers": 6,
+      "copiers": 0,
+      "segmented_blocks": 153
+    },
+    {
+      "group": "H2_sct_ge2",
+      "label": "c02 stream 20T (sct)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_high_smt",
+      "fold": "F_wikidata_dec__C_high_smt",
+      "actual_wall_ms": 97.569,
+      "actual_cpu_ms": 614.006,
+      "pred_wall_ms": {
+        "additive": 86.016,
+        "occupancy_only": 109.976,
+        "ws_traffic": 105.102,
+        "decoupled_v3": 108.656
+      },
+      "pred_cpu_ms": {
+        "additive": 527.655,
+        "occupancy_only": 662.239,
+        "ws_traffic": 628.088,
+        "decoupled_v3": 605.798
+      },
+      "pct_err": {
+        "additive": -11.84,
+        "occupancy_only": 12.72,
+        "ws_traffic": 7.72,
+        "decoupled_v3": 11.36
+      },
+      "engine": "stream",
+      "workers": 8,
+      "copiers": 0,
+      "segmented_blocks": 153
+    },
+    {
+      "group": "H2_sct_ge2",
+      "label": "c02 memory 4T (sct)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 117.45,
+      "actual_cpu_ms": 554.656,
+      "pred_wall_ms": {
+        "additive": 113.474,
+        "occupancy_only": 158.501,
+        "ws_traffic": 153.297,
+        "decoupled_v3": 154.008
+      },
+      "pred_cpu_ms": {
+        "additive": 527.655,
+        "occupancy_only": 626.577,
+        "ws_traffic": 605.334,
+        "decoupled_v3": 593.56
+      },
+      "pct_err": {
+        "additive": -3.39,
+        "occupancy_only": 34.95,
+        "ws_traffic": 30.52,
+        "decoupled_v3": 31.13
+      },
+      "engine": "pool",
+      "workers": 3,
+      "copiers": 0,
+      "segmented_blocks": 153
+    },
+    {
+      "group": "H2_sct_ge2",
+      "label": "c02 memory 10T (sct)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_mid",
+      "fold": "F_wikidata_dec__C_mid",
+      "actual_wall_ms": 80.367,
+      "actual_cpu_ms": 753.567,
+      "pred_wall_ms": {
+        "additive": 64.13,
+        "occupancy_only": 84.85,
+        "ws_traffic": 93.781,
+        "decoupled_v3": 88.041
+      },
+      "pred_cpu_ms": {
+        "additive": 599.269,
+        "occupancy_only": 782.921,
+        "ws_traffic": 854.954,
+        "decoupled_v3": 711.139
+      },
+      "pct_err": {
+        "additive": -20.2,
+        "occupancy_only": 5.58,
+        "ws_traffic": 16.69,
+        "decoupled_v3": 9.55
+      },
+      "engine": "pool",
+      "workers": 9,
+      "copiers": 0,
+      "segmented_blocks": 153
+    },
+    {
+      "group": "H2_sct_ge2",
+      "label": "c02 memory 20T (sct)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_high_smt",
+      "fold": "F_wikidata_dec__C_high_smt",
+      "actual_wall_ms": 80.129,
+      "actual_cpu_ms": 752.922,
+      "pred_wall_ms": {
+        "additive": 64.13,
+        "occupancy_only": 84.85,
+        "ws_traffic": 93.781,
+        "decoupled_v3": 88.041
+      },
+      "pred_cpu_ms": {
+        "additive": 599.269,
+        "occupancy_only": 782.921,
+        "ws_traffic": 854.954,
+        "decoupled_v3": 711.139
+      },
+      "pct_err": {
+        "additive": -19.97,
+        "occupancy_only": 5.89,
+        "ws_traffic": 17.04,
+        "decoupled_v3": 9.87
+      },
+      "engine": "pool",
+      "workers": 9,
+      "copiers": 0,
+      "segmented_blocks": 153
+    },
+    {
+      "group": "H2_sct_ge2",
+      "label": "c02 whole 10T (sct)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_mid",
+      "fold": "F_wikidata_dec__C_mid",
+      "actual_wall_ms": 75.636,
+      "actual_cpu_ms": 699.106,
+      "pred_wall_ms": {
+        "additive": 59.956,
+        "occupancy_only": 86.508,
+        "ws_traffic": 97.788,
+        "decoupled_v3": 84.437
+      },
+      "pred_cpu_ms": {
+        "additive": 578.249,
+        "occupancy_only": 816.121,
+        "ws_traffic": 915.944,
+        "decoupled_v3": 740.731
+      },
+      "pct_err": {
+        "additive": -20.73,
+        "occupancy_only": 14.37,
+        "ws_traffic": 29.29,
+        "decoupled_v3": 11.64
+      },
+      "engine": "direct",
+      "workers": 10,
+      "copiers": 0,
+      "segmented_blocks": 153
+    },
+    {
+      "group": "H2_sct_ge2",
+      "label": "c02 whole 20T (sct)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_high_smt",
+      "fold": "F_wikidata_dec__C_high_smt",
+      "actual_wall_ms": 75.902,
+      "actual_cpu_ms": 701.43,
+      "pred_wall_ms": {
+        "additive": 59.956,
+        "occupancy_only": 86.508,
+        "ws_traffic": 97.788,
+        "decoupled_v3": 84.437
+      },
+      "pred_cpu_ms": {
+        "additive": 578.249,
+        "occupancy_only": 816.121,
+        "ws_traffic": 915.944,
+        "decoupled_v3": 740.731
+      },
+      "pct_err": {
+        "additive": -21.01,
+        "occupancy_only": 13.97,
+        "ws_traffic": 28.83,
+        "decoupled_v3": 11.24
+      },
+      "engine": "direct",
+      "workers": 10,
+      "copiers": 0,
+      "segmented_blocks": 153
+    },
+    {
+      "group": "H2_sct_ge2",
+      "label": "c03 stream 4T (sct)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 114.104,
+      "actual_cpu_ms": 543.765,
+      "pred_wall_ms": {
+        "additive": 114.448,
+        "occupancy_only": 124.054,
+        "ws_traffic": 109.567,
+        "decoupled_v3": 110.356
+      },
+      "pred_cpu_ms": {
+        "additive": 532.182,
+        "occupancy_only": 594.958,
+        "ws_traffic": 524.252,
+        "decoupled_v3": 525.591
+      },
+      "pct_err": {
+        "additive": 0.3,
+        "occupancy_only": 8.72,
+        "ws_traffic": -3.98,
+        "decoupled_v3": -3.28
+      },
+      "engine": "stream",
+      "workers": 4,
+      "copiers": 0,
+      "segmented_blocks": 63
+    },
+    {
+      "group": "H2_sct_ge2",
+      "label": "c03 stream 20T (sct)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_high_smt",
+      "fold": "F_wikidata_dec__C_high_smt",
+      "actual_wall_ms": 95.45,
+      "actual_cpu_ms": 567.233,
+      "pred_wall_ms": {
+        "additive": 86.754,
+        "occupancy_only": 109.189,
+        "ws_traffic": 94.801,
+        "decoupled_v3": 98.048
+      },
+      "pred_cpu_ms": {
+        "additive": 532.182,
+        "occupancy_only": 620.496,
+        "ws_traffic": 535.661,
+        "decoupled_v3": 536.736
+      },
+      "pct_err": {
+        "additive": -9.11,
+        "occupancy_only": 14.39,
+        "ws_traffic": -0.68,
+        "decoupled_v3": 2.72
+      },
+      "engine": "stream",
+      "workers": 8,
+      "copiers": 0,
+      "segmented_blocks": 63
+    },
+    {
+      "group": "H2_sct_ge2",
+      "label": "c03 memory 2T (sct)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 176.42,
+      "actual_cpu_ms": 524.093,
+      "pred_wall_ms": {
+        "additive": 201.408,
+        "occupancy_only": 174.906,
+        "ws_traffic": 164.595,
+        "decoupled_v3": 165.619
+      },
+      "pred_cpu_ms": {
+        "additive": 604.225,
+        "occupancy_only": 522.032,
+        "ws_traffic": 489.774,
+        "decoupled_v3": 493.656
+      },
+      "pct_err": {
+        "additive": 14.16,
+        "occupancy_only": -0.86,
+        "ws_traffic": -6.7,
+        "decoupled_v3": -6.12
+      },
+      "engine": "pool",
+      "workers": 2,
+      "copiers": 0,
+      "segmented_blocks": 63
+    },
+    {
+      "group": "H2_sct_ge2",
+      "label": "c03 memory 4T (sct)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 118.538,
+      "actual_cpu_ms": 562.16,
+      "pred_wall_ms": {
+        "additive": 114.448,
+        "occupancy_only": 152.6,
+        "ws_traffic": 138.989,
+        "decoupled_v3": 140.548
+      },
+      "pred_cpu_ms": {
+        "additive": 532.182,
+        "occupancy_only": 604.086,
+        "ws_traffic": 550.219,
+        "decoupled_v3": 555.765
+      },
+      "pct_err": {
+        "additive": -3.45,
+        "occupancy_only": 28.74,
+        "ws_traffic": 17.25,
+        "decoupled_v3": 18.57
+      },
+      "engine": "pool",
+      "workers": 3,
+      "copiers": 0,
+      "segmented_blocks": 63
+    },
+    {
+      "group": "H2_sct_ge2",
+      "label": "c03 whole 4T (sct)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 117.144,
+      "actual_cpu_ms": 656.393,
+      "pred_wall_ms": {
+        "additive": 114.448,
+        "occupancy_only": 124.362,
+        "ws_traffic": 109.972,
+        "decoupled_v3": 110.763
+      },
+      "pred_cpu_ms": {
+        "additive": 532.182,
+        "occupancy_only": 710.078,
+        "ws_traffic": 646.374,
+        "decoupled_v3": 648.048
+      },
+      "pct_err": {
+        "additive": -2.3,
+        "occupancy_only": 6.16,
+        "ws_traffic": -6.12,
+        "decoupled_v3": -5.45
+      },
+      "engine": "stream",
+      "workers": 4,
+      "copiers": 4,
+      "segmented_blocks": 63
+    },
+    {
+      "group": "H2_sct_ge2",
+      "label": "c03 whole 10T (sct)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_mid",
+      "fold": "F_wikidata_dec__C_mid",
+      "actual_wall_ms": 66.834,
+      "actual_cpu_ms": 625.454,
+      "pred_wall_ms": {
+        "additive": 60.607,
+        "occupancy_only": 82.049,
+        "ws_traffic": 67.072,
+        "decoupled_v3": 72.71
+      },
+      "pred_cpu_ms": {
+        "additive": 584.53,
+        "occupancy_only": 785.004,
+        "ws_traffic": 634.249,
+        "decoupled_v3": 666.098
+      },
+      "pct_err": {
+        "additive": -9.32,
+        "occupancy_only": 22.77,
+        "ws_traffic": 0.36,
+        "decoupled_v3": 8.79
+      },
+      "engine": "direct",
+      "workers": 10,
+      "copiers": 0,
+      "segmented_blocks": 63
+    },
+    {
+      "group": "H2_sct_ge2",
+      "label": "c03 whole 20T (sct)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_high_smt",
+      "fold": "F_wikidata_dec__C_high_smt",
+      "actual_wall_ms": 66.452,
+      "actual_cpu_ms": 625.609,
+      "pred_wall_ms": {
+        "additive": 60.607,
+        "occupancy_only": 82.049,
+        "ws_traffic": 67.072,
+        "decoupled_v3": 72.71
+      },
+      "pred_cpu_ms": {
+        "additive": 584.53,
+        "occupancy_only": 785.004,
+        "ws_traffic": 634.249,
+        "decoupled_v3": 666.098
+      },
+      "pct_err": {
+        "additive": -8.8,
+        "occupancy_only": 23.47,
+        "ws_traffic": 0.93,
+        "decoupled_v3": 9.42
+      },
+      "engine": "direct",
+      "workers": 10,
+      "copiers": 0,
+      "segmented_blocks": 63
+    },
+    {
+      "group": "H2_sct_ge2",
+      "label": "c04 stream 2T (sct)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 214.207,
+      "actual_cpu_ms": 527.387,
+      "pred_wall_ms": {
+        "additive": 200.654,
+        "occupancy_only": 217.333,
+        "ws_traffic": 207.211,
+        "decoupled_v3": 206.151
+      },
+      "pred_cpu_ms": {
+        "additive": 531.733,
+        "occupancy_only": 531.396,
+        "ws_traffic": 504.421,
+        "decoupled_v3": 502.149
+      },
+      "pct_err": {
+        "additive": -6.33,
+        "occupancy_only": 1.46,
+        "ws_traffic": -3.27,
+        "decoupled_v3": -3.76
+      },
+      "engine": "stream",
+      "workers": 2,
+      "copiers": 0,
+      "segmented_blocks": 88
+    },
+    {
+      "group": "H2_sct_ge2",
+      "label": "c04 stream 4T (sct)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 113.102,
+      "actual_cpu_ms": 541.11,
+      "pred_wall_ms": {
+        "additive": 114.351,
+        "occupancy_only": 122.109,
+        "ws_traffic": 107.465,
+        "decoupled_v3": 107.189
+      },
+      "pred_cpu_ms": {
+        "additive": 531.733,
+        "occupancy_only": 588.475,
+        "ws_traffic": 516.928,
+        "decoupled_v3": 515.766
+      },
+      "pct_err": {
+        "additive": 1.1,
+        "occupancy_only": 7.96,
+        "ws_traffic": -4.98,
+        "decoupled_v3": -5.23
+      },
+      "engine": "stream",
+      "workers": 4,
+      "copiers": 0,
+      "segmented_blocks": 88
+    },
+    {
+      "group": "H2_sct_ge2",
+      "label": "c04 memory 2T (sct)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 175.471,
+      "actual_cpu_ms": 519.846,
+      "pred_wall_ms": {
+        "additive": 201.157,
+        "occupancy_only": 173.223,
+        "ws_traffic": 162.38,
+        "decoupled_v3": 163.094
+      },
+      "pred_cpu_ms": {
+        "additive": 603.472,
+        "occupancy_only": 515.137,
+        "ws_traffic": 483.027,
+        "decoupled_v3": 484.55
+      },
+      "pct_err": {
+        "additive": 14.64,
+        "occupancy_only": -1.28,
+        "ws_traffic": -7.46,
+        "decoupled_v3": -7.05
+      },
+      "engine": "pool",
+      "workers": 2,
+      "copiers": 0,
+      "segmented_blocks": 88
+    },
+    {
+      "group": "H2_sct_ge2",
+      "label": "c04 memory 4T (sct)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 113.732,
+      "actual_cpu_ms": 544.492,
+      "pred_wall_ms": {
+        "additive": 114.351,
+        "occupancy_only": 150.934,
+        "ws_traffic": 137.239,
+        "decoupled_v3": 138.012
+      },
+      "pred_cpu_ms": {
+        "additive": 531.733,
+        "occupancy_only": 597.342,
+        "ws_traffic": 543.311,
+        "decoupled_v3": 545.899
+      },
+      "pct_err": {
+        "additive": 0.54,
+        "occupancy_only": 32.71,
+        "ws_traffic": 20.67,
+        "decoupled_v3": 21.35
+      },
+      "engine": "pool",
+      "workers": 3,
+      "copiers": 0,
+      "segmented_blocks": 88
+    },
+    {
+      "group": "H2_sct_ge2",
+      "label": "c04 whole 2T (sct)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 216.896,
+      "actual_cpu_ms": 627.472,
+      "pred_wall_ms": {
+        "additive": 200.654,
+        "occupancy_only": 217.642,
+        "ws_traffic": 207.594,
+        "decoupled_v3": 206.524
+      },
+      "pred_cpu_ms": {
+        "additive": 531.733,
+        "occupancy_only": 649.16,
+        "ws_traffic": 627.166,
+        "decoupled_v3": 624.879
+      },
+      "pct_err": {
+        "additive": -7.49,
+        "occupancy_only": 0.34,
+        "ws_traffic": -4.29,
+        "decoupled_v3": -4.78
+      },
+      "engine": "stream",
+      "workers": 2,
+      "copiers": 4,
+      "segmented_blocks": 88
+    },
+    {
+      "group": "H2_sct_ge2",
+      "label": "c04 whole 4T (sct)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 115.299,
+      "actual_cpu_ms": 651.84,
+      "pred_wall_ms": {
+        "additive": 114.351,
+        "occupancy_only": 122.411,
+        "ws_traffic": 107.868,
+        "decoupled_v3": 107.587
+      },
+      "pred_cpu_ms": {
+        "additive": 531.733,
+        "occupancy_only": 706.239,
+        "ws_traffic": 642.535,
+        "decoupled_v3": 641.377
+      },
+      "pct_err": {
+        "additive": -0.82,
+        "occupancy_only": 6.17,
+        "ws_traffic": -6.44,
+        "decoupled_v3": -6.69
+      },
+      "engine": "stream",
+      "workers": 4,
+      "copiers": 4,
+      "segmented_blocks": 88
+    },
+    {
+      "group": "H2_sct_ge2",
+      "label": "c04 whole 10T (sct)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_mid",
+      "fold": "F_wikidata_dec__C_mid",
+      "actual_wall_ms": 63.549,
+      "actual_cpu_ms": 602.331,
+      "pred_wall_ms": {
+        "additive": 60.594,
+        "occupancy_only": 80.534,
+        "ws_traffic": 64.942,
+        "decoupled_v3": 67.24
+      },
+      "pred_cpu_ms": {
+        "additive": 584.407,
+        "occupancy_only": 777.617,
+        "ws_traffic": 621.53,
+        "decoupled_v3": 648.25
+      },
+      "pct_err": {
+        "additive": -4.65,
+        "occupancy_only": 26.73,
+        "ws_traffic": 2.19,
+        "decoupled_v3": 5.81
+      },
+      "engine": "direct",
+      "workers": 10,
+      "copiers": 0,
+      "segmented_blocks": 88
+    },
+    {
+      "group": "H2_sct_ge2",
+      "label": "c04 whole 20T (sct)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_high_smt",
+      "fold": "F_wikidata_dec__C_high_smt",
+      "actual_wall_ms": 63.708,
+      "actual_cpu_ms": 602.824,
+      "pred_wall_ms": {
+        "additive": 60.594,
+        "occupancy_only": 80.534,
+        "ws_traffic": 64.942,
+        "decoupled_v3": 67.24
+      },
+      "pred_cpu_ms": {
+        "additive": 584.407,
+        "occupancy_only": 777.617,
+        "ws_traffic": 621.53,
+        "decoupled_v3": 648.25
+      },
+      "pct_err": {
+        "additive": -4.89,
+        "occupancy_only": 26.41,
+        "ws_traffic": 1.94,
+        "decoupled_v3": 5.55
+      },
+      "engine": "direct",
+      "workers": 10,
+      "copiers": 0,
+      "segmented_blocks": 88
+    },
+    {
+      "group": "H2_sct_ge2",
+      "label": "c06 stream 4T (sct)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 110.618,
+      "actual_cpu_ms": 531.477,
+      "pred_wall_ms": {
+        "additive": 113.147,
+        "occupancy_only": 120.869,
+        "ws_traffic": 106.799,
+        "decoupled_v3": 105.859
+      },
+      "pred_cpu_ms": {
+        "additive": 526.135,
+        "occupancy_only": 582.295,
+        "ws_traffic": 513.405,
+        "decoupled_v3": 509.082
+      },
+      "pct_err": {
+        "additive": 2.29,
+        "occupancy_only": 9.27,
+        "ws_traffic": -3.45,
+        "decoupled_v3": -4.3
+      },
+      "engine": "stream",
+      "workers": 4,
+      "copiers": 0,
+      "segmented_blocks": 0
+    },
+    {
+      "group": "H2_sct_ge2",
+      "label": "c06 memory 2T (sct)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 171.812,
+      "actual_cpu_ms": 510.051,
+      "pred_wall_ms": {
+        "additive": 199.137,
+        "occupancy_only": 170.769,
+        "ws_traffic": 160.715,
+        "decoupled_v3": 160.876
+      },
+      "pred_cpu_ms": {
+        "additive": 597.411,
+        "occupancy_only": 509.325,
+        "ws_traffic": 478.205,
+        "decoupled_v3": 478.314
+      },
+      "pct_err": {
+        "additive": 15.9,
+        "occupancy_only": -0.61,
+        "ws_traffic": -6.46,
+        "decoupled_v3": -6.36
+      },
+      "engine": "pool",
+      "workers": 2,
+      "copiers": 0,
+      "segmented_blocks": 0
+    },
+    {
+      "group": "H2_sct_ge2",
+      "label": "c06 memory 4T (sct)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 111.463,
+      "actual_cpu_ms": 532.748,
+      "pred_wall_ms": {
+        "additive": 113.147,
+        "occupancy_only": 149.268,
+        "ws_traffic": 136.011,
+        "decoupled_v3": 135.91
+      },
+      "pred_cpu_ms": {
+        "additive": 526.135,
+        "occupancy_only": 591.198,
+        "ws_traffic": 539.121,
+        "decoupled_v3": 538.959
+      },
+      "pct_err": {
+        "additive": 1.51,
+        "occupancy_only": 33.92,
+        "ws_traffic": 22.02,
+        "decoupled_v3": 21.93
+      },
+      "engine": "pool",
+      "workers": 3,
+      "copiers": 0,
+      "segmented_blocks": 0
+    },
+    {
+      "group": "H2_sct_ge2",
+      "label": "c06 whole 4T (sct)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 112.161,
+      "actual_cpu_ms": 635.058,
+      "pred_wall_ms": {
+        "additive": 113.147,
+        "occupancy_only": 121.153,
+        "ws_traffic": 107.176,
+        "decoupled_v3": 106.227
+      },
+      "pred_cpu_ms": {
+        "additive": 526.135,
+        "occupancy_only": 697.897,
+        "ws_traffic": 634.215,
+        "decoupled_v3": 629.877
+      },
+      "pct_err": {
+        "additive": 0.88,
+        "occupancy_only": 8.02,
+        "ws_traffic": -4.44,
+        "decoupled_v3": -5.29
+      },
+      "engine": "stream",
+      "workers": 4,
+      "copiers": 4,
+      "segmented_blocks": 0
+    },
+    {
+      "group": "H2_sct_ge2",
+      "label": "c06 whole 10T (sct)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_mid",
+      "fold": "F_wikidata_dec__C_mid",
+      "actual_wall_ms": 61.948,
+      "actual_cpu_ms": 586.721,
+      "pred_wall_ms": {
+        "additive": 59.855,
+        "occupancy_only": 78.878,
+        "ws_traffic": 64.25,
+        "decoupled_v3": 65.289
+      },
+      "pred_cpu_ms": {
+        "additive": 577.276,
+        "occupancy_only": 768.813,
+        "ws_traffic": 622.528,
+        "decoupled_v3": 632.918
+      },
+      "pct_err": {
+        "additive": -3.38,
+        "occupancy_only": 27.33,
+        "ws_traffic": 3.72,
+        "decoupled_v3": 5.39
+      },
+      "engine": "direct",
+      "workers": 10,
+      "copiers": 0,
+      "segmented_blocks": 0
+    },
+    {
+      "group": "H2_sct_ge2",
+      "label": "c06 whole 20T (sct)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_high_smt",
+      "fold": "F_wikidata_dec__C_high_smt",
+      "actual_wall_ms": 61.888,
+      "actual_cpu_ms": 586.478,
+      "pred_wall_ms": {
+        "additive": 59.855,
+        "occupancy_only": 78.878,
+        "ws_traffic": 64.25,
+        "decoupled_v3": 65.289
+      },
+      "pred_cpu_ms": {
+        "additive": 577.276,
+        "occupancy_only": 768.813,
+        "ws_traffic": 622.528,
+        "decoupled_v3": 632.918
+      },
+      "pct_err": {
+        "additive": -3.29,
+        "occupancy_only": 27.45,
+        "ws_traffic": 3.82,
+        "decoupled_v3": 5.49
+      },
+      "engine": "direct",
+      "workers": 10,
+      "copiers": 0,
+      "segmented_blocks": 0
+    },
+    {
+      "group": "H2_cpm_ge2",
+      "label": "c00 stream 2T (cpm)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 224.964,
+      "actual_cpu_ms": null,
+      "pred_wall_ms": {
+        "additive": 200.241,
+        "occupancy_only": 243.792,
+        "ws_traffic": 233.282,
+        "decoupled_v3": 238.404
+      },
+      "pred_cpu_ms": {
+        "additive": 530.638,
+        "occupancy_only": 583.745,
+        "ws_traffic": 556.129,
+        "decoupled_v3": 565.547
+      },
+      "pct_err": {
+        "additive": -10.99,
+        "occupancy_only": 8.37,
+        "ws_traffic": 3.7,
+        "decoupled_v3": 5.97
+      },
+      "engine": "stream",
+      "workers": 2,
+      "copiers": 0,
+      "segmented_blocks": 94
+    },
+    {
+      "group": "H2_cpm_ge2",
+      "label": "c00 stream 4T (cpm)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 121.213,
+      "actual_cpu_ms": null,
+      "pred_wall_ms": {
+        "additive": 114.116,
+        "occupancy_only": 138.189,
+        "ws_traffic": 122.89,
+        "decoupled_v3": 134.561
+      },
+      "pred_cpu_ms": {
+        "additive": 530.638,
+        "occupancy_only": 644.814,
+        "ws_traffic": 571.327,
+        "decoupled_v3": 605.967
+      },
+      "pct_err": {
+        "additive": -5.85,
+        "occupancy_only": 14.01,
+        "ws_traffic": 1.38,
+        "decoupled_v3": 11.01
+      },
+      "engine": "stream",
+      "workers": 4,
+      "copiers": 0,
+      "segmented_blocks": 94
+    },
+    {
+      "group": "H2_cpm_ge2",
+      "label": "c00 stream 10T (cpm)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_mid",
+      "fold": "F_wikidata_dec__C_mid",
+      "actual_wall_ms": 98.357,
+      "actual_cpu_ms": null,
+      "pred_wall_ms": {
+        "additive": 86.502,
+        "occupancy_only": 114.926,
+        "ws_traffic": 98.424,
+        "decoupled_v3": 121.378
+      },
+      "pred_cpu_ms": {
+        "additive": 530.638,
+        "occupancy_only": 699.498,
+        "ws_traffic": 594.991,
+        "decoupled_v3": 663.317
+      },
+      "pct_err": {
+        "additive": -12.05,
+        "occupancy_only": 16.85,
+        "ws_traffic": 0.07,
+        "decoupled_v3": 23.41
+      },
+      "engine": "stream",
+      "workers": 6,
+      "copiers": 0,
+      "segmented_blocks": 94
+    },
+    {
+      "group": "H2_cpm_ge2",
+      "label": "c00 stream 20T (cpm)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_high_smt",
+      "fold": "F_wikidata_dec__C_high_smt",
+      "actual_wall_ms": 99.205,
+      "actual_cpu_ms": null,
+      "pred_wall_ms": {
+        "additive": 86.502,
+        "occupancy_only": 112.377,
+        "ws_traffic": 95.506,
+        "decoupled_v3": 121.402
+      },
+      "pred_cpu_ms": {
+        "additive": 530.638,
+        "occupancy_only": 708.799,
+        "ws_traffic": 594.991,
+        "decoupled_v3": 675.722
+      },
+      "pct_err": {
+        "additive": -12.8,
+        "occupancy_only": 13.28,
+        "ws_traffic": -3.73,
+        "decoupled_v3": 22.37
+      },
+      "engine": "stream",
+      "workers": 8,
+      "copiers": 0,
+      "segmented_blocks": 94
+    },
+    {
+      "group": "H2_cpm_ge2",
+      "label": "c00 memory 2T (cpm)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 183.969,
+      "actual_cpu_ms": null,
+      "pred_wall_ms": {
+        "additive": 200.891,
+        "occupancy_only": 194.119,
+        "ws_traffic": 182.717,
+        "decoupled_v3": 194.561
+      },
+      "pred_cpu_ms": {
+        "additive": 602.673,
+        "occupancy_only": 572.511,
+        "ws_traffic": 537.401,
+        "decoupled_v3": 563.697
+      },
+      "pct_err": {
+        "additive": 9.2,
+        "occupancy_only": 5.52,
+        "ws_traffic": -0.68,
+        "decoupled_v3": 5.76
+      },
+      "engine": "pool",
+      "workers": 2,
+      "copiers": 0,
+      "segmented_blocks": 94
+    },
+    {
+      "group": "H2_cpm_ge2",
+      "label": "c00 memory 4T (cpm)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 121.116,
+      "actual_cpu_ms": null,
+      "pred_wall_ms": {
+        "additive": 114.116,
+        "occupancy_only": 166.212,
+        "ws_traffic": 150.65,
+        "decoupled_v3": 162.317
+      },
+      "pred_cpu_ms": {
+        "additive": 530.638,
+        "occupancy_only": 653.838,
+        "ws_traffic": 595.984,
+        "decoupled_v3": 636.01
+      },
+      "pct_err": {
+        "additive": -5.78,
+        "occupancy_only": 37.23,
+        "ws_traffic": 24.39,
+        "decoupled_v3": 34.02
+      },
+      "engine": "pool",
+      "workers": 3,
+      "copiers": 0,
+      "segmented_blocks": 94
+    },
+    {
+      "group": "H2_cpm_ge2",
+      "label": "c00 memory 10T (cpm)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_mid",
+      "fold": "F_wikidata_dec__C_mid",
+      "actual_wall_ms": 88.185,
+      "actual_cpu_ms": null,
+      "pred_wall_ms": {
+        "additive": 64.495,
+        "occupancy_only": 88.824,
+        "ws_traffic": 73.176,
+        "decoupled_v3": 99.143
+      },
+      "pred_cpu_ms": {
+        "additive": 602.673,
+        "occupancy_only": 824.025,
+        "ws_traffic": 678.47,
+        "decoupled_v3": 797.603
+      },
+      "pct_err": {
+        "additive": -26.86,
+        "occupancy_only": 0.72,
+        "ws_traffic": -17.02,
+        "decoupled_v3": 12.43
+      },
+      "engine": "pool",
+      "workers": 9,
+      "copiers": 0,
+      "segmented_blocks": 94
+    },
+    {
+      "group": "H2_cpm_ge2",
+      "label": "c00 memory 20T (cpm)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_high_smt",
+      "fold": "F_wikidata_dec__C_high_smt",
+      "actual_wall_ms": 88.765,
+      "actual_cpu_ms": null,
+      "pred_wall_ms": {
+        "additive": 64.495,
+        "occupancy_only": 88.824,
+        "ws_traffic": 73.176,
+        "decoupled_v3": 99.143
+      },
+      "pred_cpu_ms": {
+        "additive": 602.673,
+        "occupancy_only": 824.025,
+        "ws_traffic": 678.47,
+        "decoupled_v3": 797.603
+      },
+      "pct_err": {
+        "additive": -27.34,
+        "occupancy_only": 0.07,
+        "ws_traffic": -17.56,
+        "decoupled_v3": 11.69
+      },
+      "engine": "pool",
+      "workers": 9,
+      "copiers": 0,
+      "segmented_blocks": 94
+    },
+    {
+      "group": "H2_cpm_ge2",
+      "label": "c00 whole 2T (cpm)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 229.968,
+      "actual_cpu_ms": null,
+      "pred_wall_ms": {
+        "additive": 200.241,
+        "occupancy_only": 244.091,
+        "ws_traffic": 233.661,
+        "decoupled_v3": 238.776
+      },
+      "pred_cpu_ms": {
+        "additive": 530.638,
+        "occupancy_only": 697.68,
+        "ws_traffic": 675.554,
+        "decoupled_v3": 685.401
+      },
+      "pct_err": {
+        "additive": -12.93,
+        "occupancy_only": 6.14,
+        "ws_traffic": 1.61,
+        "decoupled_v3": 3.83
+      },
+      "engine": "stream",
+      "workers": 2,
+      "copiers": 4,
+      "segmented_blocks": 94
+    },
+    {
+      "group": "H2_cpm_ge2",
+      "label": "c00 whole 10T (cpm)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_mid",
+      "fold": "F_wikidata_dec__C_mid",
+      "actual_wall_ms": 83.671,
+      "actual_cpu_ms": null,
+      "pred_wall_ms": {
+        "additive": 60.308,
+        "occupancy_only": 91.07,
+        "ws_traffic": 75.285,
+        "decoupled_v3": 96.238
+      },
+      "pred_cpu_ms": {
+        "additive": 581.643,
+        "occupancy_only": 857.069,
+        "ws_traffic": 698.134,
+        "decoupled_v3": 823.899
+      },
+      "pct_err": {
+        "additive": -27.92,
+        "occupancy_only": 8.84,
+        "ws_traffic": -10.02,
+        "decoupled_v3": 15.02
+      },
+      "engine": "direct",
+      "workers": 10,
+      "copiers": 0,
+      "segmented_blocks": 94
+    },
+    {
+      "group": "H2_cpm_ge2",
+      "label": "c00 whole 20T (cpm)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_high_smt",
+      "fold": "F_wikidata_dec__C_high_smt",
+      "actual_wall_ms": 84.805,
+      "actual_cpu_ms": null,
+      "pred_wall_ms": {
+        "additive": 60.308,
+        "occupancy_only": 91.07,
+        "ws_traffic": 75.285,
+        "decoupled_v3": 96.238
+      },
+      "pred_cpu_ms": {
+        "additive": 581.643,
+        "occupancy_only": 857.069,
+        "ws_traffic": 698.134,
+        "decoupled_v3": 823.899
+      },
+      "pct_err": {
+        "additive": -28.89,
+        "occupancy_only": 7.39,
+        "ws_traffic": -11.23,
+        "decoupled_v3": 13.48
+      },
+      "engine": "direct",
+      "workers": 10,
+      "copiers": 0,
+      "segmented_blocks": 94
+    },
+    {
+      "group": "H2_cpm_ge2",
+      "label": "c03 stream 4T (cpm)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 114.769,
+      "actual_cpu_ms": null,
+      "pred_wall_ms": {
+        "additive": 114.448,
+        "occupancy_only": 124.054,
+        "ws_traffic": 109.567,
+        "decoupled_v3": 110.356
+      },
+      "pred_cpu_ms": {
+        "additive": 532.182,
+        "occupancy_only": 594.958,
+        "ws_traffic": 524.252,
+        "decoupled_v3": 525.591
+      },
+      "pct_err": {
+        "additive": -0.28,
+        "occupancy_only": 8.09,
+        "ws_traffic": -4.53,
+        "decoupled_v3": -3.84
+      },
+      "engine": "stream",
+      "workers": 4,
+      "copiers": 0,
+      "segmented_blocks": 63
+    },
+    {
+      "group": "H2_cpm_ge2",
+      "label": "c03 stream 10T (cpm)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_mid",
+      "fold": "F_wikidata_dec__C_mid",
+      "actual_wall_ms": 95.055,
+      "actual_cpu_ms": null,
+      "pred_wall_ms": {
+        "additive": 86.754,
+        "occupancy_only": 108.889,
+        "ws_traffic": 94.501,
+        "decoupled_v3": 97.74
+      },
+      "pred_cpu_ms": {
+        "additive": 532.182,
+        "occupancy_only": 620.461,
+        "ws_traffic": 535.661,
+        "decoupled_v3": 536.707
+      },
+      "pct_err": {
+        "additive": -8.73,
+        "occupancy_only": 14.55,
+        "ws_traffic": -0.58,
+        "decoupled_v3": 2.82
+      },
+      "engine": "stream",
+      "workers": 6,
+      "copiers": 0,
+      "segmented_blocks": 63
+    },
+    {
+      "group": "H2_cpm_ge2",
+      "label": "c03 memory 2T (cpm)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 173.776,
+      "actual_cpu_ms": null,
+      "pred_wall_ms": {
+        "additive": 201.408,
+        "occupancy_only": 174.906,
+        "ws_traffic": 164.595,
+        "decoupled_v3": 165.619
+      },
+      "pred_cpu_ms": {
+        "additive": 604.225,
+        "occupancy_only": 522.032,
+        "ws_traffic": 489.774,
+        "decoupled_v3": 493.656
+      },
+      "pct_err": {
+        "additive": 15.9,
+        "occupancy_only": 0.65,
+        "ws_traffic": -5.28,
+        "decoupled_v3": -4.69
+      },
+      "engine": "pool",
+      "workers": 2,
+      "copiers": 0,
+      "segmented_blocks": 63
+    },
+    {
+      "group": "H2_cpm_ge2",
+      "label": "c03 memory 4T (cpm)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 113.391,
+      "actual_cpu_ms": null,
+      "pred_wall_ms": {
+        "additive": 114.448,
+        "occupancy_only": 152.6,
+        "ws_traffic": 138.989,
+        "decoupled_v3": 140.548
+      },
+      "pred_cpu_ms": {
+        "additive": 532.182,
+        "occupancy_only": 604.086,
+        "ws_traffic": 550.219,
+        "decoupled_v3": 555.765
+      },
+      "pct_err": {
+        "additive": 0.93,
+        "occupancy_only": 34.58,
+        "ws_traffic": 22.57,
+        "decoupled_v3": 23.95
+      },
+      "engine": "pool",
+      "workers": 3,
+      "copiers": 0,
+      "segmented_blocks": 63
+    },
+    {
+      "group": "H2_cpm_ge2",
+      "label": "c03 whole 2T (cpm)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 218.539,
+      "actual_cpu_ms": null,
+      "pred_wall_ms": {
+        "additive": 200.823,
+        "occupancy_only": 220.619,
+        "ws_traffic": 210.677,
+        "decoupled_v3": 210.0
+      },
+      "pred_cpu_ms": {
+        "additive": 532.182,
+        "occupancy_only": 652.565,
+        "ws_traffic": 630.81,
+        "decoupled_v3": 629.348
+      },
+      "pct_err": {
+        "additive": -8.11,
+        "occupancy_only": 0.95,
+        "ws_traffic": -3.6,
+        "decoupled_v3": -3.91
+      },
+      "engine": "stream",
+      "workers": 2,
+      "copiers": 4,
+      "segmented_blocks": 63
+    },
+    {
+      "group": "H2_cpm_ge2",
+      "label": "c03 whole 4T (cpm)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 116.501,
+      "actual_cpu_ms": null,
+      "pred_wall_ms": {
+        "additive": 114.448,
+        "occupancy_only": 124.362,
+        "ws_traffic": 109.972,
+        "decoupled_v3": 110.763
+      },
+      "pred_cpu_ms": {
+        "additive": 532.182,
+        "occupancy_only": 710.078,
+        "ws_traffic": 646.374,
+        "decoupled_v3": 648.048
+      },
+      "pct_err": {
+        "additive": -1.76,
+        "occupancy_only": 6.75,
+        "ws_traffic": -5.6,
+        "decoupled_v3": -4.93
+      },
+      "engine": "stream",
+      "workers": 4,
+      "copiers": 4,
+      "segmented_blocks": 63
+    },
+    {
+      "group": "H2_cpm_ge2",
+      "label": "c03 whole 10T (cpm)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_mid",
+      "fold": "F_wikidata_dec__C_mid",
+      "actual_wall_ms": 67.274,
+      "actual_cpu_ms": null,
+      "pred_wall_ms": {
+        "additive": 60.607,
+        "occupancy_only": 82.049,
+        "ws_traffic": 67.072,
+        "decoupled_v3": 72.71
+      },
+      "pred_cpu_ms": {
+        "additive": 584.53,
+        "occupancy_only": 785.004,
+        "ws_traffic": 634.249,
+        "decoupled_v3": 666.098
+      },
+      "pct_err": {
+        "additive": -9.91,
+        "occupancy_only": 21.96,
+        "ws_traffic": -0.3,
+        "decoupled_v3": 8.08
+      },
+      "engine": "direct",
+      "workers": 10,
+      "copiers": 0,
+      "segmented_blocks": 63
+    },
+    {
+      "group": "H2_cpm_ge2",
+      "label": "c03 whole 20T (cpm)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_high_smt",
+      "fold": "F_wikidata_dec__C_high_smt",
+      "actual_wall_ms": 67.199,
+      "actual_cpu_ms": null,
+      "pred_wall_ms": {
+        "additive": 60.607,
+        "occupancy_only": 82.049,
+        "ws_traffic": 67.072,
+        "decoupled_v3": 72.71
+      },
+      "pred_cpu_ms": {
+        "additive": 584.53,
+        "occupancy_only": 785.004,
+        "ws_traffic": 634.249,
+        "decoupled_v3": 666.098
+      },
+      "pct_err": {
+        "additive": -9.81,
+        "occupancy_only": 22.1,
+        "ws_traffic": -0.19,
+        "decoupled_v3": 8.2
+      },
+      "engine": "direct",
+      "workers": 10,
+      "copiers": 0,
+      "segmented_blocks": 63
+    },
+    {
+      "group": "H2_cpm_ge2",
+      "label": "c04 stream 2T (cpm)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 214.157,
+      "actual_cpu_ms": null,
+      "pred_wall_ms": {
+        "additive": 200.654,
+        "occupancy_only": 217.333,
+        "ws_traffic": 207.211,
+        "decoupled_v3": 206.151
+      },
+      "pred_cpu_ms": {
+        "additive": 531.733,
+        "occupancy_only": 531.396,
+        "ws_traffic": 504.421,
+        "decoupled_v3": 502.149
+      },
+      "pct_err": {
+        "additive": -6.31,
+        "occupancy_only": 1.48,
+        "ws_traffic": -3.24,
+        "decoupled_v3": -3.74
+      },
+      "engine": "stream",
+      "workers": 2,
+      "copiers": 0,
+      "segmented_blocks": 88
+    },
+    {
+      "group": "H2_cpm_ge2",
+      "label": "c04 stream 4T (cpm)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 112.203,
+      "actual_cpu_ms": null,
+      "pred_wall_ms": {
+        "additive": 114.351,
+        "occupancy_only": 122.109,
+        "ws_traffic": 107.465,
+        "decoupled_v3": 107.189
+      },
+      "pred_cpu_ms": {
+        "additive": 531.733,
+        "occupancy_only": 588.475,
+        "ws_traffic": 516.928,
+        "decoupled_v3": 515.766
+      },
+      "pct_err": {
+        "additive": 1.91,
+        "occupancy_only": 8.83,
+        "ws_traffic": -4.22,
+        "decoupled_v3": -4.47
+      },
+      "engine": "stream",
+      "workers": 4,
+      "copiers": 0,
+      "segmented_blocks": 88
+    },
+    {
+      "group": "H2_cpm_ge2",
+      "label": "c04 memory 2T (cpm)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 174.921,
+      "actual_cpu_ms": null,
+      "pred_wall_ms": {
+        "additive": 201.157,
+        "occupancy_only": 173.223,
+        "ws_traffic": 162.38,
+        "decoupled_v3": 163.094
+      },
+      "pred_cpu_ms": {
+        "additive": 603.472,
+        "occupancy_only": 515.137,
+        "ws_traffic": 483.027,
+        "decoupled_v3": 484.55
+      },
+      "pct_err": {
+        "additive": 15.0,
+        "occupancy_only": -0.97,
+        "ws_traffic": -7.17,
+        "decoupled_v3": -6.76
+      },
+      "engine": "pool",
+      "workers": 2,
+      "copiers": 0,
+      "segmented_blocks": 88
+    },
+    {
+      "group": "H2_cpm_ge2",
+      "label": "c04 memory 4T (cpm)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 113.027,
+      "actual_cpu_ms": null,
+      "pred_wall_ms": {
+        "additive": 114.351,
+        "occupancy_only": 150.934,
+        "ws_traffic": 137.239,
+        "decoupled_v3": 138.012
+      },
+      "pred_cpu_ms": {
+        "additive": 531.733,
+        "occupancy_only": 597.342,
+        "ws_traffic": 543.311,
+        "decoupled_v3": 545.899
+      },
+      "pct_err": {
+        "additive": 1.17,
+        "occupancy_only": 33.54,
+        "ws_traffic": 21.42,
+        "decoupled_v3": 22.11
+      },
+      "engine": "pool",
+      "workers": 3,
+      "copiers": 0,
+      "segmented_blocks": 88
+    },
+    {
+      "group": "H2_cpm_ge2",
+      "label": "c04 whole 2T (cpm)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 218.724,
+      "actual_cpu_ms": null,
+      "pred_wall_ms": {
+        "additive": 200.654,
+        "occupancy_only": 217.642,
+        "ws_traffic": 207.594,
+        "decoupled_v3": 206.524
+      },
+      "pred_cpu_ms": {
+        "additive": 531.733,
+        "occupancy_only": 649.16,
+        "ws_traffic": 627.166,
+        "decoupled_v3": 624.879
+      },
+      "pct_err": {
+        "additive": -8.26,
+        "occupancy_only": -0.49,
+        "ws_traffic": -5.09,
+        "decoupled_v3": -5.58
+      },
+      "engine": "stream",
+      "workers": 2,
+      "copiers": 4,
+      "segmented_blocks": 88
+    },
+    {
+      "group": "H2_cpm_ge2",
+      "label": "c04 whole 4T (cpm)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 115.925,
+      "actual_cpu_ms": null,
+      "pred_wall_ms": {
+        "additive": 114.351,
+        "occupancy_only": 122.411,
+        "ws_traffic": 107.868,
+        "decoupled_v3": 107.587
+      },
+      "pred_cpu_ms": {
+        "additive": 531.733,
+        "occupancy_only": 706.239,
+        "ws_traffic": 642.535,
+        "decoupled_v3": 641.377
+      },
+      "pct_err": {
+        "additive": -1.36,
+        "occupancy_only": 5.6,
+        "ws_traffic": -6.95,
+        "decoupled_v3": -7.19
+      },
+      "engine": "stream",
+      "workers": 4,
+      "copiers": 4,
+      "segmented_blocks": 88
+    },
+    {
+      "group": "H2_cpm_ge2",
+      "label": "c04 whole 10T (cpm)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_mid",
+      "fold": "F_wikidata_dec__C_mid",
+      "actual_wall_ms": 64.132,
+      "actual_cpu_ms": null,
+      "pred_wall_ms": {
+        "additive": 60.594,
+        "occupancy_only": 80.534,
+        "ws_traffic": 64.942,
+        "decoupled_v3": 67.24
+      },
+      "pred_cpu_ms": {
+        "additive": 584.407,
+        "occupancy_only": 777.617,
+        "ws_traffic": 621.53,
+        "decoupled_v3": 648.25
+      },
+      "pct_err": {
+        "additive": -5.52,
+        "occupancy_only": 25.58,
+        "ws_traffic": 1.26,
+        "decoupled_v3": 4.85
+      },
+      "engine": "direct",
+      "workers": 10,
+      "copiers": 0,
+      "segmented_blocks": 88
+    },
+    {
+      "group": "H2_cpm_ge2",
+      "label": "c04 whole 20T (cpm)",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_high_smt",
+      "fold": "F_wikidata_dec__C_high_smt",
+      "actual_wall_ms": 64.061,
+      "actual_cpu_ms": null,
+      "pred_wall_ms": {
+        "additive": 60.594,
+        "occupancy_only": 80.534,
+        "ws_traffic": 64.942,
+        "decoupled_v3": 67.24
+      },
+      "pred_cpu_ms": {
+        "additive": 584.407,
+        "occupancy_only": 777.617,
+        "ws_traffic": 621.53,
+        "decoupled_v3": 648.25
+      },
+      "pct_err": {
+        "additive": -5.41,
+        "occupancy_only": 25.72,
+        "ws_traffic": 1.38,
+        "decoupled_v3": 4.96
+      },
+      "engine": "direct",
+      "workers": 10,
+      "copiers": 0,
+      "segmented_blocks": 88
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "text inmem_lent 2T pin=False",
+      "family": "F_prose",
+      "concurrency": "C_low",
+      "fold": "F_prose__C_low",
+      "actual_wall_ms": 15.5,
+      "actual_cpu_ms": 39.25,
+      "pred_wall_ms": {
+        "additive": 7.787,
+        "occupancy_only": 16.575,
+        "ws_traffic": 21.138,
+        "decoupled_v3": 21.505
+      },
+      "pred_cpu_ms": {
+        "additive": 23.36,
+        "occupancy_only": 40.989,
+        "ws_traffic": 51.761,
+        "decoupled_v3": 54.735
+      },
+      "pct_err": {
+        "additive": -49.76,
+        "occupancy_only": 6.93,
+        "ws_traffic": 36.37,
+        "decoupled_v3": 38.74
+      },
+      "engine": "pool",
+      "workers": 2,
+      "copiers": 0,
+      "segmented_blocks": 8
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "text inmem_lent 3T pin=False",
+      "family": "F_prose",
+      "concurrency": "C_low",
+      "fold": "F_prose__C_low",
+      "actual_wall_ms": 13.8,
+      "actual_cpu_ms": 46.25,
+      "pred_wall_ms": {
+        "additive": 5.84,
+        "occupancy_only": 12.796,
+        "ws_traffic": 16.262,
+        "decoupled_v3": 18.116
+      },
+      "pred_cpu_ms": {
+        "additive": 23.36,
+        "occupancy_only": 42.874,
+        "ws_traffic": 55.263,
+        "decoupled_v3": 62.86
+      },
+      "pct_err": {
+        "additive": -57.68,
+        "occupancy_only": -7.28,
+        "ws_traffic": 17.84,
+        "decoupled_v3": 31.27
+      },
+      "engine": "pool",
+      "workers": 3,
+      "copiers": 0,
+      "segmented_blocks": 8
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "text inmem_lent 3T pin=True",
+      "family": "F_prose",
+      "concurrency": "C_low",
+      "fold": "F_prose__C_low",
+      "actual_wall_ms": 15.2,
+      "actual_cpu_ms": 40.05,
+      "pred_wall_ms": {
+        "additive": 7.787,
+        "occupancy_only": 16.575,
+        "ws_traffic": 21.138,
+        "decoupled_v3": 21.505
+      },
+      "pred_cpu_ms": {
+        "additive": 23.36,
+        "occupancy_only": 40.989,
+        "ws_traffic": 51.761,
+        "decoupled_v3": 54.735
+      },
+      "pct_err": {
+        "additive": -48.77,
+        "occupancy_only": 9.04,
+        "ws_traffic": 39.06,
+        "decoupled_v3": 41.48
+      },
+      "engine": "pool",
+      "workers": 2,
+      "copiers": 0,
+      "segmented_blocks": 8
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "text inmem_lent 4T pin=True",
+      "family": "F_prose",
+      "concurrency": "C_low",
+      "fold": "F_prose__C_low",
+      "actual_wall_ms": 13.2,
+      "actual_cpu_ms": 46.0,
+      "pred_wall_ms": {
+        "additive": 5.84,
+        "occupancy_only": 12.796,
+        "ws_traffic": 16.262,
+        "decoupled_v3": 18.116
+      },
+      "pred_cpu_ms": {
+        "additive": 23.36,
+        "occupancy_only": 42.874,
+        "ws_traffic": 55.263,
+        "decoupled_v3": 62.86
+      },
+      "pct_err": {
+        "additive": -55.76,
+        "occupancy_only": -3.06,
+        "ws_traffic": 23.2,
+        "decoupled_v3": 37.24
+      },
+      "engine": "pool",
+      "workers": 3,
+      "copiers": 0,
+      "segmented_blocks": 8
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "text inmem_lent 10T pin=False",
+      "family": "F_prose",
+      "concurrency": "C_mid",
+      "fold": "F_prose__C_mid",
+      "actual_wall_ms": 13.9,
+      "actual_cpu_ms": 75.8,
+      "pred_wall_ms": {
+        "additive": 2.5,
+        "occupancy_only": 10.811,
+        "ws_traffic": 15.166,
+        "decoupled_v3": 16.877
+      },
+      "pred_cpu_ms": {
+        "additive": 23.36,
+        "occupancy_only": 59.134,
+        "ws_traffic": 86.601,
+        "decoupled_v3": 103.134
+      },
+      "pct_err": {
+        "additive": -82.02,
+        "occupancy_only": -22.22,
+        "ws_traffic": 9.11,
+        "decoupled_v3": 21.42
+      },
+      "engine": "pool",
+      "workers": 9,
+      "copiers": 0,
+      "segmented_blocks": 8
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "text inmem_read 2T pin=False",
+      "family": "F_prose",
+      "concurrency": "C_low",
+      "fold": "F_prose__C_low",
+      "actual_wall_ms": 15.65,
+      "actual_cpu_ms": 39.8,
+      "pred_wall_ms": {
+        "additive": 7.787,
+        "occupancy_only": 16.636,
+        "ws_traffic": 21.788,
+        "decoupled_v3": 22.658
+      },
+      "pred_cpu_ms": {
+        "additive": 23.36,
+        "occupancy_only": 41.306,
+        "ws_traffic": 53.562,
+        "decoupled_v3": 57.843
+      },
+      "pct_err": {
+        "additive": -50.25,
+        "occupancy_only": 6.3,
+        "ws_traffic": 39.22,
+        "decoupled_v3": 44.78
+      },
+      "engine": "pool",
+      "workers": 2,
+      "copiers": 0,
+      "segmented_blocks": 8
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "text inmem_read 3T pin=False",
+      "family": "F_prose",
+      "concurrency": "C_low",
+      "fold": "F_prose__C_low",
+      "actual_wall_ms": 13.9,
+      "actual_cpu_ms": 46.8,
+      "pred_wall_ms": {
+        "additive": 5.84,
+        "occupancy_only": 13.113,
+        "ws_traffic": 16.918,
+        "decoupled_v3": 19.067
+      },
+      "pred_cpu_ms": {
+        "additive": 23.36,
+        "occupancy_only": 43.192,
+        "ws_traffic": 56.589,
+        "decoupled_v3": 65.534
+      },
+      "pct_err": {
+        "additive": -57.99,
+        "occupancy_only": -5.66,
+        "ws_traffic": 21.71,
+        "decoupled_v3": 37.17
+      },
+      "engine": "pool",
+      "workers": 3,
+      "copiers": 0,
+      "segmented_blocks": 8
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "text inmem_read 3T pin=True",
+      "family": "F_prose",
+      "concurrency": "C_low",
+      "fold": "F_prose__C_low",
+      "actual_wall_ms": 15.9,
+      "actual_cpu_ms": 41.1,
+      "pred_wall_ms": {
+        "additive": 7.787,
+        "occupancy_only": 16.636,
+        "ws_traffic": 21.788,
+        "decoupled_v3": 22.658
+      },
+      "pred_cpu_ms": {
+        "additive": 23.36,
+        "occupancy_only": 41.306,
+        "ws_traffic": 53.562,
+        "decoupled_v3": 57.843
+      },
+      "pct_err": {
+        "additive": -51.03,
+        "occupancy_only": 4.63,
+        "ws_traffic": 37.03,
+        "decoupled_v3": 42.5
+      },
+      "engine": "pool",
+      "workers": 2,
+      "copiers": 0,
+      "segmented_blocks": 8
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "text inmem_read 4T pin=True",
+      "family": "F_prose",
+      "concurrency": "C_low",
+      "fold": "F_prose__C_low",
+      "actual_wall_ms": 13.5,
+      "actual_cpu_ms": 46.5,
+      "pred_wall_ms": {
+        "additive": 5.84,
+        "occupancy_only": 13.113,
+        "ws_traffic": 16.918,
+        "decoupled_v3": 19.067
+      },
+      "pred_cpu_ms": {
+        "additive": 23.36,
+        "occupancy_only": 43.192,
+        "ws_traffic": 56.589,
+        "decoupled_v3": 65.534
+      },
+      "pct_err": {
+        "additive": -56.74,
+        "occupancy_only": -2.87,
+        "ws_traffic": 25.32,
+        "decoupled_v3": 41.24
+      },
+      "engine": "pool",
+      "workers": 3,
+      "copiers": 0,
+      "segmented_blocks": 8
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "text inmem_read 10T pin=False",
+      "family": "F_prose",
+      "concurrency": "C_mid",
+      "fold": "F_prose__C_mid",
+      "actual_wall_ms": 14.5,
+      "actual_cpu_ms": 78.8,
+      "pred_wall_ms": {
+        "additive": 2.5,
+        "occupancy_only": 11.129,
+        "ws_traffic": 15.607,
+        "decoupled_v3": 17.527
+      },
+      "pred_cpu_ms": {
+        "additive": 23.36,
+        "occupancy_only": 59.451,
+        "ws_traffic": 87.05,
+        "decoupled_v3": 105.571
+      },
+      "pct_err": {
+        "additive": -82.76,
+        "occupancy_only": -23.25,
+        "ws_traffic": 7.63,
+        "decoupled_v3": 20.88
+      },
+      "engine": "pool",
+      "workers": 9,
+      "copiers": 0,
+      "segmented_blocks": 8
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "runs inmem_lent 2T pin=False",
+      "family": "F_high_expand",
+      "concurrency": "C_low",
+      "fold": "F_high_expand__C_low",
+      "actual_wall_ms": 3.0,
+      "actual_cpu_ms": 6.0,
+      "pred_wall_ms": {
+        "additive": 0.162,
+        "occupancy_only": 3.578,
+        "ws_traffic": 4.101,
+        "decoupled_v3": 3.7
+      },
+      "pred_cpu_ms": {
+        "additive": 0.487,
+        "occupancy_only": 3.276,
+        "ws_traffic": 3.799,
+        "decoupled_v3": 3.398
+      },
+      "pct_err": {
+        "additive": -94.59,
+        "occupancy_only": 19.26,
+        "ws_traffic": 36.71,
+        "decoupled_v3": 23.34
+      },
+      "engine": "pool",
+      "workers": 2,
+      "copiers": 0,
+      "segmented_blocks": 1
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "runs inmem_lent 3T pin=False",
+      "family": "F_high_expand",
+      "concurrency": "C_low",
+      "fold": "F_high_expand__C_low",
+      "actual_wall_ms": 3.0,
+      "actual_cpu_ms": 6.2,
+      "pred_wall_ms": {
+        "additive": 0.122,
+        "occupancy_only": 3.728,
+        "ws_traffic": 4.395,
+        "decoupled_v3": 3.85
+      },
+      "pred_cpu_ms": {
+        "additive": 0.487,
+        "occupancy_only": 3.276,
+        "ws_traffic": 3.943,
+        "decoupled_v3": 3.398
+      },
+      "pct_err": {
+        "additive": -95.95,
+        "occupancy_only": 24.25,
+        "ws_traffic": 46.49,
+        "decoupled_v3": 28.33
+      },
+      "engine": "pool",
+      "workers": 3,
+      "copiers": 0,
+      "segmented_blocks": 1
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "runs inmem_lent 3T pin=True",
+      "family": "F_high_expand",
+      "concurrency": "C_low",
+      "fold": "F_high_expand__C_low",
+      "actual_wall_ms": 2.5,
+      "actual_cpu_ms": 5.8,
+      "pred_wall_ms": {
+        "additive": 0.162,
+        "occupancy_only": 3.578,
+        "ws_traffic": 4.101,
+        "decoupled_v3": 3.7
+      },
+      "pred_cpu_ms": {
+        "additive": 0.487,
+        "occupancy_only": 3.276,
+        "ws_traffic": 3.799,
+        "decoupled_v3": 3.398
+      },
+      "pct_err": {
+        "additive": -93.51,
+        "occupancy_only": 43.11,
+        "ws_traffic": 64.05,
+        "decoupled_v3": 48.01
+      },
+      "engine": "pool",
+      "workers": 2,
+      "copiers": 0,
+      "segmented_blocks": 1
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "runs inmem_lent 4T pin=True",
+      "family": "F_high_expand",
+      "concurrency": "C_low",
+      "fold": "F_high_expand__C_low",
+      "actual_wall_ms": 2.6,
+      "actual_cpu_ms": 6.1,
+      "pred_wall_ms": {
+        "additive": 0.122,
+        "occupancy_only": 3.728,
+        "ws_traffic": 4.395,
+        "decoupled_v3": 3.85
+      },
+      "pred_cpu_ms": {
+        "additive": 0.487,
+        "occupancy_only": 3.276,
+        "ws_traffic": 3.943,
+        "decoupled_v3": 3.398
+      },
+      "pct_err": {
+        "additive": -95.32,
+        "occupancy_only": 43.37,
+        "ws_traffic": 69.03,
+        "decoupled_v3": 48.08
+      },
+      "engine": "pool",
+      "workers": 3,
+      "copiers": 0,
+      "segmented_blocks": 1
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "runs inmem_lent 10T pin=False",
+      "family": "F_high_expand",
+      "concurrency": "C_mid",
+      "fold": "F_high_expand__C_mid",
+      "actual_wall_ms": 3.5,
+      "actual_cpu_ms": 7.4,
+      "pred_wall_ms": {
+        "additive": 0.052,
+        "occupancy_only": 4.633,
+        "ws_traffic": 6.989,
+        "decoupled_v3": 4.758
+      },
+      "pred_cpu_ms": {
+        "additive": 0.487,
+        "occupancy_only": 3.282,
+        "ws_traffic": 5.638,
+        "decoupled_v3": 3.406
+      },
+      "pct_err": {
+        "additive": -98.51,
+        "occupancy_only": 32.38,
+        "ws_traffic": 99.7,
+        "decoupled_v3": 35.94
+      },
+      "engine": "pool",
+      "workers": 9,
+      "copiers": 0,
+      "segmented_blocks": 1
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "runs inmem_read 2T pin=False",
+      "family": "F_high_expand",
+      "concurrency": "C_low",
+      "fold": "F_high_expand__C_low",
+      "actual_wall_ms": 3.7,
+      "actual_cpu_ms": 6.7,
+      "pred_wall_ms": {
+        "additive": 0.162,
+        "occupancy_only": 3.678,
+        "ws_traffic": 4.352,
+        "decoupled_v3": 3.9
+      },
+      "pred_cpu_ms": {
+        "additive": 0.487,
+        "occupancy_only": 3.376,
+        "ws_traffic": 4.05,
+        "decoupled_v3": 3.598
+      },
+      "pct_err": {
+        "additive": -95.62,
+        "occupancy_only": -0.6,
+        "ws_traffic": 17.62,
+        "decoupled_v3": 5.41
+      },
+      "engine": "pool",
+      "workers": 2,
+      "copiers": 0,
+      "segmented_blocks": 1
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "runs inmem_read 3T pin=True",
+      "family": "F_high_expand",
+      "concurrency": "C_low",
+      "fold": "F_high_expand__C_low",
+      "actual_wall_ms": 3.2,
+      "actual_cpu_ms": 6.6,
+      "pred_wall_ms": {
+        "additive": 0.162,
+        "occupancy_only": 3.678,
+        "ws_traffic": 4.352,
+        "decoupled_v3": 3.9
+      },
+      "pred_cpu_ms": {
+        "additive": 0.487,
+        "occupancy_only": 3.376,
+        "ws_traffic": 4.05,
+        "decoupled_v3": 3.598
+      },
+      "pct_err": {
+        "additive": -94.93,
+        "occupancy_only": 14.93,
+        "ws_traffic": 36.0,
+        "decoupled_v3": 21.88
+      },
+      "engine": "pool",
+      "workers": 2,
+      "copiers": 0,
+      "segmented_blocks": 1
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "runs inmem_read 4T pin=True",
+      "family": "F_high_expand",
+      "concurrency": "C_low",
+      "fold": "F_high_expand__C_low",
+      "actual_wall_ms": 3.4,
+      "actual_cpu_ms": 6.75,
+      "pred_wall_ms": {
+        "additive": 0.122,
+        "occupancy_only": 3.828,
+        "ws_traffic": 4.659,
+        "decoupled_v3": 4.05
+      },
+      "pred_cpu_ms": {
+        "additive": 0.487,
+        "occupancy_only": 3.376,
+        "ws_traffic": 4.207,
+        "decoupled_v3": 3.598
+      },
+      "pct_err": {
+        "additive": -96.42,
+        "occupancy_only": 12.58,
+        "ws_traffic": 37.02,
+        "decoupled_v3": 19.11
+      },
+      "engine": "pool",
+      "workers": 3,
+      "copiers": 0,
+      "segmented_blocks": 1
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "runs inmem_read 10T pin=False",
+      "family": "F_high_expand",
+      "concurrency": "C_mid",
+      "fold": "F_high_expand__C_mid",
+      "actual_wall_ms": 4.3,
+      "actual_cpu_ms": 8.4,
+      "pred_wall_ms": {
+        "additive": 0.052,
+        "occupancy_only": 4.733,
+        "ws_traffic": 7.229,
+        "decoupled_v3": 4.959
+      },
+      "pred_cpu_ms": {
+        "additive": 0.487,
+        "occupancy_only": 3.382,
+        "ws_traffic": 5.877,
+        "decoupled_v3": 3.608
+      },
+      "pct_err": {
+        "additive": -98.79,
+        "occupancy_only": 10.08,
+        "ws_traffic": 68.1,
+        "decoupled_v3": 15.33
+      },
+      "engine": "pool",
+      "workers": 9,
+      "copiers": 0,
+      "segmented_blocks": 1
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "pattern inmem_lent 2T pin=False",
+      "family": "F_sparse",
+      "concurrency": "C_low",
+      "fold": "F_sparse__C_low",
+      "actual_wall_ms": 6.6,
+      "actual_cpu_ms": 17.1,
+      "pred_wall_ms": {
+        "additive": 0.272,
+        "occupancy_only": 8.555,
+        "ws_traffic": 10.69,
+        "decoupled_v3": 11.015
+      },
+      "pred_cpu_ms": {
+        "additive": 0.816,
+        "occupancy_only": 22.353,
+        "ws_traffic": 28.067,
+        "decoupled_v3": 29.244
+      },
+      "pct_err": {
+        "additive": -95.88,
+        "occupancy_only": 29.63,
+        "ws_traffic": 61.97,
+        "decoupled_v3": 66.89
+      },
+      "engine": "pool",
+      "workers": 2,
+      "copiers": 0,
+      "segmented_blocks": 6
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "pattern inmem_lent 3T pin=False",
+      "family": "F_sparse",
+      "concurrency": "C_low",
+      "fold": "F_sparse__C_low",
+      "actual_wall_ms": 7.0,
+      "actual_cpu_ms": 23.1,
+      "pred_wall_ms": {
+        "additive": 0.204,
+        "occupancy_only": 8.562,
+        "ws_traffic": 11.382,
+        "decoupled_v3": 11.123
+      },
+      "pred_cpu_ms": {
+        "additive": 0.816,
+        "occupancy_only": 22.918,
+        "ws_traffic": 29.991,
+        "decoupled_v3": 31.99
+      },
+      "pct_err": {
+        "additive": -97.09,
+        "occupancy_only": 22.31,
+        "ws_traffic": 62.6,
+        "decoupled_v3": 58.9
+      },
+      "engine": "pool",
+      "workers": 3,
+      "copiers": 0,
+      "segmented_blocks": 6
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "pattern inmem_lent 3T pin=True",
+      "family": "F_sparse",
+      "concurrency": "C_low",
+      "fold": "F_sparse__C_low",
+      "actual_wall_ms": 6.45,
+      "actual_cpu_ms": 17.4,
+      "pred_wall_ms": {
+        "additive": 0.272,
+        "occupancy_only": 8.555,
+        "ws_traffic": 10.69,
+        "decoupled_v3": 11.015
+      },
+      "pred_cpu_ms": {
+        "additive": 0.816,
+        "occupancy_only": 22.353,
+        "ws_traffic": 28.067,
+        "decoupled_v3": 29.244
+      },
+      "pct_err": {
+        "additive": -95.78,
+        "occupancy_only": 32.64,
+        "ws_traffic": 65.74,
+        "decoupled_v3": 70.77
+      },
+      "engine": "pool",
+      "workers": 2,
+      "copiers": 0,
+      "segmented_blocks": 6
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "pattern inmem_lent 4T pin=True",
+      "family": "F_sparse",
+      "concurrency": "C_low",
+      "fold": "F_sparse__C_low",
+      "actual_wall_ms": 6.5,
+      "actual_cpu_ms": 22.9,
+      "pred_wall_ms": {
+        "additive": 0.204,
+        "occupancy_only": 8.562,
+        "ws_traffic": 11.382,
+        "decoupled_v3": 11.123
+      },
+      "pred_cpu_ms": {
+        "additive": 0.816,
+        "occupancy_only": 22.918,
+        "ws_traffic": 29.991,
+        "decoupled_v3": 31.99
+      },
+      "pct_err": {
+        "additive": -96.86,
+        "occupancy_only": 31.72,
+        "ws_traffic": 75.1,
+        "decoupled_v3": 71.12
+      },
+      "engine": "pool",
+      "workers": 3,
+      "copiers": 0,
+      "segmented_blocks": 6
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "pattern inmem_read 2T pin=False",
+      "family": "F_sparse",
+      "concurrency": "C_low",
+      "fold": "F_sparse__C_low",
+      "actual_wall_ms": 6.8,
+      "actual_cpu_ms": 17.8,
+      "pred_wall_ms": {
+        "additive": 0.272,
+        "occupancy_only": 8.643,
+        "ws_traffic": 11.087,
+        "decoupled_v3": 11.704
+      },
+      "pred_cpu_ms": {
+        "additive": 0.816,
+        "occupancy_only": 22.549,
+        "ws_traffic": 29.092,
+        "decoupled_v3": 31.08
+      },
+      "pct_err": {
+        "additive": -96.0,
+        "occupancy_only": 27.11,
+        "ws_traffic": 63.04,
+        "decoupled_v3": 72.11
+      },
+      "engine": "pool",
+      "workers": 2,
+      "copiers": 0,
+      "segmented_blocks": 6
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "pattern inmem_read 3T pin=False",
+      "family": "F_sparse",
+      "concurrency": "C_low",
+      "fold": "F_sparse__C_low",
+      "actual_wall_ms": 7.3,
+      "actual_cpu_ms": 22.5,
+      "pred_wall_ms": {
+        "additive": 0.204,
+        "occupancy_only": 8.614,
+        "ws_traffic": 11.638,
+        "decoupled_v3": 11.62
+      },
+      "pred_cpu_ms": {
+        "additive": 0.816,
+        "occupancy_only": 23.114,
+        "ws_traffic": 30.76,
+        "decoupled_v3": 33.412
+      },
+      "pct_err": {
+        "additive": -97.21,
+        "occupancy_only": 18.0,
+        "ws_traffic": 59.43,
+        "decoupled_v3": 59.18
+      },
+      "engine": "pool",
+      "workers": 3,
+      "copiers": 0,
+      "segmented_blocks": 6
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "pattern inmem_read 3T pin=True",
+      "family": "F_sparse",
+      "concurrency": "C_low",
+      "fold": "F_sparse__C_low",
+      "actual_wall_ms": 6.6,
+      "actual_cpu_ms": 18.2,
+      "pred_wall_ms": {
+        "additive": 0.272,
+        "occupancy_only": 8.643,
+        "ws_traffic": 11.087,
+        "decoupled_v3": 11.704
+      },
+      "pred_cpu_ms": {
+        "additive": 0.816,
+        "occupancy_only": 22.549,
+        "ws_traffic": 29.092,
+        "decoupled_v3": 31.08
+      },
+      "pct_err": {
+        "additive": -95.88,
+        "occupancy_only": 30.96,
+        "ws_traffic": 67.98,
+        "decoupled_v3": 77.33
+      },
+      "engine": "pool",
+      "workers": 2,
+      "copiers": 0,
+      "segmented_blocks": 6
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "pattern inmem_read 4T pin=True",
+      "family": "F_sparse",
+      "concurrency": "C_low",
+      "fold": "F_sparse__C_low",
+      "actual_wall_ms": 6.8,
+      "actual_cpu_ms": 22.3,
+      "pred_wall_ms": {
+        "additive": 0.204,
+        "occupancy_only": 8.614,
+        "ws_traffic": 11.638,
+        "decoupled_v3": 11.62
+      },
+      "pred_cpu_ms": {
+        "additive": 0.816,
+        "occupancy_only": 23.114,
+        "ws_traffic": 30.76,
+        "decoupled_v3": 33.412
+      },
+      "pct_err": {
+        "additive": -97.0,
+        "occupancy_only": 26.67,
+        "ws_traffic": 71.15,
+        "decoupled_v3": 70.88
+      },
+      "engine": "pool",
+      "workers": 3,
+      "copiers": 0,
+      "segmented_blocks": 6
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "pattern-gen inmem_lent 2T pin=False",
+      "family": "F_sparse",
+      "concurrency": "C_low",
+      "fold": "F_sparse__C_low",
+      "actual_wall_ms": 21.4,
+      "actual_cpu_ms": 62.4,
+      "pred_wall_ms": {
+        "additive": 2.175,
+        "occupancy_only": 60.786,
+        "ws_traffic": 76.843,
+        "decoupled_v3": 82.451
+      },
+      "pred_cpu_ms": {
+        "additive": 6.526,
+        "occupancy_only": 179.842,
+        "ws_traffic": 228.028,
+        "decoupled_v3": 244.618
+      },
+      "pct_err": {
+        "additive": -89.84,
+        "occupancy_only": 184.05,
+        "ws_traffic": 259.08,
+        "decoupled_v3": 285.29
+      },
+      "engine": "pool",
+      "workers": 2,
+      "copiers": 0,
+      "segmented_blocks": 44
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "pattern-gen inmem_lent 3T pin=False",
+      "family": "F_sparse",
+      "concurrency": "C_low",
+      "fold": "F_sparse__C_low",
+      "actual_wall_ms": 22.2,
+      "actual_cpu_ms": 83.8,
+      "pred_wall_ms": {
+        "additive": 1.631,
+        "occupancy_only": 48.422,
+        "ws_traffic": 63.11,
+        "decoupled_v3": 71.739
+      },
+      "pred_cpu_ms": {
+        "additive": 6.526,
+        "occupancy_only": 187.216,
+        "ws_traffic": 242.865,
+        "decoupled_v3": 278.953
+      },
+      "pct_err": {
+        "additive": -92.65,
+        "occupancy_only": 118.12,
+        "ws_traffic": 184.28,
+        "decoupled_v3": 223.15
+      },
+      "engine": "pool",
+      "workers": 3,
+      "copiers": 0,
+      "segmented_blocks": 44
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "pattern-gen inmem_lent 3T pin=True",
+      "family": "F_sparse",
+      "concurrency": "C_low",
+      "fold": "F_sparse__C_low",
+      "actual_wall_ms": 21.0,
+      "actual_cpu_ms": 62.3,
+      "pred_wall_ms": {
+        "additive": 2.175,
+        "occupancy_only": 60.786,
+        "ws_traffic": 76.843,
+        "decoupled_v3": 82.451
+      },
+      "pred_cpu_ms": {
+        "additive": 6.526,
+        "occupancy_only": 179.842,
+        "ws_traffic": 228.028,
+        "decoupled_v3": 244.618
+      },
+      "pct_err": {
+        "additive": -89.64,
+        "occupancy_only": 189.46,
+        "ws_traffic": 265.92,
+        "decoupled_v3": 292.63
+      },
+      "engine": "pool",
+      "workers": 2,
+      "copiers": 0,
+      "segmented_blocks": 44
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "pattern-gen inmem_lent 4T pin=True",
+      "family": "F_sparse",
+      "concurrency": "C_low",
+      "fold": "F_sparse__C_low",
+      "actual_wall_ms": 21.7,
+      "actual_cpu_ms": 82.8,
+      "pred_wall_ms": {
+        "additive": 1.631,
+        "occupancy_only": 48.422,
+        "ws_traffic": 63.11,
+        "decoupled_v3": 71.739
+      },
+      "pred_cpu_ms": {
+        "additive": 6.526,
+        "occupancy_only": 187.216,
+        "ws_traffic": 242.865,
+        "decoupled_v3": 278.953
+      },
+      "pct_err": {
+        "additive": -92.48,
+        "occupancy_only": 123.14,
+        "ws_traffic": 190.83,
+        "decoupled_v3": 230.59
+      },
+      "engine": "pool",
+      "workers": 3,
+      "copiers": 0,
+      "segmented_blocks": 44
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "pattern-gen inmem_lent 10T pin=False",
+      "family": "F_sparse",
+      "concurrency": "C_mid",
+      "fold": "F_sparse__C_mid",
+      "actual_wall_ms": 27.95,
+      "actual_cpu_ms": 235.0,
+      "pred_wall_ms": {
+        "additive": 0.698,
+        "occupancy_only": 19.934,
+        "ws_traffic": 28.275,
+        "decoupled_v3": 33.456
+      },
+      "pred_cpu_ms": {
+        "additive": 6.526,
+        "occupancy_only": 164.794,
+        "ws_traffic": 224.781,
+        "decoupled_v3": 288.846
+      },
+      "pct_err": {
+        "additive": -97.5,
+        "occupancy_only": -28.68,
+        "ws_traffic": 1.16,
+        "decoupled_v3": 19.7
+      },
+      "engine": "pool",
+      "workers": 9,
+      "copiers": 0,
+      "segmented_blocks": 44
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "pattern-gen inmem_read 2T pin=False",
+      "family": "F_sparse",
+      "concurrency": "C_low",
+      "fold": "F_sparse__C_low",
+      "actual_wall_ms": 22.6,
+      "actual_cpu_ms": 66.45,
+      "pred_wall_ms": {
+        "additive": 2.175,
+        "occupancy_only": 62.214,
+        "ws_traffic": 80.014,
+        "decoupled_v3": 87.115
+      },
+      "pred_cpu_ms": {
+        "additive": 6.526,
+        "occupancy_only": 181.129,
+        "ws_traffic": 235.686,
+        "decoupled_v3": 259.167
+      },
+      "pct_err": {
+        "additive": -90.37,
+        "occupancy_only": 175.28,
+        "ws_traffic": 254.04,
+        "decoupled_v3": 285.46
+      },
+      "engine": "pool",
+      "workers": 2,
+      "copiers": 0,
+      "segmented_blocks": 44
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "pattern-gen inmem_read 3T pin=False",
+      "family": "F_sparse",
+      "concurrency": "C_low",
+      "fold": "F_sparse__C_low",
+      "actual_wall_ms": 23.4,
+      "actual_cpu_ms": 87.45,
+      "pred_wall_ms": {
+        "additive": 1.631,
+        "occupancy_only": 49.827,
+        "ws_traffic": 64.713,
+        "decoupled_v3": 74.149
+      },
+      "pred_cpu_ms": {
+        "additive": 6.526,
+        "occupancy_only": 188.459,
+        "ws_traffic": 248.382,
+        "decoupled_v3": 288.814
+      },
+      "pct_err": {
+        "additive": -93.03,
+        "occupancy_only": 112.94,
+        "ws_traffic": 176.55,
+        "decoupled_v3": 216.88
+      },
+      "engine": "pool",
+      "workers": 3,
+      "copiers": 0,
+      "segmented_blocks": 44
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "pattern-gen inmem_read 3T pin=True",
+      "family": "F_sparse",
+      "concurrency": "C_low",
+      "fold": "F_sparse__C_low",
+      "actual_wall_ms": 22.3,
+      "actual_cpu_ms": 66.45,
+      "pred_wall_ms": {
+        "additive": 2.175,
+        "occupancy_only": 62.214,
+        "ws_traffic": 80.014,
+        "decoupled_v3": 87.115
+      },
+      "pred_cpu_ms": {
+        "additive": 6.526,
+        "occupancy_only": 181.129,
+        "ws_traffic": 235.686,
+        "decoupled_v3": 259.167
+      },
+      "pct_err": {
+        "additive": -90.25,
+        "occupancy_only": 178.99,
+        "ws_traffic": 258.81,
+        "decoupled_v3": 290.65
+      },
+      "engine": "pool",
+      "workers": 2,
+      "copiers": 0,
+      "segmented_blocks": 44
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "pattern-gen inmem_read 4T pin=True",
+      "family": "F_sparse",
+      "concurrency": "C_low",
+      "fold": "F_sparse__C_low",
+      "actual_wall_ms": 22.8,
+      "actual_cpu_ms": 86.8,
+      "pred_wall_ms": {
+        "additive": 1.631,
+        "occupancy_only": 49.827,
+        "ws_traffic": 64.713,
+        "decoupled_v3": 74.149
+      },
+      "pred_cpu_ms": {
+        "additive": 6.526,
+        "occupancy_only": 188.459,
+        "ws_traffic": 248.382,
+        "decoupled_v3": 288.814
+      },
+      "pct_err": {
+        "additive": -92.84,
+        "occupancy_only": 118.54,
+        "ws_traffic": 183.83,
+        "decoupled_v3": 225.21
+      },
+      "engine": "pool",
+      "workers": 3,
+      "copiers": 0,
+      "segmented_blocks": 44
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "pattern-gen inmem_read 10T pin=False",
+      "family": "F_sparse",
+      "concurrency": "C_mid",
+      "fold": "F_sparse__C_mid",
+      "actual_wall_ms": 28.2,
+      "actual_cpu_ms": 238.9,
+      "pred_wall_ms": {
+        "additive": 0.698,
+        "occupancy_only": 20.098,
+        "ws_traffic": 27.371,
+        "decoupled_v3": 35.05
+      },
+      "pred_cpu_ms": {
+        "additive": 6.526,
+        "occupancy_only": 166.362,
+        "ws_traffic": 226.969,
+        "decoupled_v3": 291.217
+      },
+      "pct_err": {
+        "additive": -97.52,
+        "occupancy_only": -28.73,
+        "ws_traffic": -2.94,
+        "decoupled_v3": 24.29
+      },
+      "engine": "pool",
+      "workers": 9,
+      "copiers": 0,
+      "segmented_blocks": 44
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "records inmem_lent 2T pin=False",
+      "family": "F_high_entropy",
+      "concurrency": "C_low",
+      "fold": "F_high_entropy__C_low",
+      "actual_wall_ms": 14.6,
+      "actual_cpu_ms": 36.5,
+      "pred_wall_ms": {
+        "additive": 6.545,
+        "occupancy_only": 18.192,
+        "ws_traffic": 22.786,
+        "decoupled_v3": 23.135
+      },
+      "pred_cpu_ms": {
+        "additive": 19.634,
+        "occupancy_only": 47.315,
+        "ws_traffic": 59.299,
+        "decoupled_v3": 60.85
+      },
+      "pct_err": {
+        "additive": -55.17,
+        "occupancy_only": 24.61,
+        "ws_traffic": 56.07,
+        "decoupled_v3": 58.46
+      },
+      "engine": "pool",
+      "workers": 2,
+      "copiers": 0,
+      "segmented_blocks": 3
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "records inmem_lent 3T pin=False",
+      "family": "F_high_entropy",
+      "concurrency": "C_low",
+      "fold": "F_high_entropy__C_low",
+      "actual_wall_ms": 14.6,
+      "actual_cpu_ms": 36.55,
+      "pred_wall_ms": {
+        "additive": 4.908,
+        "occupancy_only": 18.289,
+        "ws_traffic": 24.438,
+        "decoupled_v3": 23.232
+      },
+      "pred_cpu_ms": {
+        "additive": 19.634,
+        "occupancy_only": 47.315,
+        "ws_traffic": 63.433,
+        "decoupled_v3": 60.85
+      },
+      "pct_err": {
+        "additive": -66.38,
+        "occupancy_only": 25.27,
+        "ws_traffic": 67.38,
+        "decoupled_v3": 59.12
+      },
+      "engine": "pool",
+      "workers": 3,
+      "copiers": 0,
+      "segmented_blocks": 3
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "records inmem_lent 3T pin=True",
+      "family": "F_high_entropy",
+      "concurrency": "C_low",
+      "fold": "F_high_entropy__C_low",
+      "actual_wall_ms": 14.1,
+      "actual_cpu_ms": 36.6,
+      "pred_wall_ms": {
+        "additive": 6.545,
+        "occupancy_only": 18.192,
+        "ws_traffic": 22.786,
+        "decoupled_v3": 23.135
+      },
+      "pred_cpu_ms": {
+        "additive": 19.634,
+        "occupancy_only": 47.315,
+        "ws_traffic": 59.299,
+        "decoupled_v3": 60.85
+      },
+      "pct_err": {
+        "additive": -53.59,
+        "occupancy_only": 29.02,
+        "ws_traffic": 61.61,
+        "decoupled_v3": 64.08
+      },
+      "engine": "pool",
+      "workers": 2,
+      "copiers": 0,
+      "segmented_blocks": 3
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "records inmem_lent 4T pin=True",
+      "family": "F_high_entropy",
+      "concurrency": "C_low",
+      "fold": "F_high_entropy__C_low",
+      "actual_wall_ms": 14.2,
+      "actual_cpu_ms": 36.9,
+      "pred_wall_ms": {
+        "additive": 4.908,
+        "occupancy_only": 18.289,
+        "ws_traffic": 24.438,
+        "decoupled_v3": 23.232
+      },
+      "pred_cpu_ms": {
+        "additive": 19.634,
+        "occupancy_only": 47.315,
+        "ws_traffic": 63.433,
+        "decoupled_v3": 60.85
+      },
+      "pct_err": {
+        "additive": -65.43,
+        "occupancy_only": 28.79,
+        "ws_traffic": 72.1,
+        "decoupled_v3": 63.6
+      },
+      "engine": "pool",
+      "workers": 3,
+      "copiers": 0,
+      "segmented_blocks": 3
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "records inmem_lent 10T pin=False",
+      "family": "F_high_entropy",
+      "concurrency": "C_mid",
+      "fold": "F_high_entropy__C_mid",
+      "actual_wall_ms": 15.0,
+      "actual_cpu_ms": 38.65,
+      "pred_wall_ms": {
+        "additive": 2.101,
+        "occupancy_only": 16.367,
+        "ws_traffic": 27.878,
+        "decoupled_v3": 20.542
+      },
+      "pred_cpu_ms": {
+        "additive": 19.634,
+        "occupancy_only": 40.089,
+        "ws_traffic": 70.506,
+        "decoupled_v3": 51.524
+      },
+      "pct_err": {
+        "additive": -85.99,
+        "occupancy_only": 9.11,
+        "ws_traffic": 85.85,
+        "decoupled_v3": 36.95
+      },
+      "engine": "pool",
+      "workers": 9,
+      "copiers": 0,
+      "segmented_blocks": 3
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "records inmem_read 2T pin=False",
+      "family": "F_high_entropy",
+      "concurrency": "C_low",
+      "fold": "F_high_entropy__C_low",
+      "actual_wall_ms": 14.75,
+      "actual_cpu_ms": 36.9,
+      "pred_wall_ms": {
+        "additive": 6.545,
+        "occupancy_only": 18.288,
+        "ws_traffic": 23.546,
+        "decoupled_v3": 24.569
+      },
+      "pred_cpu_ms": {
+        "additive": 19.634,
+        "occupancy_only": 47.41,
+        "ws_traffic": 61.122,
+        "decoupled_v3": 64.532
+      },
+      "pct_err": {
+        "additive": -55.63,
+        "occupancy_only": 23.99,
+        "ws_traffic": 59.63,
+        "decoupled_v3": 66.57
+      },
+      "engine": "pool",
+      "workers": 2,
+      "copiers": 0,
+      "segmented_blocks": 3
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "records inmem_read 3T pin=False",
+      "family": "F_high_entropy",
+      "concurrency": "C_low",
+      "fold": "F_high_entropy__C_low",
+      "actual_wall_ms": 14.7,
+      "actual_cpu_ms": 36.9,
+      "pred_wall_ms": {
+        "additive": 4.908,
+        "occupancy_only": 18.385,
+        "ws_traffic": 24.993,
+        "decoupled_v3": 24.665
+      },
+      "pred_cpu_ms": {
+        "additive": 19.634,
+        "occupancy_only": 47.41,
+        "ws_traffic": 64.707,
+        "decoupled_v3": 64.532
+      },
+      "pct_err": {
+        "additive": -66.61,
+        "occupancy_only": 25.07,
+        "ws_traffic": 70.02,
+        "decoupled_v3": 67.79
+      },
+      "engine": "pool",
+      "workers": 3,
+      "copiers": 0,
+      "segmented_blocks": 3
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "records inmem_read 3T pin=True",
+      "family": "F_high_entropy",
+      "concurrency": "C_low",
+      "fold": "F_high_entropy__C_low",
+      "actual_wall_ms": 14.35,
+      "actual_cpu_ms": 36.65,
+      "pred_wall_ms": {
+        "additive": 6.545,
+        "occupancy_only": 18.288,
+        "ws_traffic": 23.546,
+        "decoupled_v3": 24.569
+      },
+      "pred_cpu_ms": {
+        "additive": 19.634,
+        "occupancy_only": 47.41,
+        "ws_traffic": 61.122,
+        "decoupled_v3": 64.532
+      },
+      "pct_err": {
+        "additive": -54.39,
+        "occupancy_only": 27.45,
+        "ws_traffic": 64.08,
+        "decoupled_v3": 71.21
+      },
+      "engine": "pool",
+      "workers": 2,
+      "copiers": 0,
+      "segmented_blocks": 3
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "records inmem_read 4T pin=True",
+      "family": "F_high_entropy",
+      "concurrency": "C_low",
+      "fold": "F_high_entropy__C_low",
+      "actual_wall_ms": 14.4,
+      "actual_cpu_ms": 37.6,
+      "pred_wall_ms": {
+        "additive": 4.908,
+        "occupancy_only": 18.385,
+        "ws_traffic": 24.993,
+        "decoupled_v3": 24.665
+      },
+      "pred_cpu_ms": {
+        "additive": 19.634,
+        "occupancy_only": 47.41,
+        "ws_traffic": 64.707,
+        "decoupled_v3": 64.532
+      },
+      "pct_err": {
+        "additive": -65.91,
+        "occupancy_only": 27.67,
+        "ws_traffic": 73.56,
+        "decoupled_v3": 71.29
+      },
+      "engine": "pool",
+      "workers": 3,
+      "copiers": 0,
+      "segmented_blocks": 3
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "records inmem_read 10T pin=False",
+      "family": "F_high_entropy",
+      "concurrency": "C_mid",
+      "fold": "F_high_entropy__C_mid",
+      "actual_wall_ms": 15.0,
+      "actual_cpu_ms": 39.25,
+      "pred_wall_ms": {
+        "additive": 2.101,
+        "occupancy_only": 16.463,
+        "ws_traffic": 28.015,
+        "decoupled_v3": 21.768
+      },
+      "pred_cpu_ms": {
+        "additive": 19.634,
+        "occupancy_only": 40.185,
+        "ws_traffic": 70.649,
+        "decoupled_v3": 54.649
+      },
+      "pct_err": {
+        "additive": -85.99,
+        "occupancy_only": 9.75,
+        "ws_traffic": 86.76,
+        "decoupled_v3": 45.12
+      },
+      "engine": "pool",
+      "workers": 9,
+      "copiers": 0,
+      "segmented_blocks": 3
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "random inmem_lent 2T pin=False",
+      "family": "F_high_entropy",
+      "concurrency": "C_low",
+      "fold": "F_high_entropy__C_low",
+      "actual_wall_ms": 14.4,
+      "actual_cpu_ms": 31.5,
+      "pred_wall_ms": {
+        "additive": 5.423,
+        "occupancy_only": 17.657,
+        "ws_traffic": 21.877,
+        "decoupled_v3": 21.471
+      },
+      "pred_cpu_ms": {
+        "additive": 16.268,
+        "occupancy_only": 38.433,
+        "ws_traffic": 47.623,
+        "decoupled_v3": 46.961
+      },
+      "pct_err": {
+        "additive": -62.34,
+        "occupancy_only": 22.61,
+        "ws_traffic": 51.92,
+        "decoupled_v3": 49.11
+      },
+      "engine": "pool",
+      "workers": 2,
+      "copiers": 0,
+      "segmented_blocks": 3
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "random inmem_lent 3T pin=False",
+      "family": "F_high_entropy",
+      "concurrency": "C_low",
+      "fold": "F_high_entropy__C_low",
+      "actual_wall_ms": 14.6,
+      "actual_cpu_ms": 31.7,
+      "pred_wall_ms": {
+        "additive": 4.067,
+        "occupancy_only": 17.767,
+        "ws_traffic": 23.542,
+        "decoupled_v3": 21.582
+      },
+      "pred_cpu_ms": {
+        "additive": 16.268,
+        "occupancy_only": 38.433,
+        "ws_traffic": 51.072,
+        "decoupled_v3": 46.961
+      },
+      "pct_err": {
+        "additive": -72.14,
+        "occupancy_only": 21.69,
+        "ws_traffic": 61.25,
+        "decoupled_v3": 47.82
+      },
+      "engine": "pool",
+      "workers": 3,
+      "copiers": 0,
+      "segmented_blocks": 3
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "random inmem_lent 3T pin=True",
+      "family": "F_high_entropy",
+      "concurrency": "C_low",
+      "fold": "F_high_entropy__C_low",
+      "actual_wall_ms": 14.0,
+      "actual_cpu_ms": 31.25,
+      "pred_wall_ms": {
+        "additive": 5.423,
+        "occupancy_only": 17.657,
+        "ws_traffic": 21.877,
+        "decoupled_v3": 21.471
+      },
+      "pred_cpu_ms": {
+        "additive": 16.268,
+        "occupancy_only": 38.433,
+        "ws_traffic": 47.623,
+        "decoupled_v3": 46.961
+      },
+      "pct_err": {
+        "additive": -61.27,
+        "occupancy_only": 26.12,
+        "ws_traffic": 56.26,
+        "decoupled_v3": 53.37
+      },
+      "engine": "pool",
+      "workers": 2,
+      "copiers": 0,
+      "segmented_blocks": 3
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "random inmem_lent 4T pin=True",
+      "family": "F_high_entropy",
+      "concurrency": "C_low",
+      "fold": "F_high_entropy__C_low",
+      "actual_wall_ms": 14.0,
+      "actual_cpu_ms": 31.5,
+      "pred_wall_ms": {
+        "additive": 4.067,
+        "occupancy_only": 17.767,
+        "ws_traffic": 23.542,
+        "decoupled_v3": 21.582
+      },
+      "pred_cpu_ms": {
+        "additive": 16.268,
+        "occupancy_only": 38.433,
+        "ws_traffic": 51.072,
+        "decoupled_v3": 46.961
+      },
+      "pct_err": {
+        "additive": -70.95,
+        "occupancy_only": 26.91,
+        "ws_traffic": 68.16,
+        "decoupled_v3": 54.16
+      },
+      "engine": "pool",
+      "workers": 3,
+      "copiers": 0,
+      "segmented_blocks": 3
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "random inmem_lent 10T pin=False",
+      "family": "F_high_entropy",
+      "concurrency": "C_mid",
+      "fold": "F_high_entropy__C_mid",
+      "actual_wall_ms": 14.95,
+      "actual_cpu_ms": 33.35,
+      "pred_wall_ms": {
+        "additive": 1.741,
+        "occupancy_only": 15.945,
+        "ws_traffic": 27.669,
+        "decoupled_v3": 19.169
+      },
+      "pred_cpu_ms": {
+        "additive": 16.268,
+        "occupancy_only": 32.565,
+        "ws_traffic": 58.425,
+        "decoupled_v3": 39.771
+      },
+      "pct_err": {
+        "additive": -88.36,
+        "occupancy_only": 6.65,
+        "ws_traffic": 85.08,
+        "decoupled_v3": 28.22
+      },
+      "engine": "pool",
+      "workers": 9,
+      "copiers": 0,
+      "segmented_blocks": 3
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "random inmem_read 2T pin=False",
+      "family": "F_high_entropy",
+      "concurrency": "C_low",
+      "fold": "F_high_entropy__C_low",
+      "actual_wall_ms": 14.5,
+      "actual_cpu_ms": 31.8,
+      "pred_wall_ms": {
+        "additive": 5.423,
+        "occupancy_only": 17.736,
+        "ws_traffic": 22.696,
+        "decoupled_v3": 22.839
+      },
+      "pred_cpu_ms": {
+        "additive": 16.268,
+        "occupancy_only": 38.513,
+        "ws_traffic": 49.322,
+        "decoupled_v3": 49.916
+      },
+      "pct_err": {
+        "additive": -62.6,
+        "occupancy_only": 22.32,
+        "ws_traffic": 56.53,
+        "decoupled_v3": 57.51
+      },
+      "engine": "pool",
+      "workers": 2,
+      "copiers": 0,
+      "segmented_blocks": 3
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "random inmem_read 3T pin=False",
+      "family": "F_high_entropy",
+      "concurrency": "C_low",
+      "fold": "F_high_entropy__C_low",
+      "actual_wall_ms": 14.6,
+      "actual_cpu_ms": 31.9,
+      "pred_wall_ms": {
+        "additive": 4.067,
+        "occupancy_only": 17.847,
+        "ws_traffic": 24.208,
+        "decoupled_v3": 22.949
+      },
+      "pred_cpu_ms": {
+        "additive": 16.268,
+        "occupancy_only": 38.513,
+        "ws_traffic": 52.427,
+        "decoupled_v3": 49.916
+      },
+      "pct_err": {
+        "additive": -72.14,
+        "occupancy_only": 22.24,
+        "ws_traffic": 65.81,
+        "decoupled_v3": 57.19
+      },
+      "engine": "pool",
+      "workers": 3,
+      "copiers": 0,
+      "segmented_blocks": 3
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "random inmem_read 3T pin=True",
+      "family": "F_high_entropy",
+      "concurrency": "C_low",
+      "fold": "F_high_entropy__C_low",
+      "actual_wall_ms": 14.1,
+      "actual_cpu_ms": 31.6,
+      "pred_wall_ms": {
+        "additive": 5.423,
+        "occupancy_only": 17.736,
+        "ws_traffic": 22.696,
+        "decoupled_v3": 22.839
+      },
+      "pred_cpu_ms": {
+        "additive": 16.268,
+        "occupancy_only": 38.513,
+        "ws_traffic": 49.322,
+        "decoupled_v3": 49.916
+      },
+      "pct_err": {
+        "additive": -61.54,
+        "occupancy_only": 25.79,
+        "ws_traffic": 60.97,
+        "decoupled_v3": 61.98
+      },
+      "engine": "pool",
+      "workers": 2,
+      "copiers": 0,
+      "segmented_blocks": 3
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "random inmem_read 4T pin=True",
+      "family": "F_high_entropy",
+      "concurrency": "C_low",
+      "fold": "F_high_entropy__C_low",
+      "actual_wall_ms": 14.2,
+      "actual_cpu_ms": 32.0,
+      "pred_wall_ms": {
+        "additive": 4.067,
+        "occupancy_only": 17.847,
+        "ws_traffic": 24.208,
+        "decoupled_v3": 22.949
+      },
+      "pred_cpu_ms": {
+        "additive": 16.268,
+        "occupancy_only": 38.513,
+        "ws_traffic": 52.427,
+        "decoupled_v3": 49.916
+      },
+      "pct_err": {
+        "additive": -71.36,
+        "occupancy_only": 25.68,
+        "ws_traffic": 70.48,
+        "decoupled_v3": 61.61
+      },
+      "engine": "pool",
+      "workers": 3,
+      "copiers": 0,
+      "segmented_blocks": 3
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "random inmem_read 10T pin=False",
+      "family": "F_high_entropy",
+      "concurrency": "C_mid",
+      "fold": "F_high_entropy__C_mid",
+      "actual_wall_ms": 15.0,
+      "actual_cpu_ms": 33.95,
+      "pred_wall_ms": {
+        "additive": 1.741,
+        "occupancy_only": 16.025,
+        "ws_traffic": 27.793,
+        "decoupled_v3": 20.337
+      },
+      "pred_cpu_ms": {
+        "additive": 16.268,
+        "occupancy_only": 32.645,
+        "ws_traffic": 58.565,
+        "decoupled_v3": 42.281
+      },
+      "pct_err": {
+        "additive": -88.39,
+        "occupancy_only": 6.83,
+        "ws_traffic": 85.28,
+        "decoupled_v3": 35.58
+      },
+      "engine": "pool",
+      "workers": 9,
+      "copiers": 0,
+      "segmented_blocks": 3
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "onebyte inmem_lent 2T pin=False",
+      "family": "F_high_expand",
+      "concurrency": "C_low",
+      "fold": "F_high_expand__C_low",
+      "actual_wall_ms": 3.7,
+      "actual_cpu_ms": 6.85,
+      "pred_wall_ms": {
+        "additive": 0.242,
+        "occupancy_only": 6.534,
+        "ws_traffic": 7.578,
+        "decoupled_v3": 6.777
+      },
+      "pred_cpu_ms": {
+        "additive": 0.725,
+        "occupancy_only": 6.226,
+        "ws_traffic": 7.271,
+        "decoupled_v3": 6.47
+      },
+      "pct_err": {
+        "additive": -93.47,
+        "occupancy_only": 76.59,
+        "ws_traffic": 104.82,
+        "decoupled_v3": 83.17
+      },
+      "engine": "pool",
+      "workers": 2,
+      "copiers": 0,
+      "segmented_blocks": 1
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "onebyte inmem_lent 3T pin=False",
+      "family": "F_high_expand",
+      "concurrency": "C_low",
+      "fold": "F_high_expand__C_low",
+      "actual_wall_ms": 3.9,
+      "actual_cpu_ms": 7.1,
+      "pred_wall_ms": {
+        "additive": 0.181,
+        "occupancy_only": 6.684,
+        "ws_traffic": 8.025,
+        "decoupled_v3": 6.927
+      },
+      "pred_cpu_ms": {
+        "additive": 0.725,
+        "occupancy_only": 6.226,
+        "ws_traffic": 7.568,
+        "decoupled_v3": 6.47
+      },
+      "pct_err": {
+        "additive": -95.35,
+        "occupancy_only": 71.38,
+        "ws_traffic": 105.77,
+        "decoupled_v3": 77.62
+      },
+      "engine": "pool",
+      "workers": 3,
+      "copiers": 0,
+      "segmented_blocks": 1
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "onebyte inmem_lent 3T pin=True",
+      "family": "F_high_expand",
+      "concurrency": "C_low",
+      "fold": "F_high_expand__C_low",
+      "actual_wall_ms": 3.2,
+      "actual_cpu_ms": 6.7,
+      "pred_wall_ms": {
+        "additive": 0.242,
+        "occupancy_only": 6.534,
+        "ws_traffic": 7.578,
+        "decoupled_v3": 6.777
+      },
+      "pred_cpu_ms": {
+        "additive": 0.725,
+        "occupancy_only": 6.226,
+        "ws_traffic": 7.271,
+        "decoupled_v3": 6.47
+      },
+      "pct_err": {
+        "additive": -92.45,
+        "occupancy_only": 104.18,
+        "ws_traffic": 136.82,
+        "decoupled_v3": 111.79
+      },
+      "engine": "pool",
+      "workers": 2,
+      "copiers": 0,
+      "segmented_blocks": 1
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "onebyte inmem_lent 4T pin=True",
+      "family": "F_high_expand",
+      "concurrency": "C_low",
+      "fold": "F_high_expand__C_low",
+      "actual_wall_ms": 3.5,
+      "actual_cpu_ms": 6.8,
+      "pred_wall_ms": {
+        "additive": 0.181,
+        "occupancy_only": 6.684,
+        "ws_traffic": 8.025,
+        "decoupled_v3": 6.927
+      },
+      "pred_cpu_ms": {
+        "additive": 0.725,
+        "occupancy_only": 6.226,
+        "ws_traffic": 7.568,
+        "decoupled_v3": 6.47
+      },
+      "pct_err": {
+        "additive": -94.82,
+        "occupancy_only": 90.97,
+        "ws_traffic": 129.29,
+        "decoupled_v3": 97.92
+      },
+      "engine": "pool",
+      "workers": 3,
+      "copiers": 0,
+      "segmented_blocks": 1
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "onebyte inmem_lent 10T pin=False",
+      "family": "F_high_expand",
+      "concurrency": "C_mid",
+      "fold": "F_high_expand__C_mid",
+      "actual_wall_ms": 4.3,
+      "actual_cpu_ms": 7.9,
+      "pred_wall_ms": {
+        "additive": 0.078,
+        "occupancy_only": 7.485,
+        "ws_traffic": 12.015,
+        "decoupled_v3": 7.728
+      },
+      "pred_cpu_ms": {
+        "additive": 0.725,
+        "occupancy_only": 6.128,
+        "ws_traffic": 10.658,
+        "decoupled_v3": 6.37
+      },
+      "pct_err": {
+        "additive": -98.2,
+        "occupancy_only": 74.07,
+        "ws_traffic": 179.42,
+        "decoupled_v3": 79.72
+      },
+      "engine": "pool",
+      "workers": 9,
+      "copiers": 0,
+      "segmented_blocks": 1
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "onebyte inmem_read 2T pin=False",
+      "family": "F_high_expand",
+      "concurrency": "C_low",
+      "fold": "F_high_expand__C_low",
+      "actual_wall_ms": 5.1,
+      "actual_cpu_ms": 8.2,
+      "pred_wall_ms": {
+        "additive": 0.242,
+        "occupancy_only": 6.734,
+        "ws_traffic": 8.07,
+        "decoupled_v3": 7.17
+      },
+      "pred_cpu_ms": {
+        "additive": 0.725,
+        "occupancy_only": 6.426,
+        "ws_traffic": 7.763,
+        "decoupled_v3": 6.862
+      },
+      "pct_err": {
+        "additive": -95.26,
+        "occupancy_only": 32.04,
+        "ws_traffic": 58.25,
+        "decoupled_v3": 40.58
+      },
+      "engine": "pool",
+      "workers": 2,
+      "copiers": 0,
+      "segmented_blocks": 1
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "onebyte inmem_read 3T pin=False",
+      "family": "F_high_expand",
+      "concurrency": "C_low",
+      "fold": "F_high_expand__C_low",
+      "actual_wall_ms": 5.3,
+      "actual_cpu_ms": 8.4,
+      "pred_wall_ms": {
+        "additive": 0.181,
+        "occupancy_only": 6.884,
+        "ws_traffic": 8.541,
+        "decoupled_v3": 7.32
+      },
+      "pred_cpu_ms": {
+        "additive": 0.725,
+        "occupancy_only": 6.426,
+        "ws_traffic": 8.083,
+        "decoupled_v3": 6.862
+      },
+      "pct_err": {
+        "additive": -96.58,
+        "occupancy_only": 29.88,
+        "ws_traffic": 61.15,
+        "decoupled_v3": 38.11
+      },
+      "engine": "pool",
+      "workers": 3,
+      "copiers": 0,
+      "segmented_blocks": 1
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "onebyte inmem_read 3T pin=True",
+      "family": "F_high_expand",
+      "concurrency": "C_low",
+      "fold": "F_high_expand__C_low",
+      "actual_wall_ms": 4.7,
+      "actual_cpu_ms": 7.9,
+      "pred_wall_ms": {
+        "additive": 0.242,
+        "occupancy_only": 6.734,
+        "ws_traffic": 8.07,
+        "decoupled_v3": 7.17
+      },
+      "pred_cpu_ms": {
+        "additive": 0.725,
+        "occupancy_only": 6.426,
+        "ws_traffic": 7.763,
+        "decoupled_v3": 6.862
+      },
+      "pct_err": {
+        "additive": -94.86,
+        "occupancy_only": 43.27,
+        "ws_traffic": 71.71,
+        "decoupled_v3": 52.54
+      },
+      "engine": "pool",
+      "workers": 2,
+      "copiers": 0,
+      "segmented_blocks": 1
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "onebyte inmem_read 4T pin=True",
+      "family": "F_high_expand",
+      "concurrency": "C_low",
+      "fold": "F_high_expand__C_low",
+      "actual_wall_ms": 4.8,
+      "actual_cpu_ms": 8.2,
+      "pred_wall_ms": {
+        "additive": 0.181,
+        "occupancy_only": 6.884,
+        "ws_traffic": 8.541,
+        "decoupled_v3": 7.32
+      },
+      "pred_cpu_ms": {
+        "additive": 0.725,
+        "occupancy_only": 6.426,
+        "ws_traffic": 8.083,
+        "decoupled_v3": 6.862
+      },
+      "pct_err": {
+        "additive": -96.22,
+        "occupancy_only": 43.41,
+        "ws_traffic": 77.94,
+        "decoupled_v3": 52.49
+      },
+      "engine": "pool",
+      "workers": 3,
+      "copiers": 0,
+      "segmented_blocks": 1
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "onebyte inmem_read 10T pin=False",
+      "family": "F_high_expand",
+      "concurrency": "C_mid",
+      "fold": "F_high_expand__C_mid",
+      "actual_wall_ms": 5.6,
+      "actual_cpu_ms": 9.3,
+      "pred_wall_ms": {
+        "additive": 0.078,
+        "occupancy_only": 7.685,
+        "ws_traffic": 12.445,
+        "decoupled_v3": 8.12
+      },
+      "pred_cpu_ms": {
+        "additive": 0.725,
+        "occupancy_only": 6.328,
+        "ws_traffic": 11.088,
+        "decoupled_v3": 6.762
+      },
+      "pct_err": {
+        "additive": -98.61,
+        "occupancy_only": 37.23,
+        "ws_traffic": 122.23,
+        "decoupled_v3": 45.0
+      },
+      "engine": "pool",
+      "workers": 9,
+      "copiers": 0,
+      "segmented_blocks": 1
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "wikidata inmem_lent 2T pin=False",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 76.5,
+      "actual_cpu_ms": 217.1,
+      "pred_wall_ms": {
+        "additive": 80.618,
+        "occupancy_only": 75.322,
+        "ws_traffic": 79.751,
+        "decoupled_v3": 71.942
+      },
+      "pred_cpu_ms": {
+        "additive": 241.854,
+        "occupancy_only": 223.094,
+        "ws_traffic": 235.956,
+        "decoupled_v3": 212.846
+      },
+      "pct_err": {
+        "additive": 5.38,
+        "occupancy_only": -1.54,
+        "ws_traffic": 4.25,
+        "decoupled_v3": -5.96
+      },
+      "engine": "pool",
+      "workers": 2,
+      "copiers": 0,
+      "segmented_blocks": 198
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "wikidata inmem_lent 3T pin=False",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 60.9,
+      "actual_cpu_ms": 223.25,
+      "pred_wall_ms": {
+        "additive": 60.463,
+        "occupancy_only": 59.402,
+        "ws_traffic": 61.99,
+        "decoupled_v3": 54.98
+      },
+      "pred_cpu_ms": {
+        "additive": 241.854,
+        "occupancy_only": 230.568,
+        "ws_traffic": 242.344,
+        "decoupled_v3": 214.925
+      },
+      "pct_err": {
+        "additive": -0.72,
+        "occupancy_only": -2.46,
+        "ws_traffic": 1.79,
+        "decoupled_v3": -9.72
+      },
+      "engine": "pool",
+      "workers": 3,
+      "copiers": 0,
+      "segmented_blocks": 198
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "wikidata inmem_lent 3T pin=True",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 76.0,
+      "actual_cpu_ms": 217.05,
+      "pred_wall_ms": {
+        "additive": 80.618,
+        "occupancy_only": 75.322,
+        "ws_traffic": 79.751,
+        "decoupled_v3": 71.942
+      },
+      "pred_cpu_ms": {
+        "additive": 241.854,
+        "occupancy_only": 223.094,
+        "ws_traffic": 235.956,
+        "decoupled_v3": 212.846
+      },
+      "pct_err": {
+        "additive": 6.08,
+        "occupancy_only": -0.89,
+        "ws_traffic": 4.94,
+        "decoupled_v3": -5.34
+      },
+      "engine": "pool",
+      "workers": 2,
+      "copiers": 0,
+      "segmented_blocks": 198
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "wikidata inmem_lent 4T pin=True",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 60.45,
+      "actual_cpu_ms": 223.35,
+      "pred_wall_ms": {
+        "additive": 60.463,
+        "occupancy_only": 59.402,
+        "ws_traffic": 61.99,
+        "decoupled_v3": 54.98
+      },
+      "pred_cpu_ms": {
+        "additive": 241.854,
+        "occupancy_only": 230.568,
+        "ws_traffic": 242.344,
+        "decoupled_v3": 214.925
+      },
+      "pct_err": {
+        "additive": 0.02,
+        "occupancy_only": -1.73,
+        "ws_traffic": 2.55,
+        "decoupled_v3": -9.05
+      },
+      "engine": "pool",
+      "workers": 3,
+      "copiers": 0,
+      "segmented_blocks": 198
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "wikidata inmem_read 2T pin=False",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 78.4,
+      "actual_cpu_ms": 222.85,
+      "pred_wall_ms": {
+        "additive": 80.618,
+        "occupancy_only": 78.147,
+        "ws_traffic": 85.491,
+        "decoupled_v3": 75.01
+      },
+      "pred_cpu_ms": {
+        "additive": 241.854,
+        "occupancy_only": 230.687,
+        "ws_traffic": 253.239,
+        "decoupled_v3": 222.387
+      },
+      "pct_err": {
+        "additive": 2.83,
+        "occupancy_only": -0.32,
+        "ws_traffic": 9.05,
+        "decoupled_v3": -4.32
+      },
+      "engine": "pool",
+      "workers": 2,
+      "copiers": 0,
+      "segmented_blocks": 198
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "wikidata inmem_read 3T pin=False",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 62.4,
+      "actual_cpu_ms": 229.05,
+      "pred_wall_ms": {
+        "additive": 60.463,
+        "occupancy_only": 60.929,
+        "ws_traffic": 66.727,
+        "decoupled_v3": 57.745
+      },
+      "pred_cpu_ms": {
+        "additive": 241.854,
+        "occupancy_only": 237.933,
+        "ws_traffic": 260.492,
+        "decoupled_v3": 224.671
+      },
+      "pct_err": {
+        "additive": -3.1,
+        "occupancy_only": -2.36,
+        "ws_traffic": 6.93,
+        "decoupled_v3": -7.46
+      },
+      "engine": "pool",
+      "workers": 3,
+      "copiers": 0,
+      "segmented_blocks": 198
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "wikidata inmem_read 3T pin=True",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 77.85,
+      "actual_cpu_ms": 222.95,
+      "pred_wall_ms": {
+        "additive": 80.618,
+        "occupancy_only": 78.147,
+        "ws_traffic": 85.491,
+        "decoupled_v3": 75.01
+      },
+      "pred_cpu_ms": {
+        "additive": 241.854,
+        "occupancy_only": 230.687,
+        "ws_traffic": 253.239,
+        "decoupled_v3": 222.387
+      },
+      "pct_err": {
+        "additive": 3.56,
+        "occupancy_only": 0.38,
+        "ws_traffic": 9.82,
+        "decoupled_v3": -3.65
+      },
+      "engine": "pool",
+      "workers": 2,
+      "copiers": 0,
+      "segmented_blocks": 198
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "wikidata inmem_read 4T pin=True",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 62.2,
+      "actual_cpu_ms": 229.9,
+      "pred_wall_ms": {
+        "additive": 60.463,
+        "occupancy_only": 60.929,
+        "ws_traffic": 66.727,
+        "decoupled_v3": 57.745
+      },
+      "pred_cpu_ms": {
+        "additive": 241.854,
+        "occupancy_only": 237.933,
+        "ws_traffic": 260.492,
+        "decoupled_v3": 224.671
+      },
+      "pct_err": {
+        "additive": -2.79,
+        "occupancy_only": -2.04,
+        "ws_traffic": 7.28,
+        "decoupled_v3": -7.16
+      },
+      "engine": "pool",
+      "workers": 3,
+      "copiers": 0,
+      "segmented_blocks": 198
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "wikidata inmem_read 10T pin=False",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_mid",
+      "fold": "F_wikidata_dec__C_mid",
+      "actual_wall_ms": 39.2,
+      "actual_cpu_ms": 286.25,
+      "pred_wall_ms": {
+        "additive": 25.882,
+        "occupancy_only": 41.257,
+        "ws_traffic": 48.142,
+        "decoupled_v3": 48.357
+      },
+      "pred_cpu_ms": {
+        "additive": 241.854,
+        "occupancy_only": 299.007,
+        "ws_traffic": 383.506,
+        "decoupled_v3": 267.026
+      },
+      "pct_err": {
+        "additive": -33.98,
+        "occupancy_only": 5.25,
+        "ws_traffic": 22.81,
+        "decoupled_v3": 23.36
+      },
+      "engine": "pool",
+      "workers": 9,
+      "copiers": 0,
+      "segmented_blocks": 198
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "wikidata-x4 inmem_lent 3T pin=False",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 230.1,
+      "actual_cpu_ms": 859.95,
+      "pred_wall_ms": {
+        "additive": 241.854,
+        "occupancy_only": 233.412,
+        "ws_traffic": 244.791,
+        "decoupled_v3": 217.191
+      },
+      "pred_cpu_ms": {
+        "additive": 967.414,
+        "occupancy_only": 922.557,
+        "ws_traffic": 969.377,
+        "decoupled_v3": 859.817
+      },
+      "pct_err": {
+        "additive": 5.11,
+        "occupancy_only": 1.44,
+        "ws_traffic": 6.38,
+        "decoupled_v3": -5.61
+      },
+      "engine": "pool",
+      "workers": 3,
+      "copiers": 0,
+      "segmented_blocks": 792
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "wikidata-x4 inmem_lent 4T pin=True",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 229.35,
+      "actual_cpu_ms": 858.95,
+      "pred_wall_ms": {
+        "additive": 241.854,
+        "occupancy_only": 233.412,
+        "ws_traffic": 244.791,
+        "decoupled_v3": 217.191
+      },
+      "pred_cpu_ms": {
+        "additive": 967.414,
+        "occupancy_only": 922.557,
+        "ws_traffic": 969.377,
+        "decoupled_v3": 859.817
+      },
+      "pct_err": {
+        "additive": 5.45,
+        "occupancy_only": 1.77,
+        "ws_traffic": 6.73,
+        "decoupled_v3": -5.3
+      },
+      "engine": "pool",
+      "workers": 3,
+      "copiers": 0,
+      "segmented_blocks": 792
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "wikidata-x4 inmem_lent 10T pin=False",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_mid",
+      "fold": "F_wikidata_dec__C_mid",
+      "actual_wall_ms": 123.7,
+      "actual_cpu_ms": 1003.45,
+      "pred_wall_ms": {
+        "additive": 103.527,
+        "occupancy_only": 128.474,
+        "ws_traffic": 143.63,
+        "decoupled_v3": 145.247
+      },
+      "pred_cpu_ms": {
+        "additive": 967.414,
+        "occupancy_only": 1217.578,
+        "ws_traffic": 1362.518,
+        "decoupled_v3": 1028.677
+      },
+      "pct_err": {
+        "additive": -16.31,
+        "occupancy_only": 3.86,
+        "ws_traffic": 16.11,
+        "decoupled_v3": 17.42
+      },
+      "engine": "pool",
+      "workers": 9,
+      "copiers": 0,
+      "segmented_blocks": 792
+    },
+    {
+      "group": "H3_diverse_inmem",
+      "label": "wikidata-x4 inmem_read 10T pin=False",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_mid",
+      "fold": "F_wikidata_dec__C_mid",
+      "actual_wall_ms": 139.2,
+      "actual_cpu_ms": 1080.45,
+      "pred_wall_ms": {
+        "additive": 103.527,
+        "occupancy_only": 157.652,
+        "ws_traffic": 184.57,
+        "decoupled_v3": 188.419
+      },
+      "pred_cpu_ms": {
+        "additive": 967.414,
+        "occupancy_only": 1181.411,
+        "ws_traffic": 1534.023,
+        "decoupled_v3": 1063.858
+      },
+      "pct_err": {
+        "additive": -25.63,
+        "occupancy_only": 13.26,
+        "ws_traffic": 32.59,
+        "decoupled_v3": 35.36
+      },
+      "engine": "pool",
+      "workers": 9,
+      "copiers": 0,
+      "segmented_blocks": 792
+    },
+    {
+      "group": "H4_history_v0543",
+      "label": "wikidata stream 2T pin=True",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 117.995,
+      "actual_cpu_ms": 224.5,
+      "pred_wall_ms": {
+        "additive": 79.928,
+        "occupancy_only": 112.059,
+        "ws_traffic": 113.978,
+        "decoupled_v3": 109.372
+      },
+      "pred_cpu_ms": {
+        "additive": 211.811,
+        "occupancy_only": 221.91,
+        "ws_traffic": 225.704,
+        "decoupled_v3": 216.535
+      },
+      "pct_err": {
+        "additive": -32.26,
+        "occupancy_only": -5.03,
+        "ws_traffic": -3.4,
+        "decoupled_v3": -7.31
+      },
+      "engine": "stream",
+      "workers": 2,
+      "copiers": 0,
+      "segmented_blocks": 198
+    },
+    {
+      "group": "H4_history_v0543",
+      "label": "wikidata stream 4T pin=True",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 64.478,
+      "actual_cpu_ms": 234.65,
+      "pred_wall_ms": {
+        "additive": 58.03,
+        "occupancy_only": 65.784,
+        "ws_traffic": 64.982,
+        "decoupled_v3": 60.974
+      },
+      "pred_cpu_ms": {
+        "additive": 211.811,
+        "occupancy_only": 236.77,
+        "ws_traffic": 233.438,
+        "decoupled_v3": 219.239
+      },
+      "pct_err": {
+        "additive": -10.0,
+        "occupancy_only": 2.03,
+        "ws_traffic": 0.78,
+        "decoupled_v3": -5.43
+      },
+      "engine": "stream",
+      "workers": 3,
+      "copiers": 0,
+      "segmented_blocks": 198
+    },
+    {
+      "group": "H4_history_v0543",
+      "label": "wikidata stream 8T pin=True",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_mid",
+      "fold": "F_wikidata_dec__C_mid",
+      "actual_wall_ms": 38.553,
+      "actual_cpu_ms": 235.15,
+      "pred_wall_ms": {
+        "additive": 34.528,
+        "occupancy_only": 41.936,
+        "ws_traffic": 39.468,
+        "decoupled_v3": 35.855
+      },
+      "pred_cpu_ms": {
+        "additive": 211.811,
+        "occupancy_only": 263.309,
+        "ws_traffic": 246.874,
+        "decoupled_v3": 225.857
+      },
+      "pct_err": {
+        "additive": -10.44,
+        "occupancy_only": 8.77,
+        "ws_traffic": 2.37,
+        "decoupled_v3": -7.0
+      },
+      "engine": "stream",
+      "workers": 6,
+      "copiers": 0,
+      "segmented_blocks": 198
+    },
+    {
+      "group": "H4_history_v0543",
+      "label": "wikidata stream 10T pin=True",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_mid",
+      "fold": "F_wikidata_dec__C_mid",
+      "actual_wall_ms": 38.156,
+      "actual_cpu_ms": 235.4,
+      "pred_wall_ms": {
+        "additive": 34.528,
+        "occupancy_only": 41.936,
+        "ws_traffic": 39.468,
+        "decoupled_v3": 35.855
+      },
+      "pred_cpu_ms": {
+        "additive": 211.811,
+        "occupancy_only": 263.309,
+        "ws_traffic": 246.874,
+        "decoupled_v3": 225.857
+      },
+      "pct_err": {
+        "additive": -9.51,
+        "occupancy_only": 9.91,
+        "ws_traffic": 3.44,
+        "decoupled_v3": -6.03
+      },
+      "engine": "stream",
+      "workers": 6,
+      "copiers": 0,
+      "segmented_blocks": 198
+    },
+    {
+      "group": "H4_history_v0543",
+      "label": "wikidata stream 12T pin=False",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_high_smt",
+      "fold": "F_wikidata_dec__C_high_smt",
+      "actual_wall_ms": 44.215,
+      "actual_cpu_ms": 248.75,
+      "pred_wall_ms": {
+        "additive": 34.528,
+        "occupancy_only": 42.086,
+        "ws_traffic": 39.618,
+        "decoupled_v3": 36.009
+      },
+      "pred_cpu_ms": {
+        "additive": 211.811,
+        "occupancy_only": 263.478,
+        "ws_traffic": 246.874,
+        "decoupled_v3": 225.951
+      },
+      "pct_err": {
+        "additive": -21.91,
+        "occupancy_only": -4.81,
+        "ws_traffic": -10.4,
+        "decoupled_v3": -18.56
+      },
+      "engine": "stream",
+      "workers": 7,
+      "copiers": 0,
+      "segmented_blocks": 198
+    },
+    {
+      "group": "H4_history_v0543",
+      "label": "wikidata stream 16T pin=False",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_high_smt",
+      "fold": "F_wikidata_dec__C_high_smt",
+      "actual_wall_ms": 43.886,
+      "actual_cpu_ms": 258.7,
+      "pred_wall_ms": {
+        "additive": 34.528,
+        "occupancy_only": 42.236,
+        "ws_traffic": 39.768,
+        "decoupled_v3": 36.16
+      },
+      "pred_cpu_ms": {
+        "additive": 211.811,
+        "occupancy_only": 263.507,
+        "ws_traffic": 246.874,
+        "decoupled_v3": 225.969
+      },
+      "pct_err": {
+        "additive": -21.32,
+        "occupancy_only": -3.76,
+        "ws_traffic": -9.38,
+        "decoupled_v3": -17.6
+      },
+      "engine": "stream",
+      "workers": 8,
+      "copiers": 0,
+      "segmented_blocks": 198
+    },
+    {
+      "group": "H4_history_v0543",
+      "label": "wikidata stream 20T pin=False",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_high_smt",
+      "fold": "F_wikidata_dec__C_high_smt",
+      "actual_wall_ms": 43.968,
+      "actual_cpu_ms": 257.4,
+      "pred_wall_ms": {
+        "additive": 34.528,
+        "occupancy_only": 42.236,
+        "ws_traffic": 39.768,
+        "decoupled_v3": 36.16
+      },
+      "pred_cpu_ms": {
+        "additive": 211.811,
+        "occupancy_only": 263.507,
+        "ws_traffic": 246.874,
+        "decoupled_v3": 225.969
+      },
+      "pct_err": {
+        "additive": -21.47,
+        "occupancy_only": -3.94,
+        "ws_traffic": -9.55,
+        "decoupled_v3": -17.76
+      },
+      "engine": "stream",
+      "workers": 8,
+      "copiers": 0,
+      "segmented_blocks": 198
+    },
+    {
+      "group": "H4_history_v0543",
+      "label": "wikidata whole 1T pin=True",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 399.503,
+      "actual_cpu_ms": 426.65,
+      "pred_wall_ms": {
+        "additive": 211.811,
+        "occupancy_only": 271.264,
+        "ws_traffic": 276.785,
+        "decoupled_v3": 274.103
+      },
+      "pred_cpu_ms": {
+        "additive": 211.811,
+        "occupancy_only": 270.65,
+        "ws_traffic": 276.17,
+        "decoupled_v3": 273.489
+      },
+      "pct_err": {
+        "additive": -46.98,
+        "occupancy_only": -32.1,
+        "ws_traffic": -30.72,
+        "decoupled_v3": -31.39
+      },
+      "engine": "stream",
+      "workers": 1,
+      "copiers": 4,
+      "segmented_blocks": 198
+    },
+    {
+      "group": "H4_history_v0543",
+      "label": "wikidata whole 4T pin=True",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 84.016,
+      "actual_cpu_ms": 316.7,
+      "pred_wall_ms": {
+        "additive": 58.03,
+        "occupancy_only": 76.136,
+        "ws_traffic": 75.468,
+        "decoupled_v3": 73.06
+      },
+      "pred_cpu_ms": {
+        "additive": 211.811,
+        "occupancy_only": 288.73,
+        "ws_traffic": 287.544,
+        "decoupled_v3": 279.036
+      },
+      "pct_err": {
+        "additive": -30.93,
+        "occupancy_only": -9.38,
+        "ws_traffic": -10.17,
+        "decoupled_v3": -13.04
+      },
+      "engine": "stream",
+      "workers": 3,
+      "copiers": 4,
+      "segmented_blocks": 198
+    },
+    {
+      "group": "H4_history_v0543",
+      "label": "wikidata whole 8T pin=True",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_mid",
+      "fold": "F_wikidata_dec__C_mid",
+      "actual_wall_ms": 50.787,
+      "actual_cpu_ms": 337.4,
+      "pred_wall_ms": {
+        "additive": 34.528,
+        "occupancy_only": 43.903,
+        "ws_traffic": 41.371,
+        "decoupled_v3": 39.39
+      },
+      "pred_cpu_ms": {
+        "additive": 211.811,
+        "occupancy_only": 317.006,
+        "ws_traffic": 300.159,
+        "decoupled_v3": 287.022
+      },
+      "pct_err": {
+        "additive": -32.01,
+        "occupancy_only": -13.56,
+        "ws_traffic": -18.54,
+        "decoupled_v3": -22.44
+      },
+      "engine": "stream",
+      "workers": 6,
+      "copiers": 4,
+      "segmented_blocks": 198
+    },
+    {
+      "group": "H4_history_v0543",
+      "label": "wikidata whole 10T pin=True",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_mid",
+      "fold": "F_wikidata_dec__C_mid",
+      "actual_wall_ms": 47.135,
+      "actual_cpu_ms": 355.25,
+      "pred_wall_ms": {
+        "additive": 34.528,
+        "occupancy_only": 42.219,
+        "ws_traffic": 38.222,
+        "decoupled_v3": 36.024
+      },
+      "pred_cpu_ms": {
+        "additive": 211.811,
+        "occupancy_only": 320.092,
+        "ws_traffic": 300.159,
+        "decoupled_v3": 287.663
+      },
+      "pct_err": {
+        "additive": -26.75,
+        "occupancy_only": -10.43,
+        "ws_traffic": -18.91,
+        "decoupled_v3": -23.57
+      },
+      "engine": "stream",
+      "workers": 6,
+      "copiers": 4,
+      "segmented_blocks": 198
+    },
+    {
+      "group": "H4_history_v0543",
+      "label": "wikidata inmem_lent 1T pin=True",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 194.491,
+      "actual_cpu_ms": null,
+      "pred_wall_ms": {
+        "additive": 211.811,
+        "occupancy_only": 227.786,
+        "ws_traffic": 227.786,
+        "decoupled_v3": 227.786
+      },
+      "pred_cpu_ms": {
+        "additive": 211.811,
+        "occupancy_only": 227.786,
+        "ws_traffic": 227.786,
+        "decoupled_v3": 227.786
+      },
+      "pct_err": {
+        "additive": 8.91,
+        "occupancy_only": 17.12,
+        "ws_traffic": 17.12,
+        "decoupled_v3": 17.12
+      },
+      "engine": "pool_1t",
+      "workers": 1,
+      "copiers": 0,
+      "segmented_blocks": 198
+    },
+    {
+      "group": "H4_history_v0543",
+      "label": "wikidata inmem_lent 2T pin=True",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 101.349,
+      "actual_cpu_ms": null,
+      "pred_wall_ms": {
+        "additive": 120.927,
+        "occupancy_only": 118.811,
+        "ws_traffic": 126.757,
+        "decoupled_v3": 116.212
+      },
+      "pred_cpu_ms": {
+        "additive": 241.854,
+        "occupancy_only": 236.031,
+        "ws_traffic": 251.629,
+        "decoupled_v3": 230.618
+      },
+      "pct_err": {
+        "additive": 19.32,
+        "occupancy_only": 17.23,
+        "ws_traffic": 25.07,
+        "decoupled_v3": 14.67
+      },
+      "engine": "pool",
+      "workers": 1,
+      "copiers": 0,
+      "segmented_blocks": 198
+    },
+    {
+      "group": "H4_history_v0543",
+      "label": "wikidata inmem_lent 4T pin=True",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 47.999,
+      "actual_cpu_ms": null,
+      "pred_wall_ms": {
+        "additive": 60.463,
+        "occupancy_only": 59.402,
+        "ws_traffic": 61.99,
+        "decoupled_v3": 54.98
+      },
+      "pred_cpu_ms": {
+        "additive": 241.854,
+        "occupancy_only": 230.568,
+        "ws_traffic": 242.344,
+        "decoupled_v3": 214.925
+      },
+      "pct_err": {
+        "additive": 25.97,
+        "occupancy_only": 23.76,
+        "ws_traffic": 29.15,
+        "decoupled_v3": 14.54
+      },
+      "engine": "pool",
+      "workers": 3,
+      "copiers": 0,
+      "segmented_blocks": 198
+    },
+    {
+      "group": "H4_history_v0543",
+      "label": "wikidata inmem_lent 8T pin=True",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_mid",
+      "fold": "F_wikidata_dec__C_mid",
+      "actual_wall_ms": 32.077,
+      "actual_cpu_ms": null,
+      "pred_wall_ms": {
+        "additive": 30.232,
+        "occupancy_only": 38.908,
+        "ws_traffic": 41.092,
+        "decoupled_v3": 35.603
+      },
+      "pred_cpu_ms": {
+        "additive": 241.854,
+        "occupancy_only": 287.762,
+        "ws_traffic": 301.209,
+        "decoupled_v3": 251.261
+      },
+      "pct_err": {
+        "additive": -5.75,
+        "occupancy_only": 21.3,
+        "ws_traffic": 28.11,
+        "decoupled_v3": 10.99
+      },
+      "engine": "pool",
+      "workers": 7,
+      "copiers": 0,
+      "segmented_blocks": 198
+    },
+    {
+      "group": "H4_history_v0543",
+      "label": "wikidata inmem_lent 10T pin=True",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_mid",
+      "fold": "F_wikidata_dec__C_mid",
+      "actual_wall_ms": 29.481,
+      "actual_cpu_ms": null,
+      "pred_wall_ms": {
+        "additive": 25.882,
+        "occupancy_only": 34.052,
+        "ws_traffic": 38.776,
+        "decoupled_v3": 37.643
+      },
+      "pred_cpu_ms": {
+        "additive": 241.854,
+        "occupancy_only": 304.151,
+        "ws_traffic": 340.63,
+        "decoupled_v3": 257.824
+      },
+      "pct_err": {
+        "additive": -12.21,
+        "occupancy_only": 15.5,
+        "ws_traffic": 31.53,
+        "decoupled_v3": 27.69
+      },
+      "engine": "pool",
+      "workers": 9,
+      "copiers": 0,
+      "segmented_blocks": 198
+    },
+    {
+      "group": "H4_history_v0543",
+      "label": "wikidata inmem_lent 12T pin=False",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_high_smt",
+      "fold": "F_wikidata_dec__C_high_smt",
+      "actual_wall_ms": 29.997,
+      "actual_cpu_ms": null,
+      "pred_wall_ms": {
+        "additive": 25.882,
+        "occupancy_only": 34.052,
+        "ws_traffic": 38.776,
+        "decoupled_v3": 37.643
+      },
+      "pred_cpu_ms": {
+        "additive": 241.854,
+        "occupancy_only": 304.151,
+        "ws_traffic": 340.63,
+        "decoupled_v3": 257.824
+      },
+      "pct_err": {
+        "additive": -13.72,
+        "occupancy_only": 13.52,
+        "ws_traffic": 29.27,
+        "decoupled_v3": 25.49
+      },
+      "engine": "pool",
+      "workers": 9,
+      "copiers": 0,
+      "segmented_blocks": 198
+    },
+    {
+      "group": "H4_history_v0543",
+      "label": "wikidata inmem_lent 16T pin=False",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_high_smt",
+      "fold": "F_wikidata_dec__C_high_smt",
+      "actual_wall_ms": 31.347,
+      "actual_cpu_ms": null,
+      "pred_wall_ms": {
+        "additive": 25.882,
+        "occupancy_only": 34.052,
+        "ws_traffic": 38.776,
+        "decoupled_v3": 37.643
+      },
+      "pred_cpu_ms": {
+        "additive": 241.854,
+        "occupancy_only": 304.151,
+        "ws_traffic": 340.63,
+        "decoupled_v3": 257.824
+      },
+      "pct_err": {
+        "additive": -17.43,
+        "occupancy_only": 8.63,
+        "ws_traffic": 23.7,
+        "decoupled_v3": 20.08
+      },
+      "engine": "pool",
+      "workers": 9,
+      "copiers": 0,
+      "segmented_blocks": 198
+    },
+    {
+      "group": "H4_history_v0543",
+      "label": "wikidata inmem_lent 20T pin=False",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_high_smt",
+      "fold": "F_wikidata_dec__C_high_smt",
+      "actual_wall_ms": 30.565,
+      "actual_cpu_ms": null,
+      "pred_wall_ms": {
+        "additive": 25.882,
+        "occupancy_only": 34.052,
+        "ws_traffic": 38.776,
+        "decoupled_v3": 37.643
+      },
+      "pred_cpu_ms": {
+        "additive": 241.854,
+        "occupancy_only": 304.151,
+        "ws_traffic": 340.63,
+        "decoupled_v3": 257.824
+      },
+      "pct_err": {
+        "additive": -15.32,
+        "occupancy_only": 11.41,
+        "ws_traffic": 26.87,
+        "decoupled_v3": 23.16
+      },
+      "engine": "pool",
+      "workers": 9,
+      "copiers": 0,
+      "segmented_blocks": 198
+    },
+    {
+      "group": "H4_history_v0543",
+      "label": "wikidata-x4 inmem_lent 1T pin=True",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 765.678,
+      "actual_cpu_ms": null,
+      "pred_wall_ms": {
+        "additive": 847.242,
+        "occupancy_only": 911.146,
+        "ws_traffic": 911.146,
+        "decoupled_v3": 911.146
+      },
+      "pred_cpu_ms": {
+        "additive": 847.242,
+        "occupancy_only": 911.146,
+        "ws_traffic": 911.146,
+        "decoupled_v3": 911.146
+      },
+      "pct_err": {
+        "additive": 10.65,
+        "occupancy_only": 19.0,
+        "ws_traffic": 19.0,
+        "decoupled_v3": 19.0
+      },
+      "engine": "pool_1t",
+      "workers": 1,
+      "copiers": 0,
+      "segmented_blocks": 792
+    },
+    {
+      "group": "H4_history_v0543",
+      "label": "wikidata-x4 inmem_lent 2T pin=True",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 390.612,
+      "actual_cpu_ms": null,
+      "pred_wall_ms": {
+        "additive": 483.707,
+        "occupancy_only": 473.957,
+        "ws_traffic": 505.138,
+        "decoupled_v3": 462.911
+      },
+      "pred_cpu_ms": {
+        "additive": 967.414,
+        "occupancy_only": 944.132,
+        "ws_traffic": 1006.515,
+        "decoupled_v3": 922.472
+      },
+      "pct_err": {
+        "additive": 23.83,
+        "occupancy_only": 21.34,
+        "ws_traffic": 29.32,
+        "decoupled_v3": 18.51
+      },
+      "engine": "pool",
+      "workers": 1,
+      "copiers": 0,
+      "segmented_blocks": 792
+    },
+    {
+      "group": "H4_history_v0543",
+      "label": "wikidata-x4 inmem_lent 4T pin=True",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 179.615,
+      "actual_cpu_ms": null,
+      "pred_wall_ms": {
+        "additive": 241.854,
+        "occupancy_only": 233.412,
+        "ws_traffic": 244.791,
+        "decoupled_v3": 217.191
+      },
+      "pred_cpu_ms": {
+        "additive": 967.414,
+        "occupancy_only": 922.557,
+        "ws_traffic": 969.377,
+        "decoupled_v3": 859.817
+      },
+      "pct_err": {
+        "additive": 34.65,
+        "occupancy_only": 29.95,
+        "ws_traffic": 36.29,
+        "decoupled_v3": 20.92
+      },
+      "engine": "pool",
+      "workers": 3,
+      "copiers": 0,
+      "segmented_blocks": 792
+    },
+    {
+      "group": "H4_history_v0543",
+      "label": "wikidata-x4 inmem_lent 8T pin=True",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_mid",
+      "fold": "F_wikidata_dec__C_mid",
+      "actual_wall_ms": 116.422,
+      "actual_cpu_ms": null,
+      "pred_wall_ms": {
+        "additive": 120.927,
+        "occupancy_only": 147.774,
+        "ws_traffic": 157.158,
+        "decoupled_v3": 138.992
+      },
+      "pred_cpu_ms": {
+        "additive": 967.414,
+        "occupancy_only": 1150.274,
+        "ws_traffic": 1204.838,
+        "decoupled_v3": 1007.678
+      },
+      "pct_err": {
+        "additive": 3.87,
+        "occupancy_only": 26.93,
+        "ws_traffic": 34.99,
+        "decoupled_v3": 19.39
+      },
+      "engine": "pool",
+      "workers": 7,
+      "copiers": 0,
+      "segmented_blocks": 792
+    },
+    {
+      "group": "H4_history_v0543",
+      "label": "wikidata-x4 inmem_lent 10T pin=True",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_mid",
+      "fold": "F_wikidata_dec__C_mid",
+      "actual_wall_ms": 105.225,
+      "actual_cpu_ms": null,
+      "pred_wall_ms": {
+        "additive": 103.527,
+        "occupancy_only": 128.474,
+        "ws_traffic": 143.63,
+        "decoupled_v3": 145.247
+      },
+      "pred_cpu_ms": {
+        "additive": 967.414,
+        "occupancy_only": 1217.578,
+        "ws_traffic": 1362.518,
+        "decoupled_v3": 1028.677
+      },
+      "pct_err": {
+        "additive": -1.61,
+        "occupancy_only": 22.09,
+        "ws_traffic": 36.5,
+        "decoupled_v3": 38.03
+      },
+      "engine": "pool",
+      "workers": 9,
+      "copiers": 0,
+      "segmented_blocks": 792
+    },
+    {
+      "group": "H4_history_v0543",
+      "label": "wikidata-x4 inmem_lent 12T pin=False",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_high_smt",
+      "fold": "F_wikidata_dec__C_high_smt",
+      "actual_wall_ms": 106.273,
+      "actual_cpu_ms": null,
+      "pred_wall_ms": {
+        "additive": 103.527,
+        "occupancy_only": 128.474,
+        "ws_traffic": 143.63,
+        "decoupled_v3": 145.247
+      },
+      "pred_cpu_ms": {
+        "additive": 967.414,
+        "occupancy_only": 1217.578,
+        "ws_traffic": 1362.518,
+        "decoupled_v3": 1028.677
+      },
+      "pct_err": {
+        "additive": -2.58,
+        "occupancy_only": 20.89,
+        "ws_traffic": 35.15,
+        "decoupled_v3": 36.67
+      },
+      "engine": "pool",
+      "workers": 9,
+      "copiers": 0,
+      "segmented_blocks": 792
+    },
+    {
+      "group": "H4_history_v0543",
+      "label": "wikidata-x4 inmem_lent 16T pin=False",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_high_smt",
+      "fold": "F_wikidata_dec__C_high_smt",
+      "actual_wall_ms": 109.732,
+      "actual_cpu_ms": null,
+      "pred_wall_ms": {
+        "additive": 103.527,
+        "occupancy_only": 128.474,
+        "ws_traffic": 143.63,
+        "decoupled_v3": 145.247
+      },
+      "pred_cpu_ms": {
+        "additive": 967.414,
+        "occupancy_only": 1217.578,
+        "ws_traffic": 1362.518,
+        "decoupled_v3": 1028.677
+      },
+      "pct_err": {
+        "additive": -5.65,
+        "occupancy_only": 17.08,
+        "ws_traffic": 30.89,
+        "decoupled_v3": 32.37
+      },
+      "engine": "pool",
+      "workers": 9,
+      "copiers": 0,
+      "segmented_blocks": 792
+    },
+    {
+      "group": "H4_history_v0543",
+      "label": "wikidata-x4 inmem_lent 20T pin=False",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_high_smt",
+      "fold": "F_wikidata_dec__C_high_smt",
+      "actual_wall_ms": 107.477,
+      "actual_cpu_ms": null,
+      "pred_wall_ms": {
+        "additive": 103.527,
+        "occupancy_only": 128.474,
+        "ws_traffic": 143.63,
+        "decoupled_v3": 145.247
+      },
+      "pred_cpu_ms": {
+        "additive": 967.414,
+        "occupancy_only": 1217.578,
+        "ws_traffic": 1362.518,
+        "decoupled_v3": 1028.677
+      },
+      "pct_err": {
+        "additive": -3.67,
+        "occupancy_only": 19.54,
+        "ws_traffic": 33.64,
+        "decoupled_v3": 35.14
+      },
+      "engine": "pool",
+      "workers": 9,
+      "copiers": 0,
+      "segmented_blocks": 792
+    },
+    {
+      "group": "H4_history_v0543",
+      "label": "wikidata inmem_read 1T pin=True",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 199.6,
+      "actual_cpu_ms": null,
+      "pred_wall_ms": {
+        "additive": 211.811,
+        "occupancy_only": 236.174,
+        "ws_traffic": 236.174,
+        "decoupled_v3": 236.174
+      },
+      "pred_cpu_ms": {
+        "additive": 211.811,
+        "occupancy_only": 236.174,
+        "ws_traffic": 236.174,
+        "decoupled_v3": 236.174
+      },
+      "pct_err": {
+        "additive": 6.12,
+        "occupancy_only": 18.32,
+        "ws_traffic": 18.32,
+        "decoupled_v3": 18.32
+      },
+      "engine": "pool_1t",
+      "workers": 1,
+      "copiers": 0,
+      "segmented_blocks": 198
+    },
+    {
+      "group": "H4_history_v0543",
+      "label": "wikidata inmem_read 2T pin=True",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 104.23,
+      "actual_cpu_ms": null,
+      "pred_wall_ms": {
+        "additive": 120.927,
+        "occupancy_only": 122.907,
+        "ws_traffic": 135.179,
+        "decoupled_v3": 120.884
+      },
+      "pred_cpu_ms": {
+        "additive": 241.854,
+        "occupancy_only": 243.988,
+        "ws_traffic": 268.753,
+        "decoupled_v3": 240.05
+      },
+      "pct_err": {
+        "additive": 16.02,
+        "occupancy_only": 17.92,
+        "ws_traffic": 29.69,
+        "decoupled_v3": 15.98
+      },
+      "engine": "pool",
+      "workers": 1,
+      "copiers": 0,
+      "segmented_blocks": 198
+    },
+    {
+      "group": "H4_history_v0543",
+      "label": "wikidata inmem_read 4T pin=True",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 49.32,
+      "actual_cpu_ms": null,
+      "pred_wall_ms": {
+        "additive": 60.463,
+        "occupancy_only": 60.929,
+        "ws_traffic": 66.727,
+        "decoupled_v3": 57.745
+      },
+      "pred_cpu_ms": {
+        "additive": 241.854,
+        "occupancy_only": 237.933,
+        "ws_traffic": 260.492,
+        "decoupled_v3": 224.671
+      },
+      "pct_err": {
+        "additive": 22.59,
+        "occupancy_only": 23.54,
+        "ws_traffic": 35.29,
+        "decoupled_v3": 17.08
+      },
+      "engine": "pool",
+      "workers": 3,
+      "copiers": 0,
+      "segmented_blocks": 198
+    },
+    {
+      "group": "H4_history_v0543",
+      "label": "wikidata inmem_read 8T pin=True",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_mid",
+      "fold": "F_wikidata_dec__C_mid",
+      "actual_wall_ms": 33.102,
+      "actual_cpu_ms": null,
+      "pred_wall_ms": {
+        "additive": 30.232,
+        "occupancy_only": 40.94,
+        "ws_traffic": 47.033,
+        "decoupled_v3": 46.246
+      },
+      "pred_cpu_ms": {
+        "additive": 241.854,
+        "occupancy_only": 292.259,
+        "ws_traffic": 326.017,
+        "decoupled_v3": 261.764
+      },
+      "pct_err": {
+        "additive": -8.67,
+        "occupancy_only": 23.68,
+        "ws_traffic": 42.08,
+        "decoupled_v3": 39.71
+      },
+      "engine": "pool",
+      "workers": 7,
+      "copiers": 0,
+      "segmented_blocks": 198
+    },
+    {
+      "group": "H4_history_v0543",
+      "label": "wikidata inmem_read 10T pin=True",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_mid",
+      "fold": "F_wikidata_dec__C_mid",
+      "actual_wall_ms": 34.181,
+      "actual_cpu_ms": null,
+      "pred_wall_ms": {
+        "additive": 25.882,
+        "occupancy_only": 41.257,
+        "ws_traffic": 48.142,
+        "decoupled_v3": 48.357
+      },
+      "pred_cpu_ms": {
+        "additive": 241.854,
+        "occupancy_only": 299.007,
+        "ws_traffic": 383.506,
+        "decoupled_v3": 267.026
+      },
+      "pct_err": {
+        "additive": -24.28,
+        "occupancy_only": 20.7,
+        "ws_traffic": 40.84,
+        "decoupled_v3": 41.47
+      },
+      "engine": "pool",
+      "workers": 9,
+      "copiers": 0,
+      "segmented_blocks": 198
+    },
+    {
+      "group": "H4_history_v0543",
+      "label": "wikidata inmem_read 12T pin=False",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_high_smt",
+      "fold": "F_wikidata_dec__C_high_smt",
+      "actual_wall_ms": 35.31,
+      "actual_cpu_ms": null,
+      "pred_wall_ms": {
+        "additive": 25.882,
+        "occupancy_only": 41.257,
+        "ws_traffic": 48.142,
+        "decoupled_v3": 48.357
+      },
+      "pred_cpu_ms": {
+        "additive": 241.854,
+        "occupancy_only": 299.007,
+        "ws_traffic": 383.506,
+        "decoupled_v3": 267.026
+      },
+      "pct_err": {
+        "additive": -26.7,
+        "occupancy_only": 16.84,
+        "ws_traffic": 36.34,
+        "decoupled_v3": 36.95
+      },
+      "engine": "pool",
+      "workers": 9,
+      "copiers": 0,
+      "segmented_blocks": 198
+    },
+    {
+      "group": "H4_history_v0543",
+      "label": "wikidata inmem_read 16T pin=False",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_high_smt",
+      "fold": "F_wikidata_dec__C_high_smt",
+      "actual_wall_ms": 34.199,
+      "actual_cpu_ms": null,
+      "pred_wall_ms": {
+        "additive": 25.882,
+        "occupancy_only": 41.257,
+        "ws_traffic": 48.142,
+        "decoupled_v3": 48.357
+      },
+      "pred_cpu_ms": {
+        "additive": 241.854,
+        "occupancy_only": 299.007,
+        "ws_traffic": 383.506,
+        "decoupled_v3": 267.026
+      },
+      "pct_err": {
+        "additive": -24.32,
+        "occupancy_only": 20.64,
+        "ws_traffic": 40.77,
+        "decoupled_v3": 41.4
+      },
+      "engine": "pool",
+      "workers": 9,
+      "copiers": 0,
+      "segmented_blocks": 198
+    },
+    {
+      "group": "H4_history_v0543",
+      "label": "wikidata inmem_read 20T pin=False",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_high_smt",
+      "fold": "F_wikidata_dec__C_high_smt",
+      "actual_wall_ms": 34.67,
+      "actual_cpu_ms": null,
+      "pred_wall_ms": {
+        "additive": 25.882,
+        "occupancy_only": 41.257,
+        "ws_traffic": 48.142,
+        "decoupled_v3": 48.357
+      },
+      "pred_cpu_ms": {
+        "additive": 241.854,
+        "occupancy_only": 299.007,
+        "ws_traffic": 383.506,
+        "decoupled_v3": 267.026
+      },
+      "pct_err": {
+        "additive": -25.35,
+        "occupancy_only": 19.0,
+        "ws_traffic": 38.86,
+        "decoupled_v3": 39.48
+      },
+      "engine": "pool",
+      "workers": 9,
+      "copiers": 0,
+      "segmented_blocks": 198
+    },
+    {
+      "group": "H4_history_v0543",
+      "label": "wikidata-x4 inmem_read 1T pin=True",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 788.347,
+      "actual_cpu_ms": null,
+      "pred_wall_ms": {
+        "additive": 847.242,
+        "occupancy_only": 944.698,
+        "ws_traffic": 944.698,
+        "decoupled_v3": 944.698
+      },
+      "pred_cpu_ms": {
+        "additive": 847.242,
+        "occupancy_only": 944.698,
+        "ws_traffic": 944.698,
+        "decoupled_v3": 944.698
+      },
+      "pct_err": {
+        "additive": 7.47,
+        "occupancy_only": 19.83,
+        "ws_traffic": 19.83,
+        "decoupled_v3": 19.83
+      },
+      "engine": "pool_1t",
+      "workers": 1,
+      "copiers": 0,
+      "segmented_blocks": 792
+    },
+    {
+      "group": "H4_history_v0543",
+      "label": "wikidata-x4 inmem_read 2T pin=True",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 406.908,
+      "actual_cpu_ms": null,
+      "pred_wall_ms": {
+        "additive": 483.707,
+        "occupancy_only": 489.566,
+        "ws_traffic": 539.647,
+        "decoupled_v3": 481.923
+      },
+      "pred_cpu_ms": {
+        "additive": 967.414,
+        "occupancy_only": 976.043,
+        "ws_traffic": 1075.012,
+        "decoupled_v3": 960.222
+      },
+      "pct_err": {
+        "additive": 18.87,
+        "occupancy_only": 20.31,
+        "ws_traffic": 32.62,
+        "decoupled_v3": 18.44
+      },
+      "engine": "pool",
+      "workers": 1,
+      "copiers": 0,
+      "segmented_blocks": 792
+    },
+    {
+      "group": "H4_history_v0543",
+      "label": "wikidata-x4 inmem_read 4T pin=True",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_low",
+      "fold": "F_wikidata_dec__C_low",
+      "actual_wall_ms": 184.685,
+      "actual_cpu_ms": null,
+      "pred_wall_ms": {
+        "additive": 241.854,
+        "occupancy_only": 240.461,
+        "ws_traffic": 263.043,
+        "decoupled_v3": 227.56
+      },
+      "pred_cpu_ms": {
+        "additive": 967.414,
+        "occupancy_only": 951.606,
+        "ws_traffic": 1041.97,
+        "decoupled_v3": 898.615
+      },
+      "pct_err": {
+        "additive": 30.95,
+        "occupancy_only": 30.2,
+        "ws_traffic": 42.43,
+        "decoupled_v3": 23.22
+      },
+      "engine": "pool",
+      "workers": 3,
+      "copiers": 0,
+      "segmented_blocks": 792
+    },
+    {
+      "group": "H4_history_v0543",
+      "label": "wikidata-x4 inmem_read 8T pin=True",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_mid",
+      "fold": "F_wikidata_dec__C_mid",
+      "actual_wall_ms": 120.708,
+      "actual_cpu_ms": null,
+      "pred_wall_ms": {
+        "additive": 120.927,
+        "occupancy_only": 157.575,
+        "ws_traffic": 181.769,
+        "decoupled_v3": 180.741
+      },
+      "pred_cpu_ms": {
+        "additive": 967.414,
+        "occupancy_only": 1164.564,
+        "ws_traffic": 1304.068,
+        "decoupled_v3": 1046.316
+      },
+      "pct_err": {
+        "additive": 0.18,
+        "occupancy_only": 30.54,
+        "ws_traffic": 50.59,
+        "decoupled_v3": 49.73
+      },
+      "engine": "pool",
+      "workers": 7,
+      "copiers": 0,
+      "segmented_blocks": 792
+    },
+    {
+      "group": "H4_history_v0543",
+      "label": "wikidata-x4 inmem_read 10T pin=True",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_mid",
+      "fold": "F_wikidata_dec__C_mid",
+      "actual_wall_ms": 122.874,
+      "actual_cpu_ms": null,
+      "pred_wall_ms": {
+        "additive": 103.527,
+        "occupancy_only": 157.652,
+        "ws_traffic": 184.57,
+        "decoupled_v3": 188.419
+      },
+      "pred_cpu_ms": {
+        "additive": 967.414,
+        "occupancy_only": 1181.411,
+        "ws_traffic": 1534.023,
+        "decoupled_v3": 1063.858
+      },
+      "pct_err": {
+        "additive": -15.75,
+        "occupancy_only": 28.3,
+        "ws_traffic": 50.21,
+        "decoupled_v3": 53.34
+      },
+      "engine": "pool",
+      "workers": 9,
+      "copiers": 0,
+      "segmented_blocks": 792
+    },
+    {
+      "group": "H4_history_v0543",
+      "label": "wikidata-x4 inmem_read 12T pin=False",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_high_smt",
+      "fold": "F_wikidata_dec__C_high_smt",
+      "actual_wall_ms": 124.429,
+      "actual_cpu_ms": null,
+      "pred_wall_ms": {
+        "additive": 103.527,
+        "occupancy_only": 157.652,
+        "ws_traffic": 184.57,
+        "decoupled_v3": 188.419
+      },
+      "pred_cpu_ms": {
+        "additive": 967.414,
+        "occupancy_only": 1181.411,
+        "ws_traffic": 1534.023,
+        "decoupled_v3": 1063.858
+      },
+      "pct_err": {
+        "additive": -16.8,
+        "occupancy_only": 26.7,
+        "ws_traffic": 48.33,
+        "decoupled_v3": 51.43
+      },
+      "engine": "pool",
+      "workers": 9,
+      "copiers": 0,
+      "segmented_blocks": 792
+    },
+    {
+      "group": "H4_history_v0543",
+      "label": "wikidata-x4 inmem_read 16T pin=False",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_high_smt",
+      "fold": "F_wikidata_dec__C_high_smt",
+      "actual_wall_ms": 122.394,
+      "actual_cpu_ms": null,
+      "pred_wall_ms": {
+        "additive": 103.527,
+        "occupancy_only": 157.652,
+        "ws_traffic": 184.57,
+        "decoupled_v3": 188.419
+      },
+      "pred_cpu_ms": {
+        "additive": 967.414,
+        "occupancy_only": 1181.411,
+        "ws_traffic": 1534.023,
+        "decoupled_v3": 1063.858
+      },
+      "pct_err": {
+        "additive": -15.41,
+        "occupancy_only": 28.81,
+        "ws_traffic": 50.8,
+        "decoupled_v3": 53.95
+      },
+      "engine": "pool",
+      "workers": 9,
+      "copiers": 0,
+      "segmented_blocks": 792
+    },
+    {
+      "group": "H4_history_v0543",
+      "label": "wikidata-x4 inmem_read 20T pin=False",
+      "family": "F_wikidata_dec",
+      "concurrency": "C_high_smt",
+      "fold": "F_wikidata_dec__C_high_smt",
+      "actual_wall_ms": 122.899,
+      "actual_cpu_ms": null,
+      "pred_wall_ms": {
+        "additive": 103.527,
+        "occupancy_only": 157.652,
+        "ws_traffic": 184.57,
+        "decoupled_v3": 188.419
+      },
+      "pred_cpu_ms": {
+        "additive": 967.414,
+        "occupancy_only": 1181.411,
+        "ws_traffic": 1534.023,
+        "decoupled_v3": 1063.858
+      },
+      "pct_err": {
+        "additive": -15.76,
+        "occupancy_only": 28.28,
+        "ws_traffic": 50.18,
+        "decoupled_v3": 53.31
+      },
+      "engine": "pool",
+      "workers": 9,
+      "copiers": 0,
+      "segmented_blocks": 792
+    }
+  ]
+}
