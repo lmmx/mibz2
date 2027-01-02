@@ -217,7 +217,7 @@ Section 2d asks that, where wall time falls and CPU time rises, the conservative
 
 **The comparison is not met on Wikidata or `text`, and on Wikidata x4 only by a small margin.** It is met on the other files. At 2 threads the CPU change is within noise, or lower. The frozen verdict has no CPU limit and stands; this is a separate question for adopting the change.
 
-For adopting it all the same: the reader finishes sooner because it keeps more threads busy, 7.5 on average on Wikidata where 0.5.42 keeps 6.1, and it uses less CPU time than 0.5.42's in-memory reader does on the same files at 10 threads (median 258 against 281 ms on Wikidata, 73 against 80 ms on `text`) while finishing before it. Against: a caller that runs several decoders at once on a full machine pays the extra CPU time without the gain, and that has not been measured.
+For adopting it all the same: the reader finishes sooner because it keeps more threads busy, 7.5 on average on Wikidata where 0.5.42 keeps 6.1, and it uses less CPU time than 0.5.42's in-memory reader does on the same files at 10 threads (median 258 against 281 ms on Wikidata, 73 against 80 ms on `text`) while finishing before it. Against: a caller that runs several decoders at once on a full machine pays the extra CPU time without the gain (section 8).
 
 ## 7. The combined source, on 0.5.43
 
@@ -240,3 +240,35 @@ The i9 timed the candidate on 0.5.42. Merged with `master` at 0.5.43, on the 4-C
 | wikidata | 0.995 [0.989, 1.001] | 0.987 [0.964, 1.010] | 0.830 [0.767, 0.897] | 1.005 [0.984, 1.027] | 0.960 [0.908, 1.016] |
 
 No cell is slower beyond its interval. `shapes_differential.py` with seed 78 reads 250 inputs, 190 of them damaged, through seven readers with no difference from 0.5.43 in bytes or errors. #4233's differential harness, built on the combined source, gives no mismatch outside the source-failure cases it reports separately (`seed 33: 894 cases, 894 on the new reader, 563 with errors, 57 early drops, 116 source failures that differ`). The 422 library tests pass.
+
+## 8. Peak memory on long inputs, and with a slow caller
+
+The independent review of `4442650ca` found that peak memory grows when the caller pauses between reads: 77 to 92 MiB over 0.5.43 on 450 MB to 6 GB of `text` at 10 threads. Checking that showed that a pause is not needed. **On long files of `text`, `records` and `random` at 10 threads the growth passes the 64 MiB of policy section 2 rule 4.** The i9 run could not show it: its largest outputs of those files are about 16 MB, and its long file is Wikidata, which grows least.
+
+`slow-consumer/slow_consumer.rs` reads the file over and over as one input, 1 MiB at a time. The VM has 4 CPUs and poses as 10 cores with a 20 MiB cache, so the memory is indicative and the times are not. Peak RSS in MiB, median of three and range, 0.5.43 against the combined source (`slow-consumer/vm.tsv`):
+
+| file | output | pause | threads | 0.5.43 | combined | growth |
+|---|---|---|---|---|---|---|
+| text | 238 MB | 3 ms | 4 | 77 (77 to 77) | 63 (62 to 64) | -14 |
+| random | 400 MB | 0 ms | 10 | 95 (92 to 96) | 170 (166 to 179) | +75 |
+| records | 72 MB | 0 ms | 10 | 85 (83 to 89) | 139 (138 to 146) | +54 |
+| records | 480 MB | 0 ms | 10 | 93 (84 to 95) | 194 (194 to 208) | +101 |
+| records | 72 MB | 3 ms | 10 | 87 (86 to 92) | 135 (130 to 144) | +48 |
+| records | 480 MB | 3 ms | 10 | 101 (100 to 103) | 195 (181 to 197) | +94 |
+| text | 238 MB | 0 ms | 10 | 90 (90 to 93) | 127 (126 to 130) | +37 |
+| text | 3,175 MB | 0 ms | 10 | 98 (98 to 99) | 179 (176 to 179) | +81 |
+| text | 79 MB | 3 ms | 10 | 105 (102 to 109) | 111 (109 to 111) | +6 |
+| text | 238 MB | 3 ms | 10 | 97 (96 to 97) | 122 (119 to 124) | +25 |
+| text | 793 MB | 3 ms | 10 | 98 (97 to 99) | 144 (135 to 147) | +46 |
+| text | 3,175 MB | 3 ms | 10 | 97 (97 to 98) | 158 (158 to 168) | +61 |
+| text | 7,937 MB | 3 ms | 10 | 97 (97 to 97) | 173 (170 to 174) | +76 |
+| wikidata | 1,467 MB | 0 ms | 10 | 55 (54 to 55) | 74 (69 to 74) | +19 |
+| wikidata | 6,291 MB | 0 ms | 10 | 57 (56 to 57) | 83 (79 to 83) | +26 |
+| wikidata | 419 MB | 3 ms | 10 | 52 (51 to 52) | 42 (42 to 43) | -9 |
+| wikidata | 1,467 MB | 3 ms | 10 | 54 (53 to 54) | 55 (53 to 55) | +1 |
+
+- **It levels off.** 2.4 GB of `records` with no pause peaks at 205 to 223 MiB, against 87 to 96 for 0.5.43. Every buffer has a fixed limit, so this is bounded growth and not a leak.
+- **Smaller limits are not a quick fix.** Halving the input chunks and the input held takes `records` from about 180 to 154 MiB and `random` from 180 to 138, and does nothing for `text`. Keeping fewer spare input buffers, or half the spare output, changes nothing beyond noise. With one allocator arena (`MALLOC_ARENA_MAX=1`) the same build peaks at 126 to 139 MiB, so a large part is memory that the allocator keeps for each thread as buffers pass between threads. These readings are single sets of three runs and were not kept as samples.
+- **Rule 4 is not met by its own terms here.** Above 64 MiB it asks for the cost to be weighed against the gain on realistic hardware. About 200 MiB is small for a machine with ten cores. But the i9 has not timed or measured any long file of these three kinds, so the gain there is not established.
+
+Several decoders at once, from the same review: four on 4 CPUs with 4 threads each. `text` takes 1.055 [1.020, 1.091] of 0.5.43's wall time and 1.097 of its CPU time, `records` 1.008 [0.989, 1.027] and 1.066, `random` 0.958 and 1.038.
