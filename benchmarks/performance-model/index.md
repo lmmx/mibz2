@@ -17,35 +17,20 @@ The format keeps four invariants explicit:
 
 ## Generated evidence summary (no-JavaScript fallback)
 
-Generated deterministically from pinned versioned artifacts against **v0.5.43** (`634fe7fc`, inputs digest `e5f1a1cf5b2e`). **Status:** 17 of 17 registered cost-map prices (v0.5.35) are invalidated on `HEAD` and 0 could not be checked; the v0.5.24 ideal-parts oracle receipt is `stale`.
+Generated deterministically from pinned versioned artifacts against **v0.5.43** (`c1eaae6b`, inputs digest `687769083d9b`). **Status:** 17 of 17 registered cost-map prices (v0.5.35) are invalidated on `HEAD` and 0 could not be checked; the v0.5.24 ideal-parts oracle receipt is `stale`.
 
-### Latest measured release: v0.5.42
+### Latest measured release: v0.5.43
 
-v0.5.43, the current release, is **not measured**.
-
-Measured 2026-12-31 on an i9-10900K, Wikidata. The same sampling of v0.5.33 agreed with the counters read inside that release.
+Measured 2027-01-02 on an i9-10900K, Wikidata. The same sampling of v0.5.33 agreed with the counters read inside that release.
 
 | Route | Time (ms) | GB/s | Processors busy | Largest stage |
 | --- | ---: | ---: | ---: | --- |
-| decode, 1 thread | 228.3 | 0.92 | 1.00 | Expanding byte runs (20%) |
-| decode\_parallel, 10 threads | 104.0 | 8.07 | 9.64 | Spelling the output (34%) |
-| BzReader::parallel, 10 threads | 137.9 | 6.08 | 6.21 | Move-to-front, zero runs and ranks (20%) |
-| BzReader::parallel\_in\_memory, 10 threads | 104.2 | 8.05 | 9.47 | Move-to-front, zero runs and ranks (17%) |
+| decode, 1 thread | 229.6 | 0.91 | 1.00 | Expanding byte runs (20%) |
+| decode\_parallel, 10 threads | 103.9 | 8.07 | 9.64 | Spelling the output (34%) |
+| BzReader::parallel, 10 threads | 138.1 | 6.07 | 6.13 | Move-to-front, zero runs and ranks (19%) |
+| BzReader::parallel\_in\_memory, 10 threads | 103.5 | 8.10 | 9.34 | Move-to-front, zero runs and ranks (17%) |
 
-Two files from another Wikidata dump were predicted before they were timed. The mean absolute error was **9.0%** and the worst 20.6%. Assuming the same speed for every file gives 39.7%. Signed bias was -9.0% (prediction minus observation). Same machine, day and release.
-
-A second model replays how each route shares its blocks among threads, instead of dividing processor time. On three more files at 2 to 20 threads its bias was +0.3%, its mean absolute error **4.2%** and its worst 27.4%. At ten threads its mean error was 2.2%, where dividing processor time gave 13.0%. Verdict under the rule written before the run: PARTIAL.
-
-Costs it does not price well:
-
-- Starting and ending a call: Fitted to two files as 4 to 6 ms a call. What it is made of is unknown.
-- A block the fast kernel refuses: Its extra processor time is 0.8 ms on one thread and 3.8 to 9.8 ms at ten, fitted to two files' 30 such blocks. They are rare: none in 9,849 full blocks sampled across a whole dump.
-- Threads slowing each other down: Taken as a straight line from one thread to ten, which is wrong. The in-memory reader takes 16% to 22% more processor time on ten cores than on five. About 85% of that appears on five cores too when a separate decode runs on the others, and none when they only spin, so the cost is in the shared cache or memory. A test could not separate the two. Two decodes side by side move about five times the memory of two apart, and traffic costs little until memory is nearly full.
-- The calling thread of the in-memory reader: Everything waits for it. At ten threads a caller that hashes every byte spends 86 of 109 ms hashing, and the model has no price for what a caller does with the bytes.
-- Text from another source: Processor time carries over between files of one Wikidata dump, to within 1.6% on average at ten threads. A file from another dump missed by up to 8.8% in memory, and other text by far more.
-- Memory shared between a slow block and its neighbours: Not in the model.
-- Copying and fresh memory in decode\_parallel below ten threads: Not in the model.
-- One requested worker: Runs an older kernel, whose price is borrowed from an earlier release's run. Predictions were 31% too slow on average.
+Two files from another Wikidata dump were predicted before they were timed. The mean absolute error was **9.1%** and the worst 20.9%. Assuming the same speed for every file gives 39.7%. Signed bias was -9.0% (prediction minus observation). Same machine, day and release.
 
 No reviewed predictive account matches this checkout. Older measurements remain historical.
 
