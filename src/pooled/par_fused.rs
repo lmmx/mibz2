@@ -13,11 +13,11 @@
 //!    front end (`joined::Front`) on `cores >= JOINED_FROM_CORES`, sharing `Scratch::settled`
 //!    (`ranks`/`queues` with in-place word-tape reuse) to avoid per-thread buffer duplication;
 //! 4. **Frontier-split L3-bounded admission and `POOLED_FROM`-guarded shared LIFO recycled output
-//!    buffers**: keeps unread output inside a physical-L3-derived hot budget (`hot_cap`) while the
-//!    frontier block is ready and the caller is consuming (with a bounded `trickle` active-worker
-//!    floor up to `hol_cap` so post-HOL drain never idles all workers), expands to `hol_cap`
-//!    within `stock_window` during head-of-line stalls without exceeding stock peak RSS, and lets
-//!    bursts of tiny blocks look ahead up to `MIN_BLOCK_WINDOW` while below `hot_cap`;
+//!    buffers**: keeps unread output strictly inside a physical-L3-derived hot budget (`hot_cap`)
+//!    while the frontier block is ready and the caller is consuming so output stays warm in L3
+//!    across all worker counts, expands to `hol_cap` within `stock_window` during head-of-line
+//!    stalls or cooperative caller decodes without exceeding stock peak RSS, and lets bursts of
+//!    tiny blocks look ahead up to `MIN_BLOCK_WINDOW` while below `hot_cap`;
 //! 5. **Fused ordered handover and targeted condition-variable wakeups** (`try_take` recycles the
 //!    previous output buffer and takes the next in one lock acquisition; `PoolRead::read` recycles
 //!    drained blocks before returning to the caller; `front_cv` wakes only when the awaited
@@ -493,8 +493,6 @@ struct State {
     results: Vec<Option<Option<Done>>>,
     /// Sum of `bytes.len()` currently held in `results`.
     ready_bytes: usize,
-    /// Number of background workers currently decoding a claimed candidate.
-    in_flight: usize,
     /// Shared LIFO pool of hot recycled output buffers (`len >= POOLED_FROM`, `cap <= MAX_POOLED_CAP`).
     free: Vec<Vec<u8>>,
     /// Candidate index the calling thread is blocked waiting for on `front_cv`, if any.
@@ -518,11 +516,8 @@ struct Pool<D> {
     window: usize,
     /// Front-ready L3-warm unread output budget (`40%` of physical L3, clamped 4–8 MiB).
     hot_cap: usize,
-    /// Head-of-line unread output budget (`3 * hot_cap`, capped at `READY_BYTE_CAP`).
+    /// Head-of-line unread output budget (`2 * hot_cap`, capped at `READY_BYTE_CAP`).
     hol_cap: usize,
-    /// Minimum active background workers permitted to continue during post-HOL drain
-    /// (`hot_cap <= ready_bytes < hol_cap`) so occupancy never crashes to zero.
-    trickle: usize,
     free_cap: usize,
     stop: AtomicBool,
     state: Mutex<State>,
@@ -564,10 +559,9 @@ impl<D: AsRef<[u8]>> Pool<D> {
         let n = cands.len();
         let l3 = l3_bytes_here().unwrap_or(DEFAULT_L3_BYTES as u64) as usize;
         let hot_cap = (l3 * 2 / 5).clamp(MIN_HOT_CAP, MAX_HOT_CAP);
-        let hol_cap = (hot_cap * 3).min(READY_BYTE_CAP);
+        let hol_cap = (hot_cap * 2).min(READY_BYTE_CAP);
         let stock_window = (WINDOW_PER_CORE * cores).max(4);
         let window = stock_window.max(MIN_BLOCK_WINDOW);
-        let trickle = (cores / 2).max(1);
         let free_cap = stock_window;
         Some(Pool {
             data,
@@ -578,7 +572,6 @@ impl<D: AsRef<[u8]>> Pool<D> {
             window,
             hot_cap,
             hol_cap,
-            trickle,
             free_cap,
             stop: AtomicBool::new(false),
             state: Mutex::new(State {
@@ -586,7 +579,6 @@ impl<D: AsRef<[u8]>> Pool<D> {
                 base: 0,
                 results: (0..n).map(|_| None).collect(),
                 ready_bytes: 0,
-                in_flight: 0,
                 free: Vec::with_capacity(free_cap),
                 wait_for: None,
                 caller_decoding: false,
@@ -618,21 +610,15 @@ impl<D: AsRef<[u8]>> Pool<D> {
         if ahead == 0 {
             return true;
         }
-        // Frontier-split L3 admission: keep unread output within `hot_cap` while the frontier
-        // block is ready and the caller is consuming, keeping a bounded trickle (`trickle`)
-        // active during post-HOL drain up to `hol_cap` so workers never drop to zero occupancy;
-        // expand to `hol_cap` (bounded by `stock_window` on full-size blocks) during HOL stalls
-        // so workers clear stalls without exceeding stock peak RSS.
+        // Frontier-split L3 admission: keep unread output strictly inside `hot_cap` while the
+        // frontier block is ready and the caller is consuming so output stays warm in L3 across
+        // all worker counts; expand to `hol_cap` (bounded by `stock_window` on full-size blocks)
+        // only while the frontier block is still in flight or the caller is cooperatively
+        // decoding, so head-of-line stalls clear without exceeding stock peak RSS.
         let front_ready =
             !st.caller_decoding && st.base < self.cands.len() && st.results[st.base].is_some();
         if front_ready {
-            if st.ready_bytes < self.hot_cap {
-                ahead < self.window
-            } else {
-                st.in_flight < self.trickle
-                    && ahead < self.stock_window
-                    && st.ready_bytes < self.hol_cap
-            }
+            ahead < self.window && st.ready_bytes < self.hot_cap
         } else if st.ready_bytes < self.hot_cap {
             ahead < self.window
         } else {
@@ -656,7 +642,6 @@ impl<D: AsRef<[u8]>> Pool<D> {
             if self.can_claim(&st) {
                 let i = st.next;
                 st.next += 1;
-                st.in_flight += 1;
                 return Some(i);
             }
             st.workers_waiting += 1;
@@ -743,7 +728,6 @@ impl<D: AsRef<[u8]>> Pool<D> {
             st.caller_decoding = false;
         } else {
             st.stats.worker_decoded += 1;
-            st.in_flight = st.in_flight.saturating_sub(1);
         }
         let mut drop_buf = None;
         let wake_front = if i >= st.base {
@@ -758,14 +742,10 @@ impl<D: AsRef<[u8]>> Pool<D> {
             }
             false
         };
-        let wake_worker = !from_main && st.workers_waiting > 0 && self.can_claim(&st);
         drop(st);
         drop(drop_buf);
         if wake_front {
             self.front_cv.notify_one();
-        }
-        if wake_worker {
-            self.work_cv.notify_one();
         }
     }
 
