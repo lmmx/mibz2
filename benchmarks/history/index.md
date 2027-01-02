@@ -4,7 +4,7 @@ Loading the chart…
 
 The chart at the top offers two views: **Release scaling** (every release on one i9, up to 20 threads), which opens first, and **CI, merge by merge** (GitHub runners, up to 4 threads). Under **Release scaling**, choose the API (**Streaming reader**, **Whole-output `decode_parallel`**, or **In-memory reader**), then the compatible corpus, placement or timing boundary, delivery method, and release. Every multi-release API defaults to **All releases**, overlaying compatible release curves on shared axes with a single-release selector for individual comparisons.
 
-**Whole-output `decode_parallel`** combines the single-copy (`Wikidata ×1`, `text`, `random`) and four-copy (`Wikidata ×4`, 838,800,784 bytes) archives under one submenu while keeping their timing boundaries strictly separate: **Process wall** covers input reading, `decode_parallel`, and output verification hashing; **API call (`api_s`)** times the `decode_parallel` call alone, including allocation and return of the contiguous vector. **Wikidata ×4** (`api_s`, from 0.5.30) under **Unrestricted** placement has only 10T and 20T requested thread counts measured, both running at most 10 production workers on this 10-core CPU; the separately measured **Pinned sweep** (4T, 10T, 20T) stays separate. **In-memory reader** defaults to **All releases** (`0.5.27`–`0.5.42`) with **In-memory, lent** selected and easy switching across all four reader/delivery variants; individual releases preserve the four-way comparison. The frozen 0.5.27 research screen is kept separately labelled and never blended into release curves; **Text** has only that historical research screen.
+**Whole-output `decode_parallel`** combines the single-copy (`Wikidata ×1`, `text`, `random`) and four-copy (`Wikidata ×4`, 838,800,784 bytes) archives under one submenu while keeping their timing boundaries strictly separate: **Process wall** covers input reading, `decode_parallel`, and output verification hashing; **API call (`api_s`)** times the `decode_parallel` call alone, including allocation and return of the contiguous vector. **Wikidata ×4** (`api_s`, from 0.5.30) under **Unrestricted** placement has only 10T and 20T requested thread counts measured, both running at most 10 production workers on this 10-core CPU; the separately measured **Pinned sweep** (4T, 10T, 20T) stays separate. **In-memory reader** defaults to **All releases** (`0.5.27`–`0.5.43`) with **In-memory, lent** selected and easy switching across all four reader/delivery variants; individual releases preserve the four-way comparison. The frozen 0.5.27 research screen is kept separately labelled and never blended into release curves; **Text** has only that historical research screen.
 
 How mibz2's decoding speed, CPU time and peak memory have changed, merge by merge. The figures are measured on GitHub's runners ([methodology](<https://lmmx.github.io/mibz2/benchmarks/index.md>)).
 
@@ -17,7 +17,7 @@ How mibz2's decoding speed, CPU time and peak memory have changed, merge by merg
 - **Relative or Absolute.** The chart shows change since the start by default. **Absolute** shows each figure in its own units instead: throughput in MB/s of output, CPU time in CPU seconds (user + sys) for the corpus's decode, peak RSS in MB. CI's chain has no absolute scale of its own, because its merges ran on several runner CPUs and it multiplies ratios (of wall, CPU time and peak RSS alike). It borrows one runner model's scale: the model with the most master records at that corpus and thread count, through its newest record at a chained merge, which the chart rings and names. Every other merge is that record carried by the chain's ratios. The band is the links' interval between the merge and the anchor, with the record's own. Throughput and CPU time scale with the runner's speed, so their levels are that runner's. Peak RSS hardly depends on the runner: at a given corpus and thread count the runner models' newest records mostly agree within a few percent (`text` aside, whose content changes), and the note under the chart gives their range for each view. The i9-10900K's releases are in MB/s on the i9, another machine on another scale, so beside CI's chain they get a panel of their own. In **All** every thread count sits at its own level on the i9. The release-scaling runs record throughput only, so CPU time and peak RSS have no releases and no **All**.
 - **What changed in a release.** Under the chart, a panel gives the notes of the release in focus: the newest, until a release's diamond, a release or a release-scaling run is pointed at, tapped or chosen. It quotes the release's CHANGELOG section (the first sentence of each summary, and its changes with their pull requests) and links the blog posts that explain it. Every release's notes are [at the foot of the page](<#what-changed-release-by-release>).
 - **Whole-output decode\_parallel.** Under **Release scaling → Whole-output `decode_parallel`**, this view times `decode_parallel` (which returns a whole decompressed file in one buffer, Python's `mibz2.decompress`) separately from the streaming reader. It groups `Wikidata ×4` (`api_s` from 0.5.30, Unrestricted 10T/20T only and the separate Pinned sweep), `Wikidata ×1` (Process wall from 0.5.25 and `api_s` from 0.5.27), and the 0.5.26 in-binary A/B on `text` and `random`, never blending timing boundaries. It defaults to **All releases** overlays, in absolute MB/s or relative to the baseline ([below](<#whole-output-decode_parallel>)).
-- **The in-memory reader.** Under **Release scaling → In-memory reader**, this view defaults to an **All releases** overlay (`0.5.27`–`0.5.42`) of **In-memory, lent**, with controls for all four reader/delivery variants (`parallel_in_memory` and `BzReader::parallel`, lent through `fill_buf` or read through `Read`). Individual-release mode keeps the four-way comparison. The 0.5.27 research screen is kept separately labelled; `text` has only that research screen ([below](<#the-in-memory-reader>)).
+- **The in-memory reader.** Under **Release scaling → In-memory reader**, this view defaults to an **All releases** overlay (`0.5.27`–`0.5.43`) of **In-memory, lent**, with controls for all four reader/delivery variants (`parallel_in_memory` and `BzReader::parallel`, lent through `fill_buf` or read through `Read`). Individual-release mode keeps the four-way comparison. The 0.5.27 research screen is kept separately labelled; `text` has only that research screen ([below](<#the-in-memory-reader>)).
 - **`text`** is generated from mibz2's own sources, so its content changes from merge to merge, and its chain multiplies ratios measured on different files.
 
 These are decoder-level results. End-to-end results, the decoder in wikidata-pq's pipeline, are in [wikidata-pq's tracker](<https://lmmx.github.io/wikidata-pq/guide/bench-history/>).
@@ -67,6 +67,25 @@ These post-release runs describe what shipped; they do not replace the physical 
 - **The drift diagnostic** compares a release with itself: its ratio to lbzip2 in its two runs, made days apart. A difference beyond noise means the machine, or lbzip2's figure on it, moved between the runs.
 
 Each table gives an arm's median wall time. It also gives the geometric mean of the rounds' paired wall ratios against the reference arm, with its 95% interval: a minus sign is faster. Up to the machine's physical core count, each thread runs on a core of its own (`--spread`); above it, threads share cores.
+
+### 2027-01-02: Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz
+
+10 cores, 20 threads · 10 paired rounds · the reference arm is **0.5.43** · [the records](<https://github.com/lmmx/mibz2/tree/master/bench/release-scaling/2027-01-02-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.43>)
+
+**`wikidata`**
+
+| threads | 0.5.43 wall (median) | lbzip2 2.5 wall (median) | 0.5.42 wall (median) | lbzip2 2.5 against 0.5.43 | 0.5.42 against 0.5.43 |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 0.210 s | 2.510 s | 0.212 s | \+1094.0% (+1087.4, +1100.6) **slower** | \+0.7% (−0.2, +1.5) |
+| 2 | 0.119 s | 1.331 s | 0.118 s | \+1020.7% (+1010.4, +1031.1) **slower** | −0.2% (−2.0, +1.6) |
+| 4 | 0.065 s | 0.714 s | 0.065 s | \+971.2% (+930.8, +1013.1) **slower** | −2.2% (−6.4, +2.1) |
+| 8 | 0.040 s | 0.513 s | 0.040 s | \+1188.6% (+1170.9, +1206.5) **slower** | \+1.2% (−0.3, +2.8) |
+| 10 | 0.039 s | 0.506 s | 0.039 s | \+1186.2% (+1167.4, +1205.3) **slower** | −0.4% (−1.6, +0.7) |
+| 12 | 0.045 s | 0.509 s | 0.045 s | \+957.7% (+883.9, +1037.1) **slower** | −2.6% (−8.1, +3.1) |
+| 16 | 0.045 s | 0.497 s | 0.045 s | \+976.5% (+914.0, +1043.0) **slower** | \+1.8% (−6.3, +10.6) |
+| 20 | 0.045 s | 0.492 s | 0.045 s | \+970.0% (+925.3, +1016.6) **slower** | −2.5% (−6.9, +2.2) |
+
+Every arm's output was the same bytes as the reference's.
 
 ### 2026-12-31: Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz
 
@@ -1098,11 +1117,28 @@ Every arm's output was the same bytes as the reference's.
 
 `decode_parallel` decodes a whole `.bz2` held in memory into one output buffer. It is what Python's `mibz2.decompress` runs. Release scaling, above, does not time it, so changes to it are recorded here, from the same machine's release validation, and never mixed into the streaming reader's curves. Under **Release scaling → Whole-output `decode_parallel`**, the submenu brings together `Wikidata ×4` (`api_s` from 0.5.30, Unrestricted 10T/20T only — both capped at 10 production workers on this 10-core CPU — plus the separately measured Pinned sweep), `Wikidata ×1` (Process wall from 0.5.25 and `api_s` from 0.5.27), and the 0.5.26 in-binary A/B on `text` and `random`. Each multi-release combination defaults to **All releases** on shared axes; single-release mode keeps both releases' MB/s and the paired 95% interval. Timing boundaries are never blended.
 
-From 0.5.27, each release's record comes from `just bench-release-decode-parallel`. That recipe runs the new release's and the last release's own `decode_parallel` from their own harness builds, beside the release-scaling run and with the same thread counts and rounds (release runbook §5). Process wall covers `decode_parallel` returning its buffer plus input reading and output verification hashing; `api_s` (available from 0.5.28 onward, covering 0.5.27–0.5.42) times the `decode_parallel` call alone.
+From 0.5.27, each release's record comes from `just bench-release-decode-parallel`. That recipe runs the new release's and the last release's own `decode_parallel` from their own harness builds, beside the release-scaling run and with the same thread counts and rounds (release runbook §5). Process wall covers `decode_parallel` returning its buffer plus input reading and output verification hashing; `api_s` (available from 0.5.28 onward, covering 0.5.27–0.5.43) times the `decode_parallel` call alone.
 
 **0.5.26's whole-output first-touch** writes ahead of the decoder into the output buffer, so the page faults of a fresh buffer are taken off the reader's path. On Wikidata at 8 to 20 threads, `decode_parallel` returns its 210 MB about 22% sooner than 0.5.25's assembly: 2.4 GB/s against 1.9 GB/s. On the much smaller text and random outputs (8 MB and 2 MB) it is up to about 3% slower at some thread counts, about half a millisecond per call. That loss failed the release gate and was admitted by the owner for the Wikidata gain ([decision](<https://github.com/lmmx/mibz2/blob/master/docs/journal/decisions.md>)).
 
 This is an in-binary comparison, not two release builds. Both arms ran in one build of 0.5.26's source: the reference arm is 0.5.25's `decode_parallel` body, verbatim, and the other is 0.5.26's. The decoder under both is 0.5.26's, so only the output assembly differs. The records, with their raw samples and evidence checksum, are in [`bench/release-decode-parallel/`](<https://github.com/lmmx/mibz2/tree/master/bench/release-decode-parallel>).
+
+### 0.5.43 against 0.5.42: whole-output `decode_parallel`, 2027-01-02, Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz
+
+Whole-output decode\_parallel (Python mibz2.decompress). Two release builds: 0.5.43's and 0.5.42's own decode\_parallel, each from its own release's ab (mibz2-whole), paired round by round. Each time is ab's whole call: decode\_parallel returning its buffer and the harness hashing it, in both arms alike.
+
+**wikidata** (209,700,196 bytes of output)
+
+| threads | 0.5.42 MB/s | 0.5.43 MB/s | 0.5.43 wall over 0.5.42 (95% interval) | peak memory |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 498 | 492 | −0.1% (−2.4, +2.3) | \+0.0 MiB |
+| 2 | 1,224 | 1,226 | −0.3% (−1.3, +0.8) | −0.9 MiB |
+| 4 | 1,856 | 1,852 | −0.5% (−2.2, +1.2) | −0.8 MiB |
+| 8 | 2,578 | 2,571 | \+0.6% (−2.7, +4.0) | −0.5 MiB |
+| 10 | 2,371 | 2,382 | −4.3% (−9.5, +1.2) | −0.2 MiB |
+| 12 | 3,144 | 3,182 | −0.3% (−2.4, +1.8) | \+0.5 MiB |
+| 16 | 3,184 | 3,132 | \+4.0% (−2.8, +11.2) | −0.2 MiB |
+| 20 | 3,200 | 3,184 | \+3.0% (−3.9, +10.5) | −1.2 MiB |
 
 ### 0.5.42 against 0.5.41: whole-output `decode_parallel`, 2026-12-31, Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz
 
@@ -1415,15 +1451,45 @@ Whole-output decode\_parallel (Python mibz2.decompress), unpinned. An in-binary 
 
 ## The in-memory reader
 
-[`BzReader::parallel_in_memory`](<https://github.com/lmmx/mibz2/pull/3364>), new in 0.5.27, reads a `.bz2` held whole in memory. Under **Release scaling → In-memory reader**, the view defaults to **All releases** (`0.5.27`–`0.5.42`) on shared axes with **In-memory, lent** selected, and lets you switch among all four reader/delivery variants:
+[`BzReader::parallel_in_memory`](<https://github.com/lmmx/mibz2/pull/3364>), new in 0.5.27, reads a `.bz2` held whole in memory. Under **Release scaling → In-memory reader**, the view defaults to **All releases** (`0.5.27`–`0.5.43`) on shared axes with **In-memory, lent** selected, and lets you switch among all four reader/delivery variants:
 
 - **All releases overlay.** Select **In-memory, lent** (default), **In-memory, Read**, **`BzReader::parallel`, lent**, or **`BzReader::parallel`, Read** in absolute MB/s or relative to 0.5.27. Point details include each build's within-build paired 95% interval against `BzReader::parallel` for the in-memory arms.
 - **Individual-release comparison.** Choosing a release (or the research screen) shows all four arms together — `Read` (dashed) and `fill_buf` lent (solid) — with paired lent and `Read` 95% intervals below.
-- **Corpora and research screen.** **Wikidata ×1** (210 MB) and **Wikidata ×4** (838.8 MB) have full release runs from 0.5.27–0.5.42. The frozen 0.5.27 research screen (`bench-pool-lent-bzreader`, pin `c1e36815`, unpinned, hashing outside clock) is kept separately labelled and never blended into release curves; **Text** has only that historical research screen (10 and 20 threads).
+- **Corpora and research screen.** **Wikidata ×1** (210 MB) and **Wikidata ×4** (838.8 MB) have full release runs from 0.5.27–0.5.43. The frozen 0.5.27 research screen (`bench-pool-lent-bzreader`, pin `c1e36815`, unpinned, hashing outside clock) is kept separately labelled and never blended into release curves; **Text** has only that historical research screen (10 and 20 threads).
 - **What a time covers.** Building the reader over input already in memory, decoding, and delivering every byte: in a release run, ab's `last_byte_s − read_s`, every byte hashed as it is delivered; in the frozen research screen, to the last byte after the reader is dropped, with hashing outside the clock.
 - **Where the gain is.** Where the in-memory reader runs the whole-block pool depends on the release. Up to 0.5.33 that is ten or more unpinned threads. 0.5.34 adds 8 or more unpinned threads, and one CPU a core from 6 cores. 0.5.36 adds one CPU a core from 1 to 5 threads, and 2 or 3 unpinned threads. Elsewhere it is `BzReader::parallel`, and its curves meet the reference's.
 
 The first record is the frozen research screen that qualified the reader, at the pin 0.5.27 shipped; each release from 0.5.27 on adds a release run (`just bench-release-in-memory`, RELEASING §5). These figures are never combined with the streaming reader's or `decode_parallel`'s. The records are in [`bench/release-in-memory/`](<https://github.com/lmmx/mibz2/tree/master/bench/release-in-memory>).
+
+### 0.5.43: the public in-memory reader, 2027-01-02, Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz (release run)
+
+One release build (0.5.43), its harness's in-memory arms paired round by round: each time is the reader's own span, building it over input already in memory and delivering every byte (ab's last\_byte\_s - read\_s), every byte hashed as it is delivered.
+
+**wikidata** (209,700,196 bytes of output)
+
+| threads | parallel\_in\_memory, lent MB/s | parallel\_in\_memory, Read MB/s | BzReader::parallel, lent MB/s | BzReader::parallel, Read MB/s | in-memory over reference, Read (95%) | in-memory over reference, lent (95%) |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 1,078 | 1,051 | 614 | 612 | −41.5% (−44.1, −38.8) **faster** | −41.8% (−45.4, −38.0) **faster** |
+| 2 | 2,069 | 2,012 | 1,872 | 1,879 | −6.4% (−7.5, −5.3) **faster** | −9.1% (−10.6, −7.5) **faster** |
+| 4 | 4,369 | 4,252 | 3,420 | 3,384 | −21.1% (−23.2, −18.8) **faster** | −22.2% (−23.1, −21.4) **faster** |
+| 8 | 6,537 | 6,335 | 5,447 | 5,371 | −15.1% (−16.5, −13.7) **faster** | −16.8% (−17.8, −15.8) **faster** |
+| 10 | 7,113 | 6,135 | 5,514 | 5,552 | −10.4% (−11.2, −9.6) **faster** | −22.0% (−23.3, −20.8) **faster** |
+| 12 | 6,991 | 5,939 | 5,491 | 5,435 | −13.3% (−18.7, −7.5) **faster** | −21.3% (−22.4, −20.1) **faster** |
+| 16 | 6,690 | 6,132 | 5,419 | 5,397 | −13.8% (−18.3, −9.1) **faster** | −16.9% (−24.2, −8.9) **faster** |
+| 20 | 6,861 | 6,048 | 5,456 | 5,297 | −16.1% (−20.6, −11.3) **faster** | −21.0% (−23.5, −18.3) **faster** |
+
+**wikidata-x4** (838,800,784 bytes of output)
+
+| threads | parallel\_in\_memory, lent MB/s | parallel\_in\_memory, Read MB/s | BzReader::parallel, lent MB/s | BzReader::parallel, Read MB/s | in-memory over reference, Read (95%) | in-memory over reference, lent (95%) |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 1,096 | 1,064 | 643 | 627 | −41.2% (−41.6, −40.8) **faster** | −40.8% (−43.3, −38.3) **faster** |
+| 2 | 2,147 | 2,061 | 1,958 | 1,922 | −7.0% (−7.7, −6.3) **faster** | −8.6% (−9.4, −7.8) **faster** |
+| 4 | 4,670 | 4,542 | 3,619 | 3,615 | −20.6% (−21.6, −19.6) **faster** | −22.9% (−23.7, −22.0) **faster** |
+| 8 | 7,205 | 6,949 | 6,012 | 5,981 | −14.2% (−14.7, −13.6) **faster** | −16.9% (−17.5, −16.2) **faster** |
+| 10 | 7,972 | 6,826 | 6,062 | 6,051 | −11.3% (−12.2, −10.5) **faster** | −23.9% (−24.5, −23.2) **faster** |
+| 12 | 7,893 | 6,741 | 6,042 | 6,029 | −11.6% (−14.1, −9.1) **faster** | −23.1% (−25.2, −21.0) **faster** |
+| 16 | 7,644 | 6,853 | 6,029 | 6,001 | −14.4% (−18.0, −10.7) **faster** | −24.4% (−28.1, −20.6) **faster** |
+| 20 | 7,804 | 6,825 | 6,010 | 5,986 | −15.2% (−19.0, −11.2) **faster** | −22.7% (−26.2, −19.0) **faster** |
 
 ### 0.5.42: the public in-memory reader, 2026-12-31, Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz (release run)
 
@@ -1949,6 +2015,7 @@ Each release's notes, newest first, from [`CHANGELOG.md`](<https://github.com/lm
 2 January 2027 · [the CHANGELOG](<https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md#0543---2027-01-02>) · [its diff](<https://github.com/lmmx/mibz2/compare/v0.5.42...v0.5.43>)
 
 - Checked before release against 0.5.42, on an i9-10900K: `BzReader::parallel` shows no Wikidata or text difference beyond noise at 1 to 20 threads, and takes 2.8% longer on `runs` at 10 threads (0.5% to 5.0%, under 1 ms).
+- Measured on the released versions, on an i9-10900K: reading one Wikidata copy through `BzReader::parallel_in_memory` takes 21% less time than through `BzReader::parallel` at 4 threads pinned one to a core (19% to 23%), where 0.5.42's own run measured 7% (6% to 8%).
 
 ### 0.5.42
 
