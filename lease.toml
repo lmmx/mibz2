@@ -7,4 +7,4 @@ expires = "2027-01-02T09:22:49+00:00"
 owned_paths = ["research/explorations/cache-or-traffic"]
 mechanisms = ["performance-model-cache-or-traffic"]
 base = "c83763d5afe365fd4de2025862cad387a7c0258f"
-released = false
+released = true
