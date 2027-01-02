@@ -1948,6 +1948,8 @@ Each release's notes, newest first, from [`CHANGELOG.md`](<https://github.com/lm
 
 2 January 2027 · [the CHANGELOG](<https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md#0543---2027-01-02>) · [its diff](<https://github.com/lmmx/mibz2/compare/v0.5.42...v0.5.43>)
 
+- Checked before release against 0.5.42, on an i9-10900K: `BzReader::parallel` shows no Wikidata or text difference beyond noise at 1 to 20 threads, and takes 2.8% longer on `runs` at 10 threads (0.5% to 5.0%, under 1 ms).
+
 ### 0.5.42
 
 31 December 2026 · [the CHANGELOG](<https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md#0542---2026-12-31>) · [its diff](<https://github.com/lmmx/mibz2/compare/v0.5.41...v0.5.42>)

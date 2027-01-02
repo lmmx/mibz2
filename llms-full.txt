@@ -2210,6 +2210,8 @@ Each release's notes, newest first, from [`CHANGELOG.md`](<https://github.com/lm
 
 2 January 2027 · [the CHANGELOG](<https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md#0543---2027-01-02>) · [its diff](<https://github.com/lmmx/mibz2/compare/v0.5.42...v0.5.43>)
 
+- Checked before release against 0.5.42, on an i9-10900K: `BzReader::parallel` shows no Wikidata or text difference beyond noise at 1 to 20 threads, and takes 2.8% longer on `runs` at 10 threads (0.5% to 5.0%, under 1 ms).
+
 ### 0.5.42
 
 31 December 2026 · [the CHANGELOG](<https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md#0542---2026-12-31>) · [its diff](<https://github.com/lmmx/mibz2/compare/v0.5.41...v0.5.42>)
@@ -2885,7 +2887,7 @@ The format keeps four invariants explicit:
 
 ## Generated evidence summary (no-JavaScript fallback)
 
-Generated deterministically from pinned versioned artifacts against **v0.5.43** (`ab7aaf6c`, inputs digest `218e3c3a5f92`). **Status:** 17 of 17 registered cost-map prices (v0.5.35) are invalidated on `HEAD` and 0 could not be checked; the v0.5.24 ideal-parts oracle receipt is `stale`.
+Generated deterministically from pinned versioned artifacts against **v0.5.43** (`d52ab04a`, inputs digest `13447525c6eb`). **Status:** 17 of 17 registered cost-map prices (v0.5.35) are invalidated on `HEAD` and 0 could not be checked; the v0.5.24 ideal-parts oracle receipt is `stale`.
 
 ### Latest measured release: v0.5.42
 
