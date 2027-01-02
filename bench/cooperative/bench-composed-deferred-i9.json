@@ -15,19 +15,20 @@
     "both": "f23deaf2cef0fb2f09a37fbd381c59414094124f"
   },
   "question": "On the i9-10900K at 1, 4, and 10 unrestricted threads in matched default (D) and JCC32 (J) layouts, does composing #4252 and #4250 with BlockOutput/DeferredRle ownership and mem_bytes() charging inside ComposedStream (both) deliver #4252's wall-time and peak-RSS wins on far-expanding and mixed streams while preserving #4250's gains on wikidata, text, pattern-gen, and joined600 without parity, error, or secondary regressions?",
-  "decision_rule": "Scored by research/composition-probes/composed-deferred-output/i9/score.py across paired interleaved rounds at 1, 4, and 10 unrestricted threads. FAIL_PARITY on any hash mismatch. LOSS if both loses to stock beyond 95% CI on wikidata, >1.5% on text, or >5% on any secondary corpus; or loses to pr4250 beyond 95% CI on wikidata/text/pattern-gen/joined600; or loses to pr4252 beyond 95% CI on onebyte/onebyte-x8/runs4k/mixed-text-runs at 1, 4, or 10 threads; or peak RSS exceeds pr4252 by >10% on onebyte-x8/runs4k at 4 or 10 threads. PASS if parity is clean, no LOSS condition fires, both beats pr4250 beyond 95% CI in wall time and peak RSS on onebyte-x8 and runs4k at 4 and 10 threads, and both retains pr4250's wikidata and pattern-gen gains at 4 and 10 threads. Otherwise INCONCLUSIVE.",
+  "decision_rule": "Scored by research/composition-probes/composed-deferred-output/i9/score.py across paired interleaved rounds at 1, 4, and 10 unrestricted threads. Refused, with no verdict, unless every registered cell (arm, corpus, mode, threads, layout, round) is there exactly once, from its arm's registered commit and input, with the registered output and a finite time and RSS. LOSS if both loses to stock beyond 95% CI on wikidata, >1.5% on text, or >5% on any secondary corpus; or loses to pr4250 beyond 95% CI on wikidata/text/pattern/joined600; or loses to pr4252 beyond 95% CI on onebyte/onebyte-x8/runs4k/mixed-text-runs at 1, 4, or 10 threads; or peak RSS exceeds pr4252 by >10% on onebyte-x8/runs4k at 4 or 10 threads. PASS if parity is clean, no LOSS condition fires, both beats pr4250 beyond 95% CI in wall time and peak RSS on onebyte-x8 and runs4k at 4 and 10 threads, and both retains pr4250's wikidata and pattern gains at 4 and 10 threads. Otherwise INCONCLUSIVE.",
   "note": "Prepared but deliberately NOT queued on bench/workstation-queue.txt while #4252 and #4250 remain unshipped and #4250's needs_louis decisions remain open. Separate from #4250 section 8's long-stream memory investigation. Includes joined600 at 1T/4T/10T to check the VM-screen 1T jitter observed in untouched Inner::Seq code.",
   "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
   "jcc32": "-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp",
   "sources": {
-    "research/composition-probes/composed-deferred-output/i9/score.py": "55d4ae33eef2470fed9ead6b530cbf8db83ebb0ad71cf38fda9a0e591c41ef54",
-    "research/composition-probes/composed-deferred-output/i9/validate.py": "1f76edca8a69b6461501c3f4f11003631f9e86d2232f359ce2555f15de8733f2",
+    "research/composition-probes/composed-deferred-output/i9/score.py": "9629462a12886fed2f3fcb75292cca33618139851107c63431b3da9a2f5ba6bd",
+    "research/composition-probes/composed-deferred-output/i9/validate.py": "f899262247d22ddf69b0510e2826a930e4d054d77d215f277311c3eb02cc9129",
     "research/composition-probes/composed-deferred-output/driver/src/main.rs": "7f45d46bce741bbe82471a4309a8ecffe48594e0a7ebc3405570e80482901156"
   },
   "measure": {
     "threads": [1, 4, 10],
     "modes": ["read", "fill_buf", "read_to_end", "slow"],
     "layouts": ["D", "J"],
+    "rounds": 12,
     "corpora_sha256": {
       "wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
       "text.bz2": "cd4c02f78c474c10f638934567b3665e4ed4bd655da65a7a65ef9adfb599efae",
@@ -41,7 +42,22 @@
       "short63.bz2": "754848c0c14ddf9d7c46b8f6bd67bcd62bf837dad2fcd2c82c98206c55b1493e",
       "joined600.bz2": "d5f195691cd16cb1659de8a82c68acf57201282c8c6b0afaf107fde641ac3807",
       "mixed-text-runs.bz2": "752b08563842e9f3258c8fab3029ea1927356954261de3b7286f19f6c42d165b",
-      "mixed-intrablock.bz2": "f5d0738cbd3f04598c8eac840fb0166cf3c8412925aa5cfbee788a433da1030c"
+      "mixed-intrablock.bz2": "f5d0738cbd3f04598c5eac840fb0166cf3c8412925aa5cfbee788a433da1030c"
+    },
+    "output": {
+      "wikidata.bz2": [209700196, "a8830caee5c511a6"],
+      "text.bz2": [31750742, "c8d9d8f488b2bffb"],
+      "records.bz2": [19200000, "56ff3a0b8c177055"],
+      "random.bz2": [16000000, "2c6bb0107456bc7c"],
+      "pattern.bz2": [39200000, "7a63ce698ad422c9"],
+      "onebyte.bz2": [40000000, "f8657acfc69846c1"],
+      "onebyte-x8.bz2": [320000000, "a94db52f43591450"],
+      "runs.bz2": [20000375, "3e251ff22aa916f1"],
+      "runs4k.bz2": [10002012, "202916946b671bd7"],
+      "short63.bz2": [12000054, "adfdf0cb5a06c280"],
+      "joined600.bz2": [12000000, "bc7777e6d36b36f6"],
+      "mixed-text-runs.bz2": [27339776, "0e67401ff9368681"],
+      "mixed-intrablock.bz2": [7263648, "1be4586d6ef4d8d3"]
     }
   }
 }

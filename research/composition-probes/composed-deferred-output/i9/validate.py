@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Dry validator for the prepared (not queued) bench-composed-deferred-i9 qualification recipe."""
 
+import hashlib
 import json
 import subprocess
 import sys
@@ -20,6 +21,12 @@ def main() -> None:
     assert spec["queued"] is False
     for role in ("stock", "pr4252", "pr4250", "both"):
         assert role in spec["roles"] and len(spec["roles"][role]) == 40
+    for path, want in spec["sources"].items():
+        got = hashlib.sha256((ROOT / path).read_bytes()).hexdigest()
+        assert got == want, f"{path} is {got}, expected {want}"
+    corpora = {c["file"]: c["bz2_sha256"] for c in json.loads((HERE.parent / "corpora_manifest.json").read_text()).values()}
+    for file, want in spec["measure"]["corpora_sha256"].items():
+        assert corpora[file] == want, f"{file} is not the one in corpora_manifest.json"
     subprocess.run([sys.executable, "-B", str(HERE / "score.py"), "--selftest"], check=True)
     # Verify recipe is NOT in workstation-queue.txt.
     queue = (ROOT / "bench" / "workstation-queue.txt").read_text()

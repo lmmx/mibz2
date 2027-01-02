@@ -2000,13 +2000,19 @@ mod tests {
         st.first = 1000;
         st.next = st.first + w.window as u64 - 1;
         assert!(!w.wakes(&st, tiny, tiny), "the window is nearly full");
-        assert!(w.wakes(&st, COALESCE_MIN, COALESCE_MIN), "a large block left");
+        assert!(
+            w.wakes(&st, COALESCE_MIN, COALESCE_MIN),
+            "a large block left"
+        );
         assert!(
             w.wakes(&st, tiny, DEFERRED_CHUNK),
             "a compact deferred block with large expanded output wakes immediately"
         );
         st.ready_bytes = w.ready_byte_cap - 1;
-        assert!(w.wakes(&st, tiny, tiny), "the ready bytes fell below the cap");
+        assert!(
+            w.wakes(&st, tiny, tiny),
+            "the ready bytes fell below the cap"
+        );
         st.ready_bytes = w.ready_byte_cap;
         assert!(!w.wakes(&st, tiny, tiny), "they are still at it");
         st.ready_bytes = w.ready_byte_cap - tiny;
@@ -2020,7 +2026,10 @@ mod tests {
         );
         st.ready_bytes = 0;
         st.eof = false;
-        assert!(w.should_pull(&st) && w.wakes(&st, tiny, tiny), "input is wanted");
+        assert!(
+            w.should_pull(&st) && w.wakes(&st, tiny, tiny),
+            "input is wanted"
+        );
         w.pulling.store(true, Ordering::Release);
         assert!(!w.wakes(&st, tiny, tiny), "another thread is reading it");
         w.pulling.store(false, Ordering::Release);
@@ -2309,7 +2318,8 @@ mod tests {
         for (name, z, want) in cases {
             for workers in [1usize, 2, 3, 4, 9, 19] {
                 // read_to_end
-                let mut s = ComposedStream::new(Cursor::new(z.to_vec()), workers, Kernels::detect());
+                let mut s =
+                    ComposedStream::new(Cursor::new(z.to_vec()), workers, Kernels::detect());
                 let mut got = Vec::new();
                 s.read_to_end(&mut got).unwrap();
                 assert_eq!(got, want, "{name} read_to_end w={workers}");
@@ -2448,7 +2458,8 @@ mod tests {
             want.extend_from_slice(&text_raw);
         }
         for workers in [3usize, 9, 19] {
-            let mut s = ComposedStream::new(Cursor::new(stream.clone()), workers, Kernels::detect());
+            let mut s =
+                ComposedStream::new(Cursor::new(stream.clone()), workers, Kernels::detect());
             let mut got = Vec::with_capacity(want.len());
             let mut buf = vec![0u8; 64 << 10];
             loop {
@@ -2462,7 +2473,11 @@ mod tests {
                 }
             }
             assert_eq!(got, want, "slow reader w={workers}");
-            assert_eq!(s.shared.lock().ready_bytes, 0, "ready_bytes drained w={workers}");
+            assert_eq!(
+                s.shared.lock().ready_bytes,
+                0,
+                "ready_bytes drained w={workers}"
+            );
         }
     }
 
