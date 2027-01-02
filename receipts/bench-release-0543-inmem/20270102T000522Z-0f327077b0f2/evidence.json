@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-release-0543-inmem/20270102T000522Z-0f327077b0f2",
+ "bundle": "release-0543-inmem/run-20270102T000527Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "e93421982be355026154dd182e0ef57f0335b6e3",
+ "head": "",
+ "outcome": "(no outcome.txt in the bundle)",
+ "repo": "lmmx/mibz2",
+ "run": "release-0543-inmem/run-20270102T000527Z",
+ "schema": 1,
+ "sha256": "b9147e1cf5409685797f20692802f11deabbb7a7ac4f0e5bbab335656efcaa19",
+ "size": 207535
+}
