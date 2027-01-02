@@ -1,5 +1,5 @@
 diff --git a/src/open/endpoint/out_scratch_flat.rs b/src/open/endpoint/out_scratch_flat.rs
-index 3eaf00a49..bfe71b5a9 100644
+index 3eaf00a495f..bfe71b5a977 100644
 --- a/src/open/endpoint/out_scratch_flat.rs
 +++ b/src/open/endpoint/out_scratch_flat.rs
 @@ -135,6 +135,15 @@ impl<'a> FlatSlice<'a> {
@@ -346,7 +346,7 @@ index 3eaf00a49..bfe71b5a9 100644
      base: &[u8],
      ab: u8,
 diff --git a/src/open/endpoint/out_scratch_flat/retained.rs b/src/open/endpoint/out_scratch_flat/retained.rs
-index 797ad588d..7ce39b23e 100644
+index 797ad588d45..7ce39b23e8a 100644
 --- a/src/open/endpoint/out_scratch_flat/retained.rs
 +++ b/src/open/endpoint/out_scratch_flat/retained.rs
 @@ -474,7 +474,7 @@ mod tests {
@@ -765,7 +765,7 @@ index 797ad588d..7ce39b23e 100644
          n,
      };
 diff --git a/src/open/out_tail_tour.rs b/src/open/out_tail_tour.rs
-index c2aad53b4..8710b5752 100644
+index c2aad53b444..f65450f9df0 100644
 --- a/src/open/out_tail_tour.rs
 +++ b/src/open/out_tail_tour.rs
 @@ -1893,6 +1893,10 @@ impl Arena {
@@ -911,8 +911,59 @@ index c2aad53b4..8710b5752 100644
          if taken != m {
              return None;
          }
+@@ -2576,16 +2683,40 @@ mod const_bits_chase_tests {
+             let bits = (u32::BITS - ((m as u32) - 1).leading_zeros()).max(1);
+             assert!(bits == 17 || bits == 18);
+             let stop = (u32::MAX >> bits).min(u16::MAX as u32);
+-            for shape in 0..(if cfg!(miri) { 1 } else { 4 }) {
++            for shape in 0..(if cfg!(miri) { 1 } else { 5 }) {
+                 // permutation
+                 let mut perm: Vec<u32> = (0..m as u32).collect();
+                 for i in (1..m).rev() {
+                     let j = (rng.next() % (i as u64 + 1)) as usize;
+                     perm.swap(i, j);
+                 }
++                let root = (rng.next() % m as u64) as u32;
++                if shape == 4 {
++                    // Chains of two lengths only, so some live chains end together while others go on
++                    let mut place = vec![0; m];
++                    for (i, &p) in perm.iter().enumerate() {
++                        place[p as usize] = i;
++                    }
++                    let (unit, mut to, mut was_long) = (m / (2 * N), 0, false);
++                    for i in 0..N {
++                        let start = (root as usize + i * m / N) % m;
++                        let from = place[start];
++                        perm.swap(from, to);
++                        place[perm[from] as usize] = from;
++                        place[start] = to;
++                        // one unit then three, or three then one, in each pair of chains
++                        let long = if i % 2 == 0 {
++                            rng.next() % 2 == 0
++                        } else {
++                            !was_long
++                        };
++                        was_long = long;
++                        to += if long { 3 * unit } else { unit };
++                    }
++                }
+                 let mut links = vec![0u32; m];
+                 let ncycles = match shape {
+-                    0 | 1 => 1,
++                    0 | 1 | 4 => 1,
+                     2 => 2,
+                     _ => 7,
+                 };
+@@ -2602,7 +2733,6 @@ mod const_bits_chase_tests {
+                         links[perm[i] as usize] = (code << bits) | nxt;
+                     }
+                 }
+-                let root = (rng.next() % m as u64) as u32;
+                 let a = run(&links, root, bits, false);
+                 let b = run(&links, root, bits, true);
+                 assert_eq!(a.0, b.0, "m {m} shape {shape}");
 diff --git a/src/open/outq.rs b/src/open/outq.rs
-index 7e6e99358..6fdc66d52 100644
+index 7e6e993583b..6fdc66d52c3 100644
 --- a/src/open/outq.rs
 +++ b/src/open/outq.rs
 @@ -1027,7 +1027,9 @@ fn wire_xor_slow<'a, 'e, const C: usize, const STRIDE: usize>(

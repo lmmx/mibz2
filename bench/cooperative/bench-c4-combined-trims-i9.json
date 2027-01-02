@@ -5,7 +5,7 @@
   "investigation_budget_seconds": 3000,
   "roles": {
     "baseline": "93c87c84ec47616de57c64871d386157f8a5eba7",
-    "candidate": "e85f4877da81fb138e4636cf469f5bb5a242a468"
+    "candidate": "f6e9966d07dc0421d6ecd9bdf777db421faa5b14"
   },
   "question": "On the physical i9-10900K at 10 unrestricted threads, do PR 4274's three rank and wiring trims plus the live-chain drain of the twelve-lane chase, together on 0.5.43, shorten fresh public decode_parallel of Wikidata x4 without regressing the Wikidata or breadth guards or peak RSS?",
   "decision_rule": "One attempt, no repeats. Scored by research/composition-probes/c4-combined-trims/i9/score.py on api_s: per round log(trims/stock), geometric mean, 95% t interval over 16 balanced 8-round cycles (df=15, t=2.131450) in D and J layouts and pooled. The combination is faster if the wikidata-x4 mean is below 1 in both D and J and the pooled 95% CI is below 1. A faster combination PASSES if no guard loses (wikidata/wikidata-h06 pooled CI low > 1; secondary guard pooled CI low > 1 and mean > 1.015; peak RSS > 1.05 on any input). Otherwise LOSS. Not faster is STOP. Adoption is then judged by docs/team/PERFORMANCE-POLICY.md section 2.",
@@ -32,8 +32,8 @@
     ]
   },
   "sources": {
-    "research/composition-probes/c4-combined-trims/i9/combined.patch": "0e238f1efa6a89a1234203c40a00f79f52336ae8652c6417a166e457bac98e13",
-    "research/composition-probes/c4-combined-trims/i9/arms.py": "28d07cae58a70aebbd9310e0910b85f94b53fdca18a222dd69eef5460a5d7e05",
+    "research/composition-probes/c4-combined-trims/i9/combined.patch": "da50f334e7e7e5394b30520ba296867241d1de97b50c242795c973d22bb58a2e",
+    "research/composition-probes/c4-combined-trims/i9/arms.py": "6c9d68b4e86dd237fd193a9b56879d6a58e454371bffb7fa2dcefc800509d1f3",
     "research/composition-probes/c4-combined-trims/i9/score.py": "1023280b40ed66760b90fec39228ae98d48be82188c5499780dea10ee4c87945",
     "research/composition-probes/c4-combined-trims/i9/validate.py": "45c7f16899dd9f7ff03e5b2cef541dce0c8b3c33b7691d35c3065d330e61bf0c",
     "research/composition-probes/c4-combined-trims/i9/machine_code.py": "8cf725efa1e34adae28333eebe7c18061382a0d16a3e79c854632022243518f6"

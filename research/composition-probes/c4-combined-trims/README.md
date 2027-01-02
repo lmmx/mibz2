@@ -64,6 +64,14 @@ PR 4274 reported `distinct-40blk` slower on its own VM at four threads, 1.078 [1
 is not in the repository and was not rerun. w00 and w05 stand in for it here, and neither shows that
 loss. The i9 run has ten threads only, so CI's paired benchmark is what covers one to four.
 
+## Checks
+
+413 library tests pass. Seven deliberate bugs were put in the drain, one at a time, and the differential
+test against the eight-lane chase was run on each. It caught six. The seventh, walking the live lanes
+forwards, goes wrong only when some chains end in one quantum while others go on. The random cases had
+not met that, so a case built to do it was added. Run alone, it passes on the real loop and fails on
+that bug.
+
 ## The i9 run
 
 The plan, inputs, rounds and rule are those of `bench-v0541-c4-i9`, whose pooled interval on x4 was 0.28% either
