@@ -1,0 +1,984 @@
+{
+ "verdict": "PASS",
+ "reached_8gbs": false,
+ "primary_wikidata_gbs": {
+  "stock-D": 5.363,
+  "cand-D": 6.132,
+  "stock-J": 5.322,
+  "cand-J": 6.168,
+  "cand-lent-D": 6.204,
+  "stock-inmem-D": 5.377
+ },
+ "wikidata_losses": [],
+ "owner_reserved": [],
+ "material_secondary_losses": [],
+ "material_memory_losses": [],
+ "proportionate_notes": [
+  "wikidata@10T peak RSS 1.344x (+12.3 MiB): accepted by section 2 rule 4",
+  "wikidata-x4@10T peak RSS 1.207x (+9.7 MiB): accepted by section 2 rule 4",
+  "text@10T peak RSS 1.112x (+6.4 MiB): accepted by section 2 rule 4",
+  "random@10T peak RSS 1.105x (+2.4 MiB): accepted by section 2 rule 4"
+ ],
+ "peak_rss": {
+  "wikidata@2T": {
+   "ratio": 1.0443037974683544,
+   "growth_mib": 1.09375,
+   "stock_mib": [
+    24.375,
+    24.6875
+   ],
+   "cand_mib": [
+    24.375,
+    25.78125
+   ]
+  },
+  "wikidata@10T": {
+   "ratio": 1.3443530701754387,
+   "growth_mib": 12.267578125,
+   "stock_mib": [
+    35.625,
+    39.6875
+   ],
+   "cand_mib": [
+    47.892578125,
+    49.40625
+   ]
+  },
+  "wikidata-x4@2T": {
+   "ratio": 1.0,
+   "growth_mib": 0.0,
+   "stock_mib": [
+    29.53125,
+    33.90625
+   ],
+   "cand_mib": [
+    29.53125,
+    33.90625
+   ]
+  },
+  "wikidata-x4@10T": {
+   "ratio": 1.2072115384615385,
+   "growth_mib": 9.6640625,
+   "stock_mib": [
+    44.6875,
+    47.5
+   ],
+   "cand_mib": [
+    53.947265625,
+    57.1640625
+   ]
+  },
+  "text@2T": {
+   "ratio": 1.0,
+   "growth_mib": 0.0,
+   "stock_mib": [
+    25.0546875,
+    27.2421875
+   ],
+   "cand_mib": [
+    25.0546875,
+    26.1484375
+   ]
+  },
+  "text@10T": {
+   "ratio": 1.1118732423348652,
+   "growth_mib": 6.37109375,
+   "stock_mib": [
+    56.71875,
+    56.94921875
+   ],
+   "cand_mib": [
+    60.9765625,
+    63.3203125
+   ]
+  },
+  "runs@2T": {
+   "ratio": 1.0172413793103448,
+   "growth_mib": 0.15625,
+   "stock_mib": [
+    9.0625,
+    9.375
+   ],
+   "cand_mib": [
+    9.21875,
+    9.375
+   ]
+  },
+  "runs@10T": {
+   "ratio": 1.0333333333333334,
+   "growth_mib": 0.3125,
+   "stock_mib": [
+    9.21875,
+    9.375
+   ],
+   "cand_mib": [
+    9.375,
+    9.6875
+   ]
+  },
+  "pattern@2T": {
+   "ratio": 0.553030303030303,
+   "growth_mib": -9.21875,
+   "stock_mib": [
+    20.3125,
+    20.625
+   ],
+   "cand_mib": [
+    10.46875,
+    11.40625
+   ]
+  },
+  "pattern@10T": {
+   "ratio": 0.3916030534351145,
+   "growth_mib": -24.90625,
+   "stock_mib": [
+    40.625,
+    40.9375
+   ],
+   "cand_mib": [
+    14.9375,
+    16.03125
+   ]
+  },
+  "pattern-gen@2T": {
+   "ratio": 0.6165413533834586,
+   "growth_mib": -7.96875,
+   "stock_mib": [
+    20.46875,
+    20.78125
+   ],
+   "cand_mib": [
+    10.9375,
+    12.8125
+   ]
+  },
+  "pattern-gen@10T": {
+   "ratio": 0.7033639143730887,
+   "growth_mib": -15.15625,
+   "stock_mib": [
+    51.09375,
+    52.34375
+   ],
+   "cand_mib": [
+    35.9375,
+    36.40625
+   ]
+  },
+  "records@2T": {
+   "ratio": 1.0,
+   "growth_mib": 0.0,
+   "stock_mib": [
+    21.83984375,
+    22.15234375
+   ],
+   "cand_mib": [
+    21.83984375,
+    22.15234375
+   ]
+  },
+  "records@10T": {
+   "ratio": 1.0094882116158712,
+   "growth_mib": 0.2578125,
+   "stock_mib": [
+    26.83984375,
+    27.171875
+   ],
+   "cand_mib": [
+    26.9609375,
+    27.4296875
+   ]
+  },
+  "random@2T": {
+   "ratio": 1.0145137880986939,
+   "growth_mib": 0.3125,
+   "stock_mib": [
+    21.21875,
+    21.53125
+   ],
+   "cand_mib": [
+    21.291015625,
+    21.84375
+   ]
+  },
+  "random@10T": {
+   "ratio": 1.1046986721144025,
+   "growth_mib": 2.40234375,
+   "stock_mib": [
+    22.9453125,
+    23.42578125
+   ],
+   "cand_mib": [
+    25.34765625,
+    25.66015625
+   ]
+  },
+  "onebyte@2T": {
+   "ratio": 0.9814814814814815,
+   "growth_mib": -0.3125,
+   "stock_mib": [
+    16.5625,
+    16.875
+   ],
+   "cand_mib": [
+    16.25,
+    16.5625
+   ]
+  },
+  "onebyte@10T": {
+   "ratio": 0.8148148148148148,
+   "growth_mib": -3.125,
+   "stock_mib": [
+    16.71875,
+    16.875
+   ],
+   "cand_mib": [
+    13.4375,
+    13.75
+   ]
+  }
+ },
+ "text_last_byte_10t": {
+  "D": [
+   0.9678511205657454,
+   0.9559362940888427,
+   0.9799144538948856
+  ],
+  "J": [
+   0.9636732822728045,
+   0.9362398700607162,
+   0.9919105398771527
+  ],
+  "pooled": [
+   0.965759942277067,
+   0.9543874931940306,
+   0.9772679050786596
+  ],
+  "cpu_ratio": 1.3042
+ },
+ "pattern_2t": {
+  "D": [
+   0.317106621311857,
+   0.3017024612951871,
+   0.3332972785443617
+  ],
+  "J": [
+   0.3235832001725829,
+   0.3187893973978459,
+   0.3284490898649861
+  ],
+  "pooled": [
+   0.3203285427806989,
+   0.3123193274616011,
+   0.32854314894303727
+  ],
+  "cpu_ratio": 0.3972
+ },
+ "wall_ms_10t": {
+  "wikidata stock-D": 39.1,
+  "wikidata cand-D": 34.2,
+  "wikidata stock-J": 39.4,
+  "wikidata cand-J": 34.0,
+  "wikidata cand-lent-D": 33.8,
+  "wikidata stock-inmem-D": 39.0,
+  "wikidata-x4 stock-D": 140.0,
+  "wikidata-x4 cand-D": 122.35,
+  "wikidata-x4 stock-J": 141.05,
+  "wikidata-x4 cand-J": 122.4,
+  "wikidata-x4 cand-lent-D": 124.3,
+  "wikidata-x4 stock-inmem-D": 140.35,
+  "text stock-D": 15.9,
+  "text cand-D": 13.2,
+  "text stock-J": 16.0,
+  "text cand-J": 13.2,
+  "text cand-lent-D": 13.1,
+  "text stock-inmem-D": 14.7,
+  "runs stock-D": 4.1,
+  "runs cand-D": 3.1,
+  "runs stock-J": 4.1,
+  "runs cand-J": 3.1,
+  "runs cand-lent-D": 2.3,
+  "runs stock-inmem-D": 4.3,
+  "pattern stock-D": 6.8,
+  "pattern cand-D": 2.6,
+  "pattern stock-J": 6.8,
+  "pattern cand-J": 2.6,
+  "pattern cand-lent-D": 2.3,
+  "pattern stock-inmem-D": 7.4,
+  "pattern-gen stock-D": 25.45,
+  "pattern-gen cand-D": 8.8,
+  "pattern-gen stock-J": 25.4,
+  "pattern-gen cand-J": 8.8,
+  "pattern-gen cand-lent-D": 7.5,
+  "pattern-gen stock-inmem-D": 28.4,
+  "records stock-D": 16.6,
+  "records cand-D": 14.2,
+  "records stock-J": 16.6,
+  "records cand-J": 14.3,
+  "records cand-lent-D": 14.45,
+  "records stock-inmem-D": 15.1,
+  "random stock-D": 16.4,
+  "random cand-D": 14.2,
+  "random stock-J": 16.3,
+  "random cand-J": 14.2,
+  "random cand-lent-D": 14.4,
+  "random stock-inmem-D": 15.0,
+  "onebyte stock-D": 6.4,
+  "onebyte cand-D": 4.2,
+  "onebyte stock-J": 6.4,
+  "onebyte cand-J": 4.2,
+  "onebyte cand-lent-D": 2.85,
+  "onebyte stock-inmem-D": 5.6
+ },
+ "last_byte_ms_10t": {
+  "wikidata stock-D": 38.101,
+  "wikidata cand-D": 32.877,
+  "wikidata stock-J": 38.364,
+  "wikidata cand-J": 32.905,
+  "wikidata cand-lent-D": 32.718,
+  "wikidata stock-inmem-D": 38.093,
+  "wikidata-x4 stock-D": 138.761,
+  "wikidata-x4 cand-D": 121.339,
+  "wikidata-x4 stock-J": 139.85,
+  "wikidata-x4 cand-J": 121.229,
+  "wikidata-x4 cand-lent-D": 123.234,
+  "wikidata-x4 stock-inmem-D": 138.172,
+  "text stock-D": 13.0,
+  "text cand-D": 12.427,
+  "text stock-J": 12.989,
+  "text cand-J": 12.405,
+  "text cand-lent-D": 12.793,
+  "text stock-inmem-D": 14.328,
+  "runs stock-D": 3.885,
+  "runs cand-D": 2.829,
+  "runs stock-J": 3.872,
+  "runs cand-J": 2.822,
+  "runs cand-lent-D": 2.136,
+  "runs stock-inmem-D": 4.169,
+  "pattern stock-D": 6.604,
+  "pattern cand-D": 2.262,
+  "pattern stock-J": 6.579,
+  "pattern cand-J": 2.231,
+  "pattern cand-lent-D": 1.988,
+  "pattern stock-inmem-D": 7.279,
+  "pattern-gen stock-D": 23.726,
+  "pattern-gen cand-D": 8.086,
+  "pattern-gen stock-J": 23.688,
+  "pattern-gen cand-J": 8.056,
+  "pattern-gen cand-lent-D": 6.821,
+  "pattern-gen stock-inmem-D": 28.07,
+  "records stock-D": 16.441,
+  "records cand-D": 13.729,
+  "records stock-J": 16.441,
+  "records cand-J": 13.87,
+  "records cand-lent-D": 14.216,
+  "records stock-inmem-D": 14.919,
+  "random stock-D": 16.24,
+  "random cand-D": 13.764,
+  "random stock-J": 16.167,
+  "random cand-J": 13.717,
+  "random cand-lent-D": 14.21,
+  "random stock-inmem-D": 14.828,
+  "onebyte stock-D": 5.859,
+  "onebyte cand-D": 4.017,
+  "onebyte stock-J": 5.874,
+  "onebyte cand-J": 4.025,
+  "onebyte cand-lent-D": 2.788,
+  "onebyte stock-inmem-D": 5.339
+ },
+ "drop_ms_10t": {
+  "wikidata stock-D": 0.946,
+  "wikidata cand-D": 1.266,
+  "wikidata stock-J": 0.933,
+  "wikidata cand-J": 1.259,
+  "wikidata cand-lent-D": 1.018,
+  "wikidata stock-inmem-D": 0.858,
+  "wikidata-x4 stock-D": 1.175,
+  "wikidata-x4 cand-D": 1.123,
+  "wikidata-x4 stock-J": 1.151,
+  "wikidata-x4 cand-J": 1.125,
+  "wikidata-x4 cand-lent-D": 1.014,
+  "wikidata-x4 stock-inmem-D": 2.332,
+  "text stock-D": 2.856,
+  "text cand-D": 0.806,
+  "text stock-J": 2.872,
+  "text cand-J": 0.791,
+  "text cand-lent-D": 0.352,
+  "text stock-inmem-D": 0.367,
+  "runs stock-D": 0.214,
+  "runs cand-D": 0.246,
+  "runs stock-J": 0.202,
+  "runs cand-J": 0.254,
+  "runs cand-lent-D": 0.156,
+  "runs stock-inmem-D": 0.132,
+  "pattern stock-D": 0.192,
+  "pattern cand-D": 0.326,
+  "pattern stock-J": 0.192,
+  "pattern cand-J": 0.352,
+  "pattern cand-lent-D": 0.296,
+  "pattern stock-inmem-D": 0.109,
+  "pattern-gen stock-D": 1.685,
+  "pattern-gen cand-D": 0.729,
+  "pattern-gen stock-J": 1.543,
+  "pattern-gen cand-J": 0.784,
+  "pattern-gen cand-lent-D": 0.719,
+  "pattern-gen stock-inmem-D": 0.37,
+  "records stock-D": 0.215,
+  "records cand-D": 0.434,
+  "records stock-J": 0.183,
+  "records cand-J": 0.436,
+  "records cand-lent-D": 0.224,
+  "records stock-inmem-D": 0.21,
+  "random stock-D": 0.189,
+  "random cand-D": 0.451,
+  "random stock-J": 0.174,
+  "random cand-J": 0.456,
+  "random cand-lent-D": 0.218,
+  "random stock-inmem-D": 0.183,
+  "onebyte stock-D": 0.492,
+  "onebyte cand-D": 0.192,
+  "onebyte stock-J": 0.501,
+  "onebyte cand-J": 0.184,
+  "onebyte cand-lent-D": 0.058,
+  "onebyte stock-inmem-D": 0.22
+ },
+ "cpu_ms_10t": {
+  "wikidata stock-D": 236.45,
+  "wikidata cand-D": 257.8,
+  "wikidata stock-J": 238.0,
+  "wikidata cand-J": 259.55,
+  "wikidata cand-lent-D": 251.2,
+  "wikidata stock-inmem-D": 281.35,
+  "wikidata-x4 stock-D": 904.2,
+  "wikidata-x4 cand-D": 985.0,
+  "wikidata-x4 stock-J": 913.85,
+  "wikidata-x4 cand-J": 990.9,
+  "wikidata-x4 cand-lent-D": 927.3,
+  "wikidata-x4 stock-inmem-D": 1064.95,
+  "text stock-D": 56.25,
+  "text cand-D": 72.85,
+  "text stock-J": 56.0,
+  "text cand-J": 73.3,
+  "text cand-lent-D": 74.95,
+  "text stock-inmem-D": 79.75,
+  "runs stock-D": 7.4,
+  "runs cand-D": 6.2,
+  "runs stock-J": 7.5,
+  "runs cand-J": 6.2,
+  "runs cand-lent-D": 5.35,
+  "runs stock-inmem-D": 8.4,
+  "pattern stock-D": 28.0,
+  "pattern cand-D": 9.8,
+  "pattern stock-J": 27.8,
+  "pattern cand-J": 9.85,
+  "pattern cand-lent-D": 9.5,
+  "pattern stock-inmem-D": 31.4,
+  "pattern-gen stock-D": 137.75,
+  "pattern-gen cand-D": 40.7,
+  "pattern-gen stock-J": 137.45,
+  "pattern-gen cand-J": 40.75,
+  "pattern-gen cand-lent-D": 37.45,
+  "pattern-gen stock-inmem-D": 238.6,
+  "records stock-D": 35.75,
+  "records cand-D": 35.95,
+  "records stock-J": 36.0,
+  "records cand-J": 36.25,
+  "records cand-lent-D": 36.1,
+  "records stock-inmem-D": 39.1,
+  "random stock-D": 30.4,
+  "random cand-D": 31.4,
+  "random stock-J": 30.5,
+  "random cand-J": 31.5,
+  "random cand-lent-D": 31.7,
+  "random stock-inmem-D": 33.9,
+  "onebyte stock-D": 9.8,
+  "onebyte cand-D": 7.4,
+  "onebyte stock-J": 9.8,
+  "onebyte cand-J": 7.4,
+  "onebyte cand-lent-D": 6.0,
+  "onebyte stock-inmem-D": 9.3
+ },
+ "cpu_occupancy_10t": {
+  "wikidata stock-D": 6.051,
+  "wikidata cand-D": 7.544,
+  "wikidata stock-J": 6.058,
+  "wikidata cand-J": 7.629,
+  "wikidata cand-lent-D": 7.391,
+  "wikidata stock-inmem-D": 7.214,
+  "wikidata-x4 stock-D": 6.457,
+  "wikidata-x4 cand-D": 8.035,
+  "wikidata-x4 stock-J": 6.483,
+  "wikidata-x4 cand-J": 8.105,
+  "wikidata-x4 cand-lent-D": 7.453,
+  "wikidata-x4 stock-inmem-D": 7.545,
+  "text stock-D": 3.549,
+  "text cand-D": 5.553,
+  "text stock-J": 3.517,
+  "text cand-J": 5.542,
+  "text cand-lent-D": 5.742,
+  "text stock-inmem-D": 5.493,
+  "runs stock-D": 1.775,
+  "runs cand-D": 2.0,
+  "runs stock-J": 1.812,
+  "runs cand-J": 2.0,
+  "runs cand-lent-D": 2.348,
+  "runs stock-inmem-D": 1.953,
+  "pattern stock-D": 4.127,
+  "pattern cand-D": 3.764,
+  "pattern stock-J": 4.119,
+  "pattern cand-J": 3.811,
+  "pattern cand-lent-D": 4.109,
+  "pattern stock-inmem-D": 4.252,
+  "pattern-gen stock-D": 5.429,
+  "pattern-gen cand-D": 4.608,
+  "pattern-gen stock-J": 5.407,
+  "pattern-gen cand-J": 4.601,
+  "pattern-gen cand-lent-D": 4.974,
+  "pattern-gen stock-inmem-D": 8.395,
+  "records stock-D": 2.157,
+  "records cand-D": 2.538,
+  "records stock-J": 2.157,
+  "records cand-J": 2.542,
+  "records cand-lent-D": 2.488,
+  "records stock-inmem-D": 2.587,
+  "random stock-D": 1.858,
+  "random cand-D": 2.204,
+  "random stock-J": 1.869,
+  "random cand-J": 2.213,
+  "random cand-lent-D": 2.197,
+  "random stock-inmem-D": 2.258,
+  "onebyte stock-D": 1.546,
+  "onebyte cand-D": 1.78,
+  "onebyte stock-J": 1.531,
+  "onebyte cand-J": 1.747,
+  "onebyte cand-lent-D": 2.125,
+  "onebyte stock-inmem-D": 1.673
+ },
+ "rss_mib_10t": {
+  "wikidata stock-D": 35.62,
+  "wikidata cand-D": 47.98,
+  "wikidata stock-J": 35.7,
+  "wikidata cand-J": 47.84,
+  "wikidata cand-lent-D": 60.59,
+  "wikidata stock-inmem-D": 55.62,
+  "wikidata-x4 stock-D": 45.0,
+  "wikidata-x4 cand-D": 53.95,
+  "wikidata-x4 stock-J": 43.05,
+  "wikidata-x4 cand-J": 53.91,
+  "wikidata-x4 cand-lent-D": 105.63,
+  "wikidata-x4 stock-inmem-D": 91.88,
+  "text stock-D": 56.66,
+  "text cand-D": 60.27,
+  "text stock-J": 56.72,
+  "text cand-J": 61.21,
+  "text cand-lent-D": 67.81,
+  "text stock-inmem-D": 61.66,
+  "runs stock-D": 9.22,
+  "runs cand-D": 9.38,
+  "runs stock-J": 9.22,
+  "runs cand-J": 9.38,
+  "runs cand-lent-D": 7.03,
+  "runs stock-inmem-D": 10.34,
+  "pattern stock-D": 40.62,
+  "pattern cand-D": 14.8,
+  "pattern stock-J": 40.62,
+  "pattern cand-J": 14.96,
+  "pattern cand-lent-D": 14.72,
+  "pattern stock-inmem-D": 37.41,
+  "pattern-gen stock-D": 51.02,
+  "pattern-gen cand-D": 35.94,
+  "pattern-gen stock-J": 51.09,
+  "pattern-gen cand-J": 35.94,
+  "pattern-gen cand-lent-D": 35.16,
+  "pattern-gen stock-inmem-D": 86.64,
+  "records stock-D": 26.84,
+  "records cand-D": 26.88,
+  "records stock-J": 26.84,
+  "records cand-J": 26.96,
+  "records cand-lent-D": 28.97,
+  "records stock-inmem-D": 26.06,
+  "random stock-D": 22.94,
+  "random cand-D": 25.35,
+  "random stock-J": 22.97,
+  "random cand-J": 25.35,
+  "random cand-lent-D": 25.38,
+  "random stock-inmem-D": 23.76,
+  "onebyte stock-D": 16.72,
+  "onebyte cand-D": 13.44,
+  "onebyte stock-J": 16.72,
+  "onebyte cand-J": 13.44,
+  "onebyte cand-lent-D": 9.38,
+  "onebyte stock-inmem-D": 14.6
+ },
+ "delivery_10t": {
+  "wikidata cand-lent/cand-read": [
+   0.9895003550533347,
+   0.9755503856329313,
+   1.0036498033009684
+  ],
+  "wikidata-x4 cand-lent/cand-read": [
+   1.0107735068000185,
+   0.9899930725160792,
+   1.0319901324685419
+  ],
+  "text cand-lent/cand-read": [
+   0.9884672448899375,
+   0.9679046979912947,
+   1.0094666305970255
+  ],
+  "pattern cand-lent/cand-read": [
+   0.876038645158948,
+   0.8365739714580211,
+   0.9173650316592896
+  ]
+ },
+ "vs_inmem_10t": {
+  "wikidata cand-read/inmem-read": [
+   0.8785604411786135,
+   0.8651550045663396,
+   0.8921735928590744
+  ],
+  "wikidata-x4 cand-read/inmem-read": [
+   0.8725586347293454,
+   0.8541035085370476,
+   0.8914125318895284
+  ],
+  "text cand-read/inmem-read": [
+   0.9139746975163715,
+   0.8880498209965091,
+   0.9406564000686021
+  ],
+  "pattern cand-read/inmem-read": [
+   0.35247710615936284,
+   0.33952767455826705,
+   0.36592042321179813
+  ]
+ },
+ "ratios_10t": {
+  "wikidata cand/stock": {
+   "D": [
+    0.8692005767714324,
+    0.8389217215563808,
+    0.9005722742023622
+   ],
+   "J": [
+    0.8769070938498308,
+    0.8450284389599948,
+    0.9099883693743474
+   ],
+   "pooled": [
+    0.8730453320127389,
+    0.8464112250776451,
+    0.9005175370628062
+   ],
+   "cpu_ratio": 1.0917
+  },
+  "wikidata-x4 cand/stock": {
+   "D": [
+    0.8714144657148849,
+    0.8457733615490814,
+    0.8978329249650779
+   ],
+   "J": [
+    0.8757762094305226,
+    0.8638388588040777,
+    0.8878785217723689
+   ],
+   "pooled": [
+    0.8735926153686888,
+    0.8661662639387949,
+    0.8810826389800754
+   ],
+   "cpu_ratio": 1.0859
+  },
+  "text cand/stock": {
+   "D": [
+    0.8441424408023439,
+    0.8363503398715191,
+    0.8520071391053722
+   ],
+   "J": [
+    0.8390891312241031,
+    0.8148899481952068,
+    0.8640069394619164
+   ],
+   "pooled": [
+    0.8416119933094066,
+    0.8302454872208649,
+    0.853134112963634
+   ],
+   "cpu_ratio": 1.3042
+  },
+  "runs cand/stock": {
+   "D": [
+    0.7441378521374705,
+    0.7238872161282033,
+    0.7649549966437011
+   ],
+   "J": [
+    0.7506384006785176,
+    0.7390292149086622,
+    0.762429951626258
+   ],
+   "pooled": [
+    0.7473810589069128,
+    0.7371129586499393,
+    0.7577921954267139
+   ],
+   "cpu_ratio": 0.8267
+  },
+  "pattern cand/stock": {
+   "D": [
+    0.383325258620199,
+    0.3646948520328321,
+    0.4029073979991749
+   ],
+   "J": [
+    0.3830425693635443,
+    0.37322690245153894,
+    0.3931163830390723
+   ],
+   "pooled": [
+    0.3831838879230521,
+    0.37014806944443546,
+    0.39667879987651106
+   ],
+   "cpu_ratio": 0.3519
+  },
+  "pattern-gen cand/stock": {
+   "D": [
+    0.3487208052284693,
+    0.3404064845702288,
+    0.35723820053758004
+   ],
+   "J": [
+    0.3462131894931486,
+    0.34152164051430145,
+    0.35096918718976305
+   ],
+   "pooled": [
+    0.3474647352189391,
+    0.3426383000664884,
+    0.35235915598851525
+   ],
+   "cpu_ratio": 0.2959
+  },
+  "records cand/stock": {
+   "D": [
+    0.8572998188176202,
+    0.8444277367576128,
+    0.8703681171899857
+   ],
+   "J": [
+    0.8622215453883875,
+    0.8482134084283371,
+    0.8764610249553122
+   ],
+   "pooled": [
+    0.8597571602738259,
+    0.8566819056269828,
+    0.862843454247029
+   ],
+   "cpu_ratio": 1.0056
+  },
+  "random cand/stock": {
+   "D": [
+    0.8659998245450007,
+    0.8586322536394188,
+    0.873430613552184
+   ],
+   "J": [
+    0.8682513338147524,
+    0.85762208975651,
+    0.8790123151855002
+   ],
+   "pooled": [
+    0.8671248484183454,
+    0.8609625569943907,
+    0.8733312460990533
+   ],
+   "cpu_ratio": 1.0311
+  },
+  "onebyte cand/stock": {
+   "D": [
+    0.6585331614186033,
+    0.6467927121880598,
+    0.6704867208860706
+   ],
+   "J": [
+    0.655055604418412,
+    0.6449779621786967,
+    0.6652907076553506
+   ],
+   "pooled": [
+    0.6567920813184572,
+    0.6516441567898461,
+    0.6619806739428015
+   ],
+   "cpu_ratio": 0.7551
+  }
+ },
+ "ratios_2t": {
+  "wikidata cand/stock": {
+   "D": [
+    1.0028770747700833,
+    0.9495938517912413,
+    1.0591501042284612
+   ],
+   "J": [
+    1.0056650140492118,
+    0.9674850351746379,
+    1.045351694044594
+   ],
+   "pooled": [
+    1.0042700769654984,
+    0.9836556031496992,
+    1.0253165683790642
+   ],
+   "cpu_ratio": 0.9967
+  },
+  "wikidata-x4 cand/stock": {
+   "D": [
+    0.9954867515610452,
+    0.9900897248764707,
+    1.000913197697516
+   ],
+   "J": [
+    0.9962776506023333,
+    0.9898674810683189,
+    1.002729331019613
+   ],
+   "pooled": [
+    0.9958821225682218,
+    0.9905498654241648,
+    1.0012430839373188
+   ],
+   "cpu_ratio": 0.9962
+  },
+  "text cand/stock": {
+   "D": [
+    0.9988682608355665,
+    0.989428492861098,
+    1.0083980901131555
+   ],
+   "J": [
+    0.9955144636223429,
+    0.9786207103362524,
+    1.0126998507325258
+   ],
+   "pooled": [
+    0.997189952273438,
+    0.9843433779576916,
+    1.0102041860415112
+   ],
+   "cpu_ratio": 0.9943
+  },
+  "runs cand/stock": {
+   "D": [
+    0.994138432024675,
+    0.9818281690904411,
+    1.0066030423063173
+   ],
+   "J": [
+    0.9857893901722903,
+    0.9545888126796718,
+    1.0180097533809598
+   ],
+   "pooled": [
+    0.9899551094127659,
+    0.9779537141722275,
+    1.0021037851284764
+   ],
+   "cpu_ratio": 1.0
+  },
+  "pattern cand/stock": {
+   "D": [
+    0.317106621311857,
+    0.3017024612951871,
+    0.3332972785443617
+   ],
+   "J": [
+    0.3235832001725829,
+    0.3187893973978459,
+    0.3284490898649861
+   ],
+   "pooled": [
+    0.3203285427806989,
+    0.3123193274616011,
+    0.32854314894303727
+   ],
+   "cpu_ratio": 0.3972
+  },
+  "pattern-gen cand/stock": {
+   "D": [
+    0.21469283292181915,
+    0.20113233867526858,
+    0.22916758593661093
+   ],
+   "J": [
+    0.21313738202717938,
+    0.20524795739923976,
+    0.2213300643427893
+   ],
+   "pooled": [
+    0.21391369369200086,
+    0.2068091702419737,
+    0.22126227911177976
+   ],
+   "cpu_ratio": 0.2962
+  },
+  "records cand/stock": {
+   "D": [
+    0.998891505117905,
+    0.9897013034023776,
+    1.0081670455182274
+   ],
+   "J": [
+    0.9964297588055041,
+    0.9859097352405664,
+    1.0070620349345976
+   ],
+   "pooled": [
+    0.9976598726607686,
+    0.991862674537806,
+    1.003490954008637
+   ],
+   "cpu_ratio": 0.9969
+  },
+  "random cand/stock": {
+   "D": [
+    0.996083166768861,
+    0.9918219369192791,
+    1.000362704420635
+   ],
+   "J": [
+    1.0017502566228982,
+    0.9940993915332447,
+    1.0094600048957811
+   ],
+   "pooled": [
+    0.998912692845804,
+    0.9936700065585374,
+    1.0041830399855922
+   ],
+   "cpu_ratio": 1.0
+  },
+  "onebyte cand/stock": {
+   "D": [
+    0.9466508192804375,
+    0.937074279608761,
+    0.9563252275139548
+   ],
+   "J": [
+    0.9456709969719498,
+    0.9354121913371954,
+    0.9560423124649531
+   ],
+   "pooled": [
+    0.9461607812910259,
+    0.9388397330542834,
+    0.9535389188747544
+   ],
+   "cpu_ratio": 0.9878
+  }
+ }
+}

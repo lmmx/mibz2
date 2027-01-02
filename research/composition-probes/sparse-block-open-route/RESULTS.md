@@ -175,3 +175,48 @@ At 1 thread the cause is the open kernel's fixed cost, so the route now starts a
 - Output and errors: `shapes_differential.py`, seed 77, 250 inputs, 178 damaged, no difference. #4233's harness, seed 32, 986 cases, no mismatch; in 116 cases where the source itself fails, the bytes before the error or the error that comes first differ, as before (`vm-2/differential-seed-32.txt`).
 - New unit tests: runs of 1 to 3,000 tiny streams between large ones at five worker counts, and each reason to wake a worker on its own.
 - Dry validation of the replacement registration, `92929c9fa0de24d3c210d13cce5837885d5fc26160043ee3cc65f74660bdf292`, passes as in section 4. The registration named there is withdrawn.
+
+## 6. The i9 run: PASS
+
+`bench-sparse-open-stream-i9`, attempt `20270102T095611Z-9feb34ee8a17`, one attempt of two batches on the i9-10900K, 2 January 2027, 09:56 to 10:19 UTC. Candidate `477c99dea` against 0.5.42 (`d7bb84749`), registration `92929c9fa0de24d3c210d13cce5837885d5fc26160043ee3cc65f74660bdf292`. The final bundle on the `evidence` branch has SHA-256 `f4da21d79a8a471aad4f39dadeb0ddfbec7c7dee7569057b1168b0e1226ec8fd`. The frozen scorer's output is `readback/verdict.json`.
+
+`BzReader::parallel` through `Read`, 60 paired rounds in each of two code layouts, pooled; milliseconds are default-layout medians; peak memory is the scorer's growth over both layouts:
+
+| file | 10 threads | wall, ms | 2 threads | peak RSS, 10 threads | #4233 at 10 threads |
+|---|---|---|---|---|---|
+| wikidata | 0.873 [0.846, 0.901] | 39.1 to 34.2 | 1.004 [0.984, 1.025] | 1.344x, +12.3 MiB | 0.853 |
+| wikidata-x4 | 0.874 [0.866, 0.881] | 140.0 to 122.4 | 0.996 [0.991, 1.001] | 1.207x, +9.7 MiB | 0.873 |
+| text | 0.842 [0.830, 0.853] | 15.9 to 13.2 | 0.997 [0.984, 1.010] | 1.112x, +6.4 MiB | 0.842 |
+| pattern-gen | 0.347 [0.343, 0.352] | 25.5 to 8.8 | 0.214 [0.207, 0.221] | 0.703x, -15.2 MiB | 1.094 |
+| pattern | 0.383 [0.370, 0.397] | 6.8 to 2.6 | 0.320 [0.312, 0.329] | 0.392x, -24.9 MiB | 0.993 |
+| onebyte | 0.657 [0.652, 0.662] | 6.4 to 4.2 | 0.946 [0.939, 0.954] | 0.815x, -3.1 MiB | 0.690 |
+| runs | 0.747 [0.737, 0.758] | 4.1 to 3.1 | 0.990 [0.978, 1.002] | 1.033x, +0.3 MiB | 0.754 |
+| records | 0.860 [0.857, 0.863] | 16.6 to 14.2 | 0.998 [0.992, 1.003] | 1.009x, +0.3 MiB | 0.860 |
+| random | 0.867 [0.861, 0.873] | 16.4 to 14.2 | 0.999 [0.994, 1.004] | 1.105x, +2.4 MiB | 0.870 |
+
+- Every range of `FORECAST.md`'s i9 table held, peak memory included. No file without sparse blocks is more than 3% from #4233's figure; the furthest is Wikidata, 2.4% above it.
+- Four memory growths pass 10% and are accepted under the policy's rule for a faster candidate: Wikidata, Wikidata x4, `text` and `random`, all at 10 threads. Growth on x4 is smaller than on one copy, so it doesn't follow the input's length.
+- The gain at 10 threads costs CPU time: 1.09x on Wikidata and 1.30x on `text`. The pattern files use 0.30x and 0.35x.
+- Wikidata's default-layout median is 6.13 GB/s, from 5.36. 8 GB/s is not reached.
+
+## 7. The combined source, on 0.5.43
+
+The i9 timed the candidate on 0.5.42. Merged with `master` at 0.5.43, on the 4-CPU VM, default layout, ten pairs a cell against the released 0.5.43 (`vm-3/`; the intervals use the 16-pair multiplier, so they are about 6% too narrow):
+
+| file | streaming, 1 thread | 2 threads | 4 threads | in-memory, 2 threads | 3 threads |
+|---|---|---|---|---|---|
+| joined600 | 0.999 [0.996, 1.003] | 0.992 [0.969, 1.016] | 0.329 [0.319, 0.340] | not run | not run |
+| onebyte | 0.942 [0.894, 0.992] | 0.922 [0.887, 0.958] | 0.717 [0.686, 0.749] | 0.949 [0.906, 0.994] | 0.942 [0.919, 0.965] |
+| pattern-gen | 0.229 [0.225, 0.234] | 0.205 [0.197, 0.212] | 0.249 [0.225, 0.276] | 0.198 [0.193, 0.203] | 0.280 [0.256, 0.306] |
+| pattern | 0.240 [0.222, 0.258] | 0.279 [0.262, 0.297] | 0.362 [0.338, 0.387] | 0.265 [0.243, 0.290] | 0.347 [0.317, 0.379] |
+| random | 0.994 [0.981, 1.007] | 1.000 [0.935, 1.069] | 0.864 [0.793, 0.943] | 0.980 [0.902, 1.066] | 0.982 [0.926, 1.040] |
+| records | 1.049 [0.972, 1.133] | 1.036 [0.967, 1.109] | 0.825 [0.743, 0.915] | 1.034 [0.980, 1.092] | 0.962 [0.891, 1.037] |
+| runs | 0.989 [0.885, 1.105] | 0.990 [0.951, 1.031] | 0.866 [0.823, 0.910] | 0.982 [0.952, 1.013] | 0.987 [0.952, 1.023] |
+| text | 1.005 [0.990, 1.021] | 1.011 [0.980, 1.043] | 0.844 [0.779, 0.915] | 1.007 [0.913, 1.110] | 1.028 [0.985, 1.073] |
+| tiny-20k | 0.992 [0.984, 0.999] | 1.000 [0.986, 1.014] | 0.859 [0.817, 0.904] | not run | not run |
+| tiny-5k | 1.032 [0.954, 1.117] | 1.017 [0.997, 1.037] | 0.818 [0.779, 0.860] | not run | not run |
+| tiny-60k | 1.001 [0.999, 1.003] | 1.001 [0.992, 1.011] | 0.983 [0.918, 1.052] | 1.009 [0.983, 1.036] | 0.992 [0.951, 1.035] |
+| tiny-abcde | 1.000 [0.993, 1.007] | 1.001 [0.973, 1.030] | 0.878 [0.805, 0.957] | not run | not run |
+| wikidata | 0.995 [0.989, 1.001] | 0.987 [0.964, 1.010] | 0.830 [0.767, 0.897] | 1.005 [0.984, 1.027] | 0.960 [0.908, 1.016] |
+
+No cell is slower beyond its interval. `shapes_differential.py` with seed 78 reads 250 inputs, 190 of them damaged, through seven readers with no difference from 0.5.43 in bytes or errors. #4233's differential harness, built on the combined source, gives no mismatch outside the source-failure cases it reports separately (`seed 33: 894 cases, 894 on the new reader, 563 with errors, 57 early drops, 116 source failures that differ`). The 422 library tests pass.

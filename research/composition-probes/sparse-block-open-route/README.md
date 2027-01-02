@@ -1,6 +1,6 @@
 # Sparse blocks on the open kernel, with the chunk-indexed streaming reader
 
-A candidate for the parallel streaming reader, separate from #4233. `FORECAST.md` was frozen before this source was built or timed against 0.5.42, `RESULTS.md` holds the VM readings, and `i9/` with `bench/cooperative/bench-sparse-open-stream-i9.json` is its own registration. There is no i9 result. The registered candidate is the revised one, `477c99dea`: its forecast is `FORECAST-2.md` and its readings are section 5 of `RESULTS.md`.
+A candidate for the parallel streaming reader, separate from #4233. `FORECAST.md` was frozen before this source was built or timed against 0.5.42, `RESULTS.md` holds the VM readings, and `i9/` with `bench/cooperative/bench-sparse-open-stream-i9.json` is its own registration. The i9 run of 2 January 2027 is a PASS: section 6 of `RESULTS.md` and `readback/`. The registered candidate is the revised one, `477c99dea`: its forecast is `FORECAST-2.md` and its readings are section 5 of `RESULTS.md`.
 
 ## Successor entry
 
@@ -17,7 +17,7 @@ Limits on how many blocks decode at once belong to the separate rescue of #4233.
 
 - The commits to read, in order: `11f788146` is #4233's `src/` at `3eaa17ed1`, byte for byte. `69d30545f` adds the route: `src/open/sparse.rs`, `Cap::SPARSE` in `src/open.rs`, and a refusal in `src/runs/ranks.rs` so that the records are always there for the step count. `477c99dea` starts the route at 65,536 rows and changes when `src/stream_composed.rs` wakes waiting workers. The registration pins the last.
 - The head's `src/` differs from the registered candidate's, in code the default build leaves out. Full CI showed that two research front ends, `mtf-fold` in `src/open.rs` and `split-flatq` in `src/runs/split16.rs`, would open a sparse block without its step budget. They now refuse such blocks. The rest of the difference is tests and comments. Built at the same path in the default layout, the two sources give `ab` binaries with identical `.text` and `.rodata`, so the registration keeps `477c99dea`. The binaries differ only in recorded line numbers and debug data.
-- The head also carries `master` up to `4e66907cf`. Its one change to shipped source, #4248 in `src/rle.rs`, affects `read_to_end` on the sequential reader. It is not in the registered candidate or its baseline, and the i9 run does not read that way.
+- The head also carries `master` up to 0.5.43, which the i9 run did not time together with this candidate. Two changes to shipped source come with it. #4248 (`src/rle.rs`) changes how an output buffer grows, and its function is called from the sequential reader and from `src/parallel.rs`. #4258 (`src/pooled/par_fused.rs`, `src/open.rs`) gives the in-memory reader the joined front end at low thread counts. The merge conflicted in `src/open.rs` only where each side had added a function at the same place (`run_ranks_release` here, `run_ranks_with_words` there); both are kept whole. A sparse block read by #4258's front end is declined by `src/runs/ranks.rs` and reaches the sparse route through `decode_owned`. Section 7 of `RESULTS.md` has the checks of the combined source.
 - No wake-up is needed for progress. The caller decodes an unclaimed head block itself, a claimed one belongs to a running thread, which wakes the caller when it publishes, and `halt` wakes every thread to exit.
 - The route adds no unsafe code. Against 0.5.42 the reader moves one existing unsafe call in `src/joined/front.rs` (`self.dense.beside`) into a branch, with the same obligations. The open kernel's own unsafe code now runs on blocks it used to refuse, so its preconditions on those blocks belong in the B5 review.
 - Two behaviours come from #4233's reader, not from the route. When the source itself fails, the bytes delivered before the error, and sometimes which error comes first, differ from 0.5.42. The reader asks its source for 512 KiB before its first byte, where 0.5.42 asks for 128 KiB.
@@ -26,4 +26,5 @@ Limits on how many blocks decode at once belong to the separate rescue of #4233.
 
 - `paired.py`, `vm/`, `vm-2/`: the paired runner and every sample behind `RESULTS.md` sections 1 and 5, by code layout and thread count.
 - `shapes_differential.py`: constructed repeats, whole and damaged, read by both builds.
+- `vm-3/`: the combined source against 0.5.43. `readback/`: the i9 verdict.
 - `i9/`: arms, scorer and dry validation, from #4233's with its limits unchanged.
