@@ -143,6 +143,10 @@ fn seat<'a, 'f>(used: &'a mut [&'f mut Frame], spare: &'a mut [&'f mut Frame]) -
 /// Whether the open kernel takes a block the front has read
 fn accept(b: &crate::block::CompactSymbols, t: &Ranks, records: usize) -> Option<usize> {
     let cap = OpenCells::cap(records, t.n, b.orig_ptr)?;
+    // (a block below the density floor needs its step budget checked, which reads the records)
+    if cap == crate::open::Cap::SPARSE {
+        return None;
+    }
     (t.m > 0 && t.m <= cap.m && t.strips.len() / 3 <= cap.strips).then_some(t.n)
 }
 
