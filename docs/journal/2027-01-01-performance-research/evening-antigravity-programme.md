@@ -47,5 +47,5 @@ Keep ordinary streaming/sparse-route #4250 and #4258 low-worker integration sepa
 
 | Investigation | Exact branch / commit | Evidence | Disposition |
 |---|---|---|---|
-| High-worker in-memory delivery and cache lifetime | Pending | Pending | Handoff prepared |
-| Reduce C4 rank construction and wiring work | Pending | Pending | Handoff prepared |
+| High-worker in-memory delivery and cache lifetime | `research/inmem-high-concurrency-delivery` | [#4271](https://github.com/lmmx/mibz2/pull/4271) | In review, 2 January |
+| Reduce C4 rank construction and wiring work | `research/c4-rank-wiring-0542` / `7e4bb089` | [#4274](https://github.com/lmmx/mibz2/pull/4274) | STOP; three trims kept for a combined candidate |
