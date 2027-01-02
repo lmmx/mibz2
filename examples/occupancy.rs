@@ -2450,12 +2450,14 @@ mod tests {
         use std::io::{Cursor, Write};
         let mut input = Vec::new();
         let mut expected = Vec::new();
-        // (the last: one byte, which RLE1 grows past twice its inverted rows, so the plain
-        // workers stage its inverted bytes through `ll`: `rle::unrle_in_place`)
+        // (the last two grow past twice their inverted rows by RLE1. Runs of 20 bytes are too
+        // short to leave compact, so the plain workers stage the inverted bytes through `ll`:
+        // `rle::unrle_in_place`. One byte alone is left compact: `rle::plan_high`)
         for (run, n, level) in [
             (true, 600_000, 9),
             (false, 70_000, 1),
             (true, 800_000, 9),
+            (true, 2_000_000, 9),
             (true, 3_000_000, 9),
         ] {
             let mut x = 71u64;
@@ -2464,6 +2466,8 @@ mod tests {
                 .map(|i| {
                     if one {
                         b'z'
+                    } else if n == 2_000_000 {
+                        b'a' + (i / 20 % 2) as u8
                     } else if run {
                         b'a' + (i % 2) as u8
                     } else {
@@ -2500,18 +2504,23 @@ mod tests {
             let traces = trace::take();
             trace::set_level(0);
             let samples: Vec<_> = traces.iter().flat_map(|t| &t.allocations).collect();
-            assert_eq!(samples.len(), 4);
+            assert_eq!(samples.len(), 5);
             let runs = |s: &&&trace::AllocationSample| {
                 matches!(
                     s.route,
                     trace::OutputRoute::Runs | trace::OutputRoute::Cells
                 )
             };
-            assert_eq!(samples.iter().filter(runs).count(), 3);
+            assert_eq!(samples.iter().filter(runs).count(), 4);
             // every decoder here is plain workers' (`worker`, `decode_owned`): each run-route
-            // block is decoded into its own buffer, and the one-byte block is staged
+            // block is decoded into its own buffer, the short-run block is staged, and the
+            // one-byte block's buffer keeps its inverted bytes alone
             assert!(samples.iter().filter(runs).all(|s| s.owned.is_some()));
             assert_eq!(samples.iter().filter(|s| s.staged).count(), 1);
+            let compact = |s: &&&trace::AllocationSample| {
+                s.rows < 100_000 && s.owned.as_ref().is_some_and(|o| o.len == s.rows)
+            };
+            assert_eq!(samples.iter().filter(compact).count(), 1);
             let column = if matches!(plan, Plan::Workers(_)) {
                 trace::OutputRoute::ColumnInPlace
             } else {
@@ -2522,7 +2531,7 @@ mod tests {
             summarise(&traces, plan.workers(), 1, None, &mut kv);
             let values: BTreeMap<_, _> = kv.0.into_iter().collect();
             assert!(worker_ledgers_valid(&[&values]), "{values:?}");
-            eprintln!("native trace transport {plan:?}: 3 route samples, CRC/bytes and worker ledger pass");
+            eprintln!("native trace transport {plan:?}: 4 route samples, CRC/bytes and worker ledger pass");
         }
     }
 

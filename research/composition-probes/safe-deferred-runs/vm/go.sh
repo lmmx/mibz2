@@ -1,0 +1,3 @@
+# go.sh OUT ROUNDS "arms" threads builds files...
+A=/tmp/w/bin; out=$1; n=$2; arms=$3; th=$4; bl=$5; shift 5; rm -f $out
+for a in $arms; do l=""; for b in $bl; do l="$l,$a@$A/ab-$b"; done; f=$out.$a; rm -f $f; $A/ab-base run $f --arms ${l#,} --threads $th --rounds $n --settle 0 --spread --pin 1 "$@" >/dev/null 2>$f.err || cat $f.err|tail -3; cat $f >> $out; done

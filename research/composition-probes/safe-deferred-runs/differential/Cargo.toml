@@ -1,0 +1,11 @@
+[package]
+name="difft"
+version="0.1.0"
+edition="2021"
+[dependencies]
+old={package="mibz2",path="/tmp/w/oldsrc"}
+new={package="mibz2",path="/home/user/mibz2"}
+bzip2="0.6"
+[profile.release]
+debug-assertions=true
+[workspace]

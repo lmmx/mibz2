@@ -29,7 +29,8 @@
 //! Safety: the one `unsafe` operation is the `set_len` in [`assemble`]; its argument is
 //! there, and `b5` below holds the tests (Miri's among them) that check it.
 
-use crate::Error;
+use crate::rle::DeferredRle;
+use crate::{BlockOutput, Error};
 use std::mem::MaybeUninit;
 use std::sync::mpsc::{channel, sync_channel, Receiver};
 use std::sync::{Arc, Mutex};
@@ -107,6 +108,8 @@ struct Asm {
     held: usize,
     /// the output's end (or error), once reached
     end: Option<Result<(), Error>>,
+    /// a block left compact, which ended its epoch: `assemble` appends it
+    deferred: Option<DeferredRle>,
 }
 
 impl Asm {
@@ -114,14 +117,28 @@ impl Asm {
         self.held -= b.len();
         self.free.push(b);
     }
+
+    /// `next`'s answer kept as the next block to write, or as the output's end
+    fn take(&mut self, answer: Option<Result<BlockOutput, Error>>) {
+        match answer {
+            None => self.end = Some(Ok(())),
+            Some(Err(e)) => self.end = Some(Err(e)),
+            Some(Ok(BlockOutput::Deferred(d))) => self.deferred = Some(d),
+            Some(Ok(BlockOutput::Expanded(b))) => {
+                self.held += b.len();
+                self.carry = Some((Arc::new(b), 0));
+            }
+        }
+    }
 }
 
 /// The blocks, in order, as `next(spent)` yields them (`spent` is a block this returned
 /// before, given back for reuse, or an empty `Vec`), assembled into one `Vec`. `None` ends the
-/// output; an error ends it and is returned, with no bytes.
+/// output; an error ends it and is returned, with no bytes. A block left compact
+/// (`DeferredRle`) ends its epoch, and its bytes are appended by `Vec`'s own methods.
 pub(crate) fn assemble(
     shape: Shape,
-    mut next: impl FnMut(Vec<u8>) -> Option<Result<Vec<u8>, Error>>,
+    mut next: impl FnMut(Vec<u8>) -> Option<Result<BlockOutput, Error>>,
 ) -> Result<Vec<u8>, Error> {
     let mut out: Vec<u8> = Vec::new();
     let mut a = Asm {
@@ -129,15 +146,19 @@ pub(crate) fn assemble(
         free: Vec::new(),
         held: 0,
         end: None,
+        deferred: None,
     };
     loop {
-        // (an epoch ends full, len == capacity, or at the end of the output)
-        let want = if out.capacity() == 0 {
-            shape.first.max(1)
-        } else {
-            out.capacity()
-        };
-        out.reserve(want);
+        // (an epoch ends full, len == capacity, at a deferred block, or at the end of the
+        // output; after a deferred block the next one takes the room that is left)
+        if out.len() == out.capacity() {
+            let want = if out.capacity() == 0 {
+                shape.first.max(1)
+            } else {
+                out.capacity()
+            };
+            out.reserve(want);
+        }
         let len = out.len();
         let n = fill_epoch(out.spare_capacity_mut(), &mut next, &mut a, shape);
         // SAFETY: `fill_epoch` returns `n` only after every one of the first `n` elements of
@@ -151,6 +172,13 @@ pub(crate) fn assemble(
         // borrow of the spare capacity remains. So `n <= capacity - len`, and the elements
         // `len..len + n` are initialised.
         unsafe { out.set_len(len + n) };
+        // (deferred blocks in a row start no epoch, so no copiers, between them)
+        while let Some(mut d) = a.deferred.take() {
+            d.expand_rest_into(&mut out);
+            a.free.push(d.into_parts().0);
+            let spent = a.free.pop().unwrap_or_default();
+            a.take(next(spent));
+        }
         if let Some(r) = a.end.take() {
             r?;
             break;
@@ -163,11 +191,11 @@ pub(crate) fn assemble(
 
 /// One epoch: the blocks (the carried one first) carved from the start of `spare` and
 /// written there, by the copiers or inline. Returns the length of the carved prefix, all of
-/// it written; sets `a.end` if the output's end (or an error) was reached, and otherwise the
-/// epoch is full.
+/// it written; sets `a.end` if the output's end (or an error) was reached, `a.deferred` if a
+/// block left compact was, and otherwise the epoch is full.
 fn fill_epoch(
     spare: &mut [MaybeUninit<u8>],
-    next: &mut dyn FnMut(Vec<u8>) -> Option<Result<Vec<u8>, Error>>,
+    next: &mut dyn FnMut(Vec<u8>) -> Option<Result<BlockOutput, Error>>,
     a: &mut Asm,
     shape: Shape,
 ) -> usize {
@@ -211,19 +239,11 @@ fn fill_epoch(
                             a.back(b);
                         }
                     }
-                    match next(a.free.pop().unwrap_or_default()) {
-                        None => {
-                            a.end = Some(Ok(()));
-                            break 'epoch;
-                        }
-                        Some(Err(e)) => {
-                            a.end = Some(Err(e));
-                            break 'epoch;
-                        }
-                        Some(Ok(b)) => {
-                            a.held += b.len();
-                            (Arc::new(b), 0)
-                        }
+                    let spent = a.free.pop().unwrap_or_default();
+                    a.take(next(spent));
+                    match a.carry.take() {
+                        Some(c) => c,
+                        None => break 'epoch,
                     }
                 }
             };
@@ -307,7 +327,8 @@ mod b5 {
 
     /// `assemble` over `bs` (an error after `fail_at` blocks if given), checking that each
     /// spent buffer given back is empty or an earlier block's, given back once and only after
-    /// it was yielded (every block's bytes are distinct by position, so the content names it)
+    /// it was yielded (every block's bytes are distinct by position, so the content names it).
+    /// Every third block from the first, or else from the second, is left compact (no runs)
     fn run(shape: Shape, bs: &[Vec<u8>], fail_at: Option<usize>) -> Result<Vec<u8>, Error> {
         let mut i = 0usize;
         let mut back = vec![false; bs.len()];
@@ -327,7 +348,14 @@ mod b5 {
             }
             let b = bs.get(i).cloned();
             i += 1;
-            b.map(Ok)
+            b.map(|b| {
+                Ok(if i % 3 == bs.len() % 2 {
+                    let n = b.len();
+                    BlockOutput::Deferred(DeferredRle::new(b, Vec::new(), n))
+                } else {
+                    BlockOutput::Expanded(b)
+                })
+            })
         })
     }
 
@@ -426,6 +454,42 @@ mod b5 {
     fn miri_whole_output_assembly() {
         sweep(if cfg!(miri) { 60 } else { 600 }, 0x2545f4914f6cdd1d, 40);
     }
+
+    /// Blocks left compact that have runs, between, before and after others, on shapes whose
+    /// epochs are shorter than a block, end with one, and hold several
+    #[test]
+    fn miri_deferred_blocks_between_epochs() {
+        let k = crate::Kernels::detect();
+        let rle = b"xyaaaa\xffaaaa\x07zbbbb\x00";
+        let (mut runs, mut plain) = (Vec::new(), Vec::new());
+        let len = crate::rle::plan(rle, &mut runs, k).unwrap();
+        crate::rle::unrle(rle, &mut plain, k).unwrap();
+        for (first, piece, copiers) in [(0, 1, 0), (100, 7, 1), (len, 64, 2), (3 * len, 9, 0)] {
+            for order in (0..1u32 << 5).step_by(if cfg!(miri) { 5 } else { 1 }) {
+                let shape = Shape {
+                    first,
+                    piece,
+                    copiers,
+                    inflight: 50,
+                };
+                let (mut i, mut want) = (0, Vec::new());
+                let got = assemble(shape, |_| {
+                    i += 1;
+                    (i <= 5).then(|| {
+                        Ok(if order >> (i - 1) & 1 == 0 {
+                            want.extend_from_slice(&[i as u8; 90]);
+                            BlockOutput::Expanded(vec![i as u8; 90])
+                        } else {
+                            want.extend_from_slice(&plain);
+                            BlockOutput::Deferred(DeferredRle::new(rle.to_vec(), runs.clone(), len))
+                        })
+                    })
+                });
+                assert_eq!(got.unwrap(), want, "{shape:?} {order:#b}");
+            }
+        }
+    }
+
     fn bz2(data: &[u8], level: u32) -> Vec<u8> {
         use std::io::Write;
         let mut e = bzip2::write::BzEncoder::new(Vec::new(), bzip2::Compression::new(level));
