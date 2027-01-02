@@ -1,0 +1,640 @@
+{
+ "verdict": "LOSS",
+ "losses": [
+  "pooled: Wikidata wall loss beyond noise (never delegated; Wikidata has precedence): wikidata 10T 1.0040 [1.0006, 1.0074]",
+  "D: Wikidata wall loss beyond noise (never delegated; Wikidata has precedence): wikidata 10T 1.0073 [1.0005, 1.0141]"
+ ],
+ "gains_missing": [],
+ "notes": [
+  "pattern-gen@1T wall 1.0951",
+  "records@1T wall 1.0335"
+ ],
+ "wall_ratio": {
+  "wikidata@1T whole": {
+   "D": [
+    0.7517624286856206,
+    0.7414153947901218,
+    0.762253863562252
+   ],
+   "J": [
+    0.756050520498346,
+    0.7468687364297156,
+    0.7653451827135246
+   ],
+   "pooled": [
+    0.7539034258436978,
+    0.7467922782191623,
+    0.7610822876399154
+   ]
+  },
+  "wikidata@10T whole": {
+   "D": [
+    1.0072641828757605,
+    1.0004789793395814,
+    1.0140954033578005
+   ],
+   "J": [
+    1.000806023131197,
+    0.9944390661180557,
+    1.007213744976482
+   ],
+   "pooled": [
+    1.0040299104640182,
+    1.0006479835846047,
+    1.0074232673663823
+   ]
+  },
+  "text@1T whole": {
+   "D": [
+    0.9932363780202264,
+    0.9836635359661399,
+    1.0029023813043898
+   ],
+   "J": [
+    0.9955504396728144,
+    0.9852131819468776,
+    1.005996160114487
+   ],
+   "pooled": [
+    0.994392735712138,
+    0.9909929772123223,
+    0.9978041576224148
+   ]
+  },
+  "text@10T whole": {
+   "D": [
+    0.992994764239188,
+    0.9817212117464894,
+    1.0043977760776608
+   ],
+   "J": [
+    0.99862015401687,
+    0.988124033618809,
+    1.0092277670410208
+   ],
+   "pooled": [
+    0.9958034868398902,
+    0.9895379708169414,
+    1.0021086746007526
+   ]
+  },
+  "text-one-block@1T whole": {
+   "D": [
+    0.6320488669395868,
+    0.6019362718232355,
+    0.663667881301774
+   ],
+   "J": [
+    0.641874584975163,
+    0.6283076868123697,
+    0.6557344299371487
+   ],
+   "pooled": [
+    0.6369427793380418,
+    0.6243324652159654,
+    0.6498077975338561
+   ]
+  },
+  "text-one-block@10T whole": {
+   "D": [
+    0.4797859752563786,
+    0.46424114557526813,
+    0.4958513140136833
+   ],
+   "J": [
+    0.48607560356649193,
+    0.47117817657822797,
+    0.5014440484029983
+   ],
+   "pooled": [
+    0.4829205498894018,
+    0.47951309950603516,
+    0.4863522138304941
+   ]
+  },
+  "text-two-blocks@1T whole": {
+   "D": [
+    0.7640349609570494,
+    0.7459115178009113,
+    0.782598750164958
+   ],
+   "J": [
+    0.7643879033823912,
+    0.744877289966129,
+    0.7844095594106467
+   ],
+   "pooled": [
+    0.7642114117944105,
+    0.7495294693689665,
+    0.7791809472261249
+   ]
+  },
+  "text-two-blocks@10T whole": {
+   "D": [
+    0.9981374119013909,
+    0.9771004665933039,
+    1.01962728204477
+   ],
+   "J": [
+    0.9991551135320103,
+    0.9789267157082171,
+    1.0198015079963607
+   ],
+   "pooled": [
+    0.9986461330766174,
+    0.9838093012956414,
+    1.0137067191736049
+   ]
+  },
+  "pattern@1T whole": {
+   "D": [
+    0.9280927597045855,
+    0.9044419076230614,
+    0.9523620736236997
+   ],
+   "J": [
+    0.9308212627306244,
+    0.922712285545063,
+    0.9390015032038063
+   ],
+   "pooled": [
+    0.9294560099969079,
+    0.9143649896237632,
+    0.9447960981914226
+   ]
+  },
+  "pattern@10T whole": {
+   "D": [
+    1.005399450148382,
+    0.9796330097027307,
+    1.031843603009462
+   ],
+   "J": [
+    1.0197200240770485,
+    0.9958210313179623,
+    1.044192575575041
+   ],
+   "pooled": [
+    1.0125344199148785,
+    0.9963960154115129,
+    1.0289342145642162
+   ]
+  },
+  "runs@1T whole": {
+   "D": [
+    0.4687041504875284,
+    0.45978262726437474,
+    0.4777987850287299
+   ],
+   "J": [
+    0.45981999555006,
+    0.4505095358845053,
+    0.46932286992003086
+   ],
+   "pooled": [
+    0.46424082154790086,
+    0.4588016835211822,
+    0.4697444410783634
+   ]
+  },
+  "runs@10T whole": {
+   "D": [
+    0.5108539220825576,
+    0.49715457493446696,
+    0.5249307617083323
+   ],
+   "J": [
+    0.5140906182160562,
+    0.5027282200211485,
+    0.5257098233448063
+   ],
+   "pooled": [
+    0.5124697148334905,
+    0.5049256667530749,
+    0.5201264778444138
+   ]
+  },
+  "onebyte@1T whole": {
+   "D": [
+    0.447470188932767,
+    0.438843171640926,
+    0.4562668008136623
+   ],
+   "J": [
+    0.4444613854727912,
+    0.4369245627607746,
+    0.4521282162032022
+   ],
+   "pooled": [
+    0.445963249753642,
+    0.44003697389937557,
+    0.4519693387772193
+   ]
+  },
+  "onebyte@10T whole": {
+   "D": [
+    0.5958705844930386,
+    0.5829703576119939,
+    0.6090562733215212
+   ],
+   "J": [
+    0.5927504172943279,
+    0.5734956474916506,
+    0.6126516543575253
+   ],
+   "pooled": [
+    0.5943084532561047,
+    0.5809355047634703,
+    0.6079892427223417
+   ]
+  },
+  "pattern-gen@1T whole": {
+   "D": [
+    1.0930578204655366,
+    1.082839034966726,
+    1.1033730409594835
+   ],
+   "J": [
+    1.097153840899868,
+    1.0817099049920549,
+    1.1128182750717943
+   ],
+   "pooled": [
+    1.0951039156396993,
+    1.0827777769270164,
+    1.1075703727988835
+   ]
+  },
+  "pattern-gen@10T whole": {
+   "D": [
+    1.0067465095264767,
+    1.001588745660588,
+    1.011930833722852
+   ],
+   "J": [
+    0.9977806220470801,
+    0.9881385169214174,
+    1.007516813365784
+   ],
+   "pooled": [
+    1.0022535400381756,
+    0.9965214573821211,
+    1.0080185941584494
+   ]
+  },
+  "records@1T whole": {
+   "D": [
+    1.0348269920538167,
+    1.0281439968782538,
+    1.041553427082797
+   ],
+   "J": [
+    1.032225597478666,
+    1.017732773808746,
+    1.046924803357485
+   ],
+   "pooled": [
+    1.0335254762993515,
+    1.0255636671936654,
+    1.041549095711178
+   ]
+  },
+  "records@10T whole": {
+   "D": [
+    0.9991605788696051,
+    0.9894178872411974,
+    1.0089992057356816
+   ],
+   "J": [
+    1.0007937441659096,
+    0.9882363969887832,
+    1.0135106553589006
+   ],
+   "pooled": [
+    0.9999768281064766,
+    0.9907037933352326,
+    1.0093366589255879
+   ]
+  },
+  "random@1T whole": {
+   "D": [
+    1.009022356953323,
+    0.9975791886877876,
+    1.0205967890838608
+   ],
+   "J": [
+    1.0097957270759865,
+    1.0018549991339105,
+    1.0177993934276175
+   ],
+   "pooled": [
+    1.0094089679488718,
+    1.0032045778198904,
+    1.015651729570292
+   ]
+  },
+  "random@10T whole": {
+   "D": [
+    0.9976714283252742,
+    0.9859047831953682,
+    1.0095785068316818
+   ],
+   "J": [
+    0.9996356775170555,
+    0.9877134871493879,
+    1.0117017746198362
+   ],
+   "pooled": [
+    0.9986530699864413,
+    0.9937547916371836,
+    1.0035754922502629
+   ]
+  }
+ },
+ "peak_rss": {
+  "wikidata@1T whole": {
+   "ratio": 0.9095499486912189,
+   "growth_mib": -21.69140625,
+   "stock_mib": 239.81640625,
+   "cand_mib": 218.125
+  },
+  "wikidata@10T whole": {
+   "ratio": 1.0,
+   "growth_mib": 0.0,
+   "stock_mib": 249.375,
+   "cand_mib": 249.21875
+  },
+  "text@1T whole": {
+   "ratio": 0.9297448444599791,
+   "growth_mib": -1.5703125,
+   "stock_mib": 22.3515625,
+   "cand_mib": 20.78125
+  },
+  "text@10T whole": {
+   "ratio": 1.0,
+   "growth_mib": 0.0,
+   "stock_mib": 70.15625,
+   "cand_mib": 70.15625
+  },
+  "text-one-block@1T whole": {
+   "ratio": 1.0285714285714285,
+   "growth_mib": 0.15625,
+   "stock_mib": 5.46875,
+   "cand_mib": 5.625
+  },
+  "text-one-block@10T whole": {
+   "ratio": 0.8888888888888888,
+   "growth_mib": -0.78125,
+   "stock_mib": 7.03125,
+   "cand_mib": 6.25
+  },
+  "text-two-blocks@1T whole": {
+   "ratio": 0.9636363636363636,
+   "growth_mib": -0.3125,
+   "stock_mib": 8.59375,
+   "cand_mib": 8.28125
+  },
+  "text-two-blocks@10T whole": {
+   "ratio": 1.0147058823529411,
+   "growth_mib": 0.15625,
+   "stock_mib": 10.46875,
+   "cand_mib": 10.46875
+  },
+  "pattern@1T whole": {
+   "ratio": 0.9320388349514563,
+   "growth_mib": -1.09375,
+   "stock_mib": 16.09375,
+   "cand_mib": 15.0
+  },
+  "pattern@10T whole": {
+   "ratio": 1.0034482758620689,
+   "growth_mib": 0.15625,
+   "stock_mib": 45.15625,
+   "cand_mib": 45.0
+  },
+  "runs@1T whole": {
+   "ratio": 0.7410838351088467,
+   "growth_mib": -2.18359375,
+   "stock_mib": 8.43359375,
+   "cand_mib": 6.25
+  },
+  "runs@10T whole": {
+   "ratio": 0.9555555555555556,
+   "growth_mib": -0.3125,
+   "stock_mib": 7.03125,
+   "cand_mib": 6.71875
+  },
+  "onebyte@1T whole": {
+   "ratio": 0.6645292917516759,
+   "growth_mib": -4.49609375,
+   "stock_mib": 13.40234375,
+   "cand_mib": 8.90625
+  },
+  "onebyte@10T whole": {
+   "ratio": 0.9682539682539683,
+   "growth_mib": -0.3125,
+   "stock_mib": 9.84375,
+   "cand_mib": 9.53125
+  },
+  "pattern-gen@1T whole": {
+   "ratio": 0.9775641025641025,
+   "growth_mib": -1.09375,
+   "stock_mib": 48.75,
+   "cand_mib": 47.65625
+  },
+  "pattern-gen@10T whole": {
+   "ratio": 1.0052015604681404,
+   "growth_mib": 0.625,
+   "stock_mib": 115.546875,
+   "cand_mib": 115.703125
+  },
+  "records@1T whole": {
+   "ratio": 0.8492569002123143,
+   "growth_mib": -2.7734375,
+   "stock_mib": 18.3984375,
+   "cand_mib": 15.625
+  },
+  "records@10T whole": {
+   "ratio": 1.0,
+   "growth_mib": 0.0,
+   "stock_mib": 28.75,
+   "cand_mib": 28.75
+  },
+  "random@1T whole": {
+   "ratio": 0.8485669149176258,
+   "growth_mib": -2.62109375,
+   "stock_mib": 17.30859375,
+   "cand_mib": 14.6875
+  },
+  "random@10T whole": {
+   "ratio": 1.0,
+   "growth_mib": 0.0,
+   "stock_mib": 24.53125,
+   "cand_mib": 24.53125
+  }
+ },
+ "wall_ms": {
+  "wikidata@1T stock-whole-D": 340.3,
+  "wikidata@1T cand-whole-D": 259.65,
+  "wikidata@1T stock-whole-J": 337.65,
+  "wikidata@1T cand-whole-J": 259.95,
+  "wikidata@10T stock-whole-D": 58.5,
+  "wikidata@10T cand-whole-D": 58.95,
+  "wikidata@10T stock-whole-J": 58.75,
+  "wikidata@10T cand-whole-J": 59.0,
+  "text@1T stock-whole-D": 25.6,
+  "text@1T cand-whole-D": 25.3,
+  "text@1T stock-whole-J": 25.4,
+  "text@1T cand-whole-J": 25.35,
+  "text@10T stock-whole-D": 15.2,
+  "text@10T cand-whole-D": 14.95,
+  "text@10T stock-whole-J": 15.1,
+  "text@10T cand-whole-J": 15.1,
+  "text-one-block@1T stock-whole-D": 2.5,
+  "text-one-block@1T cand-whole-D": 1.6,
+  "text-one-block@1T stock-whole-J": 2.5,
+  "text-one-block@1T cand-whole-J": 1.6,
+  "text-one-block@10T stock-whole-D": 3.55,
+  "text-one-block@10T cand-whole-D": 1.7,
+  "text-one-block@10T stock-whole-J": 3.5,
+  "text-one-block@10T cand-whole-J": 1.7,
+  "text-two-blocks@1T stock-whole-D": 4.5,
+  "text-two-blocks@1T cand-whole-D": 3.5,
+  "text-two-blocks@1T stock-whole-J": 4.5,
+  "text-two-blocks@1T cand-whole-J": 3.5,
+  "text-two-blocks@10T stock-whole-D": 4.8,
+  "text-two-blocks@10T cand-whole-D": 4.8,
+  "text-two-blocks@10T stock-whole-J": 4.7,
+  "text-two-blocks@10T cand-whole-J": 4.7,
+  "pattern@1T stock-whole-D": 8.85,
+  "pattern@1T cand-whole-D": 8.3,
+  "pattern@1T stock-whole-J": 8.85,
+  "pattern@1T cand-whole-J": 8.3,
+  "pattern@10T stock-whole-D": 8.2,
+  "pattern@10T cand-whole-D": 8.2,
+  "pattern@10T stock-whole-J": 8.1,
+  "pattern@10T cand-whole-J": 8.3,
+  "runs@1T stock-whole-D": 3.5,
+  "runs@1T cand-whole-D": 1.6,
+  "runs@1T stock-whole-J": 3.5,
+  "runs@1T cand-whole-J": 1.6,
+  "runs@10T stock-whole-D": 3.3,
+  "runs@10T cand-whole-D": 1.7,
+  "runs@10T stock-whole-J": 3.3,
+  "runs@10T cand-whole-J": 1.7,
+  "onebyte@1T stock-whole-D": 5.3,
+  "onebyte@1T cand-whole-D": 2.4,
+  "onebyte@1T stock-whole-J": 5.3,
+  "onebyte@1T cand-whole-J": 2.4,
+  "onebyte@10T stock-whole-D": 4.1,
+  "onebyte@10T cand-whole-D": 2.4,
+  "onebyte@10T stock-whole-J": 4.1,
+  "onebyte@10T cand-whole-J": 2.4,
+  "pattern-gen@1T stock-whole-D": 45.6,
+  "pattern-gen@1T cand-whole-D": 49.9,
+  "pattern-gen@1T stock-whole-J": 45.45,
+  "pattern-gen@1T cand-whole-J": 49.85,
+  "pattern-gen@10T stock-whole-D": 36.3,
+  "pattern-gen@10T cand-whole-D": 36.6,
+  "pattern-gen@10T stock-whole-J": 36.5,
+  "pattern-gen@10T cand-whole-J": 36.5,
+  "records@1T stock-whole-D": 25.9,
+  "records@1T cand-whole-D": 26.85,
+  "records@1T stock-whole-J": 25.9,
+  "records@1T cand-whole-J": 26.95,
+  "records@10T stock-whole-D": 15.3,
+  "records@10T cand-whole-D": 15.3,
+  "records@10T stock-whole-J": 15.3,
+  "records@10T cand-whole-J": 15.25,
+  "random@1T stock-whole-D": 23.0,
+  "random@1T cand-whole-D": 23.4,
+  "random@1T stock-whole-J": 23.05,
+  "random@1T cand-whole-J": 23.35,
+  "random@10T stock-whole-D": 15.1,
+  "random@10T cand-whole-D": 15.1,
+  "random@10T stock-whole-J": 15.1,
+  "random@10T cand-whole-J": 15.1
+ },
+ "cpu_ms": {
+  "wikidata@1T stock-whole-D": 448.75,
+  "wikidata@1T cand-whole-D": 262.95,
+  "wikidata@1T stock-whole-J": 445.15,
+  "wikidata@1T cand-whole-J": 263.2,
+  "wikidata@10T stock-whole-D": 293.15,
+  "wikidata@10T cand-whole-D": 292.7,
+  "wikidata@10T stock-whole-J": 292.95,
+  "wikidata@10T cand-whole-J": 294.15,
+  "text@1T stock-whole-D": 35.4,
+  "text@1T cand-whole-D": 28.5,
+  "text@1T stock-whole-J": 35.25,
+  "text@1T cand-whole-J": 28.5,
+  "text@10T stock-whole-D": 73.25,
+  "text@10T cand-whole-D": 73.65,
+  "text@10T stock-whole-J": 73.4,
+  "text@10T cand-whole-J": 73.7,
+  "text-one-block@1T stock-whole-D": 5.5,
+  "text-one-block@1T cand-whole-D": 4.6,
+  "text-one-block@1T stock-whole-J": 5.5,
+  "text-one-block@1T cand-whole-J": 4.6,
+  "text-one-block@10T stock-whole-D": 7.0,
+  "text-one-block@10T cand-whole-D": 4.7,
+  "text-one-block@10T stock-whole-J": 6.9,
+  "text-one-block@10T cand-whole-J": 4.7,
+  "text-two-blocks@1T stock-whole-D": 8.0,
+  "text-two-blocks@1T cand-whole-D": 6.5,
+  "text-two-blocks@1T stock-whole-J": 7.9,
+  "text-two-blocks@1T cand-whole-J": 6.5,
+  "text-two-blocks@10T stock-whole-D": 9.1,
+  "text-two-blocks@10T cand-whole-D": 9.2,
+  "text-two-blocks@10T stock-whole-J": 9.2,
+  "text-two-blocks@10T cand-whole-J": 9.2,
+  "pattern@1T stock-whole-D": 14.8,
+  "pattern@1T cand-whole-D": 11.4,
+  "pattern@1T stock-whole-J": 14.8,
+  "pattern@1T cand-whole-J": 11.45,
+  "pattern@10T stock-whole-D": 28.1,
+  "pattern@10T cand-whole-D": 27.85,
+  "pattern@10T stock-whole-J": 28.4,
+  "pattern@10T cand-whole-J": 28.8,
+  "runs@1T stock-whole-D": 6.2,
+  "runs@1T cand-whole-D": 4.7,
+  "runs@1T stock-whole-J": 6.7,
+  "runs@1T cand-whole-J": 4.7,
+  "runs@10T stock-whole-D": 6.85,
+  "runs@10T cand-whole-D": 4.7,
+  "runs@10T stock-whole-J": 6.9,
+  "runs@10T cand-whole-J": 4.7,
+  "onebyte@1T stock-whole-D": 8.1,
+  "onebyte@1T cand-whole-D": 5.5,
+  "onebyte@1T stock-whole-J": 8.25,
+  "onebyte@1T cand-whole-J": 5.45,
+  "onebyte@10T stock-whole-D": 7.7,
+  "onebyte@10T cand-whole-D": 5.5,
+  "onebyte@10T stock-whole-J": 7.7,
+  "onebyte@10T cand-whole-J": 5.5,
+  "pattern-gen@1T stock-whole-D": 63.3,
+  "pattern-gen@1T cand-whole-D": 52.95,
+  "pattern-gen@1T stock-whole-J": 62.9,
+  "pattern-gen@1T cand-whole-J": 53.05,
+  "pattern-gen@10T stock-whole-D": 254.7,
+  "pattern-gen@10T cand-whole-D": 255.55,
+  "pattern-gen@10T stock-whole-J": 257.8,
+  "pattern-gen@10T cand-whole-J": 257.25,
+  "records@1T stock-whole-D": 33.0,
+  "records@1T cand-whole-D": 30.1,
+  "records@1T stock-whole-J": 32.85,
+  "records@1T cand-whole-J": 30.25,
+  "records@10T stock-whole-D": 37.8,
+  "records@10T cand-whole-D": 37.9,
+  "records@10T stock-whole-J": 37.7,
+  "records@10T cand-whole-J": 37.6,
+  "random@1T stock-whole-D": 29.1,
+  "random@1T cand-whole-D": 26.6,
+  "random@1T stock-whole-J": 28.7,
+  "random@1T cand-whole-J": 26.5,
+  "random@10T stock-whole-D": 32.6,
+  "random@10T cand-whole-D": 32.45,
+  "random@10T stock-whole-J": 32.4,
+  "random@10T cand-whole-J": 32.5
+ }
+}
