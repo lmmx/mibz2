@@ -6,8 +6,8 @@
     "subject": "parallel bzip2 decoder",
     "current_version": "0.5.43",
     "current_ref": "HEAD",
-    "current_commit": "c1eaae6bd29f83e656da56f4b3c97726c27b92be",
-    "inputs_digest": "687769083d9b04c4ae46a9431e404ea59b79fd649e046971a1b3f537bb61b5c8"
+    "current_commit": "9698332cc0ba22752122ac27b7a51821a8242f0a",
+    "inputs_digest": "0e6dbbe2ddfed32d5a429c9c5801486332d03948581399c5c785152672999be4"
   },
   "kpis": {
     "forecast_error_i9_cpu_ratio": {
@@ -38,6 +38,7 @@
     "current_version": "0.5.43",
     "current_measured": true,
     "default": "0.5.43",
+    "scheduling_release": "0.5.42",
     "items": [
       {
         "version": "0.5.43",
@@ -11685,7 +11686,7 @@
   "provenance": {
     "target_ref": "HEAD",
     "target_version": "0.5.43",
-    "target_commit": "c1eaae6bd29f83e656da56f4b3c97726c27b92be",
+    "target_commit": "9698332cc0ba22752122ac27b7a51821a8242f0a",
     "target_fingerprint": "b8a29ba62ed53872a7b85ec8a346f2b69e7bac7cfb063d80e36d146307e7a8f8",
     "cost_map_profile_release": "0.5.35",
     "predictive_account": {
@@ -11717,7 +11718,102 @@
           "huffman_scan"
         ],
         "registered_status": "current",
-        "migration": null,
+        "migration": {
+          "disposition": "split",
+          "operation": "Scan in huff/block or joined lanes, including the fused Huffman/rank loop once.",
+          "cells": {
+            "one": {
+              "file": "x1",
+              "stages": {
+                "huffman_scan": {
+                  "unit": "syms",
+                  "count": 24978868,
+                  "files": [
+                    "src/bits.rs",
+                    "src/block.rs",
+                    "src/huff.rs",
+                    "src/stream.rs"
+                  ]
+                }
+              },
+              "output": 209700196,
+              "roles": null,
+              "processors": 0.9999902089571939
+            },
+            "whole": {
+              "file": "x4",
+              "stages": {
+                "huffman_scan": {
+                  "unit": "syms",
+                  "count": 99915472,
+                  "files": [
+                    "src/bits.rs",
+                    "src/block.rs",
+                    "src/huff.rs",
+                    "src/joined.rs",
+                    "src/joined/fast.rs",
+                    "src/joined/front.rs",
+                    "src/joined/head.rs",
+                    "src/joined/lanes.rs",
+                    "src/joined/lanes.s",
+                    "src/joined/layout.rs",
+                    "src/joined/quick.rs",
+                    "src/joined/tree.rs"
+                  ]
+                },
+                "joined_front": {
+                  "unit": "syms",
+                  "count": 99915472,
+                  "files": [
+                    "src/joined/fused.rs",
+                    "src/joined/fused.s",
+                    "src/joined/lanes.s"
+                  ]
+                }
+              },
+              "output": 838800784,
+              "roles": null,
+              "processors": 9.637270852727996
+            },
+            "stream": {
+              "file": "x4",
+              "stages": {
+                "huffman_scan": {
+                  "unit": "syms",
+                  "count": 99915472,
+                  "files": [
+                    "src/bits.rs",
+                    "src/block.rs",
+                    "src/huff.rs",
+                    "src/stream.rs"
+                  ]
+                }
+              },
+              "output": 838800784,
+              "roles": null,
+              "processors": 6.209676847729679
+            },
+            "memory": {
+              "file": "x4",
+              "stages": {
+                "huffman_scan": {
+                  "unit": "syms",
+                  "count": 99915472,
+                  "files": [
+                    "src/bits.rs",
+                    "src/block.rs",
+                    "src/huff.rs"
+                  ]
+                }
+              },
+              "output": 838800784,
+              "roles": null,
+              "processors": 9.467960477982789
+            }
+          },
+          "release": "v0.5.42",
+          "legacy_price_used": false
+        },
         "live_state": "INVALIDATED",
         "effective_status": "invalidated",
         "measured_at": "3271d52f660922c0d5d08856b407fa67e069f665",
@@ -11735,7 +11831,120 @@
           "mtf_rle2"
         ],
         "registered_status": "current",
-        "migration": null,
+        "migration": {
+          "disposition": "split",
+          "operation": "Residual MTF/zero runs, rank construction and fused scan. Records proxy the rank loop.",
+          "cells": {
+            "one": {
+              "file": "x1",
+              "stages": {
+                "mtf_rle2": {
+                  "unit": "records",
+                  "count": 16327418,
+                  "files": [
+                    "src/mtf.rs",
+                    "src/runs.rs"
+                  ]
+                },
+                "rank_front": {
+                  "unit": "records",
+                  "count": 16327418,
+                  "files": [
+                    "src/joined/dense.rs",
+                    "src/runs/ranks.rs"
+                  ]
+                }
+              },
+              "output": 209700196,
+              "roles": null,
+              "processors": 0.9999902089571939
+            },
+            "whole": {
+              "file": "x4",
+              "stages": {
+                "mtf_rle2": {
+                  "unit": "records",
+                  "count": 65309672,
+                  "files": [
+                    "src/mtf.rs",
+                    "src/runs.rs"
+                  ]
+                },
+                "rank_front": {
+                  "unit": "records",
+                  "count": 65309672,
+                  "files": [
+                    "src/joined/dense.rs",
+                    "src/joined/front.rs",
+                    "src/runs/ranks.rs"
+                  ]
+                },
+                "joined_front": {
+                  "unit": "syms",
+                  "count": 99915472,
+                  "files": [
+                    "src/joined/fused.rs",
+                    "src/joined/fused.s",
+                    "src/joined/lanes.s"
+                  ]
+                }
+              },
+              "output": 838800784,
+              "roles": null,
+              "processors": 9.637270852727996
+            },
+            "stream": {
+              "file": "x4",
+              "stages": {
+                "mtf_rle2": {
+                  "unit": "records",
+                  "count": 65309672,
+                  "files": [
+                    "src/mtf.rs",
+                    "src/runs.rs"
+                  ]
+                },
+                "rank_front": {
+                  "unit": "records",
+                  "count": 65309672,
+                  "files": [
+                    "src/joined/dense.rs",
+                    "src/runs/ranks.rs"
+                  ]
+                }
+              },
+              "output": 838800784,
+              "roles": null,
+              "processors": 6.209676847729679
+            },
+            "memory": {
+              "file": "x4",
+              "stages": {
+                "mtf_rle2": {
+                  "unit": "records",
+                  "count": 65309672,
+                  "files": [
+                    "src/mtf.rs",
+                    "src/runs.rs"
+                  ]
+                },
+                "rank_front": {
+                  "unit": "records",
+                  "count": 65309672,
+                  "files": [
+                    "src/joined/dense.rs",
+                    "src/runs/ranks.rs"
+                  ]
+                }
+              },
+              "output": 838800784,
+              "roles": null,
+              "processors": 9.467960477982789
+            }
+          },
+          "release": "v0.5.42",
+          "legacy_price_used": false
+        },
         "live_state": "INVALIDATED",
         "effective_status": "invalidated",
         "measured_at": "3271d52f660922c0d5d08856b407fa67e069f665",
@@ -11756,7 +11965,202 @@
           "fallback_bwt"
         ],
         "registered_status": "current",
-        "migration": null,
+        "migration": {
+          "disposition": "split",
+          "operation": "RLE edits, Segmented or Cells fallback, CRC and inline emission. Output is a weak proxy for fallback.",
+          "cells": {
+            "one": {
+              "file": "x1",
+              "stages": {
+                "rle1": {
+                  "unit": "out",
+                  "count": 209700196,
+                  "files": [
+                    "src/open/interval_rle.rs",
+                    "src/rle.rs"
+                  ]
+                },
+                "fallback_bwt": {
+                  "unit": "out",
+                  "count": 209700196,
+                  "files": [
+                    "src/bwt.rs",
+                    "src/cells.rs",
+                    "src/cells_lazy.rs",
+                    "src/cells_lazy_induce.rs",
+                    "src/cells_lever.rs",
+                    "src/cells_owned.rs",
+                    "src/cells_replay.rs",
+                    "src/cells_w12.rs",
+                    "src/lib.rs"
+                  ]
+                },
+                "crc": {
+                  "unit": "out",
+                  "count": 209700196,
+                  "files": [
+                    "src/crc.rs"
+                  ]
+                },
+                "spelling": {
+                  "unit": "m",
+                  "count": 26576374,
+                  "files": [
+                    "src/open.rs",
+                    "src/open/out_tail_tour.rs"
+                  ]
+                }
+              },
+              "output": 209700196,
+              "roles": null,
+              "processors": 0.9999902089571939,
+              "segmented": {
+                "blocks": 198,
+                "rows": 8895,
+                "large_rows": 0
+              }
+            },
+            "whole": {
+              "file": "x4",
+              "stages": {
+                "rle1": {
+                  "unit": "out",
+                  "count": 838800784,
+                  "files": [
+                    "src/open.rs",
+                    "src/open/interval_rle.rs",
+                    "src/open/out_tail_tour/program.rs",
+                    "src/placed/contiguous.rs",
+                    "src/rle.rs"
+                  ]
+                },
+                "fallback_bwt": {
+                  "unit": "out",
+                  "count": 838800784,
+                  "files": [
+                    "src/bwt.rs"
+                  ]
+                },
+                "crc": {
+                  "unit": "out",
+                  "count": 838800784,
+                  "files": [
+                    "src/crc.rs"
+                  ]
+                },
+                "spelling": {
+                  "unit": "m",
+                  "count": 106305496,
+                  "files": [
+                    "src/open.rs",
+                    "src/open/out_tail_tour.rs",
+                    "src/open/out_tail_tour/program.rs"
+                  ]
+                }
+              },
+              "output": 838800784,
+              "roles": null,
+              "processors": 9.637270852727996,
+              "segmented": {
+                "blocks": 792,
+                "rows": 35580,
+                "large_rows": 0
+              }
+            },
+            "stream": {
+              "file": "x4",
+              "stages": {
+                "rle1": {
+                  "unit": "out",
+                  "count": 838800784,
+                  "files": [
+                    "src/open/interval_rle.rs",
+                    "src/open/out_tail_tour.rs",
+                    "src/rle.rs"
+                  ]
+                },
+                "fallback_bwt": {
+                  "unit": "out",
+                  "count": 838800784,
+                  "files": [
+                    "src/bwt.rs",
+                    "src/lib.rs"
+                  ]
+                },
+                "crc": {
+                  "unit": "out",
+                  "count": 838800784,
+                  "files": [
+                    "src/crc.rs"
+                  ]
+                },
+                "spelling": {
+                  "unit": "m",
+                  "count": 106305496,
+                  "files": [
+                    "src/open.rs",
+                    "src/open/out_tail_tour.rs"
+                  ]
+                }
+              },
+              "output": 838800784,
+              "roles": null,
+              "processors": 6.209676847729679,
+              "segmented": {
+                "blocks": 792,
+                "rows": 35580,
+                "large_rows": 0
+              }
+            },
+            "memory": {
+              "file": "x4",
+              "stages": {
+                "rle1": {
+                  "unit": "out",
+                  "count": 838800784,
+                  "files": [
+                    "src/open/interval_rle.rs",
+                    "src/open/out_tail_tour.rs",
+                    "src/rle.rs"
+                  ]
+                },
+                "fallback_bwt": {
+                  "unit": "out",
+                  "count": 838800784,
+                  "files": [
+                    "src/bwt.rs",
+                    "src/lib.rs"
+                  ]
+                },
+                "crc": {
+                  "unit": "out",
+                  "count": 838800784,
+                  "files": [
+                    "src/crc.rs"
+                  ]
+                },
+                "spelling": {
+                  "unit": "m",
+                  "count": 106305496,
+                  "files": [
+                    "src/open.rs",
+                    "src/open/out_tail_tour.rs"
+                  ]
+                }
+              },
+              "output": 838800784,
+              "roles": null,
+              "processors": 9.467960477982789,
+              "segmented": {
+                "blocks": 792,
+                "rows": 35580,
+                "large_rows": 0
+              }
+            }
+          },
+          "release": "v0.5.42",
+          "legacy_price_used": false
+        },
         "live_state": "INVALIDATED",
         "effective_status": "invalidated",
         "measured_at": "3271d52f660922c0d5d08856b407fa67e069f665",
@@ -11780,7 +12184,172 @@
           "elim_seal"
         ],
         "registered_status": "stale",
-        "migration": null,
+        "migration": {
+          "disposition": "aggregate",
+          "operation": "First pass partly fused into front. Endpoint construction, elimination and sealing share induction. No VM split.",
+          "cells": {
+            "one": {
+              "file": "x1",
+              "stages": {
+                "pass1": {
+                  "unit": "records",
+                  "count": 16327418,
+                  "files": [
+                    "src/cells_lazy.rs",
+                    "src/cells_lazy_induce.rs",
+                    "src/open.rs",
+                    "src/open/outq.rs"
+                  ]
+                },
+                "rank_front": {
+                  "unit": "records",
+                  "count": 16327418,
+                  "files": [
+                    "src/joined/dense.rs",
+                    "src/runs/ranks.rs"
+                  ]
+                },
+                "induction": {
+                  "unit": "strips",
+                  "count": 755019,
+                  "files": [
+                    "src/open.rs",
+                    "src/open/endpoint.rs",
+                    "src/open/endpoint/out_scratch_flat.rs",
+                    "src/open/endpoint/out_scratch_flat/retained.rs"
+                  ]
+                }
+              },
+              "output": 209700196,
+              "roles": null,
+              "processors": 0.9999902089571939,
+              "built_strips": 755021
+            },
+            "whole": {
+              "file": "x4",
+              "stages": {
+                "pass1": {
+                  "unit": "records",
+                  "count": 65309672,
+                  "files": [
+                    "src/cells_lazy.rs",
+                    "src/cells_lazy_induce.rs",
+                    "src/open.rs",
+                    "src/open/outq.rs"
+                  ]
+                },
+                "rank_front": {
+                  "unit": "records",
+                  "count": 65309672,
+                  "files": [
+                    "src/joined/dense.rs",
+                    "src/joined/front.rs",
+                    "src/runs/ranks.rs"
+                  ]
+                },
+                "joined_front": {
+                  "unit": "syms",
+                  "count": 99915472,
+                  "files": [
+                    "src/joined/fused.rs",
+                    "src/joined/fused.s",
+                    "src/joined/lanes.s"
+                  ]
+                },
+                "induction": {
+                  "unit": "strips",
+                  "count": 3020076,
+                  "files": [
+                    "src/open.rs",
+                    "src/open/endpoint.rs",
+                    "src/open/endpoint/out_scratch_flat.rs",
+                    "src/open/endpoint/out_scratch_flat/retained.rs"
+                  ]
+                }
+              },
+              "output": 838800784,
+              "roles": null,
+              "processors": 9.637270852727996,
+              "built_strips": 3020084
+            },
+            "stream": {
+              "file": "x4",
+              "stages": {
+                "pass1": {
+                  "unit": "records",
+                  "count": 65309672,
+                  "files": [
+                    "src/cells_lazy.rs",
+                    "src/cells_lazy_induce.rs",
+                    "src/open.rs",
+                    "src/open/outq.rs"
+                  ]
+                },
+                "rank_front": {
+                  "unit": "records",
+                  "count": 65309672,
+                  "files": [
+                    "src/joined/dense.rs",
+                    "src/runs/ranks.rs"
+                  ]
+                },
+                "induction": {
+                  "unit": "strips",
+                  "count": 3020076,
+                  "files": [
+                    "src/open.rs",
+                    "src/open/endpoint.rs",
+                    "src/open/endpoint/out_scratch_flat.rs",
+                    "src/open/endpoint/out_scratch_flat/retained.rs"
+                  ]
+                }
+              },
+              "output": 838800784,
+              "roles": null,
+              "processors": 6.209676847729679,
+              "built_strips": 3020084
+            },
+            "memory": {
+              "file": "x4",
+              "stages": {
+                "pass1": {
+                  "unit": "records",
+                  "count": 65309672,
+                  "files": [
+                    "src/cells_lazy.rs",
+                    "src/cells_lazy_induce.rs",
+                    "src/open.rs",
+                    "src/open/outq.rs"
+                  ]
+                },
+                "rank_front": {
+                  "unit": "records",
+                  "count": 65309672,
+                  "files": [
+                    "src/joined/dense.rs",
+                    "src/runs/ranks.rs"
+                  ]
+                },
+                "induction": {
+                  "unit": "strips",
+                  "count": 3020076,
+                  "files": [
+                    "src/open.rs",
+                    "src/open/endpoint.rs",
+                    "src/open/endpoint/out_scratch_flat.rs",
+                    "src/open/endpoint/out_scratch_flat/retained.rs"
+                  ]
+                }
+              },
+              "output": 838800784,
+              "roles": null,
+              "processors": 9.467960477982789,
+              "built_strips": 3020084
+            }
+          },
+          "release": "v0.5.42",
+          "legacy_price_used": false
+        },
         "live_state": "INVALIDATED",
         "effective_status": "invalidated",
         "measured_at": "3271d52f660922c0d5d08856b407fa67e069f665",
@@ -11805,7 +12374,178 @@
           "spell_settle"
         ],
         "registered_status": "stale",
-        "migration": null,
+        "migration": {
+          "disposition": "split",
+          "operation": "Tour traversal, program copies and settlement by sampled PC. Retire the combined addend.",
+          "cells": {
+            "one": {
+              "file": "x1",
+              "stages": {
+                "chase_or_walk": {
+                  "unit": "m",
+                  "count": 26576374,
+                  "files": [
+                    "src/open.rs",
+                    "src/open/lanes.rs",
+                    "src/open/out_tail_tour.rs"
+                  ]
+                },
+                "spelling": {
+                  "unit": "m",
+                  "count": 26576374,
+                  "files": [
+                    "src/open.rs",
+                    "src/open/out_tail_tour.rs"
+                  ]
+                },
+                "rle1": {
+                  "unit": "out",
+                  "count": 209700196,
+                  "files": [
+                    "src/open/interval_rle.rs",
+                    "src/rle.rs"
+                  ]
+                },
+                "crc": {
+                  "unit": "out",
+                  "count": 209700196,
+                  "files": [
+                    "src/crc.rs"
+                  ]
+                }
+              },
+              "output": 209700196,
+              "roles": null,
+              "processors": 0.9999902089571939
+            },
+            "whole": {
+              "file": "x4",
+              "stages": {
+                "chase_or_walk": {
+                  "unit": "m",
+                  "count": 106305496,
+                  "files": [
+                    "src/open/lanes.rs",
+                    "src/open/out_tail_tour.rs",
+                    "src/open/out_tail_tour/program.rs"
+                  ]
+                },
+                "spelling": {
+                  "unit": "m",
+                  "count": 106305496,
+                  "files": [
+                    "src/open.rs",
+                    "src/open/out_tail_tour.rs",
+                    "src/open/out_tail_tour/program.rs"
+                  ]
+                },
+                "rle1": {
+                  "unit": "out",
+                  "count": 838800784,
+                  "files": [
+                    "src/open.rs",
+                    "src/open/interval_rle.rs",
+                    "src/open/out_tail_tour/program.rs",
+                    "src/placed/contiguous.rs",
+                    "src/rle.rs"
+                  ]
+                },
+                "crc": {
+                  "unit": "out",
+                  "count": 838800784,
+                  "files": [
+                    "src/crc.rs"
+                  ]
+                }
+              },
+              "output": 838800784,
+              "roles": null,
+              "processors": 9.637270852727996
+            },
+            "stream": {
+              "file": "x4",
+              "stages": {
+                "chase_or_walk": {
+                  "unit": "m",
+                  "count": 106305496,
+                  "files": [
+                    "src/open/lanes.rs",
+                    "src/open/out_tail_tour.rs"
+                  ]
+                },
+                "spelling": {
+                  "unit": "m",
+                  "count": 106305496,
+                  "files": [
+                    "src/open.rs",
+                    "src/open/out_tail_tour.rs"
+                  ]
+                },
+                "rle1": {
+                  "unit": "out",
+                  "count": 838800784,
+                  "files": [
+                    "src/open/interval_rle.rs",
+                    "src/open/out_tail_tour.rs",
+                    "src/rle.rs"
+                  ]
+                },
+                "crc": {
+                  "unit": "out",
+                  "count": 838800784,
+                  "files": [
+                    "src/crc.rs"
+                  ]
+                }
+              },
+              "output": 838800784,
+              "roles": null,
+              "processors": 6.209676847729679
+            },
+            "memory": {
+              "file": "x4",
+              "stages": {
+                "chase_or_walk": {
+                  "unit": "m",
+                  "count": 106305496,
+                  "files": [
+                    "src/open/lanes.rs",
+                    "src/open/out_tail_tour.rs"
+                  ]
+                },
+                "spelling": {
+                  "unit": "m",
+                  "count": 106305496,
+                  "files": [
+                    "src/open.rs",
+                    "src/open/out_tail_tour.rs"
+                  ]
+                },
+                "rle1": {
+                  "unit": "out",
+                  "count": 838800784,
+                  "files": [
+                    "src/open/interval_rle.rs",
+                    "src/open/out_tail_tour.rs",
+                    "src/rle.rs"
+                  ]
+                },
+                "crc": {
+                  "unit": "out",
+                  "count": 838800784,
+                  "files": [
+                    "src/crc.rs"
+                  ]
+                }
+              },
+              "output": 838800784,
+              "roles": null,
+              "processors": 9.467960477982789
+            }
+          },
+          "release": "v0.5.42",
+          "legacy_price_used": false
+        },
         "live_state": "INVALIDATED",
         "effective_status": "invalidated",
         "measured_at": "3271d52f660922c0d5d08856b407fa67e069f665",
@@ -11827,7 +12567,48 @@
           "magic_scan"
         ],
         "registered_status": "stale",
-        "migration": null,
+        "migration": {
+          "disposition": "replace",
+          "operation": "AVX2 candidate search on whole and memory only.",
+          "cells": {
+            "whole": {
+              "file": "x4",
+              "stages": {
+                "magic_scan": {
+                  "unit": "bytes",
+                  "count": 47419732,
+                  "files": [
+                    "src/magic_avx2.rs",
+                    "src/placed/contiguous.rs",
+                    "src/pooled.rs"
+                  ]
+                }
+              },
+              "output": 838800784,
+              "roles": null,
+              "processors": 9.637270852727996
+            },
+            "memory": {
+              "file": "x4",
+              "stages": {
+                "magic_scan": {
+                  "unit": "bytes",
+                  "count": 47419732,
+                  "files": [
+                    "src/magic_avx2.rs",
+                    "src/pooled.rs",
+                    "src/pooled/par_fused.rs"
+                  ]
+                }
+              },
+              "output": 838800784,
+              "roles": null,
+              "processors": 9.467960477982789
+            }
+          },
+          "release": "v0.5.42",
+          "legacy_price_used": false
+        },
         "live_state": "INVALIDATED",
         "effective_status": "invalidated",
         "measured_at": "3271d52f660922c0d5d08856b407fa67e069f665",
@@ -11852,7 +12633,123 @@
           "other_overhead"
         ],
         "registered_status": "stale",
-        "migration": null,
+        "migration": {
+          "disposition": "split",
+          "operation": "Scheduling and allocation. Preserve caller-unresolved libc, reader consumption and unknown samples separately.",
+          "cells": {
+            "one": {
+              "file": "x1",
+              "stages": {
+                "other_overhead": {
+                  "unit": "out",
+                  "count": 209700196,
+                  "files": [
+                    "src/lib.rs",
+                    "src/open.rs"
+                  ]
+                }
+              },
+              "output": 209700196,
+              "roles": null,
+              "processors": 0.9999902089571939
+            },
+            "whole": {
+              "file": "x4",
+              "stages": {
+                "other_overhead": {
+                  "unit": "out",
+                  "count": 838800784,
+                  "files": [
+                    "src/coop.rs",
+                    "src/demand_zero.rs",
+                    "src/lib.rs",
+                    "src/open.rs",
+                    "src/parallel.rs",
+                    "src/placed/contiguous.rs",
+                    "src/placed/contiguous/budget.rs",
+                    "src/placed/contiguous/frames.rs",
+                    "src/pooled.rs"
+                  ]
+                },
+                "libc": {
+                  "unit": "out",
+                  "count": 838800784,
+                  "files": []
+                },
+                "unmapped": {
+                  "unit": "out",
+                  "count": 838800784,
+                  "files": []
+                }
+              },
+              "output": 838800784,
+              "roles": null,
+              "processors": 9.637270852727996
+            },
+            "stream": {
+              "file": "x4",
+              "stages": {
+                "other_overhead": {
+                  "unit": "out",
+                  "count": 838800784,
+                  "files": [
+                    "src/coop.rs",
+                    "src/lib.rs",
+                    "src/open.rs",
+                    "src/parallel.rs",
+                    "src/read.rs"
+                  ]
+                },
+                "libc": {
+                  "unit": "out",
+                  "count": 838800784,
+                  "files": []
+                },
+                "driver": {
+                  "unit": "out",
+                  "count": 838800784,
+                  "files": []
+                }
+              },
+              "output": 838800784,
+              "roles": null,
+              "processors": 6.209676847729679
+            },
+            "memory": {
+              "file": "x4",
+              "stages": {
+                "other_overhead": {
+                  "unit": "out",
+                  "count": 838800784,
+                  "files": [
+                    "src/coop.rs",
+                    "src/lib.rs",
+                    "src/open.rs",
+                    "src/parallel.rs",
+                    "src/pooled.rs",
+                    "src/pooled/par_fused.rs",
+                    "src/read.rs"
+                  ]
+                },
+                "libc": {
+                  "unit": "out",
+                  "count": 838800784,
+                  "files": []
+                },
+                "driver": {
+                  "unit": "out",
+                  "count": 838800784,
+                  "files": []
+                }
+              },
+              "output": 838800784,
+              "roles": null,
+              "processors": 9.467960477982789
+            }
+          },
+          "release": "v0.5.42",
+          "legacy_price_used": false
+        },
         "live_state": "INVALIDATED",
         "effective_status": "invalidated",
         "measured_at": "3271d52f660922c0d5d08856b407fa67e069f665",
@@ -11877,7 +12774,88 @@
         "price": "par_fused stage table",
         "stages": [],
         "registered_status": "stale",
-        "migration": null,
+        "migration": {
+          "disposition": "retire",
+          "operation": "Internal pooled route has no independent cell. Neither whole nor memory is an alias for this table.",
+          "cells": {
+            "one": {
+              "file": "x1",
+              "stages": {},
+              "output": 209700196,
+              "roles": [
+                {
+                  "role": "worker",
+                  "threads": 1.0,
+                  "busy_ms": 231.8125,
+                  "busy_share_of_wall": 0.9999914065854227
+                }
+              ],
+              "processors": 0.9999902089571939
+            },
+            "whole": {
+              "file": "x4",
+              "stages": {},
+              "output": 838800784,
+              "roles": [
+                {
+                  "role": "worker",
+                  "threads": 10.0,
+                  "busy_ms": 101.0625,
+                  "busy_share_of_wall": 0.9515883974104363
+                }
+              ],
+              "processors": 9.637270852727996
+            },
+            "stream": {
+              "file": "x4",
+              "stages": {},
+              "output": 838800784,
+              "roles": [
+                {
+                  "role": "consumer",
+                  "threads": 1.0,
+                  "busy_ms": 16.645833333333332,
+                  "busy_share_of_wall": 0.11933862032346984
+                },
+                {
+                  "role": "scanner",
+                  "threads": 1.0,
+                  "busy_ms": 135.55555555555554,
+                  "busy_share_of_wall": 0.9719982400400172
+                },
+                {
+                  "role": "worker",
+                  "threads": 7.0,
+                  "busy_ms": 101.97321428571429,
+                  "busy_share_of_wall": 0.7312658450470204
+                }
+              ],
+              "processors": 6.209676847729679
+            },
+            "memory": {
+              "file": "x4",
+              "stages": {},
+              "output": 838800784,
+              "roles": [
+                {
+                  "role": "consumer",
+                  "threads": 1.0,
+                  "busy_ms": 105.97916666666667,
+                  "busy_share_of_wall": 0.9934037798065792
+                },
+                {
+                  "role": "worker",
+                  "threads": 9.0,
+                  "busy_ms": 98.94212962962963,
+                  "busy_share_of_wall": 0.9279909754055122
+                }
+              ],
+              "processors": 9.467960477982789
+            }
+          },
+          "release": "v0.5.42",
+          "legacy_price_used": false
+        },
         "live_state": "INVALIDATED",
         "effective_status": "invalidated",
         "measured_at": "a736fc3105f045d0b902542cc90d775846b7c2d4",
@@ -11909,7 +12887,98 @@
           "wiring"
         ],
         "registered_status": "provisional",
-        "migration": null,
+        "migration": {
+          "disposition": "replace",
+          "operation": "OutQ links and retained edge construction. Use the measured aggregate, drop the 0.65 multiplier.",
+          "cells": {
+            "one": {
+              "file": "x1",
+              "stages": {
+                "wiring": {
+                  "unit": "m",
+                  "count": 26576374,
+                  "files": [
+                    "src/open.rs",
+                    "src/open/endpoint/out_scratch_flat/retained.rs",
+                    "src/open/outq.rs"
+                  ]
+                }
+              },
+              "output": 209700196,
+              "roles": null,
+              "processors": 0.9999902089571939,
+              "edge_counts": {
+                "bands": 827858,
+                "retained": 26567581
+              }
+            },
+            "whole": {
+              "file": "x4",
+              "stages": {
+                "wiring": {
+                  "unit": "m",
+                  "count": 106305496,
+                  "files": [
+                    "src/open.rs",
+                    "src/open/endpoint/out_scratch_flat/retained.rs",
+                    "src/open/outq.rs"
+                  ]
+                }
+              },
+              "output": 838800784,
+              "roles": null,
+              "processors": 9.637270852727996,
+              "edge_counts": {
+                "bands": 2455768,
+                "retained": 106270324
+              }
+            },
+            "stream": {
+              "file": "x4",
+              "stages": {
+                "wiring": {
+                  "unit": "m",
+                  "count": 106305496,
+                  "files": [
+                    "src/open.rs",
+                    "src/open/endpoint/out_scratch_flat/retained.rs",
+                    "src/open/outq.rs"
+                  ]
+                }
+              },
+              "output": 838800784,
+              "roles": null,
+              "processors": 6.209676847729679,
+              "edge_counts": {
+                "bands": 3311432,
+                "retained": 106270324
+              }
+            },
+            "memory": {
+              "file": "x4",
+              "stages": {
+                "wiring": {
+                  "unit": "m",
+                  "count": 106305496,
+                  "files": [
+                    "src/open.rs",
+                    "src/open/endpoint/out_scratch_flat/retained.rs",
+                    "src/open/outq.rs"
+                  ]
+                }
+              },
+              "output": 838800784,
+              "roles": null,
+              "processors": 9.467960477982789,
+              "edge_counts": {
+                "bands": 3311432,
+                "retained": 106270324
+              }
+            }
+          },
+          "release": "v0.5.42",
+          "legacy_price_used": false
+        },
         "live_state": "INVALIDATED",
         "effective_status": "invalidated",
         "measured_at": "3271d52f660922c0d5d08856b407fa67e069f665",
@@ -11927,7 +12996,98 @@
         "price": "wiring band_ns",
         "stages": [],
         "registered_status": "provisional",
-        "migration": null,
+        "migration": {
+          "disposition": "retire",
+          "operation": "Count actual bands per route. No marginal price. Included in wiring.",
+          "cells": {
+            "one": {
+              "file": "x1",
+              "stages": {
+                "wiring": {
+                  "unit": "m",
+                  "count": 26576374,
+                  "files": [
+                    "src/open.rs",
+                    "src/open/endpoint/out_scratch_flat/retained.rs",
+                    "src/open/outq.rs"
+                  ]
+                }
+              },
+              "output": 209700196,
+              "roles": null,
+              "processors": 0.9999902089571939,
+              "edge_counts": {
+                "bands": 827858,
+                "retained": 26567581
+              }
+            },
+            "whole": {
+              "file": "x4",
+              "stages": {
+                "wiring": {
+                  "unit": "m",
+                  "count": 106305496,
+                  "files": [
+                    "src/open.rs",
+                    "src/open/endpoint/out_scratch_flat/retained.rs",
+                    "src/open/outq.rs"
+                  ]
+                }
+              },
+              "output": 838800784,
+              "roles": null,
+              "processors": 9.637270852727996,
+              "edge_counts": {
+                "bands": 2455768,
+                "retained": 106270324
+              }
+            },
+            "stream": {
+              "file": "x4",
+              "stages": {
+                "wiring": {
+                  "unit": "m",
+                  "count": 106305496,
+                  "files": [
+                    "src/open.rs",
+                    "src/open/endpoint/out_scratch_flat/retained.rs",
+                    "src/open/outq.rs"
+                  ]
+                }
+              },
+              "output": 838800784,
+              "roles": null,
+              "processors": 6.209676847729679,
+              "edge_counts": {
+                "bands": 3311432,
+                "retained": 106270324
+              }
+            },
+            "memory": {
+              "file": "x4",
+              "stages": {
+                "wiring": {
+                  "unit": "m",
+                  "count": 106305496,
+                  "files": [
+                    "src/open.rs",
+                    "src/open/endpoint/out_scratch_flat/retained.rs",
+                    "src/open/outq.rs"
+                  ]
+                }
+              },
+              "output": 838800784,
+              "roles": null,
+              "processors": 9.467960477982789,
+              "edge_counts": {
+                "bands": 3311432,
+                "retained": 106270324
+              }
+            }
+          },
+          "release": "v0.5.42",
+          "legacy_price_used": false
+        },
         "live_state": "INVALIDATED",
         "effective_status": "invalidated",
         "measured_at": "de62367f42d7912b58bc93cbffe32e556aa2a11a",
@@ -11945,7 +13105,43 @@
         "price": "long_visit ns (1 thread)",
         "stages": [],
         "registered_status": "current",
-        "migration": null,
+        "migration": {
+          "disposition": "unpriced",
+          "operation": "LONG visits within the tour, sealed tag count only, no current ns/visit. One only.",
+          "cells": {
+            "one": {
+              "file": "x1",
+              "stages": {
+                "chase_or_walk": {
+                  "unit": "m",
+                  "count": 26576374,
+                  "files": [
+                    "src/open.rs",
+                    "src/open/lanes.rs",
+                    "src/open/out_tail_tour.rs"
+                  ]
+                },
+                "spelling": {
+                  "unit": "m",
+                  "count": 26576374,
+                  "files": [
+                    "src/open.rs",
+                    "src/open/out_tail_tour.rs"
+                  ]
+                }
+              },
+              "output": 209700196,
+              "roles": null,
+              "processors": 0.9999902089571939,
+              "tag_counts": {
+                "sealed": 1708133,
+                "after_edit": null
+              }
+            }
+          },
+          "release": "v0.5.42",
+          "legacy_price_used": false
+        },
         "live_state": "INVALIDATED",
         "effective_status": "invalidated",
         "measured_at": "cacf92d0f0f8b01cd61986ff51316390c0f94bb8",
@@ -11964,7 +13160,100 @@
         "price": "long_visit ns (10 threads)",
         "stages": [],
         "registered_status": "provisional",
-        "migration": null,
+        "migration": {
+          "disposition": "unpriced",
+          "operation": "Contended LONG visits. Whole has edited tags. Never convert the solo cycles at another clock.",
+          "cells": {
+            "whole": {
+              "file": "x4",
+              "stages": {
+                "chase_or_walk": {
+                  "unit": "m",
+                  "count": 106305496,
+                  "files": [
+                    "src/open/lanes.rs",
+                    "src/open/out_tail_tour.rs",
+                    "src/open/out_tail_tour/program.rs"
+                  ]
+                },
+                "spelling": {
+                  "unit": "m",
+                  "count": 106305496,
+                  "files": [
+                    "src/open.rs",
+                    "src/open/out_tail_tour.rs",
+                    "src/open/out_tail_tour/program.rs"
+                  ]
+                }
+              },
+              "output": 838800784,
+              "roles": null,
+              "processors": 9.637270852727996,
+              "tag_counts": {
+                "sealed": 6832532,
+                "after_edit": 6832204
+              }
+            },
+            "stream": {
+              "file": "x4",
+              "stages": {
+                "chase_or_walk": {
+                  "unit": "m",
+                  "count": 106305496,
+                  "files": [
+                    "src/open/lanes.rs",
+                    "src/open/out_tail_tour.rs"
+                  ]
+                },
+                "spelling": {
+                  "unit": "m",
+                  "count": 106305496,
+                  "files": [
+                    "src/open.rs",
+                    "src/open/out_tail_tour.rs"
+                  ]
+                }
+              },
+              "output": 838800784,
+              "roles": null,
+              "processors": 6.209676847729679,
+              "tag_counts": {
+                "sealed": 6832532,
+                "after_edit": null
+              }
+            },
+            "memory": {
+              "file": "x4",
+              "stages": {
+                "chase_or_walk": {
+                  "unit": "m",
+                  "count": 106305496,
+                  "files": [
+                    "src/open/lanes.rs",
+                    "src/open/out_tail_tour.rs"
+                  ]
+                },
+                "spelling": {
+                  "unit": "m",
+                  "count": 106305496,
+                  "files": [
+                    "src/open.rs",
+                    "src/open/out_tail_tour.rs"
+                  ]
+                }
+              },
+              "output": 838800784,
+              "roles": null,
+              "processors": 9.467960477982789,
+              "tag_counts": {
+                "sealed": 6832532,
+                "after_edit": null
+              }
+            }
+          },
+          "release": "v0.5.42",
+          "legacy_price_used": false
+        },
         "live_state": "INVALIDATED",
         "effective_status": "invalidated",
         "measured_at": "cacf92d0f0f8b01cd61986ff51316390c0f94bb8",
@@ -11983,7 +13272,46 @@
         "price": "first_touch per page",
         "stages": [],
         "registered_status": "provisional",
-        "migration": null,
+        "migration": {
+          "disposition": "unpriced",
+          "operation": "Fresh page faults are included in stage kernel time. Output bytes proxy kernel work, not a count of faults.",
+          "cells": {
+            "one": {
+              "file": "x1",
+              "stages": {},
+              "output": 209700196,
+              "roles": [
+                {
+                  "role": "worker",
+                  "threads": 1.0,
+                  "busy_ms": 231.8125,
+                  "busy_share_of_wall": 0.9999914065854227
+                }
+              ],
+              "processors": 0.9999902089571939,
+              "fault_count": null,
+              "kernel_cpu_ms_inclusive": 36.104494227691376
+            },
+            "whole": {
+              "file": "x4",
+              "stages": {},
+              "output": 838800784,
+              "roles": [
+                {
+                  "role": "worker",
+                  "threads": 10.0,
+                  "busy_ms": 101.0625,
+                  "busy_share_of_wall": 0.9515883974104363
+                }
+              ],
+              "processors": 9.637270852727996,
+              "fault_count": null,
+              "kernel_cpu_ms_inclusive": 225.94573293322543
+            }
+          },
+          "release": "v0.5.42",
+          "legacy_price_used": false
+        },
         "live_state": "INVALIDATED",
         "effective_status": "invalidated",
         "measured_at": "cacf92d0f0f8b01cd61986ff51316390c0f94bb8",
@@ -12005,7 +13333,46 @@
         "price": "first_touch matched (single worker, ten workers, co-running increment, residual)",
         "stages": [],
         "registered_status": "provisional",
-        "migration": null,
+        "migration": {
+          "disposition": "retire",
+          "operation": "Old 4 KiB control and unnamed residual. Need matched fresh/reused outputs to price the increment.",
+          "cells": {
+            "one": {
+              "file": "x1",
+              "stages": {},
+              "output": 209700196,
+              "roles": [
+                {
+                  "role": "worker",
+                  "threads": 1.0,
+                  "busy_ms": 231.8125,
+                  "busy_share_of_wall": 0.9999914065854227
+                }
+              ],
+              "processors": 0.9999902089571939,
+              "fault_count": null,
+              "kernel_cpu_ms_inclusive": 36.104494227691376
+            },
+            "whole": {
+              "file": "x4",
+              "stages": {},
+              "output": 838800784,
+              "roles": [
+                {
+                  "role": "worker",
+                  "threads": 10.0,
+                  "busy_ms": 101.0625,
+                  "busy_share_of_wall": 0.9515883974104363
+                }
+              ],
+              "processors": 9.637270852727996,
+              "fault_count": null,
+              "kernel_cpu_ms_inclusive": 225.94573293322543
+            }
+          },
+          "release": "v0.5.42",
+          "legacy_price_used": false
+        },
         "live_state": "INVALIDATED",
         "effective_status": "invalidated",
         "measured_at": "4ec4a8a9d54f55b70a46588425b4cca259a730f9",
@@ -12027,7 +13394,40 @@
         "price": "stream workers (6)",
         "stages": [],
         "registered_status": "current",
-        "migration": null,
+        "migration": {
+          "disposition": "retire",
+          "operation": "Use observed role counts and busy shares on stream. Thread count is not achieved parallelism.",
+          "cells": {
+            "stream": {
+              "file": "x4",
+              "stages": {},
+              "output": 838800784,
+              "roles": [
+                {
+                  "role": "consumer",
+                  "threads": 1.0,
+                  "busy_ms": 16.645833333333332,
+                  "busy_share_of_wall": 0.11933862032346984
+                },
+                {
+                  "role": "scanner",
+                  "threads": 1.0,
+                  "busy_ms": 135.55555555555554,
+                  "busy_share_of_wall": 0.9719982400400172
+                },
+                {
+                  "role": "worker",
+                  "threads": 7.0,
+                  "busy_ms": 101.97321428571429,
+                  "busy_share_of_wall": 0.7312658450470204
+                }
+              ],
+              "processors": 6.209676847729679
+            }
+          },
+          "release": "v0.5.42",
+          "legacy_price_used": false
+        },
         "live_state": "INVALIDATED",
         "effective_status": "invalidated",
         "measured_at": "de62367f42d7912b58bc93cbffe32e556aa2a11a",
@@ -12044,7 +13444,44 @@
         "price": "output release inside the timer",
         "stages": [],
         "registered_status": "current",
-        "migration": null,
+        "migration": {
+          "disposition": "retire",
+          "operation": "Release and hashing are outside the measured whole-output calls. No free-time subtraction.",
+          "cells": {
+            "one": {
+              "file": "x1",
+              "stages": {},
+              "output": 209700196,
+              "roles": [
+                {
+                  "role": "worker",
+                  "threads": 1.0,
+                  "busy_ms": 231.8125,
+                  "busy_share_of_wall": 0.9999914065854227
+                }
+              ],
+              "processors": 0.9999902089571939,
+              "releases_in_window": 0
+            },
+            "whole": {
+              "file": "x4",
+              "stages": {},
+              "output": 838800784,
+              "roles": [
+                {
+                  "role": "worker",
+                  "threads": 10.0,
+                  "busy_ms": 101.0625,
+                  "busy_share_of_wall": 0.9515883974104363
+                }
+              ],
+              "processors": 9.637270852727996,
+              "releases_in_window": 0
+            }
+          },
+          "release": "v0.5.42",
+          "legacy_price_used": false
+        },
         "live_state": "INVALIDATED",
         "effective_status": "invalidated",
         "measured_at": "3271d52f660922c0d5d08856b407fa67e069f665",
@@ -12060,7 +13497,29 @@
         "price": "tail factors (decode_parallel, par_fused)",
         "stages": [],
         "registered_status": "provisional",
-        "migration": null,
+        "migration": {
+          "disposition": "retire",
+          "operation": "Use measured CPU/wall per API. Independent imbalance, startup and tail still unpriced.",
+          "cells": {
+            "whole": {
+              "file": "x4",
+              "stages": {},
+              "output": 838800784,
+              "roles": [
+                {
+                  "role": "worker",
+                  "threads": 10.0,
+                  "busy_ms": 101.0625,
+                  "busy_share_of_wall": 0.9515883974104363
+                }
+              ],
+              "processors": 9.637270852727996,
+              "independent_tail_ms": null
+            }
+          },
+          "release": "v0.5.42",
+          "legacy_price_used": false
+        },
         "live_state": "INVALIDATED",
         "effective_status": "invalidated",
         "measured_at": "a736fc3105f045d0b902542cc90d775846b7c2d4",
@@ -12096,7 +13555,7 @@
     "missing_coverage": [
       {
         "id": "current_release_unpriced",
-        "scope": "v0.5.43 (c1eaae6b)",
+        "scope": "v0.5.43 (9698332c)",
         "missing_item": "Marginal operation prices for v0.5.43",
         "status": "unpriced",
         "reason": "Legacy cost-map register is v0.5.35 (de62367f); 17 of 17 registered prices are INVALIDATED against HEAD and 0 could not be checked.",
@@ -12148,7 +13607,7 @@
         "id": "head_current",
         "label": "v0.5.43 (HEAD)",
         "date": "2027-01-02",
-        "commit": "c1eaae6b",
+        "commit": "9698332c",
         "status": "unpriced",
         "scope": "Legacy price register against v0.5.43",
         "summary": "17/17 registered prices invalidated, 0 unverifiable; oracle receipt stale. Rebuilding documentation does not recalibrate prices.",
@@ -12240,7 +13699,7 @@
         ]
       }
     ],
-    "rebuild_notice": "Documentation rebuilds reflect archived receipts against v0.5.43 (c1eaae6b); rebuilding the site never recalibrates prices or clears invalidated provenance."
+    "rebuild_notice": "Documentation rebuilds reflect archived receipts against v0.5.43 (9698332c); rebuilding the site never recalibrates prices or clears invalidated provenance."
   },
   "source_lineage": [
     {
