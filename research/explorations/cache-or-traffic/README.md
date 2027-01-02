@@ -3,7 +3,39 @@
 In 0.5.42 the in-memory pool on five cores takes 14% to 19% more processor time when a separate process decodes on the other five, and none when they only spin ([busy-neighbours](../busy-neighbours/README.md)). What the cores share beyond a clock is the 20 MB cache and the memory behind it. This asks which of the two the cost is in.
 It changes nothing that ships.
 
-**Status:** designed, and rehearsed end to end on a four-processor VM with made-up counts. Nothing here has been timed on the i9. The first scoring was reviewed as not fit to queue, because it could credit the cache with what the holders' own traffic did. This is the corrected one.
+**Status:** run on the i9 on 2 January 2027, and **NOT SEPARATED** for either half, on both files. It is not run again. The plan below is as it was frozen before the run.
+
+## Result
+
+[report](results/report.txt), [score](results/score.json), from `cache-or-traffic/run-20270102T011437Z.tar.gz` on `evidence` (sha256 200b8eff…). Scored again from the raw rows: the same.
+
+**The question is not answered, because neither neighbour loaded only what it was meant to.** Both failures are of checks written before the run:
+
+| check, at most a third | x4 | c04 |
+|---|---:|---:|
+| reading: 1 MiB held, over the decode's rise | **67%** [63, 70] | **54%** [48, 59] |
+| refetching: what the holders read back, over the decode's added traffic | 13% [8, 19] | 20% [15, 26] |
+| taking: misses the movers add, over those the decode adds | **40%** [38, 42] | **44%** [42, 46] |
+
+As measured, holding gives 115% [109, 121] of the rise on x4 (between 8 and 12 MiB) and 90% [87, 94] on c04, and moving gives 72% [60, 93] and 70% [59, 80] (between 10 and 20 GB/s). With leaks that large those are not shares of anything, and no share of the cost is given to either.
+
+**Three things the run does show.** They were not judged, and come from its own columns:
+
+- **Two decodes side by side move far more than two decodes apart.** One on five cores moves 2.5 GB/s on x4 and 3.0 on c04 when it is alone. With the second beside it the machine moves 24.9 and 27.2 GB/s, and the measured one's shared-cache misses go up 12 and 10 times. So most of the traffic is there *because* the two do not fit in the cache together.
+- **Traffic is cheap until the memory is nearly full.** With 15 to 16 GB/s in all the decode takes 2.5% to 2.7% more processor time. With 27 to 28 it takes 11% to 14% more, and with 34, the most the movers reached, 68% to 81%. Two decodes side by side are already on the steep part.
+- **There is a third cost: a busy shared cache.** Five cores that read 1 MiB over and over add almost no misses (0.08 million) and at most 0.5 GB/s, and the decode still takes 9.2% [8.7, 9.6] and 10.4% [9.4, 11.1] more. Spinning cores cost nothing in the busy-neighbours run. These readers go as fast as they can, and how much faster than a decode was not recorded, so this does not say that a decode's neighbour costs as much this way.
+
+**What follows.** A smaller set of live tables is the better bet of the two: it acts on the misses, and through them on most of the traffic. Moving fewer bytes helps too, and most when the machine is near its limit. For the model, a price that rises in a straight line with the number of busy cores is the wrong shape, because traffic costs little and then a lot.
+
+**A fault in the check of the holders' count.** The neighbour's miss count came to 1.30 to 1.33 times what the memory controller read, where the plan expected it to fall short. The scorer takes such a ratio as 1, so refetching is overstated by up to about a third. It passed anyway, and no verdict turns on it.
+
+## Next, as a successor
+
+- **Prior evidence.** This run's table, and the traffic of one decode against two.
+- **Defect.** The cost of a busy shared cache was measured only at full speed, and a ten-thread decode's own traffic was not measured at all.
+- **Mechanism, which can be false.** What a decode pays at ten threads follows from how far its live tables overflow the shared cache. Then the same pool on blocks with smaller tables pays less of the rise, in proportion to what it stops missing, without any synthetic neighbour.
+- **Exposed gain.** None by itself. The ceiling is still about 14 ms of x4's 103 ms wall.
+- **Reassessment.** At 60 minutes of work: is there a build with a smaller live set whose work is otherwise the same. If not, stop: changing the block size changes the work as well. At 90: in review.
 
 ## The successor, as registered
 
