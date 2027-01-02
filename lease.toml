@@ -7,4 +7,4 @@ expires = "2027-01-02T13:39:58+00:00"
 owned_paths = ["research/cost-map/calibrations/v0.5.43"]
 mechanisms = ["performance-model-recalibration"]
 base = "ab7aaf6ca14e19b377f9434e3cf08d7fe355c75d"
-released = false
+released = true
