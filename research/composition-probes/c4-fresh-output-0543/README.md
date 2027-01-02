@@ -1,220 +1,176 @@
-# `c4-fresh-output-0543` — Fresh Whole-Output Elimination Study
+# `c4-fresh-output-0543` — Fresh Whole-Output Elimination Study (v2)
 
 Baseline: `v0.5.43` (`1da4e7955`, `src/` identical to tag `v0.5.43`).
 Branch: `research/c4-fresh-output-0543`.
-Primary contract: **fresh whole output** (`decode_direct_within(..., usize::MAX, usize::MAX)` / `decode_parallel`, output `Vec<u8>` dropped between calls).
-Separately labelled control: **reusable output** (`try_decode_into` on a pre-faulted buffer).
+Primary contract: **fresh whole output** (`decode_direct_within(..., usize::MAX, usize::MAX)` / `decode_parallel`, one call per child process, zero reference decode, zero warmup, unmasked `ru_maxrss`).
+Explicit control: **reusable output** (`try_decode_into` on a pre-faulted buffer allocated from the standalone reference length).
 
 ## Verdict
 
-Keep `research/c4-fresh-output-0543` as a **verified research checkpoint**; do **not** merge directly to `master` yet.
+Ready for **review** as a composable, zero-new-`unsafe` improvement stack (`M3 + M1 + L + Q + full-page spell + P1a`) on `research/c4-fresh-output-0543` — **VM-screened only, no speculative i9 queue.**
 
-M3 + M1 + M2 eliminate measurable work with zero new `unsafe`, zero rank/chase kernel rewrites, zero pre-touch/prefault repetition, and full test parity (`414/414` default `--lib`, `48/48` `--features pooled-division --lib -- placed`). However, exact Cachegrind counters and 10W VM timings exposed two concrete follow-ups that should land before any i9 qualification run:
+- Every `src/` change has **zero new `unsafe`**, **zero rank/chase kernel rewrites**, and **zero pre-touch/prefault repetition**.
+- Clean single-fresh-call Cachegrind (`wikidata.bz2`, `1W fresh`, zero reference decode, zero warmup): **`-20,388,213 Ir` (`-0.81%`)** below `v0.5.43` (`stock_d`), `D1mw -161,576`, `__memcpy_avx_unaligned_erms -5,380,359 Ir` (`D1mw -278,609`), `__memset_avx2_unaligned_erms DLmw -13,822` (`-37.6%`).
+- Corrected v2 paired D/J screening (`cand_LQP1a / stock`):
+  - **Explicit `reuse` control** improved on **every single cell** of `wikidata` (`1, 2, 4, 10, 20W`), `wikidata-x4` (`4, 10W`), `c00` (`4, 10W`), and `c04` (`4, 10W`) in J (**11/11** `< 1.000`, `0.8788–0.9758`), and on **9/11** cells in D (`0.9116–0.9655`; `c00 10W` `1.0155`, `wikidata 10W` `1.0245`).
+  - **Primary `fresh` whole output** improved or matched across D and J (**11/11** J primary cells `<= 1.0397`, **7/11** `< 1.000`, with `wikidata 10W J` **`0.9739 [0.9496, 0.9988]`**, `c04 10W J` **`0.9328 [0.8748, 0.9946]`**, `wikidata-x4 4W J` **`0.9728 [0.9624, 0.9833]`**, `c00 4W D` **`0.9222 [0.8871, 0.9588]`**, `wikidata 2W D` **`0.9465 [0.9027, 0.9925]`**).
+  - **Peak RSS:** `rssM 0.990x–1.013x` and `rssX 0.970x–1.011x` across all ordinary corpora; `pattern-gen 10W fresh` `rssM 0.972x / rssX 0.994x`; all other synthetic guards `1.000x / 1.000x`.
+- Dead-code pruning: after `P1a` (`SPECULATIVE_GAP = 0`) decisively beat `P1b` (`SPECULATIVE_GAP = 1`), the unreachable `capture_from_forward` / `SPECULATIVE_GAP` / `Program::forward` branch was removed (zero behavioral change from the benchmarked `cand_LQP1a` binaries).
 
-1. **`spell_program_page` long-word copy overhead:** `spell_forward_frames_crc` delegates to `spell_program_page` (`src/open/out_tail_tour.rs:894-955`) on 1 KiB (`U16_PAGE_BYTES`) chunks. That function calls `copy_from_slice` (`__memcpy_avx_unaligned_erms`) on `ChunkHit::Long` and drops into a scalar `copy_from_slice` loop whenever `d + (cnt - wi) * INLINE > dst_len` (within 8 KiB of block end), whereas `spell_direct_crc` used `copy_long_slice`. This added `+6,029,262 Ir` / `+554,973 D1mw` / `+9,124 DLmw` in `__memcpy_avx_unaligned_erms`, offsetting a large fraction of the `-15,842,774 Ir` chase saving.
-2. **Oversubscribed 10W pending double-copy:** under 2.5× vCPU oversubscription on the 4-vCPU VM, preempted earlier threads still leave `take_carved() == None` often enough that `capture_from_forward` copies `queues_buf -> tape`. Although 10W minor faults still fell sharply (`-518` to `-3,522`), `wikidata 10W reuse` J hit `1.2098 [1.0797, 1.3557]` and D 10W fresh points sat at `1.048–1.072`.
-
-> **VM vs i9 boundary:** every timing, fault, RSS, and Cachegrind number below was measured on a 4-vCPU Xeon Linux VM (except the `v0.5.43` physical profile cited from `research/cost-map/calibrations/v0.5.43/calibration.json`). No i9 claim is made until a paired D/J qualification run executes on the i9 host.
-
----
-
-## Constraints Checked
-
-- **Zero new `unsafe`:** `git diff -- src/ | grep -E "^\+.*unsafe"` is empty.
-- **No rewrite of rank/chase kernels:** `run_out_u16_const_bits` and rank-front kernels are untouched.
-- **No repeat of pre-touch / prefault:** prior STOP results (`output-extent-admission`, `owned-huge-first-touch`, `direct-prefault-128k-readback`) establish that pre-touching `dst` merely moves kernel zero-fill cost; none was attempted.
-- **Byte-exact & malformed-input parity:** `cargo test --lib` (`414 passed, 0 failed, 7 ignored`), `cargo test --features pooled-division --lib -- placed` (`48 passed, 0 failed`), outside-the-clock FNV-1a parity vs `mibz2::decode` on every benchmark round, `ulimit -v 131072` on `small-54k`/`runs`/`all256`, and `public` `decode_parallel` (4W) on `wikidata`, `c04`, `small-54k`, `runs`, `pattern-gen`, `all256`.
+> **VM vs i9 boundary:** all timing, fault, RSS, and Cachegrind numbers below come from a 4-vCPU Xeon Linux VM (except the `v0.5.43` physical profile cited from `research/cost-map/calibrations/v0.5.43/calibration.json`). No i9 claim is made and no speculative i9 bench run is queued.
 
 ---
 
-## Exact `v0.5.43` Physical Profile & 7-Category Decomposition
+## v2 Corrected Harness (`c4_fresh_probe.rs`, `ab.py`)
 
-Source: `research/cost-map/calibrations/v0.5.43/calibration.json`.
-
-- `MODE: whole` (`wikidata x4`, 10T, `838.8 MB` = `204,786` 4 KiB pages): **103.89 ms wall**, **1001.97 ms CPU** (`775.27` user + `226.70` kernel, `9.64×` parallelism, `5.077 GHz`).
-  - Kernel breakdown (core-ms): `spelling` `170.29`, `chase_or_walk` `41.11`, `pass1` `7.52`, `rank_front` `2.43`, `other_overhead` `2.03`, `libc` `1.20`, `rle1` `1.16`, `induction` `0.68`, `mtf_rle2` `0.14`, `joined_front` `0.06`, `wiring` `0.05`, `magic_scan` `0.03`, `huffman_scan` `0.01`, `crc` `0.00`, `fallback_bwt` `0.00`.
-- `MODE: memory` (10T): **103.53 ms wall**, **967.41 ms CPU** (`949.43` user + **`17.99` kernel**, `9.34×` parallelism, `5.146 GHz`).
-- `MODE: one` (1T): **229.61 ms wall**, **229.61 ms CPU** (`192.76` user + **`36.85` kernel**, `5.430 GHz`, `35.82` in `rle1`).
-
-| Cost Category | `v0.5.43` Observation (`wikidata x4`, 10T) | Eliminable Without Pre-touch? |
-|---|---|---|
-| 1. Required final stores | `838.8 MB` sequential output write (`spelling` user `165.67` core-ms) | No (floor) |
-| 2. Kernel zeroing | `226.70` core-ms total: `~200–211` core-ms `dst` pages (unavoidable on fresh 4 KiB anon memory), plus `10.29–18.35 MB` fresh `Slab` frames and `11.6–15.2 MB` eager scratch zero-fills | `dst` no; `Slab` (M2) and eager scratch (M3) yes |
-| 3. User zero-init (`memset`) | `edges.resize(need, 0)` (`9.00 MB`), `syms` overlay (`4.05 MB`), `dense.out.resize` (`2.10 MB`), `construct_capped` `out.resize` | Yes for unused tails / demand-zero empty allocs (M3) |
-| 4. Duplicate writes | `BackDirect` writes `218.35 MB` (`x4 4W`), `48.65 MB` (`x4 10W`), `140.61 MB` (`c04 4W`) to `dst` tail before `spell_direct_crc` overwrites it | Yes — chase into warm `queues_buf` (M1) |
-| 5. Relocation | `evacuate_to_edges_u16_with` copies `25.8–48.4%` of `backD` (`60.01 MB` `x4 4W`, `64.05 MB` `c04 4W`, `49.36 MB` `c00 4W`); `reserve_past` does 0 copies on ordinary corpora (`epochs=1`), 1 fresh epoch (`rp_fresh=1`) on expansion guards (`epochs=2`) | Yes — M1 eliminates all `evac` on forward-frame blocks |
-| 6. Edit / CRC traversals | `rle1` `10.40` core-ms (`1.04%`), `crc` `38.76` core-ms (`3.87%`, 16 KiB L1d-tiled) | Out of scope (prior STOPs near floor) |
-| 7. Allocator faults (VM control) | `baseline-0543.tsv` `10W reuse` (zero `dst` faults): `wikidata` `8,335` flt / `39.92 ms` sys, `x4` `10,100` / `75.56 ms`, `c00` `7,906` / `31.85 ms`, `c04` `9,691` / `34.81 ms` | Partially (M2 + M3 reduce `Slab`/scratch faults) |
+Fixes the v1 measurement flaws (in-process `mibz2::decode` and multi-call warmup masking `ru_maxrss` and Cachegrind counts):
+- `ref FILE`: standalone process running `mibz2::decode(&data)`, printing `<out_len>\t<fnv1a_hex>` once per corpus.
+- `fresh FILE WORKERS EXPECT_LEN EXPECT_HASH`: zero reference decode, zero warmup, **one** fresh `decode_direct_within` call per child process; reads `r1.ru_maxrss` before drop/hash (unmasked single-call peak RSS) and verifies digest outside the timed window.
+- `public FILE WORKERS EXPECT_LEN EXPECT_HASH`: identical single-call contract calling `mibz2::decode_parallel`.
+- `reuse FILE WORKERS ROUNDS WARMUP EXPECT_LEN EXPECT_HASH`: explicit separately labelled reused-storage control (`try_decode_into` on a pre-faulted buffer sized from `EXPECT_LEN`, zero `mibz2::decode` in child).
+- `ab.py` reports geometric mean wall ratio (`B / A`), 95% Student-t CI, median wall/user/sys/minflt, **both median (`rssM`) and max (`rssX`)** peak RSS, and fallback counts.
 
 ---
 
-## Phase-1 Byte-Lifecycle Census (`census-0543.tsv`)
-
-| Corpus | W | Direct / Total (%) | `fitsQ / total` | `excQ` | `backD` MB | `evac` MB | `Slab` fresh (MB) | `edges`+`syms`+`dense` MB | `epochs` / `rp_fresh` |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `wikidata` | 4 | 192 / 232 (82.8%) | 232 / 232 | 0 | 53.85 | 14.85 | 1,420 (2.91) | 3.54 + 1.70 + 0.52 | 1 / 0 |
-| `wikidata` | 10 | 36 / 232 (15.5%) | 232 / 232 | 0 | 9.70 | 2.51 | 4,209 (8.62) | 7.29 + 3.76 + 0.52 | 1 / 0 |
-| `wikidata-x4` | 4 | 780 / 928 (84.1%) | 928 / 928 | 0 | 218.35 | 60.01 | 1,616 (3.31) | 3.70 + 1.70 + 2.10 | 1 / 0 |
-| `wikidata-x4` | 10 | 175 / 928 (18.9%) | 928 / 928 | 0 | 48.65 | 13.15 | 5,023 (10.29) | 9.00 + 4.05 + 2.10 | 1 / 0 |
-| `c00` | 4 | 224 / 340 (65.9%) | 340 / 340 | 0 | 104.35 | 49.36 | 2,900 (5.94) | 3.83 + 1.33 + 1.57 | 1 / 0 |
-| `c00` | 10 | 48 / 340 (14.1%) | 340 / 340 | 0 | 22.70 | 10.98 | 8,961 (18.35) | 9.43 + 3.34 + 1.57 | 1 / 0 |
-| `c04` | 4 | 310 / 373 (83.1%) | 373 / 373 | 0 | 140.61 | 64.05 | 1,574 (3.22) | 3.58 + 1.41 + 0.52 | 1 / 0 |
-| `c04` | 10 | 94 / 373 (25.2%) | 373 / 373 | 0 | 42.14 | 18.96 | 6,505 (13.32) | 8.88 + 3.10 + 0.52 | 1 / 0 |
-
-Expansion guards (`runs`, `onebyte`, `pattern-gen`, `all256`, 4W): `direct=0`, `pending=0`, `non_prog=0`, `epochs=2`, `rp_fresh=1`, `fallback=0`.
-
-**Key finding:** `1,873 / 1,873` (`100.0%`) ordinary Open blocks fit inside the already-warm, already-dead `queues_buf` with zero extra allocation.
-
----
-
-## Mechanisms Implemented (`src/`, 4 files, `+372 / -28`, 0 new `unsafe`)
+## Final Implemented Stack (4 files in `src/`, 0 new `unsafe`)
 
 1. **M3 — Lazy zero-init & no shrink-truncate (`src/open.rs`):**
-   - `construct_capped`: skip truncating `out` when `out.len() >= want` (`n + INLINE`); allocate via `vec![0u8; want]` when `out.is_empty() && out.capacity() < want`; slice `&mut out[..want]` into `construct_in`, `construct_first_slot8`, `begin`, and `finish`.
-   - `seat_strips`: allocate via `vec![0u32; need]` (demand-zero `alloc_zeroed`) when `self.edges.is_empty() && self.edges.capacity() < need`.
-   - (`prepare_words_overlay` intentionally untouched due to its existing B5 contract.)
-2. **M1 — Forward chase into warm `queues_buf` (`src/open/out_tail_tour.rs`, `src/open.rs`):**
-   - Added safe `ForwardFrames<'a>` implementing `Tape` with `CODES = FRAME_CODES` (1024 `u16` codes = 2048 B/page, matching `Frame` 1-to-1).
-   - Added `can_forward_frames`, `chase_forward_frames`, and `spell_forward_frames_crc` (16 KiB `CRC_TILE`). Eliminates `safe_top` checks, `evacuate_to_edges_u16_with::<512>`, and duplicate `dst`-tail writes during chase.
-3. **M2 — Early length publication & post-chase claim (`src/open/out_tail_tour/program.rs`, `src/open.rs`, `src/placed/contiguous.rs`):**
-   - Added `forward: bool` and `capture_from_forward` in `Program` (`#![forbid(unsafe_code)]`), copying exact `num_pages` frames (or `fallback_buf`) only when `take_carved()` returns `None`.
-   - Added `carved: Vec<Option<&'a mut [u8]>>`, `publish_plan`, and `take_carved` in `Pool`/`State`; generalized `drain_pending` to advance `st.front` over published `st.plans`. `take_carved` still hands out an already-carved slice even if a later block sets `st.need != 0`.
-   - Wired `try_program_ranks_slice` to publish before `chase_forward_frames`, then either spell directly on the same core (`Some(dst)`) or `capture_from_forward` (`None`).
+   - `construct_capped`: demand-zero `vec![0u8; want]` when growing empty `out`; skip shrink-truncating `out` when `out.len() >= want`.
+   - `seat_strips`: demand-zero `vec![0u32; need]` when growing empty `self.edges`.
+2. **M1 — Forward 2 KiB chase into warm `queues_buf` (`src/open/out_tail_tour.rs`, `src/open.rs`):**
+   - `ForwardFrames<'a>` (`CODES = FRAME_CODES = 1024`), `can_forward_frames`, `chase_forward_frames`, and `spell_forward_frames_crc` (16 KiB `CRC_TILE`).
+   - Full-page fast path in `spell_forward_frames_crc`: passes the whole `page` (up to `2048 B`) to `spell_program_page` when `end.saturating_sub(d) >= cnt * INLINE`, falling back to `U16_PAGE_BYTES` chunks near block end.
+3. **L — Shared bounded leaf copy (`src/open/out_tail_tour.rs`, `spell_program_page`):**
+   - Replaces dynamic `copy_from_slice` on `ChunkHit::Long` and tail `LONG` words with `copy_long_slice` (inlined for `>= 16 B`), and uses fixed 16 B `INLINE` copy in the tail loop when `dst_len.saturating_sub(d) >= INLINE`.
+4. **Q — Cold tail outline (`src/open/out_tail_tour.rs`, `write_u16_slice_le`):**
+   - Marks `write_u16_slice_le` as `#[cold] #[inline(never)]` so LLVM stops merging `ForwardFrames`'s hot 64 B quantum flush (`write_u16_quantum32_fast`) into a dynamic `call *memcpy@GLIBC_2.14` (`objdump` confirmed 0 `memcpy` calls in the flush loop across `Back`, `BackDirect`, `ForwardFrames`, and `Frames`; only the cold `write_u16_slice_le` and exit `0x300` copy remain).
+5. **P1a — Zero-double-copy frontier-aware pending capture (`src/placed/contiguous.rs`, `src/open/out_tail_tour/program.rs`, `src/open.rs`):**
+   - Single-lock `PublishResult::{Claimed(&mut [u8]), Ahead, Cancelled}` via `Pool::publish_or_claim` advancing `st.front` into `st.carved` right after `Program::edit`.
+   - `Claimed(dst)`: chases forward into warm `queues_buf`, releases `lent`, and spells directly via `spell_forward_frames_crc` (zero `Slab` frames, zero copy, 1 lock).
+   - `Ahead`: releases `queues_buf` immediately, chases directly into `tape` (`tape_in` / `tape_back` — **zero `queues_buf -> tape` memcpy**), then checks `take_carved()` so blocks whose frontier caught up still finish on the same core (releasing frames immediately via `Shelf::release_tape` and calling `Program::record_direct_after_tape()`).
 
 ---
 
-## Paired Interleaved A/B Results (`ab.py`, candidate / `v0.5.43`)
+## Clean Single-Fresh-Call Cachegrind (`cachegrind-v2-summary.txt`)
 
-All ratios are geometric mean `B / A` with 95% Student-t CI over alternating separate subprocesses. **Fresh whole output** is the primary contract; **reusable output** is shown separately as a control. Layouts: **D** = default release; **J** = `-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp`.
+`wikidata.bz2`, `1W fresh`, 0 reference decode, 0 warmup, `--cache-sim=yes`.
 
-### Ablation: M3 alone (`6×1`, single call per process — high VM noise)
+| Binary | `Ir` | `ΔIr` vs `stock_d` | `D1mr` | `D1mw` | `DLmw` | `__memcpy` `Ir` (`D1mw`) | `__memset` `DLmw` |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `stock_d` | 2,526,819,495 | +0 | 40,940,490 | 13,055,449 | 3,387,352 | 351,209,153 (541,698) | 36,724 |
+| `stock_L_d` | 2,524,589,833 | −2,229,662 | 40,941,978 | 13,056,000 | 3,387,418 | 347,882,808 (520,406) | 36,724 |
+| `cand_d` (`b6a1e004`) | 2,524,028,058 | −2,791,437 | 40,564,231 | 12,867,218 | 3,392,544 | 357,144,149 (1,347,007) | 22,902 |
+| `cand_L_d` | 2,523,303,136 | −3,516,359 | 40,567,359 | 12,865,833 | 3,392,707 | 355,586,818 (1,336,501) | 22,903 |
+| `cand_LQ_d` | 2,517,406,110 | −9,413,385 | 40,573,239 | 12,854,442 | 3,392,704 | 345,828,795 (262,551) | 22,903 |
+| `cand_LQP1a_d` | **2,506,431,282** | **−20,388,213** | 40,981,295 | **12,893,873** | 3,392,704 | **345,828,794 (263,089)** | **22,902** |
 
-**Primary — fresh whole output:**
-
-| Corpus | W | D ratio [95% CI] | D flt | J ratio [95% CI] | J flt |
-|---|---:|---|---:|---|---:|
-| `wikidata` | 4 | 0.9339 [0.7833, 1.1134] | 55,568 → 55,605 | 1.0594 [0.9100, 1.2334] | 55,450 → 55,406 |
-| `wikidata` | 10 | 1.0064 [0.9010, 1.1241] | 61,474 → 61,302 | 0.9226 [0.8584, 0.9916] | 61,165 → 61,366 |
-| `c04` | 10 | 0.9875 [0.8488, 1.1489] | 93,798 → 93,520 | 1.1084 [0.9486, 1.2951] | 93,872 → 94,117 |
-
-**Control — reusable output:**
-
-| Corpus | W | D ratio [95% CI] | D flt | J ratio [95% CI] | J flt |
-|---|---:|---|---:|---|---:|
-| `wikidata` | 4 | 0.8604 [0.7367, 1.0048] | 4,270 → 4,262 | 0.9562 [0.8014, 1.1408] | 4,196 → 4,156 |
-| `wikidata` | 10 | 1.0358 [0.9585, 1.1194] | 10,184 → 10,332 | 0.9348 [0.7234, 1.2081] | 10,348 → 10,151 |
-| `c04` | 10 | 1.0000 [0.8740, 1.1441] | 11,896 → 11,604 | 0.9660 [0.7871, 1.1855] | 12,320 → 12,646 |
-
-### Ablation: M3 + M1 (`6×3`)
-
-**Primary — fresh whole output:**
-
-| Corpus | W | D ratio [95% CI] | D usr (ms) | J ratio [95% CI] | J usr (ms) |
-|---|---:|---|---:|---|---:|
-| `wikidata` | 4 | 1.0108 [0.8887, 1.1496] | 419.7 → 408.9 | 0.9955 [0.8953, 1.1069] | 499.7 → 522.4 |
-| `wikidata` | 10 | 1.0129 [0.8970, 1.1438] | 485.6 → 520.5 | 0.9803 [0.7912, 1.2145] | 516.5 → 486.9 |
-| `c04` | 4 | 0.9226 [0.7995, 1.0647] | 976.1 → 925.7 | 0.9625 [0.8379, 1.1056] | 1095.0 → 974.5 |
-| `c04` | 10 | 1.0210 [0.9011, 1.1568] | 1172.1 → 1185.0 | 1.0436 [0.9915, 1.0985] | 1108.9 → 1164.9 |
-
-**Control — reusable output:**
-
-| Corpus | W | D ratio [95% CI] | D usr (ms) | J ratio [95% CI] | J usr (ms) |
-|---|---:|---|---:|---|---:|
-| `wikidata` | 4 | 0.9415 [0.8038, 1.1027] | 384.3 → 354.8 | 0.9862 [0.8130, 1.1963] | 441.1 → 443.5 |
-| `wikidata` | 10 | 0.9940 [0.8258, 1.1964] | 435.7 → 436.1 | 1.0750 [0.9536, 1.2120] | 386.6 → 414.2 |
-| `c04` | 4 | **0.8490 [0.7486, 0.9629]** | 1003.0 → 873.6 | 0.9677 [0.8459, 1.1071] | 993.6 → 982.4 |
-| `c04` | 10 | 0.9737 [0.8803, 1.0769] | 1276.2 → 1209.6 | 0.9302 [0.8611, 1.0049] | 1048.9 → 1008.6 |
-
-### Full Stack: M3 + M1 + M2 (`m3m1m2_d.tsv` `6×3`, `m3m1m2_j_wiki.tsv` `4×2`, `m3m1m2_j_distinct.tsv` `4×2`, `m3m1m2_{d,j}_x4.tsv` `3×1`)
-
-**Primary — fresh whole output:**
-
-| Corpus | W | D ratio [95% CI] | D wall (ms) | D flt | D rss | J ratio [95% CI] | J wall (ms) | J flt | J rss |
-|---|---:|---|---:|---:|---:|---|---:|---:|---:|
-| `wikidata` | 4 | 0.9209 [0.8272, 1.0252] | 164.6 → 146.9 | 53,713 → 54,151 | 1.003× | 0.9304 [0.7249, 1.1943] | 165.0 → 159.0 | 54,217 → 54,140 | 1.007× |
-| `wikidata` | 10 | 1.0721 [0.9534, 1.2055] | 174.2 → 194.8 | 58,768 → 57,646 | 0.997× | 1.0233 [0.7360, 1.4227] | 180.5 → 188.9 | 59,591 → 59,238 | 1.007× |
-| `c00` | 4 | 0.9708 [0.9033, 1.0434] | 340.9 → 332.3 | 84,332 → 85,169 | 1.005× | 0.9404 [0.6663, 1.3272] | 437.8 → 425.1 | 84,241 → 86,770 | 0.992× |
-| `c00` | 10 | 0.9728 [0.8379, 1.1294] | 399.8 → 368.8 | 92,939 → 91,978 | 0.995× | 0.9750 [0.7180, 1.3241] | 424.6 → 417.9 | 93,730 → 93,962 | 1.014× |
-| `c04` | 4 | **0.9024 [0.8465, 0.9619]** | 356.8 → 312.7 | 84,472 → 84,829 | 1.001× | 1.0590 [0.8111, 1.3827] | 327.1 → 331.1 | 84,644 → 84,595 | 1.014× |
-| `c04` | 10 | 1.0479 [0.9591, 1.1449] | 381.3 → 404.4 | 92,008 → 91,490 | 0.998× | 0.9108 [0.6860, 1.2093] | 396.7 → 370.3 | 92,259 → 91,493 | 0.996× |
-| `wikidata-x4` | 4 | 1.0257 [0.0940, 11.1910] | 707.8 → 635.3 | 209,918 → 209,289 | 1.000× | 1.1870 [0.8863, 1.5896] | 556.4 → 636.2 | 209,516 → 210,132 | 0.995× |
-| `wikidata-x4` | 10 | 1.0575 [0.5812, 1.9241] | 656.2 → 664.6 | 216,497 → 216,024 | 1.000× | 0.9887 [0.4536, 2.1552] | 600.8 → 569.2 | 217,052 → 216,684 | 0.997× |
-
-**Control — reusable output:**
-
-| Corpus | W | D ratio [95% CI] | D wall (ms) | D flt | D rss | J ratio [95% CI] | J wall (ms) | J flt | J rss |
-|---|---:|---|---:|---:|---:|---|---:|---:|---:|
-| `wikidata` | 4 | 0.8709 [0.6788, 1.1175] | 129.7 → 109.7 | 2,572 → 3,249 | 1.001× | 0.9869 [0.6184, 1.5751] | 135.9 → 134.2 | 2,989 → 3,558 | 1.019× |
-| `wikidata` | 10 | 0.9811 [0.9042, 1.0644] | 131.3 → 125.8 | 7,703 → 6,786 | 0.996× | **1.2098 [1.0797, 1.3557]** | 135.9 → 162.9 | 8,516 → 7,430 | 1.007× |
-| `c00` | 4 | 0.9452 [0.8615, 1.0371] | 287.5 → 266.2 | 5,548 → 4,834 | 1.026× | 0.9055 [0.8141, 1.0073] | 317.2 → 292.0 | 5,153 → 4,778 | 0.990× |
-| `c00` | 10 | 1.0491 [0.9615, 1.1447] | 318.0 → 332.7 | 15,386 → 11,864 | 0.999× | 1.0203 [0.9136, 1.1395] | 328.4 → 325.3 | 12,804 → 14,966 | 1.008× |
-| `c04` | 4 | 0.9471 [0.8330, 1.0769] | 284.0 → 273.4 | 2,430 → 2,636 | 0.995× | 0.8924 [0.7042, 1.1310] | 279.6 → 246.3 | 2,666 → 2,706 | 0.986× |
-| `c04` | 10 | 0.9796 [0.8772, 1.0940] | 314.5 → 319.3 | 9,464 → 7,762 | 1.009× | 0.9441 [0.6265, 1.4229] | 305.0 → 283.3 | 10,034 → 9,620 | 0.996× |
-| `wikidata-x4` | 4 | 0.9545 [0.4976, 1.8309] | 461.5 → 480.8 | 5,225 → 4,652 | 0.998× | 1.0169 [0.0976, 10.5977] | 447.1 → 471.2 | 4,181 → 4,532 | 1.001× |
-| `wikidata-x4` | 10 | 0.9430 [0.4662, 1.9072] | 496.5 → 513.8 | 11,916 → 10,967 | 1.000× | 0.9644 [0.4045, 2.2994] | 441.2 → 450.3 | 11,373 → 11,212 | 0.999× |
-
-Note: `m3m1m2_j_wiki.tsv` (`4×2`) replaced an earlier incomplete `m3m1m2_j.tsv` run that timed out before writing to disk.
-
-### Guards, Worker Widths & Memory Limits (`guards_d.tsv`, `4×2`, D layout)
-
-- **Worker sweep (`wikidata`, D):**
-  - `1W`: fresh `0.9902 [0.8901, 1.1014]`, reuse `0.9618 [0.8875, 1.0423]` (`fb 0/0`).
-  - `2W`: fresh `0.8956 [0.6782, 1.1827]`, reuse `0.9515 [0.8107, 1.1167]` (`fb 0/0`).
-  - `20W`: fresh `1.0419 [0.9002, 1.2060]`, reuse `1.0045 [0.7764, 1.2997]` (`fb 0/0`, flt `59,542 → 58,998` fresh / `8,178 → 7,699` reuse).
-- **Synthetic & edge guards (`fb 0/0` everywhere except `empty` `8/8` matching base):**
-  - `runs` (4W/10W): fresh `0.9406` / `0.9088`, reuse `0.7745` / `1.3273 [0.9017, 1.9536]` (`12,288 KB` flat).
-  - `onebyte` (4W/10W): fresh `1.0031` / `0.9912`, reuse `1.0090` / `1.1281` (`12,288 KB` flat).
-  - `pattern-gen`: 4W fresh `0.8373` (flt `1,037 → 581`), reuse `0.8758`; 10W fresh `1.1493 [0.9159, 1.4421]` (`guards_d.tsv`, rss `32,300 → 34,464 KB`) and **`0.9587 [0.8389, 1.0957]`** on `6×2` recheck (`pattern_gen_10w_recheck.tsv`, wall `13.24 → 12.30 ms`, flt `942 → 1,134`, rss `27,860 → 35,008 KB` — note `ab.py` reports `max(maxrss)` and `base_d` in `baseline-0543.tsv` reached `38,040 KB`, reflecting epoch-2 racing variance across 10 threads).
-  - `all256` (4W/10W): fresh `0.9314` / `0.9126` (flt `641 → 434`), reuse `0.7093` / `0.8553`.
-  - `small-54k` (1/4/10W), `tiny-1k` (1/4W), `multi` (4W), `empty` (1/4W): exact hash match; `12,288 KB` flat.
-- **Memory limit & public API (verified prior to report cleanup):** `ulimit -v 131072` passed on `small-54k`, `runs`, and `all256` (`fb=0`, exact hash); `decode_parallel` (4W) passed on `wikidata`, `c04`, `small-54k`, `runs`, `pattern-gen`, and `all256` (`fb=0`, exact hash).
+Key counter findings:
+- **`L` isolated on stock (`stock_L_d` vs `stock_d`):** `−2,229,662 Ir` (`__memcpy −3,326,345 Ir`).
+- **`L` isolated on candidate (`cand_L_d` vs `cand_d`):** `−724,922 Ir` (`__memcpy −1,557,331 Ir`).
+- **`Q` (`cand_LQ_d` vs `cand_L_d`):** `−5,897,026 Ir` (`__memcpy −9,758,023 Ir`, `D1mw 1,336,501 → 262,551`).
+- **Full-page `spell_forward_frames_crc` (`cand_LQP1a_d` vs `cand_LQ_d`):** `−10,974,828 Ir` (`spell_forward_frames_crc` `5.44M → 2.77M`, `spell_program_page` `10.24M → 5.50M`, `spell_inline_long_avx2` `379.46M → 376.69M`). Trade-off: `clmul_update` `D1mr` rose `+394,227` (`2.00M → 2.40M`) because a full 2 KiB frame can overshoot the 16 KiB `CRC_TILE` before folding.
+- **Unavoidable `dst` cold write-allocate transfer:** `DLmw` is flat (`+0.16%`) because `BackDirect` (`829,369`) moved 1-to-1 into `spell_inline_long_avx2` (`+838,594`). `evacuate_to_edges_u16_with::<512>`, `spell_evac_u16_crc`, and `spell_direct_crc` dropped to `0`.
 
 ---
 
-## Exact Cachegrind Counter Proof (`cachegrind-summary.txt`)
+## Ablation Tables (v2 Corrected Harness)
 
-`wikidata.bz2`, `1W fresh`, 1 call, 0 warmup, `--cache-sim=yes`. (Note: the outside-clock `mibz2::decode` parity call inside `c4_fresh_probe.rs` runs identically in both `base` and `cand`, producing the unchanged `run_out_u16_const_bits::Back` and `evacuate_to_edges_u16_with::<256>` counts.)
+### Shared leaf `L` on stock (`stock_L / stock`, `10` rounds)
 
-| Counter | Base (`v0.5.43`) | Cand (`m3m1m2`) | Delta | % |
-|---|---:|---:|---:|---:|
-| `Ir` | 5,680,959,890 | 5,678,037,099 | -2,922,791 | -0.051% |
-| `I1mr` | 583,536 | 581,746 | -1,790 | -0.307% |
-| `ILmr` | 7,454 | 7,463 | +9 | +0.121% |
-| `D1mr` | 83,158,811 | 82,681,924 | -476,887 | -0.573% |
-| `DLmr` | 7,090,587 | 7,090,412 | -175 | -0.002% |
-| `D1mw` | 31,216,015 | 30,769,295 | -446,720 | -1.431% |
-| `DLmw` | 6,759,225 | 6,766,088 | +6,863 | +0.102% |
+| Corpus | W | D `fresh` | D `reuse` | J `fresh` | J `reuse` |
+|---|---:|---|---|---|---|
+| `wikidata` | 4 | 0.9965 [0.8867, 1.1200] | 1.0423 [0.9637, 1.1274] | 0.9549 [0.8783, 1.0381] | 0.9864 [0.9306, 1.0456] |
+| `wikidata` | 10 | 0.9784 [0.8693, 1.1013] | 0.9871 [0.9457, 1.0303] | 0.9248 [0.8475, 1.0092] | 0.9740 [0.9078, 1.0450] |
+| `c04` | 4 | 0.9674 [0.9091, 1.0295] | **0.9320 [0.8854, 0.9810]** | 1.0184 [0.9619, 1.0782] | 0.9666 [0.8801, 1.0615] |
+| `c04` | 10 | 0.9996 [0.9192, 1.0871] | 0.9792 [0.9221, 1.0398] | 1.0221 [0.9594, 1.0888] | 1.0330 [0.9490, 1.1244] |
 
-Key per-function deltas (genuine eliminations vs transferred `dst` faults vs diagnosed regression):
+### Shared leaf `L` on candidate (`cand_L / cand`, D `10` rounds / J `8` rounds)
 
-- **Genuine eliminations:**
-  - `run_out_u16_const_bits::<17|18, 12, BackDirect>` (`243.0M Ir`, `1,105,519 D1mw`, `827,223 DLmw`) → **`0`**. Replaced by `ForwardFrames` (`227.2M Ir`, **`97,043 D1mw` [-91.2%]**, **`7 DLmw` [-99.999%]**). Net `run_out_u16_const_bits`: **`-15,842,774 Ir`**, **`-1,008,486 D1mw`**, **`-827,220 DLmw`**.
-  - `evacuate_to_edges_u16_with::<512>`: `679,053 Ir` → **`0`**.
-  - `spell_evac_u16_crc`: `611,672 Ir` → **`0`**.
-  - `spell_direct_crc`: `3,284,351 Ir` → **`0`** (replaced by `spell_forward_frames_crc` `5,438,948 Ir` + `spell_program_page` delta `+3,558,222 Ir`).
-  - `__memset_avx2_unaligned_erms` (M3): `Ir -1,111,526`, `D1mw -17,237`, **`DLmw 64,361 → 46,935 (-17,426, -27.1%)`**.
-  - `run_out_u16_v2_fast`: `Ir -79,398`, `D1mw -2,331`, `DLmw 2,144 → 0`.
-  - Earlier single-run Cachegrind `ru_maxrss`: `264,196 → 262,516 KB` (`-1.68 MB`).
-- **Honest 1-to-1 transfer (not eliminated):**
-  - `spell_inline_long_avx2` `DLmw`: `2,437,759 → 3,277,198` (`+839,439`). Cold `dst` write-allocate misses moved from `BackDirect` (`827,223`) and `v2_fast` (`2,144`) into `spelling`; total `DLmw` is flat (`+0.102%`).
-- **Diagnosed follow-up regression:**
-  - `__memcpy_avx_unaligned_erms`: `Ir +6,029,262`, `D1mw +554,973`, `DLmw +9,124` (from `spell_program_page` calling `copy_from_slice` on `ChunkHit::Long` and within `cnt * INLINE` of block end, instead of `copy_long_slice`).
+| Corpus | W | D `fresh` | D `reuse` | J `fresh` | J `reuse` |
+|---|---:|---|---|---|---|
+| `wikidata` | 4 | 1.0207 [0.9636, 1.0812] | 0.9809 [0.9236, 1.0419] | 0.9889 [0.9124, 1.0718] | 1.0287 [0.9464, 1.1183] |
+| `wikidata` | 10 | 0.9739 [0.9288, 1.0211] | 1.0349 [1.0044, 1.0663] | 0.9361 [0.8723, 1.0046] | 1.0435 [0.9514, 1.1445] |
+| `c04` | 4 | 1.0101 [0.9506, 1.0733] | 0.9538 [0.9090, 1.0008] | 0.9233 [0.8382, 1.0169] | 1.0090 [0.9529, 1.0684] |
+| `c04` | 10 | 1.0172 [0.9720, 1.0646] | 1.0136 [0.9443, 1.0879] | 0.9601 [0.9117, 1.0110] | 0.9798 [0.9301, 1.0322] |
+
+### Phase-2 Pending-Capture Diagnostic (`pending-diag-cand_LQ.tsv`, preserved negative finding)
+
+| Corpus | W | Mode | `pre_hit` | `gap=1` hit/miss | `gap>=4` hit/miss | `capture_from_forward` copy |
+|---|---:|---|---:|---:|---:|---:|
+| `wikidata` | 4 | fresh | 177/232 (76.3%) | 3/4 | 6/16 | 12.20 MB (36 blocks) |
+| `wikidata` | 10 | fresh | 44/232 (19.0%) | 0/2 | 7/168 | **59.73 MB (178 blocks)** |
+| `wikidata` | 10 | reuse | 40/232 (17.2%) | 0/0 | 11/166 | **60.35 MB (180 blocks)** |
+| `c00` | 4 | fresh | 214/340 (62.9%) | 22/13 | 4/56 | 49.98 MB (95 blocks) |
+| `c00` | 10 | fresh | 58/340 (17.1%) | 0/4 | 16/242 | **137.77 MB (264 blocks)** |
+| `c00` | 10 | reuse | 39/340 (11.5%) | 1/8 | 11/267 | **150.79 MB (288 blocks)** |
+| `c04` | 4 | fresh | 271/373 (72.7%) | 18/25 | 3/14 | 32.88 MB (66 blocks) |
+| `c04` | 10 | fresh | 119/373 (31.9%) | 6/17 | 23/160 | **107.80 MB (214 blocks)** |
+| `c04` | 10 | reuse | 84/373 (22.5%) | 3/16 | 30/209 | **128.34 MB (255 blocks)** |
+
+`pattern-gen`: `0` Open blocks (`fallback=0` on every corpus). Because `cand_LQ` copied 60–151 MB at 10W (with `wikidata 10W reuse J` `1.0404 [0.9942, 1.0887]`), `cand_LQ` was superseded by `P1a`.
+
+### `P1b` (`SPECULATIVE_GAP = 1`, preserved negative arm) vs `P1a` (`SPECULATIVE_GAP = 0`, `8` rounds)
+
+`P1b / P1a` (>1.000 means `P1a` wins):
+- D `fresh`: `wikidata 4W` `0.9734`, `10W` `1.0326`; `c00 4W` `0.9739`, `10W` **`1.0708 [1.0030, 1.1432]`**; `c04 4W` `1.0454 [0.9910, 1.1029]`, `10W` `1.0362 [0.9908, 1.0836]`.
+- J `fresh`: `wikidata 4W` `1.0104`, `10W` `0.9968`; `c00 4W` **`1.0943 [1.0238, 1.1696]`**, `10W` `0.9745`; `c04 4W` `0.9961`, `10W` `0.9985`.
+- J `reuse`: `c04 10W` **`1.0802 [1.0250, 1.1384]`**; D `reuse`: `c00 4W` **`0.9222 [0.8870, 0.9588]`** (only cell favoring `P1b`).
+
+`P1a` won overall across `fresh` and `10W`; `P1b` and `capture_from_forward` were removed from `src/`.
 
 ---
 
-## Reassessment & Next Concrete Steps
+## Final Screening Matrix: `cand_LQP1a / stock` (v2 Corrected Harness)
 
-1. **Fix `spell_program_page` / `spell_forward_frames_crc` long-word copies:** replace `copy_from_slice` with `copy_long_slice` (and avoid dropping out of `spell_codes_fast` on 1 KiB chunk boundaries when remaining `dst` headroom permits), eliminating the `+6.03M Ir` / `+555K D1mw` `__memcpy_avx_unaligned_erms` regression.
-2. **Gate `ForwardFrames` vs direct-to-`tape` chase on pending blocks:** measure whether skipping `queues_buf -> tape` copy when a block is clearly far behind `st.front` removes the 10W reuse/fresh double-copy overhead while preserving M2's `direct%` jump and `-518` to `-3,522` `minflt` reduction.
-3. **Investigate `pattern-gen` epoch-2 RSS variance:** check whether early `publish_plan` lets racing workers allocate `fallback_buf` or touch more `Slab` frames before epoch 2 triggers.
-4. **Run paired D/J qualification on i9:** only after steps 1–2, test `wikidata`, `wikidata-x4`, `c00`, and `c04` on the actual i9 host to replace the VM measurements above.
+### Primary — Fresh Whole Output (`1` call/child, `0` ref, `0` warmup)
+
+| Corpus | W | D ratio [95% CI] | D flt | D rssM / rssX | J ratio [95% CI] | J flt | J rssM / rssX |
+|---|---:|---|---:|---|---|---:|---|
+| `wikidata` | 1 | 0.9936 [0.9471, 1.0424] | 52,315 → 52,177 | 0.997× / 0.997× | 0.9547 [0.8804, 1.0354] | 52,317 → 52,178 | 0.997× / 0.997× |
+| `wikidata` | 2 | **0.9465 [0.9027, 0.9925]** | 53,283 → 53,182 | 0.998× / 1.000× | 0.9911 [0.8666, 1.1334] | 53,188 → 53,192 | 1.000× / 0.999× |
+| `wikidata` | 4 | 0.9595 [0.8593, 1.0714] | 55,190 → 55,090 | 0.999× / 1.000× | 1.0157 [0.9418, 1.0954] | 54,914 → 54,763 | 0.998× / 0.997× |
+| `wikidata` | 10 | 1.0198 [0.9590, 1.0845] | 60,630 → 60,395 | 0.996× / 0.995× | **0.9739 [0.9496, 0.9988]** | 60,748 → 60,530 | 0.997× / 0.996× |
+| `wikidata` | 20 | 1.0043 [0.8311, 1.2137] | 60,790 → 60,412 | 0.994× / 0.998× | 0.9924 [0.9420, 1.0454] | 60,650 → 60,454 | 0.996× / 1.000× |
+| `wikidata-x4` | 4 | 0.9902 [0.8516, 1.1514] | 209,812 → 209,614 | 0.999× / 0.998× | **0.9728 [0.9624, 0.9833]** | 209,822 → 209,400 | 0.998× / 0.998× |
+| `wikidata-x4` | 10 | 0.9805 [0.8808, 1.0915] | 216,512 → 215,988 | 0.998× / 0.997× | 1.0397 [0.8999, 1.2013] | 216,650 → 216,174 | 0.998× / 0.998× |
+| `c00` | 4 | **0.9222 [0.8871, 0.9588]** | 94,799 → 94,619 | 0.998× / 0.998× | 0.9737 [0.9331, 1.0160] | 94,722 → 94,584 | 0.998× / 0.997× |
+| `c00` | 10 | 1.0292 [0.9555, 1.1085] | 110,540 → 110,800 | 1.002× / 1.002× | 0.9982 [0.9339, 1.0670] | 110,740 → 110,446 | 0.998× / 0.996× |
+| `c04` | 4 | 0.9955 [0.9407, 1.0534] | 86,036 → 85,938 | 0.999× / 0.999× | 0.9598 [0.9053, 1.0176] | 86,015 → 85,782 | 0.998× / 1.002× |
+| `c04` | 10 | 1.0016 [0.9763, 1.0275] | 93,204 → 93,692 | 1.005× / 0.999× | **0.9328 [0.8748, 0.9946]** | 93,412 → 93,018 | 0.996× / 0.997× |
+
+### Explicit Control — Reusable Output (`3` inner, `1` warmup)
+
+| Corpus | W | D ratio [95% CI] | D flt | D rssM / rssX | J ratio [95% CI] | J flt | J rssM / rssX |
+|---|---:|---|---:|---|---|---:|---|
+| `wikidata` | 1 | **0.9345 [0.8919, 0.9792]** | 953 → 630 | 1.001× / 1.002× | **0.9273 [0.8765, 0.9810]** | 953 → 630 | 1.001× / 1.001× |
+| `wikidata` | 2 | **0.9255 [0.8753, 0.9785]** | 2,038 → 2,348 | 0.994× / 0.970× | 0.9582 [0.8923, 1.0290] | 1,991 → 1,634 | 0.997× / 1.000× |
+| `wikidata` | 4 | **0.9347 [0.8876, 0.9844]** | 2,750 → 3,046 | 1.013× / 0.997× | **0.8966 [0.8466, 0.9496]** | 3,208 → 3,258 | 0.990× / 0.998× |
+| `wikidata` | 10 | 1.0245 [0.9001, 1.1661] | 9,086 → 8,830 | 1.004× / 1.009× | 0.9758 [0.9255, 1.0289] | 9,291 → 8,710 | 0.999× / 0.994× |
+| `wikidata` | 20 | 0.9646 [0.8910, 1.0442] | 8,818 → 8,782 | 0.995× / 0.992× | 0.9677 [0.8515, 1.0999] | 8,648 → 8,742 | 1.010× / 1.006× |
+| `wikidata-x4` | 4 | 0.9558 [0.8852, 1.0319] | 3,700 → 3,387 | 1.002× / 1.001× | 0.9052 [0.8112, 1.0099] | 3,077 → 3,013 | 1.000× / 0.994× |
+| `wikidata-x4` | 10 | 0.9498 [0.8872, 1.0169] | 11,544 → 11,510 | 0.996× / 0.997× | **0.9418 [0.8993, 0.9863]** | 11,193 → 11,813 | 1.003× / 1.002× |
+| `c00` | 4 | 0.9511 [0.8790, 1.0292] | 8,591 → 8,602 | 1.000× / 0.991× | 0.9355 [0.8688, 1.0074] | 7,164 → 7,783 | 0.997× / 1.011× |
+| `c00` | 10 | 1.0155 [0.9671, 1.0663] | 22,258 → 19,734 | 0.995× / 0.988× | 0.9394 [0.8671, 1.0179] | 17,568 → 16,464 | 1.005× / 0.998× |
+| `c04` | 4 | 0.9116 [0.8280, 1.0036] | 2,965 → 2,387 | 0.995× / 1.003× | **0.8788 [0.8138, 0.9489]** | 3,152 → 3,532 | 1.003× / 1.001× |
+| `c04` | 10 | 0.9655 [0.9199, 1.0134] | 11,574 → 10,560 | 0.992× / 1.002× | 0.9475 [0.8907, 1.0080] | 11,948 → 11,092 | 0.994× / 0.988× |
+
+---
+
+## Guards, Public API, Memory Limits & Tests
+
+- **Diverse guards (`screen_v2_guards_d.tsv`, `6` rounds):** `runs`, `onebyte`, `pattern-gen`, `small-54k`, `tiny-1k`, `empty`, `multi`, `all256` — exact hash match on every run, `fb 0/0` (`empty` `6/6` matching stock). `pattern-gen 10W fresh`: `1.0314 [0.9480, 1.1221]`, **`rssM 0.972× / rssX 0.994×`** (`flt 4,790 → 4,632`). All small/expansion/alphabet guards: `rssM 1.000× / rssX 1.000×`.
+- **Public API (`screen_v2_public_d.tsv`, `decode_parallel`, 4W, `4` rounds):** `wikidata`, `c04`, `small-54k`, `runs`, `pattern-gen`, `all256` — exact hash match, `fb 0/0`.
+- **Memory limit (`screen_v2_ulimit.tsv`, `ulimit -v 131072`, `fresh`, 4W):** `small-54k` (`4,404 KB`), `runs` (`7,208 KB`), `all256` (`6,892 KB`) — all passed, `fb=0`, exact hash match.
+- **Zero new `unsafe` vs `v0.5.43` (`1da4e7955`):** `git diff 1da4e7955 -- src/ | grep -E "^\+.*unsafe"` is empty.
+- **Tests (pre-pruning full suite):** `cargo test --lib` (`414 passed, 0 failed, 7 ignored`), `cargo test --features pooled-division --lib -- placed` (`48 passed, 0 failed`), `cargo test --test decode` (`14 passed, 0 failed`), `cargo test --test in_place` (`7 passed, 0 failed`). Post-pruning checks (`open::`, `placed`, `pooled-division`, `decode`, `in_place`, `clippy --lib -- -D warnings`) re-run and passed.
 
 ## Files in This Directory
 
-- `PREDICTIONS.md` — pre-edit frozen decomposition, census table, pricing, and decision rules.
-- `c4_fresh_probe.rs`, `ab.py`, `build_corpora.py` — probe harness and corpus builder.
-- `baseline-0543.tsv`, `census-0543.tsv` — exact `v0.5.43` VM baseline and Phase-1 byte-lifecycle census.
-- `m3_d.tsv`, `m3_j.tsv`, `m3m1_d.tsv`, `m3m1_j.tsv` — ablation tables.
-- `m3m1m2_d.tsv`, `m3m1m2_j_wiki.tsv`, `m3m1m2_j_distinct.tsv`, `m3m1m2_d_x4.tsv`, `m3m1m2_j_x4.tsv` — full-stack D/J matrices.
-- `guards_d.tsv`, `pattern_gen_10w_recheck.tsv` — width sweep, expansion/small-file/alphabet guards, and RSS recheck.
-- `cachegrind-summary.txt` — corrected Cachegrind summary (`Ir`, `I1mr`, `ILmr`, `Dr`, `D1mr`, `DLmr`, `Dw`, `D1mw`, `DLmw`).
+- `PREDICTIONS.md` — frozen `v0.5.43` decomposition, census, pricing, and decision rules.
+- `c4_fresh_probe.rs`, `ab.py`, `build_corpora.py` — v2 corrected harness and corpus builder.
+- `baseline-0543.tsv`, `census-0543.tsv` — v1 baseline and Phase-1 census.
+- `m3_*.tsv`, `m3m1_*.tsv`, `m3m1m2_*.tsv`, `guards_d.tsv`, `pattern_gen_10w_recheck.tsv`, `cachegrind-summary.txt` — preserved v1 records from `b6a1e004`.
+- `cachegrind-v2-summary.txt` — clean single-fresh-call Cachegrind across `stock_d`, `stock_L_d`, `cand_d`, `cand_L_d`, `cand_LQ_d`, `cand_LQP1a_d`.
+- `ablate_stock_L_{d,j}.tsv`, `ablate_cand_L_{d,j}.tsv`, `ablate_cand_LQ_{d,j}.tsv` — Phase-1 v2 ablations.
+- `pending-diag-cand_LQ.tsv`, `ablate_cand_LQP1a_{d,j}.tsv`, `ablate_P1b_vs_P1a_{d,j}.tsv` — Phase-2 diagnostic & ablations (including preserved `P1b` negative arm).
+- `screen_v2_widths_{d,j}.tsv`, `screen_v2_x4_{d,j}.tsv`, `screen_v2_guards_d.tsv`, `screen_v2_public_d.tsv`, `screen_v2_ulimit.tsv` — final v2 screening & guard tables.

@@ -333,6 +333,11 @@ impl<'f> Shelf<'f> {
         self.frames.dead(&mut lent.used);
     }
 
+    /// Return a block's tape frames immediately after a same-core post-chase finish.
+    pub(crate) fn release_tape(&self, tape: &mut Vec<&'f mut Frame>) {
+        self.frames.dead(tape);
+    }
+
     /// Once the codes are in the first `n`
     pub(crate) fn taped(&self, lent: &mut Lent<'f>, tape: &mut Vec<&'f mut Frame>, n: usize) {
         lent.spare.extend(tape.drain(lent.warm.max(n)..));
@@ -516,7 +521,7 @@ impl<'f> Decoder<'f> {
             k,
             shelf,
             |_, _, _| None,
-            |_, _, _| {},
+            |_, _, _| PublishResult::Ahead,
             || None,
         ) {
             Some(PlanOutcome::Pending(plan)) => Some(plan),
@@ -535,7 +540,7 @@ impl<'f> Decoder<'f> {
         k: Kernels,
         shelf: &Shelf<'f>,
         claim_dst: impl FnMut(u64, u32, usize) -> Option<&'a mut [u8]>,
-        publish_plan: impl FnMut(u64, u32, usize),
+        publish_or_claim: impl FnMut(u64, u32, usize) -> PublishResult<'a>,
         take_carved: impl FnMut() -> Option<&'a mut [u8]>,
     ) -> Option<PlanOutcome> {
         let outcome = self.plan_block_with_claim(
@@ -547,7 +552,7 @@ impl<'f> Decoder<'f> {
             k,
             shelf,
             claim_dst,
-            publish_plan,
+            publish_or_claim,
             take_carved,
         );
         // whatever the block's route left it holding
@@ -576,8 +581,8 @@ impl<'f> Decoder<'f> {
         k: Kernels,
         shelf: &Shelf<'f>,
         mut claim_dst: impl FnMut(u64, u32, usize) -> Option<&'a mut [u8]>,
-        mut publish_plan: impl FnMut(u64, u32, usize),
-        mut take_carved: impl FnMut() -> Option<&'a mut [u8]>,
+        mut publish_or_claim: impl FnMut(u64, u32, usize) -> PublishResult<'a>,
+        take_carved: impl FnMut() -> Option<&'a mut [u8]>,
     ) -> Option<PlanOutcome> {
         let (mut b, mut end, by_lane) = self.read(data, bit, until, level, k, shelf)?;
         let _ = by_lane; // (unused where there is no rank front)
@@ -616,8 +621,8 @@ impl<'f> Decoder<'f> {
                                 k,
                                 shelf,
                                 |len| claim_dst(end, stored, len),
-                                |len| publish_plan(end, stored, len),
-                                || take_carved(),
+                                |len| publish_or_claim(end, stored, len),
+                                take_carved,
                             ) {
                                 crate::open::RanksPlan::Direct(crc) => {
                                     self.syms = b.syms;
@@ -883,6 +888,16 @@ enum PlanOutcome {
     DirectDone,
 }
 
+#[cfg_attr(
+    not(all(feature = "front-ranks", target_arch = "x86_64")),
+    allow(dead_code)
+)]
+pub(crate) enum PublishResult<'a> {
+    Claimed(&'a mut [u8]),
+    Ahead,
+    Cancelled,
+}
+
 enum Work<'a, 'f> {
     Plan(usize, Buffer<'f>),
     Finish(Buffer<'f>, &'a mut [u8], u32),
@@ -954,14 +969,20 @@ impl<'a, 'f> Pool<'a, 'f> {
     }
 
     /// Publish block `i`'s exact length before its chase so `st.front` advances immediately.
-    fn publish_plan(&self, i: usize, plan: Plan) {
+    /// Returns `Claimed(dst)` in the same lock if `st.carved[i]` is ready; otherwise `Ahead`.
+    fn publish_or_claim(&self, i: usize, plan: Plan) -> PublishResult<'a> {
         let mut st = self.state.lock().unwrap();
         if st.failed {
-            return;
+            return PublishResult::Cancelled;
         }
         debug_assert!(st.plans[i].is_none());
         st.plans[i] = Some(plan);
         self.drain_pending(&mut st);
+        if let Some(dst) = st.carved[i].take() {
+            PublishResult::Claimed(dst)
+        } else {
+            PublishResult::Ahead
+        }
     }
 
     /// Claim block `i`'s already-carved `dst` slice after `chase_forward_frames`.
@@ -1072,7 +1093,7 @@ impl<'a, 'f> Pool<'a, 'f> {
                             )
                         },
                         |end, crc, len| {
-                            self.publish_plan(
+                            self.publish_or_claim(
                                 i,
                                 Plan {
                                     end,
@@ -1080,7 +1101,7 @@ impl<'a, 'f> Pool<'a, 'f> {
                                     len,
                                     crc,
                                 },
-                            );
+                            )
                         },
                         || self.take_carved(i),
                     )? {

@@ -1,0 +1,74 @@
+Clean single-fresh-call Cachegrind: wikidata.bz2 1W fresh (0 ref, 0 warmup, --cache-sim=yes)
+binary                    Ir          dIr        D1mr        D1mw       DLmr       DLmw
+stock_d        2,526,819,495           +0  40,940,490  13,055,449  3,627,894  3,387,352
+stock_L_d      2,524,589,833   -2,229,662  40,941,978  13,056,000  3,627,898  3,387,418
+cand_d         2,524,028,058   -2,791,437  40,564,231  12,867,218  3,627,931  3,392,544
+cand_L_d       2,523,303,136   -3,516,359  40,567,359  12,865,833  3,627,943  3,392,707
+cand_LQ_d      2,517,406,110   -9,413,385  40,573,239  12,854,442  3,627,909  3,392,704
+cand_LQP1a_d   2,506,431,282  -20,388,213  40,981,295  12,893,873  3,627,930  3,392,704
+
+GROUP BREAKDOWN (Ir / D1mr / D1mw / DLmw):
+  run_out_u16_const_bits
+    stock_d      : Ir= 244,706,201  D1mr=23,779,099  D1mw= 1,116,408  DLmw=  827,246
+    stock_L_d    : Ir= 244,706,201  D1mr=23,779,097  D1mw= 1,116,408  DLmw=  827,246
+    cand_d       : Ir= 228,863,427  D1mr=23,761,349  D1mw=   106,599  DLmw=       28
+    cand_L_d     : Ir= 228,863,427  D1mr=23,767,866  D1mw=   106,267  DLmw=       28
+    cand_LQ_d    : Ir= 232,561,104  D1mr=23,756,848  D1mw= 1,166,403  DLmw=    3,529
+    cand_LQP1a_d : Ir= 232,561,104  D1mr=23,751,748  D1mw= 1,181,989  DLmw=    3,529
+  BackDirect
+    stock_d      : Ir= 243,644,994  D1mr=23,640,521  D1mw= 1,109,882  DLmw=  829,369
+    stock_L_d    : Ir= 243,644,994  D1mr=23,640,519  D1mw= 1,109,881  DLmw=  829,369
+  ForwardFrames
+    cand_d       : Ir= 227,722,822  D1mr=23,622,676  D1mw=    97,714  DLmw=        7
+    cand_L_d     : Ir= 227,722,822  D1mr=23,629,198  D1mw=    97,381  DLmw=        7
+    cand_LQ_d    : Ir= 231,490,326  D1mr=23,618,373  D1mw= 1,159,633  DLmw=    3,508
+    cand_LQP1a_d : Ir= 231,490,326  D1mr=23,613,436  D1mw= 1,175,366  DLmw=    3,508
+  evacuate_to_edges_u16_with
+    stock_d      : Ir=     679,053  D1mr=    10,904  D1mw=       232  DLmw=        0
+    stock_L_d    : Ir=     679,053  D1mr=    10,904  D1mw=       232  DLmw=        0
+  spell_evac_u16_crc
+    stock_d      : Ir=     611,672  D1mr=     4,167  D1mw=       777  DLmw=        0
+    stock_L_d    : Ir=     611,672  D1mr=     4,168  D1mw=       777  DLmw=        0
+  spell_direct_crc
+    stock_d      : Ir=   3,284,351  D1mr=    75,768  D1mw=        28  DLmw=       16
+    stock_L_d    : Ir=   3,284,351  D1mr=    75,768  D1mw=        28  DLmw=       16
+  spell_forward_frames_crc
+    cand_d       : Ir=   5,438,948  D1mr=   104,184  D1mw=     1,374  DLmw=        0
+    cand_L_d     : Ir=   5,438,948  D1mr=   104,184  D1mw=     1,374  DLmw=        0
+    cand_LQ_d    : Ir=   5,438,948  D1mr=   104,184  D1mw=     1,374  DLmw=        0
+    cand_LQP1a_d : Ir=   2,774,792  D1mr=   115,569  D1mw=     1,905  DLmw=        0
+  spell_program_page
+    stock_d      : Ir=   5,851,832  D1mr=    11,589  D1mw=     2,229  DLmw=        1
+    stock_L_d    : Ir=   6,946,371  D1mr=    29,609  D1mw=    23,272  DLmw=    3,803
+    cand_d       : Ir=   9,410,054  D1mr=     5,553  D1mw=     1,828  DLmw=        0
+    cand_L_d     : Ir=  10,242,248  D1mr=    13,450  D1mw=    11,928  DLmw=   10,102
+    cand_LQ_d    : Ir=  10,242,248  D1mr=    13,450  D1mw=    11,928  DLmw=   10,102
+    cand_LQP1a_d : Ir=   5,502,768  D1mr=    16,945  D1mw=    18,271  DLmw=   10,941
+  spell_inline_long_avx2
+    stock_d      : Ir= 375,972,614  D1mr= 3,994,121  D1mw= 3,256,516  DLmw=2,426,880
+    stock_L_d    : Ir= 375,972,614  D1mr= 3,994,121  D1mw= 3,257,018  DLmw=2,426,880
+    cand_d       : Ir= 379,462,581  D1mr= 3,985,132  D1mw= 3,268,790  DLmw=3,266,319
+    cand_L_d     : Ir= 379,462,581  D1mr= 3,985,135  D1mw= 3,268,695  DLmw=3,266,313
+    cand_LQ_d    : Ir= 379,462,581  D1mr= 3,985,135  D1mw= 3,268,695  DLmw=3,266,313
+    cand_LQP1a_d : Ir= 376,687,407  D1mr= 3,994,872  D1mw= 3,273,314  DLmw=3,265,474
+  clmul_update
+    stock_d      : Ir= 103,183,704  D1mr= 2,130,723  D1mw=         1  DLmw=        0
+    stock_L_d    : Ir= 103,183,704  D1mr= 2,130,563  D1mw=         1  DLmw=        0
+    cand_d       : Ir= 103,276,820  D1mr= 2,002,656  D1mw=         0  DLmw=        0
+    cand_L_d     : Ir= 103,276,820  D1mr= 2,002,526  D1mw=         0  DLmw=        0
+    cand_LQ_d    : Ir= 103,276,820  D1mr= 2,002,497  D1mw=         0  DLmw=        0
+    cand_LQP1a_d : Ir= 103,054,072  D1mr= 2,396,724  D1mw=       129  DLmw=        0
+  __memcpy_avx_unaligned_erms
+    stock_d      : Ir= 351,209,153  D1mr= 3,788,599  D1mw=   541,698  DLmw=   17,219
+    stock_L_d    : Ir= 347,882,808  D1mr= 3,770,930  D1mw=   520,406  DLmw=   13,480
+    cand_d       : Ir= 357,144,149  D1mr= 3,497,790  D1mw= 1,347,007  DLmw=   25,050
+    cand_L_d     : Ir= 355,586,818  D1mr= 3,489,953  D1mw= 1,336,501  DLmw=   15,114
+    cand_LQ_d    : Ir= 345,828,795  D1mr= 3,489,951  D1mw=   262,551  DLmw=   11,613
+    cand_LQP1a_d : Ir= 345,828,794  D1mr= 3,490,276  D1mw=   263,089  DLmw=   11,612
+  __memset_avx2_unaligned_erms
+    stock_d      : Ir=   4,502,128  D1mr=     1,236  D1mw=   108,304  DLmw=   36,724
+    stock_L_d    : Ir=   4,502,143  D1mr=     1,394  D1mw=   108,398  DLmw=   36,724
+    cand_d       : Ir=   3,618,141  D1mr=     1,170  D1mw=    94,431  DLmw=   22,902
+    cand_L_d     : Ir=   3,618,445  D1mr=     1,348  D1mw=    94,386  DLmw=   22,903
+    cand_LQ_d    : Ir=   3,618,477  D1mr=     1,348  D1mw=    94,418  DLmw=   22,903
+    cand_LQP1a_d : Ir=   3,618,477  D1mr=     1,347  D1mw=    94,060  DLmw=   22,902

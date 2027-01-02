@@ -4133,7 +4133,7 @@ impl<const FORCED: bool> OpenCellsOf<FORCED> {
         k: Kernels,
         shelf: &crate::placed::contiguous::Shelf<'f>,
         mut claim_dst: impl FnMut(usize) -> Option<&'a mut [u8]>,
-        mut publish_plan: impl FnMut(usize),
+        mut publish_or_claim: impl FnMut(usize) -> crate::placed::contiguous::PublishResult<'a>,
         mut take_carved: impl FnMut() -> Option<&'a mut [u8]>,
     ) -> RanksPlan {
         shelf.build(&mut self.open.edges);
@@ -4171,65 +4171,75 @@ impl<const FORCED: bool> OpenCellsOf<FORCED> {
             return RanksPlan::Refused;
         };
         if out_tail_tour::Arena::can_forward_frames(m, queues_buf.len()) {
-            publish_plan(end);
-            let Some(setup) = self.open.tour.chase_forward_frames(
-                &mut self.open.edges[..m],
-                root,
-                bits,
-                &mut queues_buf[..],
-            ) else {
-                shelf.queues_done(queues_buf);
-                return RanksPlan::DirectFailed;
-            };
-            if let Some(dst) = take_carved() {
-                shelf.release_direct(lent);
-                let crc = self.open.tour.spell_forward_frames_crc(
-                    &setup,
-                    &queues_buf[..],
-                    &self.open.inline16,
-                    &self.open.lens,
-                    &self.open.spelling,
-                    dst,
-                    k,
-                );
-                shelf.queues_done(queues_buf);
-                let Some(crc) = crc else {
-                    return RanksPlan::DirectFailed;
-                };
-                Program::record_accepted();
-                kernel_hit!(ProgramCaptured);
-                return RanksPlan::Direct(crc);
-            }
-            let num_pages = setup.1;
-            let captured = if shelf.wired(lent, tape, num_pages) {
-                let c = plan.capture_from_forward(
-                    &setup,
-                    &queues_buf[..],
-                    &mut self.open,
-                    end,
-                    Some(&mut tape[..]),
-                    scratch,
-                );
-                shelf.taped(lent, tape, plan.framed());
-                c
-            } else {
-                plan.capture_from_forward(
-                    &setup,
-                    &queues_buf[..],
-                    &mut self.open,
-                    end,
-                    None,
-                    scratch,
-                )
-            };
-            shelf.queues_done(queues_buf);
-            return match captured {
-                Some(len) => {
+            match publish_or_claim(end) {
+                crate::placed::contiguous::PublishResult::Claimed(dst) => {
+                    let Some(setup) = self.open.tour.chase_forward_frames(
+                        &mut self.open.edges[..m],
+                        root,
+                        bits,
+                        &mut queues_buf[..],
+                    ) else {
+                        shelf.queues_done(queues_buf);
+                        return RanksPlan::DirectFailed;
+                    };
+                    shelf.release_direct(lent);
+                    let crc = self.open.tour.spell_forward_frames_crc(
+                        &setup,
+                        &queues_buf[..],
+                        &self.open.inline16,
+                        &self.open.lens,
+                        &self.open.spelling,
+                        dst,
+                        k,
+                    );
+                    shelf.queues_done(queues_buf);
+                    let Some(crc) = crc else {
+                        return RanksPlan::DirectFailed;
+                    };
+                    Program::record_accepted();
                     kernel_hit!(ProgramCaptured);
-                    RanksPlan::Pending(len)
+                    return RanksPlan::Direct(crc);
                 }
-                None => RanksPlan::DirectFailed,
-            };
+                crate::placed::contiguous::PublishResult::Ahead => {
+                    // Ahead of the frontier: release `queues_buf` immediately and chase directly
+                    // into `tape` (zero `queues_buf -> tape` memcpy), still checking `take_carved()`
+                    // after chase so we finish on the same core whenever the frontier caught up.
+                    shelf.queues_done(queues_buf);
+                    let captured = if shelf.wired(lent, tape, Program::pages(m)) {
+                        let c = plan.tape_in(&mut self.open, m, root, bits, end, &mut tape[..]);
+                        shelf.taped(lent, tape, plan.framed());
+                        c
+                    } else {
+                        plan.tape_back(&mut self.open, n, m, root, bits, end, scratch)
+                    };
+                    let Some(len) = captured else {
+                        shelf.release_tape(tape);
+                        return RanksPlan::DirectFailed;
+                    };
+                    if let Some(dst) = take_carved() {
+                        let crc = if plan.framed() != 0 {
+                            let c = plan.finish_in(&tape[..], dst, k);
+                            shelf.release_tape(tape);
+                            c
+                        } else {
+                            plan.finish(scratch, dst, k)
+                        };
+                        plan.reset();
+                        let Some(crc) = crc else {
+                            return RanksPlan::DirectFailed;
+                        };
+                        Program::record_direct_after_tape();
+                        kernel_hit!(ProgramCaptured);
+                        return RanksPlan::Direct(crc);
+                    }
+                    kernel_hit!(ProgramCaptured);
+                    return RanksPlan::Pending(len);
+                }
+                crate::placed::contiguous::PublishResult::Cancelled => {
+                    shelf.queues_done(queues_buf);
+                    return RanksPlan::DirectFailed;
+                }
+            }
         }
         shelf.queues_done(queues_buf);
         if out_tail_tour::Arena::can_direct_into(m, end) {

@@ -113,7 +113,7 @@ impl Tape for &mut [&mut [u8; 2 * FRAME_CODES]] {
 /// The tour's only retained state: the page list
 #[derive(Default)]
 pub(super) struct Arena {
-    pub(super) next_page: Vec<u16>,
+    next_page: Vec<u16>,
 }
 
 #[inline(always)]
@@ -121,7 +121,8 @@ fn page_start(n: usize, page_id: u16, page_bytes: usize) -> usize {
     n - (usize::from(page_id) + 1) * page_bytes
 }
 
-#[inline(always)]
+#[cold]
+#[inline(never)]
 fn write_u16_slice_le(dst: &mut [u8], src: &[u16]) {
     debug_assert_eq!(dst.len(), src.len() * 2);
     for (chunk, &val) in dst.chunks_exact_mut(2).zip(src.iter()) {
@@ -930,8 +931,9 @@ pub(super) fn spell_program_page(
                 ChunkHit::Done(new_d) => return Some(new_d),
                 ChunkHit::Long { wi: lwi, w, d: ld } => {
                     let bytes = long_word(&slots[w], long);
-                    dst.get_mut(ld..ld + bytes.len())?.copy_from_slice(bytes);
-                    d = ld + bytes.len();
+                    let end = ld.checked_add(bytes.len())?;
+                    copy_long_slice(dst.get_mut(ld..end)?, bytes);
+                    d = end;
                     wi = lwi + 1;
                     if d + (cnt - wi) * INLINE > dst_len {
                         break;
@@ -943,13 +945,22 @@ pub(super) fn spell_program_page(
     for pair in page[wi * 2..].chunks_exact(2) {
         let w = usize::from(u16::from_le_bytes([pair[0], pair[1]]));
         let len = widths[w];
-        let bytes = if len == LONG {
-            long_word(&slots[w], long)
+        if len == LONG {
+            let bytes = long_word(&slots[w], long);
+            let end = d.checked_add(bytes.len())?;
+            copy_long_slice(dst.get_mut(d..end)?, bytes);
+            d = end;
         } else {
-            &slots[w][..usize::from(len)]
-        };
-        dst.get_mut(d..d + bytes.len())?.copy_from_slice(bytes);
-        d += bytes.len();
+            let n = usize::from(len);
+            if dst_len.saturating_sub(d) >= INLINE {
+                dst[d..d + INLINE].copy_from_slice(&slots[w]);
+                d += n;
+            } else {
+                let end = d.checked_add(n)?;
+                dst.get_mut(d..end)?.copy_from_slice(&slots[w][..n]);
+                d = end;
+            }
+        }
     }
     Some(d)
 }
@@ -1510,6 +1521,16 @@ impl Arena {
                 };
                 let base = usize::from(p) * FRAME_BYTES;
                 let page = scratch.get(base..base + cnt * 2)?;
+                #[cfg(feature = "spell-inline-long")]
+                if end.saturating_sub(d) >= cnt * INLINE {
+                    d += spell_program_page(page, dst.get_mut(d..)?, slots, widths, long, k.avx2)?;
+                    if d - at >= CRC_TILE {
+                        sum = crate::crc::update_with(sum, &dst[at..d], k);
+                        at = d;
+                    }
+                    p = self.next_page[usize::from(p)];
+                    continue;
+                }
                 for raw in page.chunks(U16_PAGE_BYTES) {
                     #[cfg(feature = "spell-inline-long")]
                     {
