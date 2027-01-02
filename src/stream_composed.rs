@@ -2204,4 +2204,308 @@ mod tests {
         drop(tx);
         let _ = h.join();
     }
+
+    fn flip_block_crc_bit(z: &[u8], block_index: usize) -> Vec<u8> {
+        let total_bits = z.len() * 8;
+        let get_bit = |i: usize| -> u64 { ((z[i >> 3] >> (7 - (i & 7))) & 1) as u64 };
+        let (mut seen, mut pos, mut acc, mut crc_bit) = (0usize, 0usize, 0u64, None);
+        while pos < total_bits {
+            acc = ((acc << 1) | get_bit(pos)) & 0xFFFF_FFFF_FFFF;
+            pos += 1;
+            if pos >= 48 && acc == BLOCK_MAGIC {
+                if seen == block_index {
+                    crc_bit = Some(pos + 31);
+                    break;
+                }
+                seen += 1;
+            }
+        }
+        let b = crc_bit.expect("block magic not found");
+        let mut out = z.to_vec();
+        out[b >> 3] ^= 1 << (7 - (b & 7));
+        out
+    }
+
+    fn gen_varied_runs(seed: u64, len: usize) -> Vec<u8> {
+        let mut x = seed;
+        let mut out = Vec::with_capacity(len);
+        while out.len() < len {
+            x ^= x << 13;
+            x ^= x >> 7;
+            x ^= x << 17;
+            let run = 1 + (x as usize % 4096);
+            x ^= x << 13;
+            x ^= x >> 7;
+            x ^= x << 17;
+            let b = x as u8;
+            out.resize((out.len() + run).min(len), b);
+        }
+        out
+    }
+
+    fn gen_mixed_intrablock(dense: bool) -> Vec<u8> {
+        let sample = b"fn sample(x: usize) -> usize { x.wrapping_mul(2654435761) }\n";
+        let mut out = Vec::new();
+        if dense {
+            for i in 0..24 {
+                out.resize(out.len() + (32 << 10), 0);
+                for j in 0..1500 {
+                    out.push(sample[(i * 13 + j) % sample.len()]);
+                }
+            }
+        } else {
+            for i in 0..8 {
+                out.resize(out.len() + (128 << 10), b'A' + (i % 3) as u8);
+                for _ in 0..4 {
+                    out.extend_from_slice(sample);
+                }
+            }
+        }
+        out
+    }
+
+    #[test]
+    fn deferred_blocks_exact_across_workers_and_delivery_modes() {
+        let onebyte_raw = vec![b'Z'; 1 << 20];
+        let onebyte = compress(&onebyte_raw, "-9");
+        let onebyte_multi = onebyte.repeat(4);
+        let onebyte_multi_raw = onebyte_raw.repeat(4);
+
+        let runs_raw = gen_varied_runs(0x5EED_CAFE_1234, 1 << 20);
+        let runs = compress(&runs_raw, "-9");
+
+        let text_raw = b"ordinary line of text for mixed composition check\n".repeat(4_000);
+        let text = compress(&text_raw, "-1");
+        let tiny_raw = b"abcde".repeat(120);
+        let tiny = compress(&tiny_raw, "-9");
+
+        let mut mixed_raw = Vec::new();
+        let mut mixed = Vec::new();
+        for _ in 0..2 {
+            mixed_raw.extend_from_slice(&text_raw);
+            mixed.extend_from_slice(&text);
+            mixed_raw.extend_from_slice(&runs_raw);
+            mixed.extend_from_slice(&runs);
+            mixed_raw.extend_from_slice(&tiny_raw);
+            mixed.extend_from_slice(&tiny);
+            mixed_raw.extend_from_slice(&onebyte_raw);
+            mixed.extend_from_slice(&onebyte);
+        }
+
+        let intra_dense_raw = gen_mixed_intrablock(true);
+        let intra_dense = compress(&intra_dense_raw, "-9");
+        let intra_sparse_raw = gen_mixed_intrablock(false);
+        let intra_sparse = compress(&intra_sparse_raw, "-9");
+
+        let cases: Vec<(&str, &[u8], &[u8])> = vec![
+            ("onebyte_single", &onebyte, &onebyte_raw),
+            ("onebyte_multi", &onebyte_multi, &onebyte_multi_raw),
+            ("runs4k", &runs, &runs_raw),
+            ("mixed_inter", &mixed, &mixed_raw),
+            ("mixed_intra_dense", &intra_dense, &intra_dense_raw),
+            ("mixed_intra_sparse", &intra_sparse, &intra_sparse_raw),
+        ];
+
+        for (name, z, want) in cases {
+            for workers in [1usize, 2, 3, 4, 9, 19] {
+                // read_to_end
+                let mut s = ComposedStream::new(Cursor::new(z.to_vec()), workers, Kernels::detect());
+                let mut got = Vec::new();
+                s.read_to_end(&mut got).unwrap();
+                assert_eq!(got, want, "{name} read_to_end w={workers}");
+                assert_eq!(s.shared.lock().ready_bytes, 0, "{name} ready_bytes leak");
+            }
+            // Partial reads including 0-byte read, tiny reads, and DEFERRED_CHUNK boundary sizes
+            for step in [1usize, 7, 13, 64, 4096, 65_536, 262_144, 300_000] {
+                let mut s = ComposedStream::new(Cursor::new(z.to_vec()), 3, Kernels::detect());
+                assert_eq!(s.read(&mut []).unwrap(), 0);
+                let mut got = Vec::with_capacity(want.len());
+                let mut buf = vec![0u8; step];
+                loop {
+                    let n = s.read(&mut buf).unwrap();
+                    if n == 0 {
+                        break;
+                    }
+                    got.extend_from_slice(&buf[..n]);
+                }
+                assert_eq!(got, want, "{name} read step={step}");
+                assert_eq!(s.shared.lock().ready_bytes, 0, "{name} ready_bytes leak");
+            }
+            // Interleaved fill_buf (partial consume) + read + read_to_end
+            let mut s = ComposedStream::new(Cursor::new(z.to_vec()), 9, Kernels::detect());
+            let mut got = Vec::with_capacity(want.len());
+            let mut round = 0usize;
+            loop {
+                round += 1;
+                if round % 3 == 0 {
+                    let b = s.fill_buf().unwrap();
+                    if b.is_empty() {
+                        break;
+                    }
+                    let take = b.len().min(37_313);
+                    got.extend_from_slice(&b[..take]);
+                    s.consume(take);
+                } else if round % 3 == 1 {
+                    let mut tmp = [0u8; 19_997];
+                    let n = s.read(&mut tmp).unwrap();
+                    if n == 0 {
+                        break;
+                    }
+                    got.extend_from_slice(&tmp[..n]);
+                } else if round > 12 {
+                    s.read_to_end(&mut got).unwrap();
+                    break;
+                }
+            }
+            assert_eq!(got, want, "{name} interleaved");
+            assert_eq!(s.shared.lock().ready_bytes, 0, "{name} ready_bytes leak");
+        }
+    }
+
+    #[test]
+    fn deferred_crc_and_error_prefix_parity() {
+        let text_raw = b"valid prefix text block line\n".repeat(4_000);
+        let text = compress(&text_raw, "-1");
+        let onebyte_raw = vec![b'Q'; 1 << 20];
+        let onebyte = compress(&onebyte_raw, "-9");
+        let runs_raw = gen_varied_runs(0xABCD_1234, 1 << 20);
+        let runs = compress(&runs_raw, "-9");
+
+        // 1. Single-block far-expanding CRC corruption (sync bypass -> repair_item).
+        let bad_single = flip_block_crc_bit(&onebyte, 0);
+        let (want_bytes, want_err) = decode_seq(&bad_single);
+        assert!(want_bytes.is_empty() && want_err.is_err());
+        for workers in [1, 3, 9, 19] {
+            let mut s =
+                ComposedStream::new(Cursor::new(bad_single.clone()), workers, Kernels::detect());
+            let mut got = Vec::new();
+            let err = unwrap_err(s.read_to_end(&mut got).unwrap_err());
+            assert!(got.is_empty(), "zero bytes before failing deferred CRC");
+            assert_eq!(Err(err), want_err, "single CRC w={workers}");
+            // Empty-buf read after error replays the error.
+            assert_eq!(
+                unwrap_err(s.read(&mut []).unwrap_err()),
+                want_err.clone().unwrap_err(),
+                "empty read replays error"
+            );
+            assert_eq!(s.shared.lock().ready_bytes, 0);
+        }
+
+        // 2. Multi-stream: valid text + valid deferred onebyte + corrupt deferred runs.
+        let mut concat_bad = Vec::new();
+        concat_bad.extend_from_slice(&text);
+        concat_bad.extend_from_slice(&onebyte);
+        concat_bad.extend_from_slice(&flip_block_crc_bit(&runs, 0));
+        let (want_bytes, want_err) = decode_seq(&concat_bad);
+        assert_eq!(want_bytes.len(), text_raw.len() + onebyte_raw.len());
+        assert!(want_err.is_err());
+        for workers in [1, 3, 9, 19] {
+            let (got_bytes, got_err) = decode_composed(concat_bad.clone(), workers);
+            assert_eq!(got_bytes, want_bytes, "concat CRC prefix w={workers}");
+            assert_eq!(got_err, want_err, "concat CRC error w={workers}");
+        }
+
+        // 3. Stream CRC corruption after deferred blocks.
+        let mut bad_end = onebyte.clone();
+        let last = bad_end.len() - 1;
+        bad_end[last] ^= 0x01;
+        let (want_bytes, want_err) = decode_seq(&bad_end);
+        let (got_bytes, got_err) = decode_composed(bad_end, 9);
+        assert_eq!(got_bytes, want_bytes);
+        assert_eq!(got_err, want_err);
+
+        // 4. Truncation inside deferred block and trailing garbage after deferred block.
+        let mut trunc = onebyte[..onebyte.len() - 4].to_vec();
+        let (wb, we) = decode_seq(&trunc);
+        let (gb, ge) = decode_composed(trunc.clone(), 9);
+        assert_eq!(gb, wb);
+        assert_eq!(ge, we);
+        trunc = [onebyte.as_slice(), b"junk"].concat();
+        let (wb, we) = decode_seq(&trunc);
+        let (gb, ge) = decode_composed(trunc, 9);
+        assert_eq!(gb, wb);
+        assert_eq!(ge, we);
+    }
+
+    #[test]
+    fn slow_reader_deferred_drains_cleanly_without_starvation() {
+        let onebyte_raw = vec![b'M'; 1 << 20];
+        let onebyte = compress(&onebyte_raw, "-9");
+        let text_raw = b"slow consumer interleaved text block\n".repeat(3_000);
+        let text = compress(&text_raw, "-1");
+        let mut stream = Vec::new();
+        let mut want = Vec::new();
+        for _ in 0..4 {
+            stream.extend_from_slice(&onebyte);
+            want.extend_from_slice(&onebyte_raw);
+            stream.extend_from_slice(&text);
+            want.extend_from_slice(&text_raw);
+        }
+        for workers in [3usize, 9, 19] {
+            let mut s = ComposedStream::new(Cursor::new(stream.clone()), workers, Kernels::detect());
+            let mut got = Vec::with_capacity(want.len());
+            let mut buf = vec![0u8; 64 << 10];
+            loop {
+                let n = s.read(&mut buf).unwrap();
+                if n == 0 {
+                    break;
+                }
+                got.extend_from_slice(&buf[..n]);
+                if got.len() % (256 << 10) < (64 << 10) {
+                    std::thread::sleep(Duration::from_millis(1));
+                }
+            }
+            assert_eq!(got, want, "slow reader w={workers}");
+            assert_eq!(s.shared.lock().ready_bytes, 0, "ready_bytes drained w={workers}");
+        }
+    }
+
+    #[test]
+    fn deferred_route_matrix_across_topologies() {
+        let k = Kernels::detect();
+        for phys in [2usize, 4, 10, 20] {
+            let t = crate::parallel::Topology {
+                phys,
+                logical: phys * 2,
+                l3: 20 << 20,
+            };
+            let m = crate::parallel::Machine {
+                phys: Some(phys),
+                l3: Some(20 << 20),
+                target: Some(t.clone()),
+                machine: Some(t),
+                quota: crate::parallel::Quota::Unlimited,
+            };
+            for threads in 1..=20 {
+                let got = crate::parallel::composed_workers(threads, k, &m);
+                let has_general =
+                    k.avx2 && k.clmul && cfg!(all(target_os = "linux", target_arch = "x86_64"));
+                let expected = if has_general && phys >= 4 && threads >= 4 {
+                    Some(threads.min(phys).saturating_sub(1).max(1))
+                } else {
+                    None
+                };
+                if !cfg!(any(
+                    feature = "scan-oracle",
+                    feature = "ideal-construction",
+                    feature = "ideal-mtf",
+                    feature = "ideal-rle1",
+                    feature = "ideal-delivery",
+                    feature = "phase-counters",
+                    feature = "census",
+                    feature = "trace",
+                    feature = "walk-stats",
+                    feature = "wait-stats",
+                    feature = "kernel-hits",
+                    feature = "memory-lever",
+                )) {
+                    assert_eq!(got, expected, "phys={phys} threads={threads}");
+                }
+            }
+            // Quota-limited always declines ComposedStream.
+            let mut limited = m;
+            limited.quota = crate::parallel::Quota::Cpus(4.0);
+            assert_eq!(crate::parallel::composed_workers(10, k, &limited), None);
+        }
+    }
 }

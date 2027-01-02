@@ -271,6 +271,7 @@ fn bad_crc_high_expansion_delivers_zero_bytes() {
     for (name, mut r) in [
         ("seq", BzReader::new(Cursor::new(z.clone()))),
         ("par2", BzReader::parallel(Cursor::new(z.clone()), 2)),
+        ("par4", BzReader::parallel(Cursor::new(z.clone()), 4)),
     ] {
         let mut buf = [0u8; 64];
         let err = extract_mibz2_error(r.read(&mut buf).unwrap_err());
@@ -301,6 +302,7 @@ fn good_high_expansion_then_bad_high_expansion_keeps_prefix_only() {
     for (name, mut r) in [
         ("seq", BzReader::new(Cursor::new(z.clone()))),
         ("par2", BzReader::parallel(Cursor::new(z.clone()), 2)),
+        ("par4", BzReader::parallel(Cursor::new(z.clone()), 4)),
     ] {
         let mut out = Vec::new();
         let err = extract_mibz2_error(r.read_to_end(&mut out).unwrap_err());
@@ -335,6 +337,7 @@ fn run_unfinished_high_expansion_delivers_zero_bytes() {
     for (name, mut r) in [
         ("seq", BzReader::new(Cursor::new(z.clone()))),
         ("par2", BzReader::parallel(Cursor::new(z.clone()), 2)),
+        ("par4", BzReader::parallel(Cursor::new(z.clone()), 4)),
     ] {
         let mut out = Vec::new();
         let err = extract_mibz2_error(r.read_to_end(&mut out).unwrap_err());
