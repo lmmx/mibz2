@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Does decoding on the calling thread at one worker, and for a short input of one block, shorten decode_parallel on the i9 within the production guards?"
 checkpoint = "claude/project-thread-joqqcm"
 base = "6fbadaedd1c4b17846cd9767c0a2215b58637613"
-released = false
+released = true
