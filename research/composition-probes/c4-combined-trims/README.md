@@ -5,9 +5,35 @@
 x4 at ten threads for an i9 run to resolve? [RULE.md](RULE.md) was written before the combined build
 was counted or timed.
 
-**Answer.** Yes on paper, so one i9 run is registered (`bench-c4-combined-trims-i9`). The combination is priced
-at 0.52% to 0.65% of ten-thread processor time, and 0.34% in the worst cell of the price range. No
-wall-time gain is measured yet.
+**Answer.** No. The drain makes the chase it changes 2% to 5% slower, so it is dropped. The trims alone are
+priced at 0.29% to 0.34%, under the 0.4% that RULE.md asks for, so they stay on record and no i9 run is
+queued. Nothing in `src/` changes. The combined source is [combined.patch](combined.patch), against 0.5.43, and
+the head that held it and its i9 registration is `287d767fb3df`.
+
+## Why the drain is dropped
+
+An independent review of PR 4279 timed the chase alone and found the new one 3.9% to 4.3% slower per block than
+0.5.43's on a held-out file. It was repeated here on the 232 twelve-lane blocks of Wikidata x1, with all
+versions in one build, each block's own links, rotated order and the fewest cycles of six runs. Each cell was
+run twice, and both results are given; the second run's blocks are in [chase/](chase/). Ratios are to the 0.5.43 chase.
+
+| layout, threads | identical copy | the drain | drain in its own function | old first loop, then the drain |
+|---|---|---|---|---|
+| default, 2 | 1.001, 1.001 | 1.044, 1.046 | 1.044, 1.046 | 1.047, 1.047 |
+| default, 4 | 1.000, 0.998 | 1.033, 1.017 | 1.034, 1.016 | 1.046, 1.040 |
+| jcc32, 2 | 0.995, 0.998 | 1.039, 1.036 | 1.041, 1.039 | 1.044, 1.044 |
+| jcc32, 4 | 0.999, 1.000 | 1.021, 1.022 | 1.027, 1.028 | 1.045, 1.046 |
+
+The last two columns are attempts to repair it. Neither does. The cause is not known.
+
+A better repair would not be worth much. The review's figures put the drain at about 13% of the chase. Its best
+version there took 0.961 of the time, with unchecked reads that would be new unsafe code. That is 0.5% of the
+chase, or under 0.1% of the call.
+
+**The count misled.** Cachegrind has the drain running 1.2 to 1.4 million fewer instructions a window. At 0.3
+cycles each that priced it at 0.27%. Price a change to this loop by timing the loop, not by counting.
+
+These are Xeon VMs, not the i9. The i9 was not asked, because the forecast that justified asking it is gone.
 
 ## What is combined
 
@@ -22,7 +48,7 @@ Only the drain's loop was taken from 1deead7ce0. That branch's other changes are
 
 The drain sits inside an existing `unsafe fn`. Its first loop keeps the old unchecked read and now stops
 when the last chain has started. Its second loop reads with bounds checks. No new `unsafe` block is
-added, but the code around an unchecked read changes, so the review should treat it under B5.
+added, but the code around an unchecked read changes, so the review treated it under B5. It found no soundness fault.
 
 ## Work saved
 
@@ -62,7 +88,7 @@ excludes 1, so this VM's intervals are too narrow for files this short.
 
 PR 4274 reported `distinct-40blk` slower on its own VM at four threads, 1.078 [1.009, 1.157]. That file
 is not in the repository and was not rerun. w00 and w05 stand in for it here, and neither shows that
-loss. The i9 run has ten threads only, so CI's paired benchmark is what covers one to four.
+loss.
 
 ## Checks
 
@@ -72,9 +98,12 @@ forwards, goes wrong only when some chains end in one quantum while others go on
 not met that, so a case built to do it was added. Run alone, it passes on the real loop and fails on
 that bug.
 
-## The i9 run
+CI's paired benchmark of the combination, on an EPYC 7763 at 1, 2 and 4 threads, showed no wall-time loss on
+any file. Wikidata read 1.2% faster at one thread (0.2% to 2.1%). `random` read 0.9% faster too, and a second
+one-thread Wikidata comparison in the same run read 1.000, so this is not evidence of a gain.
 
-The plan, inputs, rounds and rule are those of `bench-v0541-c4-i9`, whose pooled interval on x4 was 0.28% either
-side. Forecast for x4: 0.990 to 0.998. At 0.995 the plan would find the gain in more than nine runs of
-ten. It runs after the 0.5.43 History runs, PR 4250 and PR 4271. If one of them
-changes `src/open`, the patch is rebased and reviewed again before the run.
+## When to return to this
+
+The trims are PR 4274's, still separate commits there, and the review found no fault in them. Price them again
+with the next C4 change. One gap to close first: no test fails if `seal_long_word_into_dict` stops comparing
+the last byte of a long word.

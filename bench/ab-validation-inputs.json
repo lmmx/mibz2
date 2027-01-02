@@ -21,17 +21,6 @@
   "research/cost-map/results/stage-pages-data.json"
  ],
  "recipes": {
-  "bench-c4-combined-trims-i9": {
-   "paths": [
-    "README.md",
-    "research/composition-probes/a6b-aos6fp-ship-i9/corpora",
-    "research/composition-probes/c4-combined-trims",
-    "research/composition-probes/middle-workers-open/onebyte.bz2",
-    "research/pooled-division/corpora",
-    "research/v0541-10gbs/i9"
-   ],
-   "builds": true
-  },
   "bench-contiguous-large-output-i9": {
    "paths": [
     "research/composition-probes/contiguous-large-output"

@@ -1893,10 +1893,6 @@ impl Arena {
     /// # Safety (B5)
     /// Same preconditions as `run_out_u16_v2_fast`: every entry `e` in `links` and `initial` must
     /// satisfy `((e & ((1 << BITS) - 1)) as usize) < links.len()`, and `L <= N`.
-    ///
-    /// The unchecked read runs only while chains are still waiting to start (`next < N`), so every
-    /// lane owns a chain there and its state came from `links` or `initial`. Once the last chain
-    /// has started, the live lanes are packed to the front and read with bounds checks.
     #[cfg(feature = "chase-wide-const-bits")]
     #[inline(never)]
     #[allow(clippy::too_many_arguments)]
@@ -1927,7 +1923,7 @@ impl Arena {
         let mut taken = 0;
         let mut num_pages = 0usize;
 
-        while next < N {
+        while complete < N {
             #[cfg(all(target_arch = "x86_64", not(miri)))]
             core::arch::asm!(".p2align 6", options(nomem, nostack, preserves_flags));
 
@@ -1943,6 +1939,9 @@ impl Arena {
             }
             for lane in 0..L {
                 let part = owner[lane];
+                if part == N {
+                    continue;
+                }
                 let done = (state[lane] >> BITS) == stop;
                 let len = if done {
                     batch[lane]
@@ -2001,112 +2000,6 @@ impl Arena {
                 }
             }
         }
-        // Every chain has started: pack the live lanes to the front, and walk 12, 8, 4 or 1 of
-        // them. A lane past `live` repeats an old walk, whose codes are not kept.
-        let mut live = 0usize;
-        for lane in 0..L {
-            if owner[lane] != N {
-                owner[live] = owner[lane];
-                state[live] = state[lane];
-                live += 1;
-            }
-        }
-        while live > 0 {
-            #[allow(clippy::needless_range_loop)]
-            match live {
-                1 => {
-                    let mut x = state[0];
-                    for step in 0..QUANTUM {
-                        batch[0][step] = (x >> BITS) as u16;
-                        x = links[(x & mask) as usize];
-                    }
-                    state[0] = x;
-                }
-                2..=4 => {
-                    for step in 0..QUANTUM {
-                        for lane in 0..4 {
-                            let x = state[lane];
-                            batch[lane][step] = (x >> BITS) as u16;
-                            state[lane] = links[(x & mask) as usize];
-                        }
-                    }
-                }
-                5..=8 => {
-                    for step in 0..QUANTUM {
-                        for lane in 0..8 {
-                            let x = state[lane];
-                            batch[lane][step] = (x >> BITS) as u16;
-                            state[lane] = links[(x & mask) as usize];
-                        }
-                    }
-                }
-                _ => {
-                    for step in 0..QUANTUM {
-                        for lane in 0..L {
-                            let x = state[lane];
-                            batch[lane][step] = (x >> BITS) as u16;
-                            state[lane] = links[(x & mask) as usize];
-                        }
-                    }
-                }
-            }
-            for lane in (0..live).rev() {
-                let part = owner[lane];
-                let done = (state[lane] >> BITS) == stop;
-                let len = if done {
-                    batch[lane]
-                        .iter()
-                        .position(|&x| x == stop as u16)
-                        .unwrap_or(QUANTUM)
-                } else {
-                    QUANTUM
-                };
-                taken += len;
-                if taken > m || len == 0 {
-                    return None;
-                }
-                let mut tpage = seg_tail[part];
-                let mut tlen = usize::from(seg_tail_len[part]);
-                if tpage == NONE_PAGE || tlen == T::CODES {
-                    if num_pages >= max_pages {
-                        return None;
-                    }
-                    let p = num_pages as u16;
-                    num_pages += 1;
-                    self.next_page.push(NONE_PAGE);
-                    if tpage == NONE_PAGE {
-                        seg_head[part] = p;
-                    } else {
-                        self.next_page[usize::from(tpage)] = p;
-                    }
-                    seg_tail[part] = p;
-                    tpage = p;
-                    tlen = 0;
-                }
-                let to = out.codes(tpage, tlen, len);
-                if len == QUANTUM {
-                    write_u16_quantum32_fast(to.try_into().unwrap(), &batch[lane]);
-                } else {
-                    write_u16_slice_le(to, &batch[lane][..len]);
-                }
-                seg_tail_len[part] = (tlen + len) as u16;
-
-                if done {
-                    let x = (state[lane] & mask) as usize;
-                    let offset = (x + m - root as usize) % m;
-                    let id = (offset * N).div_ceil(m);
-                    if id >= N || id * m / N != offset {
-                        return None;
-                    }
-                    follower[part] = id;
-                    complete += 1;
-                    live -= 1;
-                    owner[lane] = owner[live];
-                    state[lane] = state[live];
-                }
-            }
-        }
-        debug_assert_eq!(complete, N);
         if taken != m {
             return None;
         }
@@ -2683,40 +2576,16 @@ mod const_bits_chase_tests {
             let bits = (u32::BITS - ((m as u32) - 1).leading_zeros()).max(1);
             assert!(bits == 17 || bits == 18);
             let stop = (u32::MAX >> bits).min(u16::MAX as u32);
-            for shape in 0..(if cfg!(miri) { 1 } else { 5 }) {
+            for shape in 0..(if cfg!(miri) { 1 } else { 4 }) {
                 // permutation
                 let mut perm: Vec<u32> = (0..m as u32).collect();
                 for i in (1..m).rev() {
                     let j = (rng.next() % (i as u64 + 1)) as usize;
                     perm.swap(i, j);
                 }
-                let root = (rng.next() % m as u64) as u32;
-                if shape == 4 {
-                    // Chains of two lengths only, so some live chains end together while others go on
-                    let mut place = vec![0; m];
-                    for (i, &p) in perm.iter().enumerate() {
-                        place[p as usize] = i;
-                    }
-                    let (unit, mut to, mut was_long) = (m / (2 * N), 0, false);
-                    for i in 0..N {
-                        let start = (root as usize + i * m / N) % m;
-                        let from = place[start];
-                        perm.swap(from, to);
-                        place[perm[from] as usize] = from;
-                        place[start] = to;
-                        // one unit then three, or three then one, in each pair of chains
-                        let long = if i % 2 == 0 {
-                            rng.next() % 2 == 0
-                        } else {
-                            !was_long
-                        };
-                        was_long = long;
-                        to += if long { 3 * unit } else { unit };
-                    }
-                }
                 let mut links = vec![0u32; m];
                 let ncycles = match shape {
-                    0 | 1 | 4 => 1,
+                    0 | 1 => 1,
                     2 => 2,
                     _ => 7,
                 };
@@ -2733,6 +2602,7 @@ mod const_bits_chase_tests {
                         links[perm[i] as usize] = (code << bits) | nxt;
                     }
                 }
+                let root = (rng.next() % m as u64) as u32;
                 let a = run(&links, root, bits, false);
                 let b = run(&links, root, bits, true);
                 assert_eq!(a.0, b.0, "m {m} shape {shape}");
