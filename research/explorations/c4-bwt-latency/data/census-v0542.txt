@@ -1,0 +1,90 @@
+
+==================== C4 CENSUS: wikidata-x1 (W=4, out=209700196 B, fell_back=false, open_rank_blocks=232) ====================
+Blocks: 232 (direct=116 [50.0%], pending=116 [50.0%])  sum_m=26368392  sum_end=208791323
+m: min=65112 p50=101980 p90=168896 max=231600 avg=113657  (edges avg=444.0 KiB, max=904.7 KiB)
+dict: codes p50=1627 max=3624 avg_free=28020  slots_avg=26.7 KiB  long_avg=35.2 KiB (p90=54.1 KiB, max=135.2 KiB)
+bits histogram (blocks / %m): b16=1/(0.2%) b17=186/(70.5%) b18=45/(29.2%)
+Edges: down=49.75% up=50.25% fixed=0.0000%  same_64B_cl=0.03%  |  lit=81.47% short=12.09% long=6.44%
+--- LEVER 1 (Step Compression) ---
+  Two-sweep unbounded : visits=8599345 (removed 67.39%)  m'<=64K: 227/232
+  Two-sweep 64b pkt   : visits=10824256 (removed 58.95%)  m'<=64K: 208/232 (orig 1/232)
+  1-sweep down-only unb: visits=13260414 (removed 49.71%)
+  1-sweep down-only 64b: visits=13545093 (removed 48.63%)  m'<=64K: 186/232
+  1-hop down u32 lit-lit  : removed=9388406 (35.60%) avg_distinct_pairs=643
+  1-hop down u32 short<=16: removed=11374273 (43.14%) avg_distinct_pairs=2204  capped_by_free_slots=43.14%
+--- LEVER 2 (Interleaved Chains MLP & Tail Waste) ---
+     N  L  Q | total_steps ideal_steps   waste%   drain%    ovsh% |  pg256KB  pg512KB pg1024KB
+    96 12 32 |     2804864     2197366   21.66%   29.71%    1.32% |   246.9K   273.8K   332.3K  (vs 96/12/32: 1.0000x)
+    96 12 16 |     2790064     2197366   21.24%   29.85%    0.64% |   246.9K   273.8K   332.3K  (vs 96/12/32: 0.9947x)
+   192 12 32 |     2538784     2197366   13.45%   16.09%    2.65% |   273.3K   332.3K   468.9K  (vs 96/12/32: 0.9051x)
+   192 12 16 |     2509104     2197366   12.42%   16.31%    1.28% |   273.3K   332.3K   468.9K  (vs 96/12/32: 0.8946x)
+   256 12 32 |     2494240     2197366   11.90%   12.45%    3.52% |   292.0K   374.6K   571.7K  (vs 96/12/32: 0.8893x)
+   256 12 16 |     2454464     2197366   10.47%   12.65%    1.69% |   292.0K   374.6K   571.7K  (vs 96/12/32: 0.8751x)
+   384 12 16 |     2402832     2197366    8.55%    8.76%    2.57% |   332.1K   469.1K   797.8K  (vs 96/12/32: 0.8567x)
+   512 12 16 |     2378800     2197366    7.63%    6.41%    3.42% |   374.7K   572.0K  1038.9K  (vs 96/12/32: 0.8481x)
+    96  8 32 |     3816512     3296049   13.64%   18.94%    1.32% |   246.9K   273.8K   332.3K  (vs 96/12/32: 1.3607x)
+   192 16 16 |     1989136     1648024   17.15%   22.59%    1.28% |   273.3K   332.3K   468.9K  (vs 96/12/32: 0.7092x)
+   256 16 16 |     1925232     1648024   14.40%   17.83%    1.69% |   292.0K   374.6K   571.7K  (vs 96/12/32: 0.6864x)
+  Golden-ratio seeds: N=96/L=12/Q=32 steps=2817504 (1.0045x vs uniform) | N=256/L=12/Q=16 steps=2452464 (0.8744x vs uniform96)
+
+==================== C4 CENSUS: wikidata-x1 (W=1, out=209700196 B, fell_back=false, open_rank_blocks=232) ====================
+Blocks: 232 (direct=232 [100.0%], pending=0 [0.0%])  sum_m=26368392  sum_end=208791323
+m: min=65112 p50=101980 p90=168896 max=231600 avg=113657  (edges avg=444.0 KiB, max=904.7 KiB)
+dict: codes p50=1627 max=3624 avg_free=28020  slots_avg=26.7 KiB  long_avg=35.2 KiB (p90=54.1 KiB, max=135.2 KiB)
+bits histogram (blocks / %m): b16=1/(0.2%) b17=186/(70.5%) b18=45/(29.2%)
+Edges: down=49.75% up=50.25% fixed=0.0000%  same_64B_cl=0.03%  |  lit=81.47% short=12.09% long=6.44%
+--- LEVER 1 (Step Compression) ---
+  Two-sweep unbounded : visits=8599345 (removed 67.39%)  m'<=64K: 227/232
+  Two-sweep 64b pkt   : visits=10824256 (removed 58.95%)  m'<=64K: 208/232 (orig 1/232)
+  1-sweep down-only unb: visits=13260414 (removed 49.71%)
+  1-sweep down-only 64b: visits=13545093 (removed 48.63%)  m'<=64K: 186/232
+  1-hop down u32 lit-lit  : removed=9388406 (35.60%) avg_distinct_pairs=643
+  1-hop down u32 short<=16: removed=11374273 (43.14%) avg_distinct_pairs=2204  capped_by_free_slots=43.14%
+--- LEVER 2 (Interleaved Chains MLP & Tail Waste) ---
+     N  L  Q | total_steps ideal_steps   waste%   drain%    ovsh% |  pg256KB  pg512KB pg1024KB
+    96 12 32 |     2804864     2197366   21.66%   29.71%    1.32% |   246.9K   273.8K   332.3K  (vs 96/12/32: 1.0000x)
+    96 12 16 |     2790064     2197366   21.24%   29.85%    0.64% |   246.9K   273.8K   332.3K  (vs 96/12/32: 0.9947x)
+   192 12 32 |     2538784     2197366   13.45%   16.09%    2.65% |   273.3K   332.3K   468.9K  (vs 96/12/32: 0.9051x)
+   192 12 16 |     2509104     2197366   12.42%   16.31%    1.28% |   273.3K   332.3K   468.9K  (vs 96/12/32: 0.8946x)
+   256 12 32 |     2494240     2197366   11.90%   12.45%    3.52% |   292.0K   374.6K   571.7K  (vs 96/12/32: 0.8893x)
+   256 12 16 |     2454464     2197366   10.47%   12.65%    1.69% |   292.0K   374.6K   571.7K  (vs 96/12/32: 0.8751x)
+   384 12 16 |     2402832     2197366    8.55%    8.76%    2.57% |   332.1K   469.1K   797.8K  (vs 96/12/32: 0.8567x)
+   512 12 16 |     2378800     2197366    7.63%    6.41%    3.42% |   374.7K   572.0K  1038.9K  (vs 96/12/32: 0.8481x)
+    96  8 32 |     3816512     3296049   13.64%   18.94%    1.32% |   246.9K   273.8K   332.3K  (vs 96/12/32: 1.3607x)
+   192 16 16 |     1989136     1648024   17.15%   22.59%    1.28% |   273.3K   332.3K   468.9K  (vs 96/12/32: 0.7092x)
+   256 16 16 |     1925232     1648024   14.40%   17.83%    1.69% |   292.0K   374.6K   571.7K  (vs 96/12/32: 0.6864x)
+  Golden-ratio seeds: N=96/L=12/Q=32 steps=2817504 (1.0045x vs uniform) | N=256/L=12/Q=16 steps=2452464 (0.8744x vs uniform96)
+
+==================== C4 CENSUS: distinct-c00 (W=4, out=324900000 B, fell_back=false, open_rank_blocks=339) ====================
+Blocks: 339 (direct=2 [0.6%], pending=337 [99.4%])  sum_m=70799844  sum_end=305098299
+m: min=114994 p50=214043 p90=235497 max=242199 avg=208849  (edges avg=815.8 KiB, max=946.1 KiB)
+dict: codes p50=3103 max=4762 avg_free=13462  slots_avg=47.9 KiB  long_avg=20.6 KiB (p90=26.2 KiB, max=185.3 KiB)
+bits histogram (blocks / %m): b17=3/(0.5%) b18=336/(99.5%)
+Edges: down=49.56% up=50.44% fixed=0.0000%  same_64B_cl=0.01%  |  lit=75.98% short=19.27% long=4.74%
+--- LEVER 1 (Step Compression) ---
+  Two-sweep unbounded : visits=23277092 (removed 67.12%)  m'<=64K: 100/339
+  Two-sweep 64b pkt   : visits=30986272 (removed 56.23%)  m'<=64K: 14/339 (orig 0/339)
+  1-sweep down-only unb: visits=35728314 (removed 49.54%)
+  1-sweep down-only 64b: visits=36856972 (removed 47.94%)  m'<=64K: 2/339
+  1-hop down u32 lit-lit  : removed=21706174 (30.66%) avg_distinct_pairs=954
+  1-hop down u32 short<=16: removed=31641585 (44.69%) avg_distinct_pairs=6216  capped_by_free_slots=44.69%
+--- LEVER 2 (Interleaved Chains MLP & Tail Waste) ---
+     N  L  Q | total_steps ideal_steps   waste%   drain%    ovsh% |  pg256KB  pg512KB pg1024KB
+    96 12 32 |     7434272     5899987   20.64%   29.28%    0.72% |   432.4K   457.9K   511.9K  (vs 96/12/32: 1.0000x)
+    96 12 16 |     7412000     5899987   20.40%   29.36%    0.34% |   432.4K   457.9K   511.9K  (vs 96/12/32: 0.9970x)
+   192 12 32 |     6754240     5899987   12.65%   16.31%    1.44% |   457.7K   511.6K   630.4K  (vs 96/12/32: 0.9085x)
+   192 12 16 |     6709664     5899987   12.07%   16.41%    0.69% |   457.7K   511.6K   630.4K  (vs 96/12/32: 0.9025x)
+   256 12 32 |     6601472     5899987   10.63%   12.74%    1.92% |   475.2K   549.3K   717.1K  (vs 96/12/32: 0.8880x)
+   256 12 16 |     6542752     5899987    9.82%   12.85%    0.92% |   475.2K   549.3K   717.1K  (vs 96/12/32: 0.8801x)
+   384 12 16 |     6351152     5899987    7.10%    8.45%    1.39% |   511.3K   630.3K   907.2K  (vs 96/12/32: 0.8543x)
+   512 12 16 |     6300848     5899987    6.36%    6.61%    1.85% |   549.1K   716.5K  1116.3K  (vs 96/12/32: 0.8475x)
+    96  8 32 |    10108704     8849980   12.45%   18.14%    0.72% |   432.4K   457.9K   511.9K  (vs 96/12/32: 1.3597x)
+   192 16 16 |     5322480     4424990   16.86%   22.77%    0.69% |   457.7K   511.6K   630.4K  (vs 96/12/32: 0.7159x)
+   256 16 16 |     5132448     4424990   13.78%   18.09%    0.92% |   475.2K   549.3K   717.1K  (vs 96/12/32: 0.6904x)
+  Golden-ratio seeds: N=96/L=12/Q=32 steps=7357696 (0.9897x vs uniform) | N=256/L=12/Q=16 steps=6530288 (0.8784x vs uniform96)
+
+==================== C4 CENSUS: repetitive-json (W=4, out=54163200 B, fell_back=false, open_rank_blocks=0) ====================
+
+==================== C4 CENSUS: repetitive-runs (W=4, out=28704000 B, fell_back=false, open_rank_blocks=0) ====================
+
+==================== C4 CENSUS: distinct-prose (W=4, out=3888000 B, fell_back=false, open_rank_blocks=0) ====================
