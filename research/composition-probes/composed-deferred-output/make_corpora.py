@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build and SHA-256-pin all corpora for the four-arm #4252 + #4250 composition screen."""
+"""Build and SHA-256-pin all corpora for the #4252 + #4250 composition screen."""
 
 import bz2
 import hashlib

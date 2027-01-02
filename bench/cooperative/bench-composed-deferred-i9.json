@@ -1,0 +1,47 @@
+{
+  "schema": 2,
+  "purpose": "comparative-development",
+  "investigation": "decoder-composition--composed-deferred-output",
+  "queued": false,
+  "status": "prepared-not-queued",
+  "blocked_by": [
+    "PR #4252 (decoder-composition--safe-deferred-runs, d7b9d22d2) is unshipped",
+    "PR #4250 (decoder-composition--sparse-block-open-route, b2053ff8e) is unshipped with open needs_louis decisions on CPU time (policy section 2d) and long-stream peak RSS (section 8)"
+  ],
+  "roles": {
+    "stock": "1da4e7955de70fcdbbe2e39356bdfddb2004a7ea",
+    "pr4252": "d7b9d22d27a2efeaddbdb4d78809c6951e17dc7f",
+    "pr4250": "b2053ff8ef34bebf832a781b0c306a3eefb18adf",
+    "both": "f23deaf2cef0fb2f09a37fbd381c59414094124f"
+  },
+  "question": "On the i9-10900K at 1, 4, and 10 unrestricted threads in matched default (D) and JCC32 (J) layouts, does composing #4252 and #4250 with BlockOutput/DeferredRle ownership and mem_bytes() charging inside ComposedStream (both) deliver #4252's wall-time and peak-RSS wins on far-expanding and mixed streams while preserving #4250's gains on wikidata, text, pattern-gen, and joined600 without parity, error, or secondary regressions?",
+  "decision_rule": "Scored by research/composition-probes/composed-deferred-output/i9/score.py across paired interleaved rounds at 1, 4, and 10 unrestricted threads. FAIL_PARITY on any hash mismatch. LOSS if both loses to stock beyond 95% CI on wikidata, >1.5% on text, or >5% on any secondary corpus; or loses to pr4250 beyond 95% CI on wikidata/text/pattern-gen/joined600; or loses to pr4252 beyond 95% CI on onebyte/onebyte-x8/runs4k/mixed-text-runs at 1, 4, or 10 threads; or peak RSS exceeds pr4252 by >10% on onebyte-x8/runs4k at 4 or 10 threads. PASS if parity is clean, no LOSS condition fires, both beats pr4250 beyond 95% CI in wall time and peak RSS on onebyte-x8 and runs4k at 4 and 10 threads, and both retains pr4250's wikidata and pattern-gen gains at 4 and 10 threads. Otherwise INCONCLUSIVE.",
+  "note": "Prepared but deliberately NOT queued on bench/workstation-queue.txt while #4252 and #4250 remain unshipped and #4250's needs_louis decisions remain open. Separate from #4250 section 8's long-stream memory investigation. Includes joined600 at 1T/4T/10T to check the VM-screen 1T jitter observed in untouched Inner::Seq code.",
+  "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "jcc32": "-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp",
+  "sources": {
+    "research/composition-probes/composed-deferred-output/i9/score.py": "55d4ae33eef2470fed9ead6b530cbf8db83ebb0ad71cf38fda9a0e591c41ef54",
+    "research/composition-probes/composed-deferred-output/i9/validate.py": "1f76edca8a69b6461501c3f4f11003631f9e86d2232f359ce2555f15de8733f2",
+    "research/composition-probes/composed-deferred-output/driver/src/main.rs": "7f45d46bce741bbe82471a4309a8ecffe48594e0a7ebc3405570e80482901156"
+  },
+  "measure": {
+    "threads": [1, 4, 10],
+    "modes": ["read", "fill_buf", "read_to_end", "slow"],
+    "layouts": ["D", "J"],
+    "corpora_sha256": {
+      "wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
+      "text.bz2": "cd4c02f78c474c10f638934567b3665e4ed4bd655da65a7a65ef9adfb599efae",
+      "records.bz2": "78bc91db7d198cb85631445f278c1361360de5984db39987c42bc210d7faa4c0",
+      "random.bz2": "bddec249d4f7a769c0cede9f1744c9771bf10646c400589a3f4e2998c1515086",
+      "pattern.bz2": "322d3789804a350f26b9c1f02b5f861fa04773dbd7f2b30f7b59b78ef9a5b7d1",
+      "onebyte.bz2": "3c97c91017acbadee4e7ec24e56945dd3a8dafd6419163763b94db99857e8b13",
+      "onebyte-x8.bz2": "fe9d69784ee21564e2997fd54c9e782225d3435ac4ddc551e94e7c37d7fda77a",
+      "runs.bz2": "d2c624b98a0b70b94a2141cc574e6e93d638463eddaad751a1d7a6cda295d80c",
+      "runs4k.bz2": "a0f1db69118eded9296ec6341b067e3ba39033f5902e175e24081b8be68edf28",
+      "short63.bz2": "754848c0c14ddf9d7c46b8f6bd67bcd62bf837dad2fcd2c82c98206c55b1493e",
+      "joined600.bz2": "d5f195691cd16cb1659de8a82c68acf57201282c8c6b0afaf107fde641ac3807",
+      "mixed-text-runs.bz2": "752b08563842e9f3258c8fab3029ea1927356954261de3b7286f19f6c42d165b",
+      "mixed-intrablock.bz2": "f5d0738cbd3f04598c8eac840fb0166cf3c8412925aa5cfbee788a433da1030c"
+    }
+  }
+}

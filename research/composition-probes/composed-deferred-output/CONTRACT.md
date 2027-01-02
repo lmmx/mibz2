@@ -73,9 +73,13 @@ Delivery modes:
 
 - 12 paired interleaved rounds per cell (order rotated and reversed on alternating rounds so each
   arm occupies positions equally).
-- Record wall time, user+sys CPU time, child `ru_maxrss` (KiB), and output SHA-256 on every run.
+- Record wall time, user+sys CPU time, child `ru_maxrss` (KiB), and output `FastHash` (64-bit
+  multiply-rotate streaming hash, matching `examples/ab.rs`) on every timed run; full SHA-256 is
+  used for corpus manifest pinning and untimed `dump` parity checks.
 - Any output hash mismatch aborts and fails immediately.
 - Compute paired log-ratio geometric mean and 95% Student-t CI (`n = 12`, `t = 2.201`).
+- Note: `pattern.bz2` and `pattern-gen.bz2` are byte-identical (`322d378980...`), so only `pattern`
+  is timed (no double-counting).
 - **Success criterion for composition:** `both-compact` must (a) match `0.5.43` byte-for-byte and
   error-for-error on all valid and malformed inputs, (b) recover `#4252`'s wall and peak-RSS
   improvements on far-expanding and mixed streams at 4T/10T (where `both-naive` loses them), (c)
