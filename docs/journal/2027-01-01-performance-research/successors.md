@@ -109,16 +109,17 @@ Every entry needs its own forecast, review and registration. None is queued.
 - **Exposed gain:** a quarter of the one-worker call, and half of a short one-block call at ten.
 - **Only if** the owner declines the loss as it stands. *Reassess:* when such a candidate is ready to register.
 
-### C4: the trims and drain compaction together
+### C4: the trims, kept; drain compaction, stopped
 
-- **Evidence:** [#4274](https://github.com/lmmx/mibz2/pull/4274) at `6d92b017`: A0, B and C2 as separate commits. `c4-l2drain` at `1deead7ce0`: on one
-  four-block file, 3.9% fewer chase instructions and 30.6% fewer branch misses in that loop.
-- **Defect:** each is too small alone, at 0.3 to 0.8% and 0.5 to 1.5% by their authors' forecasts. VM timings do not settle either: for the trims,
-  `distinct-40blk` at four workers was 1.078 [1.009, 1.157]; for the drain, x4 at four was 1.009, both in the default layout.
-- **Mechanism:** less memory touched in rank and wiring, and a chase that stops stepping finished chains.
-- **Falsified if** the whole is not faster than 0.5.43 on x4 at ten workers in both layouts.
-- **Exposed gain:** 0.8 to 2.3% of fresh whole output, if the two add up.
-- **Reassess:** 60 minutes after both are built together. By 90, registered or held.
+- **Outcome, 2 January 04:35 UTC:** built together in [#4279](https://github.com/lmmx/mibz2/pull/4279), which has no i9 run.
+- **Drain compaction (`c4-l2drain`): STOP.** An [independent review](https://github.com/lmmx/mibz2/pull/4279#pullrequestreview-6588052827) timed the changed chase
+  alone on real Wikidata links, on a VM: 1.039 to 1.043 a block, where an identical copy read 1.001 to 1.003. The author got 1.02 to 1.05, and two repairs failed.
+- **The trims (A0, B, C2): on record** in [#4274](https://github.com/lmmx/mibz2/pull/4274) at `6d92b017`. Alone they are priced at 0.29 to 0.34% of ten-thread
+  processor time, under #4279's 0.4% threshold. The earlier 0.3 to 0.8% was their author's forecast.
+- **Lesson:** the drain was forecast at 0.5 to 1.5% by counting instructions, and that had the wrong sign. A change to the chase needs the loop timed on real
+  links, against an identical second copy, before it is combined with anything.
+- **Falsified if** a C4 candidate that includes the trims is not faster than the same candidate without them, in both layouts.
+- **Reassess:** when a larger C4 change is ready to register. Check `distinct-40blk` at four workers then: it was 1.078 [1.009, 1.157] on a VM, default layout.
 
 ### C4: publish a block's length before its chase
 
