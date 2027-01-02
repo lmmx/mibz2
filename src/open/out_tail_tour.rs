@@ -81,6 +81,23 @@ impl Tape for BackDirect<'_> {
     }
 }
 
+/// Forward 2 KiB pages (`FRAME_CODES = 1024` u16 codes) written straight into warm
+/// `queues_buf`, matching `Frame = [u8; 2048]` 1-to-1 with zero `dst`-tail touch or evacuation.
+#[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+struct ForwardFrames<'a> {
+    out: &'a mut [u8],
+}
+
+#[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+impl Tape for ForwardFrames<'_> {
+    const CODES: usize = FRAME_CODES;
+    #[inline(always)]
+    fn codes(&mut self, page: u16, at: usize, len: usize) -> &mut [u8] {
+        let base = usize::from(page) * (2 * FRAME_CODES) + at * 2;
+        &mut self.out[base..base + len * 2]
+    }
+}
+
 /// Codes a frame holds
 const FRAME_CODES: usize = 1024;
 
@@ -104,7 +121,8 @@ fn page_start(n: usize, page_id: u16, page_bytes: usize) -> usize {
     n - (usize::from(page_id) + 1) * page_bytes
 }
 
-#[inline(always)]
+#[cold]
+#[inline(never)]
 fn write_u16_slice_le(dst: &mut [u8], src: &[u16]) {
     debug_assert_eq!(dst.len(), src.len() * 2);
     for (chunk, &val) in dst.chunks_exact_mut(2).zip(src.iter()) {
@@ -913,8 +931,9 @@ pub(super) fn spell_program_page(
                 ChunkHit::Done(new_d) => return Some(new_d),
                 ChunkHit::Long { wi: lwi, w, d: ld } => {
                     let bytes = long_word(&slots[w], long);
-                    dst.get_mut(ld..ld + bytes.len())?.copy_from_slice(bytes);
-                    d = ld + bytes.len();
+                    let end = ld.checked_add(bytes.len())?;
+                    copy_long_slice(dst.get_mut(ld..end)?, bytes);
+                    d = end;
                     wi = lwi + 1;
                     if d + (cnt - wi) * INLINE > dst_len {
                         break;
@@ -926,13 +945,22 @@ pub(super) fn spell_program_page(
     for pair in page[wi * 2..].chunks_exact(2) {
         let w = usize::from(u16::from_le_bytes([pair[0], pair[1]]));
         let len = widths[w];
-        let bytes = if len == LONG {
-            long_word(&slots[w], long)
+        if len == LONG {
+            let bytes = long_word(&slots[w], long);
+            let end = d.checked_add(bytes.len())?;
+            copy_long_slice(dst.get_mut(d..end)?, bytes);
+            d = end;
         } else {
-            &slots[w][..usize::from(len)]
-        };
-        dst.get_mut(d..d + bytes.len())?.copy_from_slice(bytes);
-        d += bytes.len();
+            let n = usize::from(len);
+            if dst_len.saturating_sub(d) >= INLINE {
+                dst[d..d + INLINE].copy_from_slice(&slots[w]);
+                d += n;
+            } else {
+                let end = d.checked_add(n)?;
+                dst.get_mut(d..end)?.copy_from_slice(&slots[w][..n]);
+                d = end;
+            }
+        }
     }
     Some(d)
 }
@@ -1415,6 +1443,123 @@ impl Arena {
     pub(in crate::open) fn can_direct_into(m: usize, end: usize) -> bool {
         let pages = m / DIRECT_CODES + N + 2;
         pages < usize::from(NONE_PAGE) && pages.saturating_mul(DIRECT_PAGE_BYTES) <= end
+    }
+
+    /// Whether `m` retained codes fit as forward 2 KiB pages inside `scratch_len` bytes.
+    #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+    #[inline]
+    pub(in crate::open) fn can_forward_frames(m: usize, scratch_len: usize) -> bool {
+        let max_pages = m / FRAME_CODES + N + 2;
+        max_pages < usize::from(NONE_PAGE)
+            && max_pages
+                .checked_mul(2 * FRAME_CODES)
+                .is_some_and(|b| b <= scratch_len)
+    }
+
+    /// Chase the `N` anchored segments forward as 2 KiB (`FRAME_CODES = 1024`) pages inside warm
+    /// `scratch` (`queues_buf`), leaving `dst` untouched during the latency-bound chase.
+    #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+    #[inline(never)]
+    pub(in crate::open) fn chase_forward_frames(
+        &mut self,
+        links: &mut [u32],
+        root: u32,
+        bits: u32,
+        scratch: &mut [u8],
+    ) -> Option<Phase1Setup> {
+        let m = links.len();
+        let max_pages = m / FRAME_CODES + N + 2;
+        if max_pages >= usize::from(NONE_PAGE)
+            || max_pages.checked_mul(2 * FRAME_CODES)? > scratch.len()
+        {
+            return None;
+        }
+        let stop = (u32::MAX >> bits).min(u16::MAX as u32);
+        self.chase_pages(
+            links,
+            root,
+            bits,
+            stop,
+            max_pages,
+            &mut ForwardFrames { out: scratch },
+        )
+    }
+
+    /// Spell forward 2 KiB pages from warm `scratch` straight into `dst` in one pass with
+    /// 16 KiB L1d-tiled CRC-32. Zero `safe_top` checks, zero evacuation, zero duplicate writes.
+    #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+    #[inline(never)]
+    #[allow(clippy::too_many_arguments)]
+    pub(in crate::open) fn spell_forward_frames_crc(
+        &self,
+        setup: &Phase1Setup,
+        scratch: &[u8],
+        slots: &[[u8; INLINE]],
+        widths: &[u8],
+        long: &[u8],
+        dst: &mut [u8],
+        k: crate::Kernels,
+    ) -> Option<u32> {
+        const CRC_TILE: usize = 16 << 10;
+        const FRAME_BYTES: usize = 2 * FRAME_CODES;
+        if slots.len() != widths.len() {
+            return None;
+        }
+        let (path, _num_pages, seg_head, seg_tail, seg_tail_len) = setup;
+        let end = dst.len();
+        let mut d = 0usize;
+        let mut at = 0usize;
+        let mut sum = !0u32;
+
+        for &seg in path.iter() {
+            let mut p = seg_head[seg];
+            while p != NONE_PAGE {
+                let cnt = if p == seg_tail[seg] {
+                    usize::from(seg_tail_len[seg])
+                } else {
+                    FRAME_CODES
+                };
+                let base = usize::from(p) * FRAME_BYTES;
+                let page = scratch.get(base..base + cnt * 2)?;
+                #[cfg(feature = "spell-inline-long")]
+                if end.saturating_sub(d) >= cnt * INLINE {
+                    d += spell_program_page(page, dst.get_mut(d..)?, slots, widths, long, k.avx2)?;
+                    if d - at >= CRC_TILE {
+                        sum = crate::crc::update_with(sum, &dst[at..d], k);
+                        at = d;
+                    }
+                    p = self.next_page[usize::from(p)];
+                    continue;
+                }
+                for raw in page.chunks(U16_PAGE_BYTES) {
+                    #[cfg(feature = "spell-inline-long")]
+                    {
+                        d += spell_program_page(raw, dst.get_mut(d..)?, slots, widths, long, k.avx2)?;
+                    }
+                    #[cfg(not(feature = "spell-inline-long"))]
+                    {
+                        for pair in raw.chunks_exact(2) {
+                            let w = usize::from(u16::from_le_bytes([pair[0], pair[1]]));
+                            let len = *widths.get(w)?;
+                            let bytes = if len == LONG {
+                                long_word(&slots[w], long)
+                            } else {
+                                &slots[w][..usize::from(len)]
+                            };
+                            dst.get_mut(d..d + bytes.len())?.copy_from_slice(bytes);
+                            d += bytes.len();
+                        }
+                    }
+                    if d - at >= CRC_TILE {
+                        sum = crate::crc::update_with(sum, &dst[at..d], k);
+                        at = d;
+                    }
+                }
+                p = self.next_page[usize::from(p)];
+            }
+        }
+        sum = crate::crc::update_with(sum, &dst[at..d], k);
+        (d == end).then_some(!sum)
     }
 
     /// Direct-claim out-tail tour into an already-claimed `dst` slice (length `end` from

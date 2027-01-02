@@ -333,6 +333,11 @@ impl<'f> Shelf<'f> {
         self.frames.dead(&mut lent.used);
     }
 
+    /// Return a block's tape frames immediately after a same-core post-chase finish.
+    pub(crate) fn release_tape(&self, tape: &mut Vec<&'f mut Frame>) {
+        self.frames.dead(tape);
+    }
+
     /// Once the codes are in the first `n`
     pub(crate) fn taped(&self, lent: &mut Lent<'f>, tape: &mut Vec<&'f mut Frame>, n: usize) {
         lent.spare.extend(tape.drain(lent.warm.max(n)..));
@@ -507,7 +512,18 @@ impl<'f> Decoder<'f> {
         k: Kernels,
         shelf: &Shelf<'f>,
     ) -> Option<Plan> {
-        match self.plan_with_claim(data, bit, until, level, buf, k, shelf, |_, _, _| None) {
+        match self.plan_with_claim(
+            data,
+            bit,
+            until,
+            level,
+            buf,
+            k,
+            shelf,
+            |_, _, _| None,
+            |_, _, _| PublishResult::Ahead,
+            || None,
+        ) {
             Some(PlanOutcome::Pending(plan)) => Some(plan),
             Some(PlanOutcome::DirectDone) | None => None,
         }
@@ -524,8 +540,21 @@ impl<'f> Decoder<'f> {
         k: Kernels,
         shelf: &Shelf<'f>,
         claim_dst: impl FnMut(u64, u32, usize) -> Option<&'a mut [u8]>,
+        publish_or_claim: impl FnMut(u64, u32, usize) -> PublishResult<'a>,
+        take_carved: impl FnMut() -> Option<&'a mut [u8]>,
     ) -> Option<PlanOutcome> {
-        let outcome = self.plan_block_with_claim(data, bit, until, level, buf, k, shelf, claim_dst);
+        let outcome = self.plan_block_with_claim(
+            data,
+            bit,
+            until,
+            level,
+            buf,
+            k,
+            shelf,
+            claim_dst,
+            publish_or_claim,
+            take_carved,
+        );
         // whatever the block's route left it holding
         shelf.give_symbols(&mut self.syms.bytes, &mut self.syms_tag);
         #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
@@ -552,6 +581,8 @@ impl<'f> Decoder<'f> {
         k: Kernels,
         shelf: &Shelf<'f>,
         mut claim_dst: impl FnMut(u64, u32, usize) -> Option<&'a mut [u8]>,
+        mut publish_or_claim: impl FnMut(u64, u32, usize) -> PublishResult<'a>,
+        take_carved: impl FnMut() -> Option<&'a mut [u8]>,
     ) -> Option<PlanOutcome> {
         let (mut b, mut end, by_lane) = self.read(data, bit, until, level, k, shelf)?;
         let _ = by_lane; // (unused where there is no rank front)
@@ -590,6 +621,8 @@ impl<'f> Decoder<'f> {
                                 k,
                                 shelf,
                                 |len| claim_dst(end, stored, len),
+                                |len| publish_or_claim(end, stored, len),
+                                take_carved,
                             ) {
                                 crate::open::RanksPlan::Direct(crc) => {
                                     self.syms = b.syms;
@@ -855,6 +888,16 @@ enum PlanOutcome {
     DirectDone,
 }
 
+#[cfg_attr(
+    not(all(feature = "front-ranks", target_arch = "x86_64")),
+    allow(dead_code)
+)]
+pub(crate) enum PublishResult<'a> {
+    Claimed(&'a mut [u8]),
+    Ahead,
+    Cancelled,
+}
+
 enum Work<'a, 'f> {
     Plan(usize, Buffer<'f>),
     Finish(Buffer<'f>, &'a mut [u8], u32),
@@ -869,6 +912,9 @@ struct State<'a, 'f> {
     tail: &'a mut [u8],
     plans: Vec<Option<Plan>>,
     pending: Vec<Option<Buffer<'f>>>,
+    /// Carved `dst` slices whose plan was published early (before `chase_forward_frames`).
+    /// Taken by that same worker via `take_carved` or paired with `buf` on `Pending` return.
+    carved: Vec<Option<&'a mut [u8]>>,
     /// Already-carved finish jobs drained from `pending[front..]` so a waiting pending block
     /// never blocks later workers from direct-claiming `dst` right after `Program::edit`.
     ready_finish: VecDeque<(Buffer<'f>, &'a mut [u8], u32)>,
@@ -890,32 +936,64 @@ impl<'a, 'f> Pool<'a, 'f> {
         self.moved.notify_all();
     }
 
-    /// Advance `st.front` over any contiguous prefix of ready `st.pending[front..]` entries,
-    /// carving their `dst` slices into `st.ready_finish` so `st.front` stays at the true frontier.
+    /// Advance `st.front` over any contiguous prefix of published `st.plans[front..]` entries,
+    /// carving their `dst` slices from `st.tail`: if `st.pending[i]` is already present, enqueue
+    /// `(buf, dst, plan.crc)` onto `st.ready_finish`; otherwise hold `dst` in `st.carved[i]`.
     fn drain_pending(&self, st: &mut State<'a, 'f>) -> bool {
         let mut moved = false;
-        while !st.failed && st.need == 0 && st.front < st.pending.len() {
+        while !st.failed && st.need == 0 && st.front < st.plans.len() {
             let i = st.front;
-            if st.pending[i].is_none() {
+            let Some(plan) = st.plans[i] else {
                 break;
-            }
-            let plan = st.plans[i].expect("buffer accompanies its plan");
+            };
             if plan.len > st.tail.len() {
                 st.need = plan.len;
                 self.moved.notify_all();
                 return true;
             }
-            let buf = st.pending[i].take().unwrap();
             let (dst, tail) = mem::take(&mut st.tail).split_at_mut(plan.len);
             st.tail = tail;
             st.front += 1;
-            st.ready_finish.push_back((buf, dst, plan.crc));
+            if let Some(buf) = st.pending[i].take() {
+                st.ready_finish.push_back((buf, dst, plan.crc));
+            } else {
+                debug_assert!(st.carved[i].is_none());
+                st.carved[i] = Some(dst);
+            }
             moved = true;
         }
         if moved {
             self.moved.notify_all();
         }
         moved
+    }
+
+    /// Publish block `i`'s exact length before its chase so `st.front` advances immediately.
+    /// Returns `Claimed(dst)` in the same lock if `st.carved[i]` is ready; otherwise `Ahead`.
+    fn publish_or_claim(&self, i: usize, plan: Plan) -> PublishResult<'a> {
+        let mut st = self.state.lock().unwrap();
+        if st.failed {
+            return PublishResult::Cancelled;
+        }
+        debug_assert!(st.plans[i].is_none());
+        st.plans[i] = Some(plan);
+        self.drain_pending(&mut st);
+        if let Some(dst) = st.carved[i].take() {
+            PublishResult::Claimed(dst)
+        } else {
+            PublishResult::Ahead
+        }
+    }
+
+    /// Claim block `i`'s already-carved `dst` slice after `chase_forward_frames`.
+    /// Must still hand out an already-carved slice even if a later block set `st.need != 0`.
+    fn take_carved(&self, i: usize) -> Option<&'a mut [u8]> {
+        let mut st = self.state.lock().unwrap();
+        if st.failed {
+            return None;
+        }
+        self.drain_pending(&mut st);
+        st.carved[i].take()
     }
 
     /// Try to claim `dst` immediately once `Program::edit` establishes block `i`'s exact length.
@@ -1014,16 +1092,35 @@ impl<'a, 'f> Pool<'a, 'f> {
                                 },
                             )
                         },
+                        |end, crc, len| {
+                            self.publish_or_claim(
+                                i,
+                                Plan {
+                                    end,
+                                    level,
+                                    len,
+                                    crc,
+                                },
+                            )
+                        },
+                        || self.take_carved(i),
                     )? {
                         PlanOutcome::DirectDone => {
                             spare = Some(buf);
                         }
                         PlanOutcome::Pending(plan) => {
                             let mut st = self.state.lock().unwrap();
-                            st.plans[i] = Some(plan);
-                            st.pending[i] = Some(buf);
-                            if i == st.front {
-                                self.drain_pending(&mut st);
+                            if st.plans[i].is_none() {
+                                st.plans[i] = Some(plan);
+                            }
+                            if let Some(dst) = st.carved[i].take() {
+                                st.ready_finish.push_back((buf, dst, plan.crc));
+                                self.moved.notify_all();
+                            } else {
+                                st.pending[i] = Some(buf);
+                                if i == st.front {
+                                    self.drain_pending(&mut st);
+                                }
                             }
                         }
                     }
@@ -1099,6 +1196,7 @@ impl State<'static, '_> {
             tail: &mut [],
             plans: vec![None; count],
             pending: (0..count).map(|_| None).collect(),
+            carved: (0..count).map(|_| None).collect(),
             ready_finish: VecDeque::new(),
             free: Vec::new(),
             failed: false,
@@ -1112,12 +1210,15 @@ impl<'f> State<'_, 'f> {
     /// be referenced, and a pending block has no assigned destination.
     fn rebind(self, tail: &mut [u8]) -> State<'_, 'f> {
         debug_assert!(self.failed || self.ready_finish.is_empty());
+        debug_assert!(self.failed || self.carved.iter().all(Option::is_none));
+        let count = self.plans.len();
         State {
             next: self.next,
             front: self.front,
             tail,
             plans: self.plans,
             pending: self.pending,
+            carved: (0..count).map(|_| None).collect(),
             ready_finish: VecDeque::new(),
             free: self.free,
             failed: self.failed,
@@ -1210,6 +1311,8 @@ impl<'a, 'f> Decode<'a, 'f> {
         if st.failed {
             return None;
         }
+        debug_assert!(st.carved.iter().all(Option::is_none));
+        debug_assert!(st.ready_finish.is_empty());
         if st.need == 0 && (st.front != self.bits.len() || !valid(self.data, self.bits, &st.plans))
         {
             return None;

@@ -1,0 +1,2 @@
+corpus	workers	mode	ratio_gm	ci_lo	ci_hi	a_wall	b_wall	a_user	b_user	a_sys	b_sys	a_flt	b_flt	a_rss	b_rss	a_fb	b_fb	out_len	hash
+pattern-gen	10	fresh	0.9587	0.8389	1.0957	13.24	12.30	30.12	26.82	5.52	8.17	942	1134	27860	35008	0	0	7200000	f36ec6b794cbd405

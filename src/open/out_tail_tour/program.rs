@@ -68,6 +68,17 @@ impl Program {
         }
     }
 
+    /// Count a direct same-core spell after `tape_in`/`tape_back` (`ACCEPTED` was already recorded).
+    #[cfg_attr(
+        not(all(feature = "front-ranks", target_arch = "x86_64")),
+        allow(dead_code)
+    )]
+    #[inline]
+    pub(in crate::open) fn record_direct_after_tape() {
+        #[cfg(test)]
+        witness::DIRECT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    }
+
     /// The BWT calculation edits the dictionary. Keep the edited suffix
     /// alive until the destination becomes available. The caller can
     /// rebuild the block from its unchanged run records on any refusal.
