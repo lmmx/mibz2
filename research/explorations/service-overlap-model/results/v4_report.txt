@@ -1,0 +1,52 @@
+=== v4 LFCO Evaluation Report — VERDICT: SUPPORTED ===
+Prior verdicts preserved untouched: v1=PARTIAL, v2=NOT_SUPPORTED, v3=NOT_SUPPORTED
+
+--- Unweighted LFCO Family MAPE (%) ---
+  additive: 63.18%, occupancy_only: 14.57%, ws_traffic: 16.29%, decoupled_v4: 13.45%
+--- Unweighted LFCO Concurrency MAPE (%) ---
+  additive: 28.42%, occupancy_only: 12.85%, ws_traffic: 11.48%, decoupled_v4: 9.84%
+
+--- Per-Family LFCO MAPE (%) ---
+  F_wikidata_dec   (n=191): additive=11.45%  occupancy_only=10.16%  ws_traffic= 8.64%  decoupled_v4= 8.72%
+  F_prose          (n= 26): additive=45.54%  occupancy_only=22.20%  ws_traffic=18.55%  decoupled_v4=14.81%
+  F_high_entropy   (n= 20): additive=68.31%  occupancy_only= 5.10%  ws_traffic=22.21%  decoupled_v4=13.32%
+  F_sparse         (n= 20): additive=94.77%  occupancy_only=19.66%  ws_traffic=15.78%  decoupled_v4=15.07%
+  F_high_expand    (n= 20): additive=95.82%  occupancy_only=15.75%  ws_traffic=16.28%  decoupled_v4=15.32%
+
+--- Per-Concurrency LFCO MAPE (%) ---
+  C_low        (n=169): additive=33.40%  occupancy_only=10.72%  ws_traffic=11.55%  decoupled_v4=11.50%
+  C_mid        (n= 60): additive=34.57%  occupancy_only=15.03%  ws_traffic=13.87%  decoupled_v4= 9.81%
+  C_high_smt   (n= 48): additive=17.29%  occupancy_only=12.79%  ws_traffic= 9.02%  decoupled_v4= 8.21%
+
+--- Group Wall MAPE (%) ---
+  H1_text8             (n= 16): additive=36.95%  occupancy_only=21.59%  ws_traffic=20.32%  decoupled_v4=15.10%
+  H1_text8_1t          (n=  4): additive=11.08%  occupancy_only=13.04%  ws_traffic=15.15%  decoupled_v4=14.41%
+  H1_text8_ge2         (n= 12): additive=45.57%  occupancy_only=24.44%  ws_traffic=22.04%  decoupled_v4=15.33%
+  H2_sct_ge2           (n= 72): additive= 8.92%  occupancy_only=10.30%  ws_traffic= 7.37%  decoupled_v4= 7.05%
+  H2_cpm_ge2           (n= 36): additive=10.10%  occupancy_only= 9.62%  ws_traffic= 8.71%  decoupled_v4= 7.24%
+  H3_diverse_inmem     (n= 90): additive=66.08%  occupancy_only=12.28%  ws_traffic=14.57%  decoupled_v4=13.20%
+  H3_non_wikidata      (n= 70): additive=82.44%  occupancy_only=14.89%  ws_traffic=17.75%  decoupled_v4=14.54%
+  H3_inmem_lent        (n= 45): additive=65.78%  occupancy_only=12.23%  ws_traffic=16.14%  decoupled_v4=13.53%
+  H3_inmem_read        (n= 45): additive=66.38%  occupancy_only=12.32%  ws_traffic=12.99%  decoupled_v4=12.87%
+  H4_history_v0543     (n= 48): additive=17.41%  occupancy_only=10.70%  ws_traffic= 9.61%  decoupled_v4= 9.36%
+  H4_stream            (n=  8): additive=16.00%  occupancy_only= 5.19%  ws_traffic= 9.69%  decoupled_v4=11.71%
+  H4_whole             (n=  8): additive=28.42%  occupancy_only=15.40%  ws_traffic=11.94%  decoupled_v4=12.79%
+  H4_inmem_lent        (n= 16): additive=12.82%  occupancy_only=12.82%  ws_traffic= 9.23%  decoupled_v4= 8.80%
+  H4_inmem_read        (n= 16): additive=17.20%  occupancy_only= 8.97%  ws_traffic= 8.78%  decoupled_v4= 7.03%
+  H4_low_1_4t          (n= 18): additive=21.67%  occupancy_only=12.94%  ws_traffic=13.54%  decoupled_v4=11.09%
+  H4_mid_8_10t         (n= 12): additive=12.59%  occupancy_only=11.69%  ws_traffic= 9.80%  decoupled_v4= 8.24%
+  H4_high_smt_12_20t   (n= 18): additive=16.37%  occupancy_only= 7.79%  ws_traffic= 5.55%  decoupled_v4= 8.38%
+
+--- v2 -> v3 -> v4 Comparison (MAPE %) ---
+  H1_text8            : v2=40.63% -> v3=85.55% -> v4=15.1% (v4-v2=-25.53 pp)
+  H3_diverse_inmem    : v2=54.34% -> v3=57.77% -> v4=13.2% (v4-v2=-41.14 pp)
+  H4_history_v0543    : v2=17.68% -> v3=23.52% -> v4=9.36% (v4-v2=-8.32 pp)
+  H4_stream           : v2=15.05% -> v3=10.31% -> v4=11.71% (v4-v2=-3.34 pp)
+  H4_whole            : v2=24.89% -> v3=12.37% -> v4=12.79% (v4-v2=-12.10 pp)
+  H4_inmem_lent       : v2=15.3% -> v3=23.36% -> v4=8.8% (v4-v2=-6.50 pp)
+  H4_inmem_read       : v2=17.78% -> v3=35.85% -> v4=7.03% (v4-v2=-10.75 pp)
+  H4_low_1_4t         : v2=32.86% -> v3=15.53% -> v4=11.09% (v4-v2=-21.77 pp)
+
+--- cot_c04 MAE (pp): {'additive': 18.28, 'occupancy_only': 16.67, 'ws_traffic': 5.0, 'decoupled_v4': 3.31} ---
+--- #4271/#4289 KNOWN DIAGNOSTIC (NOT blind test): v4=-0.29% wall (cpu ratio 0.912) | pass=True ---
+  Counterexamples logged: 202

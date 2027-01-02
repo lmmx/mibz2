@@ -1,0 +1,241 @@
+{
+  "schema": 4,
+  "measurement_kind": "MODEL_PROJECTION_WITH_UNCERTAINTY",
+  "source_eval_verdict": "SUPPORTED",
+  "wiki_lfco_mape_pct": 8.72,
+  "paired_residual_sigma_pct": 2.18,
+  "layout_floor_pct": 3.0,
+  "mc_draws": 20,
+  "ranked": [
+    {
+      "id": "stream_scanner_accel_35pct",
+      "title": "Streaming scanner acceleration (-35% serial scan work)",
+      "is_control": false,
+      "open_pr_overlap": "related to #4233 (stream-critpath)",
+      "target": "x4 / stream @ 10T (pin=True, sink=hash)",
+      "base_wall_ms": 136.34,
+      "new_wall_ms": 117.26,
+      "saving_ms": 19.07,
+      "saving_pct": 13.99,
+      "mc_ci90_pct": [
+        13.78,
+        14.05
+      ],
+      "total_ci90_pct": [
+        9.31,
+        18.67
+      ],
+      "survives_uncertainty": true,
+      "prob_win": 1.0,
+      "delta_cpu_ms": -37.35,
+      "falsification": "10T stream x4 wall ratio < 0.90 and scanner busy share falls."
+    },
+    {
+      "id": "c4_whole_first_touch_thp_extent",
+      "title": "C4 whole-output 2 MiB THP / extent admission (-55% fresh-page first-touch)",
+      "is_control": false,
+      "open_pr_overlap": "check whole-output-provisioning / #4153",
+      "target": "x4 / whole @ 12T (pin=False, sink=none)",
+      "base_wall_ms": 107.08,
+      "new_wall_ms": 92.67,
+      "saving_ms": 14.41,
+      "saving_pct": 13.45,
+      "mc_ci90_pct": [
+        12.2,
+        15.05
+      ],
+      "total_ci90_pct": [
+        8.57,
+        18.34
+      ],
+      "survives_uncertainty": true,
+      "prob_win": 1.0,
+      "delta_cpu_ms": -147.4,
+      "falsification": "12T decode_parallel x4 kernel sys/fault time drops >45% and wall ratio < 0.88."
+    },
+    {
+      "id": "inmem_read_copy_reduction_60pct",
+      "title": "Direct-into-caller-buf / fused Read copy (-60% caller copy & extra WS on 10T inmem-Read)",
+      "is_control": false,
+      "open_pr_overlap": "none",
+      "target": "x4 / inmem_read @ 10T (pin=True, sink=hash)",
+      "base_wall_ms": 141.24,
+      "new_wall_ms": 123.32,
+      "saving_ms": 17.92,
+      "saving_pct": 12.69,
+      "mc_ci90_pct": [
+        10.77,
+        13.58
+      ],
+      "total_ci90_pct": [
+        7.8,
+        17.57
+      ],
+      "survives_uncertainty": true,
+      "prob_win": 1.0,
+      "delta_cpu_ms": -6.01,
+      "falsification": "10T inmem-Read x4 closes gap to inmem-lent (122.9 -> ~111 ms)."
+    },
+    {
+      "id": "worker_cut_15pct_inmem_ends",
+      "title": "Worker CPU cut (-15%) on endpoint-touch 10T inmem-lent",
+      "is_control": false,
+      "open_pr_overlap": "none",
+      "target": "x4 / inmem_lent @ 10T (pin=True, sink=ends)",
+      "base_wall_ms": 97.83,
+      "new_wall_ms": 87.09,
+      "saving_ms": 10.75,
+      "saving_pct": 10.98,
+      "mc_ci90_pct": [
+        10.47,
+        11.77
+      ],
+      "total_ci90_pct": [
+        6.26,
+        15.7
+      ],
+      "survives_uncertainty": true,
+      "prob_win": 1.0,
+      "delta_cpu_ms": -114.87,
+      "falsification": "10T inmem-lent (ends) wall drops alongside CPU."
+    },
+    {
+      "id": "l3_bounded_ready_frontier_8mib",
+      "title": "L3-bounded ready frontier (cap 8 MiB on hashed 10T inmem-Read)",
+      "is_control": false,
+      "open_pr_overlap": "related to #4271 (LOSS on json-x16)",
+      "target": "x4 / inmem_read @ 10T (pin=True, sink=hash)",
+      "base_wall_ms": 141.24,
+      "new_wall_ms": 135.56,
+      "saving_ms": 5.69,
+      "saving_pct": 4.03,
+      "mc_ci90_pct": [
+        4.16,
+        5.49
+      ],
+      "total_ci90_pct": [
+        -0.7,
+        8.75
+      ],
+      "survives_uncertainty": false,
+      "prob_win": 0.92,
+      "delta_cpu_ms": 2.36,
+      "falsification": "Caller DRAM miss time falls without starving workers."
+    },
+    {
+      "id": "segmented_l3_admission_pattern_gen",
+      "title": "Segmented L3-bounded concurrency cap in inmem pool (pattern-gen 10T->4T)",
+      "is_control": false,
+      "open_pr_overlap": "distinct from #4245 (stream) / #4250 (sparse open); check par_fused",
+      "target": "pattern-gen / inmem_lent @ 10T (pin=False, sink=hash)",
+      "base_wall_ms": 17.46,
+      "new_wall_ms": 26.92,
+      "saving_ms": -9.46,
+      "saving_pct": -54.16,
+      "mc_ci90_pct": [
+        -79.04,
+        -42.13
+      ],
+      "total_ci90_pct": [
+        -73.19,
+        -35.12
+      ],
+      "survives_uncertainty": false,
+      "prob_win": 0.0,
+      "delta_cpu_ms": -50.49,
+      "falsification": "10T pattern-gen wall drops from 27.95 toward ~21.5 ms and CPU drops >50%."
+    },
+    {
+      "id": "segmented_l3_admission_text8",
+      "title": "Segmented L3-bounded concurrency cap in inmem pool (text8 memory 10T->4T)",
+      "is_control": false,
+      "open_pr_overlap": "distinct from #4245 (stream)",
+      "target": "text8 / memory @ 10T (pin=False, sink=ends)",
+      "base_wall_ms": 118.77,
+      "new_wall_ms": 186.42,
+      "saving_ms": -67.64,
+      "saving_pct": -56.95,
+      "mc_ci90_pct": [
+        -88.65,
+        -52.86
+      ],
+      "total_ci90_pct": [
+        -75.45,
+        -38.46
+      ],
+      "survives_uncertainty": false,
+      "prob_win": 0.0,
+      "delta_cpu_ms": -412.07,
+      "falsification": "10T text8 memory wall drops from 149.4 toward ~104 ms with CPU -55%."
+    },
+    {
+      "id": "CTRL_stream_worker_cut_15pct",
+      "title": "[CONTROL] Worker-only -15% CPU cut on ordinary 10T stream",
+      "is_control": true,
+      "open_pr_overlap": "none",
+      "target": "x4 / stream @ 10T (pin=True, sink=hash)",
+      "base_wall_ms": 136.34,
+      "new_wall_ms": 134.79,
+      "saving_ms": 1.55,
+      "saving_pct": 1.13,
+      "mc_ci90_pct": [
+        1.03,
+        1.28
+      ],
+      "total_ci90_pct": [
+        -3.54,
+        5.81
+      ],
+      "survives_uncertainty": false,
+      "prob_win": 0.655,
+      "delta_cpu_ms": -110.27,
+      "falsification": "Expected MASKED by serial scanner."
+    },
+    {
+      "id": "CTRL_inmem_hash_worker_cut_11pct_4271",
+      "title": "[KNOWN_DIAGNOSTIC #4271/#4289] Worker -11% CPU cut on hashed 10T inmem-lent",
+      "is_control": true,
+      "open_pr_overlap": "PR #4271 / #4289 LOSS (DO NOT REPEAT)",
+      "target": "x4 / inmem_lent @ 10T (pin=True, sink=hash)",
+      "base_wall_ms": 111.01,
+      "new_wall_ms": 111.33,
+      "saving_ms": -0.32,
+      "saving_pct": -0.29,
+      "mc_ci90_pct": [
+        -0.29,
+        0.69
+      ],
+      "total_ci90_pct": [
+        -4.99,
+        4.41
+      ],
+      "survives_uncertainty": false,
+      "prob_win": 0.459,
+      "delta_cpu_ms": -89.6,
+      "falsification": "Expected MASKED by caller full-byte hash (~0-2% wall saving vs -11% CPU)."
+    },
+    {
+      "id": "CTRL_widen_window_4x_hash",
+      "title": "[CONTROL] Widen ready-queue window 4x on hashed 10T inmem-lent",
+      "is_control": true,
+      "open_pr_overlap": "wait-reasons lever",
+      "target": "x4 / inmem_lent @ 10T (pin=True, sink=hash)",
+      "base_wall_ms": 111.01,
+      "new_wall_ms": 117.6,
+      "saving_ms": -6.59,
+      "saving_pct": -5.94,
+      "mc_ci90_pct": [
+        -7.63,
+        -4.94
+      ],
+      "total_ci90_pct": [
+        -10.8,
+        -1.07
+      ],
+      "survives_uncertainty": false,
+      "prob_win": 0.022,
+      "delta_cpu_ms": 38.59,
+      "falsification": "Expected NEGATIVE/ZERO due to consumer L3 eviction."
+    }
+  ]
+}

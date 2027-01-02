@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "role": "KNOWN_DIAGNOSTIC",
+  "is_blind_test": false,
+  "physical_i9_reference": {
+    "source": "PR #4289 (MERGED LOSS record for PR #4271)",
+    "wikidata_x4_10t_lent_wall_ratio": 0.982,
+    "wikidata_x4_10t_read_wall_ratio": 0.98,
+    "wikidata_x4_10t_cpu_drop_pct": -11.0,
+    "wikidata_x4_10t_wall_drop_pct": -1.8,
+    "json_x16_10t_lent_wall_ratio": 1.032,
+    "json_x16_10t_read_wall_ratio": 1.081
+  },
+  "v2_prior_false_positive_pct": 9.9,
+  "v4_decoupled_diagnostic": {
+    "max_false_pos_threshold_pct": 4.0,
+    "passed": true,
+    "cells": {
+      "x4_inmem_lent_hash_10t_pin": {
+        "base_wall_ms": 111.008,
+        "cut11_wall_ms": 111.332,
+        "wall_ratio": 1.0029,
+        "wall_saving_pct": -0.29,
+        "cpu_ratio": 0.9117,
+        "base_wait_window_ms": 68.622,
+        "cut11_wait_window_ms": 159.472
+      },
+      "x4_inmem_lent_hash_10t_unpin": {
+        "base_wall_ms": 111.008,
+        "cut11_wall_ms": 111.332,
+        "wall_ratio": 1.0029,
+        "wall_saving_pct": -0.29,
+        "cpu_ratio": 0.9117
+      },
+      "x4_inmem_read_hash_10t_pin": {
+        "base_wall_ms": 141.244,
+        "cut11_wall_ms": 141.067,
+        "wall_ratio": 0.9987,
+        "wall_saving_pct": 0.13,
+        "cpu_ratio": 0.9141,
+        "base_wait_window_ms": 340.869,
+        "cut11_wait_window_ms": 427.967
+      },
+      "x4_inmem_read_hash_10t_unpin": {
+        "base_wall_ms": 141.244,
+        "cut11_wall_ms": 141.067,
+        "wall_ratio": 0.9987,
+        "wall_saving_pct": 0.13,
+        "cpu_ratio": 0.9141
+      },
+      "x4_inmem_lent_ends_10t_pin": {
+        "base_wall_ms": 97.832,
+        "cut11_wall_ms": 90.324,
+        "wall_ratio": 0.9233,
+        "wall_saving_pct": 7.67,
+        "cpu_ratio": 0.9123,
+        "base_wait_window_ms": 3.868,
+        "cut11_wait_window_ms": 10.167
+      },
+      "x4_inmem_lent_ends_10t_unpin": {
+        "base_wall_ms": 97.832,
+        "cut11_wall_ms": 90.324,
+        "wall_ratio": 0.9233,
+        "wall_saving_pct": 7.67,
+        "cpu_ratio": 0.9123
+      },
+      "x4_inmem_read_ends_10t_pin": {
+        "base_wall_ms": 99.929,
+        "cut11_wall_ms": 91.684,
+        "wall_ratio": 0.9175,
+        "wall_saving_pct": 8.25,
+        "cpu_ratio": 0.9122,
+        "base_wait_window_ms": 6.856,
+        "cut11_wait_window_ms": 10.108
+      },
+      "x4_inmem_read_ends_10t_unpin": {
+        "base_wall_ms": 99.929,
+        "cut11_wall_ms": 91.684,
+        "wall_ratio": 0.9175,
+        "wall_saving_pct": 8.25,
+        "cpu_ratio": 0.9122
+      }
+    }
+  }
+}
