@@ -32,7 +32,8 @@ use crate::bits::Bits;
 use crate::block::{self, CompactItem, ScanScratch, SymBuf, BLOCK_MAGIC, END_MAGIC};
 use crate::bwt::OpenCells;
 use crate::pooled::{find_blocks, header_level, last_probe, read48};
-use crate::{decode_owned, Error, ErrorKind, Kernels, Scratch};
+use crate::rle::DeferredRle;
+use crate::{decode_owned_output, BlockOutput, Error, ErrorKind, Kernels, Scratch};
 use std::collections::VecDeque;
 use std::io::{self, Read};
 use std::mem;
@@ -77,6 +78,8 @@ const MAX_FREE_OUT_BYTES: usize = 16 << 20;
 const MAX_FREE_IN: usize = 6;
 /// Coalesce consecutive tiny ready blocks in `Read::read` up to this threshold (`64 KiB`).
 const COALESCE_MIN: usize = 64 << 10;
+/// Chunk size for lending deferred high-expansion blocks through `BufRead::fill_buf`.
+const DEFERRED_CHUNK: usize = 256 << 10;
 /// Minimum compressed span in bits to attempt `joined::Front`.
 #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
 const FRONT_MIN_BITS: u64 = 4096;
@@ -102,7 +105,7 @@ impl Segment {
 
 struct Done {
     end: u64,
-    bytes: Vec<u8>,
+    output: BlockOutput,
     crc: u32,
 }
 
@@ -669,23 +672,24 @@ impl Shared {
         ahead < self.floor || st.ready_bytes < self.ready_byte_cap
     }
 
-    /// Whether to wake waiting workers after a block of `len` bytes has left the window. Behind a
-    /// run of tiny blocks they wait until half the window is free: a wake-up for each costs more
-    /// than the block. They are woken at once when the ready bytes fall below their cap or a chunk
-    /// is to be read. No block depends on a wake-up: the caller takes an unclaimed head block
-    /// itself, and a claimed one is a running thread's.
-    fn wakes(&self, st: &State, len: usize) -> bool {
+    /// Whether to wake waiting workers after a block with `charged` held bytes and `delivered`
+    /// expanded output bytes has left the window. Behind a run of tiny blocks they wait until
+    /// half the window is free: a wake-up for each costs more than the block. They are woken at
+    /// once when a large or far-expanding block leaves, when the held ready bytes fall below
+    /// their cap, or when input is to be read. No block depends on a wake-up: the caller takes
+    /// an unclaimed head block itself, and a claimed one is a running thread's.
+    fn wakes(&self, st: &State, charged: usize, delivered: usize) -> bool {
         let ahead = st.next.saturating_sub(st.first) as usize;
         let cap = self.ready_byte_cap;
-        len >= COALESCE_MIN
+        delivered >= COALESCE_MIN
             || ahead * 2 <= self.window
-            || st.ready_bytes < cap && st.ready_bytes + len >= cap
-            || self.should_pull(st) && !self.pulling.load(Ordering::Acquire)
+            || (st.ready_bytes < cap && st.ready_bytes.saturating_add(charged) >= cap)
+            || (self.should_pull(st) && !self.pulling.load(Ordering::Acquire))
     }
 
     #[inline]
-    fn wake_after_locked(&self, st: &State, len: usize) {
-        if st.workers_waiting > 0 && self.wakes(st, len) {
+    fn wake_after_locked(&self, st: &State, charged: usize, delivered: usize) {
+        if st.workers_waiting > 0 && self.wakes(st, charged, delivered) {
             self.work_cv.notify_all();
         }
     }
@@ -739,19 +743,19 @@ impl Shared {
         let mut st = self.lock();
         let Some(at) = id.checked_sub(st.first) else {
             if let Some(d) = res {
-                self.recycle_out_locked(&mut st, d.bytes);
+                self.recycle_out_locked(&mut st, d.output.into_recyclable_buf());
             }
             return;
         };
         let at = at as usize;
         if at >= st.cands.len() {
             if let Some(d) = res {
-                self.recycle_out_locked(&mut st, d.bytes);
+                self.recycle_out_locked(&mut st, d.output.into_recyclable_buf());
             }
             return;
         }
         if let Some(ref d) = res {
-            st.ready_bytes = st.ready_bytes.saturating_add(d.bytes.len());
+            st.ready_bytes = st.ready_bytes.saturating_add(d.output.mem_bytes());
         }
         st.cands[at].slot = Slot::Ready(res);
         let wake_caller = at == 0 && st.caller_waits;
@@ -920,7 +924,7 @@ fn decode_candidate(
                                 if computed == crc {
                                     return Some(Done {
                                         end,
-                                        bytes: out,
+                                        output: BlockOutput::Expanded(out),
                                         crc,
                                     });
                                 }
@@ -935,14 +939,15 @@ fn decode_candidate(
                                 shelf.put_queues(q);
                             }
                             let crc = b.crc;
-                            let bytes = decode_owned(&mut b, k, &mut dec.scratch, |n, s| {
-                                shelf.put_syms(s);
-                                shared.take_out(n)
-                            });
+                            let output =
+                                decode_owned_output(&mut b, k, &mut dec.scratch, |n, s| {
+                                    shelf.put_syms(s);
+                                    shared.take_out(n)
+                                });
                             if b.syms.bytes.capacity() > 0 {
                                 shelf.put_syms(mem::take(&mut b.syms));
                             }
-                            return bytes.ok().map(|bytes| Done { end, bytes, crc });
+                            return output.ok().map(|output| Done { end, output, crc });
                         }
                     }
                     Err(s) => {
@@ -955,7 +960,7 @@ fn decode_candidate(
             }
         }
 
-        // 2. Shipped Huffman + `decode_owned` (for `< 4096`-bit blocks, `all_bytes`, or fallback).
+        // 2. Shipped Huffman + `decode_owned_output` (for `< 4096`-bit blocks, `all_bytes`, or fallback).
         let scan = dec
             .scan
             .get_or_insert_with(|| Box::new(ScanScratch::default()));
@@ -985,14 +990,14 @@ fn decode_candidate(
             }
         };
         let crc = b.crc;
-        let bytes = decode_owned(&mut b, k, &mut dec.scratch, |n, s| {
+        let output = decode_owned_output(&mut b, k, &mut dec.scratch, |n, s| {
             shelf.put_syms(s);
             shared.take_out(n)
         });
         if b.syms.bytes.capacity() > 0 {
             shelf.put_syms(mem::take(&mut b.syms));
         }
-        bytes.ok().map(|bytes| Done { end, bytes, crc })
+        output.ok().map(|output| Done { end, output, crc })
     }));
     res.unwrap_or_else(|_| {
         *dec = WorkerDec::default();
@@ -1037,6 +1042,8 @@ pub(crate) struct ComposedStream {
     /// Current decoded block lent by `fill_buf` / drained by `read`.
     cur: Vec<u8>,
     at: usize,
+    /// Compact high-expansion block expanded directly into caller buffers.
+    deferred: Option<DeferredRle>,
     failed: Option<(io::ErrorKind, String, Option<Error>)>,
 }
 
@@ -1054,6 +1061,7 @@ impl ComposedStream {
             started: false,
             cur: Vec::new(),
             at: 0,
+            deferred: None,
             failed: None,
         }
     }
@@ -1211,9 +1219,9 @@ impl ComposedStream {
     }
 
     /// Exact fallback decode of one item (block or stream end) at `self.bit` using shipped
-    /// `block::read_item_compact_with_scratch` + `decode_owned`, growing lookahead identically to
-    /// `stream::Scanner`. Guarantees bit-for-bit output and `Error { kind, block, bit }` parity.
-    fn repair_item(&mut self, level: u32, combined: u32) -> Result<Option<Vec<u8>>, io::Error> {
+    /// `block::read_item_compact_with_scratch` + `decode_owned_output`, growing lookahead identically
+    /// to `stream::Scanner`. Guarantees bit-for-bit output and `Error { kind, block, bit }` parity.
+    fn repair_item(&mut self, level: u32, combined: u32) -> Result<Option<BlockOutput>, io::Error> {
         let at = self.bit;
         let index = self.blocks;
         let mk_err = |kind| Error {
@@ -1279,7 +1287,7 @@ impl ComposedStream {
                 Ok((CompactItem::Block(mut b), _)) => {
                     let crc = b.crc;
                     let shared = &self.shared;
-                    let res = decode_owned(
+                    let res = decode_owned_output(
                         &mut b,
                         shared.kernels,
                         &mut self.caller_dec.scratch,
@@ -1291,7 +1299,7 @@ impl ComposedStream {
                     if b.syms.bytes.capacity() > 0 {
                         self.shared.shelf.put_syms(mem::take(&mut b.syms));
                     }
-                    let bytes = res.map_err(|kind| self.record_err(mk_err(kind)))?;
+                    let output = res.map_err(|kind| self.record_err(mk_err(kind)))?;
                     self.bit = at + used;
                     self.chain = ChainState::Stream {
                         level,
@@ -1300,7 +1308,7 @@ impl ComposedStream {
                     self.blocks += 1;
                     let mut st = self.shared.lock();
                     self.shared.release_segs_locked(&mut st, self.bit / 8);
-                    return Ok(Some(bytes));
+                    return Ok(Some(output));
                 }
                 Err((kind, s)) => {
                     self.shared.shelf.put_syms(s);
@@ -1310,8 +1318,8 @@ impl ComposedStream {
         }
     }
 
-    /// Deliver the next decoded block in exact stream order, recycling `spent`.
-    fn next_block(&mut self, spent: Vec<u8>) -> io::Result<Option<Vec<u8>>> {
+    /// Deliver the next verified block in exact stream order, recycling `spent`.
+    fn next_block_output(&mut self, spent: Vec<u8>) -> io::Result<Option<BlockOutput>> {
         if let Some(err) = self.replay_failed() {
             return Err(err);
         }
@@ -1373,8 +1381,8 @@ impl ComposedStream {
                 ChainState::Stream { level, combined } => {
                     // Single-block sync bypass (no workers spawned): decode directly on caller.
                     if self.workers.is_empty() && self.shared.lock().eof {
-                        if let Some(bytes) = self.repair_item(level, combined)? {
-                            return Ok(Some(bytes));
+                        if let Some(output) = self.repair_item(level, combined)? {
+                            return Ok(Some(output));
                         }
                         continue;
                     }
@@ -1403,8 +1411,8 @@ impl ComposedStream {
                                     }));
                                 }
                                 // Fall through to exact repair if somehow short before EOF.
-                                if let Some(bytes) = self.repair_item(level, combined)? {
-                                    return Ok(Some(bytes));
+                                if let Some(output) = self.repair_item(level, combined)? {
+                                    return Ok(Some(output));
                                 }
                                 continue;
                             }
@@ -1430,8 +1438,8 @@ impl ComposedStream {
                         Some(BLOCK_MAGIC) => {}
                         _ => {
                             // Truncated or BadBlockMagic: delegate to exact repair_item.
-                            if let Some(bytes) = self.repair_item(level, combined)? {
-                                return Ok(Some(bytes));
+                            if let Some(output) = self.repair_item(level, combined)? {
+                                return Ok(Some(output));
                             }
                             continue;
                         }
@@ -1461,9 +1469,12 @@ impl ComposedStream {
                                         st.next = st.first;
                                     }
                                     if let Slot::Ready(Some(d)) = old.slot {
-                                        st.ready_bytes =
-                                            st.ready_bytes.saturating_sub(d.bytes.len());
-                                        self.shared.recycle_out_locked(&mut st, d.bytes);
+                                        let charged = d.output.mem_bytes();
+                                        st.ready_bytes = st.ready_bytes.saturating_sub(charged);
+                                        self.shared.recycle_out_locked(
+                                            &mut st,
+                                            d.output.into_recyclable_buf(),
+                                        );
                                     }
                                     woke = true;
                                 } else {
@@ -1485,10 +1496,11 @@ impl ComposedStream {
                                         let Slot::Ready(Some(done)) = c.slot else {
                                             unreachable!()
                                         };
-                                        st.ready_bytes =
-                                            st.ready_bytes.saturating_sub(done.bytes.len());
+                                        let charged = done.output.mem_bytes();
+                                        let delivered = done.output.expanded_len();
+                                        st.ready_bytes = st.ready_bytes.saturating_sub(charged);
                                         self.shared.release_segs_locked(&mut st, done.end / 8);
-                                        self.shared.wake_after_locked(&st, done.bytes.len());
+                                        self.shared.wake_after_locked(&st, charged, delivered);
                                         Action::Deliver(done)
                                     }
                                     Slot::Ready(None) => {
@@ -1526,9 +1538,15 @@ impl ComposedStream {
                                         st.next = st.first;
                                     }
                                     if let Slot::Ready(Some(d)) = old.slot {
-                                        st.ready_bytes =
-                                            st.ready_bytes.saturating_sub(d.bytes.len());
-                                        self.shared.recycle_out_locked(&mut st, d.bytes);
+                                        let charged = d.output.mem_bytes();
+                                        st.ready_bytes = st.ready_bytes.saturating_sub(charged);
+                                        self.shared.recycle_out_locked(
+                                            &mut st,
+                                            d.output.into_recyclable_buf(),
+                                        );
+                                    }
+                                    if st.workers_waiting > 0 {
+                                        self.shared.work_cv.notify_all();
                                     }
                                     Action::Repair
                                 }
@@ -1562,7 +1580,7 @@ impl ComposedStream {
                                 combined: combined.rotate_left(1) ^ done.crc,
                             };
                             self.blocks += 1;
-                            return Ok(Some(done.bytes));
+                            return Ok(Some(done.output));
                         }
                         Action::Assist(job) => {
                             self.shared.decode_job(&mut self.caller_dec, job);
@@ -1586,8 +1604,8 @@ impl ComposedStream {
                         }
                         Action::Wait => {}
                         Action::Repair => {
-                            if let Some(bytes) = self.repair_item(level, combined)? {
-                                return Ok(Some(bytes));
+                            if let Some(output) = self.repair_item(level, combined)? {
+                                return Ok(Some(output));
                             }
                         }
                     }
@@ -1598,7 +1616,7 @@ impl ComposedStream {
 
     /// Non-blocking check: if the very next block in exact stream order is already `Ready(Some)`
     /// (for coalescing tiny flush blocks in `Read::read` without stalling progressive streaming).
-    fn try_next_ready_block(&mut self, spent: Vec<u8>) -> Option<Vec<u8>> {
+    fn try_next_ready_block(&mut self, spent: Vec<u8>) -> Option<BlockOutput> {
         let ChainState::Stream { level, combined } = self.chain else {
             return None;
         };
@@ -1624,9 +1642,11 @@ impl ComposedStream {
         let Slot::Ready(Some(done)) = c.slot else {
             unreachable!()
         };
-        st.ready_bytes = st.ready_bytes.saturating_sub(done.bytes.len());
+        let charged = done.output.mem_bytes();
+        let delivered = done.output.expanded_len();
+        st.ready_bytes = st.ready_bytes.saturating_sub(charged);
         self.shared.release_segs_locked(&mut st, done.end / 8);
-        self.shared.wake_after_locked(&st, done.bytes.len());
+        self.shared.wake_after_locked(&st, charged, delivered);
         drop(st);
         self.bit = done.end;
         self.chain = ChainState::Stream {
@@ -1634,15 +1654,36 @@ impl ComposedStream {
             combined: combined.rotate_left(1) ^ done.crc,
         };
         self.blocks += 1;
-        Some(done.bytes)
+        Some(done.output)
     }
 
     pub(crate) fn fill_buf(&mut self) -> io::Result<&[u8]> {
         while self.at >= self.cur.len() {
-            let spent = mem::take(&mut self.cur);
             self.at = 0;
-            match self.next_block(spent)? {
-                Some(v) => self.cur = v,
+            if let Some(d) = &mut self.deferred {
+                let chunk = d.remaining().min(DEFERRED_CHUNK);
+                self.cur.resize(chunk, 0);
+                let n = d.expand_into_slice(&mut self.cur[..chunk]);
+                self.cur.truncate(n);
+                if d.remaining() == 0 {
+                    if let Some(done) = self.deferred.take() {
+                        self.shared.recycle_out(done.into_parts().0);
+                    }
+                }
+                if n > 0 {
+                    break;
+                }
+                continue;
+            }
+            let spent = mem::take(&mut self.cur);
+            match self.next_block_output(spent)? {
+                Some(BlockOutput::Expanded(v)) => {
+                    self.cur = v;
+                    break;
+                }
+                Some(BlockOutput::Deferred(d)) => {
+                    self.deferred = Some(d);
+                }
                 None => break,
             }
         }
@@ -1655,11 +1696,15 @@ impl ComposedStream {
     }
 
     pub(crate) fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+        if let Some(err) = self.replay_failed() {
+            return Err(err);
+        }
         if buf.is_empty() {
             return Ok(0);
         }
         let mut total = 0usize;
-        // First, drain any unread tail of `self.cur` (or fetch the next block).
+        // First, drain any unread tail of `self.cur`, then any active deferred block,
+        // or fetch the next verified block.
         if self.at < self.cur.len() {
             let n = buf.len().min(self.cur.len() - self.at);
             buf[..n].copy_from_slice(&self.cur[self.at..self.at + n]);
@@ -1674,11 +1719,24 @@ impl ComposedStream {
             let mut spent = mem::take(&mut self.cur);
             self.at = 0;
             loop {
-                match self.next_block(mem::take(&mut spent))? {
-                    Some(v) if v.is_empty() => {
+                if let Some(d) = &mut self.deferred {
+                    let n = d.expand_into_slice(buf);
+                    if d.remaining() == 0 {
+                        if let Some(done) = self.deferred.take() {
+                            self.shared.recycle_out(done.into_parts().0);
+                        }
+                    }
+                    if n > 0 {
+                        total += n;
+                        break;
+                    }
+                    continue;
+                }
+                match self.next_block_output(mem::take(&mut spent))? {
+                    Some(BlockOutput::Expanded(v)) if v.is_empty() => {
                         self.shared.recycle_out(v);
                     }
-                    Some(v) => {
+                    Some(BlockOutput::Expanded(v)) => {
                         let n = buf.len().min(v.len());
                         buf[..n].copy_from_slice(&v[..n]);
                         total += n;
@@ -1690,6 +1748,18 @@ impl ComposedStream {
                         }
                         break;
                     }
+                    Some(BlockOutput::Deferred(mut d)) => {
+                        let n = d.expand_into_slice(buf);
+                        if d.remaining() > 0 {
+                            self.deferred = Some(d);
+                        } else {
+                            self.shared.recycle_out(d.into_parts().0);
+                        }
+                        if n > 0 {
+                            total += n;
+                            break;
+                        }
+                    }
                     None => return Ok(0),
                 }
             }
@@ -1698,25 +1768,46 @@ impl ComposedStream {
         // Coalesce consecutive tiny already-ready blocks (e.g. Wikidata's 13-byte flush blocks)
         // without ever blocking, so `Read::read` avoids 197 tiny round-trips while preserving
         // progressive streaming and L3 locality.
-        while total < COALESCE_MIN && total < buf.len() && self.cur.is_empty() {
-            let Some(v) = self.try_next_ready_block(Vec::new()) else {
+        while total < COALESCE_MIN
+            && total < buf.len()
+            && self.cur.is_empty()
+            && self.deferred.is_none()
+        {
+            let Some(out) = self.try_next_ready_block(Vec::new()) else {
                 break;
             };
-            let n = (buf.len() - total).min(v.len());
-            buf[total..total + n].copy_from_slice(&v[..n]);
-            total += n;
-            if n < v.len() {
-                self.cur = v;
-                self.at = n;
-                break;
-            } else {
-                self.shared.recycle_out(v);
+            match out {
+                BlockOutput::Expanded(v) => {
+                    let n = (buf.len() - total).min(v.len());
+                    buf[total..total + n].copy_from_slice(&v[..n]);
+                    total += n;
+                    if n < v.len() {
+                        self.cur = v;
+                        self.at = n;
+                        break;
+                    } else {
+                        self.shared.recycle_out(v);
+                    }
+                }
+                BlockOutput::Deferred(mut d) => {
+                    let n = d.expand_into_slice(&mut buf[total..]);
+                    total += n;
+                    if d.remaining() > 0 {
+                        self.deferred = Some(d);
+                        break;
+                    } else {
+                        self.shared.recycle_out(d.into_parts().0);
+                    }
+                }
             }
         }
         Ok(total)
     }
 
     pub(crate) fn read_to_end(&mut self, buf: &mut Vec<u8>) -> io::Result<usize> {
+        if let Some(err) = self.replay_failed() {
+            return Err(err);
+        }
         let start = buf.len();
         if self.at < self.cur.len() {
             if buf.is_empty() && buf.capacity() == 0 && self.at == 0 {
@@ -1727,9 +1818,13 @@ impl ComposedStream {
         }
         self.at = 0;
         let mut spent = mem::take(&mut self.cur);
+        if let Some(mut d) = self.deferred.take() {
+            d.expand_rest_into(buf);
+            self.shared.recycle_out(d.into_parts().0);
+        }
         loop {
-            match self.next_block(spent)? {
-                Some(v) => {
+            match self.next_block_output(spent)? {
+                Some(BlockOutput::Expanded(v)) => {
                     if buf.is_empty() && buf.capacity() == 0 {
                         *buf = v;
                         spent = Vec::new();
@@ -1737,6 +1832,10 @@ impl ComposedStream {
                         buf.extend_from_slice(&v);
                         spent = v;
                     }
+                }
+                Some(BlockOutput::Deferred(mut d)) => {
+                    d.expand_rest_into(buf);
+                    spent = d.into_parts().0;
                 }
                 None => return Ok(buf.len() - start),
             }
@@ -1900,21 +1999,34 @@ mod tests {
         st.eof = true;
         st.first = 1000;
         st.next = st.first + w.window as u64 - 1;
-        assert!(!w.wakes(&st, tiny), "the window is nearly full");
-        assert!(w.wakes(&st, COALESCE_MIN), "a large block left");
+        assert!(!w.wakes(&st, tiny, tiny), "the window is nearly full");
+        assert!(w.wakes(&st, COALESCE_MIN, COALESCE_MIN), "a large block left");
+        assert!(
+            w.wakes(&st, tiny, DEFERRED_CHUNK),
+            "a compact deferred block with large expanded output wakes immediately"
+        );
         st.ready_bytes = w.ready_byte_cap - 1;
-        assert!(w.wakes(&st, tiny), "the ready bytes fell below the cap");
+        assert!(w.wakes(&st, tiny, tiny), "the ready bytes fell below the cap");
         st.ready_bytes = w.ready_byte_cap;
-        assert!(!w.wakes(&st, tiny), "they are still at it");
+        assert!(!w.wakes(&st, tiny, tiny), "they are still at it");
+        st.ready_bytes = w.ready_byte_cap - tiny;
+        assert!(
+            !w.wakes(&st, tiny - 1, tiny - 1),
+            "still below cap before this pop"
+        );
+        assert!(
+            w.wakes(&st, tiny, tiny),
+            "charged bytes crossed the ready-byte cap"
+        );
         st.ready_bytes = 0;
         st.eof = false;
-        assert!(w.should_pull(&st) && w.wakes(&st, tiny), "input is wanted");
+        assert!(w.should_pull(&st) && w.wakes(&st, tiny, tiny), "input is wanted");
         w.pulling.store(true, Ordering::Release);
-        assert!(!w.wakes(&st, tiny), "another thread is reading it");
+        assert!(!w.wakes(&st, tiny, tiny), "another thread is reading it");
         w.pulling.store(false, Ordering::Release);
         st.eof = true;
         st.next = st.first + w.window as u64 / 2;
-        assert!(w.wakes(&st, tiny), "half the window is free");
+        assert!(w.wakes(&st, tiny, tiny), "half the window is free");
     }
 
     /// Workers sleep behind runs of tiny blocks and are woken by half a window or a large block

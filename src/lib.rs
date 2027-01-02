@@ -972,6 +972,22 @@ impl BlockOutput {
             BlockOutput::Deferred(d) => d.mem_bytes(),
         }
     }
+
+    /// The decoded output bytes still to deliver (without expanding a deferred block).
+    pub(crate) fn expanded_len(&self) -> usize {
+        match self {
+            BlockOutput::Expanded(v) => v.len(),
+            BlockOutput::Deferred(d) => d.remaining(),
+        }
+    }
+
+    /// Recover the underlying recyclable byte buffer (`Vec<u8>` or compact pre-RLE1 storage).
+    pub(crate) fn into_recyclable_buf(self) -> Vec<u8> {
+        match self {
+            BlockOutput::Expanded(v) => v,
+            BlockOutput::Deferred(d) => d.into_parts().0,
+        }
+    }
 }
 
 /// `decode_block` into a buffer of the block's own, for the parallel workers: the block's
