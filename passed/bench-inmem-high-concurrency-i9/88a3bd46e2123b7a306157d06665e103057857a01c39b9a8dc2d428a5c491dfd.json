@@ -1,0 +1,47 @@
+{
+ "at": "2027-01-02T04:16:28Z",
+ "commit": "ec01cdcc6ed0680162a6dd343b0b9e96f469584d",
+ "components": {
+  "bench": "22a95775ed053e7663f1be91ae25be58c75480a72ace52608c8970b8a39ebfba",
+  "build": {
+   "Cargo.lock": "0b5eed076ed39c523dcc9b4fc8c27e2ddd95429a",
+   "Cargo.toml": "1cfc8b9c8158cc3d0633c3952b4f9102c9079fae",
+   "benches": "a22d2879f0cfe3f20918740caca569929a016947",
+   "build.rs": "absent",
+   "examples": "495b2175f4b2637a331023afa5e735ef23d96297",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7",
+   "src": "4b0be6f4ce5c233980e731a8a38e8c5c2b25d42e",
+   "tests": "d241be5430defb29d15753ca238f8a9b4632c14b"
+  },
+  "definition": "9c9938158f17b366c49afd74a4f3652b4fc906e9cc90d0d6fcebe6456b8c165c",
+  "entry": "78b6b5892a6b58cdb710e24b37fe398770e830dab7ab7fd34c72e963d8915d1f",
+  "listed": {
+   "frontier/tools": "fe4015fd5172fb3f516c0a4aabbcc16fd3b938ae1cc036638c0e989760dc7271"
+  },
+  "paths": {
+   "research/composition-probes/a6b-aos6fp-ship-i9/corpora": "97730a390473362943c1c1c2f7167816e2b960af",
+   "research/composition-probes/inmem-high-concurrency-delivery": "4736695189c4c135383d6baf2f5197fd6aad1b4b",
+   "research/composition-probes/inmem-low-threads/i9/pattern-gen.bz2": "95ae0ee2aa07d97a49389424d91d0666b8aaf57f",
+   "research/composition-probes/middle-workers-open/onebyte.bz2": "edb040ef1ce370c9963f14fcc2750c6c4e541235",
+   "research/pooled-division/corpora": "6039680a6bfea312b859b63d31c6cc2a6beb6b9e"
+  },
+  "plan": "b92d7709c50de6ff08fcfb10e6fde1b332a3959e",
+  "preamble": "969f6c41e7593e42f2b2ed52df4b210fd2e905978205d5bf7e225050c2d394cc",
+  "queue_rows": "f9d5843b7353d2000aab16f3bc89f379057481218c4342fb51d1d2a2d0bd9861",
+  "shared": {
+   ".github/workflows/ab-recipe-validation.yml": "f67df270ed8727d4b770df0734b7c709553edac6",
+   "Cargo.lock": "0b5eed076ed39c523dcc9b4fc8c27e2ddd95429a",
+   "Cargo.toml": "1cfc8b9c8158cc3d0633c3952b4f9102c9079fae",
+   "bench/ab_recipe_ci.py": "0edd737e5a8bb76fb0b427737dd98ea7efc63707",
+   "examples/ab.rs": "8b5d0f3f6a7b851877de545658799cf84bfb97cb",
+   "frontier/tools/experiment_lifecycle.py": "fab9a8ce231b235e899cedf3b3032c8429b08f42",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7"
+  },
+  "version": 1
+ },
+ "full": false,
+ "key": "88a3bd46e2123b7a306157d06665e103057857a01c39b9a8dc2d428a5c491dfd",
+ "recipe": "bench-inmem-high-concurrency-i9",
+ "run_id": "53244471582",
+ "run_url": "https://github.com/lmmx/mibz2/actions/runs/53244471582"
+}
