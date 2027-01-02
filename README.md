@@ -73,6 +73,13 @@ let data = std::fs::read("file.bz2")?;
 let text = mibz2::decode(&data)?;
 let same = mibz2::decode_parallel(&data, 4)?;
 
+// several files, one after another: the output's memory is kept from call to call
+let mut kept = mibz2::OutputBuffer::new();
+for name in ["a.bz2", "b.bz2"] {
+    let text: &[u8] = mibz2::decode_parallel_into(&std::fs::read(name)?, 4, &mut kept)?;
+}
+kept.release(); // or drop it: until then it holds room for the largest output
+
 // any Read, as a Read: on this thread, or block-parallel on 4 worker threads
 let mut out = Vec::new();
 mibz2::BzReader::new(std::fs::File::open("file.bz2")?).read_to_end(&mut out)?;
@@ -94,6 +101,7 @@ for span in mibz2::scan(&data) {
 | API | what |
 |---|---|
 | `decode`, `decode_parallel(data, threads)` | a whole .bz2 in memory (on this thread with `bwt::Cells`, or parallel via `StreamDecoder::new`) |
+| `decode_parallel_into(data, threads, &mut OutputBuffer)` → `&[u8]` | the same bytes and errors as `decode_parallel`, into memory kept between calls; `OutputBuffer::release()` or its drop gives the memory back |
 | `BzReader::new(r)`, `with_kernels(r, kernels)`, `BzReader::parallel(r, threads)`, `parallel_with(r, threads, slots, kernels)`, `parallel_planned(r, plan, slots, kernels)` | a `Read` and `BufRead` adaptor (`fill_buf` lends the current decoded block directly); a bad stream is an `io::Error` (`InvalidData`) wrapping `mibz2::Error` |
 | `StreamDecoder::new(threads, slots, kernels)`, `planned(plan, slots, kernels)` | the push form: `write` compressed chunks from one thread (reusing buffers via `spare`), `read` decoded bytes from another, or borrow them a block at a time without a copy with `next_block` (a `BlockGuard` that returns its buffer to the decoder when dropped), `close`, `cancel`; at most `slots` blocks in flight |
 | `scan(data)` → `BlockSpan { index, start_bit, end_bit, crc, stream, level }` | block boundaries, without decoding |

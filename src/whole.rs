@@ -79,19 +79,37 @@ pub(crate) fn copiers(cpus: usize) -> usize {
 
 /// A piece for a copier: the block, the start of the piece in it, the piece's destination
 /// (its length is the piece's)
-type Piece<'a> = (Arc<Vec<u8>>, usize, &'a mut [MaybeUninit<u8>]);
+type Piece<'a, T> = (Arc<Vec<u8>>, usize, &'a mut [T]);
+
+/// A byte of the destination: uninitialised spare capacity (`assemble`), or a kept room's
+/// (`assemble_into`)
+trait Slot: Send {
+    fn of(b: u8) -> Self;
+}
+impl Slot for MaybeUninit<u8> {
+    #[inline(always)]
+    fn of(b: u8) -> Self {
+        MaybeUninit::new(b)
+    }
+}
+impl Slot for u8 {
+    #[inline(always)]
+    fn of(b: u8) -> Self {
+        b
+    }
+}
 
 /// `src` written over the start of `dst` (`dst.len() >= src.len()`). Safe code: the loop is
 /// recognised as a `memcpy` (`write_copy_of_slice` is not stable at the crate's MSRV).
 #[inline]
-fn write_into(dst: &mut [MaybeUninit<u8>], src: &[u8]) {
+fn write_into<T: Slot>(dst: &mut [T], src: &[u8]) {
     for (d, s) in dst.iter_mut().zip(src) {
-        *d = MaybeUninit::new(*s);
+        *d = T::of(*s);
     }
 }
 
 /// A piece written: the block's buffer, if this was its last share
-fn place(piece: Piece<'_>) -> Option<Vec<u8>> {
+fn place<T: Slot>(piece: Piece<'_, T>) -> Option<Vec<u8>> {
     let (b, at, dst) = piece;
     write_into(dst, &b[at..at + dst.len()]);
     Arc::into_inner(b)
@@ -121,9 +139,23 @@ impl Asm {
 /// output; an error ends it and is returned, with no bytes.
 pub(crate) fn assemble(
     shape: Shape,
-    mut next: impl FnMut(Vec<u8>) -> Option<Result<Vec<u8>, Error>>,
+    next: impl FnMut(Vec<u8>) -> Option<Result<Vec<u8>, Error>>,
 ) -> Result<Vec<u8>, Error> {
-    let mut out: Vec<u8> = Vec::new();
+    let mut out = Vec::new();
+    assemble_onto(&mut out, shape, &mut 0, next)?;
+    // the over-reservation goes back (mremap shrink)
+    out.shrink_to_fit();
+    Ok(out)
+}
+
+/// `assemble` into `out`, which is empty: its capacity is the first epoch, if it has any, and is
+/// kept. Counts in `grows` the times it grew. After an error it holds a prefix of the output.
+pub(crate) fn assemble_onto(
+    out: &mut Vec<u8>,
+    shape: Shape,
+    grows: &mut usize,
+    mut next: impl FnMut(Vec<u8>) -> Option<Result<Vec<u8>, Error>>,
+) -> Result<(), Error> {
     let mut a = Asm {
         carry: None,
         free: Vec::new(),
@@ -137,6 +169,7 @@ pub(crate) fn assemble(
         } else {
             out.capacity()
         };
+        *grows += usize::from(!out.is_empty());
         out.reserve(want);
         let len = out.len();
         let n = fill_epoch(out.spare_capacity_mut(), &mut next, &mut a, shape);
@@ -152,21 +185,53 @@ pub(crate) fn assemble(
         // `len..len + n` are initialised.
         unsafe { out.set_len(len + n) };
         if let Some(r) = a.end.take() {
-            r?;
-            break;
+            return r;
         }
     }
-    // the over-reservation goes back (mremap shrink)
-    out.shrink_to_fit();
-    Ok(out)
+}
+
+/// `assemble` into a room its caller keeps (`crate::into`): the output's length, a prefix of the
+/// room. The same epochs, except that the first is the room's whole length and growth is the
+/// room's. Counts in `grows` the times it grew.
+pub(crate) fn assemble_into<R: crate::into::Room>(
+    shape: Shape,
+    room: &mut R,
+    grows: &mut usize,
+    mut next: impl FnMut(Vec<u8>) -> Option<Result<Vec<u8>, Error>>,
+) -> Result<usize, Error> {
+    let mut a = Asm {
+        carry: None,
+        free: Vec::new(),
+        held: 0,
+        end: None,
+    };
+    // (refused: start with what there is, and ask for less below)
+    let _ = room.fit(shape.first.max(1));
+    let mut at = 0;
+    loop {
+        at += fill_epoch(&mut room.bytes()[at..], &mut next, &mut a, shape);
+        if let Some(r) = a.end.take() {
+            return r.map(|()| at);
+        }
+        let len = room.bytes().len();
+        let want = at.saturating_add(1 << 20);
+        *grows += 1;
+        if room.grow(at, want, len.saturating_mul(2)).is_none() {
+            // what `Vec::reserve` does in `assemble`
+            match std::alloc::Layout::array::<u8>(want) {
+                Ok(l) => std::alloc::handle_alloc_error(l),
+                Err(_) => panic!("capacity overflow"),
+            }
+        }
+    }
 }
 
 /// One epoch: the blocks (the carried one first) carved from the start of `spare` and
 /// written there, by the copiers or inline. Returns the length of the carved prefix, all of
 /// it written; sets `a.end` if the output's end (or an error) was reached, and otherwise the
 /// epoch is full.
-fn fill_epoch(
-    spare: &mut [MaybeUninit<u8>],
+fn fill_epoch<T: Slot>(
+    spare: &mut [T],
     next: &mut dyn FnMut(Vec<u8>) -> Option<Result<Vec<u8>, Error>>,
     a: &mut Asm,
     shape: Shape,
@@ -174,9 +239,9 @@ fn fill_epoch(
     let piece = shape.piece.max(1);
     // invariant: `carved` is the length of the prefix of `spare` handed out for writing
     let mut carved = 0usize;
-    let (tx, rx) = sync_channel::<Piece<'_>>(shape.copiers.max(1) * 2);
+    let (tx, rx) = sync_channel::<Piece<'_, T>>(shape.copiers.max(1) * 2);
     let rx = Mutex::new(rx);
-    let rx: &Mutex<Receiver<Piece<'_>>> = &rx;
+    let rx: &Mutex<Receiver<Piece<'_, T>>> = &rx;
     let (done_tx, done) = channel::<Option<Vec<u8>>>();
     std::thread::scope(|s| {
         for _ in 0..shape.copiers {
@@ -192,7 +257,7 @@ fn fill_epoch(
         }
         // pieces sent and not yet reported done
         let mut outstanding = 0usize;
-        let mut rest: &mut [MaybeUninit<u8>] = spare;
+        let mut rest: &mut [T] = spare;
         'epoch: loop {
             for d in done.try_iter() {
                 outstanding -= 1;

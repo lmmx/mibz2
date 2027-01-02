@@ -1,0 +1,8 @@
+| route | limit | 0.5.35 | api | into | plain |
+|---|---|--:|--:|--:|--:|
+| direct | RLIMIT_AS | 984 | 984 | 952 | 1064 |
+| direct | RLIMIT_DATA | 480 | 456 | 520 | 528 |
+| general | RLIMIT_AS | 1344 | 1344 | 1208 | 1272 |
+| general | RLIMIT_DATA | 640 | 664 | 656 | 592 |
+
+MiB. 176 runs: each the right bytes or a clean refusal.

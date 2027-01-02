@@ -332,6 +332,7 @@ overflow-checks = true
 unexpected_cfgs = { check-cfg = [
   "cfg(join_census)",
   "cfg(mibz2_alternatives)",
+  "cfg(mibz2_plain_room)",
 ], level = "warn" }
 
 # The block census needs its recorder

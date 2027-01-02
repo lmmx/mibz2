@@ -1,0 +1,23 @@
+valid: 250 MB, then 63.5 MB: ['b250.bz2 ok 250200000 5aaab4bd8e811812', 'text-x8.bz2 ok 63501400 92d68a7525b2068a']
+cut short at 95%: ['cut.bz2 err Error { kind: Truncated, block: Some(315), bit: Some(181219320) }']
+a bit flipped at 95%: ['flip.bz2 err Error { kind: BlockCrc { stored: 903596511, computed: 4091315905 }, block: Some(315), bit: Some(181219320) }']
+bytes after the stream: ['tail.bz2 err Error { kind: TrailingData, block: None, bit: Some(191040608) }']
+a fault, then 120 bombs (6 KB): ['bombs.bz2 err Error { kind: StreamCrc { stored: 1051902773, computed: 515031861 }, block: Some(1), bit: Some(495) }']
+valid, cut, valid: ['b250.bz2 ok 250200000 5aaab4bd8e811812', 'cut.bz2 err Error { kind: Truncated, block: Some(315), bit: Some(181219320) }', 'text-x8.bz2 ok 63501400 92d68a7525b2068a']
+
+| input | route | 0.5.35 | api | into | vector |
+|---|---|--:|--:|--:|--:|
+| valid: 250 MB, then 63.5 MB | direct | 385 | 380 | 420 | 420 |
+| valid: 250 MB, then 63.5 MB | general | 440 | 445 | 465 | 465 |
+| cut short at 95% | direct | 375 | 375 | 370 | 375 |
+| cut short at 95% | general | 335 | 335 | 340 | 335 |
+| a bit flipped at 95% | direct | 380 | 380 | 370 | 380 |
+| a bit flipped at 95% | general | 335 | 330 | 335 | 335 |
+| bytes after the stream | direct | 385 | 395 | 380 | 385 |
+| bytes after the stream | general | 350 | 345 | 345 | 345 |
+| a fault, then 120 bombs (6 KB) | direct | 85 | 85 | 85 | 80 |
+| a fault, then 120 bombs (6 KB) | general | 5 | 5 | 5 | 5 |
+| valid, cut, valid | direct | 430 | 430 | 475 | 520 |
+| valid, cut, valid | general | 470 | 460 | 490 | 505 |
+
+MiB. 480 runs under a limit: v0.5.35's own result, or killed by it.
