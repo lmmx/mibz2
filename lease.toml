@@ -11,4 +11,4 @@ question = "How can high-concurrency BzReader::parallel_in_memory (Read and lent
 draws_on = ["frontier/deltas/2027-01-01-inmem-lent-delivery-readback.md@272decc75e261166d70fc02a908b8c4007b56795", "frontier/deltas/2027-01-01-wait-reasons.md@272decc75e261166d70fc02a908b8c4007b56795", "frontier/deltas/2027-01-01-inmem-low-threads.md@272decc75e261166d70fc02a908b8c4007b56795"]
 checkpoint = "research/inmem-high-concurrency-delivery"
 base = "272decc75e261166d70fc02a908b8c4007b56795"
-released = false
+released = true
