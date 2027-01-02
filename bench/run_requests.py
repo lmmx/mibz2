@@ -28,6 +28,8 @@ ready/<recipe> only when, at that moment, all of these hold:
     budget fits what the investigation has left (its receipts' spend on origin/evidence);
   - S is on origin's B; PR N is open or merged, its head exactly S on this repository's B;
     review ID is at S and no review at S requests changes;
+  - the workstation would admit S, by its own check (bench/ab_recipe_ci.py): for a recipe with a
+    validator, S carries the recipe's queue row and the validator passed there;
   - green as CLAUDE.md defines it: every check run on S passed or was skipped, the required
     checks (check-commit, no-ai-attribution) and pre-commit.ci's status have reported success
     (or, by frontier/tools/ci_checks.py's exact-head equivalence, the repository's own
@@ -73,6 +75,7 @@ from __future__ import annotations
 import argparse
 import dataclasses
 import datetime as dt
+import itertools
 import json
 import math
 import os
@@ -189,6 +192,9 @@ FIXES = {
     "branch": "push the pin to the row's branch, or correct the row's branch or pin",
     "pr": "re-pin the row at the PR's current head with a fresh review, or reopen the PR",
     "review": "post an exact-head review at the pin and address any changes requested",
+    "admission": "the workstation would refuse this pin: put the recipe's live row in the queue "
+    "file on its own branch, let ab-recipe-validation pass at that head, get an exact-head review "
+    "and re-pin the row",
     "ci": "wait for or fix CI at the pin (rerun failed jobs where the failure is spurious)",
     "ready-moved": "ready/<recipe> is at another commit: after checking that run, dispatch "
     "run-signal.yml ready at the pin, or publish a request with supersedes",
@@ -428,6 +434,69 @@ class World:
             elif ref == full + "^{}":
                 peeled = sha
         return peeled or plain
+
+    def runner_lane(self, recipe):
+        """The recipe's lane by the waiter's own check, which refuses mixed or unknown lanes."""
+        try:
+            return exploratory.lane_of(self.queue_text(), recipe)
+        except exploratory.Refusal as e:
+            raise Refused(str(e)) from None
+
+    def runner_entries(self, recipe):
+        """The distinct (branch, arguments) entries of a production recipe that the runner can
+        run. The runner's own commands read them (RUNNER_ENTRIES), so that no second parser can
+        disagree; equal rows are one entry. An args= column that the runner would drop without a
+        word is refused."""
+        lane = self.runner_lane(recipe)
+        if lane != exploratory.PRODUCTION:
+            raise Refused(f"{recipe}'s queue row is in the {lane} lane, not production")
+        text = self.queue_text()
+        for line in text.splitlines():
+            fields = re.split(r"[ \t]+", line.strip(" \t"))
+            columns = list(itertools.takewhile(COLUMN.match, fields[2:]))
+            if fields[0] == recipe and any(c.startswith("args=") for c in columns[2:]):
+                raise Refused(
+                    f"{recipe}'s queue row has args= where the runner does not read it: "
+                    "make it the third or fourth field"
+                )
+        rows = []
+        for entry in runner_read(text):
+            if entry[0] == recipe and entry[1:] not in rows:
+                rows.append(entry[1:])
+        return rows
+
+    def admission_refusal(self, sha, recipe):
+        """Why the workstation would refuse the recipe at `sha`, or None: its own admission check
+        (bench/ab_recipe_ci.py admit, run by bench/await-submit.sh), with the arguments that the
+        runner would pass for every row of the recipe it can run."""
+        import ab_recipe_ci
+
+        def manifest():
+            local = f"refs/reconcile/{ab_recipe_ci.STORE}"
+            p = _git(
+                self.cwd, "fetch", "-q", "--no-tags", self.remote,
+                f"+refs/heads/{ab_recipe_ci.STORE}:{local}", check=False,
+            )
+            if p.returncode:
+                if "couldn't find remote ref" in p.stderr:
+                    return None
+                raise Unavailable(f"{ab_recipe_ci.STORE}: {p.stderr.strip()[:200]}")
+            text = self._show(local, f"manifests/{sha}.json")
+            return json.loads(text) if text else None
+
+        try:
+            entries = self.runner_entries(recipe)
+            if len(entries) > 1:
+                return f"{recipe} has queue rows that differ: the runner would try each of them"
+            for _, args in entries or [("", [])]:
+                problem = ab_recipe_ci.refusal(
+                    self.cwd, sha, recipe, args, lambda: self.checks(sha), manifest
+                )
+                if problem:
+                    return problem
+            return None
+        except (ValueError, OSError, subprocess.SubprocessError) as e:
+            raise Unavailable(f"cannot read {recipe}'s validation at {sha[:12]}: {e}") from None
 
     def on_default(self, sha):
         """Whether the full commit is on the default branch's history (a candidate release pin)."""
@@ -949,6 +1018,44 @@ def check_review(world, number, review, sha):
         raise Refused(f"a review at {sha[:12]} requests changes")
 
 
+COLUMN = re.compile(r"[a-z]+=")
+
+
+# How the runner reads the queue: run-queue.sh's R_ENTRIES and run_one, then await-submit.sh's
+# --args. The commands are theirs; bench/test_run_requests.py checks that the scripts still have them.
+RUNNER_ENTRIES = r"""
+queue=$(cat)
+{ grep -v '^[[:space:]]*#' <<<"$queue" || true; } \
+    | awk 'NF>=2 {a = "-"; for (k=3; k<=4 && k<=NF; k++) if ($k ~ /^args=./) a=substr($k,6); print $1, $2, a}' \
+    | while IFS= read -r line; do
+  read -r recipe branch args ready <<<"$line"
+  given=$args; args=()
+  [[ -n $given && $given != - ]] && IFS=, read -r -a args <<<"$given"
+  printf '%s\0' "$recipe" "$branch" "${#args[@]}" "${args[@]}"
+done
+"""
+
+
+def runner_read(text):
+    """[(recipe, branch, [argument, ...])] for every row the runner can run."""
+    p = subprocess.run(["bash", "-c", RUNNER_ENTRIES], input=text, capture_output=True, text=True)
+    if p.returncode or p.stderr:
+        raise Unavailable(f"cannot read the queue as the runner does: {p.stderr.strip()[:200]}")
+    fields, entries = iter(p.stdout.split("\0")[:-1]), []
+    for recipe in fields:
+        branch, count = next(fields), int(next(fields))
+        entries.append((recipe, branch, [next(fields) for _ in range(count)]))
+    return entries
+
+
+def check_admission(world, sha, recipe):
+    """The workstation would admit the pin. A signal is spent once per pin, so one that it would
+    refuse, such as a pin that does not carry the recipe's own queue row, must not be sent."""
+    problem = world.admission_refusal(sha, recipe)
+    if problem:
+        raise Refused(problem)
+
+
 def evaluate_ready(world, req, now, when):
     recipe, sha, tags = req["recipe"], req["sha"], world.tags()
     if f"run-receipt/{recipe}/{sha}" in tags:
@@ -986,6 +1093,7 @@ def evaluate_ready(world, req, now, when):
         raise Refused(f"{sha[:12]} is not on {req['branch']}")
     check_pr(world, req["pr"], sha, req["branch"])
     check_review(world, req["pr"], req["review"], sha)
+    check_admission(world, sha, recipe)
     check_ci(world, sha)
     current = tags.get(f"ready/{recipe}")
     if current not in (None, sha) and req.get("supersedes") != current:
@@ -1161,7 +1269,14 @@ def evaluate_row(world, row, rows, now):
         raise Gate("receipt", f"run-receipt/{recipe}/{sha[:12]} exists: this pin was signalled before")
     if row.missing:
         raise Gate("row-fields", f"the row is not a run request: {row.missing}")
-    if sum(r.recipe == recipe for r in rows) > 1 or world.queue().get(recipe) != row.branch:
+    _gated("admission", world.runner_lane, recipe)
+    # the runner also runs rows without a pin, so in the production lane one that differs from
+    # this row counts too (the exploratory lane keeps its own admission)
+    if (
+        sum(r.recipe == recipe for r in rows) > 1
+        or world.queue().get(recipe) != row.branch
+        or (not row.lane and len(_gated("admission", world.runner_entries, recipe)) > 1)
+    ):
         raise Gate("duplicate-row", f"{recipe} has more than one queue row")
     _gated("release-refs", check_release_refs, world, recipe)
     programme, sep, _slug = row.claim.partition("--")
@@ -1211,6 +1326,7 @@ def evaluate_row(world, row, rows, now):
     else:
         _gated("pr", check_pr, world, row.pr, sha, row.branch)
         _gated("review", check_review, world, row.pr, row.review, sha)
+        _gated("admission", check_admission, world, sha, recipe)
         _gated("ci", check_ci, world, sha)
     current = tags.get(f"ready/{recipe}")
     if current is not None:
