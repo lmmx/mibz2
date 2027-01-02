@@ -702,6 +702,10 @@ impl<D: AsRef<[u8]> + Send + Sync + 'static> Lent<D> {
         }
     }
 
+    pub(crate) fn recycle_cur(&mut self) -> bool {
+        false
+    }
+
     fn stop(&mut self) {
         self.pool.halt();
         for h in self.workers.drain(..) {

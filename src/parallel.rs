@@ -3707,6 +3707,12 @@ fn overridden() -> Option<Machine> {
 /// topology is kept for the last affinity read (`MachineCache::target`)
 static FACTS: MachineCache = MachineCache::new();
 
+/// Cached physical L3 cache size in bytes (read once per process from sysfs).
+#[cfg(feature = "par-fused")]
+pub(crate) fn l3_bytes_here() -> Option<u64> {
+    FACTS.l3(&RealFs)
+}
+
 /// The machine-wide facts of `FACTS`, each read on first use, and the last affinity's
 /// topology
 struct MachineCache {

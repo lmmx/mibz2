@@ -886,7 +886,11 @@ impl Kernel {
     /// Safe `front-ranks` variant of `run_ranks` taking an explicit `words` scratch slice
     /// (`WORDS = (1 << 19) + 32`), keeping `queues` immutable and leaving `b.syms` untouched
     /// if the constructor declines.
-    #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+    #[cfg(all(
+        feature = "front-ranks",
+        not(feature = "settled-ranks"),
+        target_arch = "x86_64"
+    ))]
     #[allow(clippy::too_many_arguments)]
     fn run_ranks_with_words(
         &mut self,
@@ -3897,7 +3901,11 @@ impl OpenCellsOf<false> {
 
     /// Safe `front-ranks` direct-settle entry point using an explicit `words` scratch slice
     /// so `queues` remains read-only and caller symbols stay intact on constructor refusal.
-    #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+    #[cfg(all(
+        feature = "front-ranks",
+        not(feature = "settled-ranks"),
+        target_arch = "x86_64"
+    ))]
     #[allow(clippy::too_many_arguments)]
     pub(crate) fn invert_ranks_with_words(
         &mut self,
