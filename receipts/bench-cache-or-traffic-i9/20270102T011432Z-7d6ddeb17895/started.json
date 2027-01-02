@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-cache-or-traffic-i9/20270102T011432Z-7d6ddeb17895",
+ "branch": "master",
+ "eta": "2027-01-02T01:34:32Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 1200,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-cache-or-traffic-i9-20270102T011420Z.log",
+ "overdue_at": "2027-01-02T01:54:32Z",
+ "overrun_factor": 2,
+ "pin": "7d6ddeb17895faf680d0e0bfae3737561a1f0075",
+ "recipe": "bench-cache-or-traffic-i9",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2027-01-02T01:14:32Z"
+}
