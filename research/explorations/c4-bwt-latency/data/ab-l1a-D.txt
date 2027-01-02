@@ -1,0 +1,9 @@
+   Compiling mibz2 v0.5.42 (/home/antigravity/lmmx/mibz2)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1m 00s
+=== PAIRED A/B (L1-A (1-hop down u32 lit-lit) Default, suite=quick) ===
+corpus            W  base_ms  cand_ms  wall_r      [min, max]  cpu_r  rss_b  rss_c  wins
+wikidata-x1       1   486.17   559.02  1.1464 [0.9871,1.2163]  1.146  218.0  218.4  1/7
+wikidata-x1       4   159.85   156.71  1.0311 [0.9638,1.1369]  1.070  233.4  232.8  2/7
+distinct-c00      1  1130.68  1307.93  1.1581 [1.1520,1.1968]  1.161  358.6  358.8  0/5
+distinct-c00      4   361.84   439.00  1.1648 [1.0463,1.3891]  1.170  416.0  417.3  0/5
+repetitive-open   4    41.48    53.84  1.1678 [1.0683,1.7198]  1.267   62.7   65.7  0/7

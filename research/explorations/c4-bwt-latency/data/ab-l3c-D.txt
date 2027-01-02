@@ -1,0 +1,6 @@
+=== PAIRED A/B (L3-C (same-core+LIFO+pooled-dtape+early-links) D, suite=quick) ===
+corpus            W  base_ms  cand_ms  wall_r      [min, max]  cpu_r  rss_b  rss_c  wins
+wikidata-x1       1   479.93   482.36  0.9975 [0.9773,1.0206]  1.000  217.9  219.6  4/7
+wikidata-x1       4   132.55   132.00  1.0020 [0.8903,1.0329]  1.000  232.0  233.9  3/7
+distinct-c00      1  1115.69  1127.01  0.9992 [0.9868,1.1053]  1.009  358.6  359.3  3/5
+distinct-c00      4   346.50   375.96  1.1345 [1.0122,1.2944]  1.038  415.8  414.1  0/5

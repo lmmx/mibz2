@@ -96,13 +96,27 @@ impl Program {
         allow(dead_code)
     )]
     pub(crate) fn pages(m: usize) -> usize {
-        m / FRAME_CODES + N + 2
+        #[cfg(feature = "c4-l2a")]
+        {
+            (m / super::SUB_CODES + N + 2).div_ceil(super::SUBS_PER_FRAME)
+        }
+        #[cfg(not(feature = "c4-l2a"))]
+        {
+            m / FRAME_CODES + N + 2
+        }
     }
 
     /// The frames that hold the job's codes, the first so many of those given to `capture_in`
     pub(crate) fn framed(&self) -> usize {
         if self.framed && self.len != 0 {
-            self.arena.next_page.len()
+            #[cfg(feature = "c4-l2a")]
+            {
+                self.arena.next_page.len().div_ceil(super::SUBS_PER_FRAME)
+            }
+            #[cfg(not(feature = "c4-l2a"))]
+            {
+                self.arena.next_page.len()
+            }
         } else {
             0
         }
@@ -124,8 +138,15 @@ impl Program {
         if pages >= usize::from(NONE_PAGE) || pages * U16_PAGE_BYTES > n {
             return None;
         }
-        self.tape(o, m, bits, end, |p, links, stop| {
-            p.record(links, root, bits, stop, n, pages, scratch)
+        self.tape(o, m, bits, end, |p, o, stop| {
+            #[cfg(feature = "c4-l1a")]
+            {
+                p.record_l1a(o, m, root, bits, stop, n, pages, scratch)
+            }
+            #[cfg(not(feature = "c4-l1a"))]
+            {
+                p.record(&mut o.edges[..m], root, bits, stop, n, pages, scratch)
+            }
         })
     }
 
@@ -144,10 +165,20 @@ impl Program {
         end: usize,
         frames: &mut [&mut Frame],
     ) -> Option<usize> {
+        #[cfg(feature = "c4-l2a")]
+        let pages = (frames.len() * super::SUBS_PER_FRAME).min(usize::from(NONE_PAGE));
+        #[cfg(not(feature = "c4-l2a"))]
         let pages = frames.len().min(usize::from(NONE_PAGE));
-        self.tape(o, m, bits, end, |p, links, stop| {
+        self.tape(o, m, bits, end, |p, o, stop| {
             p.framed = true;
-            p.follow(links, root, bits, stop, pages, &mut { frames })
+            #[cfg(feature = "c4-l1a")]
+            {
+                p.follow_l1a(o, m, root, bits, stop, pages, &mut { frames })
+            }
+            #[cfg(not(feature = "c4-l1a"))]
+            {
+                p.follow(&mut o.edges[..m], root, bits, stop, pages, &mut { frames })
+            }
         })
     }
 
@@ -188,13 +219,13 @@ impl Program {
     fn tape(
         &mut self,
         o: &mut Kernel,
-        m: usize,
+        _m: usize,
         bits: u32,
         end: usize,
-        record: impl FnOnce(&mut Self, &mut [u32], u32) -> Option<()>,
+        record: impl FnOnce(&mut Self, &mut Kernel, u32) -> Option<()>,
     ) -> Option<usize> {
         let stop = (u32::MAX >> bits).min(u16::MAX as u32);
-        record(self, &mut o.edges[..m], stop)?;
+        record(self, o, stop)?;
         // Reuse the previous job's vector allocations in this decoder.
         std::mem::swap(&mut self.slots, &mut o.inline16);
         std::mem::swap(&mut self.widths, &mut o.lens);
@@ -220,9 +251,6 @@ impl Program {
         scratch: &mut Vec<u8>,
     ) -> Option<()> {
         self.framed = false;
-        // Only the ordered page tape crosses the queue. The endpoints and
-        // out-queues remain in the decoder's own n-byte work area. The
-        // page origin can be anywhere if writer and reader agree.
         let bytes = max_pages.checked_mul(U16_PAGE_BYTES)?;
         if bytes > n {
             self.segments.clear();
@@ -243,6 +271,7 @@ impl Program {
         )
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn follow(
         &mut self,
         links: &mut [u32],
@@ -256,6 +285,73 @@ impl Program {
         let (path, _, head, tail, used) = self
             .arena
             .chase_pages(links, root, bits, stop, max_pages, tape)?;
+        self.segments
+            .extend(path.map(|s| (head[s], tail[s], used[s])));
+        Some(())
+    }
+
+    #[cfg(feature = "c4-l1a")]
+    #[allow(clippy::too_many_arguments)]
+    fn record_l1a(
+        &mut self,
+        o: &mut Kernel,
+        m: usize,
+        root: u32,
+        bits: u32,
+        stop: u32,
+        n: usize,
+        max_pages: usize,
+        scratch: &mut Vec<u8>,
+    ) -> Option<()> {
+        self.framed = false;
+        let bytes = max_pages.checked_mul(U16_PAGE_BYTES)?;
+        if bytes > n {
+            self.segments.clear();
+            return None;
+        }
+        if scratch.len() < bytes {
+            scratch.reserve_exact(bytes - scratch.len());
+            scratch.resize(bytes, 0);
+        }
+        let n = scratch.len();
+        self.follow_l1a(
+            o,
+            m,
+            root,
+            bits,
+            stop,
+            max_pages,
+            &mut Back { out: scratch, n },
+        )
+    }
+
+    #[cfg(feature = "c4-l1a")]
+    #[allow(clippy::too_many_arguments)]
+    fn follow_l1a(
+        &mut self,
+        o: &mut Kernel,
+        m: usize,
+        root: u32,
+        bits: u32,
+        stop: u32,
+        max_pages: usize,
+        tape: &mut impl Tape,
+    ) -> Option<()> {
+        self.segments.clear();
+        let (path, _, head, tail, used) = self.arena.chase_pages_inner(
+            &mut o.edges[..m],
+            root,
+            bits,
+            stop,
+            max_pages,
+            tape,
+            Some((
+                &mut o.inline16,
+                &mut o.lens,
+                &mut o.tour.digram_map,
+                &mut o.tour.digram_used,
+            )),
+        )?;
         self.segments
             .extend(path.map(|s| (head[s], tail[s], used[s])));
         Some(())
@@ -278,8 +374,20 @@ impl Program {
         if self.len != dst.len() || !self.framed {
             return None;
         }
-        let page = |p: u16, words: usize| frames.get(usize::from(p))?.get(..words * 2);
-        self.emit_pages(FRAME_CODES, page, dst, kernels)
+        #[cfg(feature = "c4-l2a")]
+        {
+            let page = |p: u16, words: usize| {
+                let f = frames.get(usize::from(p) / super::SUBS_PER_FRAME)?;
+                let off = (usize::from(p) % super::SUBS_PER_FRAME) * (super::SUB_CODES * 2);
+                f.get(off..off + words * 2)
+            };
+            self.emit_pages(super::SUB_CODES, page, dst, kernels)
+        }
+        #[cfg(not(feature = "c4-l2a"))]
+        {
+            let page = |p: u16, words: usize| frames.get(usize::from(p))?.get(..words * 2);
+            self.emit_pages(FRAME_CODES, page, dst, kernels)
+        }
     }
 
     fn emit(&self, scratch: &[u8], dst: &mut [u8], k: Kernels) -> Option<u32> {

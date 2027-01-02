@@ -57,3 +57,40 @@ From `research/cost-map/calibrations/v0.5.42/calibration.json` (`whole`: `decode
 - **L3-B (L2-hot recycled direct-block code tape instead of `BackDirect` in fresh `dst` tail)**:
   - Eliminates double-touching ~230 KiB/block of `dst` tail (212 MB of redundant writes on x4) and eliminates `evacuate_to_edges_u16`, leaving `dst` written strictly once sequentially in `spell_direct_crc`.
   - **Frozen prediction**: **0.97–0.99× wall** on Direct-heavy regimes (`W=1, 2, 4` on `wikidata-x1/x4`), zero evacuation, lower user+sys CPU.
+
+## 4. Frozen Hill-Climb Predictions (Post Initial L1/L2/L3 Screens)
+
+After initial screens closed L1-A (`1.15–1.17×` STOP; `+14.8M Ir`, `+85.4K DLmr` vs `-118.2K` removed), closed L2-A (`Q=16` scalar write regression), and confirmed wins from L2-A2 (`N=192,Q=32,sub512`: `0.9854×` 7/7 W=1, `0.9905×` / `cpu_r=0.976` distinct-c00 W=4), L3-A (`0.9772×` 7/7 W=1, `-2.1..-3.6 MiB` RSS W=4), and L3-B (`-10.4K` L2 read misses, `0.9854×` W=1, `0.9911×` distinct-c00 W=1 despite an 8 KiB tail scalar-fallback bug in `spell_program_page` adding `+496K Ir`):
+
+- **L2-B2 (`c4-l2n256`: `N=256, L=12, Q=32, SUB_CODES=256, DIRECT_CODES=256`)**:
+  - Cuts total chase steps `-11.1%` (Wikidata) / `-10.7%` (`distinct-c00`) while keeping `write_u16_quantum32_fast` (`Q=32`) AND shrinking `Program::pages(m)` by **33 frames (66 KiB) per pending block** vs shipped `v0.5.42`.
+  - **Frozen prediction**: Beats L2-A2 slightly (**0.980–0.988× wall**, `-2% to -3%` user CPU) and reduces W=4/8 RSS by ~3–8 MiB.
+- **L2-D (`c4-l2drain`: Steady-state / active-lane-compacted drain split in `run_out_u16_const_bits`)**:
+  - Removes `if part == N` in steady state (`next < N`) and compacts active lanes in drain (`K=12,8,4,1`), eliminating dead-lane loads/stores during drain.
+  - **Frozen prediction**: Cuts `run_out_u16_const_bits` `Ir` by `-3% to -6%`, yielding **-0.3% to -1.0%** incremental wall/CPU improvement on top of `c4-l2n256` with zero extra L2 misses.
+- **L2-C (`c4-l2c`: `L=16, N=256, Q=32`)**:
+  - Spills 4 lane states to L1d stack on 16-GPR x86-64.
+  - **Frozen prediction**: Confirm whether 16 lanes yields net gain on 816 KiB `distinct-c00` or regresses/stalls on GPR spills + LFB saturation (`>1.00×` on L2-warm Wikidata W=1).
+- **L3-C (`c4-l3c`: Same-core immediate finish + LIFO `ready_finish` + shelf-pooled `direct_tape` chunked by 256 codes + early `edges` release to `shelf.links` before spelling)**:
+  - Fixes L3-B's `+496K Ir` 8 KiB tail bug and eliminates per-worker RSS bloat (at most 1–2 pooled `direct_tape`s total), while returning 444–816 KiB `edges` to `shelf.links` immediately after `chase_pages`.
+  - **Frozen prediction**: **0.970–0.985× wall** at W=1, **0.975–0.995× wall** at W=4 with **equal or lower RSS** than `v0.5.42` and `-11K+` L2 misses on `distinct-4blk` with zero `Ir` inflation.
+
+## 5. 60-Minute Reassessment & Frozen Predictions (`L3-D`, `L2-D0`)
+
+60-minute reassessment findings:
+- `L2-C` (`L=16`): **STOP** (`1.045–1.049×`, 46 stack spills, `+2.04M` chase `Ir`, `+7.6K` L2 misses). `L=12` is the exact x86-64 GPR/LFB ceiling.
+- `L2-B2` (`N=256, DIR=256, SUB=256`): **STOP** (`1.013–1.029×`, `+6.2K` L2 misses, `+4.1K` mispredicts from 2× page transitions).
+- `L2-A2+D` (`N=192, DIR=512 + drain`): `N=192` adds `+5.4K` L2 read misses on `distinct-4blk` (192 vs 96 active tail pages), offsetting `c4-l2drain`'s `-280K Ir`.
+- `COMBO1` (`L2-A2+D + L3-A`): `C4_WINDOW_PER_WORKER=2` starved workers on `distinct-c00` W=4 (`1.0593×` wall with `cpu_r=1.008`, 0/5 wins).
+- `L3-C`: cut L2 misses `-10.5K` (`500.9K → 490.5K`) on `distinct-4blk`, but extra tape copy + `spell_program_page` added `+581K Ir` and `+1.7–1.9 MiB` RSS, netting neutral (`0.998–1.002×`).
+
+Two clean mechanisms remain to test before locking the final confirmation candidate:
+
+- **L3-D (`c4-l3d`: Early Plan Publication + Pre-Carved `dst` + Same-Core Immediate Finish + LIFO `ready_finish`, keeping `WINDOW_PER_WORKER=4`)**:
+  - Breaks the 99.4% `Pending` domino effect on `distinct-c00` W=4 (and 50% `Pending` on `wikidata-x1/x4` W=4/8/10) by recording `Plan` in `st.known[i]` when `try_claim_dst(i)` misses `st.front`, allowing `drain_pending` to pre-carve `st.carved[i]` and advance `st.front` immediately without waiting for `i`'s `tape_in` chase. Subsequent blocks `i+1, i+2...` then claim `dst` directly, and block `i` spells into `st.carved[i]` immediately on the same core while its tape & dictionary are L2-hot.
+  - **Frozen prediction**: Lifts `distinct-c00` W=4 Direct rate from `0.6%` to `>50%`, cuts W=4/8 RSS by **15–45 MiB** (eliminating parked `Pending` frame/program pileup), and delivers **0.95–0.985× wall** on `distinct-c00` W=4/8 and `wikidata-x1/x4` W=4/8 with **zero** starvation and **zero** new `unsafe`.
+- **L2-D0 (`c4-l2drain` alone on shipped `N=96, L=12, Q=32, DIR=512`)**:
+  - Eliminates dead-lane spinning during `N=96`'s 29.7% drain tail WITHOUT `N=192/256`'s `+5.4K–6.8K` L2 active-page miss penalty.
+  - **Frozen prediction**: Cuts chase `Ir` by **-7% to -10%** (`-350K..-500K Ir`) with **zero** extra L2 misses, netting **0.985–0.995× wall** across W=1..8.
+
+

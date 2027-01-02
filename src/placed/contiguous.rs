@@ -10,7 +10,9 @@
 
 use frames::{Frame, Frames, Slab};
 
-use super::{header_level, read48, PAGE, WINDOW_PER_WORKER};
+#[cfg(not(feature = "c4-l3a"))]
+use super::WINDOW_PER_WORKER;
+use super::{header_level, read48, PAGE};
 use crate::bits::Bits;
 use crate::block::{
     self, CompactItem, CompactSymbols, Item, ScanScratch, SymBuf, BLOCK_MAGIC, END_MAGIC, MAX_SYMS,
@@ -123,6 +125,8 @@ pub(crate) struct Shelf<'f> {
     strips: Mutex<Vec<Vec<u32>>>,
     links: Mutex<Vec<Vec<u32>>>,
     words: Mutex<Vec<Vec<u8>>>,
+    #[cfg(feature = "c4-l3c")]
+    direct_tapes: Mutex<Vec<Vec<u8>>>,
     frames: Frames<'f>,
     /// A block has needed its symbols again. No other returns them before it is planned.
     refused: AtomicBool,
@@ -154,6 +158,11 @@ pub(crate) struct Lent<'f> {
 /// speller keeps
 pub(crate) const WORDS: usize = (1 << 19) + 32;
 
+#[cfg(feature = "c4-l3a")]
+const C4_WINDOW_PER_WORKER: usize = 2;
+#[cfg(not(feature = "c4-l3a"))]
+const C4_WINDOW_PER_WORKER: usize = WINDOW_PER_WORKER;
+
 /// The frames a call can use: the queues of a full block for every worker, and the codes of as many
 /// blocks as can be planned at once where each keeps at most 27% of its rows. Where they keep more, or
 /// a worker holds frames it has not filled, some blocks come up short and take the older buffers.
@@ -163,8 +172,11 @@ fn frames_for(workers: usize, blocks: usize, joined_able: bool) -> usize {
     } else {
         (900_000 + 16) / frames::BYTES + 257
     };
+    #[cfg(all(feature = "c4-l2a", feature = "front-ranks", target_arch = "x86_64"))]
+    let codes = crate::open::Program::pages(900_000 * 27 / 100);
+    #[cfg(not(all(feature = "c4-l2a", feature = "front-ranks", target_arch = "x86_64")))]
     let codes = 900_000 * 27 / 100 / (frames::BYTES / 2) + 98;
-    workers * queues + blocks.min(workers * (WINDOW_PER_WORKER + 1)) * codes
+    workers * queues + blocks.min(workers * (C4_WINDOW_PER_WORKER + 1)) * codes
 }
 
 /// Fill an empty `own` from the shelf, or leave it empty to be allocated by its first writer.
@@ -195,6 +207,8 @@ impl<'f> Shelf<'f> {
             strips: Mutex::default(),
             links: Mutex::default(),
             words: Mutex::default(),
+            #[cfg(feature = "c4-l3c")]
+            direct_tapes: Mutex::default(),
             frames,
             refused: AtomicBool::new(false),
             #[cfg(test)]
@@ -331,6 +345,21 @@ impl<'f> Shelf<'f> {
     pub(crate) fn release_direct(&self, lent: &mut Lent<'f>) {
         give(&self.words, &mut lent.words);
         self.frames.dead(&mut lent.used);
+    }
+
+    #[cfg(feature = "c4-l3c")]
+    pub(crate) fn borrow_direct_tape(&self, tape: &mut Vec<u8>) {
+        borrow(&self.direct_tapes, tape);
+    }
+
+    #[cfg(feature = "c4-l3c")]
+    pub(crate) fn give_direct_tape(&self, tape: &mut Vec<u8>) {
+        give(&self.direct_tapes, tape);
+    }
+
+    #[cfg(feature = "c4-l3c")]
+    pub(crate) fn give_links(&self, links: &mut Vec<u32>) {
+        give(&self.links, links);
     }
 
     /// Once the codes are in the first `n`
@@ -869,6 +898,13 @@ struct State<'a, 'f> {
     tail: &'a mut [u8],
     plans: Vec<Option<Plan>>,
     pending: Vec<Option<Buffer<'f>>>,
+    /// Early-published exact post-RLE1 plans from blocks that missed `st.front` at `Program::edit`
+    /// time and are currently chasing into frames (`c4-l3d`), allowing `drain_pending` to pre-carve
+    /// `carved[i]` and advance `st.front` so later blocks can direct-claim `dst`.
+    #[cfg(feature = "c4-l3d")]
+    known: Vec<Option<Plan>>,
+    #[cfg(feature = "c4-l3d")]
+    carved: Vec<Option<&'a mut [u8]>>,
     /// Already-carved finish jobs drained from `pending[front..]` so a waiting pending block
     /// never blocks later workers from direct-claiming `dst` right after `Program::edit`.
     ready_finish: VecDeque<(Buffer<'f>, &'a mut [u8], u32)>,
@@ -896,21 +932,38 @@ impl<'a, 'f> Pool<'a, 'f> {
         let mut moved = false;
         while !st.failed && st.need == 0 && st.front < st.pending.len() {
             let i = st.front;
-            if st.pending[i].is_none() {
-                break;
+            if st.pending[i].is_some() {
+                let plan = st.plans[i].expect("buffer accompanies its plan");
+                if plan.len > st.tail.len() {
+                    st.need = plan.len;
+                    self.moved.notify_all();
+                    return true;
+                }
+                let buf = st.pending[i].take().unwrap();
+                let (dst, tail) = mem::take(&mut st.tail).split_at_mut(plan.len);
+                st.tail = tail;
+                st.front += 1;
+                st.ready_finish.push_back((buf, dst, plan.crc));
+                moved = true;
+                continue;
             }
-            let plan = st.plans[i].expect("buffer accompanies its plan");
-            if plan.len > st.tail.len() {
-                st.need = plan.len;
-                self.moved.notify_all();
-                return true;
+            #[cfg(feature = "c4-l3d")]
+            if let Some(plan) = st.known[i] {
+                if plan.len > st.tail.len() {
+                    st.need = plan.len;
+                    self.moved.notify_all();
+                    return true;
+                }
+                let (dst, tail) = mem::take(&mut st.tail).split_at_mut(plan.len);
+                st.tail = tail;
+                st.plans[i] = Some(plan);
+                st.carved[i] = Some(dst);
+                st.known[i] = None;
+                st.front += 1;
+                moved = true;
+                continue;
             }
-            let buf = st.pending[i].take().unwrap();
-            let (dst, tail) = mem::take(&mut st.tail).split_at_mut(plan.len);
-            st.tail = tail;
-            st.front += 1;
-            st.ready_finish.push_back((buf, dst, plan.crc));
-            moved = true;
+            break;
         }
         if moved {
             self.moved.notify_all();
@@ -924,21 +977,28 @@ impl<'a, 'f> Pool<'a, 'f> {
     fn try_claim_dst(&self, i: usize, plan: Plan) -> Option<&'a mut [u8]> {
         let mut st = self.state.lock().unwrap();
         self.drain_pending(&mut st);
-        if st.failed || st.need != 0 || i != st.front {
+        if st.failed {
             return None;
         }
-        if plan.len > st.tail.len() {
-            st.need = plan.len;
+        if st.need == 0 && i == st.front {
+            if plan.len > st.tail.len() {
+                st.need = plan.len;
+                self.moved.notify_all();
+                return None;
+            }
+            let (dst, tail) = mem::take(&mut st.tail).split_at_mut(plan.len);
+            st.tail = tail;
+            st.plans[i] = Some(plan);
+            st.front += 1;
+            self.drain_pending(&mut st);
             self.moved.notify_all();
-            return None;
+            return Some(dst);
         }
-        let (dst, tail) = mem::take(&mut st.tail).split_at_mut(plan.len);
-        st.tail = tail;
-        st.plans[i] = Some(plan);
-        st.front += 1;
-        self.drain_pending(&mut st);
-        self.moved.notify_all();
-        Some(dst)
+        #[cfg(feature = "c4-l3d")]
+        if st.known[i].is_none() {
+            st.known[i] = Some(plan);
+        }
+        None
     }
 
     /// A ready finish takes precedence. Always drains `ready_finish` before returning on
@@ -954,7 +1014,11 @@ impl<'a, 'f> Pool<'a, 'f> {
                 return None;
             }
             self.drain_pending(&mut st);
-            if let Some((buf, dst, crc)) = st.ready_finish.pop_front() {
+            #[cfg(any(feature = "c4-l3a", feature = "c4-l3d"))]
+            let next_finish = st.ready_finish.pop_back();
+            #[cfg(not(any(feature = "c4-l3a", feature = "c4-l3d")))]
+            let next_finish = st.ready_finish.pop_front();
+            if let Some((buf, dst, crc)) = next_finish {
                 if let Some(s) = spare.take() {
                     st.free.push(s);
                 }
@@ -1019,11 +1083,84 @@ impl<'a, 'f> Pool<'a, 'f> {
                             spare = Some(buf);
                         }
                         PlanOutcome::Pending(plan) => {
-                            let mut st = self.state.lock().unwrap();
-                            st.plans[i] = Some(plan);
-                            st.pending[i] = Some(buf);
-                            if i == st.front {
-                                self.drain_pending(&mut st);
+                            #[cfg(any(feature = "c4-l3a", feature = "c4-l3d"))]
+                            let immediate: Option<(Buffer<'f>, &'a mut [u8], u32)> = {
+                                let mut st = self.state.lock().unwrap();
+                                #[cfg(feature = "c4-l3d")]
+                                {
+                                    st.known[i] = None;
+                                    if let Some(dst) = st.carved[i].take() {
+                                        if dst.len() != plan.len || st.failed {
+                                            return None;
+                                        }
+                                        st.plans[i] = Some(plan);
+                                        Some((buf, dst, plan.crc))
+                                    } else {
+                                        st.plans[i] = Some(plan);
+                                        if i == st.front
+                                            && !st.failed
+                                            && st.need == 0
+                                            && plan.len <= st.tail.len()
+                                        {
+                                            let (dst, tail) =
+                                                mem::take(&mut st.tail).split_at_mut(plan.len);
+                                            st.tail = tail;
+                                            st.front += 1;
+                                            self.drain_pending(&mut st);
+                                            self.moved.notify_all();
+                                            Some((buf, dst, plan.crc))
+                                        } else {
+                                            st.pending[i] = Some(buf);
+                                            if i == st.front {
+                                                self.drain_pending(&mut st);
+                                            }
+                                            None
+                                        }
+                                    }
+                                }
+                                #[cfg(not(feature = "c4-l3d"))]
+                                {
+                                    st.plans[i] = Some(plan);
+                                    if i == st.front
+                                        && !st.failed
+                                        && st.need == 0
+                                        && plan.len <= st.tail.len()
+                                    {
+                                        let (dst, tail) =
+                                            mem::take(&mut st.tail).split_at_mut(plan.len);
+                                        st.tail = tail;
+                                        st.front += 1;
+                                        self.drain_pending(&mut st);
+                                        self.moved.notify_all();
+                                        Some((buf, dst, plan.crc))
+                                    } else {
+                                        st.pending[i] = Some(buf);
+                                        if i == st.front {
+                                            self.drain_pending(&mut st);
+                                        }
+                                        None
+                                    }
+                                }
+                            };
+                            #[cfg(any(feature = "c4-l3a", feature = "c4-l3d"))]
+                            if let Some((mut buf, dst, stored)) = immediate {
+                                // `buf` was NOT parked in `st.pending` in this branch: finish it
+                                // immediately on the same core while its tape & dict are L2-hot.
+                                if buf.finish(dst, k)? != stored {
+                                    return None;
+                                }
+                                #[cfg(feature = "out-scratch-flat")]
+                                shelf.frames.dead(&mut buf.tape);
+                                spare = Some(buf);
+                            }
+                            #[cfg(not(any(feature = "c4-l3a", feature = "c4-l3d")))]
+                            {
+                                let mut st = self.state.lock().unwrap();
+                                st.plans[i] = Some(plan);
+                                st.pending[i] = Some(buf);
+                                if i == st.front {
+                                    self.drain_pending(&mut st);
+                                }
                             }
                         }
                     }
@@ -1099,6 +1236,10 @@ impl State<'static, '_> {
             tail: &mut [],
             plans: vec![None; count],
             pending: (0..count).map(|_| None).collect(),
+            #[cfg(feature = "c4-l3d")]
+            known: vec![None; count],
+            #[cfg(feature = "c4-l3d")]
+            carved: (0..count).map(|_| None).collect(),
             ready_finish: VecDeque::new(),
             free: Vec::new(),
             failed: false,
@@ -1112,12 +1253,20 @@ impl<'f> State<'_, 'f> {
     /// be referenced, and a pending block has no assigned destination.
     fn rebind(self, tail: &mut [u8]) -> State<'_, 'f> {
         debug_assert!(self.failed || self.ready_finish.is_empty());
+        #[cfg(feature = "c4-l3d")]
+        debug_assert!(self.failed || self.carved.iter().all(|c| c.is_none()));
+        #[cfg(feature = "c4-l3d")]
+        let count = self.pending.len();
         State {
             next: self.next,
             front: self.front,
             tail,
             plans: self.plans,
             pending: self.pending,
+            #[cfg(feature = "c4-l3d")]
+            known: self.known,
+            #[cfg(feature = "c4-l3d")]
+            carved: (0..count).map(|_| None).collect(),
             ready_finish: VecDeque::new(),
             free: self.free,
             failed: self.failed,
@@ -1172,7 +1321,7 @@ impl<'a, 'f> Decode<'a, 'f> {
         let pool = Pool {
             state: Mutex::new(state),
             moved: Condvar::new(),
-            window: self.decoders.len() * WINDOW_PER_WORKER,
+            window: self.decoders.len() * C4_WINDOW_PER_WORKER,
         };
         let run = |decoder: &mut Decoder<'f>| {
             // Wake every waiter even when a speculative parse panics. No

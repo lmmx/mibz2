@@ -3992,16 +3992,44 @@ impl<const FORCED: bool> OpenCellsOf<FORCED> {
         if out_tail_tour::Arena::can_direct_into(m, end) {
             if let Some(dst) = claim_dst(end) {
                 shelf.release_direct(lent);
-                let Some(crc) = self.open.tour.try_direct_crc(
+                #[cfg(feature = "c4-l3c")]
+                let crc_opt = {
+                    let mut dtape = Vec::new();
+                    shelf.borrow_direct_tape(&mut dtape);
+                    let chased = self.open.tour.chase_direct_tape(
+                        &mut self.open.edges[..m],
+                        root,
+                        bits,
+                        &mut dtape,
+                    );
+                    shelf.give_links(&mut self.open.edges);
+                    let res = chased.and_then(|(setup, tape_bytes)| {
+                        self.open.tour.spell_direct_tape(
+                            &setup,
+                            tape_bytes,
+                            &dtape,
+                            &self.open.inline16,
+                            &self.open.lens,
+                            &self.open.spelling,
+                            dst,
+                            k,
+                        )
+                    });
+                    shelf.give_direct_tape(&mut dtape);
+                    res
+                };
+                #[cfg(not(feature = "c4-l3c"))]
+                let crc_opt = self.open.tour.try_direct_crc(
                     &mut self.open.edges[..m],
                     root,
                     bits,
-                    &self.open.inline16,
-                    &self.open.lens,
+                    &mut self.open.inline16,
+                    &mut self.open.lens,
                     &self.open.spelling,
                     dst,
                     k,
-                ) else {
+                );
+                let Some(crc) = crc_opt else {
                     return RanksPlan::DirectFailed;
                 };
                 Program::record_accepted();
@@ -4083,17 +4111,56 @@ impl<const FORCED: bool> OpenCellsOf<FORCED> {
         shelf.queues_done(queues_buf);
         if out_tail_tour::Arena::can_direct_into(m, end) {
             if let Some(dst) = claim_dst(end) {
+                #[cfg(feature = "c4-census")]
+                crate::c4_census::record_block(
+                    &self.open.edges[..m],
+                    root,
+                    bits,
+                    &self.open.lens,
+                    self.open.spelling.len(),
+                    end,
+                    true,
+                    0,
+                );
                 shelf.release_direct(lent);
-                let Some(crc) = self.open.tour.try_direct_crc(
+                #[cfg(feature = "c4-l3c")]
+                let crc_opt = {
+                    let mut dtape = Vec::new();
+                    shelf.borrow_direct_tape(&mut dtape);
+                    let chased = self.open.tour.chase_direct_tape(
+                        &mut self.open.edges[..m],
+                        root,
+                        bits,
+                        &mut dtape,
+                    );
+                    shelf.give_links(&mut self.open.edges);
+                    let res = chased.and_then(|(setup, tape_bytes)| {
+                        self.open.tour.spell_direct_tape(
+                            &setup,
+                            tape_bytes,
+                            &dtape,
+                            &self.open.inline16,
+                            &self.open.lens,
+                            &self.open.spelling,
+                            dst,
+                            k,
+                        )
+                    });
+                    shelf.give_direct_tape(&mut dtape);
+                    res
+                };
+                #[cfg(not(feature = "c4-l3c"))]
+                let crc_opt = self.open.tour.try_direct_crc(
                     &mut self.open.edges[..m],
                     root,
                     bits,
-                    &self.open.inline16,
-                    &self.open.lens,
+                    &mut self.open.inline16,
+                    &mut self.open.lens,
                     &self.open.spelling,
                     dst,
                     k,
-                ) else {
+                );
+                let Some(crc) = crc_opt else {
                     return RanksPlan::DirectFailed;
                 };
                 Program::record_accepted();
@@ -4101,6 +4168,17 @@ impl<const FORCED: bool> OpenCellsOf<FORCED> {
                 return RanksPlan::Direct(crc);
             }
         }
+        #[cfg(feature = "c4-census")]
+        crate::c4_census::record_block(
+            &self.open.edges[..m],
+            root,
+            bits,
+            &self.open.lens,
+            self.open.spelling.len(),
+            end,
+            false,
+            0,
+        );
         let captured = if shelf.wired(lent, tape, Program::pages(m)) {
             let captured = plan.tape_in(&mut self.open, m, root, bits, end, &mut tape[..]);
             shelf.taped(lent, tape, plan.framed());

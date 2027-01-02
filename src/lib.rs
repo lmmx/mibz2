@@ -126,6 +126,9 @@ mod open;
 #[cfg(feature = "census")]
 #[doc(hidden)]
 pub mod census;
+#[cfg(feature = "c4-census")]
+#[doc(hidden)]
+pub mod c4_census;
 // (research only: the ideal-parts oracles S, C, M, R and delivery mode D)
 #[cfg(any(
     feature = "scan-oracle",

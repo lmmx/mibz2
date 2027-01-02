@@ -10,8 +10,19 @@ use crate::Kernels;
 
 use super::{long_word, INLINE, LONG};
 
+#[cfg(feature = "c4-l2b")]
+const N: usize = 384;
+#[cfg(all(feature = "c4-l2n256", not(feature = "c4-l2b")))]
+const N: usize = 256;
+#[cfg(all(feature = "c4-l2a", not(feature = "c4-l2n256"), not(feature = "c4-l2b")))]
+const N: usize = 192;
+#[cfg(not(feature = "c4-l2a"))]
 const N: usize = 96;
 const LANES: usize = 8;
+#[cfg(feature = "c4-l2c")]
+const CONST_LANES: usize = 16;
+#[cfg(not(feature = "c4-l2c"))]
+const CONST_LANES: usize = 12;
 const QUANTUM: usize = 32;
 /// Exactly eight quanta, so a quantum never straddles a page
 const PAGE_CODES: usize = 256;
@@ -59,8 +70,15 @@ impl Tape for Back<'_> {
 
 /// Wider 1 KiB pages (`512` u16 codes) for direct-claim tour into `dst`, halving page-flush
 /// branches in `chase_pages` and page transitions in `spell_direct_crc` while still fitting
-/// comfortably in `dst` tail with ~50% pre-crossing spelling headroom.
-#[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+/// comfortably in `dst` tail with ~50% pre-crossing spelling headroom. Under `c4-l2n256`,
+/// compact 512 B (`256`-code) pages keep total page overhead small with `N = 256/384`.
+#[cfg(all(feature = "front-ranks", target_arch = "x86_64", feature = "c4-l2n256"))]
+const DIRECT_CODES: usize = 256;
+#[cfg(all(
+    feature = "front-ranks",
+    target_arch = "x86_64",
+    not(feature = "c4-l2n256")
+))]
 const DIRECT_CODES: usize = 512;
 #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
 const DIRECT_PAGE_BYTES: usize = DIRECT_CODES * 2;
@@ -83,8 +101,15 @@ impl Tape for BackDirect<'_> {
 
 /// Codes a frame holds
 const FRAME_CODES: usize = 1024;
+#[cfg(feature = "c4-l2n256")]
+const SUB_CODES: usize = 256;
+#[cfg(all(feature = "c4-l2a", not(feature = "c4-l2n256")))]
+const SUB_CODES: usize = 512;
+#[cfg(feature = "c4-l2a")]
+const SUBS_PER_FRAME: usize = FRAME_CODES / SUB_CODES;
 
-/// A page a frame
+/// A page a frame (or 2 compact 512-code sub-pages per 2 KiB frame under `c4-l2a`)
+#[cfg(not(feature = "c4-l2a"))]
 impl Tape for &mut [&mut [u8; 2 * FRAME_CODES]] {
     const CODES: usize = FRAME_CODES;
     #[inline(always)]
@@ -93,10 +118,28 @@ impl Tape for &mut [&mut [u8; 2 * FRAME_CODES]] {
     }
 }
 
+#[cfg(feature = "c4-l2a")]
+impl Tape for &mut [&mut [u8; 2 * FRAME_CODES]] {
+    const CODES: usize = SUB_CODES;
+    #[inline(always)]
+    fn codes(&mut self, page: u16, at: usize, len: usize) -> &mut [u8] {
+        let frame = usize::from(page) / SUBS_PER_FRAME;
+        let slot = usize::from(page) % SUBS_PER_FRAME;
+        let base = slot * (SUB_CODES * 2) + at * 2;
+        &mut self[frame][base..base + len * 2]
+    }
+}
+
 /// The tour's only retained state: the page list
 #[derive(Default)]
 pub(super) struct Arena {
     next_page: Vec<u16>,
+    #[cfg(feature = "c4-l1a")]
+    pub(super) digram_map: Vec<u16>,
+    #[cfg(feature = "c4-l1a")]
+    pub(super) digram_used: Vec<u16>,
+    #[cfg(feature = "c4-l3b")]
+    direct_tape: Vec<u8>,
 }
 
 #[inline(always)]
@@ -1017,6 +1060,87 @@ impl Arena {
         self.chase_pages(links, root, bits, stop, max_pages, &mut Back { out, n })
     }
 
+    /// Safe single-pass in-place u32 down-only lit-lit contraction (Lever 1 Arm L1-A).
+    /// Runs after the `N` anchor sentinels (`stop >= 256`) are installed in `links`, so
+    /// `cx < 256 && cy < 256` automatically protects all `N` anchors and prevents double-merging
+    /// with zero bitmaps, zero extra passes, and zero new `unsafe`.
+    #[cfg(feature = "c4-l1a")]
+    #[inline(never)]
+    fn contract_down_lit_const<const BITS: u32>(
+        links: &mut [u32],
+        stop: u32,
+        slots: &mut Vec<[u8; INLINE]>,
+        widths: &mut Vec<u8>,
+        map: &mut Vec<u16>,
+        used: &mut Vec<u16>,
+    ) -> usize {
+        let m = links.len();
+        if widths.len() < 256 || widths.len() >= stop as usize || m <= 1 {
+            return 0;
+        }
+        if map.len() != 65_536 {
+            map.resize(65_536, 0);
+        }
+        used.clear();
+        let mask = (1u32 << BITS) - 1;
+        let stop_u = stop as usize;
+        let mut removed = 0usize;
+        for x in 1..m {
+            let e = links[x];
+            let y = (e & mask) as usize;
+            if y < x {
+                let cx = e >> BITS;
+                if cx < 256 {
+                    let ey = links[y];
+                    let cy = ey >> BITS;
+                    if cy < 256 {
+                        let key = ((cx as usize) << 8) | (cy as usize);
+                        let mut code = map[key];
+                        if code == 0 {
+                            let next_code = widths.len();
+                            if next_code >= stop_u {
+                                continue;
+                            }
+                            code = next_code as u16;
+                            let mut slot = [0u8; INLINE];
+                            slot[0] = cx as u8;
+                            slot[1] = cy as u8;
+                            slots.push(slot);
+                            widths.push(2);
+                            map[key] = code;
+                            used.push(key as u16);
+                        }
+                        links[x] = (u32::from(code) << BITS) | (ey & mask);
+                        removed += 1;
+                    }
+                }
+            }
+        }
+        for &k in used.iter() {
+            map[usize::from(k)] = 0;
+        }
+        used.clear();
+        removed
+    }
+
+    #[cfg(feature = "c4-l1a")]
+    #[inline(never)]
+    fn contract_down_lit_var(
+        links: &mut [u32],
+        bits: u32,
+        stop: u32,
+        slots: &mut Vec<[u8; INLINE]>,
+        widths: &mut Vec<u8>,
+        map: &mut Vec<u16>,
+        used: &mut Vec<u16>,
+    ) -> usize {
+        match bits {
+            17 => Self::contract_down_lit_const::<17>(links, stop, slots, widths, map, used),
+            18 => Self::contract_down_lit_const::<18>(links, stop, slots, widths, map, used),
+            _ => 0,
+        }
+    }
+
     /// Phase 1: chase the `N` anchored segments of `links` and write their codes as pages of
     /// `out`, indexed backwards from `n`. `links` is restored before returning.
     ///
@@ -1032,6 +1156,35 @@ impl Arena {
         max_pages: usize,
         out: &mut T,
     ) -> Option<Phase1Setup> {
+        self.chase_pages_inner(
+            links,
+            root,
+            bits,
+            stop,
+            max_pages,
+            out,
+            #[cfg(feature = "c4-l1a")]
+            None,
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn chase_pages_inner<T: Tape>(
+        &mut self,
+        links: &mut [u32],
+        root: u32,
+        bits: u32,
+        stop: u32,
+        max_pages: usize,
+        out: &mut T,
+        #[cfg(feature = "c4-l1a")]
+        contract: Option<(
+            &mut Vec<[u8; INLINE]>,
+            &mut Vec<u8>,
+            &mut Vec<u16>,
+            &mut Vec<u16>,
+        )>,
+    ) -> Option<Phase1Setup> {
         let m = links.len();
         self.next_page.clear();
         let at: [usize; N] = std::array::from_fn(|i| (root as usize + i * m / N) % m);
@@ -1039,6 +1192,15 @@ impl Arena {
             let a = at[i];
             std::mem::replace(&mut links[a], (stop << bits) | a as u32)
         });
+        #[cfg(feature = "c4-l1a")]
+        let expected_taken = if let Some((slots, widths, map, used)) = contract {
+            let rem = Self::contract_down_lit_var(links, bits, stop, slots, widths, map, used);
+            m - rem
+        } else {
+            m
+        };
+        #[cfg(not(feature = "c4-l1a"))]
+        let expected_taken = m;
         let mut seg_head = [NONE_PAGE; N];
         let mut seg_tail = [NONE_PAGE; N];
         let mut seg_tail_len = [0u16; N];
@@ -1047,27 +1209,30 @@ impl Arena {
         // Thus every `(e & mask) < m` in `links` and `initial`. A deferred program's dictionary
         // edits (`interval_rle::edited_length`) change only the code half `e >> bits` of a link,
         // never `e & mask`, so the same holds there; every caller has checked `1 <= bits <= 20`
-        // and `m <= 1 << bits`.
+        // and `m <= 1 << bits`. Contraction (under `c4-l1a`) only copies an existing valid target
+        // `(ey & mask) < m` from `links[y]`.
         let phase1 = unsafe {
             #[cfg(feature = "chase-wide-const-bits")]
             {
                 match bits {
-                    17 => self.run_out_u16_const_bits::<17, 12, T>(
+                    17 => self.run_out_u16_const_bits::<17, CONST_LANES, T>(
                         links,
                         &initial,
                         root,
                         stop,
+                        expected_taken,
                         max_pages,
                         out,
                         &mut seg_head,
                         &mut seg_tail,
                         &mut seg_tail_len,
                     ),
-                    18 => self.run_out_u16_const_bits::<18, 12, T>(
+                    18 => self.run_out_u16_const_bits::<18, CONST_LANES, T>(
                         links,
                         &initial,
                         root,
                         stop,
+                        expected_taken,
                         max_pages,
                         out,
                         &mut seg_head,
@@ -1080,6 +1245,7 @@ impl Arena {
                         root,
                         bits,
                         stop,
+                        expected_taken,
                         max_pages,
                         out,
                         &mut seg_head,
@@ -1096,6 +1262,7 @@ impl Arena {
                     root,
                     bits,
                     stop,
+                    expected_taken,
                     max_pages,
                     out,
                     &mut seg_head,
@@ -1414,13 +1581,126 @@ impl Arena {
     #[inline]
     pub(in crate::open) fn can_direct_into(m: usize, end: usize) -> bool {
         let pages = m / DIRECT_CODES + N + 2;
-        pages < usize::from(NONE_PAGE) && pages.saturating_mul(DIRECT_PAGE_BYTES) <= end
+        #[cfg(any(feature = "c4-l3b", feature = "c4-l3c"))]
+        {
+            let _ = end;
+            pages < usize::from(NONE_PAGE)
+        }
+        #[cfg(not(any(feature = "c4-l3b", feature = "c4-l3c")))]
+        {
+            pages < usize::from(NONE_PAGE) && pages.saturating_mul(DIRECT_PAGE_BYTES) <= end
+        }
+    }
+
+    /// Shelf-pooled L2-hot direct chase (`c4-l3c`): writes codes into a pooled reusable `tape`
+    /// so `links` (`self.open.edges`) can be returned to `shelf.links` BEFORE spelling `dst`,
+    /// eliminating both `dst`-tail double-touching and evacuation.
+    #[cfg(all(feature = "front-ranks", target_arch = "x86_64", feature = "c4-l3c"))]
+    #[inline(never)]
+    pub(in crate::open) fn chase_direct_tape(
+        &mut self,
+        links: &mut [u32],
+        root: u32,
+        bits: u32,
+        tape: &mut Vec<u8>,
+    ) -> Option<(Phase1Setup, usize)> {
+        let m = links.len();
+        let max_pages = m / DIRECT_CODES + N + 2;
+        if max_pages >= usize::from(NONE_PAGE) {
+            return None;
+        }
+        let tape_bytes = max_pages.checked_mul(DIRECT_PAGE_BYTES)?;
+        if tape.len() < tape_bytes {
+            tape.resize(tape_bytes, 0);
+        }
+        let stop = (u32::MAX >> bits).min(u16::MAX as u32);
+        let setup = self.chase_pages(
+            links,
+            root,
+            bits,
+            stop,
+            max_pages,
+            &mut BackDirect {
+                out: tape,
+                n: tape_bytes,
+            },
+        )?;
+        Some((setup, tape_bytes))
+    }
+
+    /// Spell a pooled direct tape into `dst` (chunked by `U16_PAGE_BYTES` = 256 codes so
+    /// `spell_program_page` stays on the AVX2 inline-LONG fast path until the final 4 KiB).
+    #[cfg(all(feature = "front-ranks", target_arch = "x86_64", feature = "c4-l3c"))]
+    #[inline(never)]
+    #[allow(clippy::too_many_arguments)]
+    pub(in crate::open) fn spell_direct_tape(
+        &self,
+        setup: &Phase1Setup,
+        tape_bytes: usize,
+        tape: &[u8],
+        slots: &[[u8; INLINE]],
+        widths: &[u8],
+        long: &[u8],
+        dst: &mut [u8],
+        k: crate::Kernels,
+    ) -> Option<u32> {
+        if slots.len() != widths.len() {
+            return None;
+        }
+        let (path, _, seg_head, seg_tail, seg_tail_len) = setup;
+        const CRC_TILE: usize = 16 << 10;
+        let end = dst.len();
+        let mut d = 0usize;
+        let mut at = 0usize;
+        let mut sum = !0u32;
+        for &seg in path {
+            let mut p = seg_head[seg];
+            while p != NONE_PAGE {
+                let cnt = if p == seg_tail[seg] {
+                    usize::from(seg_tail_len[seg])
+                } else {
+                    DIRECT_CODES
+                };
+                let base = page_start(tape_bytes, p, DIRECT_PAGE_BYTES);
+                for raw in tape[base..base + cnt * 2].chunks(U16_PAGE_BYTES) {
+                    #[cfg(feature = "spell-inline-long")]
+                    {
+                        d += spell_program_page(raw, dst.get_mut(d..)?, slots, widths, long, k.avx2)?;
+                    }
+                    #[cfg(not(feature = "spell-inline-long"))]
+                    {
+                        for pair in raw.chunks_exact(2) {
+                            let w = usize::from(u16::from_le_bytes([pair[0], pair[1]]));
+                            let len = widths[w];
+                            let bytes = if len == LONG {
+                                long_word(&slots[w], long)
+                            } else {
+                                &slots[w][..usize::from(len)]
+                            };
+                            dst.get_mut(d..d + bytes.len())?.copy_from_slice(bytes);
+                            d += bytes.len();
+                        }
+                    }
+                }
+                if d - at >= CRC_TILE {
+                    sum = crate::crc::update_with(sum, &dst[at..d], k);
+                    at = d;
+                }
+                p = self.next_page[usize::from(p)];
+            }
+        }
+        if d != end {
+            return None;
+        }
+        sum = crate::crc::update_with(sum, &dst[at..d], k);
+        Some(!sum)
     }
 
     /// Direct-claim out-tail tour into an already-claimed `dst` slice (length `end` from
     /// `Program::edit`), using 512-code (1 KiB) pages and folding CRC over L1d-resident 16 KiB
     /// tiles on the same core.
     #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+    #[cfg_attr(feature = "c4-l3c", allow(dead_code))]
     #[inline(never)]
     #[allow(clippy::too_many_arguments)]
     pub(in crate::open) fn try_direct_crc(
@@ -1428,8 +1708,8 @@ impl Arena {
         links: &mut [u32],
         root: u32,
         bits: u32,
-        slots: &[[u8; INLINE]],
-        widths: &[u8],
+        slots: &mut Vec<[u8; INLINE]>,
+        widths: &mut Vec<u8>,
         long: &[u8],
         dst: &mut [u8],
         k: crate::Kernels,
@@ -1437,38 +1717,166 @@ impl Arena {
         let end = dst.len();
         let m = links.len();
         let max_pages = m / DIRECT_CODES + N + 2;
-        if max_pages >= usize::from(NONE_PAGE)
-            || max_pages.checked_mul(DIRECT_PAGE_BYTES)? > end
-            || slots.len() != widths.len()
-        {
-            return None;
-        }
         let stop = (u32::MAX >> bits).min(u16::MAX as u32);
-        let (path, num_pages, seg_head, seg_tail, seg_tail_len) = self.chase_pages(
-            links,
-            root,
-            bits,
-            stop,
-            max_pages,
-            &mut BackDirect { out: dst, n: end },
-        )?;
-        let safe_top = end.checked_sub(num_pages * DIRECT_PAGE_BYTES)?;
-        self.spell_direct_crc(
-            &path,
-            &seg_head,
-            &seg_tail,
-            &seg_tail_len,
-            safe_top,
-            slots,
-            widths,
-            long,
-            dst,
-            links,
-            k,
-        )
+        #[cfg(feature = "c4-l3b")]
+        {
+            if max_pages >= usize::from(NONE_PAGE) || slots.len() != widths.len() {
+                return None;
+            }
+            let tape_bytes = max_pages.checked_mul(DIRECT_PAGE_BYTES)?;
+            let mut tape = std::mem::take(&mut self.direct_tape);
+            if tape.len() < tape_bytes {
+                tape.resize(tape_bytes, 0);
+            }
+            #[cfg(feature = "c4-l1a")]
+            let chased = {
+                let mut map = std::mem::take(&mut self.digram_map);
+                let mut used = std::mem::take(&mut self.digram_used);
+                let res = self.chase_pages_inner(
+                    links,
+                    root,
+                    bits,
+                    stop,
+                    max_pages,
+                    &mut BackDirect {
+                        out: &mut tape,
+                        n: tape_bytes,
+                    },
+                    Some((slots, widths, &mut map, &mut used)),
+                );
+                self.digram_map = map;
+                self.digram_used = used;
+                res
+            };
+            #[cfg(not(feature = "c4-l1a"))]
+            let chased = self.chase_pages(
+                links,
+                root,
+                bits,
+                stop,
+                max_pages,
+                &mut BackDirect {
+                    out: &mut tape,
+                    n: tape_bytes,
+                },
+            );
+            let Some((path, _num_pages, seg_head, seg_tail, seg_tail_len)) = chased else {
+                self.direct_tape = tape;
+                return None;
+            };
+            const CRC_TILE: usize = 16 << 10;
+            let mut d = 0usize;
+            let mut at = 0usize;
+            let mut sum = !0u32;
+            let mut ok = true;
+            'segments: for &seg in &path {
+                let mut p = seg_head[seg];
+                while p != NONE_PAGE {
+                    let cnt = if p == seg_tail[seg] {
+                        usize::from(seg_tail_len[seg])
+                    } else {
+                        DIRECT_CODES
+                    };
+                    let base = page_start(tape_bytes, p, DIRECT_PAGE_BYTES);
+                    let page_bytes = &tape[base..base + cnt * 2];
+                    let Some(dst_tail) = dst.get_mut(d..) else {
+                        ok = false;
+                        break 'segments;
+                    };
+                    #[cfg(feature = "spell-inline-long")]
+                    let wrote = spell_program_page(page_bytes, dst_tail, slots, widths, long, k.avx2);
+                    #[cfg(not(feature = "spell-inline-long"))]
+                    let wrote: Option<usize> = {
+                        let mut ld = 0usize;
+                        for pair in page_bytes.chunks_exact(2) {
+                            let w = usize::from(u16::from_le_bytes([pair[0], pair[1]]));
+                            let len = widths[w];
+                            let bytes = if len == LONG {
+                                long_word(&slots[w], long)
+                            } else {
+                                &slots[w][..usize::from(len)]
+                            };
+                            let Some(out_s) = dst_tail.get_mut(ld..ld + bytes.len()) else {
+                                ok = false;
+                                break 'segments;
+                            };
+                            out_s.copy_from_slice(bytes);
+                            ld += bytes.len();
+                        }
+                        Some(ld)
+                    };
+                    let Some(wrote) = wrote else {
+                        ok = false;
+                        break 'segments;
+                    };
+                    d += wrote;
+                    if d - at >= CRC_TILE {
+                        sum = crate::crc::update_with(sum, &dst[at..d], k);
+                        at = d;
+                    }
+                    p = self.next_page[usize::from(p)];
+                }
+            }
+            self.direct_tape = tape;
+            if !ok || d != end {
+                return None;
+            }
+            sum = crate::crc::update_with(sum, &dst[at..d], k);
+            return Some(!sum);
+        }
+        #[cfg(not(feature = "c4-l3b"))]
+        {
+            if max_pages >= usize::from(NONE_PAGE)
+                || max_pages.checked_mul(DIRECT_PAGE_BYTES)? > end
+                || slots.len() != widths.len()
+            {
+                return None;
+            }
+            #[cfg(feature = "c4-l1a")]
+            let (path, num_pages, seg_head, seg_tail, seg_tail_len) = {
+                let mut map = std::mem::take(&mut self.digram_map);
+                let mut used = std::mem::take(&mut self.digram_used);
+                let res = self.chase_pages_inner(
+                    links,
+                    root,
+                    bits,
+                    stop,
+                    max_pages,
+                    &mut BackDirect { out: dst, n: end },
+                    Some((slots, widths, &mut map, &mut used)),
+                );
+                self.digram_map = map;
+                self.digram_used = used;
+                res?
+            };
+            #[cfg(not(feature = "c4-l1a"))]
+            let (path, num_pages, seg_head, seg_tail, seg_tail_len) = self.chase_pages(
+                links,
+                root,
+                bits,
+                stop,
+                max_pages,
+                &mut BackDirect { out: dst, n: end },
+            )?;
+            let safe_top = end.checked_sub(num_pages * DIRECT_PAGE_BYTES)?;
+            self.spell_direct_crc(
+                &path,
+                &seg_head,
+                &seg_tail,
+                &seg_tail_len,
+                safe_top,
+                slots,
+                widths,
+                long,
+                dst,
+                links,
+                k,
+            )
+        }
     }
 
     #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+    #[cfg_attr(any(feature = "c4-l3b", feature = "c4-l3c"), allow(dead_code))]
     #[inline(never)]
     #[allow(clippy::too_many_arguments)]
     fn spell_direct_crc(
@@ -1781,6 +2189,7 @@ impl Arena {
         root: u32,
         bits: u32,
         stop: u32,
+        expected_taken: usize,
         max_pages: usize,
         out: &mut T,
         seg_head: &mut [u16; N],
@@ -1827,7 +2236,7 @@ impl Arena {
                     QUANTUM
                 };
                 taken += len;
-                if taken > m || len == 0 {
+                if taken > expected_taken || len == 0 {
                     return None;
                 }
                 let mut tpage = seg_tail[part];
@@ -1875,7 +2284,7 @@ impl Arena {
                 }
             }
         }
-        if taken != m {
+        if taken != expected_taken {
             return None;
         }
         let path = trace_cycle(&follower)?;
@@ -1902,6 +2311,7 @@ impl Arena {
         initial: &[u32; N],
         root: u32,
         stop: u32,
+        expected_taken: usize,
         max_pages: usize,
         out: &mut T,
         seg_head: &mut [u16; N],
@@ -1923,6 +2333,190 @@ impl Arena {
         let mut taken = 0;
         let mut num_pages = 0usize;
 
+        #[cfg(feature = "c4-l2drain")]
+        {
+            while next < N {
+                #[cfg(all(target_arch = "x86_64", not(miri)))]
+                core::arch::asm!(".p2align 6", options(nomem, nostack, preserves_flags));
+
+                #[allow(clippy::needless_range_loop)]
+                for step in 0..QUANTUM {
+                    for lane in 0..L {
+                        let x = state[lane];
+                        batch[lane][step] = (x >> BITS) as u16;
+                        let idx = (x & mask) as usize;
+                        debug_assert!(idx < m);
+                        state[lane] = *links_ptr.add(idx);
+                    }
+                }
+                for lane in 0..L {
+                    let part = owner[lane];
+                    let done = (state[lane] >> BITS) == stop;
+                    let len = if done {
+                        batch[lane]
+                            .iter()
+                            .position(|&x| x == stop as u16)
+                            .unwrap_or(QUANTUM)
+                    } else {
+                        QUANTUM
+                    };
+                    taken += len;
+                    if taken > expected_taken || len == 0 {
+                        return None;
+                    }
+                    let mut tpage = seg_tail[part];
+                    let mut tlen = usize::from(seg_tail_len[part]);
+                    if tpage == NONE_PAGE || tlen == T::CODES {
+                        if num_pages >= max_pages {
+                            return None;
+                        }
+                        let p = num_pages as u16;
+                        num_pages += 1;
+                        self.next_page.push(NONE_PAGE);
+                        if tpage == NONE_PAGE {
+                            seg_head[part] = p;
+                        } else {
+                            self.next_page[usize::from(tpage)] = p;
+                        }
+                        seg_tail[part] = p;
+                        tpage = p;
+                        tlen = 0;
+                    }
+                    let to = out.codes(tpage, tlen, len);
+                    if len == QUANTUM {
+                        write_u16_quantum32_fast(to.try_into().unwrap(), &batch[lane]);
+                    } else {
+                        write_u16_slice_le(to, &batch[lane][..len]);
+                    }
+                    seg_tail_len[part] = (tlen + len) as u16;
+
+                    if done {
+                        let x = (state[lane] & mask) as usize;
+                        let offset = (x + m - root as usize) % m;
+                        let id = (offset * N).div_ceil(m);
+                        if id >= N || id * m / N != offset {
+                            return None;
+                        }
+                        follower[part] = id;
+                        complete += 1;
+                        if next < N {
+                            owner[lane] = next;
+                            state[lane] = initial[next];
+                            next += 1;
+                        } else {
+                            owner[lane] = N;
+                        }
+                    }
+                }
+            }
+            // Compact active lanes into 0..live and drain with safe slice indexing.
+            let mut live = 0usize;
+            for lane in 0..L {
+                if owner[lane] != N {
+                    owner[live] = owner[lane];
+                    state[live] = state[lane];
+                    live += 1;
+                }
+            }
+            while live > 0 {
+                #[allow(clippy::needless_range_loop)]
+                match live {
+                    1 => {
+                        let mut x = state[0];
+                        for step in 0..QUANTUM {
+                            batch[0][step] = (x >> BITS) as u16;
+                            x = links[(x & mask) as usize];
+                        }
+                        state[0] = x;
+                    }
+                    2..=4 => {
+                        for step in 0..QUANTUM {
+                            for lane in 0..4 {
+                                let x = state[lane];
+                                batch[lane][step] = (x >> BITS) as u16;
+                                state[lane] = links[(x & mask) as usize];
+                            }
+                        }
+                    }
+                    5..=8 => {
+                        for step in 0..QUANTUM {
+                            for lane in 0..8 {
+                                let x = state[lane];
+                                batch[lane][step] = (x >> BITS) as u16;
+                                state[lane] = links[(x & mask) as usize];
+                            }
+                        }
+                    }
+                    _ => {
+                        for step in 0..QUANTUM {
+                            for lane in 0..L {
+                                let x = state[lane];
+                                batch[lane][step] = (x >> BITS) as u16;
+                                state[lane] = links[(x & mask) as usize];
+                            }
+                        }
+                    }
+                }
+                for lane in (0..live).rev() {
+                    let part = owner[lane];
+                    let done = (state[lane] >> BITS) == stop;
+                    let len = if done {
+                        batch[lane]
+                            .iter()
+                            .position(|&x| x == stop as u16)
+                            .unwrap_or(QUANTUM)
+                    } else {
+                        QUANTUM
+                    };
+                    taken += len;
+                    if taken > expected_taken || len == 0 {
+                        return None;
+                    }
+                    let mut tpage = seg_tail[part];
+                    let mut tlen = usize::from(seg_tail_len[part]);
+                    if tpage == NONE_PAGE || tlen == T::CODES {
+                        if num_pages >= max_pages {
+                            return None;
+                        }
+                        let p = num_pages as u16;
+                        num_pages += 1;
+                        self.next_page.push(NONE_PAGE);
+                        if tpage == NONE_PAGE {
+                            seg_head[part] = p;
+                        } else {
+                            self.next_page[usize::from(tpage)] = p;
+                        }
+                        seg_tail[part] = p;
+                        tpage = p;
+                        tlen = 0;
+                    }
+                    let to = out.codes(tpage, tlen, len);
+                    if len == QUANTUM {
+                        write_u16_quantum32_fast(to.try_into().unwrap(), &batch[lane]);
+                    } else {
+                        write_u16_slice_le(to, &batch[lane][..len]);
+                    }
+                    seg_tail_len[part] = (tlen + len) as u16;
+
+                    if done {
+                        let x = (state[lane] & mask) as usize;
+                        let offset = (x + m - root as usize) % m;
+                        let id = (offset * N).div_ceil(m);
+                        if id >= N || id * m / N != offset {
+                            return None;
+                        }
+                        follower[part] = id;
+                        complete += 1;
+                        live -= 1;
+                        owner[lane] = owner[live];
+                        state[lane] = state[live];
+                    }
+                }
+            }
+            debug_assert_eq!(complete, N);
+        }
+
+        #[cfg(not(feature = "c4-l2drain"))]
         while complete < N {
             #[cfg(all(target_arch = "x86_64", not(miri)))]
             core::arch::asm!(".p2align 6", options(nomem, nostack, preserves_flags));
@@ -1952,7 +2546,7 @@ impl Arena {
                     QUANTUM
                 };
                 taken += len;
-                if taken > m || len == 0 {
+                if taken > expected_taken || len == 0 {
                     return None;
                 }
                 let mut tpage = seg_tail[part];
@@ -2000,7 +2594,7 @@ impl Arena {
                 }
             }
         }
-        if taken != m {
+        if taken != expected_taken {
             return None;
         }
         let path = trace_cycle(&follower)?;
@@ -2012,6 +2606,7 @@ impl Arena {
 /// taken as it goes. `None` unless the codes spell exactly `dst`.
 #[inline(never)]
 #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+#[cfg_attr(any(feature = "c4-l3b", feature = "c4-l3c"), allow(dead_code))]
 #[allow(clippy::too_many_arguments)]
 fn spell_evac_u16_crc(
     evac_bytes: &[u8],
@@ -2492,6 +3087,7 @@ mod const_bits_chase_tests {
                         &initial,
                         root,
                         stop,
+                        m,
                         max_pages,
                         &mut Back { out: &mut out, n },
                         &mut sh,
@@ -2503,6 +3099,7 @@ mod const_bits_chase_tests {
                         &initial,
                         root,
                         stop,
+                        m,
                         max_pages,
                         &mut Back { out: &mut out, n },
                         &mut sh,
@@ -2518,6 +3115,7 @@ mod const_bits_chase_tests {
                     root,
                     bits,
                     stop,
+                    m,
                     max_pages,
                     &mut Back { out: &mut out, n },
                     &mut sh,
