@@ -1,0 +1,35 @@
+VM: 4 vCPU Xeon 2.30 GHz (AVX-512 present, unused), pinned to one core except the whole decode.
+Pin 89bf5174. corpora/wikidata.bz2, 431 blocks, 233 Open, 209691304 Open bytes.
+lgp.dump sha256 069727f3a1a78cea6aae9e0c42988c77d15450652ff73eb822ae5cdcb0436035
+Medians of 15 rounds after one warm-up; raw program output, transcribed in the order run.
+
+[1] Two arms, S and C, C's chase wrongly copied from the 8-lane run_out_u16_v2_fast (INVALID baseline: the
+    default build runs the 12-lane constant-shift chase). Spell column unaffected.
+default  spell C/S 0.8034 [0.7977, 0.8294] 15/15 | chase 1.2943 | sum 1.0904 [1.0588, 1.1099] 0/15
+jcc32    spell C/S 0.7866 [0.7663, 0.8166] 15/15 | chase 1.2804 | sum 1.0829 [1.0663, 1.0927] 0/15
+  (outlined AVX2 flush, same wrong chase: sum 1.1060 default, 1.1129 jcc32)
+
+[2] C's chase copied from the shipped run_out_u16_const_bits. Chase alone, warm:
+default  S 26.95 ms | copy 0.9935 | +mask 1.0562 | +stream 1.1602 | +stream one flush late 1.1922
+jcc32    S 26.80 ms | copy 0.9831 | +mask 1.0623 | +stream 1.1567 | +stream one flush late 1.1852
+  Two arms, S and C, spelled straight after the chase:
+default  S 56.22 + 37.85 ms | C 59.73 + 30.76 ms | spell 0.8141 [0.7942, 0.8297] | chase 1.0686 | sum 0.9635 [0.9557, 0.9765] 15/15
+jcc32    S 56.23 + 38.30 ms | C 59.69 + 30.86 ms | spell 0.8057 [0.7903, 0.8217] | chase 1.0523 | sum 0.9538 [0.9446, 0.9647] 15/15
+
+[3] Whole decode through decode_parallel: 0 packet blocks, so shipped against shipped (default build)
+4 threads 0.9988 [0.9839, 1.0077] n=40 | 1 thread 1.0366 [0.9556, 1.0905] n=8
+
+[4] Whole decode through attempt_budget, C against S, 232 packet blocks
+default  4 workers 104.4 -> 108.5 ms 1.0248 [1.0156, 1.0487] n=40 | 1 worker 0.9986 [0.9824, 1.0140] n=15
+  repeated with usage counters:
+default  4 workers 1.0288 [1.0032, 1.0445] | user 349.9 -> 357.5 ms, sys 65.9 -> 66.4, faults 14957 -> 15537
+         1 worker  1.0038 [0.9837, 1.0357] | user 309.9 -> 304.7 ms, sys 46.9 -> 50.9, faults 13455 -> 13608
+jcc32    4 workers 1.0211 [1.0064, 1.0405] | user 346.6 -> 354.7 ms, sys 64.7 -> 66.1, faults 15213 -> 15878
+         1 worker  1.0153 [0.9977, 1.0491] | user 326.2 -> 329.9 ms, sys 51.8 -> 55.0, faults 13458 -> 13614
+
+[5] Three arms S, C, E on 232 blocks; k = blocks chased before any is spelled. Ratio of the sum (rounds below 1)
+default k=1  C chase 1.1716 spell 0.7928 sum 0.9937 (10/15) | E chase 1.1591 spell 0.8269 sum 1.0048 (7/15)
+default k=8  C chase 1.2374 spell 0.9157 sum 1.1005 (0/15)  | E chase 1.0775 spell 0.8693 sum 0.9832 (11/15)
+jcc32   k=1  C chase 1.1447 spell 0.7855 sum 0.9844 (12/15) | E chase 1.0958 spell 0.8540 sum 0.9881 (12/15)
+jcc32   k=8  C chase 1.1813 spell 0.9052 sum 1.0603 (0/15)  | E chase 1.0572 spell 0.8712 sum 0.9782 (14/15)
+  S medians: default k=1 58.97 + 49.83 ms, k=8 98.85 + 75.47; jcc32 k=1 54.17 + 44.41, k=8 100.58 + 74.30

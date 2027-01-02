@@ -1,0 +1,212 @@
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -116,7 +116,8 @@
+ pub mod itrace;
+ pub mod mtf;
+ // the open kernel, the workers' kernel wherever `LazyCells` ran (`bwt::OpenCells`)
+-mod open;
++#[doc(hidden)]
++pub mod open;
+ // (research only, `census`: the open kernel's blocks' structure, block by block)
+ #[cfg(feature = "census")]
+ #[doc(hidden)]
+@@ -1454,3 +1455,13 @@
+         self.inverse.open_capped()
+     }
+ }
++
++#[doc(hidden)]
++pub fn kernel_bench_capture_prog(data: &[u8]) -> Vec<u8> {
++    placed::contiguous::budget::attempt_budget(data, 4, placed::contiguous::MAX_OUTPUT).expect("contiguous route").0
++}
++#[doc(hidden)]
++pub fn lv_crc_update(sum: u32, data: &[u8]) -> u32 { crc::update_with(sum, data, Kernels::detect()) }
++
++#[doc(hidden)]
++pub fn lgp_direct(data: &[u8], workers: usize) -> Option<Vec<u8>> { placed::contiguous::budget::attempt_budget(data, workers, placed::contiguous::MAX_OUTPUT).map(|x| x.0) }
+--- a/src/open/out_tail_tour.rs
++++ b/src/open/out_tail_tour.rs
+@@ -815,7 +815,7 @@
+ /// unedited 1-byte literals).
+ #[cfg(feature = "spell-inline-long")]
+ #[inline]
+-pub(super) fn spell_program_page(
++pub fn spell_program_page(
+     page: &[u8],
+     dst: &mut [u8],
+     slots: &[[u8; INLINE]],
+@@ -1970,7 +1970,8 @@
+     (part == 0).then_some(path)
+ }
+ 
+-pub(crate) mod program;
++pub mod program;
++pub mod lgp;
+ 
+ #[cfg(all(
+     test,
+--- a/src/open/out_tail_tour/program.rs
++++ b/src/open/out_tail_tour/program.rs
+@@ -36,6 +36,9 @@
+     slots: Vec<[u8; INLINE]>,
+     widths: Vec<u8>,
+     long: Vec<u8>,
++    lgp: u8,
++    pos: Vec<u8>,
++    npos: Vec<u16>,
+ }
+ 
+ impl Program {
+@@ -81,7 +84,19 @@
+         if end == 0 || end > 2 * n || o.lens.len() > stop as usize {
+             return None;
+         }
+-        self.record(&mut o.edges[..m], root, bits, stop, n, pages, scratch)?;
++        let ncodes = o.lens.len();
++        self.record(&mut o.edges[..m], root, bits, stop, n, pages, scratch, ncodes)?;
++        if let Ok(p) = std::env::var("LGP_DUMP") {
++            use std::io::Write;
++            static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
++            let _g = LOCK.lock().unwrap();
++            let mut v = vec![];
++            for x in [m, root as usize, bits as usize, stop as usize, n, end, o.inline16.len(), o.lens.len(), o.spelling.len()] { v.extend((x as u32).to_le_bytes()); }
++            for e in &o.edges[..m] { v.extend(e.to_le_bytes()); }
++            for s in &o.inline16 { v.extend(s); }
++            v.extend(&o.lens); v.extend(&o.spelling);
++            std::fs::OpenOptions::new().create(true).append(true).open(p).unwrap().write_all(&v).unwrap();
++        }
+         // Reuse the previous job's vector allocations in this decoder.
+         std::mem::swap(&mut self.slots, &mut o.inline16);
+         std::mem::swap(&mut self.widths, &mut o.lens);
+@@ -105,6 +120,7 @@
+         n: usize,
+         max_pages: usize,
+         scratch: &mut Vec<u8>,
++        ncodes: usize,
+     ) -> Option<()> {
+         self.segments.clear();
+         // Only the ordered page tape crosses the queue. The endpoints and
+@@ -118,6 +134,21 @@
+             scratch.reserve_exact(bytes - scratch.len());
+             scratch.resize(bytes, 0);
+         }
++        self.lgp = super::lgp::ARM.load(std::sync::atomic::Ordering::Relaxed);
++        if !(bits == 17 || bits == 18) || !std::arch::is_x86_feature_detected!("avx2") || (self.lgp == 4 && ncodes > 4096) {
++            self.lgp = 0;
++        }
++        if self.lgp != 0 {
++            if scratch.len() < bytes + 64 {
++                scratch.resize(bytes + 64, 0);
++            }
++            let end = scratch.len() - 64;
++            let (path, _, head, tail, used) = super::lgp::chase_pages_lgp(
++                &mut self.arena, &mut self.npos, &mut self.pos, links, root, bits, stop, end, max_pages, &mut scratch[..end], self.lgp)?;
++            self.segments.extend(path.map(|s| (head[s], tail[s], used[s])));
++            super::lgp::HITS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
++            return Some(());
++        }
+         let end = scratch.len();
+         let (path, _, head, tail, used) = self
+             .arena
+@@ -138,6 +169,58 @@
+     /// folded over each completed 32 KiB tile while it is still hot.
+     #[inline(never)]
+     fn emit(&self, scratch: &[u8], dst: &mut [u8], k: Kernels) -> Option<u32> {
++        if let Ok(dump_path) = std::env::var("KERNEL_BENCH_PROG_DUMP") {
++            use std::io::Write;
++            static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
++            let _g = LOCK.lock().unwrap();
++            let mut f = std::fs::OpenOptions::new().create(true).append(true).open(dump_path).unwrap();
++            f.write_all(&(self.len as u32).to_le_bytes()).unwrap();
++            f.write_all(&(scratch.len() as u32).to_le_bytes()).unwrap();
++            f.write_all(scratch).unwrap();
++            f.write_all(&(self.segments.len() as u32).to_le_bytes()).unwrap();
++            for &(a, b, c) in &self.segments {
++                f.write_all(&a.to_le_bytes()).unwrap();
++                f.write_all(&b.to_le_bytes()).unwrap();
++                f.write_all(&c.to_le_bytes()).unwrap();
++            }
++            f.write_all(&(self.arena.next_page.len() as u32).to_le_bytes()).unwrap();
++            for &np in &self.arena.next_page { f.write_all(&np.to_le_bytes()).unwrap(); }
++            f.write_all(&(self.slots.len() as u32).to_le_bytes()).unwrap();
++            for s in &self.slots { f.write_all(s).unwrap(); }
++            f.write_all(&(self.widths.len() as u32).to_le_bytes()).unwrap();
++            f.write_all(&self.widths).unwrap();
++            f.write_all(&(self.long.len() as u32).to_le_bytes()).unwrap();
++            f.write_all(&self.long).unwrap();
++        }
++
++        if self.lgp != 0 {
++            let (mut d, mut at, mut sum) = (0, 0, !0);
++            let end = scratch.len().checked_sub(64)?;
++            for &(first, last, count) in &self.segments {
++                let mut p = first;
++                loop {
++                    let words = if p == last { count as usize } else { PAGE_CODES };
++                    let s = page_start(end, p, U16_PAGE_BYTES);
++                    let q = usize::from(p);
++                    let wi = if self.lgp == 4 {
++                        super::lgp::page_tagged(scratch, s, words, dst, &mut d, &self.slots, &self.widths, &self.long)?;
++                        words
++                    } else { super::lgp::page_lgp(scratch, s, words, &self.pos[q * super::lgp::STRIDE..][..PAGE_CODES], usize::from(self.npos[q]), dst, &mut d, &self.slots, &self.widths, &self.long)
++                    };
++                    if wi < words {
++                        d += super::spell_program_page(&scratch[s + 2 * wi..s + 2 * words], dst.get_mut(d..)?, &self.slots, &self.widths, &self.long, k.avx2)?;
++                    }
++                    if d - at >= TILE {
++                        sum = crc::update_with(sum, &dst[at..d], k);
++                        at = d;
++                    }
++                    if p == last { break; }
++                    p = self.arena.next_page[q];
++                }
++            }
++            sum = crc::update_with(sum, &dst[at..d], k);
++            return (d == self.len).then_some(!sum);
++        }
+         let mut d = 0;
+         let mut at = 0;
+         let mut sum = !0;
+@@ -263,3 +346,42 @@
+ 
+ #[cfg(test)]
+ mod checks;
++
++// ---- research hooks (long-visit-residual); worktree only, never in src/ ----
++#[doc(hidden)]
++pub struct LvProg(Program);
++#[doc(hidden)]
++/// Research hook (throwaway copy only). Precondition kept by every caller: real captured codes, `widths` and
++/// `slots` as captured or edited only so each LONG slot's range stays inside `long`, `len` the output size.
++pub fn lv_build(segments: Vec<(u16, u16, u16)>, next_page: Vec<u16>, slots: Vec<[u8; INLINE]>, widths: Vec<u8>, long: Vec<u8>, len: usize) -> LvProg {
++    let mut p = Program::default();
++    p.segments = segments; p.arena.next_page = next_page; p.slots = slots; p.widths = widths; p.long = long; p.len = len;
++    LvProg(p)
++}
++/// production Program::finish (spell + 32 KiB-tile CRC); dst.len() must equal len
++#[doc(hidden)]
++pub fn lv_finish(p: &LvProg, scratch: &[u8], dst: &mut [u8]) -> Option<u32> { p.0.finish(scratch, dst, Kernels::detect()) }
++/// Program::emit with a switch for the CRC; dst may be longer than len
++#[doc(hidden)]
++pub fn lv_emit(p: &LvProg, scratch: &[u8], dst: &mut [u8], with_crc: bool) -> Option<usize> {
++    let k = Kernels::detect();
++    let s = &p.0;
++    let (mut d, mut at, mut sum) = (0usize, 0usize, !0u32);
++    for &(first, last, count) in &s.segments {
++        let mut pg = first;
++        loop {
++            let words = if pg == last { count as usize } else { PAGE_CODES };
++            let start = page_start(scratch.len(), pg, U16_PAGE_BYTES);
++            let raw = scratch.get(start..start + words * 2)?;
++            #[cfg(feature = "spell-inline-long")]
++            { d += super::spell_program_page(raw, dst.get_mut(d..)?, &s.slots, &s.widths, &s.long, k.avx2)?; }
++            #[cfg(not(feature = "spell-inline-long"))]
++            { d += s.spell(raw, dst.get_mut(d..)?)?; }
++            if with_crc && d - at >= TILE { sum = crc::update_with(sum, &dst[at..d], k); at = d; }
++            if pg == last { break; }
++            pg = s.arena.next_page[usize::from(pg)];
++        }
++    }
++    if with_crc { sum = crc::update_with(sum, &dst[at..d], k); std::hint::black_box(sum); }
++    Some(d)
++}
