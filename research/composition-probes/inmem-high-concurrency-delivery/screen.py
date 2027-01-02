@@ -168,8 +168,9 @@ def main():
                 if corpus == "json-x16" and mode in ("read64k-hash",):
                     continue
                 cells.append((corpus, mode, 10, "9", None, 0))
-        # Realistic JSON scan consumer spot check on wikidata
+        # Realistic JSON scan consumer spot checks on wikidata and json-x16
         cells.append(("wikidata", "lent-json", 10, "9", None, 0))
+        cells.append(("json-x16", "lent-json", 10, "9", None, 0))
         # Caller-delay stress (pinned 0-3 w=3 and unpinned w=9)
         cells.append(("wikidata-x4", "lent-hash", 4, "3", "0-3", 200))
         cells.append(("wikidata-x4", "lent-hash", 10, "9", None, 200))

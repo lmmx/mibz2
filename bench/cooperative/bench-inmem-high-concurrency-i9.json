@@ -1,0 +1,130 @@
+{
+  "schema": 2,
+  "purpose": "comparative-development",
+  "investigation": "decoder-composition--inmem-high-concurrency-delivery",
+  "investigation_budget_seconds": 3600,
+  "roles": {
+    "baseline": "66b7e2799e7786248da6f815b08188cbe3723860",
+    "candidate": "9358730e40edf5e6c9c6993dc27ddf1218eb3aac"
+  },
+  "question": "On the i9-10900K at 3, 6, 10 and 20 unpinned threads, does combining frontier-split L3-bounded output admission (hot_cap = 40% L3 clamped 4-8 MiB while front_ready, hol_cap = 2*hot_cap within stock_window on HOL stalls), fused ordered handover, and high-concurrency lazy joined front end sharing Scratch::settled shorten BzReader::parallel_in_memory on Wikidata (lent through fill_buf and copied through Read) against master (including #4258), preserving 3T low-worker gains, keeping json-x16 and all guard corpora within policy bounds, and keeping peak RSS bounded?",
+  "decision_rule": "One attempt, no repeats, scored by i9/score.py (its docstring is the rule): 60 paired rounds in 5 balanced 12-round cycles (df=4), default (D) and JCC32 (J) layouts for lent (mibz2-inmem-lent), D for Read (mibz2-inmem), at 3, 6, 10 and 20 unpinned threads across all 10 qualification files. PASS needs wikidata-x4@10T lent, wikidata@10T lent, wikidata-x4@6T lent, and wikidata-x4@20T lent below 1 in D and in J with pooled 95% CI upper bound < 1, plus wikidata-x4@10T read pooled 95% CI upper bound < 1, and zero losses. LOSS: either Wikidata file, lent or Read, at any thread count (including 3T to preserve #4258), slower beyond noise; any other file, lent or Read, slower beyond noise by more than 3%, or by more than 1.5% unless wikidata-x4@10T lent is at least 5% faster beyond noise; peak RSS growing more than 64 MiB, or more than 10% without that 5% gain; peak RSS following input length (wikidata-x4 growing more than 32 MiB beyond wikidata, or json-x16 more than 32 MiB). STOP otherwise. Queue only after 0.5.43 release work and independent exact-head review.",
+  "note": "Baseline 66b7e2799 is master (includes #4258 joined front end at 3..=4 cores and all 0.5.43 release gates). Candidate 9358730e4 differs from it only in src/lib.rs, src/open.rs, src/parallel.rs, src/pooled.rs, src/pooled/par_fused.rs, and src/read.rs, with zero new unsafe. Built in both layouts by git archive with the locked rustc 1.99.1. ab's wall includes the file read and an unmodified full-byte AbHash of every output byte on the calling thread. Distinct from #4243/#4255 (which had unbounded 32 MiB ready bytes, duplicated per-thread queues/words, and no rank-refusal skip cadence on JSON). No priority over release runs or runs already queued.",
+  "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "jcc32": "-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp",
+  "prediction": {
+    "basis": "Frozen before any i9 sample of 9358730e4; README.md Forecast & screen-v2.tsv. On 4-vCPU VM (148-cell D/J screen, 5 rounds/cell): wikidata-x4@10T (w=9) lent-hash 0.8571 (D 0.8629, J 0.8514, RSS -0.05/+0.86 MiB), read4m-hash 0.8606, wikidata@10T lent-hash 0.8596, wikidata-x4@20T (w=19) lent-hash 0.7951 (RSS -9.9/-6.1 MiB), json-x16@10T lent-hash 0.9830 (CPU 0.9405, RSS -7.6/-6.8 MiB), wikidata-x4@3T 0.9858. On the 10-core i9-10900K (20 MiB shared L3, hot_cap=8 MiB), combining the ~11% worker CPU reduction with warm-L3 AbHash delivery is forecast to cut 10T wikidata-x4 wall by 8-15% (reaching ~8.8-9.5 GB/s with full-byte AbHash) while preserving 3T #4258 gains and keeping json-x16 and RSS within policy guards.",
+    "wikidata-x4@10T lent cand/stock": [
+      0.85,
+      0.92
+    ],
+    "wikidata@10T lent cand/stock": [
+      0.85,
+      0.93
+    ],
+    "wikidata-x4@10T read cand/stock": [
+      0.86,
+      0.94
+    ],
+    "wikidata-x4@6T lent cand/stock": [
+      0.85,
+      0.92
+    ],
+    "wikidata-x4@20T lent cand/stock": [
+      0.84,
+      0.92
+    ],
+    "wikidata@3T lent cand/stock": [
+      0.97,
+      1.01
+    ],
+    "json-x16@10T lent cand/stock": [
+      0.96,
+      1.015
+    ],
+    "pattern@10T lent cand/stock": [
+      0.96,
+      1.02
+    ],
+    "random@10T lent cand/stock": [
+      0.97,
+      1.02
+    ]
+  },
+  "sources": {
+    "research/composition-probes/inmem-high-concurrency-delivery/i9/arms.py": "57df43075b7812028a7168a1d85a7b8a5b0059fa3205a21532b4f98049154c68",
+    "research/composition-probes/inmem-high-concurrency-delivery/i9/score.py": "ac1e519e924429e3359687aabc6606dd1314a2dc6b042ca0536426d9e691f678",
+    "research/composition-probes/inmem-high-concurrency-delivery/i9/validate.py": "aa61f35837cea7335136b1d1fb170a545c2c5baa442521991f79a958d4be5d9e"
+  },
+  "batches": 2,
+  "rounds_per_batch": 30,
+  "warmups": 1,
+  "batch_seconds": 1800,
+  "budget_seconds": 3600,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": [
+      "cargo",
+      "build",
+      "--release",
+      "--example",
+      "ab",
+      "--locked"
+    ],
+    "arms": [
+      "stock-lent-D@research/composition-probes/inmem-high-concurrency-delivery/i9/child.sh",
+      "cand-lent-D@research/composition-probes/inmem-high-concurrency-delivery/i9/child.sh",
+      "stock-lent-J@research/composition-probes/inmem-high-concurrency-delivery/i9/child.sh",
+      "cand-lent-J@research/composition-probes/inmem-high-concurrency-delivery/i9/child.sh",
+      "stock-read-D@research/composition-probes/inmem-high-concurrency-delivery/i9/child.sh",
+      "cand-read-D@research/composition-probes/inmem-high-concurrency-delivery/i9/child.sh"
+    ],
+    "threads": [
+      3,
+      6,
+      10,
+      20
+    ],
+    "files": {
+      "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
+      "research/composition-probes/inmem-high-concurrency-delivery/i9/wikidata-x4.made": "41a1d5149fdff069979f4ef479fbca0b6ebbd3e30d2d682d1b85fd4d0d0d0580",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2": "ef63d4698aefd577c00dd38396ddfcf7673e4f96835c69aafb953d785ae6d3ed",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/runs.bz2": "24141e111ba46d81122e4186124595690944c27ee40f31cc7c4aca52efd451ec",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/pattern.bz2": "bc2b45e48ffe998c4bd21a1a1aa653e27a96f7db55fafe26a8296d14da4acfd3",
+      "research/composition-probes/inmem-low-threads/i9/pattern-gen.bz2": "322d3789804a350f26b9c1f02b5f861fa04773dbd7f2b30f7b59b78ef9a5b7d1",
+      "research/composition-probes/inmem-high-concurrency-delivery/i9/json-x16.made": "c73261fe8a95591fdbf227f88f87cad783be40b3629332233d08d2e620164702",
+      "research/pooled-division/corpora/records.bz2": "616e54bd727b056d7ff6fedb2a13c9eb411f2c512cca52ac4a419c131b135c2b",
+      "research/pooled-division/corpora/random.bz2": "69a37c69ea1a77c38127de16424fd6e779b42e264dd964a011141d1505695198",
+      "research/composition-probes/middle-workers-open/onebyte.bz2": "fe83f12dd7b68f263d44f27080c7c21168eaca3ef9c5f54a73a061b262068bb8"
+    },
+    "args": [
+      "--settle",
+      "0",
+      "--unpinned",
+      "--prespin-ms",
+      "100",
+      "--sysfs-state"
+    ],
+    "settle": {
+      "seconds": 60,
+      "interval": 1
+    },
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    },
+    "builds": {
+      "research/composition-probes/inmem-high-concurrency-delivery/i9/child.sh": "0294436ea3994a52b2c2eb8613a11d273b138ef64bb482a097a8721e6cdc633d"
+    }
+  }
+}
