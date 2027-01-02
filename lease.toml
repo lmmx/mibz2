@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Read back bench-inmem-high-concurrency-i9 and retire its row; no new run"
 checkpoint = "claude/project-thread-6w9x45"
 base = "1da4e7955de70fcdbbe2e39356bdfddb2004a7ea"
-released = false
+released = true
