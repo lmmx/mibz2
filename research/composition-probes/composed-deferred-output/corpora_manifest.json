@@ -1,0 +1,72 @@
+{
+  "joined600": {
+    "file": "joined600.bz2",
+    "bz2_bytes": 960000,
+    "bz2_sha256": "d5f195691cd16cb1659de8a82c68acf57201282c8c6b0afaf107fde641ac3807"
+  },
+  "mixed-intrablock": {
+    "file": "mixed-intrablock.bz2",
+    "bz2_bytes": 1516,
+    "bz2_sha256": "f5d0738cbd3f04598c5eac840fb0166cf3c8412925aa5cfbee788a433da1030c"
+  },
+  "mixed-text-runs": {
+    "file": "mixed-text-runs.bz2",
+    "bz2_bytes": 410185,
+    "bz2_sha256": "752b08563842e9f3258c8fab3029ea1927356954261de3b7286f19f6c42d165b"
+  },
+  "onebyte-x8": {
+    "file": "onebyte-x8.bz2",
+    "bz2_bytes": 408,
+    "bz2_sha256": "fe9d69784ee21564e2997fd54c9e782225d3435ac4ddc551e94e7c37d7fda77a"
+  },
+  "onebyte": {
+    "file": "onebyte.bz2",
+    "bz2_bytes": 51,
+    "bz2_sha256": "3c97c91017acbadee4e7ec24e56945dd3a8dafd6419163763b94db99857e8b13"
+  },
+  "pattern-gen": {
+    "file": "pattern-gen.bz2",
+    "bz2_bytes": 2216,
+    "bz2_sha256": "322d3789804a350f26b9c1f02b5f861fa04773dbd7f2b30f7b59b78ef9a5b7d1"
+  },
+  "pattern": {
+    "file": "pattern.bz2",
+    "bz2_bytes": 2216,
+    "bz2_sha256": "322d3789804a350f26b9c1f02b5f861fa04773dbd7f2b30f7b59b78ef9a5b7d1"
+  },
+  "random": {
+    "file": "random.bz2",
+    "bz2_bytes": 14185980,
+    "bz2_sha256": "bddec249d4f7a769c0cede9f1744c9771bf10646c400589a3f4e2998c1515086"
+  },
+  "records": {
+    "file": "records.bz2",
+    "bz2_bytes": 19175457,
+    "bz2_sha256": "78bc91db7d198cb85631445f278c1361360de5984db39987c42bc210d7faa4c0"
+  },
+  "runs": {
+    "file": "runs.bz2",
+    "bz2_bytes": 75119,
+    "bz2_sha256": "d2c624b98a0b70b94a2141cc574e6e93d638463eddaad751a1d7a6cda295d80c"
+  },
+  "runs4k": {
+    "file": "runs4k.bz2",
+    "bz2_bytes": 20120,
+    "bz2_sha256": "a0f1db69118eded9296ec6341b067e3ba39033f5902e175e24081b8be68edf28"
+  },
+  "short63": {
+    "file": "short63.bz2",
+    "bz2_bytes": 317590,
+    "bz2_sha256": "754848c0c14ddf9d7c46b8f6bd67bcd62bf837dad2fcd2c82c98206c55b1493e"
+  },
+  "text": {
+    "file": "text.bz2",
+    "bz2_bytes": 4765105,
+    "bz2_sha256": "cd4c02f78c474c10f638934567b3665e4ed4bd655da65a7a65ef9adfb599efae"
+  },
+  "wikidata": {
+    "file": "wikidata.bz2",
+    "bz2_bytes": 11854933,
+    "bz2_sha256": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915"
+  }
+}

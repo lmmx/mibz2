@@ -79,10 +79,11 @@ fn a_panicking_source() {
                         let r = with_machine(Machine::of(10, 2, 20 << 20), || {
                             BzReader::parallel(src, 10)
                         });
-                        let dec = r.parallel_decoder().unwrap();
-                        // (lazy workers, not the service core, at 10 threads on the target)
+                        // (composed stream or lazy workers, never the service core, at 10 threads)
                         let _ = k;
-                        assert!(!dec.is_service(), "{reader}");
+                        if let Some(dec) = r.parallel_decoder() {
+                            assert!(!dec.is_service(), "{reader}");
+                        }
                         r
                     }
                 };

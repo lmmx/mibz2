@@ -91,7 +91,7 @@ struct Cap {
 }
 
 /// A decoded block (or its error)
-type Res = Result<Vec<u8>, Error>;
+type Res = Result<crate::BlockOutput, Error>;
 
 /// The decoded blocks (or errors) not yet read, by their place in the stream: a ring of
 /// the window's slots (place p in slot p mod its length) and, for a place whose slot is
@@ -122,7 +122,7 @@ impl Ready {
     }
 
     fn size(r: &Res) -> usize {
-        r.as_ref().map_or(0, Vec::len)
+        r.as_ref().map_or(0, crate::BlockOutput::mem_bytes)
     }
 
     /// `place`'s block in (replacing any it had, as a map's insert does)
@@ -606,7 +606,7 @@ pub struct StreamDecoder {
 
 #[derive(Default)]
 struct Reader {
-    cur: Vec<u8>,
+    cur: Option<crate::BlockOutput>,
     at: usize,
     failed: Option<Error>,
     done: bool,
@@ -1017,13 +1017,26 @@ impl StreamDecoder {
             if let Some(e) = &r.failed {
                 return Err(e.clone());
             }
-            if r.at < r.cur.len() {
-                let n = buf.len().min(r.cur.len() - r.at);
-                buf[..n].copy_from_slice(&r.cur[r.at..r.at + n]);
-                r.at += n;
-                #[cfg(feature = "ideal-delivery")]
-                crate::ideal::delivery::count_copied(n as u64);
-                return Ok(n);
+            let at = r.at;
+            match &mut r.cur {
+                Some(crate::BlockOutput::Expanded(cur)) if at < cur.len() => {
+                    let n = buf.len().min(cur.len() - at);
+                    buf[..n].copy_from_slice(&cur[at..at + n]);
+                    r.at = at + n;
+                    #[cfg(feature = "ideal-delivery")]
+                    crate::ideal::delivery::count_copied(n as u64);
+                    return Ok(n);
+                }
+                Some(crate::BlockOutput::Deferred(d)) if d.remaining() > 0 => {
+                    if buf.is_empty() {
+                        return Ok(0);
+                    }
+                    let n = d.expand_into_slice(buf);
+                    #[cfg(feature = "ideal-delivery")]
+                    crate::ideal::delivery::count_copied(n as u64);
+                    return Ok(n);
+                }
+                _ => {}
             }
             if r.done || buf.is_empty() {
                 return Ok(0);
@@ -1071,6 +1084,25 @@ impl StreamDecoder {
     /// buffer back (a forgotten one costs a fresh, page-faulted buffer a block).
     #[doc(hidden)]
     pub fn read_block(&self, spent: Vec<u8>) -> Result<Option<Vec<u8>>, Error> {
+        match self.read_block_output(spent)? {
+            None => Ok(None),
+            Some(crate::BlockOutput::Expanded(v)) => Ok(Some(v)),
+            Some(crate::BlockOutput::Deferred(mut d)) => {
+                let mut v = Vec::new();
+                d.expand_rest_into(&mut v);
+                self.recycle(d.into_parts().0);
+                Ok(Some(v))
+            }
+        }
+    }
+
+    /// Like [`StreamDecoder::read_block`], keeping high-expansion blocks in compact
+    /// `DeferredRle` form so callers can stream them directly or expand into a single
+    /// destination buffer.
+    pub(crate) fn read_block_output(
+        &self,
+        spent: Vec<u8>,
+    ) -> Result<Option<crate::BlockOutput>, Error> {
         let mut r = self.reader.lock().unwrap_or_else(|e| e.into_inner());
         self.check_cancelled(&mut r);
         #[cfg(feature = "ideal-delivery")]
@@ -1087,18 +1119,38 @@ impl StreamDecoder {
             if let Some(e) = &r.failed {
                 return Err(e.clone());
             }
-            if r.at < r.cur.len() {
-                let v = if r.at == 0 {
-                    std::mem::take(&mut r.cur)
-                } else {
-                    let rest = r.cur[r.at..].to_vec();
-                    r.at = r.cur.len();
-                    rest
-                };
-                if let Some(b) = spent.take() {
-                    self.recycle(b);
+            match r.cur.take() {
+                Some(crate::BlockOutput::Expanded(mut cur)) if r.at < cur.len() => {
+                    let v = if r.at == 0 {
+                        cur
+                    } else {
+                        let rest = cur[r.at..].to_vec();
+                        cur.clear();
+                        self.recycle(cur);
+                        rest
+                    };
+                    r.at = 0;
+                    if let Some(b) = spent.take() {
+                        self.recycle(b);
+                    }
+                    return Ok(Some(crate::BlockOutput::Expanded(v)));
                 }
-                return Ok(Some(v));
+                Some(crate::BlockOutput::Deferred(d)) if d.remaining() > 0 => {
+                    r.at = 0;
+                    if let Some(b) = spent.take() {
+                        self.recycle(b);
+                    }
+                    return Ok(Some(crate::BlockOutput::Deferred(d)));
+                }
+                Some(other) => {
+                    let old = match other {
+                        crate::BlockOutput::Expanded(v) => v,
+                        crate::BlockOutput::Deferred(d) => d.into_parts().0,
+                    };
+                    self.recycle(old);
+                    r.at = 0;
+                }
+                None => {}
             }
             if r.done {
                 return Ok(None);
@@ -1115,9 +1167,20 @@ impl StreamDecoder {
             if let Some(e) = &r.failed {
                 return Err(e.clone());
             }
-            if r.at < r.cur.len() {
-                crate::ideal::delivery::record_discarded(&r.cur[r.at..], mode);
-                r.at = r.cur.len();
+            let at = r.at;
+            match &mut r.cur {
+                Some(crate::BlockOutput::Expanded(cur)) if at < cur.len() => {
+                    crate::ideal::delivery::record_discarded(&cur[at..], mode);
+                    r.at = cur.len();
+                }
+                Some(crate::BlockOutput::Deferred(d)) if d.remaining() > 0 => {
+                    let mut tmp = vec![0u8; 64 << 10];
+                    while d.remaining() > 0 {
+                        let n = d.expand_into_slice(&mut tmp);
+                        crate::ideal::delivery::record_discarded(&tmp[..n], mode);
+                    }
+                }
+                _ => {}
             }
             if r.done {
                 return Ok(());
@@ -1148,7 +1211,7 @@ impl StreamDecoder {
 
     /// A block's buffer the reader is done with, into the pool (a block of few rows takes
     /// none from it, so a small buffer is not kept)
-    fn recycle(&self, spent: Vec<u8>) {
+    pub(crate) fn recycle(&self, spent: Vec<u8>) {
         if spent.capacity() >= POOLED_FROM {
             let mut st = self.shared.lock();
             self.shared.push_free_out(&mut st, spent);
@@ -1159,7 +1222,12 @@ impl StreamDecoder {
     /// end or the error: `r.cur`'s buffer and `extra` go to the pool
     fn advance(&self, r: &mut Reader, extra: Vec<u8>) {
         let mut st = self.shared.lock();
-        for spent in [std::mem::take(&mut r.cur), extra] {
+        let prev = match r.cur.take() {
+            Some(crate::BlockOutput::Expanded(v)) => v,
+            Some(crate::BlockOutput::Deferred(d)) => d.into_parts().0,
+            None => Vec::new(),
+        };
+        for spent in [prev, extra] {
             self.shared.push_free_out(&mut st, spent);
         }
         r.at = 0;
@@ -1190,7 +1258,7 @@ impl StreamDecoder {
                     self.shared.worker_cv.notify_all();
                 }
                 match res {
-                    Ok(v) => r.cur = v,
+                    Ok(v) => r.cur = Some(v),
                     Err(e) => r.failed = Some(e),
                 }
                 return;
@@ -1779,7 +1847,7 @@ fn worker<I: super::bwt::InverseBwt>(shared: &Shared, jobs: &Jobs, k: Kernels) {
                 feature = "ideal-rle1",
             ))]
             let _ideal_block = crate::ideal::enter_block(place);
-            super::decode_owned(&mut symbols, k, &mut scratch, |n, syms| {
+            super::decode_owned_output(&mut symbols, k, &mut scratch, |n, syms| {
                 let mut st = shared.lock();
                 if syms.bytes.capacity() > 0 && st.free_syms.len() < slots {
                     st.free_syms.push(syms);
@@ -1800,9 +1868,10 @@ fn worker<I: super::bwt::InverseBwt>(shared: &Shared, jobs: &Jobs, k: Kernels) {
         mark!(
             DecodeEnd,
             place,
-            res.as_ref().map_or(0, |r| r.as_ref().map_or(0, Vec::len)),
             res.as_ref()
-                .map_or(0, |r| r.as_ref().map_or(0, Vec::capacity))
+                .map_or(0, |r| r.as_ref().map_or(0, crate::BlockOutput::len)),
+            res.as_ref()
+                .map_or(0, |r| r.as_ref().map_or(0, crate::BlockOutput::capacity))
         );
         let res = match res {
             Ok(r) => r,
@@ -2081,7 +2150,7 @@ fn finish_block(inverted: &[u8], crc: u32, k: Kernels, out: &mut Vec<u8>) -> Res
 /// A block's result (or error, with its place and bit) into `ready`, and its symbols'
 /// buffer recycled: the worker's own last steps
 fn publish(shared: &Shared, place: u64, bit: u64, res: Result<Vec<u8>, ErrorKind>, syms: SymBuf) {
-    let res = res.map_err(|kind| Error {
+    let res = res.map(crate::BlockOutput::Expanded).map_err(|kind| Error {
         kind,
         block: Some(place),
         bit: Some(bit),
@@ -3634,11 +3703,12 @@ impl Machine {
     /// The machine as `fs` shows it, its machine-wide facts from `cache` (read into it on
     /// first use), the affinity's and the quota read now
     fn read(fs: &dyn Fs, cache: &MachineCache) -> Machine {
+        let (phys, target, machine, l3) = cache.discover(fs);
         Machine {
-            phys: physical_cores_of(fs),
-            l3: cache.l3(fs),
-            target: cache.target(fs),
-            machine: cache.machine(fs).clone(),
+            phys,
+            l3,
+            target,
+            machine,
             quota: cpu_quota(fs),
         }
     }
@@ -3707,44 +3777,226 @@ fn overridden() -> Option<Machine> {
 /// topology is kept for the last affinity read (`MachineCache::target`)
 static FACTS: MachineCache = MachineCache::new();
 
-/// The machine-wide facts of `FACTS`, each read on first use, and the last affinity's
-/// topology
+#[derive(Clone, Debug)]
+struct CpuSysfs {
+    /// Raw trimmed `(physical_package_id, core_id)` for `physical_cores_of` parity
+    core_key: Option<(String, String)>,
+    /// Parsed numeric `(pkg, core)` for `Topology`
+    num_key: Option<(u64, u64)>,
+    /// Validated level-3 cache size (`index3/level == 3`), if readable
+    l3: Option<u64>,
+    /// Whether `topology/core_id` was readable (offline CPUs fail `core_id` and are skipped by `physical_cores_of`)
+    core_readable: bool,
+}
+
+/// The machine-wide facts of `FACTS`, each read once per CPU in a single sysfs pass, and the
+/// last affinity's topology
 struct MachineCache {
     /// the L3's bytes (`l3_of`)
     l3: std::sync::OnceLock<Option<u64>>,
+    /// present & online CPU list from sysfs
+    online_present: std::sync::OnceLock<Option<Vec<usize>>>,
+    /// per-CPU sysfs topology & L3 facts (read at most once per CPU per process)
+    per_cpu: std::sync::Mutex<std::collections::BTreeMap<usize, CpuSysfs>>,
     /// every CPU present and online (`machine_topology`)
     machine: std::sync::OnceLock<Option<Topology>>,
-    /// the last `Cpus_allowed_list` read and its CPUs' topology (`target_topology`)
-    target: std::sync::Mutex<Option<(String, Option<Topology>)>>,
+    /// the last `Cpus_allowed_list` read and its `(phys, target)` topology
+    target: std::sync::Mutex<Option<CachedTarget>>,
 }
+
+type CachedTarget = (String, Option<usize>, Option<Topology>);
 
 impl MachineCache {
     const fn new() -> MachineCache {
         MachineCache {
             l3: std::sync::OnceLock::new(),
+            online_present: std::sync::OnceLock::new(),
+            per_cpu: std::sync::Mutex::new(std::collections::BTreeMap::new()),
             machine: std::sync::OnceLock::new(),
             target: std::sync::Mutex::new(None),
         }
     }
-    fn l3(&self, fs: &dyn Fs) -> Option<u64> {
-        *self.l3.get_or_init(|| l3_of(fs))
+
+    fn cpu_info(&self, fs: &dyn Fs, c: usize) -> CpuSysfs {
+        if let Some(info) = self
+            .per_cpu
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .get(&c)
+            .cloned()
+        {
+            return info;
+        }
+        let t = format!("/sys/devices/system/cpu/cpu{c}");
+        let info = match fs.read(&format!("{t}/topology/core_id")) {
+            Ok(core_raw) => {
+                let core_s = core_raw.trim().to_string();
+                let pkg_raw = fs.read(&format!("{t}/topology/physical_package_id")).ok();
+                let (core_key, num_key) = match pkg_raw {
+                    Some(p) => {
+                        let pkg_s = p.trim().to_string();
+                        let nk = pkg_s.parse::<u64>().ok().zip(core_s.parse::<u64>().ok());
+                        (Some((pkg_s, core_s)), nk)
+                    }
+                    None => (None, None),
+                };
+                let l3 = fs
+                    .read(&format!("{t}/cache/index3/level"))
+                    .ok()
+                    .and_then(|s| s.trim().parse::<u64>().ok())
+                    .filter(|&lvl| lvl == 3)
+                    .and_then(|_| {
+                        fs.read(&format!("{t}/cache/index3/size"))
+                            .ok()
+                            .and_then(|s| cache_size(&s))
+                    });
+                CpuSysfs {
+                    core_key,
+                    num_key,
+                    l3,
+                    core_readable: true,
+                }
+            }
+            Err(_) => CpuSysfs {
+                core_key: None,
+                num_key: None,
+                l3: None,
+                core_readable: false,
+            },
+        };
+        self.per_cpu
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .insert(c, info.clone());
+        info
     }
-    fn machine(&self, fs: &dyn Fs) -> &Option<Topology> {
-        self.machine.get_or_init(|| machine_topology(fs))
+
+    fn online_present_cpus(&self, fs: &dyn Fs) -> Option<&[usize]> {
+        self.online_present
+            .get_or_init(|| {
+                if !cfg!(target_os = "linux") {
+                    return None;
+                }
+                let sys = "/sys/devices/system/cpu";
+                let online = cpu_list(&fs.read(&format!("{sys}/online")).ok()?)?;
+                let present = cpu_list(&fs.read(&format!("{sys}/present")).ok()?)?;
+                let cpus: Vec<usize> = present
+                    .iter()
+                    .copied()
+                    .filter(|c| online.contains(c))
+                    .collect();
+                Some(cpus)
+            })
+            .as_deref()
     }
-    /// `target_topology`, read again only when the affinity has changed since the last read
-    /// (the CPUs' sysfs facts, like the machine's, do not change while the process runs)
-    fn target(&self, fs: &dyn Fs) -> Option<Topology> {
-        let allowed = allowed_list(fs)?;
-        let mut last = self.target.lock().unwrap_or_else(|e| e.into_inner());
-        if let Some((list, t)) = last.as_ref() {
-            if *list == allowed {
-                return t.clone();
+
+    fn topology_from_cpus(&self, fs: &dyn Fs, cpus: &[usize]) -> Option<Topology> {
+        if cpus.is_empty() {
+            return None;
+        }
+        let mut cores = std::collections::BTreeSet::new();
+        let mut l3: Option<u64> = None;
+        for &c in cpus {
+            let info = self.cpu_info(fs, c);
+            let nk = info.num_key?;
+            let sz = info.l3?;
+            cores.insert(nk);
+            if *l3.get_or_insert(sz) != sz {
+                return None;
             }
         }
-        let t = topology_of(fs, Some(&cpu_list(&allowed)?));
-        *last = Some((allowed, t.clone()));
-        t
+        Some(Topology {
+            phys: cores.len(),
+            logical: cpus.len(),
+            l3: l3?,
+        })
+    }
+
+    fn phys_from_allowed(&self, fs: &dyn Fs, allowed: &str) -> Option<usize> {
+        let mut cores = std::collections::BTreeSet::new();
+        for part in allowed.split(',') {
+            let (a, b) = part.split_once('-').unwrap_or((part, part));
+            let (a, b): (usize, usize) = (a.parse().ok()?, b.parse().ok()?);
+            for c in a..=b {
+                let info = self.cpu_info(fs, c);
+                if !info.core_readable {
+                    continue;
+                }
+                cores.insert(info.core_key?);
+            }
+        }
+        (!cores.is_empty()).then_some(cores.len())
+    }
+
+    fn l3(&self, fs: &dyn Fs) -> Option<u64> {
+        *self.l3.get_or_init(|| {
+            if !cfg!(target_os = "linux") {
+                return None;
+            }
+            // Fast path: reuse cached cpu0 L3 if already read.
+            if let Some(info) = self
+                .per_cpu
+                .lock()
+                .unwrap_or_else(|e| e.into_inner())
+                .get(&0)
+                .cloned()
+            {
+                if info.l3.is_some() {
+                    return info.l3;
+                }
+            }
+            l3_of(fs)
+        })
+    }
+
+    fn machine(&self, fs: &dyn Fs) -> &Option<Topology> {
+        self.machine.get_or_init(|| {
+            let cpus = self.online_present_cpus(fs)?;
+            self.topology_from_cpus(fs, cpus)
+        })
+    }
+
+    fn phys_and_target(&self, fs: &dyn Fs) -> (Option<usize>, Option<Topology>) {
+        if !cfg!(target_os = "linux") {
+            return (None, None);
+        }
+        let Some(allowed) = allowed_list(fs) else {
+            return (None, None);
+        };
+        {
+            let last = self.target.lock().unwrap_or_else(|e| e.into_inner());
+            if let Some((ref list, phys, ref t)) = *last {
+                if *list == allowed {
+                    return (phys, t.clone());
+                }
+            }
+        }
+        let phys = self.phys_from_allowed(fs, &allowed);
+        let target = cpu_list(&allowed).and_then(|set| {
+            let op = self.online_present_cpus(fs)?;
+            let cpus: Vec<usize> = op.iter().copied().filter(|c| set.contains(c)).collect();
+            self.topology_from_cpus(fs, &cpus)
+        });
+        let mut last = self.target.lock().unwrap_or_else(|e| e.into_inner());
+        *last = Some((allowed, phys, target.clone()));
+        (phys, target)
+    }
+
+    /// Single-pass machine discovery sharing per-CPU sysfs reads across `phys`, `target`,
+    /// `machine`, and `l3`.
+    fn discover(
+        &self,
+        fs: &dyn Fs,
+    ) -> (
+        Option<usize>,
+        Option<Topology>,
+        Option<Topology>,
+        Option<u64>,
+    ) {
+        let (phys, target) = self.phys_and_target(fs);
+        let machine = self.machine(fs).clone();
+        let l3 = self.l3(fs);
+        (phys, target, machine, l3)
     }
 }
 
@@ -4058,6 +4310,64 @@ pub(crate) fn pool_workers_here(threads: usize, k: Kernels) -> Option<usize> {
     {
         whole_output_workers_here(threads, k).map(|w| w.saturating_sub(1).max(1))
     }
+}
+
+/// Background worker count (besides the calling thread) for `BzReader::parallel`'s chunk-indexed
+/// composed front-end path (`src/stream_composed.rs`), admitted strictly on general properties
+/// (never CPU identity): `threads >= 4`, at least 4 physical cores available, general kernels
+/// (AVX2 + PCLMULQDQ), unlimited CPU quota, no forced plan, and no research instrumentation
+/// features that require the serial scanner.
+#[doc(hidden)]
+pub fn composed_workers(threads: usize, k: Kernels, m: &Machine) -> Option<usize> {
+    if cfg!(any(
+        feature = "scan-oracle",
+        feature = "ideal-construction",
+        feature = "ideal-mtf",
+        feature = "ideal-rle1",
+        feature = "ideal-delivery",
+        feature = "phase-counters",
+        feature = "census",
+        feature = "trace",
+        feature = "walk-stats",
+        feature = "wait-stats",
+        feature = "kernel-hits",
+        feature = "memory-lever",
+    )) || FORCED.with(|c| c.get()).is_some()
+        || threads < 4
+        || !general_kernels(k)
+        || m.quota != Quota::Unlimited
+    {
+        return None;
+    }
+    let phys = m.target.as_ref().map(|t| t.phys).or(m.phys)?;
+    if phys < 4 {
+        return None;
+    }
+    Some(threads.min(phys).saturating_sub(1).max(1))
+}
+
+/// [`composed_workers`] on this machine (`Machine::here`), cheap checks before reading affinity.
+pub(crate) fn composed_workers_here(threads: usize, k: Kernels) -> Option<usize> {
+    if cfg!(any(
+        feature = "scan-oracle",
+        feature = "ideal-construction",
+        feature = "ideal-mtf",
+        feature = "ideal-rle1",
+        feature = "ideal-delivery",
+        feature = "phase-counters",
+        feature = "census",
+        feature = "trace",
+        feature = "walk-stats",
+        feature = "wait-stats",
+        feature = "kernel-hits",
+        feature = "memory-lever",
+    )) || FORCED.with(|c| c.get()).is_some()
+        || threads < 4
+        || !general_kernels(k)
+    {
+        return None;
+    }
+    composed_workers(threads, k, &Machine::here())
 }
 
 /// The lazy workers the default decoder runs pinned one CPU a core on exactly 8 threads
@@ -4717,7 +5027,9 @@ mod service_tests {
             let r = published(&sh, 5);
             match (cancelled, want) {
                 (true, _) => assert!(r.is_none(), "{what}"),
-                (false, Some(bytes)) => assert_eq!(r, Some(Ok(bytes)), "{what}"),
+                (false, Some(bytes)) => {
+                    assert_eq!(r, Some(Ok(crate::BlockOutput::Expanded(bytes))), "{what}")
+                }
                 (false, None) => {
                     let e = r.expect(what).unwrap_err();
                     assert_eq!((e.block, e.bit), (Some(5), Some(40)), "{what}");
@@ -4919,6 +5231,7 @@ fn target_topology(fs: &dyn Fs) -> Option<Topology> {
 
 /// The machine's topology (`Machine::machine`), read as `target_topology` reads it but over
 /// every CPU sysfs lists present and online, whatever this process's affinity
+#[cfg(test)]
 fn machine_topology(fs: &dyn Fs) -> Option<Topology> {
     if !cfg!(target_os = "linux") {
         return None;
@@ -4928,6 +5241,7 @@ fn machine_topology(fs: &dyn Fs) -> Option<Topology> {
 
 /// The topology of the present and online CPUs among `among` (every one if None), read to
 /// fail closed (`target_topology`)
+#[cfg(test)]
 fn topology_of(fs: &dyn Fs, among: Option<&std::collections::BTreeSet<usize>>) -> Option<Topology> {
     if !cfg!(target_os = "linux") {
         return None;
@@ -6120,16 +6434,23 @@ mod plan_tests {
             let (out, b) = observe_builds(|| {
                 with_machine(i9.clone(), || {
                     let mut r = crate::BzReader::parallel(service_tests::Z, t);
-                    let dec = r.parallel_decoder().unwrap();
-                    assert!(dec.is_lazy(), "{t}");
-                    assert_eq!(shape(dec), shape(arm), "{t}");
+                    if let Some(dec) = r.parallel_decoder() {
+                        assert!(dec.is_lazy(), "{t}");
+                        assert_eq!(shape(dec), shape(arm), "{t}");
+                    } else {
+                        assert!(composed_workers(t, Kernels::detect(), &i9).is_some(), "{t}");
+                    }
                     let mut out = Vec::new();
                     std::io::Read::read_to_end(&mut r, &mut out).unwrap();
                     out
                 })
             });
             assert_eq!(out, service_tests::want(), "BzReader::parallel at {t}");
-            assert_eq!((b[0].threads, b[0].window), nw, "{t}");
+            assert!(
+                (b.is_empty() && composed_workers(t, Kernels::detect(), &i9).is_some())
+                    || (b.len() == 1 && (b[0].threads, b[0].window) == nw),
+                "{t}: {b:?}"
+            );
             let (out, b) = observe_builds(|| {
                 with_machine(i9.clone(), || {
                     crate::decode_parallel(service_tests::Z, t).unwrap()
@@ -6485,16 +6806,23 @@ mod plan_tests {
             let (out, b) = observe_builds(|| {
                 with_machine(i9.clone(), || {
                     let mut r = crate::BzReader::parallel(service_tests::Z, t);
-                    let dec = r.parallel_decoder().unwrap();
-                    assert_eq!(dec.kernel, kernel, "{t}");
-                    assert_eq!(shape(dec), shape(&arm), "{t}");
+                    if let Some(dec) = r.parallel_decoder() {
+                        assert_eq!(dec.kernel, kernel, "{t}");
+                        assert_eq!(shape(dec), shape(&arm), "{t}");
+                    } else {
+                        assert!(composed_workers(t, Kernels::detect(), &i9).is_some(), "{t}");
+                    }
                     let mut out = Vec::new();
                     std::io::Read::read_to_end(&mut r, &mut out).unwrap();
                     out
                 })
             });
             assert_eq!(out, service_tests::want(), "BzReader::parallel at {t}");
-            assert_eq!((b[0].threads, b[0].window), (n, 4 * n as u64), "{t}");
+            assert!(
+                (b.is_empty() && composed_workers(t, Kernels::detect(), &i9).is_some())
+                    || (b.len() == 1 && (b[0].threads, b[0].window) == (n, 4 * n as u64)),
+                "{t}: {b:?}"
+            );
             let (out, b) = observe_builds(|| {
                 with_machine(i9.clone(), || {
                     crate::decode_parallel(service_tests::Z, t).unwrap()
@@ -6621,7 +6949,11 @@ mod plan_tests {
                 })
             });
             assert_eq!(out, service_tests::want(), "{what}");
-            assert_eq!((b[0].threads, b[0].window), (n, 4 * n as u64), "{what}");
+            assert!(
+                (b.is_empty() && composed_workers(6, Kernels::detect(), &m).is_some())
+                    || (b.len() == 1 && (b[0].threads, b[0].window) == (n, 4 * n as u64)),
+                "{what}: {b:?}"
+            );
             let (out, b) = observe_builds(|| {
                 with_machine(m.clone(), || {
                     crate::decode_parallel(service_tests::Z, 6).unwrap()
@@ -6726,7 +7058,11 @@ mod plan_tests {
                 })
             });
             assert_eq!(out, service_tests::want(), "{what}");
-            assert_eq!((b[0].threads, b[0].window), (n, 4 * n as u64), "{what}");
+            assert!(
+                (b.is_empty() && composed_workers(4, Kernels::detect(), &m).is_some())
+                    || (b.len() == 1 && (b[0].threads, b[0].window) == (n, 4 * n as u64)),
+                "{what}: {b:?}"
+            );
             let (out, b) = observe_builds(|| {
                 with_machine(m.clone(), || {
                     crate::decode_parallel(service_tests::Z, 4).unwrap()
@@ -6860,7 +7196,11 @@ mod plan_tests {
                     service_tests::want(),
                     "{what} BzReader::parallel at {t}"
                 );
-                assert_eq!((b[0].threads, b[0].window), (wn, ww as u64), "{what} {t}");
+                assert!(
+                    (b.is_empty() && composed_workers(t, Kernels::detect(), &m).is_some())
+                        || (b.len() == 1 && (b[0].threads, b[0].window) == (wn, ww as u64)),
+                    "{what} {t}: {b:?}"
+                );
                 let (out, b) = observe_builds(|| {
                     with_machine(m.clone(), || {
                         crate::decode_parallel(service_tests::Z, t).unwrap()
@@ -7915,10 +8255,12 @@ mod plan_tests {
                 out
             });
             assert_eq!(out, service_tests::want(), "BzReader::parallel at {t}");
-            assert_eq!(b.len(), 1, "{t}");
-            let got = (b[0].service, b[0].pipelined, b[0].threads);
-            assert_eq!(got, want, "BzReader::parallel at {t} threads: {plan:?}");
-            assert_eq!(b[0].window, window as u64, "{t}: the window");
+            if !(b.is_empty() && composed_workers(t, k, &here).is_some()) {
+                assert_eq!(b.len(), 1, "{t}");
+                let got = (b[0].service, b[0].pipelined, b[0].threads);
+                assert_eq!(got, want, "BzReader::parallel at {t} threads: {plan:?}");
+                assert_eq!(b[0].window, window as u64, "{t}: the window");
+            }
             let (out, b) = observe_builds(|| crate::decode_parallel(service_tests::Z, t).unwrap());
             assert_eq!(out, service_tests::want(), "decode_parallel at {t}");
             if b.is_empty() && whole_output_workers(t, k, &here).is_some() {
