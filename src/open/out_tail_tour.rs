@@ -2683,16 +2683,40 @@ mod const_bits_chase_tests {
             let bits = (u32::BITS - ((m as u32) - 1).leading_zeros()).max(1);
             assert!(bits == 17 || bits == 18);
             let stop = (u32::MAX >> bits).min(u16::MAX as u32);
-            for shape in 0..(if cfg!(miri) { 1 } else { 4 }) {
+            for shape in 0..(if cfg!(miri) { 1 } else { 5 }) {
                 // permutation
                 let mut perm: Vec<u32> = (0..m as u32).collect();
                 for i in (1..m).rev() {
                     let j = (rng.next() % (i as u64 + 1)) as usize;
                     perm.swap(i, j);
                 }
+                let root = (rng.next() % m as u64) as u32;
+                if shape == 4 {
+                    // Chains of two lengths only, so some live chains end together while others go on
+                    let mut place = vec![0; m];
+                    for (i, &p) in perm.iter().enumerate() {
+                        place[p as usize] = i;
+                    }
+                    let (unit, mut to, mut was_long) = (m / (2 * N), 0, false);
+                    for i in 0..N {
+                        let start = (root as usize + i * m / N) % m;
+                        let from = place[start];
+                        perm.swap(from, to);
+                        place[perm[from] as usize] = from;
+                        place[start] = to;
+                        // one unit then three, or three then one, in each pair of chains
+                        let long = if i % 2 == 0 {
+                            rng.next() % 2 == 0
+                        } else {
+                            !was_long
+                        };
+                        was_long = long;
+                        to += if long { 3 * unit } else { unit };
+                    }
+                }
                 let mut links = vec![0u32; m];
                 let ncycles = match shape {
-                    0 | 1 => 1,
+                    0 | 1 | 4 => 1,
                     2 => 2,
                     _ => 7,
                 };
@@ -2709,7 +2733,6 @@ mod const_bits_chase_tests {
                         links[perm[i] as usize] = (code << bits) | nxt;
                     }
                 }
-                let root = (rng.next() % m as u64) as u32;
                 let a = run(&links, root, bits, false);
                 let b = run(&links, root, bits, true);
                 assert_eq!(a.0, b.0, "m {m} shape {shape}");
