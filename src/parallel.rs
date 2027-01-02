@@ -91,7 +91,7 @@ struct Cap {
 }
 
 /// A decoded block (or its error)
-type Res = Result<Vec<u8>, Error>;
+type Res = Result<crate::BlockOutput, Error>;
 
 /// The decoded blocks (or errors) not yet read, by their place in the stream: a ring of
 /// the window's slots (place p in slot p mod its length) and, for a place whose slot is
@@ -122,7 +122,7 @@ impl Ready {
     }
 
     fn size(r: &Res) -> usize {
-        r.as_ref().map_or(0, Vec::len)
+        r.as_ref().map_or(0, crate::BlockOutput::mem_bytes)
     }
 
     /// `place`'s block in (replacing any it had, as a map's insert does)
@@ -606,7 +606,7 @@ pub struct StreamDecoder {
 
 #[derive(Default)]
 struct Reader {
-    cur: Vec<u8>,
+    cur: Option<crate::BlockOutput>,
     at: usize,
     failed: Option<Error>,
     done: bool,
@@ -1017,13 +1017,26 @@ impl StreamDecoder {
             if let Some(e) = &r.failed {
                 return Err(e.clone());
             }
-            if r.at < r.cur.len() {
-                let n = buf.len().min(r.cur.len() - r.at);
-                buf[..n].copy_from_slice(&r.cur[r.at..r.at + n]);
-                r.at += n;
-                #[cfg(feature = "ideal-delivery")]
-                crate::ideal::delivery::count_copied(n as u64);
-                return Ok(n);
+            let at = r.at;
+            match &mut r.cur {
+                Some(crate::BlockOutput::Expanded(cur)) if at < cur.len() => {
+                    let n = buf.len().min(cur.len() - at);
+                    buf[..n].copy_from_slice(&cur[at..at + n]);
+                    r.at = at + n;
+                    #[cfg(feature = "ideal-delivery")]
+                    crate::ideal::delivery::count_copied(n as u64);
+                    return Ok(n);
+                }
+                Some(crate::BlockOutput::Deferred(d)) if d.remaining() > 0 => {
+                    if buf.is_empty() {
+                        return Ok(0);
+                    }
+                    let n = d.expand_into_slice(buf);
+                    #[cfg(feature = "ideal-delivery")]
+                    crate::ideal::delivery::count_copied(n as u64);
+                    return Ok(n);
+                }
+                _ => {}
             }
             if r.done || buf.is_empty() {
                 return Ok(0);
@@ -1071,6 +1084,25 @@ impl StreamDecoder {
     /// buffer back (a forgotten one costs a fresh, page-faulted buffer a block).
     #[doc(hidden)]
     pub fn read_block(&self, spent: Vec<u8>) -> Result<Option<Vec<u8>>, Error> {
+        match self.read_block_output(spent)? {
+            None => Ok(None),
+            Some(crate::BlockOutput::Expanded(v)) => Ok(Some(v)),
+            Some(crate::BlockOutput::Deferred(mut d)) => {
+                let mut v = Vec::new();
+                d.expand_rest_into(&mut v);
+                self.recycle(d.into_parts().0);
+                Ok(Some(v))
+            }
+        }
+    }
+
+    /// Like [`StreamDecoder::read_block`], keeping high-expansion blocks in compact
+    /// `DeferredRle` form so callers can stream them directly or expand into a single
+    /// destination buffer.
+    pub(crate) fn read_block_output(
+        &self,
+        spent: Vec<u8>,
+    ) -> Result<Option<crate::BlockOutput>, Error> {
         let mut r = self.reader.lock().unwrap_or_else(|e| e.into_inner());
         self.check_cancelled(&mut r);
         #[cfg(feature = "ideal-delivery")]
@@ -1087,18 +1119,38 @@ impl StreamDecoder {
             if let Some(e) = &r.failed {
                 return Err(e.clone());
             }
-            if r.at < r.cur.len() {
-                let v = if r.at == 0 {
-                    std::mem::take(&mut r.cur)
-                } else {
-                    let rest = r.cur[r.at..].to_vec();
-                    r.at = r.cur.len();
-                    rest
-                };
-                if let Some(b) = spent.take() {
-                    self.recycle(b);
+            match r.cur.take() {
+                Some(crate::BlockOutput::Expanded(mut cur)) if r.at < cur.len() => {
+                    let v = if r.at == 0 {
+                        cur
+                    } else {
+                        let rest = cur[r.at..].to_vec();
+                        cur.clear();
+                        self.recycle(cur);
+                        rest
+                    };
+                    r.at = 0;
+                    if let Some(b) = spent.take() {
+                        self.recycle(b);
+                    }
+                    return Ok(Some(crate::BlockOutput::Expanded(v)));
                 }
-                return Ok(Some(v));
+                Some(crate::BlockOutput::Deferred(d)) if d.remaining() > 0 => {
+                    r.at = 0;
+                    if let Some(b) = spent.take() {
+                        self.recycle(b);
+                    }
+                    return Ok(Some(crate::BlockOutput::Deferred(d)));
+                }
+                Some(other) => {
+                    let old = match other {
+                        crate::BlockOutput::Expanded(v) => v,
+                        crate::BlockOutput::Deferred(d) => d.into_parts().0,
+                    };
+                    self.recycle(old);
+                    r.at = 0;
+                }
+                None => {}
             }
             if r.done {
                 return Ok(None);
@@ -1115,9 +1167,20 @@ impl StreamDecoder {
             if let Some(e) = &r.failed {
                 return Err(e.clone());
             }
-            if r.at < r.cur.len() {
-                crate::ideal::delivery::record_discarded(&r.cur[r.at..], mode);
-                r.at = r.cur.len();
+            let at = r.at;
+            match &mut r.cur {
+                Some(crate::BlockOutput::Expanded(cur)) if at < cur.len() => {
+                    crate::ideal::delivery::record_discarded(&cur[at..], mode);
+                    r.at = cur.len();
+                }
+                Some(crate::BlockOutput::Deferred(d)) if d.remaining() > 0 => {
+                    let mut tmp = vec![0u8; 64 << 10];
+                    while d.remaining() > 0 {
+                        let n = d.expand_into_slice(&mut tmp);
+                        crate::ideal::delivery::record_discarded(&tmp[..n], mode);
+                    }
+                }
+                _ => {}
             }
             if r.done {
                 return Ok(());
@@ -1148,7 +1211,7 @@ impl StreamDecoder {
 
     /// A block's buffer the reader is done with, into the pool (a block of few rows takes
     /// none from it, so a small buffer is not kept)
-    fn recycle(&self, spent: Vec<u8>) {
+    pub(crate) fn recycle(&self, spent: Vec<u8>) {
         if spent.capacity() >= POOLED_FROM {
             let mut st = self.shared.lock();
             self.shared.push_free_out(&mut st, spent);
@@ -1159,7 +1222,12 @@ impl StreamDecoder {
     /// end or the error: `r.cur`'s buffer and `extra` go to the pool
     fn advance(&self, r: &mut Reader, extra: Vec<u8>) {
         let mut st = self.shared.lock();
-        for spent in [std::mem::take(&mut r.cur), extra] {
+        let prev = match r.cur.take() {
+            Some(crate::BlockOutput::Expanded(v)) => v,
+            Some(crate::BlockOutput::Deferred(d)) => d.into_parts().0,
+            None => Vec::new(),
+        };
+        for spent in [prev, extra] {
             self.shared.push_free_out(&mut st, spent);
         }
         r.at = 0;
@@ -1190,7 +1258,7 @@ impl StreamDecoder {
                     self.shared.worker_cv.notify_all();
                 }
                 match res {
-                    Ok(v) => r.cur = v,
+                    Ok(v) => r.cur = Some(v),
                     Err(e) => r.failed = Some(e),
                 }
                 return;
@@ -1779,7 +1847,7 @@ fn worker<I: super::bwt::InverseBwt>(shared: &Shared, jobs: &Jobs, k: Kernels) {
                 feature = "ideal-rle1",
             ))]
             let _ideal_block = crate::ideal::enter_block(place);
-            super::decode_owned(&mut symbols, k, &mut scratch, |n, syms| {
+            super::decode_owned_output(&mut symbols, k, &mut scratch, |n, syms| {
                 let mut st = shared.lock();
                 if syms.bytes.capacity() > 0 && st.free_syms.len() < slots {
                     st.free_syms.push(syms);
@@ -1800,9 +1868,10 @@ fn worker<I: super::bwt::InverseBwt>(shared: &Shared, jobs: &Jobs, k: Kernels) {
         mark!(
             DecodeEnd,
             place,
-            res.as_ref().map_or(0, |r| r.as_ref().map_or(0, Vec::len)),
             res.as_ref()
-                .map_or(0, |r| r.as_ref().map_or(0, Vec::capacity))
+                .map_or(0, |r| r.as_ref().map_or(0, crate::BlockOutput::len)),
+            res.as_ref()
+                .map_or(0, |r| r.as_ref().map_or(0, crate::BlockOutput::capacity))
         );
         let res = match res {
             Ok(r) => r,
@@ -2081,7 +2150,7 @@ fn finish_block(inverted: &[u8], crc: u32, k: Kernels, out: &mut Vec<u8>) -> Res
 /// A block's result (or error, with its place and bit) into `ready`, and its symbols'
 /// buffer recycled: the worker's own last steps
 fn publish(shared: &Shared, place: u64, bit: u64, res: Result<Vec<u8>, ErrorKind>, syms: SymBuf) {
-    let res = res.map_err(|kind| Error {
+    let res = res.map(crate::BlockOutput::Expanded).map_err(|kind| Error {
         kind,
         block: Some(place),
         bit: Some(bit),
@@ -4958,7 +5027,9 @@ mod service_tests {
             let r = published(&sh, 5);
             match (cancelled, want) {
                 (true, _) => assert!(r.is_none(), "{what}"),
-                (false, Some(bytes)) => assert_eq!(r, Some(Ok(bytes)), "{what}"),
+                (false, Some(bytes)) => {
+                    assert_eq!(r, Some(Ok(crate::BlockOutput::Expanded(bytes))), "{what}")
+                }
                 (false, None) => {
                     let e = r.expect(what).unwrap_err();
                     assert_eq!((e.block, e.bit), (Some(5), Some(40)), "{what}");

@@ -562,6 +562,139 @@ unsafe fn clmul_update_clean_rle1_v6_avx2(state: u32, data: &[u8]) -> CleanRle1R
     CleanRle1Result::Clean(update(s, &data[done..]))
 }
 
+/// Multiplies two degree-<32 polynomials in GF(2)[x] modulo `x^32 + POLY` (branchless, safe).
+#[inline]
+const fn gf2_mul_mod_p(mut a: u32, mut b: u32) -> u32 {
+    let mut res = 0u32;
+    let mut i = 0;
+    while i < 32 {
+        let mask = 0u32.wrapping_sub(b & 1);
+        res ^= a & mask;
+        let carry = 0u32.wrapping_sub(a >> 31);
+        a = (a << 1) ^ (POLY & carry);
+        b >>= 1;
+        i += 1;
+    }
+    res
+}
+
+/// Precomputed GF(2) run-CRC tables (4.4 KiB total, L1-resident):
+/// - `lo`: `(x^(8*L) mod P, sum_{j=0..L-1} x^(8*j) mod P)` for `L = 0..256`
+/// - `hi`: same for `L = 256 * k`, `k = 0..256`
+/// - `pow2`: same for `L = 2^(16 + bit)`, `bit = 0..48`
+struct RunCrcTables {
+    lo_p: [u32; 256],
+    lo_u: [u32; 256],
+    hi_p: [u32; 256],
+    hi_u: [u32; 256],
+    pow2_p: [u32; 48],
+    pow2_u: [u32; 48],
+}
+
+const fn run_crc_tables() -> RunCrcTables {
+    const X8: u32 = 1 << 8;
+    let mut lo_p = [0u32; 256];
+    let mut lo_u = [0u32; 256];
+    let mut p = 1u32;
+    let mut u = 0u32;
+    let mut i = 0;
+    while i < 256 {
+        lo_p[i] = p;
+        lo_u[i] = u;
+        u = gf2_mul_mod_p(u, X8) ^ 1;
+        p = gf2_mul_mod_p(p, X8);
+        i += 1;
+    }
+    let step_p = p;
+    let step_u = u;
+
+    let mut hi_p = [0u32; 256];
+    let mut hi_u = [0u32; 256];
+    p = 1;
+    u = 0;
+    i = 0;
+    while i < 256 {
+        hi_p[i] = p;
+        hi_u[i] = u;
+        u = gf2_mul_mod_p(u, step_p) ^ step_u;
+        p = gf2_mul_mod_p(p, step_p);
+        i += 1;
+    }
+
+    let mut pow2_p = [0u32; 48];
+    let mut pow2_u = [0u32; 48];
+    i = 0;
+    while i < 48 {
+        pow2_p[i] = p;
+        pow2_u[i] = u;
+        u = gf2_mul_mod_p(u, p ^ 1);
+        p = gf2_mul_mod_p(p, p);
+        i += 1;
+    }
+
+    RunCrcTables {
+        lo_p,
+        lo_u,
+        hi_p,
+        hi_u,
+        pow2_p,
+        pow2_u,
+    }
+}
+
+static RUN_CRC: RunCrcTables = run_crc_tables();
+
+/// The product of two polynomials of degree below 32 over GF(2), degree below 63. Each operand is
+/// split into its four classes of every fourth bit: an integer product of two classes has at most
+/// 8 ones to add at any place, so its carries stay inside the 4 bits of that place, whose lowest
+/// bit is the sum over GF(2). No carry-less multiply instruction, and no `unsafe`
+#[inline]
+fn gf2_mul(a: u32, b: u32) -> u64 {
+    const M: u64 = 0x1111_1111_1111_1111;
+    let split = |v: u32| [0, 1, 2, 3].map(|i| u64::from(v) & (M << i));
+    let ([a0, a1, a2, a3], [b0, b1, b2, b3]) = (split(a), split(b));
+    let m = u64::wrapping_mul;
+    ((m(a0, b0) ^ m(a1, b3) ^ m(a2, b2) ^ m(a3, b1)) & M)
+        | ((m(a0, b1) ^ m(a1, b0) ^ m(a2, b3) ^ m(a3, b2)) & (M << 1))
+        | ((m(a0, b2) ^ m(a1, b1) ^ m(a2, b0) ^ m(a3, b3)) & (M << 2))
+        | ((m(a0, b3) ^ m(a1, b2) ^ m(a2, b1) ^ m(a3, b0)) & (M << 3))
+}
+
+/// `s * p + t0 * u` modulo `x^32 + POLY`
+#[inline]
+fn apply_repeat(s: u32, t0: u32, p: u32, u: u32) -> u32 {
+    let r = gf2_mul(s, p) ^ gf2_mul(t0, u);
+    let [h3, h2, h1, h0, ..] = r.to_be_bytes();
+    (r as u32)
+        ^ TABLES[3][h3 as usize]
+        ^ TABLES[2][h2 as usize]
+        ^ TABLES[1][h1 as usize]
+        ^ TABLES[0][h0 as usize]
+}
+
+/// The CRC register after `len` copies of `byte`, from `s` (no initial or final xor), in a time
+/// that doesn't grow with `len` below 65,536, and with the ones of `len >> 16` above.
+///
+/// Over GF(2), modulo `x^32 + POLY`: `s * x^(8 len) + byte * x^32 * (1 + x^8 + .. + x^(8 (len - 1)))`.
+pub(crate) fn update_repeat(mut s: u32, byte: u8, len: usize) -> u32 {
+    let t0 = TABLES[0][byte as usize];
+    let lo = len & 0xff;
+    if lo != 0 {
+        s = apply_repeat(s, t0, RUN_CRC.lo_p[lo], RUN_CRC.lo_u[lo]);
+    }
+    let hi = (len >> 8) & 0xff;
+    if hi != 0 {
+        s = apply_repeat(s, t0, RUN_CRC.hi_p[hi], RUN_CRC.hi_u[hi]);
+    }
+    let mut rem = (len as u64) >> 16;
+    while rem != 0 {
+        let bit = rem.trailing_zeros() as usize;
+        s = apply_repeat(s, t0, RUN_CRC.pow2_p[bit], RUN_CRC.pow2_u[bit]);
+        rem &= rem - 1;
+    }
+    s
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -837,6 +970,48 @@ mod tests {
                             );
                         }
                     }
+                }
+            }
+        }
+    }
+
+    /// `gf2_mul` against the shift-and-add product, and `update_repeat` against the CRC of the
+    /// bytes: every byte value at every length to 300, and lengths about each table's ends
+    #[test]
+    fn a_run_s_crc_is_its_bytes_crc() {
+        let mut x = 0x9e37_79b9_7f4a_7c15u64;
+        let edges = [0, 1, 0x8000_0000, 0x1111_1111, 0x8888_8888, !0];
+        for i in 0..if cfg!(miri) { 50 } else { 20_000 } {
+            x ^= x << 13;
+            x ^= x >> 7;
+            x ^= x << 17;
+            let (a, b) = if i < 36 {
+                (edges[i / 6], edges[i % 6])
+            } else {
+                (x as u32, (x >> 32) as u32)
+            };
+            let want = (0..32).fold(0, |w, j| w ^ ((u64::from(a) << j) * u64::from(b >> j & 1)));
+            assert_eq!(gf2_mul(a, b), want, "{a:#x} {b:#x}");
+        }
+        let step = if cfg!(miri) { 85 } else { 1 };
+        for b in (0..=255u8).step_by(step) {
+            let mut want = !0u32;
+            for len in 0..=300 {
+                assert_eq!(update_repeat(!0, b, len), want, "byte {b} len {len}");
+                want = update(want, &[b]);
+            }
+        }
+        let lens = [
+            255, 256, 257, 511, 512, 4_096, 65_535, 65_536, 65_537, 1_000_000,
+        ];
+        for s in [0, !0, 0x1234_5678, 0x8000_0001] {
+            for b in [0, 1, b'a', 0xff] {
+                for &len in &lens[..if cfg!(miri) { 5 } else { lens.len() }] {
+                    assert_eq!(
+                        update_repeat(s, b, len),
+                        update(s, &vec![b; len]),
+                        "{b} {len}"
+                    );
                 }
             }
         }
