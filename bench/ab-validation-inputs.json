@@ -44,6 +44,15 @@
    ],
    "builds": true
   },
+  "bench-one-worker-i9": {
+   "paths": [
+    "research/composition-probes/a6b-aos6fp-ship-i9/corpora",
+    "research/composition-probes/middle-workers-open/onebyte.bz2",
+    "research/composition-probes/one-worker-i9",
+    "research/pooled-division/corpora"
+   ],
+   "builds": true
+  },
   "bench-par-fused-lowt-i9": {
    "paths": [
     "research/composition-probes/a6b-aos6fp-ship-i9/corpora",

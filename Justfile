@@ -17,6 +17,7 @@ import ".just/scanner-input-window-text-i9.just"
 import ".just/scanner-window-composition-i9.just"
 import ".just/inmem-lifecycle-consolidation-i9.just"
 import ".just/safe-deferred-runs-i9.just"
+import ".just/one-worker-i9.just"
 import ".just/strip-constructor-lb64-i9.just"
 import ".just/p-fused-z-0540-i9.just"
 import ".just/v0541-c4-i9.just"
@@ -72,6 +73,7 @@ import ".just/critical-path-i9.just"
 import ".just/service-cost-i9.just"
 import ".just/wait-reasons-i9.just"
 import ".just/busy-neighbours-i9.just"
+import ".just/cache-or-traffic-i9.just"
 
 default: clippy
 
