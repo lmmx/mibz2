@@ -1580,7 +1580,7 @@ mod tests {
         let big = make_text(420_000);
         let tiny = b"tiny\n".to_vec();
         let mut enc = Vec::new();
-        let mut want = Vec::new();
+        let mut want: Vec<u8> = Vec::new();
         for i in 0..8 {
             if i % 2 == 0 {
                 enc.extend(compress(&big, "-1"));
