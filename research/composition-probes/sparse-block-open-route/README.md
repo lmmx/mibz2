@@ -28,4 +28,5 @@ Limits on how many blocks decode at once belong to the separate rescue of #4233.
 - `shapes_differential.py`: constructed repeats, whole and damaged, read by both builds.
 - `vm-3/`: the combined source against 0.5.43. `readback/`: the i9 verdict.
 - `slow-consumer/`: peak memory on long inputs and with a slow caller.
+- `i9-long/`, `FORECAST-LONG.md`: a second registration, for time, CPU and memory on long files. Prepared, not queued: whether to run it is Louis's decision.
 - `i9/`: arms, scorer and dry validation, from #4233's with its limits unchanged.

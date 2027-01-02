@@ -243,7 +243,7 @@ No cell is slower beyond its interval. `shapes_differential.py` with seed 78 rea
 
 ## 8. Peak memory on long inputs, and with a slow caller
 
-The independent review of `4442650ca` found that peak memory grows when the caller pauses between reads: 77 to 92 MiB over 0.5.43 on 450 MB to 6 GB of `text` at 10 threads. Checking that showed that a pause is not needed. **On long files of `text`, `records` and `random` at 10 threads the growth passes the 64 MiB of policy section 2 rule 4.** The i9 run could not show it: its largest outputs of those files are about 16 MB, and its long file is Wikidata, which grows least.
+The independent review of `4442650ca` found that peak memory grows when the caller pauses between reads: 77 to 92 MiB over 0.5.43 on 450 MB to 6 GB of `text` at 10 threads. Checking that showed that a pause is not needed. **On long files of `text`, `records` and `random` at 10 threads the growth passes the 64 MiB of policy section 2 rule 4.** The i9 run could not show it: its outputs of those files are at most 8 MB, and its long file is Wikidata, which grows least.
 
 `slow-consumer/slow_consumer.rs` reads the file over and over as one input, 1 MiB at a time. The VM has 4 CPUs and poses as 10 cores with a 20 MiB cache, so the memory is indicative and the times are not. Peak RSS in MiB, median of three and range, 0.5.43 against the combined source (`slow-consumer/vm.tsv`):
 

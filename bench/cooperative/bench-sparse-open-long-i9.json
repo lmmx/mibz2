@@ -1,0 +1,124 @@
+{
+  "schema": 2,
+  "purpose": "comparative-development",
+  "investigation": "decoder-composition--sparse-block-open-route",
+  "investigation_budget_seconds": 3600,
+  "roles": {
+    "baseline": "93c87c84ec47616de57c64871d386157f8a5eba7",
+    "candidate": "4442650caae1b53442e2e1899d1f19dc51461a7a"
+  },
+  "question": "On the i9-10900K at unrestricted 10 threads, what does PR #4250's parallel streaming reader, merged with 0.5.43, cost and gain against 0.5.43 on long files: wall time, CPU time and peak RSS on text, records and random joined 20 and 100 times and on Wikidata x4, read through the ordinary BzReader::parallel Read, and peak RSS when the caller sleeps 3 ms after each read?",
+  "decision_rule": "One attempt, no repeats, scored by i9-long/score.py over 4 balanced 12-round cycles (48 paired rounds, df=3, t=3.182446) in default (D) and JCC32 (J) layouts, pooled; the two paused arms run in the first 12 rounds and are read for peak RSS only. LOSS if Wikidata x4 or a text file is slower beyond noise; if a records or random file is more than 3% slower beyond noise; if peak RSS rises by more than 10% and more than 64 MiB on a file, paused or not, that is not at least 5% faster beyond noise; if it rises by more than 160 MiB on any file; or if its growth on a file's x100 is more than 64 MiB above that on its x20. Otherwise COSTS, for the owner to decide, if peak RSS rises by more than 10% and more than 64 MiB (PERFORMANCE-POLICY.md section 2 rule 4), if a file's CPU time rises beyond noise and the conservative end of its wall reduction does not exceed the conservative end of the CPU increase (section 2d), or if Wikidata x4 is not at least 5% faster beyond noise. Otherwise CLEAR. COSTS is not an acceptance. The PASS of bench-sparse-open-stream-i9 is not re-judged.",
+  "note": "Baseline: published 0.5.43 (tag v0.5.43). Candidate: 4442650ca, the head of #4250 merged with 0.5.43, which the i9 has not timed. Same investigation as bench-sparse-open-stream-i9, whose one attempt used 1,268 s of its 3,600 s. Both builds get one identical change to the harness, never the library: examples/ab.rs sleeps after each read where AB_PAUSE_MS is set. Long inputs are checked-in files joined: every decoder sees them as one input of many streams. Not measured: a file that is one long stream, 4 threads, and several decoders at once. See research/composition-probes/sparse-block-open-route/FORECAST-LONG.md.",
+  "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "jcc32": "-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp",
+  "prediction": {
+    "basis": "FORECAST-LONG.md: the i9's ratios on one copy of each file, and peak RSS on a VM posing as ten cores.",
+    "wikidata-x4 cand/stock": [
+      0.85,
+      0.89
+    ],
+    "text-x20 and text-x100 cand/stock": [
+      0.85,
+      1.0
+    ],
+    "records and random cand/stock": [
+      0.88,
+      1.03
+    ],
+    "text CPU cand/stock": [
+      1.1,
+      1.35
+    ],
+    "wikidata-x4 CPU cand/stock": [
+      1.05,
+      1.12
+    ],
+    "text-x100 peak RSS growth, MiB": [
+      30,
+      90
+    ],
+    "records-x100 peak RSS growth, MiB": [
+      50,
+      110
+    ],
+    "random-x100 peak RSS growth, MiB": [
+      40,
+      100
+    ],
+    "verdict": "COSTS",
+    "falsified_by": "CLEAR, or a long file slower beyond noise, or growth on x100 more than 64 MiB above that on x20."
+  },
+  "sources": {
+    "research/composition-probes/sparse-block-open-route/i9-long/arms.py": "f5e37618135d2e8ed30dcdba861cbb8f7478136766184fc41d6675e2aad938f6",
+    "research/composition-probes/sparse-block-open-route/i9-long/score.py": "d58f53d49976bcc9937e35a4310812d0eb350267a56aa0cb178bcf7ebdb33222",
+    "research/composition-probes/sparse-block-open-route/i9-long/validate.py": "2bca08a3383b5af2c20e613e02f6e04ceb8edc998441f8ef8c77e55606aea521"
+  },
+  "batches": 3,
+  "rounds_per_batch": 16,
+  "warmups": 1,
+  "batch_seconds": 750,
+  "budget_seconds": 2250,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": [
+      "cargo",
+      "build",
+      "--release",
+      "--example",
+      "ab",
+      "--locked"
+    ],
+    "arms": [
+      "stock-D@research/composition-probes/sparse-block-open-route/i9-long/child.sh",
+      "cand-D@research/composition-probes/sparse-block-open-route/i9-long/child.sh",
+      "stock-J@research/composition-probes/sparse-block-open-route/i9-long/child.sh",
+      "cand-J@research/composition-probes/sparse-block-open-route/i9-long/child.sh",
+      "stock-pause-D@research/composition-probes/sparse-block-open-route/i9-long/child.sh",
+      "cand-pause-D@research/composition-probes/sparse-block-open-route/i9-long/child.sh"
+    ],
+    "threads": [
+      10
+    ],
+    "files": {
+      "research/composition-probes/sparse-block-open-route/i9-long/wikidata-x4.made": "47646905ab163b0421ff9b9183245b2c0feda0a4fdf48860ce348b8eff56a59f",
+      "research/composition-probes/sparse-block-open-route/i9-long/text-x20.made": "3d28f41f18908208b0c677cfe294bdc757c32b94d5cc8585c091f7e889270c3f",
+      "research/composition-probes/sparse-block-open-route/i9-long/text-x100.made": "9b11d3b72eb30b6d4753e4da1c2493b7a70acfbbacba60e441906cd7f2293612",
+      "research/composition-probes/sparse-block-open-route/i9-long/records-x20.made": "e80ce15b117089e8d1bb41ec66fd07e1e6d84fcfa68b82d1cdbc9f0e70b3a84c",
+      "research/composition-probes/sparse-block-open-route/i9-long/records-x100.made": "4e0f7f77dda6dcc3535d5d35f70aa6854a2e1479773626d8454659bf4c998f28",
+      "research/composition-probes/sparse-block-open-route/i9-long/random-x20.made": "b94c28b01bcb2a0135c7b1eebe0d7e58ecc145f922a7b2b5003f3b426dedefee",
+      "research/composition-probes/sparse-block-open-route/i9-long/random-x100.made": "afbbf0f0b3bfa7c90e92256a00868e4fb124c96a061c37b77cf8d12f57d6db03"
+    },
+    "args": [
+      "--settle",
+      "0",
+      "--unpinned",
+      "--prespin-ms",
+      "100",
+      "--sysfs-state",
+      "--cap",
+      "stock-pause-D@research/composition-probes/sparse-block-open-route/i9-long/child.sh=12,cand-pause-D@research/composition-probes/sparse-block-open-route/i9-long/child.sh=12"
+    ],
+    "settle": {
+      "seconds": 60,
+      "interval": 1
+    },
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    },
+    "builds": {
+      "research/composition-probes/sparse-block-open-route/i9-long/child.sh": "11915d799680ca0f0133ecefb39a5d8c43318eb48e79abd0f1c7031eb4f5c729"
+    }
+  }
+}
